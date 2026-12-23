@@ -213,6 +213,12 @@ export default {
     orderNegotiation: '1日の注文入替回数',
     // 用途：订单溢价｜上限：全角 18／半角 32
     orderPremium: '高額・チャレンジ注文の報酬倍率',
+    // 用途：商业溢价｜上限：全角 18／半角 32
+    commerceMarkup: 'ショップ売価の追加倍率ボーナス',
+    // 用途：营销筹划｜上限：全角 18／半角 32
+    commerceMarketingDiscount: '販促強化のデコ貝費用割引',
+    // 用途：仓储统筹｜上限：全角 18／半角 32
+    commerceStorageDiscount: '在庫拡張のデコ貝費用割引',
   },
   finder: {
     // 用途：查找节点弹窗标题（18px，宽约 220px）｜上限：全角 12／半角 22

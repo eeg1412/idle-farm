@@ -1,5 +1,5 @@
-import {migratePlots} from '../game/harbor-land.ts';
-import {parkDecorations} from '../game/harbor-parks.ts';
+import { currentHarborLayout, migrateNorthPlots, migratePlots } from '../game/harbor-land.ts';
+import { expansionParkDecorations, parkDecorations } from '../game/harbor-parks.ts';
 import catalog from '../content/game-data.json' with { type: 'json' };
 import { maxFacilityYieldBasis, mergeResearchManualLevels, techMaxLevels } from '../game/advancement.ts';
 import { validAutoPlanSettings } from '../game/auto-plan.ts';
@@ -26,9 +26,11 @@ import { merchantItemTier, merchantProductionGate, merchantPurchaseMultipliers, 
 import { achievementIds, legacyGuideCompleted, taskCapsuleRewardTotal, taskCoinRewards } from '../game/objectives.ts';
 import { restoreOrders } from '../game/orders.ts';
 import { emptyPlayGuides, isPlayGuideLesson } from '../game/play-guides.ts';
-import { decorationChoice, decorationGroups, decorationKinds, layoutOf, lineBounds, lineTechKeys,
-  plots, returnCoveredDecorations, validPlacement } from '../game/production-lines.ts';
-import { isRoadside, parkingTurns } from '../game/parking.ts';
+import { newCommerce, newShopState, shopRestockStrategies } from '../game/commerce.ts';
+import { decorationChoice, decorationKinds, layoutOf, lineBounds, lineTechKeys, needsDecorationInstanceId,
+  plots, returnCoveredDecorations, validDecorationPlacement, validPlacement } from '../game/production-lines.ts';
+import { decorationFootprint, isRoadside, parkingTurns } from '../game/parking.ts';
+import { isShopKind, itemSoldInShop, shopKinds, shopMaxMarketingLevel, shopMaxStorageLevel } from '../game/shop-catalog.ts';
 import { facilitySnapshotOutput, updateWorldWallTime, worldSchemaVersion } from '../game/world.ts';
 import { prestigeLedgerVersion } from '../game/prestige-ledger.ts';
 
@@ -351,13 +353,18 @@ function recordStats(value, convert) {
     'stats.lifetimeOrderRevenue');
   valid(BigInt(orderRevenue) <= BigInt(revenue), 'stats.orderRevenue');
   valid(BigInt(lifetimeOrderRevenue) <= BigInt(lifetimeRevenue), 'stats.lifetimeOrderRevenue');
+  const shopRevenue = convert(Object.hasOwn(stats, 'shopRevenue') ? stats.shopRevenue : '0', 'stats.shopRevenue');
+  const lifetimeShopRevenue = convert(Object.hasOwn(stats, 'lifetimeShopRevenue') ? stats.lifetimeShopRevenue : '0',
+    'stats.lifetimeShopRevenue');
+  valid(BigInt(shopRevenue) <= BigInt(revenue), 'stats.shopRevenue');
+  valid(BigInt(lifetimeShopRevenue) <= BigInt(lifetimeRevenue), 'stats.lifetimeShopRevenue');
   return {
     produced: quantityMap(stats.produced, 'stats.produced', convert),
     sold: convert(stats.sold, 'stats.sold'),
     plots: convert(stats.plots, 'stats.plots'),
     revenue, warehouseRevenue,
     ordersCompleted: convert(Object.hasOwn(stats, 'ordersCompleted') ? stats.ordersCompleted : '0', 'stats.ordersCompleted'),
-    orderRevenue, lifetimeOrderRevenue, lifetimeRevenue,
+    orderRevenue, lifetimeOrderRevenue, shopRevenue, lifetimeShopRevenue, lifetimeRevenue,
     boughtL: convert(stats.boughtL, 'stats.boughtL'),
     boughtF: convert(stats.boughtF, 'stats.boughtF'),
     boughtM: convert(Object.hasOwn(stats, 'boughtM') ? stats.boughtM : '0', 'stats.boughtM'),
@@ -383,10 +390,18 @@ function offlineAmounts(summary, convert, convertSigned) {
   const id = integer(summary.id, 'pendingOffline.id');
   const elapsedMs = integer(summary.elapsedMs, 'pendingOffline.elapsedMs');
   valid(id > 0 && elapsedMs > 0, 'pendingOffline');
+  const shopSold = Object.hasOwn(summary, 'shopSold') && summary.shopSold !== undefined
+    ? quantityMap(summary.shopSold, 'pendingOffline.shopSold', (value, field) => convert(value, field, 1n))
+    : null;
+  const shopRevenue = Object.hasOwn(summary, 'shopRevenue') && summary.shopRevenue !== undefined
+    ? convert(summary.shopRevenue, 'pendingOffline.shopRevenue', 1n)
+    : null;
   return {
     id, elapsedMs,
     produced: quantityMap(summary.produced, 'pendingOffline.produced', (value, field) => convert(value, field, 1n)),
     inventoryDelta: quantityMap(summary.inventoryDelta, 'pendingOffline.inventoryDelta', convertSigned),
+    ...(shopSold && Object.keys(shopSold).length > 0 && { shopSold }),
+    ...(shopRevenue !== null && { shopRevenue }),
   };
 }
 
@@ -524,6 +539,7 @@ function managerRecord(world, merchant, seed, revenue, dailyCap, convert) {
   const addedIds = [
     ...(!Object.hasOwn(world, 'orders') && !Object.hasOwn(roles, 'orders') ? ['orders'] : []),
     ...(!Object.hasOwn(roles, 'construction') ? ['construction'] : []),
+    ...(!Object.hasOwn(roles, 'commerce') ? ['commerce'] : []),
     ...(!Object.hasOwn(roles, 'robot') ? ['robot'] : []),
   ];
   const existingIds = managerIds.filter((id) => !addedIds.includes(id));
@@ -557,7 +573,7 @@ function managerRecord(world, merchant, seed, revenue, dailyCap, convert) {
   const hasWishes = Object.values(savedRoles).some(({ wants }) => wants.length > 0);
   // An imported save can carry today's wishes for the original roles before the added roles draw theirs.
   const allOriginalWishes = managerIds.every((id) =>
-    id === 'orders' || id === 'construction' || id === 'robot' || savedRoles[id].wants.length > 0);
+    id === 'orders' || id === 'construction' || id === 'commerce' || id === 'robot' || savedRoles[id].wants.length > 0);
   valid(!hasWishes || allOriginalWishes && day !== null && seed !== null &&
     Object.keys(merchant.produced).length > managerWishUnlockCount, 'managers.wants');
   return { day, spent: savedSpent, affinitySpent, roles: savedRoles };
@@ -810,18 +826,25 @@ function amounts(world, convert, convertSigned) {
   // IndexedDB, backups, and transferred saves, after normalizing old mine lists.
   // Validate the original decoration layer separately, including legacy overlaps.
   const firstHarbor = convert === decimal && Object.hasOwn(world,'bricks') && !Object.hasOwn(world,'harborLayout');
-  const gridVersion = convert === decimal ? (firstHarbor ? 1 : world.harborLayout ?? 3) : 3;
-  result.harborLayout = 3;
+  const gridVersion = convert === decimal
+    ? (firstHarbor ? 1 : (Object.hasOwn(world, 'harborLayout') ? world.harborLayout : 3))
+    : currentHarborLayout;
+  valid(typeof gridVersion === 'number' && [1, 2, 3, 4].includes(gridVersion), 'harborLayout');
+  result.harborLayout = currentHarborLayout;
   const owners = new Set();
   const occupied = new Set();
   result.bricks = Object.hasOwn(world, 'bricks')
     ? brickRecords(migratePlots(world.bricks, gridVersion), result, owners, occupied) : [];
   result.pendingLines = Object.hasOwn(world, 'pendingLines') ? pendingLineRecords(world.pendingLines, result, owners) : [];
-  result.lineGhosts = Object.hasOwn(world, 'lineGhosts') ? lineGhostRecords(world.lineGhosts, occupied) : [];
-  Object.assign(result, decorationRecords(world));
+  result.lineGhosts = Object.hasOwn(world, 'lineGhosts')
+    ? lineGhostRecords(migrateNorthPlots(world.lineGhosts, gridVersion), occupied) : [];
+  const { decorations, decorationSequence, addedDecorations } = decorationRecords(world, gridVersion, occupied);
+  result.decorations = decorations;
+  result.decorationSequence = decorationSequence;
   result.decorationShells = convert === decimal && !Object.hasOwn(world, 'decorationShells')
     ? 0n : convert(world.decorationShells, 'decorationShells');
-  result.decorationOwned = decorationOwnershipRecord(world, result.decorations, convert);
+  result.decorationOwned = decorationOwnershipRecord(world, result.decorations, convert, addedDecorations);
+  result.commerce = commerceRecord(world, result.decorations, convert);
   result.houseFloorsUnlocked = houseSurfaceUnlockedRecord(world, 'houseFloorsUnlocked', floorById);
   result.houseWallsUnlocked = houseSurfaceUnlockedRecord(world, 'houseWallsUnlocked', wallById);
   result.houseDoorsUnlocked = houseSurfaceUnlockedRecord(world, 'houseDoorsUnlocked', doorById);
@@ -894,12 +917,15 @@ function lineGhostRecords(entries, occupied) {
   });
 }
 
-function decorationRecords(world) {
+function decorationRecords(world, gridVersion, lineOccupied = new Set()) {
   const legacy = !Object.hasOwn(world, 'decorationSequence');
   let decorationSequence = legacy ? 0 : integer(world.decorationSequence, 'decorationSequence');
   // Records from before the harbor map have no decoration list; they get the same parks as a new farm.
-  if (!Object.hasOwn(world, 'decorations')) return { decorations: parkDecorations(), decorationSequence };
-  const { decorations: entries, unlocked } = world;
+  if (!Object.hasOwn(world, 'decorations')) {
+    return { decorations: parkDecorations(), decorationSequence, addedDecorations: [] };
+  }
+  const entries = migrateNorthPlots(world.decorations, gridVersion);
+  const { unlocked } = world;
   valid(Array.isArray(entries) && entries.length <= plots.length, 'decorations');
   const occupied = new Set();
   const instances = new Set<number>();
@@ -911,33 +937,93 @@ function decorationRecords(world) {
     // Preserve placements made while the leisure slot still held the reading nook.
     const kind = savedKind === 'bookNook' ? 'bikeRack' : savedKind;
     valid(decorationKinds.includes(kind), field);
-    claimPlot(occupied, x, z, turn, field);
+    if (isShopKind(kind)) {
+      valid(validDecorationPlacement(kind, x, z, turn), field);
+      for (const cell of decorationFootprint(kind, x, z, turn)) {
+        const plot = `${cell.x},${cell.z}`;
+        valid(!occupied.has(plot) && !lineOccupied.has(plot), field);
+        occupied.add(plot);
+      }
+    } else {
+      claimPlot(occupied, x, z, turn, field);
+    }
     if (isRoadside(kind)) valid(parkingTurns(x, z).includes(turn), field);
     const selection = decorationChoice(kind, entry, isUnlocked);
     valid(selection, field);
     const placement = { kind, x, z, turn, ...selection };
-    if (!decorationGroups.tourismTab.includes(kind) && !isHouseKind(kind)) return placement;
+    if (!needsDecorationInstanceId(kind)) return placement;
     // Migrate in save order once. Keep the counter even after the last retrieval.
     const instanceId = legacy ? ++decorationSequence : integer(entry.instanceId, field);
     valid(instanceId > 0 && instanceId <= decorationSequence && !instances.has(instanceId), field);
     instances.add(instanceId);
     return { ...placement, instanceId };
   });
-  return { decorations, decorationSequence };
+  const addedDecorations = [];
+  if (gridVersion < currentHarborLayout) {
+    for (const item of expansionParkDecorations()) {
+      const plot = `${item.x},${item.z}`;
+      if (occupied.has(plot)) continue;
+      occupied.add(plot);
+      decorations.push(item);
+      addedDecorations.push(item);
+    }
+  }
+  return { decorations, decorationSequence, addedDecorations };
 }
 
-function decorationOwnershipRecord(world, decorations, convert) {
+function commerceRecord(world, decorations, convert) {
+  if (!Object.hasOwn(world, 'commerce')) return newCommerce();
+  const source = object(world.commerce, 'commerce');
+  const clockRemainderMs = integer(source.clockRemainderMs, 'commerce.clockRemainderMs');
+  valid(clockRemainderMs < 60_000, 'commerce.clockRemainderMs');
+  const rawShops = object(source.shops, 'commerce.shops');
+  for (const key of Object.keys(rawShops)) {
+    valid(isShopKind(key), `commerce.shops.${key}`);
+  }
+  const placedShops = new Set(decorations.map((item) => item.kind).filter(isShopKind));
+  const shops = Object.fromEntries(shopKinds.map((kind) => {
+    const field = `commerce.shops.${kind}`;
+    const rawShop = Object.hasOwn(rawShops, kind) ? object(rawShops[kind], field) : newShopState();
+    const storageLevel = integer(rawShop.storageLevel, `${field}.storageLevel`);
+    valid(storageLevel <= shopMaxStorageLevel, `${field}.storageLevel`);
+    const marketingLevel = integer(rawShop.marketingLevel, `${field}.marketingLevel`);
+    valid(marketingLevel <= shopMaxMarketingLevel, `${field}.marketingLevel`);
+    const restockStrategy = Object.hasOwn(rawShop, 'restockStrategy') ? rawShop.restockStrategy : 'highestPrice';
+    valid(typeof restockStrategy === 'string' &&
+      (shopRestockStrategies as readonly string[]).includes(restockStrategy), `${field}.restockStrategy`);
+    const salesFractionBp = Object.hasOwn(rawShop, 'salesFractionBp')
+      ? integer(rawShop.salesFractionBp, `${field}.salesFractionBp`) : 0;
+    valid(salesFractionBp < 10_000, `${field}.salesFractionBp`);
+    const rawStock = object(rawShop.stock, `${field}.stock`);
+    const stock = Object.fromEntries(Object.entries(rawStock).map(([id, amount]) => {
+      valid(Object.hasOwn(catalog.items, id) && itemSoldInShop(id, kind), `${field}.stock.${id}`);
+      return [id, convert(amount, `${field}.stock.${id}`, 1n)];
+    }));
+    valid(placedShops.has(kind) || Object.keys(stock).length === 0, `${field}.stock`);
+    return [kind, { storageLevel, marketingLevel, restockStrategy, salesFractionBp, stock }];
+  }));
+  return { clockRemainderMs, shops };
+}
+
+function decorationOwnershipRecord(world, decorations, convert, addedDecorations = []) {
   // Legacy ownership starts with the migrated map, including decorations hidden under lines.
   // Subsequent saves already include placed copies in the total.
   const placed = countDecorations(decorations);
   if (convert === decimal && !Object.hasOwn(world, 'decorationOwned')) return placed;
+  const added = countDecorations(addedDecorations);
   const source = object(world.decorationOwned, 'decorationOwned');
   const owned = Object.fromEntries(Object.entries(source).map(([kind, quantity]) => {
     const field = `decorationOwned.${kind}`;
     valid(decorationKinds.includes(kind) && decorationUnlocked(kind, world.unlocked), field);
-    return [kind, convert(quantity, field, placed[kind] ?? 1n)];
+    const placedBefore = (placed[kind] ?? 0n) - (added[kind] ?? 0n);
+    return [kind, convert(quantity, field, placedBefore > 0n ? placedBefore : 1n)];
   }));
-  for (const kind of Object.keys(placed)) valid(Object.hasOwn(owned, kind), `decorationOwned.${kind}`);
+  for (const [kind, total] of Object.entries(placed)) {
+    if (total > (added[kind] ?? 0n)) valid(Object.hasOwn(owned, kind), `decorationOwned.${kind}`);
+  }
+  for (const [kind, count] of Object.entries(added)) {
+    owned[kind] = (owned[kind] ?? 0n) + count;
+  }
   return owned;
 }
 
@@ -1348,18 +1434,42 @@ function addChanges(previous, changes) {
   return totals;
 }
 
+function totalShopStock(world) {
+  const totals: Record<string, bigint> = {};
+  for (const shop of Object.values(world.commerce?.shops ?? {}) as any[]) {
+    for (const [id, amount] of Object.entries(shop?.stock ?? {}) as [string, bigint][]) {
+      totals[id] = (totals[id] ?? 0n) + amount;
+    }
+  }
+  return totals;
+}
+
 export function settleOfflineWorld(before, draft, now) {
   const elapsedMs = updateWorldWallTime(draft, now);
   if (elapsedMs < 15000) return;
   const produced = quantityChanges(before.stats.produced, draft.stats.produced);
   const inventoryDelta = quantityChanges(before.inventory, draft.inventory);
-  if (!Object.keys(produced).length && !Object.keys(inventoryDelta).length) return;
+  const beforeShopStock = totalShopStock(before);
+  const afterShopStock = totalShopStock(draft);
+  const shopSold: Record<string, bigint> = {};
+  for (const [id, beforeAmount] of Object.entries(beforeShopStock)) {
+    const sold = beforeAmount - (afterShopStock[id] ?? 0n);
+    if (sold > 0n) shopSold[id] = sold;
+  }
+  const rawShopRevenue = (draft.stats.shopRevenue ?? 0n) - (before.stats.shopRevenue ?? 0n);
+  const shopRevenue = rawShopRevenue > 0n ? rawShopRevenue : 0n;
+  if (!Object.keys(produced).length && !Object.keys(inventoryDelta).length &&
+      !Object.keys(shopSold).length && shopRevenue <= 0n) return;
   const pending = before.pendingOffline;
+  const mergedShopSold = addChanges(pending?.shopSold, shopSold);
+  const mergedShopRevenue = (pending?.shopRevenue ?? 0n) + shopRevenue;
   draft.pendingOffline = {
     id: draft.revision + 1,
     elapsedMs: Math.min(Number.MAX_SAFE_INTEGER, (pending?.elapsedMs ?? 0) + elapsedMs),
     produced: addChanges(pending?.produced, produced),
     inventoryDelta: addChanges(pending?.inventoryDelta, inventoryDelta),
+    ...(Object.keys(mergedShopSold).length > 0 && { shopSold: mergedShopSold }),
+    ...(mergedShopRevenue > 0n && { shopRevenue: mergedShopRevenue }),
   };
 }
 

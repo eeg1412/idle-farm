@@ -2675,4 +2675,180 @@ export default {
       ],
     },
   },
+  commerce: {
+    female: {
+      // 用途：蜜可有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
+      returnPrompts: [
+        'Ding-a-ling! Your return gift is wrapped and waiting!',
+        'Put down that ledger—I spent ages picking your gift!',
+        'I’ve been guarding your return gift right by the counter.',
+        'Hey, I’ve got a return gift for you—catch!',
+        'Ribbon’s all tied! Come grab it before my bell nags you!',
+      ],
+      // 用途：蜜可问候气泡，随机抽取，点头像依次轮换｜上限：每行全角 11／半角 21，最多 3 行
+      hello: [
+        'Ding-a-ling! You made it—the streets are packed today!',
+        'Hey, I’m a grown commerce director, not a kid!',
+        'I ran three blocks ringing my bell! Good wares deserve top coin.',
+        'Watch this brass bell—one ring and every tourist turns around!',
+        'Who hung that sign so high? I can still tag prices on tiptoe!',
+        'I ran today’s markup—put hot goods on the shelves and watch them fly!',
+        'Don’t pat my head! Being petite makes me nimble, not a child!',
+        'You’re looking sharp today! Let’s pack every shop with prime stock.',
+        'A tourist just praised our shops—I ran two laps around the square!',
+        'Don’t hide great goods in storage. Let me sell them at top price!',
+      ],
+      // 用途：蜜可收到普通礼物后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      thanks: [
+        'Whoa, you picked this just for me? I love it, thank you!',
+        'This is gorgeous! No way it’s going on a shelf—I’m keeping it!',
+        'Hehe, thanks a ton! Now I’ve got double the pep to ring my bell!',
+        'What an eye! Even a commerce director can’t fault your taste.',
+        'Thanks for thinking of me! I’ll run extra rounds to boost sales!',
+        'You caught me off guard—I almost rang my bell off-beat!',
+        'I love this! It’s going front and center on my desk.',
+        'Thank you! You’re so sweet I can’t even get huffy with you!',
+        'Whoa, so pretty! I thought you were handing me a price sheet!',
+        'I won’t forget this—thanks for always looking out for me!',
+      ],
+      // 用途：蜜可收到今日心愿物品后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      wantedThanks: [
+        'No way—this is the exact thing I wanted today! You’re amazing!',
+        'You guessed my wish! I’m so happy I could jump three times!',
+        'I was talking about this on my rounds—thanks for tracking it down!',
+        'My dream gift! I officially declare this my best day ever!',
+        'You remembered my little wish so well—I might actually tear up!',
+        'Awesome! I can’t even bear to set it down. Thanks so much!',
+        'Listen—my bell’s jingling because I’m thrilled! I wanted this so bad!',
+        'I was going to hunt for one after work, and you brought it right to me!',
+        'Thank you! This beats every shop on the street selling out at once!',
+        'You really know me best! I’m going to treasure this forever.',
+      ],
+      // 用途：蜜可回礼备好时的台词（保留词条）｜上限：每行全角 11／半角 21，最多 3 行
+      return: 'I’ve got your return gift ready—come unwrap it!',
+      // 用途：蜜可资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
+      received: 'All yours! I know my pick will hit the mark!',
+      // 用途：大地图点击蜜可时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'I just toured the shopping street—tourists are glued to the windows!',
+        'Ding-a-ling! Testing which corner carries my bell the farthest!',
+        'A tourist asked where my parents were—I stood on tiptoe and flashed my badge!',
+        'Build more Parking and Inns—once foot traffic surges, shelves empty fast!',
+        'Sunny street rounds are the best! Every shop sign sparkles in the light.',
+        'I sniffed the fresh pastry air by the Bakery and got hungry for our guests!',
+        'Look at that crowd! Put high-value goods out and they’ll vanish in a flash.',
+        'My strides may be small, but I’m still the fastest inspector in the manor!',
+        'Passed the flowerbeds and thought of hanging bright banners on new shops!',
+        'Great sales come from legwork! Come check the tourist flow with me!',
+      ],
+      // 用途：大地图点击蜜可时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'A little rain won’t stop my rounds! Raincoat on, bell still ringing!',
+        'Guests duck into shops when it rains—prime time to pitch our best wares!',
+        'Don’t laugh at my long coat—I picked splash-proof on purpose, not oversized!',
+        'Just checked every awning—the shelves and boxes are staying bone dry!',
+        'Rain keeps the street cool—I ran two whole laps without breaking a sweat!',
+        'Watch those puddles! If your shoes get wet, let’s duck under an awning.',
+        'Raindrops tapping the awnings sound just like Coins dropping in the till!',
+        'I wiped my brass bell clean with oilcloth—no rust allowed on my watch!',
+        'Look—rainy-day shoppers linger longer, and sales climb even higher!',
+        'Once the rain clears, let’s count how many Coins the shops pulled in today!',
+      ],
+      // 用途：大地图点按有心愿的蜜可时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'I’m really hoping for {item} today!',
+        'Ding-a-ling—I’ve got {item} on my mind!',
+        'If you have {item}, it’d totally make my day!',
+        'I thought about {item} through my whole street round!',
+        'My top director’s wish today is {item}!',
+      ],
+    },
+    male: {
+      // 用途：克洛有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
+      returnPrompts: [
+        'I’ve tallied your return gift—it’s on the right of my desk.',
+        'I prepared a return gift for you. Stop by when you’re free.',
+        'I chose this return gift to match your taste. Claim it anytime.',
+        'Your return gift is sealed on the counter. Do come pick it up.',
+        'Reciprocity favors punctuality. Your return gift is ready.',
+      ],
+      // 用途：克洛问候气泡，随机抽取，点头像依次轮换｜上限：每行全角 11／半角 21，最多 3 行
+      hello: [
+        'Right on time. I just logged this hour’s visitor dwell curve.',
+        'Our pricey stock sold out—hm, right inside my pricing model.',
+        'My watch shows settlement is near. Let’s verify stock levels.',
+        'Market trends plus markup give each item strong marginal gains.',
+        'I charted turnover for all eight shop types. Review it anytime.',
+        'Traffic must match capacity. Every empty minute costs opportunity.',
+        'Some say I calculate too finely, yet precision always pays off.',
+        'I just polished my lenses and verified every price tag on display.',
+        'Stocking hot goods in shops beats warehouse margins by a wide gap.',
+        'Need a new restock rule? I can prioritize today’s rising items.',
+      ],
+      // 用途：克洛收到普通礼物后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      thanks: [
+        'Thank you. Kindness like this can’t be priced on a ledger.',
+        'Your taste aligns well with mine. I appreciate the thought.',
+        'I’ll put this away with care. Thank you.',
+        'An unexpected gesture—and one I’m genuinely pleased by.',
+        'Thank you. I usually tally others’ debts, yet now I owe you one.',
+        'I’ll gladly accept. Remembering me mid-work is rare indeed.',
+        'Fine quality—I can tell you chose carefully. Thank you.',
+        'Thank you. I’ll keep it in the drawer beside my pocket watch.',
+        'Thoughtfully timed. I won’t decline—thank you.',
+        'Noted with gratitude. I’ll refine the next price sheet even more.',
+      ],
+      // 用途：克洛收到今日心愿物品后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      wantedThanks: [
+        'Just what I wanted today. Your eye beats my curves.',
+        'I only mentioned it in passing, yet you remembered… thank you.',
+        'A genuine surprise. I’ll gladly accept this wish.',
+        'You read my preferences accurately every time. Much obliged.',
+        'I just snapped my watch shut and here you are. Good timing.',
+        'Such a thoughtful wish gift—I’ll have to plan a worthy return.',
+        'Thank you. Getting what I hoped for most even made me smile.',
+        'You saved me a long search across town. I’m truly grateful.',
+        'I run endless odds, yet your wish gift brings the surest comfort.',
+        'Exactly what I hoped for. It earns its own line in today’s log.',
+      ],
+      // 用途：克洛回礼备好时的台词（保留词条）｜上限：每行全角 11／半角 21，最多 3 行
+      return: 'Your return gift is ready. Please pick it up at your convenience.',
+      // 用途：克洛资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
+      received: 'Handover complete. I hope the return gift serves you well.',
+      // 用途：大地图点击克洛时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'I’m measuring block foot traffic—Parking and Inns give a clear lift.',
+        'I timed it: visitors average twelve seconds from corner to window.',
+        'That high-price batch sold out on arrival—my markup model held true.',
+        'Clear weather is ideal for checking backroom stacks and restock cycles.',
+        'Each Tent adds a modest boost, yet together they lift traffic noticeably.',
+        'I walk the shopping blocks each afternoon; field notes beat raw charts.',
+        'Every new shop we open steadily raises the manor’s cash flow.',
+        'Raise Marketing levels and the foot-traffic multiplier climbs sharply.',
+        'Foot flow along this block is smooth—guests linger longer than yesterday.',
+        'My sample notes are complete. Care to hear a few optimization ideas?',
+      ],
+      // 用途：大地图点击克洛时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'My lenses fog in the rain, yet I still inspect every shop in person.',
+        'Rain slows street traffic, so visitors actually browse indoors longer.',
+        'My pocket watch stays inside my coat—dampness mustn’t throw off its tick.',
+        'No umbrella? Step under the eaves; the accounts can wait a moment.',
+        'Steady rain, and every awning and backroom passed the moisture check.',
+        'With fewer crowds out, I cross-checked traffic logs across several blocks.',
+        'Quiet rain makes it easy to organize next week’s pricing tiers.',
+        'Rain or shine, revenue stays steady as long as the shelves stay stocked.',
+        'The pavement is slick—watch your step while inspecting the shops.',
+        'Once the sky clears, foot traffic will surge. Let’s stock up ahead.',
+      ],
+      // 用途：大地图点按有心愿的克洛时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'My wish today is {item}.',
+        'If you have some to spare, I’d appreciate {item}.',
+        'I put {item} down on my personal list.',
+        'Seeing {item} today would please me greatly.',
+        'Truth be told, I’ve been hoping for {item}.',
+      ],
+    },
+  },
 };

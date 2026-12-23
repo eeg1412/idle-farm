@@ -26,11 +26,15 @@ import merchantFemale from './merchant-female'
 import merchantMale from './merchant-male'
 import ordersFemale from './orders-female'
 import ordersMale from './orders-male'
+import commerceFemale from './commerce-female'
+import commerceMale from './commerce-male'
+import constructionFemale from './construction-female'
+import constructionMale from './construction-male'
 import robotFemale from './robot-female'
 import robotMale from './robot-male'
 
 type Build=(figure:Figure)=>void
-type Role=Exclude<TownSite,'operations'>|'estate'|'robot'
+type Role=Exclude<TownSite,'operations'>|'estate'|'robot'|'construction'
 const figures={
   tasks:[tasksFemale,tasksMale],
   estate:[estateFemale,estateMale],
@@ -44,6 +48,8 @@ const figures={
   research:[researchFemale,researchMale],
   merchant:[merchantFemale,merchantMale],
   orders:[ordersFemale,ordersMale],
+  commerce:[commerceFemale,commerceMale],
+  construction:[constructionFemale,constructionMale],
   robot:[robotFemale,robotMale],
 } satisfies Record<Role,[Build,Build]>
 
@@ -56,6 +62,16 @@ export function figure(id:string,female:boolean){
     name,
     phase:(profiles.length+(female?0:1))*2.39996,
     parts:mould(figures.robot[female?0:1],female,female?undefined:0x8f8690),
+  }
+  if(role==='commerce')return {
+    name,
+    phase:(profiles.length+2+(female?0:1))*2.39996,
+    parts:mould(figures.commerce[female?0:1],female,female?0xc95e7b:0x6f777c),
+  }
+  if(role==='construction')return {
+    name,
+    phase:(profiles.length+4+(female?0:1))*2.39996,
+    parts:mould(figures.construction[female?0:1],female,female?0x222c44:0x5c3626),
   }
   const index=profiles.findIndex(p=>p.id===name)
   if(index<0)throw new RangeError(`Unknown harbor role: ${id}`)

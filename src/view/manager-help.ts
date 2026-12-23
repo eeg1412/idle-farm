@@ -345,7 +345,7 @@ function taskStep(world, task, page, speaker) {
 
 const pageRoles = { 任务: 'tasks', 田地: 'field', 畜牧: 'livestock', 鱼塘: 'fish', 矿洞: 'mine',
   料坊: 'processing', 工房: 'refining', 仓库: 'warehouse', 研究: 'research', 图鉴: 'estate', 出售庄园: 'estate', 订单中心: 'orders',
-  行脚商: 'merchant', 角色管理: 'estate' };
+  行脚商: 'merchant', 商业: 'commerce', 角色管理: 'estate' };
 // The language is part of the key: cached guidance holds text in the language it was built in.
 const speakerKey = (speaker) => speaker.role + ':' + speaker.gender + ':' + getLocale();
 

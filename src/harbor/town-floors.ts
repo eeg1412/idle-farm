@@ -104,6 +104,20 @@ export function townFloor(k:Kit,id:string,halfWidth:number):void {
       sides(5,1,jade)
       middle(5,1,cream)
       break
+    case 'commerce': // Cream and emerald checkerboard hall with a brass threshold.
+      for(let z=0;z<4;z++)for(let x=-2;x<2;x++)
+        lay(x,z,1,1,(x+z)%2?jade:cream)
+      row(4,brass)
+      sides(5,1,jade)
+      middle(5,1,cream)
+      break
+    case 'construction': // Timber workshop parquet with slate border and brass sill.
+      sides(0,4,0x374359)
+      for(let z=0;z<4;z++)middle(z,1,z%2?maple:oak)
+      row(4,brass)
+      sides(5,1,0x374359)
+      middle(5,1,oak)
+      break
     case 'merchant':
     default: // Same caravan as building()'s default shell.
       row(0,brass)

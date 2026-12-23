@@ -2675,4 +2675,180 @@ export default {
       ],
     },
   },
+  commerce: {
+    female: {
+      // 用途：蜜可有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
+      returnPrompts: [
+        'Çın çın! Karşılığını paketledim, hadi gelip al!',
+        'Sana özel karşılık seçtim! Defteri bırak da önce aç!',
+        'Karşılığın tezgâhın kenarında, gözüm gibi koruyorum!',
+        'Hey, sana bir karşılık hazırladım, sıkı tut!',
+        'Kurdelesini bağladım! Gecikirsen çıngırağım seni çağırır!',
+      ],
+      // 用途：蜜可问候气泡，随机抽取，点头像依次轮换｜上限：每行全角 11／半角 21，最多 3 行
+      hello: [
+        'Çın çın! Sonunda geldin! Bugün çarşı tıklım tıklım!',
+        'Hey, çocuk değilim! Koskoca ticaret müdürüyüm, karıştırma!',
+        'Üç sokak dolaşıp çıngırak çaldım! İyi mal iyi fiyata gider!',
+        'Bak şu pirinç çıngırağa, bir sallıyorum herkes dönüp bakıyor!',
+        'Tabelayı kim o kadar yükseğe astı? Parmak ucunda etiketlerim!',
+        'Bugünün primini hesapladım! Gözde malları rafa koy, kapışılır!',
+        'Saçımı okşama! Kıvrak koşmam çocuk olduğumdan değil!',
+        'Bugün enerjin harika! Hadi tüm dükkanları güzel malla dolduralım!',
+        'Az önce bir turist dükkanı övdü, sevinçten meydanda iki tur attım!',
+        'Güzel ürünler depoda beklemesin, ver bana tezgâhta satayım!',
+      ],
+      // 用途：蜜可收到普通礼物后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      thanks: [
+        'Vay, bunu benim için mi seçtin? Bayıldım, çok teşekkürler!',
+        'Ne şık bir hediye! Bunu rafa koymam, kendime saklarım!',
+        'Hehe, çok incesin! Bugün çıngırağı daha da şevkle çalarım!',
+        'Zevkin harika, ticaret müdürü olarak tek kusur bulamadım!',
+        'Beni düşündüğün için sağ ol! Birazdan iki tur fazla atarım!',
+        'Ay, sürpriz yaptın! Çıngırağın ritmini şaşırıyordum az kalsın!',
+        'Çok beğendim! Masamın en görünür köşesine koyacağım!',
+        'Teşekkürler! Bu kadar düşünceliyken sana kızamam bile!',
+        'Ne güzel! Az kalsın bana yeni fiyat listesi uzatıyorsun sandım!',
+        'Bu inceliğini unutmam! Beni hep kolladığın için sağ ol!',
+      ],
+      // 用途：蜜可收到今日心愿物品后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      wantedThanks: [
+        'İnanmıyorum, bugün en çok bunu istiyordum! Harikasın!',
+        'Dileğimi bildin! Sevinçten üç kez zıplayasım geldi!',
+        'Çarşıyı gezerken hep bunu sayıklıyordum, çok sağ ol!',
+        'Hayalimdeki hediye! Bugünü yılın en mutlu günü ilan ediyorum!',
+        'Küçücük dileğimi bile unutmamışsın, gözlerim doldu neredeyse!',
+        'Süper! Elimden bırakasım gelmiyor, çok teşekkürler!',
+        'Dinle bak, çıngırağım bile sevinçten çınlıyor! Bunu bekliyordum!',
+        'Mesai bitince aramaya çıkacaktım, doğrudan elime getirdin!',
+        'Sağ ol! Bu sürpriz bütün caddenin yok satmasından bile güzel!',
+        'Beni senden iyi tanıyan yok! Bu hazineyi gözüm gibi saklarım!',
+      ],
+      // 用途：蜜可回礼备好时的台词（保留词条）｜上限：每行全角 11／半角 21，最多 3 行
+      return: 'Karşılığını hazırladım! Hadi gelip bir aç!',
+      // 用途：蜜可资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
+      received: 'Karşılığın elinde! Seçtiğim şey kesin hoşuna gider!',
+      // 用途：大地图点击蜜可时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Çarşıyı bir tur gezdim, turistler vitrinlerin önünden ayrılmıyor!',
+        'Çın çın! Çıngırak hangi köşeden en uzağa duyuluyor, onu deniyorum!',
+        'Bir turist annemi sordu, parmak ucunda yükselip müdür rozetimi gösterdim!',
+        'Otoparkla han ekledikçe ziyaretçi artıyor, raflar yetişmiyor bile!',
+        'Güneşli günde caddede koşmaya bayılırım, tüm tabelalar pırıl pırıl!',
+        'Pastanenin önünden geçtim, o koku müşteriden önce beni acıktırdı!',
+        'Şu caddenin kalabalığına bak! Pahalı ürünleri koysak anında biter!',
+        'Adımlarım küçük olabilir ama çiftliği en hızlı ben turlarım!',
+        'Çiçekliğin yanından geçerken yeni dükkana bayrak asmayı düşündüm!',
+        'İyi iş sokakta kazanılır! Gel, ziyaretçi akışına köşeden bakalım!',
+      ],
+      // 用途：大地图点击蜜可时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Bu yağmur beni durduramaz! Yağmurluğu giydim, çıngırağım yine çalıyor!',
+        'Yağmurda turistler dükkanlara sığınır, tam satış zamanı!',
+        'Yağmurluğumun eteğine gülme, su sıçramasın diye uzun model seçtim!',
+        'Tüm tenteleri tek tek kontrol ettim, raflar ve kutular kupkuru!',
+        'Yağmurlu havada sokak serin oluyor, iki tur koştum hiç terlemedim!',
+        'Su birikintilerine dikkat et! Islanırsan saçak altında biraz dinleniriz.',
+        'Tenteye vuran yağmur damlaları kasaya düşen altın gibi ses çıkarıyor!',
+        'Pirinç çıngırağımı bezle sildim, yağmurdan paslanmasına izin vermem!',
+        'Bak, yağmurda içeri giren müşteriler daha uzun kalıp daha çok alıyor!',
+        'Yağmur dinince bugünün dükkan kazancını birlikte sayalım!',
+      ],
+      // 用途：大地图点按有心愿的蜜可时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Bugün canım acayip {item} istiyor!',
+        'Çın çın! İçimden hep {item} geçiyor!',
+        'Elinde {item} varsa beni çok mutlu edersin!',
+        'Çarşıyı gezerken aklım hep {item} ürününde kaldı!',
+        'Müdür olarak bugünkü bir numaralı dileğim {item}!',
+      ],
+    },
+    male: {
+      // 用途：克洛有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
+      returnPrompts: [
+        'Karşılığını hesaplayıp hazırladım, masanın sağında duruyor.',
+        'Sana bir karşılık ayırdım. Müsait olduğunda gelip alabilirsin.',
+        'Karşılığını alışkanlıklarına göre seçtim, istediğin zaman al.',
+        'Karşılığını paketleyip tezgâha bıraktım, almayı unutma.',
+        'Nezaket de dakiklik ister. Karşılığın şimdiden hazır.',
+      ],
+      // 用途：克洛问候气泡，随机抽取，点头像依次轮换｜上限：每行全角 11／半角 21，最多 3 行
+      hello: [
+        'Tam vaktinde geldin, ziyaretçi kalış eğrisini yeni çıkardım.',
+        'Pahalı ürünler az önce tükendi… Tam fiyat modelimin öngördüğü gibi.',
+        'Cep saatime göre sıradaki kapanışa az kaldı, stoka bakalım.',
+        'Piyasa fiyatı ve ticaret primi birleşince birim kâr oldukça yüksek.',
+        'Sekiz dükkanın devir hızını tabloya döktüm, dilediğinde incele.',
+        'Ziyaretçi akışıyla raf kapasitesi uyumlu olmalı; boş raf kayıptır.',
+        'Fazla ince hesap yaptığımı söylerler ama doğru fiyat hiç şaşmaz.',
+        'Gözlüğümü sildim ve vitrindeki tüm etiketleri tek tek doğruladım.',
+        'Gözde ürünleri dükkanlara koymak depodan satmaktan çok daha kârlı.',
+        'İkmal kuralını değiştirelim mi? Bugün yükselenlere öncelik verebilirim.',
+      ],
+      // 用途：克洛收到普通礼物后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      thanks: [
+        'Hediyen için teşekkürler. Bu incelik deftere sığmaz, çok değerlidir.',
+        'Seçimin zevkime tam uyuyor. Zahmetin için teşekkür ederim.',
+        'Bu hediyeyi özenle saklayacağım, teşekkürler.',
+        'Beklemediğim bir jest oldu, gerçekten çok sevindim.',
+        'Teşekkürler. Hep başkalarının hesabını tutarım, bugün sana borçlandım.',
+        'Memnuniyetle alıyorum. Bunca işin arasında beni düşünmen çok hoş.',
+        'Kalitesi gayet yüksek, özenle seçtiğin belli. Teşekkür ederim.',
+        'Teşekkürler. Cep saatimin yanındaki çekmeceye kaldıracağım.',
+        'Tam yerini bulan bir hediye. Geri çevirmeden alıyorum, sağ ol.',
+        'Bu inceliği not ettim. Sıradaki fiyat tablosunu daha da incelteceğim.',
+      ],
+      // 用途：克洛收到今日心愿物品后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      wantedThanks: [
+        'Bugün tam bunu arıyordum. Öngörün benim grafiklerimden bile keskin.',
+        'Sadece laf arasında geçmişti, aklında tutmuşsun… Teşekkür ederim.',
+        'İtiraf edeyim, epey şaşırttın beni. Bu dileği memnuniyetle alıyorum.',
+        'Zevkimi hep tam isabetle yakalıyorsun. İnceliğin için sağ ol.',
+        'Cep saatimi kapattığım an getirdin. Bugün şansımız yerinde.',
+        'Böylesine değerli bir dileğe nasıl karşılık vereceğimi düşüneceğim.',
+        'Teşekkürler. En çok istediğim şeyi almak beni bile gülümsetti.',
+        'Dört bir yanda arama zahmetinden kurtardın. Çok beğendim, sağ ol.',
+        'Onlarca olasılık hesapladım, en çok senin hediyen içimi rahatlattı.',
+        'Tam beklediğim şeydi. Bugünkü defterimde ona ayrı bir satır açacağım.',
+      ],
+      // 用途：克洛回礼备好时的台词（保留词条）｜上限：每行全角 11／半角 21，最多 3 行
+      return: 'Karşılığın hazır, uygun olduğunda gelip alabilirsin.',
+      // 用途：克洛资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
+      received: 'Karşılık teslim edildi. Umarım işine yarar.',
+      // 用途：大地图点击克洛时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Cadde yoğunluğunu ölçüyorum; otopark ve hanların etkisi çok belirgin.',
+        'Saat tuttum, bir ziyaretçi köşeden vitrine ortalama on iki saniyede varıyor.',
+        'O pahalı parti rafa çıkar çıkmaz tükendi; prim modelim yine tuttu.',
+        'Güneş güzel, arka depoları gezip ikmal aralıklarını tahmin ediyorum.',
+        'Tek çadırın katkısı ufak görünür ama birikince tüm harita akışı büyür.',
+        'Öğleden sonra çarşıyı gezerim; yerinde görmek rapordan daha güvenilir.',
+        'Açılan her yeni dükkan çiftliğin nakit akışını istikrarlı biçimde artırır.',
+        'Pazarlama seviyesi yükseldikçe ziyaretçi bonusunun çarpan etkisi büyür.',
+        'Bu adadaki yürüyüş akışı akıcı, ziyaretçiler dünden daha uzun duruyor.',
+        'Bu örneklem verisini kaydettim. İyileştirme önerilerimi dinler misin?',
+      ],
+      // 用途：大地图点击克洛时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Yağmurda camlar buğulanıyor ama dükkanları yine de yerinde denetlerim.',
+        'Yağmur sokaktaki adımları yavaşlattı, müşteriler içeride daha uzun kalıyor.',
+        'Cep saatimi yağmurluğun iç cebine koydum, nem ölçüm hassasiyetini bozar.',
+        'Şemsiyen yoksa saçak altına geç, hesaplar bir dakika bekleyebilir.',
+        'Yağmur düzenli yağıyor ama tüm tenteler ve arka depolar sınavı geçti.',
+        'Yağmurda sokak sakinken birkaç caddenin ziyaretçi kaydını doğruladım.',
+        'Yağmur sesi sakinleştirici; gelecek haftanın fiyat kademeleri için birebir.',
+        'Güneşli ve yağmurlu günleri kıyasladım: raf boş kalmazsa gelir sabit.',
+        'Zemin biraz kaygan, çarşıyı gezerken adımlarına dikkat et.',
+        'Hava açılınca ziyaretçi dalgası gelecek, önceden stokları dolduralım.',
+      ],
+      // 用途：大地图点按有心愿的克洛时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Bugünkü dileğim {item}.',
+        'Elinde fazladan varsa {item} almak isterim.',
+        'Kişisel listeme not aldığım ürün: {item}.',
+        'Bugün {item} görebilirsem çok memnun olurum.',
+        'Açık söyleyeyim, bugün {item} bekliyorum.',
+      ],
+    },
+  },
 };

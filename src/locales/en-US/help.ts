@@ -1004,6 +1004,8 @@ export default {
       farmSale: 'Handover ready. Review expected Advanced Research Points and the next run’s setup.',
       // 用途：机器人·设置页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       settings: 'Settings loaded. Adjust sound or manage save data.',
+      // 用途：机器人·商业页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      commerce: 'Commerce overview loaded. Use 「Quick Restock」, or upgrade each shop’s 「Storage」 and 「Marketing」.',
     },
     female: {
       // 用途：女管理员·成就页介绍（管理员气泡）｜上限：多行，单段全角 33／半角 60
@@ -1020,6 +1022,8 @@ export default {
       farmSale: 'Check expected Advanced Research Points and next run’s setup.',
       // 用途：瑟菈·设置页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       settings: 'You can adjust sound or manage your save data here.',
+      // 用途：蜜可·商业页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      commerce: 'Tap 「Quick Restock」 to fill shelves fast, and upgrade 「Storage」 and 「Marketing」!',
     },
     male: {
       // 用途：男管理员·成就页介绍（管理员气泡）｜上限：多行，单段全角 33／半角 60
@@ -1036,6 +1040,8 @@ export default {
       farmSale: 'See Advanced Research Points and next run’s setup with me!',
       // 用途：斐洛·设置页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       settings: 'You can adjust sound or import and export save data here!',
+      // 用途：克洛·商业页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      commerce: 'The ledger’s ready. Tap 「Quick Restock」 to stock up, or upgrade 「Storage」 and 「Marketing」.',
     },
   },
   // 用途：页面介绍中额外标红的关键词，须与对应介绍正文中的写法一致（未出现的词不显示）｜上限：每项全角 6／半角 12
@@ -1048,6 +1054,7 @@ export default {
     saleHistory: ['date', 'output value'],
     codex: ['materials', 'sources', 'uses', 'research requirements'],
     farmSale: ['Advanced Research Points', 'next run’s setup'],
+    commerce: ['Quick Restock', 'Storage', 'Marketing'],
   },
   // 田地、畜牧、鱼塘、矿洞页存在空位时的页面情境提示，{slot} 为空位，{button} 为排产按钮。
   context: {
@@ -1164,6 +1171,12 @@ export default {
       pending: 'Order pending. If stocked, press 「Deliver Now」. Otherwise press 「Accept」.',
       // 用途：机器人·订单中心无订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
       none: 'No current orders. New orders will appear here.',
+    },
+    commerce: {
+      // 用途：机器人·商业页尚无已建商店｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      noShop: 'No open shops detected. Press 「Go Build」 to construct a shop on the map.',
+      // 用途：机器人·商业页有空仓商店可补货｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      restock: 'Empty shop detected with Warehouse stock available. Press 「Restock All Shops」.',
     },
   },
   // 各角色在自己页面的情境提示（help）。none：尚无设施；locked：尚无设施且该类无已解锁品种；empty：有空位；
@@ -1327,6 +1340,20 @@ export default {
         pending: 'Take a look. Stock ready? 「Deliver Now」. If short, 「Accept」.',
         // 用途：奥林·无订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
         none: 'We have no orders yet. Check back here in a little while.',
+      },
+    },
+    commerce: {
+      female: {
+        // 用途：蜜可·尚无已建商店｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        noShop: 'No shops on the street yet! Tap 「Go Build」 to open one and I’ll start ringing my bell!',
+        // 用途：蜜可·有空仓商店可补货｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        restock: 'Ding-a-ling—a shop just sold out! Hurry and tap 「Restock All Shops」!',
+      },
+      male: {
+        // 用途：克洛·尚无已建商店｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        noShop: 'We have no shops on the block yet. Tap 「Go Build」 to turn foot traffic into profit.',
+        // 用途：克洛·有空仓商店可补货｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        restock: 'A shop has run out of stock. Tap 「Restock All Shops」 so no foot traffic goes to waste.',
       },
     },
   },

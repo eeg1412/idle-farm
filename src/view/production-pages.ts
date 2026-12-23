@@ -4,6 +4,7 @@ import {
 } from '../game/world.ts';
 import { marketRate, marketUnitPrice } from '../game/market.ts';
 import { decorationGroups, pendingLines } from '../game/harbor.ts';
+import { commerceKinds, isCommerceKind } from '../game/production-lines.ts';
 import { houseKinds, isHouseKind } from '../game/house-catalog.ts';
 import { decorationUnlocked } from '../game/crop-decorations.ts';
 import { countDecorations, decorationAtLimit, decorationQuote } from '../game/decoration-economy.ts';
@@ -1733,9 +1734,15 @@ export function renderBuildManager(dlg) {
 export function drawPlotChoices(dlg,plot,returnKind) {
   const waiting = pendingLines(dlg.w);
   const existing = plot && dlg.w.decorations?.find(d => d.x === plot.x && d.z === plot.z);
-  const tabs = waiting.length ? ['pending', 'lines', 'houseTab', 'decor'] : ['lines', 'houseTab', 'decor'];
+  const tabs = waiting.length
+    ? ['pending', 'lines', 'commerceTab', 'houseTab', 'decor']
+    : ['lines', 'commerceTab', 'houseTab', 'decor'];
   const targetKind = returnKind ?? existing?.kind;
-  const fallbackTab = targetKind ? (isHouseKind(targetKind) ? 'houseTab' : 'decor') : tabs[0];
+  const fallbackTab = returnKind === 'commerceTab'
+    ? 'commerceTab'
+    : targetKind
+      ? (isCommerceKind(targetKind) ? 'commerceTab' : isHouseKind(targetKind) ? 'houseTab' : 'decor')
+      : tabs[0];
   const selected = tabs.includes(dlg.local.buildTab) ? dlg.local.buildTab : fallbackTab;
   // Let the banner use the active tab, including the initial selection on return from placement.
   dlg.local.buildTab = selected;
@@ -1779,6 +1786,10 @@ export function drawPlotChoices(dlg,plot,returnKind) {
     });
     dlg.text(t('harbor.decorHint'), {muted:true, fontSize:14});
   };
+  if (selected === 'commerceTab') {
+    drawDecorationCards(commerceKinds);
+    return;
+  }
   if (selected === 'houseTab') {
     drawDecorationCards(houseKinds);
     return;

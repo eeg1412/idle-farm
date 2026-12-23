@@ -1,6 +1,7 @@
 import { cropDecorationKinds } from './crop-decorations.ts';
 import { isHouseKind } from './house-catalog.ts';
 import { managerPassiveLevel } from './manager-affinity.ts';
+import { isShopKind, shopBuildPrice, shopKinds } from './shop-catalog.ts';
 
 // One permanent piece per purchase. Prices follow the order within each build tab.
 export const decorationPrices: Readonly<Record<string, bigint>> = Object.freeze({
@@ -31,6 +32,7 @@ export const decorationPrices: Readonly<Record<string, bigint>> = Object.freeze(
   anchor: 500n, bellTower: 500n, sailboat: 500n,
 
   parking: 1000n, tavern: 1000n,
+  ...Object.fromEntries(shopKinds.map((kind) => [kind, shopBuildPrice])),
 
   farmField: 1000n, farmPond: 1000n, farmRanch: 1000n,
 
@@ -49,6 +51,7 @@ export function decorationAtLimit(kind: string, placed: Record<string, bigint>):
   if (kind === 'parking') return count >= 24n;
   if (kind === 'tavern' || kind === 'tent') return count >= 12n;
   if (isHouseKind(kind)) return count >= 3n;
+  if (isShopKind(kind)) return count >= 1n;
   return false;
 }
 

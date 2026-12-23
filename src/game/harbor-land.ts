@@ -1,12 +1,15 @@
 // The original northern grid is followed by two independent waterfront wings.
 // Roads reserve four studs per side of a 48 x 32 building pad.
-export const district={halfWidth:168,front:-66,back:-386}
+export const currentHarborLayout=4
+export const legacyDistrictFront=-66
+export const northExpansionShift=40
+export const district={halfWidth:168,front:-106,back:-426}
 const columns=[-28,28,-84,84,-140,140]
 const blocks=[]
 for(let row=0;row<8;row++)for(const x of columns)blocks.push({x,z:district.front-20-40*row})
 const northernCount=blocks.length
 for(const x of [-84,84,-140,140]){
-  for(const z of [-32,8])blocks.push({x,z})
+  for(const z of [-32,8,-86])blocks.push({x,z})
   blocks.push({x,z:-59,strip:true})
 }
 export const sections:readonly any[]=Object.freeze(blocks.map(Object.freeze))
@@ -37,8 +40,18 @@ const priorGrid=new Map(legacy.map(p=>[key(p),p]))
 const oldTown=new Set(formerCenter.map(key))
 const newGrid=new Set(coastalPlots.map(key))
 
+export function migrateNorthPlots(entries,version){
+  if(version===currentHarborLayout)return entries
+  if(!Array.isArray(entries)||![1,2,3].includes(version))return null
+  return entries.map(item=>{
+    if(!item||typeof item!=='object'||Array.isArray(item)||!Number.isInteger(item.z))return item
+    return item.z<legacyDistrictFront?{...item,z:item.z-northExpansionShift}:{...item}
+  })
+}
+
 export function migratePlots(entries,version){
-  if(version===3)return entries
+  if(version===currentHarborLayout)return entries
+  if(version===3)return migrateNorthPlots(entries,version)
   if(!Array.isArray(entries)||entries.length>legacy.length||![1,2].includes(version))return null
   const seen=new Set(),used=new Set()
   const output=[]
@@ -54,7 +67,7 @@ export function migratePlots(entries,version){
     seen.add(key(pos))
     const entry={...item,source:pos}
     if(pos.z< -50){
-      entry.x=pos.x;entry.z=pos.z-16
+      entry.x=pos.x;entry.z=pos.z-16-northExpansionShift
       if(!newGrid.has(key(entry)))return null
       used.add(key(entry))
     }
@@ -66,7 +79,7 @@ export function migratePlots(entries,version){
   for(const entry of output){
     const pos=entry.source
     if(pos.z>=-50){
-      const x=pos.x,z=pos.z+(oldTown.has(key(pos))?-70:-104)
+      const x=pos.x,z=pos.z+(oldTown.has(key(pos))?-70:-104)-northExpansionShift
       let best=-1,cost=Infinity
       for(let i=0;i<available.length;i++){
         const p=available[i],d=(p.x-x)**2+(p.z-z)**2

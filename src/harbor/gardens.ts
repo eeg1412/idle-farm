@@ -339,21 +339,22 @@ export function lamp(k:Kit,lenses:Kit,lights:[number,number,number,number][],x:n
       break
     }
     case 4: {
+      const armX=1.41*direction
       p.box(0,0,0,.865,.61,.865,earth)
       p.box(0,.61,0,.527,4.88,.527,oak)
       for(const h of [.67,1.98,3.68,4.79])p.box(0,h,0,.57,.157,.57,0xd59a56)
       p.box(0,5.36,0,.616,.271,.616,earth)
-      p.box(.826,4.94,0,1.94,.218,.238,oak)
-      p.bar(.17,3.84,0,1.15,5.04,.089,earth)
-      p.round(1.41,4.88,0,.158,.229,iron)
-      p.bar(1.41,4.9,0,1.41,4.52,.073,steel)
-      for(const s of sides)p.bar(1.41,4.62,0,1.41+s*.247,4.31,.057,iron)
-      p.round(1.41,4.25,0,.337,.168,steel,.337*.5)
-      p.round(1.41,4.154,0,.43,.112,iron)
-      glass.round(1.41,3.36,0,.3,.794,warm)
-      for(const s of sides)for(const t of sides)p.round(1.41+.25*s,3.36,.25*t,.052,.794,iron)
-      p.round(1.41,3.22,0,.417,.14,iron)
-      glow(1.41,3.76)
+      p.box(.826*direction,4.94,0,1.94,.218,.238,oak)
+      p.bar(.17*direction,3.84,0,1.15*direction,5.04,.089,earth)
+      p.round(armX,4.88,0,.158,.229,iron)
+      p.bar(armX,4.9,0,armX,4.52,.073,steel)
+      for(const s of sides)p.bar(armX,4.62,0,armX+s*.247,4.31,.057,iron)
+      p.round(armX,4.25,0,.337,.168,steel,.337*.5)
+      p.round(armX,4.154,0,.43,.112,iron)
+      glass.round(armX,3.36,0,.3,.794,warm)
+      for(const s of sides)for(const t of sides)p.round(armX+.25*s,3.36,.25*t,.052,.794,iron)
+      p.round(armX,3.22,0,.417,.14,iron)
+      glow(armX,3.76)
       break
     }
     case 5: {

@@ -1005,6 +1005,8 @@ export default {
       farmSale: 'Übergabe bereit. Erwartete Premium-Forschungspunkte und Einstellungen für die nächste Runde prüfen.',
       // 用途：机器人·设置页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       settings: 'Einstellungen geladen. Ton und Spielstand können verwaltet werden.',
+      // 用途：机器人·商业页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      commerce: 'Handelsübersicht geladen. Mit 「Auffüllen」 bestücken oder 「Lager」 und 「Marketing」 je Laden ausbauen.',
     },
     female: {
       // 用途：女管理员·成就页介绍（管理员气泡）｜上限：多行，单段全角 33／半角 60
@@ -1021,6 +1023,8 @@ export default {
       farmSale: 'Prüf vorab die erwarteten Premium-Forschungspunkte und die Einstellungen für die nächste Runde.',
       // 用途：瑟菈·设置页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       settings: 'Hier kannst du den Ton einstellen und den Spielstand verwalten.',
+      // 用途：蜜可·商业页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      commerce: 'Mit 「Auffüllen」 füllst du die Regale fix, und bei jedem Laden kannst du 「Lager」 und 「Marketing」 ausbauen!',
     },
     male: {
       // 用途：男管理员·成就页介绍（管理员气泡）｜上限：多行，单段全角 33／半角 60
@@ -1037,6 +1041,8 @@ export default {
       farmSale: 'Schau dir erst die Premium-Forschungspunkte und die Einstellungen für die nächste Runde an. Verkaufen wir?',
       // 用途：斐洛·设置页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       settings: 'Ton ändern oder Spielstand laden und sichern? Hier geht beides!',
+      // 用途：克洛·商业页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      commerce: 'Die Zahlen stehen. Mit 「Auffüllen」 bestückst du die Regale und baust 「Lager」 sowie 「Marketing」 gezielt aus.',
     },
   },
   // 用途：页面介绍中额外标红的关键词，须与对应介绍正文中的写法一致（未出现的词不显示）｜上限：每项全角 6／半角 12
@@ -1049,6 +1055,7 @@ export default {
     saleHistory: ['Zeitpunkt', 'Produktionswert'],
     codex: ['Material', 'Quellen', 'Verwendung', 'Forschungsvoraussetzungen'],
     farmSale: ['Premium-Forschungspunkte', 'Einstellungen für die nächste Runde'],
+    commerce: ['Auffüllen', 'Lager', 'Marketing'],
   },
   // 田地、畜牧、鱼塘、矿洞页存在空位时的页面情境提示，{slot} 为空位，{button} 为排产按钮。
   context: {
@@ -1165,6 +1172,12 @@ export default {
       pending: 'Auftrag offen. Bei Vorrat 「Jetzt liefern」, sonst 「Annehmen」.',
       // 用途：机器人·订单中心无订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
       none: 'Auftragsliste leer. Neue Aufträge erscheinen hier.',
+    },
+    commerce: {
+      // 用途：机器人·商业页尚无已建商店｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      noShop: 'Kein offener Laden erkannt. 「Zum Bau」 drücken und einen Laden auf der Karte bauen.',
+      // 用途：机器人·商业页有空仓商店可补货｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      restock: 'Leerer Laden bei verfügbarem Lagerbestand erkannt. 「Alle Läden auffüllen」 drücken.',
     },
   },
   // 各角色在自己页面的情境提示（help）。none：尚无设施；locked：尚无设施且该类无已解锁品种；empty：有空位；
@@ -1328,6 +1341,20 @@ export default {
         pending: 'Ware da? Tipp auf 「Jetzt liefern」, sonst auf 「Annehmen」.',
         // 用途：奥林·无订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
         none: 'Noch keine Aufträge. Schau in Ruhe später wieder vorbei.',
+      },
+    },
+    commerce: {
+      female: {
+        // 用途：蜜可·尚无已建商店｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        noShop: 'Auf der Straße steht noch kein Laden! Tipp auf 「Zum Bau」 für den ersten, dann klingel ich gleich die Gäste herbei!',
+        // 用途：蜜可·有空仓商店可补货｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        restock: 'Klingeling – ein Laden ist leergekauft! Schnell auf 「Alle Läden auffüllen」 tippen!',
+      },
+      male: {
+        // 用途：克洛·尚无已建商店｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        noShop: 'Noch kein Laden im Viertel. Über 「Zum Bau」 errichtest du den ersten, damit die Laufkundschaft Umsatz bringt.',
+        // 用途：克洛·有空仓商店可补货｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        restock: 'Ein Laden ist ausverkauft. Tipp auf 「Alle Läden auffüllen」, damit keine Kundschaft leer ausgeht.',
       },
     },
   },

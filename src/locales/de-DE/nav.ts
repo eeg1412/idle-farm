@@ -45,6 +45,8 @@ export default {
   orders: 'Aufträge',
   // 用途：右上菜单格子名称、顶栏页名｜上限：全角 6／半角 10
   merchant: 'Wanderhändler',
+  // 用途：右上菜单格子名称、顶栏页名｜上限：全角 6／半角 10
+  commerce: 'Handel',
   // 用途：行脚商页签（2 个分段按钮，每格文字区约 143px，23px 字）｜上限：全角 6／半角 11
   merchantBuy: 'Kaufen',
   // 用途：行脚商页签（2 个分段按钮，每格文字区约 143px，23px 字）｜上限：全角 6／半角 11

@@ -1,9 +1,12 @@
 // Onboarding copy: the task manager's opening lines and short per-task explanations (female / male voices).
-// The lines live in the language pack (onboarding.ts, orders.ts); each function reads them when called.
+// The lines live in the language pack (onboarding.ts, orders.ts, commerce.ts); each function reads them when called.
 import { hasText, t, tList } from '../i18n/index.ts';
+import { commerceTrafficBonus, shopMarkupBreakdown } from '../game/commerce.ts';
 import { facilityOffer } from '../game/world.ts';
+import { compact } from './numbers.ts';
 
 const voice = (gender) => (gender === 'male' ? 'male' : 'female');
+const formatBpMultiplier = (bp: number) => (bp / 10_000).toFixed(2);
 
 export function taskPageLines(gender) {
   return tList(`onboarding.taskPage.${voice(gender)}`);
@@ -48,7 +51,29 @@ const pageExplanationKeys = {
 
 // The line a page manager says for a 「？」 topic, in that manager's voice; null without text.
 // Topics without their own key here are order-page topics (orders.help.<topic>).
-export function pageExplanation(topic, gender) {
+export function pageExplanation(topic, gender, world?) {
+  if (topic === 'commerceMarkup') {
+    const key = `commerce.help.markup.${voice(gender)}`;
+    if (!hasText(key)) return null;
+    const markup = world ? shopMarkupBreakdown(world) : { baseBp: 0, techBp: 0, managerBp: 0, totalExtraBp: 0 };
+    return t(key, {
+      base: formatBpMultiplier(markup.baseBp),
+      tech: formatBpMultiplier(markup.techBp),
+      manager: formatBpMultiplier(markup.managerBp),
+      total: formatBpMultiplier(markup.totalExtraBp),
+    });
+  }
+  if (topic === 'commerceSpeed') {
+    const key = `commerce.help.speed.${voice(gender)}`;
+    if (!hasText(key)) return null;
+    const traffic = world ? commerceTrafficBonus(world) : { parking: 0, tavern: 0, tent: 0, bonusBp: 0, multiplierBp: 10_000 };
+    return t(key, {
+      parking: compact(traffic.parking),
+      tavern: compact(traffic.tavern),
+      tent: compact(traffic.tent),
+      percent: compact(Math.round(traffic.bonusBp / 100)),
+    });
+  }
   const base = pageExplanationKeys[topic];
   if (!base) return orderExplanation(topic, gender);
   const key = `${base}.${voice(gender)}`;

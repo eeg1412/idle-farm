@@ -10,8 +10,10 @@ import { forestTunnels,tunnelSites } from './forest-tunnels'
 import { hillBricks } from './forest-hills'
 import { tunnelLength } from './traffic-network'
 import { sections } from '../game/harbor-land.ts'
+import { isShopKind } from '../game/shop-catalog.ts'
 import { forest } from './forest'
 import { bush,flower } from './gardens'
+import { buildNorthParks } from './north-parks'
 
 const grass=0x93ca50
 
@@ -153,6 +155,42 @@ export function* buildCoast(lamp:StreetLight) {
   const lawn=new Kit()
   // The east-west lane centred at -66 already covers the first two rows.
   lawn.flat(0,-.14,-57,96,.14,14,0x8bc451)
+  // Flat commercial expansion lot between the -66 and -106 east-west roads.
+  // Central bays (-26..26) and both northern rear yards (-104..-86) host the four north parks.
+  lawn.flat(0,-.14,-86,52,.14,36,0x8bc451)
+  lawn.flat(-37,-.14,-95,22,.14,18,0x8bc451)
+  lawn.flat(37,-.14,-95,22,.14,18,0x8bc451)
+  // Compact stone forecourt and walkway for the western Commerce Hall (-36, -76)
+  // and eastern Construction Management Hall (36, -76).
+  const commercePearl=[0xe2d7c6,0xeadfcc,0xe6d9c2,0xede2ce]
+  for(const side of [-1,1]){
+    const hallX=36*side
+    const xStart=side<0?-47:27
+    const xEnd=side<0?-26:48
+    for(let z=-85;z<-68;z+=2)for(let x=xStart;x<xEnd;x+=2){
+      const dx=Math.abs(x-hallX)
+      const forecourt=z>=-72&&dx<8
+      const walkway=dx<2&&z>=-76
+      const i=Math.abs(Math.floor(x*4.71+z*8.54+x*z*.36))%4
+      const color=(forecourt||walkway)?commercePearl[i]:0x8bc451
+      lawn.flat(x,-.14,z,1.974,.14,1.974,color)
+    }
+  }
+  // Flanking lamps, flower beds, rear fence and trees stay clear of the inspector paths and -66 road.
+  lamp(promenade,-42.5,-71.5,2)
+  lamp(promenade,-29.5,-71.5,2)
+  flower(promenade,-44.5,-76,1,.92)
+  flower(promenade,-29,-76,4,.9)
+  promenade.fence(-36,0,-85.5,5,false,0xfff3d9)
+  woods.plant(-45.5,-80.5,1,.92,11)
+  woods.plant(-29.5,-80.5,4,.9,13)
+  lamp(promenade,29.5,-71.5,2)
+  lamp(promenade,42.5,-71.5,2)
+  flower(promenade,44.5,-76,1,.92)
+  flower(promenade,29,-76,4,.9)
+  promenade.fence(36,0,-85.5,5,false,0xfff3d9)
+  woods.plant(45.5,-80.5,1,.92,17)
+  woods.plant(29.5,-80.5,4,.9,19)
   for(const s of [-1,1]){
     for(let i=0;i<8;i++){
       const x=s*(4.5+Math.round(i*5.6))
@@ -164,6 +202,14 @@ export function* buildCoast(lamp:StreetLight) {
     for(const x of [s*35.5,s*12.5])promenade.fence(x,0,-63.5,4,false,0xfff3d9)
     flower(promenade,s*4.5,-54,1,.94)
     lamp(promenade,s*19.5,-56.5,1)
+    // Extend the six-stud planted verge alongside the commercial expansion lot.
+    // Posts sit on stud centres from -102.5 to -69.5, clear of -106 and -66 roads.
+    promenade.fence(49.5*s,0,-86,11,true)
+    for(let z=-102;z<-68;z+=4){
+      lawn.flat(51*s,-.14,z,5.98,.14,3.98,0x8fc94d)
+      if((z+2)%12===0)bush(promenade,52*s,z+.5,1,.82)
+      else if((z+2)%12===-4)flower(promenade,52*s,z,4,.77)
+    }
     // A six-stud planted verge keeps production outside the town.
     // One continuous run between the original end posts at -61.5 and -34.5.
     promenade.fence(49.5*s,0,-48,9,true)
@@ -182,6 +228,8 @@ export function* buildCoast(lamp:StreetLight) {
   }
   roads.draw(lawn,roads.links)
   root.add(paving(lawn),promenade.build())
+  yield
+  root.add(buildNorthParks(woods.plant,lamp))
   yield
   // Cull each forest road independently of the central promenade.
   for(const tiles of roads.approaches){
@@ -267,9 +315,9 @@ export function* buildCoast(lamp:StreetLight) {
       if(i<0)continue
       if(!next.has(i))next.set(i,new Map())
       const entry=apron(lot)
-      // A tavern or tent guest crosses the outer verge as far as the seams on
-      // both sides. Leave space for the walker when turning onto them.
-      const halfSpan=(lot.kind==='tavern'||lot.kind==='tent')&&entry.dx ? plotWidth/2+walkerRadius
+      // A tavern, tent or roadside shop guest crosses the outer verge as far as
+      // the seams on both sides. Leave space for the walker when turning onto them.
+      const halfSpan=(lot.kind==='tavern'||lot.kind==='tent'||isShopKind(lot.kind??''))&&entry.dx ? plotWidth/2+walkerRadius
         : (entry.dx ? boardWidth : plotWidth)/2
       next.get(i)!.set(lot.x+','+lot.z+','+lot.turn+','+halfSpan,{...entry,halfSpan})
     }

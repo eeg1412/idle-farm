@@ -720,6 +720,89 @@ export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tic
       flowers(k,-3.5,.49,5.5)
       break
     }
+    case 'commerce': {
+      house(k,panes,{w:9,d:8,h:5.6,wall:milk,trim:butter,frame:teal,door:cherry,
+        footing:slate,opening:3.6})
+      // Two-tone emerald cornice deck with burgundy parapet and brass corner finials.
+      terrace(k,10,5.6,9,jade,cherry)
+      for(const sx of both) for(const sz of [-3.5,4.5]) {
+        k.cyl(sx*4.5,6.4,sz,.32,.35,brass)
+        k.stud(sx*4.5,6.75,sz,butter)
+      }
+      // Compact 6x5 upper mezzanine pavilion aligned on the stud grid.
+      k.tile(0,6,.5,6,5,milk,2.2)
+      for(const s of both) for(const vz of [-1.85,2.85])
+        k.box(s*2.85,6,vz,.34,2.2,.34,jade)
+      for(let i=-1;i<=1;i++) {
+        k.box(i*1.65,6.32,3.06,1.24,1.52,.2,teal)
+        panes.box(i*1.65,6.46,3.22,.94,1.22,.16,white)
+        k.box(i*1.65,7.84,3.12,1.42,.16,.26,brass)
+      }
+      for(const s of both) {
+        k.box(s*3.06,6.32,.5,.2,1.52,2.1,teal)
+        panes.box(s*3.2,6.46,.5,.14,1.22,1.74,white)
+      }
+      // Pitched emerald roof with central roof hatch along the stud-aligned ridge.
+      hatch=pitched(k,0,8.2,.5,6.6,5.4,1.9,jade,teal,brass,milk,false)
+      disk(k,0,8.95,2.74,.44,brass,.16)
+      disk(k,0,8.95,2.83,.26,cherry,.08)
+      // Emerald and burgundy striped ground-floor awning with brass valence.
+      k.box(0,5.16,4.62,9.1,.16,.2,brass)
+      awning(k,0,5.2,9,jade,cherry)
+      // Front-left flower box aligned to the ground plinth.
+      k.tile(-3.5,0,5.5,3,1,teal,.49)
+      flowers(k,-3.5,.49,5.5)
+      break
+    }
+    case 'construction': {
+      house(k,panes,{w:9,d:8,h:5.6,wall:0xd05c3b,trim:milk,frame:navy,door:oak,
+        footing:slate,opening:3.6})
+      // Navy cornice deck with golden parapet and timber corner posts.
+      terrace(k,10,5.6,9,navy,sun)
+      for(const sx of both) for(const sz of [-3.5,4.5]) {
+        k.cyl(sx*4.5,6.4,sz,.32,.34,oak)
+        k.stud(sx*4.5,6.74,sz,brass)
+      }
+      // Compact 6x5 timber-framed drafting loft aligned on the stud grid.
+      k.tile(0,6,.5,6,5,milk,2.2)
+      for(const s of both) for(const vz of [-1.85,2.85])
+        k.box(s*2.85,6,vz,.34,2.2,.34,oak)
+      for(let i=-1;i<=1;i++) {
+        k.box(i*1.65,6.32,3.06,1.24,1.52,.2,navy)
+        panes.box(i*1.65,6.46,3.22,.94,1.22,.16,white)
+        k.box(i*1.65,7.84,3.12,1.42,.16,.26,oak)
+      }
+      for(const s of both) {
+        k.box(s*3.06,6.32,.5,.2,1.52,2.1,navy)
+        panes.box(s*3.2,6.46,.5,.14,1.22,1.74,white)
+      }
+      // Pitched navy roof with golden eaves and central roof hatch.
+      hatch=pitched(k,0,8.2,.5,6.6,5.4,1.9,navy,slate,sun,milk,false)
+      // Golden compass/set-square emblem on the front gable.
+      disk(k,0,8.95,2.74,.48,navy,.16)
+      beam(k,-.32,8.66,0,9.26,2.86,.11,.08,brass)
+      beam(k,.32,8.66,0,9.26,2.86,.11,.08,brass)
+      k.box(0,8.62,2.86,.66,.11,.08,brass)
+      // Compact rooftop timber jib crane on the front-right terrace cell.
+      k.tile(3.5,6,3.5,1,1,oak,.4)
+      k.box(3.5,6.4,3.5,.42,2.4,.42,oak)
+      k.box(3.5,8.55,3.5,.56,.26,.56,brass)
+      beam(k,3.5,8.5,4.75,9.15,3.5,.28,.28,honey)
+      beam(k,3.5,7.6,4.35,8.75,3.5,.16,.18,cedar)
+      k.box(4.65,7.7,3.5,.1,1.35,.1,ink)
+      k.box(4.65,7.45,3.5,.28,.28,.28,sun)
+      // Navy and gold striped ground-floor awning with timber lintel.
+      k.box(0,5.16,4.62,9.1,.16,.2,oak)
+      awning(k,0,5.2,9,navy,sun)
+      // Front-left timber and blueprint rack aligned to the ground plinth.
+      k.tile(-3.5,0,5.5,3,1,slate,.42)
+      k.box(-3.5,.42,5.5,2.6,.34,.76,oak)
+      k.box(-3.5,.76,5.5,2.2,.32,.62,honey)
+      k.box(-4.2,1.08,5.5,.64,.34,.56,0xd05c3b)
+      k.box(-3.4,1.08,5.5,.64,.34,.56,sun)
+      k.cyl(-2.65,1.08,5.5,.2,.62,milk)
+      break
+    }
     case 'merchant':
     default: {
       house(k,panes,{w:9,d:8,h:5.2,wall:honey,trim:brass,frame:plum,door:oak,footing:cedar})

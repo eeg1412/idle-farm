@@ -1,9 +1,10 @@
 import { addresses, type TownSite } from '../harbor/addresses.ts';
 
-const signalLabels: Record<TownSite, string> = {
+const signalLabels: Record<TownSite | 'commerce', string> = {
   research: '研发', operations: '经营', warehouse: '仓库', merchant: '行脚商',
   processing: '料坊', tasks: '任务', orders: '订单中心', refining: '工房',
-  livestock: '畜牧', field: '田地', fish: '鱼塘', mine: '矿洞',
+  livestock: '畜牧', field: '田地', fish: '鱼塘', mine: '矿洞', commerce: '商业管理',
+  construction: '建造管理',
 };
 
 const inspectionSites: TownSite[] = ['field', 'livestock', 'fish', 'mine', 'processing', 'refining'];

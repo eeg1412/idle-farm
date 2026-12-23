@@ -1006,6 +1006,8 @@ export default {
       farmSale: 'Sẵn sàng bàn giao. Xem điểm NC cao cấp dự kiến và thiết lập vòng mới.',
       // 用途：机器人·设置页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       settings: 'Đã tải Cài đặt. Chỉnh âm thanh hoặc quản lý bản lưu.',
+      // 用途：机器人·商业页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      commerce: 'Đã tải tổng quan thương mại. Dùng 「Nhập nhanh」, hoặc nâng cấp 「Tồn kho」 và 「Tiếp thị」.',
     },
     female: {
       // 用途：女管理员·成就页介绍（管理员气泡）｜上限：多行，单段全角 33／半角 60
@@ -1022,6 +1024,8 @@ export default {
       farmSale: 'Bạn xem điểm NC cao cấp dự kiến và thiết lập vòng mới rồi hãy quyết.',
       // 用途：瑟菈·设置页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       settings: 'Bạn chỉnh âm thanh và quản lý bản lưu ở đây nhé.',
+      // 用途：蜜可·商业页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      commerce: 'Bạn bấm 「Nhập nhanh」 là đầy kệ ngay, còn nâng được 「Tồn kho」 và 「Tiếp thị」 nữa!',
     },
     male: {
       // 用途：男管理员·成就页介绍（管理员气泡）｜上限：多行，单段全角 33／半角 60
@@ -1038,6 +1042,8 @@ export default {
       farmSale: 'Xem điểm NC cao cấp dự kiến và thiết lập vòng mới rồi bàn xem có bán không!',
       // 用途：斐洛·设置页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       settings: 'Bạn muốn chỉnh âm thanh hay nhập, xuất bản lưu?',
+      // 用途：克洛·商业页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      commerce: 'Tôi tính sổ xong rồi. Bạn bấm 「Nhập nhanh」 để bày hàng, hoặc nâng 「Tồn kho」 và 「Tiếp thị」.',
     },
   },
   // 用途：页面介绍中额外标红的关键词，须与对应介绍正文中的写法一致（未出现的词不显示）｜上限：每项全角 6／半角 12
@@ -1050,6 +1056,7 @@ export default {
     saleHistory: ['ngày bán', 'giá trị sản xuất'],
     codex: ['nguyên liệu', 'nguồn', 'công dụng', 'điều kiện nghiên cứu'],
     farmSale: ['điểm NC cao cấp', 'thiết lập vòng mới'],
+    commerce: ['Nhập nhanh', 'Tồn kho', 'Tiếp thị'],
   },
   // 田地、畜牧、鱼塘、矿洞页存在空位时的页面情境提示，{slot} 为空位，{button} 为排产按钮。
   context: {
@@ -1166,6 +1173,12 @@ export default {
       pending: 'Có đơn chưa nhận. Đủ hàng bấm 「Giao ngay」, nếu thiếu bấm 「Nhận đơn」.',
       // 用途：机器人·订单中心无订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
       none: 'Danh sách đang trống. Đơn mới sẽ hiện ở đây.',
+    },
+    commerce: {
+      // 用途：机器人·商业页尚无已建商店｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      noShop: 'Không phát hiện cửa hàng đang mở. Bấm 「Đến xây dựng」 để xây trên bản đồ.',
+      // 用途：机器人·商业页有空仓商店可补货｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      restock: 'Có cửa hàng trống kệ và kho tổng còn hàng. Bấm 「Nhập nhanh mọi tiệm」.',
     },
   },
   // 各角色在自己页面的情境提示（help）。none：尚无设施；locked：尚无设施且该类无已解锁品种；empty：有空位；
@@ -1329,6 +1342,20 @@ export default {
         pending: 'Bạn xem kỹ. Đủ hàng 「Giao ngay」, thiếu thì 「Nhận đơn」.',
         // 用途：奥林·无订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
         none: 'Chưa có đơn. Đơn mới sẽ hiện ở đây, bạn ghé lại sau nhé.',
+      },
+    },
+    commerce: {
+      female: {
+        // 用途：蜜可·尚无已建商店｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        noShop: 'Phố còn chưa mở tiệm kìa! Bạn bấm 「Đến xây dựng」 dựng tiệm đi, mình lắc chuông mời khách ngay!',
+        // 用途：蜜可·有空仓商店可补货｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        restock: 'Keng keng—— có tiệm bán sạch rồi! Bạn mau bấm 「Nhập nhanh mọi tiệm」 nhé!',
+      },
+      male: {
+        // 用途：克洛·尚无已建商店｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        noShop: 'Khu phố chưa có cửa hàng nào. Bạn bấm 「Đến xây dựng」 mở tiệm đầu tiên để đón khách.',
+        // 用途：克洛·有空仓商店可补货｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        restock: 'Có cửa hàng đã bán hết hàng. Bạn bấm 「Nhập nhanh mọi tiệm」, đừng lãng phí lượng khách.',
       },
     },
   },

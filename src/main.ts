@@ -14,6 +14,10 @@ import { localCalendarDay, resetMarket } from './game/market.ts';
 import { buyMerchant, reserveMerchantSale, restockMerchant, sellMerchant, visitMerchant } from './game/merchant.ts';
 import { claimExpedition, loadExpeditionCargo, rushExpedition, startExpedition } from './game/expedition.ts';
 import { acceptOrder, deliverOfferedOrder, replaceOrder, rushOrder, rushChallengeCooldown } from './game/orders.ts';
+import {
+  depositToShop, withdrawFromShop, restockShop, restockAllShops,
+  setShopRestockStrategy, upgradeShopStorage, upgradeShopMarketing,
+} from './game/commerce.ts';
 import { applyOrderLines } from './game/order-plan.ts';
 import { applyAutoLines, validAutoPlanSettings } from './game/auto-plan.ts';
 import {
@@ -145,6 +149,13 @@ const actions: any = {
   buyMerchant, sellMerchant, restockMerchant, visitMerchant,
   loadExpeditionCargo, startExpedition, claimExpedition, rushExpedition,
   ...orderActions,
+  depositToShop: (draft, shopKind, itemId, count) => depositToShop(draft, shopKind, itemId, count) > 0n,
+  withdrawFromShop: (draft, shopKind, itemId, count) => withdrawFromShop(draft, shopKind, itemId, count) > 0n,
+  restockShop: (draft, shopKind, strategy?) => restockShop(draft, shopKind, strategy).added > 0n,
+  restockAllShops: (draft) => restockAllShops(draft).added > 0n,
+  setShopRestockStrategy,
+  upgradeShopStorage,
+  upgradeShopMarketing,
   giftManager, giftAllManagers, claimManagerGift, claimAllManagerGifts, switchManagerAppearance,
   useCapsules, claimTaskCapsules, rushOrder, rushChallengeCooldown, applyOrderLines, applyAutoLines, completeIntro,
   claimEstateSurprise,
@@ -166,6 +177,14 @@ if (__DEV_TEST_MODE__) {
 const px = (value) => Number.parseFloat(value) || 0;
 const copySlots = (groups) => Object.fromEntries(Object.entries(groups).map(([kind, slots]: [string, any]) =>
   [kind, slots.map((slot) => ({ ...slot }))]));
+function copyCommerce(commerce) {
+  if (!commerce) return commerce;
+  const shops = {};
+  for (const [kind, shop] of Object.entries(commerce.shops ?? {}) as [string, any][]) {
+    shops[kind] = { ...shop, stock: { ...(shop?.stock ?? {}) } };
+  }
+  return { ...commerce, shops };
+}
 // Copy the mutable parts used by production projections, foreground saves and transient reservation changes.
 // Advance and restart replace slot batch/planting/mining objects, write inventory and stats.produced
 // entries, and replace top-level fields, including merchant and ledger. The calendar, estate surprise and
@@ -178,6 +197,7 @@ function projectWorld(source) {
     stats: { ...source.stats, produced: { ...source.stats.produced } },
     facilities: copySlots(source.facilities),
     stations: copySlots(source.stations),
+    ...(source.commerce ? { commerce: copyCommerce(source.commerce) } : {}),
   };
 }
 function clearProductionAmbience() {
@@ -475,6 +495,21 @@ function showOffline() {
         cell.row(itemName(id), (amount > 0n ? '+' : '') + compact(amount), { icon: id });
       });
     }
+    const shopRevenue = report.shopRevenue ?? 0n;
+    const shopSoldEntries = Object.entries(report.shopSold ?? {});
+    if (shopRevenue > 0n || shopSoldEntries.length) {
+      ui.heading(t('boot.offline.shopSales'));
+      if (shopRevenue > 0n) {
+        ui.row(t('boot.offline.shopRevenue'), '+' + compact(shopRevenue), {
+          icon: 'coin', valueIcon: true, iconBeforeValue: true, tone: 'green',
+        });
+      }
+      if (shopSoldEntries.length) {
+        ui.scrollList(shopSoldEntries, (cell, [id, amount]) => {
+          cell.row(itemName(id), '-' + compact(amount), { icon: id });
+        });
+      }
+    }
     ui.button(t('common.gotIt'), ui.close, { tone: 'gold' });
   }, { center: true, flow: 'offline-report', available: (current) => current?.pendingOffline?.id === report.id, onClose: () => {
     const anchor = performance.now();
@@ -670,6 +705,13 @@ function feedback(name, args, revenueBefore, after, actionResult, researchBefore
   }
   if (name === 'clearProductionBatch') return { float: t('boot.toast.cleared') };
   if (name === 'reserve') return { float: t('boot.toast.reserveSaved') };
+  if (name === 'upgradeShopStorage') return { float: t('commerce.toast.storageUpgraded'), sound: 'success' };
+  if (name === 'upgradeShopMarketing') return { float: t('commerce.toast.marketingUpgraded'), sound: 'success' };
+  if (name === 'restockShop') return { float: t('commerce.toast.restocked'), sound: 'success' };
+  if (name === 'restockAllShops') return { float: t('commerce.toast.restockedAll'), sound: 'success' };
+  if (name === 'depositToShop') return { float: t('commerce.toast.deposited'), sound: 'success' };
+  if (name === 'withdrawFromShop') return { float: t('commerce.toast.withdrawn'), sound: 'success' };
+  if (name === 'setShopRestockStrategy') return { sound: 'success' };
   return {};
 }
 
@@ -732,7 +774,7 @@ function dispatch(name, ...args) {
         }
         if (name === 'claimAllManagerGifts') return { ok: false, message: joinToast(t('boot.toast.giftsChanged'), toast) };
         const message = ['sell', 'sellBatch', 'sellFarm', 'drawQuality', 'upgradeProductionBatch',
-          'deliverOrder', 'deliverOfferedOrder', 'rushExpedition'].includes(name)
+          'deliverOrder', 'deliverOfferedOrder', 'rushExpedition', 'upgradeShopStorage', 'upgradeShopMarketing'].includes(name)
           ? t('boot.toast.quoteChanged') : t('boot.toast.conditionChanged');
         return { ok: false, message: joinToast(message, toast) };
       }

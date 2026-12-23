@@ -728,6 +728,62 @@
         },
         "faceBoundsStatus": "estimated"
       }
+    },
+    {
+      "id": "commerce-female",
+      "role": "commerce",
+      "gender": "female",
+      "path": "art/loading/scenes/commerce-female.webp",
+      "source": "assets/source/art/loading/solo/commerce/female.png",
+      "width": 1024,
+      "height": 1536,
+      "faceBounds": {
+        "x": 408,
+        "y": 420,
+        "width": 204,
+        "height": 200
+      },
+      "faceBoundsStatus": "reviewed-source",
+      "landscape": {
+        "path": "art/loading/scenes-landscape/commerce-female.webp",
+        "width": 2048,
+        "height": 1152,
+        "faceBounds": {
+          "x": 944,
+          "y": 318,
+          "width": 158,
+          "height": 156
+        },
+        "faceBoundsStatus": "estimated"
+      }
+    },
+    {
+      "id": "commerce-male",
+      "role": "commerce",
+      "gender": "male",
+      "path": "art/loading/scenes/commerce-male.webp",
+      "source": "assets/source/art/loading/solo/commerce/male.png",
+      "width": 1024,
+      "height": 1536,
+      "faceBounds": {
+        "x": 406,
+        "y": 392,
+        "width": 196,
+        "height": 196
+      },
+      "faceBoundsStatus": "reviewed-source",
+      "landscape": {
+        "path": "art/loading/scenes-landscape/commerce-male.webp",
+        "width": 2048,
+        "height": 1152,
+        "faceBounds": {
+          "x": 930,
+          "y": 322,
+          "width": 180,
+          "height": 174
+        },
+        "faceBoundsStatus": "estimated"
+      }
     }
   ]
 }

@@ -249,6 +249,8 @@ export default {
     materials: "Matériaux de la recette",
     // 用途：配方卡标题右侧说明，参数为已格式化数字（约 130px，14px 字）｜上限：全角 9／半角 16
     materialsAside: "{kinds} types · {count} u.",
+    // 用途：图鉴详情与仓库物品详情的可售商店标签行名（左列约 80px，16px 字）｜上限：全角 5／半角 10
+    sellableShops: "Boutiques",
   },
   achievements: {
     tabs: {
@@ -580,6 +582,8 @@ export default {
     // 用途：统计「现在」明细行名（行名区约 140px，16px 字）｜上限：全角 8／半角 15
     orderRevenue: "Recettes des commandes",
     // 用途：统计「现在」明细行名（行名区约 140px，16px 字）｜上限：全角 8／半角 15
+    shopRevenue: "Recettes commerciales",
+    // 用途：统计「现在」明细行名（行名区约 140px，16px 字）｜上限：全角 8／半角 15
     inventoryValue: "Valeur du stock",
     // 用途：统计订单卡行名（卡片内约 136px，16px 字）｜上限：全角 8／半角 15
     orders: "Commandes",
@@ -617,6 +621,8 @@ export default {
     ordersCompleted: "Commandes livrées",
     // 用途：统计「累计」明细行名（行名区约 140px，16px 字）｜上限：全角 8／半角 15
     lifetimeOrderRevenue: "Recettes cumulées des commandes",
+    // 用途：统计「累计」明细行名（行名区约 140px，16px 字）｜上限：全角 8／半角 15
+    lifetimeShopRevenue: "Recettes commerciales cumulées",
     // 用途：统计「累计」明细行名（行名区约 140px，16px 字）｜上限：全角 8／半角 15
     runs: "Manoirs vendus",
     // 用途：统计「累计」明细行名（行名区约 140px，16px 字）｜上限：全角 8／半角 15

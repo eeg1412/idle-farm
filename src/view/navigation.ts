@@ -1,9 +1,12 @@
+import { isShopKind } from '../game/shop-catalog.ts';
+
 const routes: Record<string, any> = {
   庄园: ['farm', { 田地: 'fields', 畜牧: 'livestock', 鱼塘: 'fish', 矿洞: 'mining' }],
   工坊: ['workshop', { 料坊: 'processing', 工房: 'refining' }],
   仓库: ['warehouse', {}],
   订单中心: ['orders', {}],
   行脚商: ['merchant', { 买入: 'buy', 卖出: 'sell', 远征: 'expedition' }],
+  商业: ['commerce', {}],
   研究: ['research', { 品种配方: 'recipes', 品质: 'quality', 经营改良: 'efficiency' }],
   经营: ['management', {}],
   角色管理: ['managers', {}],
@@ -41,6 +44,7 @@ export function gameHash(route) {
   const params = new URLSearchParams();
   if (Object.hasOwn(tabs, tab)) params.set('tab', tabs[tab]);
   if (route.id) params.set('item', route.id);
+  if (page === '商业' && route.shop && isShopKind(route.shop)) params.set('shop', route.shop);
   if (route.dialog) params.set('dialog', route.dialog);
   const query = params.toString();
   return '#/' + slug + (query ? '?' + query : '');
@@ -58,10 +62,12 @@ export function parseGameHash(hash) {
   const [page, [, tabs]] = Object.entries(routes).find(([, [path]]) => path === slug) ?? ['庄园', routes.庄园];
   const value = params.get('tab');
   const tab = page === '行脚商' && value === 'give' ? '卖出' : Object.keys(tabs).find((label) => tabs[label] === value);
+  const rawShop = params.get('shop') ?? '';
   return {
     page,
     tab,
     id: /^[A-Z]{1,3}[0-9]{2,3}$/.test(params.get('item') ?? '') ? params.get('item') : undefined,
+    shop: page === '商业' && isShopKind(rawShop) ? rawShop : undefined,
   };
 }
 

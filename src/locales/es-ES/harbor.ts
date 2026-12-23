@@ -9,6 +9,8 @@ export default {
       houseTab: 'Elige una mansión. ¡Luego entra y trazo el círculo mágico!',
       // 用途：妮娅的装饰横幅提示｜上限：全角 30／半角 60
       decor: '¡Lo calculé! Usa adornos en stock y no gastarás conchas.',
+      // 用途：妮娅的商业横幅提示｜上限：全角 30／半角 60
+      commerceTab: '¡Elige una tienda o zona turística y atrae visitas y ventas!',
       // 用途：点击旅店或帐篷缺停车场气泡时妮娅的说明｜上限：全角 30／半角 60
       needsParking: '¡Invoca un parking cerca para alojar a los turistas!',
     },
@@ -21,6 +23,8 @@ export default {
       houseTab: 'Elige una casa que te guste. Luego la decoramos con calma.',
       // 用途：赫曼的装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Tus adornos están a salvo. Ponlos cuando quieras.',
+      // 用途：赫曼的商业横幅提示｜上限：全角 30／半角 60
+      commerceTab: 'Elige tienda o turismo y busquemos una buena calle.',
       // 用途：点击旅店或帐篷缺停车场气泡时赫曼的说明｜上限：全角 30／半角 60
       needsParking: 'Con un parking cerca, los turistas podrán pasar la noche.',
     },
@@ -33,6 +37,8 @@ export default {
       houseTab: 'Seleccione casa y parcela. Al construirla, entre a decorar.',
       // 用途：夜班机器人装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Al colocar adornos se usa primero el stock.',
+      // 用途：夜班机器人商业横幅提示｜上限：全角 30／半角 60
+      commerceTab: 'Seleccione una tienda o instalación turística y una parcela.',
       // 用途：点击旅店或帐篷缺停车场气泡时夜班机器人的说明｜上限：全角 30／半角 60
       needsParking: 'Se requiere un parking cercano para alojar a los turistas.',
     },
@@ -365,6 +371,28 @@ export default {
   cropC86: 'Platicodón',
   // 用途：港口建造装饰卡与摆放面板的苦杏树名称（卡片文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
   cropC87: 'Almendro',
+  // 用途：港口建造弹窗商业页签（宽 88px，15px 字）｜上限：全角 5／半角 10
+  commerceTab: 'Comercio',
+  // 用途：港口建造弹窗商业烘焙甜品店卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  shopBakery: 'Pastelería',
+  // 用途：港口建造弹窗商业茶酒饮品店卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  shopBeverage: 'Té y bebidas',
+  // 用途：港口建造弹窗商业熟食料理店卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  shopDeli: 'Delicatessen',
+  // 用途：港口建造弹窗商业海味鲜品店卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  shopSeafood: 'Pescadería',
+  // 用途：港口建造弹窗商业草本药妆店卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  shopApothecary: 'Herbolario',
+  // 用途：港口建造弹窗商业织品服饰店卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  shopTextile: 'Ropa y telas',
+  // 用途：港口建造弹窗商业日用杂货店卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  shopGeneral: 'Bazar',
+  // 用途：港口建造弹窗商业珠宝工艺店卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  shopJewelry: 'Joyería',
+  // 用途：港口地块被商店占用时的顶部提示（宽 260px，14px 字）｜上限：全角 18／半角 33
+  shopBlocked: 'Mueve o guarda la tienda primero',
+  // 用途：放置或旋转 1×2 商店时空间不足或副格被占用的顶部提示（宽 260px，14px 字）｜上限：全角 18／半角 33
+  shopSpaceBlocked: 'La tienda necesita dos parcelas contiguas en la misma manzana',
   // 用途：港口建造弹窗房屋页签（宽 88px，15px 字）｜上限：全角 5／半角 10
   houseTab: 'Casas',
   // 用途：港口建造弹窗房屋装饰田园别墅卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10

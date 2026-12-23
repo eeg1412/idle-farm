@@ -213,6 +213,12 @@ export default {
     orderNegotiation: '일일 주문 교체 횟수',
     // 用途：订单溢价｜上限：全角 18／半角 32
     orderPremium: '고액·도전 주문 보상 배율',
+    // 用途：商业溢价｜上限：全角 18／半角 32
+    commerceMarkup: '상점 판매가 추가 배율 보너스',
+    // 用途：营销筹划｜上限：全角 18／半角 32
+    commerceMarketingDiscount: '상점 마케팅 업그레이드 장식 조개 할인',
+    // 用途：仓储统筹｜上限：全角 18／半角 32
+    commerceStorageDiscount: '상점 재고 업그레이드 장식 조개 할인',
   },
   finder: {
     // 用途：查找节点弹窗标题（18px，宽约 220px）｜上限：全角 12／半角 22

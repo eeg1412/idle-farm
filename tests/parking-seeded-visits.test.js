@@ -2,8 +2,10 @@ import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
 import { OrthographicCamera } from 'three'
 import { createServer } from 'vite'
+import { apron } from '../src/harbor/parking-apron.ts'
+import { tavernDoorZ } from '../src/harbor/tavern-layout.ts'
 
-let server, ParkingVisits, PassageBook, estateSeed, seededArrivals, parkingDrive, nextDriveTime, dawn, dusk
+let server, ParkingVisits, PassageBook, estateSeed, seededArrivals, stayPlan, parkingDrive, nextDriveTime, dawn
 before(async () => {
   server = await createServer({
     configFile:false,
@@ -13,9 +15,8 @@ before(async () => {
   ;({ ParkingVisits } = await server.ssrLoadModule('/src/harbor/parking-visits.ts'))
   ;({ PassageBook } = await server.ssrLoadModule('/src/harbor/passage-book.ts'))
   const timetable = await server.ssrLoadModule('/src/harbor/parking-seed.ts')
-  ;({ estateSeed, seededArrivals } = timetable)
+  ;({ estateSeed, seededArrivals, stayPlan } = timetable)
   dawn = 6*3600+timetable.dawnOffset
-  dusk = noon+timetable.parkingWindow({second:noon,sunrise:6*3600,sunset:18*3600}).remaining
   ;({ parkingDrive, nextDriveTime } = await server.ssrLoadModule('/src/harbor/parking-drive.ts'))
 })
 after(async () => { await server?.close() })
@@ -40,10 +41,10 @@ const camera = new OrthographicCamera(-600,600,600,-600,.1,1200)
 const daySeconds = 86400, noon = 12*3600+.125
 const runs = 3
 const clock = second => 4*daySeconds+second
-function dayAt(now) {
+function dayAt(now,sunset=18*3600) {
   const second = now%daySeconds
-  return {cycleIndex:96+Math.floor(now/daySeconds),second,sunrise:6*3600,sunset:18*3600,
-    night:second<=dawn || second>=dusk ? 1 : 0}
+  return {cycleIndex:96+Math.floor(now/daySeconds),second,sunrise:6*3600,sunset,
+    night:second<=dawn || second>=sunset+3600 ? 1 : 0}
 }
 
 function limits(visits) {
@@ -71,12 +72,13 @@ function limits(visits) {
   }
 }
 
-function loadEstate(account,places,second,random=.125) {
+function loadEstate(account,places,second,random=.125,prepare) {
   const now = clock(second)
   const original = structuredClone(places)
   const decorations = Object.freeze(places.map(d => Object.freeze({...d})))
   const lots = Object.freeze(decorations.filter(d => d.kind==='parking'))
   const book = new PassageBook()
+  prepare?.(book)
   const visits = new ParkingVisits(() => random,book)
   visits.index(lots,decorations)
   function frame(at,run=runs,age=Infinity) {
@@ -86,12 +88,14 @@ function loadEstate(account,places,second,random=.125) {
     limits(visits)
     assert.deepEqual(decorations,original)
   }
+  // Each frame uses up at least one candidate: at most two stays for each
+  // of six evenings and one tour in either bay of a lot.
   let frames = 0
   do {
     const before = visits.active.length
     frame(now)
     assert.ok(visits.active.length<=before+1)
-    assert.ok(++frames<=4*lots.length+8,'seed queue must drain across repeated frames')
+    assert.ok(++frames<=14*lots.length+1,'seed queue must drain across repeated frames')
   } while (visits.history)
   return {visits,book,now,frame,frames}
 }
@@ -122,6 +126,9 @@ function example(second,places,accept,booked) {
   }
   assert.fail('no matching parked trip in '+attempts+' candidate bookings at '+second)
 }
+
+// Only the first stay in the queue is certain to find its bay empty.
+const firstStay = (a,i,dawn) => i===0 && a.stayDawn!==undefined && stayPlan(a.seed,a.stayDawn).checkoutDawn>dawn
 
 // A seed's nominal age can outlast the last sight. Only compare walkers
 // who are actually out of the car throughout both sampled frames.
@@ -199,7 +206,7 @@ test('nearby reloads restore the same parked tour at the current point on its bo
 test('both sleepers keep the same room and car across refresh, then check out and leave together', () => {
   const places = [lot,tavern]
   const {account,scene,v} = example(noon,places,
-    a => a.stayDawn!==undefined && (((a.seed>>>16)^(a.seed>>>11))&1)===1,
+    (a,i) => firstStay(a,i,100) && (((a.seed>>>16)^(a.seed>>>11))&1)===1,
     car => car.passengers.length===2 && car.passengers.every(p => p.stay?.phase==='inside'))
   const reload = loadEstate(account,places,noon+.25,.875)
   const same = reload.visits.active.find(other => other.seed===v.seed)
@@ -228,11 +235,69 @@ test('both sleepers keep the same room and car across refresh, then check out an
   clearEstate(reload)
 })
 
+// Reopen the same trip just after its actual departure. A stayDawn
+// candidate can represent either an evening tour or a direct booking.
+function checkInbound(account,places,v,direct) {
+  const scene = loadEstate(account,places,v.entry.start-clock(0)+.25)
+  const car = scene.visits.active.find(other => other.seed===v.seed && other.bay===v.bay)
+  assert.ok(car?.started && !car.arrived)
+  assert.equal(car.entry.start,v.entry.start)
+  assert.equal(car.passengers.length,v.passengers.length)
+  assert.equal(car.exit.start===Infinity,direct)
+  for (const p of car.passengers) assert.equal(p.stay?.phase,direct ? 'approach' : undefined)
+  clearEstate(scene)
+}
+
+// Reopen while the same party is still sightseeing. The room is only booked
+// once the first visitor has finished, as on a visit seen from the start.
+function checkTouring(account,places,v) {
+  const arrival = v.entry.start+v.entry.drive.duration
+  const scene = loadEstate(account,places,arrival-clock(0)+30)
+  const {visits,frame} = scene
+  const car = visits.active.find(other => other.seed===v.seed && other.bay===v.bay)
+  assert.ok(car?.arrived && !car.leaving && Number.isFinite(car.exit.start))
+  assert.equal(car.entry.start,v.entry.start)
+  assert.ok(car.passengers.every(p => !p.stay && !p.returned))
+  const end = Math.min(...car.passengers.map(p => p.walk.route.sightsEndAt))
+  const until = Math.min(...car.passengers.map(p => p.walk.start+p.walk.route.duration))
+  assert.ok(end>scene.now)
+  visits.next = Infinity
+  frame(end-.1)
+  assert.ok(car.passengers.every(p => !p.stay))
+  for (let now=end;now<until && !car.passengers[0].stay;now+=2) frame(now)
+  assert.equal(car.exit.start,Infinity)
+  for (const [i,p] of car.passengers.entries()) {
+    const {tavern:inn,checkoutDawn,checkoutOffset} = v.passengers[i].stay
+    assert.equal(p.stay?.phase,'approach')
+    assert.deepEqual([p.stay.tavern,p.stay.checkoutDawn,p.stay.checkoutOffset],[inn,checkoutDawn,checkoutOffset])
+  }
+  clearEstate(scene)
+}
+
+test('a pre-23:00 stay candidate reloads in transit, then on its tour, and as a checked-in party later that night', () => {
+  const places = [lot,tavern,lamp], second = 23*3600
+  // Allow for the wait at the tunnel, the longest tour and the walk to the inn.
+  const {account,scene,v} = example(second,places,
+    (a,i) => firstStay(a,i,100) && a.stayDawn===100 && a.age>900 && a.age<4*3600,
+    car => car.passengers.every(p => p.stay?.phase==='inside'))
+  assert.ok(v.entry.start>=clock(19*3600) && v.entry.start<clock(second))
+  checkInbound(account,places,v,false)
+  checkTouring(account,places,v)
+  parked(scene,v)
+  assert.equal(v.exit.start,Infinity)
+  for (const p of v.passengers) {
+    assert.deepEqual(p.stay.tavern,tavern)
+    assert.equal(p.stay.checkoutDawn,100+p.stay.nights)
+  }
+  clearEstate(scene)
+})
+
 test('a post-midnight departure reloads with a direct room booking from the preceding evening', () => {
   const places = [lot,tavern,lamp], second = 4*3600
   const {account,scene,v} = example(second,places,
-    a => a.stayDawn===99 && a.age>600 && a.age<second,
+    (a,i) => firstStay(a,i,99) && a.stayDawn===99 && a.age>600 && a.age<second,
     car => car.passengers.every(p => p.stay?.phase==='inside'))
+  checkInbound(account,places,v,true)
   const reload = loadEstate(account,places,second+.25,.875)
   const same = reload.visits.active.find(other => other.seed===v.seed)
   assert.ok(same && same.style<24 && same.entry.start>clock(0))
@@ -251,9 +316,92 @@ test('a post-midnight departure reloads with a direct room booking from the prec
   clearEstate(reload)
 })
 
-test('a seeded coach dispatched before dusk needs ten local kinds and keeps all five touring beside an inn', () => {
-  const evening = dusk+10
-  const {account,scene,v} = example(evening,ten,a => a.coach && a.age>60 && a.age<450,
+// Stand in the inn's doorway for a while, so that nobody can check in.
+function blockDoor(from,to) {
+  const {x,z,dz} = apron(tavern), door = {x,z:z+dz*tavernDoorZ}
+  return book => book.set('staff',[{...door,at:from},{...door,at:to}])
+}
+
+const staysAt = (account,second) =>
+  seededArrivals(estateSeed(account,runs),[lot],dayAt(clock(second)),true).filter(a => a.stayDawn!==undefined)
+
+test('a failed evening check-in leaves the bay to the direct booking after 23:00', () => {
+  const places = [lot,tavern,lamp], second = 4*3600
+  const elevenPM = clock(-3600)
+  let attempts = 0
+  for (let i=1000;i<2024 && attempts<8;i++) {
+    const account = String(i), [evening,late,...rest] = staysAt(account,second)
+    // Both cars belong to the same evening and nobody older is in the bay.
+    // The evening car has finished its tour, given up on the doorway and
+    // driven off well before 23:00.
+    if (!late || rest.length || evening.stayDawn!==99 || late.stayDawn!==99 ||
+        clock(second)-evening.age>elevenPM-3600 || late.age<1200) continue
+    attempts++
+    const usual = loadEstate(account,places,second)
+    const checkedIn = usual.visits.active.some(v => v.seed===evening.seed)
+    if (checkedIn) assert.ok(!usual.visits.active.some(v => v.seed===late.seed))
+    clearEstate(usual)
+    const scene = loadEstate(account,places,second,.125,blockDoor(clock(-6*3600),elevenPM-1))
+    const {visits,book} = scene
+    assert.ok(!visits.active.some(v => v.seed===evening.seed))
+    const v = visits.active.find(v => v.seed===late.seed)
+    if (checkedIn && v) {
+      assert.ok(v.entry.start>=elevenPM)
+      parked(scene,v)
+      assert.equal(v.exit.start,Infinity)
+      for (const p of v.passengers) {
+        assert.equal(p.stay.phase,'inside')
+        assert.deepEqual(p.stay.tavern,tavern)
+        assert.equal(p.stay.checkoutDawn,99+p.stay.nights)
+        assert.deepEqual(p.walk.route.targets,[])
+      }
+      assert.deepEqual(new Set(book.entries.keys()),new Set(['staff',v]))
+    }
+    book.remove('staff')
+    clearEstate(scene)
+    if (checkedIn && v) return
+  }
+  assert.fail('no direct booking after a failed evening in '+attempts+' accounts')
+})
+
+test('a stay that has ended still keeps out the overlapping one, unless it could not check in', () => {
+  const places = [lot,tavern,lamp]
+  let attempts = 0
+  for (let i=1000;i<2024 && attempts<8;i++) {
+    const account = String(i), [old,later,...rest] = staysAt(account,noon)
+    if (!later || rest.length || old.stayDawn>=later.stayDawn ||
+        stayPlan(old.seed,old.stayDawn).checkoutDawn>100) continue
+    attempts++
+    const usual = loadEstate(account,places,noon)
+    const seeds = usual.visits.active.map(v => v.seed)
+    assert.ok(!seeds.includes(old.seed))
+    // Only the restored visits may keep anything booked.
+    const owners = new Set(usual.visits.active.flatMap(v => [v,...v.passengers]))
+    for (const owner of usual.book.entries.keys()) assert.ok(owners.has(owner))
+    clearEstate(usual)
+    // Close the doorway for the older car only, on its own evening.
+    const departed = clock(noon)-old.age
+    const scene = loadEstate(account,places,noon,.125,blockDoor(departed,departed+3600))
+    const {visits,book} = scene
+    assert.ok(!visits.active.some(v => v.seed===old.seed))
+    const v = visits.active.find(v => v.seed===later.seed)
+    const found = v && !seeds.includes(later.seed)
+    if (found) {
+      parked(scene,v)
+      assert.equal(v.exit.start,Infinity)
+      assert.ok(v.passengers.every(p => p.stay?.phase==='inside' && p.stay.checkoutDawn>100))
+    }
+    book.remove('staff')
+    clearEstate(scene)
+    if (found) return
+  }
+  assert.fail('no later stay depended on an ended one in '+attempts+' accounts')
+})
+
+function eveningCoach(evening) {
+  const {account,scene,v} = example(evening,ten,
+    // Leave out bays that a restored sleeper can claim first.
+    (a,_,all) => a.coach && a.age>60 && a.age<450 && !all.some(b => b.stayDawn!==undefined && b.bay===a.bay),
     (car,now) => car.style>=24 && walkingThrough(car,now+7.5))
   const below = loadEstate(account,nine,evening)
   assert.equal([...below.visits.stops.values()][0].allowCoach,false)
@@ -272,9 +420,12 @@ test('a seeded coach dispatched before dusk needs ten local kinds and keeps all 
   }
   departure(scene,v)
   clearEstate(scene)
-})
+}
 
-function dispatchCoachDraw(places,delayed=false,second=noon) {
+test('a seeded coach keeps all five touring when night falls', () => eveningCoach(19*3600+10))
+test('a seeded coach after dark still needs ten local kinds and never checks in', () => eveningCoach(20*3600+1800+.125))
+
+function dispatchCoachDraw(places,delayed=false,second=noon,sunset=18*3600) {
   const book = new PassageBook()
   const visits = new ParkingVisits(() => ((24-0x9e3779b1)>>>0)/0x100000000,book)
   const drive = parkingDrive(lot,0,false)
@@ -287,7 +438,7 @@ function dispatchCoachDraw(places,delayed=false,second=noon) {
   visits.index([lot],places===ten ? nine : ten)
   visits.index([lot],places)
   function frame(at) {
-    const day = dayAt(at)
+    const day = dayAt(at,sunset)
     visits.tick(at,day.second,day.night,camera,15,1,undefined,day)
     limits(visits)
   }
@@ -300,7 +451,18 @@ function dispatchCoachDraw(places,delayed=false,second=noon) {
   return {visits,book,now,frame,v}
 }
 
-test('a night draw at a coach-eligible lot books only a room-bound ordinary car', () => {
+test('the 17:30 draw can still dispatch a coach after a 16:00 sunset', () => {
+  const scene = dispatchCoachDraw(ten,false,17*3600+1800,16*3600)
+  const {v,frame} = scene
+  assert.equal(v.style,24)
+  assert.equal(v.passengers.length,5)
+  frame(v.entry.start+v.entry.drive.duration+.1)
+  assert.ok(v.arrived && Number.isFinite(v.exit.start))
+  assert.ok(v.passengers.every(p => !p.stay))
+  clearEstate(scene)
+})
+
+test('from 23:00 the same coach draw books only a room-bound ordinary car', () => {
   const scene = dispatchCoachDraw(ten,false,23*3600)
   const {v} = scene
   assert.equal(v.stop.allowCoach,true)

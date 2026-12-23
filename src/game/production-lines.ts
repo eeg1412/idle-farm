@@ -1,6 +1,8 @@
 import catalog from '../content/game-data.json' with { type: 'json' };
 import { cropDecorationKinds, cropDecorations } from './crop-decorations.ts';
 import { houseKinds, isHouseKind } from './house-catalog.ts';
+import { decorationFootprint } from './parking.ts';
+import { isShopKind, shopKinds } from './shop-catalog.ts';
 
 export const lineTechKeys = Object.freeze({
   C: 'cropLines', L: 'livestockLines', F: 'fishLines', M: 'miningLines',
@@ -29,10 +31,32 @@ export const decorationGroups = Object.freeze({
     'fountain', 'pond', 'rockery', 'statue', 'windmill',
     'lighthouse', 'waterwheel', 'sundial', 'birdbath', 'cascade', 'zenGarden', 'stonePagoda', 'anchor', 'bellTower', 'sailboat',
   ],
-  tourismTab: ['parking', 'tavern', 'tent'],
   farmTab: ['farmField', 'farmPond', 'farmRanch'],
 });
-export const decorationKinds = Object.freeze([...Object.values(decorationGroups).flat(), ...houseKinds]);
+export const commerceKinds = Object.freeze(['parking', 'tavern', 'tent', ...shopKinds]);
+const commerceKindSet: ReadonlySet<string> = new Set(commerceKinds);
+
+export function isCommerceKind(kind: string): boolean {
+  return typeof kind === 'string' && commerceKindSet.has(kind);
+}
+
+export function isNonSightDecoration(kind: string): boolean {
+  return isCommerceKind(kind) || isHouseKind(kind);
+}
+
+export function needsDecorationInstanceId(kind: string): boolean {
+  return isCommerceKind(kind) || isHouseKind(kind);
+}
+
+export function isProtectedDecoration(kind: string): boolean {
+  return isHouseKind(kind) || isShopKind(kind);
+}
+
+export const decorationKinds = Object.freeze([
+  ...Object.values(decorationGroups).flat(),
+  ...commerceKinds,
+  ...houseKinds,
+]);
 
 export function farmDecorKind(kind): 'C' | 'F' | 'L' | undefined {
   if (kind === 'farmField') return 'C';
@@ -54,10 +78,31 @@ export function decorationChoice(kind, choice, isUnlocked) {
   return Number.isInteger(stage) && stage >= 0 && stage <= 3 ? { variety, stage } : null;
 }
 
-import {coastalPlots as plots} from './harbor-land.ts';
+import { coastalPlots as plots, sections } from './harbor-land.ts';
 export {plots};
 const plotIndices = new Map(plots.map(({ x, z }, index) => [`${x},${z}`, index]));
 const plotIndex = ({ x, z }) => plotIndices.get(`${x},${z}`);
+const plotSections = new Map<string, number>();
+sections.forEach((section, sectionIndex) => {
+  if (section.strip) {
+    for (let i = 0; i < 6; i++) plotSections.set(`${section.x - 20 + i * 8},${section.z}`, sectionIndex);
+  } else {
+    for (let i = 0; i < 24; i++) {
+      plotSections.set(`${section.x - 20 + (i % 6) * 8},${section.z + 12 - Math.floor(i / 6) * 8}`, sectionIndex);
+    }
+  }
+});
+
+export function sameSection(a: { x: number, z: number }, b: { x: number, z: number }): boolean {
+  const sa = plotSections.get(`${a.x},${a.z}`);
+  return sa !== undefined && sa === plotSections.get(`${b.x},${b.z}`);
+}
+
+export function decorationCells(
+  decorations: readonly { kind: string, x: number, z: number, turn?: number }[] = [],
+): { x: number, z: number }[] {
+  return decorations.flatMap((item) => decorationFootprint(item.kind, item.x, item.z, item.turn ?? 0));
+}
 // Plot centers are measured from the town base at (0, -10) in src/harbor/town.ts townCenter().
 const distanceSquared = ({ x, z }) => x * x + (z + 10) ** 2;
 const compareGhosts = (a, b) => distanceSquared(a) - distanceSquared(b) || plotIndex(a) - plotIndex(b);
@@ -73,7 +118,7 @@ export function nearestLineGhost(world, kind) {
 // The plot nearest the town (ties by plot order) with no line, no remembered site and no decoration;
 // null when every plot is taken. Lines count where layoutOf places them, saved bricks included.
 export function nearestEmptyPlot(world) {
-  const taken = new Set([...layoutOf(world), ...(world.lineGhosts ?? []), ...(world.decorations ?? [])]
+  const taken = new Set([...layoutOf(world), ...(world.lineGhosts ?? []), ...decorationCells(world.decorations)]
     .map(({ x, z }) => `${x},${z}`));
   let nearest = null;
   for (const plot of plots) {
@@ -88,15 +133,26 @@ export function validPlacement(x, z, turn) {
     Number.isInteger(turn) && turn >= 0 && turn <= 3;
 }
 
+export function validDecorationPlacement(kind: string, x: number, z: number, turn: number): boolean {
+  const footprint = decorationFootprint(kind, x, z, turn);
+  if (!footprint.every((p) => validPlacement(p.x, p.z, turn))) return false;
+  for (let i = 1; i < footprint.length; i++) {
+    if (!sameSection(footprint[0], footprint[i])) return false;
+  }
+  return true;
+}
+
 // Fill missing legacy positions before any new grant. Both real lines and
 // remembered sites reserve their plots, even with a decoration underneath.
 function planLayout(world) {
   const layout = [];
   const occupied = new Set((world.lineGhosts ?? []).map(plotIndex));
   for (const item of world.decorations ?? []) {
-    if (isHouseKind(item.kind)) {
-      const idx = plotIndex(item);
-      if (idx !== undefined) occupied.add(idx);
+    if (isProtectedDecoration(item.kind)) {
+      for (const cell of decorationFootprint(item.kind, item.x, item.z, item.turn ?? 0)) {
+        const idx = plotIndex(cell);
+        if (idx !== undefined) occupied.add(idx);
+      }
     }
   }
   const saved = new Map();
@@ -140,7 +196,8 @@ export function layoutOf(world) {
 export function returnCoveredDecorations(world, layout) {
   if (!world.decorations?.length || !layout.length) return;
   const occupied = new Set(layout.map(plotIndex));
-  const remaining = world.decorations.filter(item => isHouseKind(item.kind) || !occupied.has(plotIndex(item)));
+  const remaining = world.decorations.filter((item) => isProtectedDecoration(item.kind) ||
+    decorationFootprint(item.kind, item.x, item.z, item.turn ?? 0).every((cell) => !occupied.has(plotIndex(cell))));
   if (remaining.length !== world.decorations.length) world.decorations = remaining;
 }
 

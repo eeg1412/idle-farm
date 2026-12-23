@@ -2,6 +2,7 @@ import catalog from '../content/game-data.json' with { type: 'json' };
 import { accountRandom } from './account-random.ts';
 import { appraisalMultiplierBasisPoints, delegationMilliseconds, discount, facilityYieldBasis, rate, unitPrice } from './advancement.ts';
 import { coinScale } from './coin-scale.ts';
+import { newCommerce, resetCommerceRun, settleCommerceElapsed } from './commerce.ts';
 import { achievementStatKeys, recordAchievementStat, recordDailyEvent } from './daily-task-pool.ts';
 import { synchronizeDailyTasks } from './daily-tasks.ts';
 import { countDecorations } from './decoration-economy.ts';
@@ -19,6 +20,7 @@ import {
 import { activeGuideTask } from './objectives.ts';
 import { emptyPlayGuides } from './play-guides.ts';
 import { appendLines, lineBounds, lineTechKeys, resetProductionLines } from './production-lines.ts';
+import { currentHarborLayout } from './harbor-land.ts';
 import { parkDecorations } from './harbor-parks.ts';
 import { recordProduction } from './production-notices.ts';
 import { newPrestigeLedger, prestigeLedgerOffer, productionContributionBatch, settlePrestigeLedger } from './prestige-ledger.ts';
@@ -381,13 +383,13 @@ export function newWorld(now = 0, accountSeed = now.toString(16).padStart(32, '0
   const day = localCalendarDay(now);
   const decorations = parkDecorations();
   const world = {
-    schemaVersion: worldSchemaVersion, harborLayout: 3, revision: 0, clockMs: 0, wallAnchorMs: now, coins: startingCoins,
+    schemaVersion: worldSchemaVersion, harborLayout: currentHarborLayout, revision: 0, clockMs: 0, wallAnchorMs: now, coins: startingCoins,
     decorations, decorationSequence: 0, decorationShells: 0n, decorationOwned: countDecorations(decorations),
     houseInteriors: {}, furnitureOwned: {}, furnitureSequence: 0, houseFloorsUnlocked: [], houseWallsUnlocked: [], houseDoorsUnlocked: [],
     inventory: {}, reserves: {}, unlocked: [...catalog.initial], quality: {}, tech: {},
     researchPoints: 0n, basicResearchPoints: 0n,
     accountSeed, qualityDraws: 0n, market: null, newItemBoosts: {}, merchant: newMerchant(day), expedition: newExpedition(day),
-    managers: newManagers(day), orders: newOrders(day), productionValue: 0n, completedRuns: 0, farmSaleHistory: [],
+    managers: newManagers(day), orders: newOrders(day), commerce: newCommerce(), productionValue: 0n, completedRuns: 0, farmSaleHistory: [],
     capsules: 0n, pendingTaskCapsules: 0n, challengeCapsuleItems: [],
     estateSurprise: newEstateSurprise(day),
     achievementStats: Object.fromEntries(achievementStatKeys.map((key) => [key, 0n])),
@@ -399,7 +401,8 @@ export function newWorld(now = 0, accountSeed = now.toString(16).padStart(32, '0
     researchManualsMerged: true,
     ...newPrestigeLedger(),
     stats: { produced: {}, sold: 0n, plots: 0n, revenue: 0n, warehouseRevenue: 0n, lifetimeRevenue: 0n,
-      ordersCompleted: 0n, orderRevenue: 0n, lifetimeOrderRevenue: 0n, boughtL: 0n, boughtF: 0n, boughtM: 0n },
+      ordersCompleted: 0n, orderRevenue: 0n, lifetimeOrderRevenue: 0n,
+      shopRevenue: 0n, lifetimeShopRevenue: 0n, boughtL: 0n, boughtF: 0n, boughtM: 0n },
     // Play guide choices are account-level: kept through farm sales (docs/tasks/2026-12-17-guided-play.md §8).
     playGuides: emptyPlayGuides(),
     taskRewards: [], legacyGuideCompleted: false, introPending: true, settings: { music: 0, sound: 0, pickerIconsOnly: false, giftAllMode: 'cap', giftAllEven: false,
@@ -748,6 +751,7 @@ export function advanceWorld(world, targetMs, {
   synchronizeOrders(world, startDay);
   synchronizeExpedition(world, startDay);
   let midnight = nextOrderMidnight(startMs, orderWallStartMs);
+  let lastCommerceClock = startMs;
   let completedAny = false;
   try {
     while (true) {
@@ -757,7 +761,10 @@ export function advanceWorld(world, targetMs, {
       const elapsed = eventAt - startMs;
       const eventWallAt = orderWallStartMs + elapsed;
       if (eventAt === midnight) {
+        settleCommerceElapsed(world, eventAt - lastCommerceClock);
+        lastCommerceClock = eventAt;
         const day = localCalendarDay(eventWallAt);
+        synchronizeMarket(world, day);
         synchronizeOrders(world, day);
         synchronizeExpedition(world, day);
         midnight = nextOrderMidnight(eventAt, eventWallAt);
@@ -793,6 +800,7 @@ export function advanceWorld(world, targetMs, {
     contributions.flush();
   }
   world.clockMs = targetMs;
+  settleCommerceElapsed(world, targetMs - lastCommerceClock);
   // Completions change stock and so real output; record the peak once per advance after settlement.
   if (completedAny) recordOrderCapacity(world);
 }
@@ -1271,10 +1279,12 @@ export function sellFarm(world, expectedOffer, soldAt = world.wallAnchorMs) {
   world.stats.revenue = 0n;
   world.stats.warehouseRevenue = 0n;
   world.stats.orderRevenue = 0n;
+  world.stats.shopRevenue = 0n;
   resetOrderRun(world);
   resetMerchantRun(world);
   resetManagerRun(world);
   resetExpeditionRun(world);
+  resetCommerceRun(world);
   // Estate surprise limits and cooldown belong to the account across farm sales.
   world.inventory = {};
   world.reserves = {};

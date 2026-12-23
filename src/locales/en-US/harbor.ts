@@ -9,6 +9,8 @@ export default {
       houseTab: 'Pick a manor! Once built, head in and I’ll cast my spell!',
       // 用途：妮娅的装饰横幅提示｜上限：全角 30／半角 60
       decor: 'I did the math! Placing stored decor costs no Decor Shells!',
+      // 用途：妮娅的商业横幅提示｜上限：全角 30／半角 60
+      commerceTab: 'Pick a shop or attraction to draw crowds and great sales!',
       // 用途：点击旅店或帐篷缺停车场气泡时妮娅的说明｜上限：全角 30／半角 60
       needsParking: 'Summon roadside Parking nearby so guests can stay!',
     },
@@ -21,6 +23,8 @@ export default {
       houseTab: 'Pick a house you like. Once built, let’s decorate inside.',
       // 用途：赫曼的装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Your decor’s tucked away. Put it back out anytime.',
+      // 用途：赫曼的商业横幅提示｜上限：全角 30／半角 60
+      commerceTab: 'Pick a shop or attraction and we’ll set it on a fine block.',
       // 用途：点击旅店或帐篷缺停车场气泡时赫曼的说明｜上限：全角 30／半角 60
       needsParking: 'Folks can stay if we add roadside Parking nearby.',
     },
@@ -33,6 +37,8 @@ export default {
       houseTab: 'Select a house and plot. Enter to decorate once built.',
       // 用途：夜班机器人装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Decor placement uses existing stock first.',
+      // 用途：夜班机器人商业横幅提示｜上限：全角 30／半角 60
+      commerceTab: 'Select a shop or attraction, then specify a valid plot.',
       // 用途：点击旅店或帐篷缺停车场气泡时夜班机器人的说明｜上限：全角 30／半角 60
       needsParking: 'Overnight guests require nearby roadside Parking.',
     },
@@ -357,6 +363,28 @@ export default {
   cropC86: 'Balloon flower',
   // 用途：港口建造装饰卡与摆放面板的苦杏树名称（卡片文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
   cropC87: 'Almond',
+  // 用途：港口建造弹窗商业页签（宽 88px，15px 字）｜上限：全角 5／半角 10
+  commerceTab: 'Commerce',
+  // 用途：港口建造弹窗商业烘焙甜品店卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  shopBakery: 'Bakery',
+  // 用途：港口建造弹窗商业茶酒饮品店卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  shopBeverage: 'Drink Shop',
+  // 用途：港口建造弹窗商业熟食料理店卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  shopDeli: 'Deli',
+  // 用途：港口建造弹窗商业海味鲜品店卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  shopSeafood: 'Seafood Shop',
+  // 用途：港口建造弹窗商业草本药妆店卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  shopApothecary: 'Apothecary',
+  // 用途：港口建造弹窗商业织品服饰店卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  shopTextile: 'Textile Shop',
+  // 用途：港口建造弹窗商业日用杂货店卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  shopGeneral: 'General Store',
+  // 用途：港口建造弹窗商业珠宝工艺店卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  shopJewelry: 'Jewelry Shop',
+  // 用途：港口地块被商店占用时的顶部提示（宽 260px，14px 字）｜上限：全角 18／半角 33
+  shopBlocked: 'Move or put away the shop first',
+  // 用途：放置或旋转 1×2 商店时空间不足或副格被占用的顶部提示（宽 260px，14px 字）｜上限：全角 18／半角 33
+  shopSpaceBlocked: 'Needs 2 adjacent plots on the same block',
   // 用途：港口建造弹窗房屋页签（宽 88px，15px 字）｜上限：全角 5／半角 10
   houseTab: 'Houses',
   // 用途：港口建造弹窗房屋装饰田园别墅卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10

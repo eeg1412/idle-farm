@@ -1,5 +1,5 @@
 export const managerIds = Object.freeze(['tasks', 'estate', 'livestock', 'field', 'mine', 'fish',
-  'processing', 'refining', 'warehouse', 'research', 'merchant', 'orders', 'construction', 'robot']);
+  'processing', 'refining', 'warehouse', 'research', 'merchant', 'orders', 'construction', 'commerce', 'robot']);
 export const managerDefaultGenders = Object.freeze({
   tasks: 'female',
   estate: 'male',
@@ -14,5 +14,6 @@ export const managerDefaultGenders = Object.freeze({
   merchant: 'female',
   orders: 'male',
   construction: 'female',
+  commerce: 'female',
   robot: 'female',
 });

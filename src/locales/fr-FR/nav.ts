@@ -46,6 +46,8 @@ export default {
   orders: "Commandes",
   // 用途：右上菜单格子名称、顶栏页名｜上限：全角 6／半角 10
   merchant: "Marchand",
+  // 用途：右上菜单格子名称、顶栏页名｜上限：全角 6／半角 10
+  commerce: "Commerce",
   // 用途：行脚商页签（2 个分段按钮，每格文字区约 143px，23px 字）｜上限：全角 6／半角 11
   merchantBuy: "Acheter",
   // 用途：行脚商页签（2 个分段按钮，每格文字区约 143px，23px 字）｜上限：全角 6／半角 11

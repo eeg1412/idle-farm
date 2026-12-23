@@ -56,6 +56,7 @@ const passiveEffects = {
   estate: (level) => ({ dailyCapBonus: 15 * level, startingCoinsBonusPercent: 10 * level }),
   tasks: (level) => ({ stepMs: 60_000 + 3_000 * level }),
   construction: (level) => ({ lineDiscountPercent: level, decorDiscountPercent: level }),
+  commerce: (level) => ({ markupBp: 500 * level }),
   robot: (level) => ({ rateBp: 100 * level }),
 };
 

@@ -917,6 +917,12 @@ export default {
     orderNegotiation: 'Thương lượng với khách',
     // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
     orderPremium: 'Tăng thưởng đơn hàng',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    commerceMarkup: 'Tăng giá thương mại',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    commerceMarketingDiscount: 'Hoạch định tiếp thị',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    commerceStorageDiscount: 'Quy hoạch kho bãi',
   },
   techEffect: {
     // 用途：经营改良详情永久新增产线标签（约 180px，15px 字）｜上限：每行全角 12／半角 21，最多 2 行
@@ -959,6 +965,8 @@ export default {
     orderReplacements: 'Lượt đổi đơn mỗi ngày',
     // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
     orderRewardRate: 'Hệ số thưởng đơn mới',
+    // 用途：改良详情弹窗效果行标签（商业溢价）｜上限：每行全角 12／半角 21，最多 2 行
+    commerceMarkup: 'Cộng thêm giá bán cửa hàng',
     // 用途：改良详情弹窗效果行标签（无效果定义的改良默认值）｜上限：每行全角 12／半角 21，最多 2 行
     costDiscount: 'Giảm chi phí',
     // 用途：改良详情弹窗效果行标签（代管时长）｜上限：每行全角 12／半角 21，最多 2 行
@@ -1017,5 +1025,7 @@ export default {
     managers: "Nhân vật",
     // 用途：研究页经营改良及任务卡订单支线分组名（约 56px，15px 字）｜上限：全角 3／半角 6
     orders: 'Đơn hàng',
+    // 用途：研究页经营改良商业分组名称（约 56px，15px 字）｜上限：全角 3／半角 6
+    commerce: 'Thương mại',
   },
 };

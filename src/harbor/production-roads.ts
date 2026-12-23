@@ -103,10 +103,14 @@ function buildRoadPlan(){
     pave(tiles,x+west,z+(strip?bottom-1:top),left-west,1)
     return tiles
   })
+  // Bridge the east-west lane at -66 between the wings, then run the three
+  // town streets through the commercial expansion lot to district.front.
   // Extend one course into the centre for adjacency only. townCenter owns it.
+  fill(links,0,-66,108,4)
   for(const x of townStreets){
+    junction(x,-66)
     junction(x,district.front)
-    fill(links,x,-57,4,14)
+    fill(links,x,-77,4,54)
     fill([],x,-49,4,2)
   }
   for(const side of [-1,1]){

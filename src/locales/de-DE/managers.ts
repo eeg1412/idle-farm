@@ -227,6 +227,22 @@ export default {
         bio: 'An der Hüfte trägt er eine kleine Messingwaage, die er in freien Minuten putzt. Er spricht bedächtig und kommt mitten im Scherz zur Sache.',
       },
     },
+    commerce: {
+      // 用途：资料卡与角色管理卡中名字下方的称号（14px 字，文字区约 170px）｜上限：全角 12／半角 22
+      title: 'Handelsleitung',
+      female: {
+        // 用途：管理员名字，资料卡标题（19px 字，文字区约 170px）与全员送礼卡片标题｜上限：全角 8／半角 16
+        name: 'Miko',
+        // 用途：管理员资料弹窗中的简介（14px 字，文字区约 170px）｜上限：每行全角 12／半角 22，建议 5 行以内
+        bio: 'Klein von Wuchs, aber voller Energie: Als Handelsleiterin klingelt sie mit ihrer Messingglocke Kunden durch jede Gasse. Hält man sie für ein Kind, stellt sie sich empört auf die Zehenspitzen.',
+      },
+      male: {
+        // 用途：管理员名字，资料卡标题（19px 字，文字区约 170px）与全员送礼卡片标题｜上限：全角 8／半角 16
+        name: 'Kelo',
+        // 用途：管理员资料弹窗中的简介（14px 字，文字区约 170px）｜上限：每行全角 12／半角 22，建议 5 行以内
+        bio: 'Handelsverwalter mit Goldrandbrille und Taschenuhr. Nach außen stets streng und beherrscht, doch wenn teure Ware blitzschnell vergriffen ist, rückt er heimlich stolz die Brille zurecht.',
+      },
+    },
   },
   units: {
     // 用途：金额显示，{value} 为已缩写的数字，如「1.2K 金币」｜上限：半角 6 加数字
@@ -454,6 +470,16 @@ export default {
           label: 'Dekokaufpreis',
           // 用途：管理员资料专长效果行右列的效果值，{value} 为已按语言格式化的数字｜上限：半角 6（含数字）
           value: '-{value}%',
+        },
+      },
+      commerce: {
+        // 用途：管理员资料「岗位专长」首行右列的专长名（与标签同行，16px 字）｜上限：全角 8／半角 15（满级另加「已满」后缀）
+        name: 'Preisgespür',
+        markup: {
+          // 用途：管理员资料专长效果行左列标签（detailRows 单行，卡内宽约 266px，16px 字，右列留约 115px）｜上限：全角 9／半角 16
+          label: 'Ladenpreisbonus',
+          // 用途：管理员资料专长效果行右列的效果值，{value} 为已按语言格式化的两位小数｜上限：半角 8（含数字）
+          value: '+{value}×',
         },
       },
       robot: {

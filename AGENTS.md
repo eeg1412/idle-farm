@@ -43,3 +43,5 @@
 
 - 矿业新增品项使用 `M` 原料、`IM` 加工、`PM` 商品，沿用目录式样→统一生成→真实像素原画→独立审图→接入流程，见[矿业任务卡](docs/tasks/2026-11-17-mining.md)。新品生成后的无科技基础周期与全目录任一其他品项必须严格相差超过10秒，固定525旧品彼此历史豁免不得扩大。矿洞为第四种设施，购买/升级同畜牧和鱼塘。三维矿洞按采矿批次驱动矿车：空车入洞时随深度渐隐、洞内亮起火光，满载出洞并在完工时到达装卸位，矿石图标固定在车斗内；批次短于完整行程时按批次时长等比缩短行程；均不改变经营结算。旧档缺矿洞字段按空数组和0级科技迁移，不丢既有批次、种子、权益或任务回执。
 
+- 如果你是gemini：Do not view the same file more than once in a task unless it has changed. If the fix isn't clear after reading a file, stop and ask me instead of re-reading.
+

@@ -2676,4 +2676,180 @@ export default {
       ],
     },
   },
+  commerce: {
+    female: {
+      // 用途：蜜可有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
+      returnPrompts: [
+        'Keng keng! Quà đáp lễ mình gói xong rồi, bạn mau qua lấy đi!',
+        'Mình chọn quà đáp lễ kỹ lắm, bạn đừng mải xem sổ nữa, mở ra xem trước nhé!',
+        'Quà đáp lễ của bạn mình đặt ngay cạnh quầy, mình canh suốt đấy!',
+        'Này, mình chuẩn bị quà đáp lễ cho bạn rồi, giơ tay nhận cho chắc nha!',
+        'Mình thắt nơ quà đáp lễ xong rồi, bạn chậm nữa là chuông nhỏ giục thay mình đấy!',
+      ],
+      // 用途：蜜可问候气泡，随机抽取，点头像依次轮换｜上限：每行全角 11／半角 21，最多 3 行
+      hello: [
+        'Keng keng—— bạn tới rồi! Hôm nay phố xá đông khách nhộn nhịp lắm!',
+        'Này, mình không phải trẻ con đâu! Mình là giám đốc thương mại đàng hoàng đấy!',
+        'Mình vừa chạy khắp ba phố lắc chuông mời khách, hàng tốt phải bán được giá đẹp!',
+        'Bạn nhìn chiếc chuông đồng nhỏ này xem, mình lắc một tiếng là khách đi ngang quay đầu ngay!',
+        'Ai treo bảng hiệu cao thế không biết? Mình kiễng chân vẫn dán bảng giá ngay ngắn được!',
+        'Mình tính mức tăng giá hôm nay rồi, bạn bày hàng đắt khách lên kệ là bán chạy ngay!',
+        'Đừng xoa đầu mình! Mình nhỏ người để chạy phố nhanh nhẹn thôi, đâu phải chưa lớn!',
+        'Hôm nay bạn tươi tỉnh quá! Mình cùng bạn chất đầy hàng ngon vào các tiệm nhé!',
+        'Vừa có du khách khen tiệm mình đẹp, mình vui quá chạy luôn hai vòng quanh quảng trường!',
+        'Đồ ngon giấu trong kho phí lắm, bạn đưa mình bày lên quầy bán giá hời nào!',
+      ],
+      // 用途：蜜可收到普通礼物后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      thanks: [
+        'Oa, bạn chọn riêng quà cho mình à? Mình thích lắm, cảm ơn bạn!',
+        'Món quà này tinh tế quá! Mình tuyệt đối không bày lên kệ, giữ làm của riêng thôi!',
+        'Hì hì, mình nhận tấm lòng của bạn rồi! Hôm nay lắc chuông mời khách càng hăng hơn!',
+        'Mắt chọn quà của bạn chuẩn ghê, giám đốc thương mại như mình cũng không chê được!',
+        'Cảm ơn bạn luôn nhớ tới mình! Lát mình chạy thêm vài vòng phố kéo thật nhiều khách cho bạn!',
+        'Ối, bạn bất ngờ tặng quà làm mình suýt lắc trật nhịp chuông luôn!',
+        'Mình thích món quà này lắm, mình sẽ đặt ngay chỗ đẹp nhất trên bàn làm việc!',
+        'Cảm ơn bạn nhé! Bạn chu đáo thế này làm mình chẳng nỡ kiễng chân dỗi bạn nữa!',
+        'Oa, đẹp quá! Nãy mình còn tưởng bạn định đưa bảng giá cho mình xem cơ!',
+        'Mình ghi nhớ tấm lòng này rồi, cảm ơn bạn đã luôn quan tâm mình!',
+      ],
+      // 用途：蜜可收到今日心愿物品后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      wantedThanks: [
+        'Trời ơi, đúng báu vật hôm nay mình mong nhất! Bạn giỏi quá đi!',
+        'Bạn đoán trúng điều ước của mình luôn! Mình mừng đến muốn nhảy cẫng lên ba cái!',
+        'Oa, lúc chạy phố mình cứ nhắc mãi món này, cảm ơn bạn đã tìm giúp mình!',
+        'Đúng món quà mình mong mỏi! Mình tuyên bố hôm nay là ngày vui nhất của giám đốc!',
+        'Bạn nhớ rõ cả mong muốn nhỏ bé của mình thế, mình cảm động muốn khóc luôn!',
+        'Tuyệt quá! Mình ôm món này chẳng muốn buông tay, cảm ơn bạn chiều mình nhé!',
+        'Bạn nghe xem, mình vui đến nỗi chuông nhỏ cũng rung leng keng! Đúng thứ mình chờ bao lâu!',
+        'Mình vốn định tan làm mới đi săn lùng, ai ngờ bạn mang thẳng tới tận tay mình!',
+        'Cảm ơn bạn! Bất ngờ này còn làm mình vui hơn cả phố cháy hàng cùng lúc nữa!',
+        'Quả nhiên bạn hiểu mình nhất! Báu vật này mình nhất định cất giữ cẩn thận!',
+      ],
+      // 用途：蜜可回礼备好时的台词（保留词条）｜上限：每行全角 11／半角 21，最多 3 行
+      return: 'Mình chuẩn bị quà đáp lễ cho bạn rồi, bạn mau mở ra xem đi!',
+      // 用途：蜜可资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
+      received: 'Quà đáp lễ tới tay bạn rồi nhé! Đồ mình chọn chắc chắn hợp ý bạn!',
+      // 用途：大地图点击蜜可时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Mình vừa đi tuần một vòng phố thương mại, du khách đứng trước tủ kính mãi không nỡ đi!',
+        'Keng keng! Mình đang thử xem ngã tư nào lắc chuông vang xa nhất để gọi khách!',
+        'Vừa nãy có khách hỏi người lớn nhà mình đâu, mình tức quá kiễng chân cho xem huy hiệu giám đốc!',
+        'Bạn xây thêm bãi đỗ xe với nhà trọ đi, khách kéo tới đông là kệ hàng bán không kịp trở tay!',
+        'Mình thích nhất đi dạo phố ngày nắng, bảng hiệu tiệm nào cũng lấp lánh đẹp ơi là đẹp!',
+        'Mình vừa ghé trước tiệm bánh hít mùi thơm, bụng mình còn đói thay khách luôn!',
+        'Bạn xem dãy phố kia đông vui chưa, ta bày hàng xịn giá cao lên là hết veo ngay!',
+        'Bước chân mình tuy nhỏ, nhưng tốc độ đi tuần khắp trang trại thì chắc chắn đứng nhất!',
+        'Nãy đi ngang bồn hoa, mình đang nghĩ cách treo thêm cờ màu cho tiệm mới mở!',
+        'Làm ăn khấm khá là nhờ chịu khó chạy phố, bạn ra góc đường xem luồng khách với mình nhé!',
+      ],
+      // 用途：大地图点击蜜可时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Mưa nhỏ thế này cản sao nổi mình đi tuần! Mặc áo mưa vào, chuông nhỏ vẫn kêu vang!',
+        'Trời mưa khách hay ghé tiệm trú mưa, đúng dịp mình giới thiệu hàng ngon đấy!',
+        'Bạn đừng cười vạt áo mưa mình dài, mình cố tình chọn kiểu chống bắn nước chứ đâu mua quá cỡ!',
+        'Mình vừa kiểm tra mái hiên từng tiệm rồi, kệ hàng và hộp giấy đều khô ráo sạch sẽ!',
+        'Trời mưa phố mát mẻ hẳn, mình chạy hai vòng mà chẳng đổ giọt mồ hôi nào!',
+        'Bạn đi cẩn thận vũng nước nhé, ướt giày thì mình đưa bạn vào dưới mái hiên nghỉ một chút!',
+        'Tiếng mưa gõ lộp bộp trên mái che nghe cứ như tiếng vàng rơi vào hòm tiền ấy!',
+        'Mình lấy vải dầu lau chiếc chuông đồng sáng bóng rồi, không thể để nó dính mưa gỉ sét được!',
+        'Bạn thấy không, ngày mưa khách ghé tiệm xem hàng lâu hơn hẳn, tỷ lệ mua cũng cao hơn!',
+        'Đợi tạnh mưa, mình dẫn bạn đi đếm xem hôm nay các tiệm kiếm thêm được bao nhiêu vàng!',
+      ],
+      // 用途：大地图点按有心愿的蜜可时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Hôm nay mình đặc biệt muốn có {item}!',
+        'Keng keng, trong lòng mình đang mong {item} đấy!',
+        'Nếu bạn có {item}, chắc chắn mình sẽ vui lắm!',
+        'Mình đi tuần phố mà đầu cứ nghĩ mãi tới {item}!',
+        'Mong muốn số một hôm nay của giám đốc là {item}!',
+      ],
+    },
+    male: {
+      // 用途：克洛有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
+      returnPrompts: [
+        'Quà đáp lễ của bạn tôi đã kiểm đếm xong, đặt bên phải bàn sổ, mời bạn nhận.',
+        'Tôi chuẩn bị một phần quà đáp lễ cho bạn. Lúc nào rảnh bạn ghé lấy nhé.',
+        'Phần quà này tôi chọn theo thói quen của bạn, bạn có thể đến nhận bất cứ lúc nào.',
+        'Tôi đã niêm phong quà đáp lễ đặt trên quầy, bạn nhớ ghé qua lấy.',
+        'Có qua có lại cũng cần đúng hẹn. Quà đáp lễ của bạn đã sẵn sàng.',
+      ],
+      // 用途：克洛问候气泡，随机抽取，点头像依次轮换｜上限：每行全角 11／半角 21，最多 3 行
+      hello: [
+        'Bạn đến đúng lúc lắm, tôi vừa ghi xong biểu đồ dừng chân của khách lúc này.',
+        'Lô hàng giá cao vừa bán sạch… ừm, đều nằm trong mô hình định giá của tôi.',
+        'Đồng hồ quả quýt báo còn ít phút nữa là đến kỳ tổng kết, ta kiểm tra tồn kho trước nhé.',
+        'Giá thị trường cộng thêm thưởng thương mại khiến lợi nhuận biên mỗi món rất đáng kể.',
+        'Tôi đã lập bảng vòng quay của cả tám loại cửa hàng, bạn có thể xem bất cứ lúc nào.',
+        'Lưu lượng khách và sức chứa kệ hàng phải khớp nhau, kệ trống một phút là chi phí cơ hội.',
+        'Có người bảo tôi tính quá chi li, nhưng định giá chuẩn chưa bao giờ phụ trang trại.',
+        'Tôi vừa lau tròng kính để chắc chắn từng nhãn giá trên kệ đều không sai sót.',
+        'Ưu tiên bày hàng bán chạy lên kệ cửa hàng cho tỷ suất lợi nhuận cao hơn bán thẳng từ kho.',
+        'Bạn có cần điều chỉnh chiến lược nhập hàng không? Tôi có thể xếp ưu tiên theo giá tăng hôm nay.',
+      ],
+      // 用途：克洛收到普通礼物后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      thanks: [
+        'Cảm ơn món quà của bạn. Tấm lòng này không quy ra con số sổ sách được, tôi rất trân trọng.',
+        'Món quà bạn chọn rất hợp gu của tôi. Cảm ơn bạn đã để tâm.',
+        'Ừm, tôi sẽ cất giữ món quà này cẩn thận, cảm ơn bạn.',
+        'Món quà của bạn nằm ngoài dự đoán của tôi, nhưng thật sự khiến tôi rất vui.',
+        'Cảm ơn. Thường ngày tôi chỉ tính sổ cho người khác, hôm nay lại nhận tấm lòng của bạn.',
+        'Tôi xin nhận. Bạn bận rộn quản lý trang trại mà vẫn nhớ đến tôi, thật đáng quý.',
+        'Món quà này chất lượng rất tốt, tôi thấy rõ bạn đã chọn rất kỹ. Cảm ơn.',
+        'Cảm ơn bạn. Tôi sẽ đặt nó trong ngăn kéo cạnh đồng hồ quả quýt.',
+        'Bạn tặng thật đúng lúc. Tôi xin không khách sáo nữa, cảm ơn nhiều.',
+        'Ừm, tôi ghi nhận tấm lòng này. Bảng định giá tới tôi sẽ làm còn chỉn chu hơn.',
+      ],
+      // 用途：克洛收到今日心愿物品后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      wantedThanks: [
+        'Đúng món hôm nay tôi đang tìm. Mắt nhìn của bạn còn chuẩn hơn đường cong của tôi.',
+        'Tôi chỉ buột miệng nhắc một lần mà bạn vẫn nhớ… cảm ơn bạn.',
+        'Ừm, thật sự khiến tôi hơi bất ngờ. Món đồ mong muốn này tôi xin nhận.',
+        'Bạn luôn nắm trúng sở thích của tôi. Cảm ơn sự chu đáo của bạn.',
+        'Tôi vừa khép nắp đồng hồ quả quýt thì bạn mang nó tới. Hôm nay thật may mắn.',
+        'Món quà mong muốn này giá trị quá, nhất thời tôi chưa nghĩ ra nên đáp lễ thế nào.',
+        'Cảm ơn bạn. Nhận được đúng thứ mong nhất, đến tôi cũng không nhịn được mỉm cười.',
+        'Bạn giúp tôi đỡ tốn công tìm khắp nơi. Tôi rất thích, cảm ơn nhiều.',
+        'Tính qua bao nhiêu xác suất, chỉ lúc nhận quà đúng ý từ bạn mới khiến tôi yên tâm nhất.',
+        'Đúng thứ tôi mong đợi. Trong sổ ghi chép hôm nay, tôi sẽ dành riêng một dòng cho nó.',
+      ],
+      // 用途：克洛回礼备好时的台词（保留词条）｜上限：每行全角 11／半角 21，最多 3 行
+      return: 'Quà đáp lễ của bạn đã chuẩn bị xong, tiện lúc nào mời bạn ghé nhận.',
+      // 用途：克洛资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
+      received: 'Quà đáp lễ đã bàn giao xong. Mong món quà này sẽ hữu ích với bạn.',
+      // 用途：大地图点击克洛时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Tôi đang đi dọc khu phố đo mật độ khách, bãi đỗ xe và nhà trọ kéo khách rõ rệt.',
+        'Tôi bấm giờ tính rồi, du khách từ ngã tư tới trước tủ kính trung bình chỉ mất mười hai giây.',
+        'Lô hàng giá cao vừa bày lên đã bán sạch, mô hình định giá của tôi quả nhiên chính xác.',
+        'Nắng đẹp quá, tôi đang kiểm tra kho sau từng tiệm và ước tính chu kỳ nhập hàng.',
+        'Mỗi chiếc lều cộng thêm không lớn, nhưng tích tiểu thành đại, lượng khách toàn bản đồ tăng rõ.',
+        'Tôi quen đi một vòng phố thương mại vào buổi chiều, quan sát thực tế tin cậy hơn chỉ đọc báo cáo.',
+        'Mỗi cửa hàng mới mở đều góp phần nâng dòng tiền của cả trang trại lên vững vàng.',
+        'Bạn nâng cấp tiếp thị lên đi, hiệu ứng nhân cùng lưu lượng khách sẽ còn ấn tượng hơn nữa.',
+        'Ừm, luồng đi lại ở khu phố này rất thông suốt, khách dừng chân lâu hơn hôm qua một chút.',
+        'Tôi ghi xong bộ số liệu mẫu này rồi. Bạn có muốn nghe đề xuất tối ưu của tôi không?',
+      ],
+      // 用途：大地图点击克洛时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Trời mưa tròng kính dễ mờ, nhưng tôi vẫn phải tự kiểm tra tình hình từng cửa hàng.',
+        'Mưa làm bước chân ngoài phố chậm lại, thời gian khách nán lại trong tiệm lại tăng lên.',
+        'Tôi cất đồng hồ quả quýt vào túi trong áo mưa rồi, hơi ẩm không được làm lệch độ chính xác.',
+        'Nếu bạn không mang ô thì vào hiên trú mưa trước đi, sổ sách không vội ngay lúc này.',
+        'Mưa đều hạt, mái che và khu chống ẩm kho sau của các tiệm đều vượt qua thử thách tốt.',
+        'Nhân lúc trời mưa ít người, tôi đối chiếu lại số liệu lưu lượng khách của mấy dãy phố.',
+        'Tiếng mưa nghe rất yên tĩnh, hợp để tôi sắp xếp thang định giá cho tuần tới.',
+        'Tôi đã tính doanh thu ngày nắng lẫn ngày mưa, miễn kệ không đứt hàng thì doanh thu vẫn vững.',
+        'Mặt đường hơi trơn, bạn đi kiểm tra phố thương mại nhớ chú ý bước chân nhé.',
+        'Đợi tạnh mưa hửng nắng, phố sẽ đón một đợt khách đông, ta chuẩn bị sẵn hàng trước đi.',
+      ],
+      // 用途：大地图点按有心愿的克洛时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Mong muốn hôm nay của tôi là {item}.',
+        'Nếu bạn có dư, tôi hy vọng nhận được {item}.',
+        'Món tôi ghi trong danh sách cá nhân là {item}.',
+        'Hôm nay nếu gặp được {item}, tôi sẽ rất hài lòng.',
+        'Không giấu gì bạn, tôi đang mong có {item}.',
+      ],
+    },
+  },
 };

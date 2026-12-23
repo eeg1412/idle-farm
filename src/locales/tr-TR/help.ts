@@ -1004,6 +1004,8 @@ export default {
       farmSale: 'Devir beklemede. Beklenen İleri Araştırma Puanı ve Yeni Tur Ayarlarını incele.',
       // 用途：机器人·设置页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       settings: 'Ayarlar hazır. Ses ve Kayıt yönetilebilir.',
+      // 用途：机器人·商业页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      commerce: 'Ticaret özeti yüklendi. 「Hızlı İkmal」 kullanın veya her dükkanda 「Stok」 ve 「Pazarlama」 yükseltin.',
     },
     female: {
       // 用途：女管理员·成就页介绍（管理员气泡）｜上限：多行，单段全角 33／半角 60
@@ -1020,6 +1022,8 @@ export default {
       farmSale: 'Karar vermeden İleri Araştırma Puanı tahminine ve Yeni Tur Ayarlarına bak lütfen.',
       // 用途：瑟菈·设置页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       settings: 'Ses ve Kayıt ayarlarını burada dilediğin gibi düzenle.',
+      // 用途：蜜可·商业页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      commerce: '「Hızlı İkmal」 ile rafları hemen doldur, dükkanlarda 「Stok」 ve 「Pazarlama」 yükselt!',
     },
     male: {
       // 用途：男管理员·成就页介绍（管理员气泡）｜上限：多行，单段全角 33／半角 60
@@ -1036,6 +1040,8 @@ export default {
       farmSale: 'İleri Araştırma Puanı tahmini ve Yeni Tur Ayarları burada. Satışı konuşalım mı?',
       // 用途：斐洛·设置页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       settings: 'Ses mi ayarlıyoruz, Kayıt mı aktarıyoruz? İkisi de burada!',
+      // 用途：克洛·商业页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      commerce: 'Hesaplar hazır. 「Hızlı İkmal」 ile ürün koy, dükkanlarda 「Stok」 ve 「Pazarlama」 yükselt.',
     },
   },
   // 用途：页面介绍中额外标红的关键词，须与对应介绍正文中的写法一致（未出现的词不显示）｜上限：每项全角 6／半角 12
@@ -1048,6 +1054,7 @@ export default {
     saleHistory: ['Zaman', 'Üretim Değeri'],
     codex: ['Malzemeler', 'Kaynak', 'Kullanım', 'Araştırma Koşulları'],
     farmSale: ['İleri Araştırma Puanı', 'Yeni Tur Ayarları'],
+    commerce: ['Hızlı İkmal', 'Stok', 'Pazarlama'],
   },
   // 田地、畜牧、鱼塘、矿洞页存在空位时的页面情境提示，{slot} 为空位，{button} 为排产按钮。
   context: {
@@ -1164,6 +1171,12 @@ export default {
       pending: 'Sipariş bekliyor. Mal hazırsa 「Hemen Teslim Et」, değilse 「Kabul Et」.',
       // 用途：机器人·订单中心无订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
       none: 'Sipariş yok. Yeni siparişler burada görünür.',
+    },
+    commerce: {
+      // 用途：机器人·商业页尚无已建商店｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      noShop: 'Açık dükkan bulunamadı. 「İnşa Et」 ile haritada bir dükkan kurun.',
+      // 用途：机器人·商业页有空仓商店可补货｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      restock: 'Boş dükkan ve depoda stok tespit edildi. 「Tüm Dükkanları Doldur」 kullanın.',
     },
   },
   // 各角色在自己页面的情境提示（help）。none：尚无设施；locked：尚无设施且该类无已解锁品种；empty：有空位；
@@ -1327,6 +1340,20 @@ export default {
         pending: 'Adede bak. Mal hazırsa 「Hemen Teslim Et」, değilse 「Kabul Et」 de.',
         // 用途：奥林·无订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
         none: 'Sipariş yok. Yenisi burada görünür, sonra yine bak.',
+      },
+    },
+    commerce: {
+      female: {
+        // 用途：蜜可·尚无已建商店｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        noShop: 'Caddede dükkan yok! 「İnşa Et」 ile bir dükkan kur, hemen çıngırak çalayım!',
+        // 用途：蜜可·有空仓商店可补货｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        restock: 'Çın çın! Bir dükkan boşaldı! Hadi 「Tüm Dükkanları Doldur」 de!',
+      },
+      male: {
+        // 用途：克洛·尚无已建商店｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        noShop: 'Caddede henüz dükkan yok. 「İnşa Et」 ile ilkini kur ki ziyaretçi gelire dönsün.',
+        // 用途：克洛·有空仓商店可补货｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        restock: 'Stoku biten dükkan var. Ziyaretçileri kaçırmamak için 「Tüm Dükkanları Doldur」 de.',
       },
     },
   },

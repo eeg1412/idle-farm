@@ -2,7 +2,7 @@ import { district } from '../game/harbor-land.ts'
 
 // Existing east/west roads, from the waterfront wings to the back of town.
 // The forest, paving, portals and journeys all use these same coordinates.
-export const crossings = [-12,-106,-226,-346] as const
+export const crossings = [-12,-146,-266,-386] as const
 export const portalX = district.halfWidth + 30
 export const portalZ = district.back - 30
 export const tunnelLength = 16
@@ -78,15 +78,15 @@ const outbound=path([...west,[0,10],north],3)
 const inbound=path([north,[0,10],...east],1)
 
 // Timetable at the centre of each crossing, in seconds. The narrow roads
-// carry one direction at a time. The north road is occupied at 0..40 and
-// 56..96. Its crossings at -106/-226/-346 are clear for the slots below.
+// carry one direction at a time. The north road is occupied at 0..44 and
+// 52..96. Its crossings at -146/-266/-386 are clear for the slots below.
 export const period=120
 export const trips=[
   {route:outbound,at:0},
   ...[18,33,55,71,84].map(at=>({route:across,at})),
   {route:inbound,at:96}
 ]
-const slots=[[1,18,60,78],[13,32,78,94],[4,19,69,86]]
+const slots=[[8,24,63,88],[15,35,78,94],[4,20,68,84]]
 for(let i=0;i<slots.length;i++){
   const z=crossings[i+1]
   const right=path([[-end,z],[end,z]])

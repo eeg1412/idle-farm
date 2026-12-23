@@ -245,6 +245,8 @@ export default {
     materials: 'Nguyên liệu công thức',
     // 用途：配方卡标题右侧说明，参数为已格式化数字（约 130px，14px 字）｜上限：全角 9／半角 16
     materialsAside: '{kinds} loại · Tổng {count} món',
+    // 用途：图鉴详情与仓库物品详情的可售商店标签行名（左列约 80px，16px 字）｜上限：全角 5／半角 10
+    sellableShops: 'Cửa hàng bán',
   },
   achievements: {
     tabs: {
@@ -576,6 +578,8 @@ export default {
     // 用途：统计「现在」明细行名（行名区约 140px，16px 字）｜上限：全角 8／半角 15
     orderRevenue: 'Thu từ đơn hàng',
     // 用途：统计「现在」明细行名（行名区约 140px，16px 字）｜上限：全角 8／半角 15
+    shopRevenue: 'Thu thương mại (lượt này)',
+    // 用途：统计「现在」明细行名（行名区约 140px，16px 字）｜上限：全角 8／半角 15
     inventoryValue: 'Giá trị ước tính trong kho',
     // 用途：统计订单卡行名（卡片内约 136px，16px 字）｜上限：全角 8／半角 15
     orders: 'Đơn hàng',
@@ -613,6 +617,8 @@ export default {
     ordersCompleted: 'Tổng đơn đã xong',
     // 用途：统计「累计」明细行名（行名区约 140px，16px 字）｜上限：全角 8／半角 15
     lifetimeOrderRevenue: 'Tổng thu từ đơn hàng',
+    // 用途：统计「累计」明细行名（行名区约 140px，16px 字）｜上限：全角 8／半角 15
+    lifetimeShopRevenue: 'Tổng thu thương mại',
     // 用途：统计「累计」明细行名（行名区约 140px，16px 字）｜上限：全角 8／半角 15
     runs: 'Số lần bán trang trại',
     // 用途：统计「累计」明细行名（行名区约 140px，16px 字）｜上限：全角 8／半角 15

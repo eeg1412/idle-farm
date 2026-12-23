@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {plots} from '../game/harbor.ts'
 import {withinTourismRange} from '../game/parking.ts'
-import {boardOffset,boardWidth} from './plot-grid'
+import {boardOffset,boardWidth,plotWidth} from './plot-grid'
 
 const lift=1.42, bob=.17
 export const decorationPeakLift=lift+bob
@@ -20,10 +20,10 @@ function blendGround(material:T.Material){
 }
 
 // Both the shadow and the selection outline stay on the grass as the model lifts.
-function surface(geometry:T.PlaneGeometry,rim:boolean){
+function surface(geometry:T.PlaneGeometry,rim:boolean,halfWidth:number,halfDepth:number){
  const material=new T.ShaderMaterial({
   transparent:true,depthWrite:false,
-  uniforms:{halfWidth:{value:boardWidth/2},pulse:{value:0},rim:{value:rim}},
+  uniforms:{halfExtent:{value:new T.Vector2(halfWidth,halfDepth)},pulse:{value:0},rim:{value:rim}},
   vertexShader:`
    varying vec2 offset;
    void main(){
@@ -32,10 +32,11 @@ function surface(geometry:T.PlaneGeometry,rim:boolean){
    }`,
   fragmentShader:`
    varying vec2 offset;
-   uniform float halfWidth,pulse;
+   uniform vec2 halfExtent;
+   uniform float pulse;
    uniform bool rim;
    void main(){
-    vec2 q=abs(offset)-halfWidth+.28;
+    vec2 q=abs(offset)-halfExtent+.28;
     float d=length(max(q,0.))+min(max(q.x,q.y),0.)-.28;
     if(rim){
      float r=abs(d+.11);
@@ -108,22 +109,31 @@ export function projectedHeight(model:T.Group,camera:T.OrthographicCamera){
 }
 
 export class DecorationPlacement extends T.Group{
- private plane=new T.PlaneGeometry(boardWidth+1.4,boardWidth+1.4).rotateX(-Math.PI/2)
- private shadow=surface(this.plane,false)
- private rim=surface(this.plane,true)
+ private plane:T.PlaneGeometry
+ private footprint=new T.Group()
+ private shadow:T.Mesh<T.PlaneGeometry,T.ShaderMaterial>
+ private rim:T.Mesh<T.PlaneGeometry,T.ShaderMaterial>
+ private twoPlots:boolean
  private orientation=new T.Quaternion()
  private turn=NaN
  private height=0
  private model:T.Group
  private guide?:ReturnType<typeof tourismGuide>
  private originalOrders?:Map<T.Object3D,number>
- constructor(model:T.Group,showRange=false){
+ constructor(model:T.Group,showRange=false,twoPlots=false){
   super()
   this.model=model
-  this.add(this.shadow,this.rim)
-  this.shadow.position.y=.008
-  this.rim.position.y=.014
+  this.twoPlots=twoPlots
+  const depth=twoPlots?boardWidth+plotWidth:boardWidth
+  const centerZ=twoPlots?-plotWidth/2:0
+  this.plane=new T.PlaneGeometry(boardWidth+1.4,depth+1.4).rotateX(-Math.PI/2)
+  this.shadow=surface(this.plane,false,boardWidth/2,depth/2)
+  this.rim=surface(this.plane,true,boardWidth/2,depth/2)
+  this.shadow.position.set(0,.008,centerZ)
+  this.rim.position.set(0,.014,centerZ)
   this.rim.renderOrder=1
+  this.footprint.add(this.shadow,this.rim)
+  this.add(this.footprint)
   if(showRange){
    this.renderOrder=tourismOrder.ground
    blendGround(this.shadow.material)
@@ -141,11 +151,12 @@ export class DecorationPlacement extends T.Group{
  }
  tick(time:number,liftScale=1){
   const wave=Math.sin(time*3)
-  const {position}=this.model
+  const {position,rotation}=this.model
   if(this.guide&&(!this.guide.mesh.count||this.position.x!==position.x||this.position.z!==position.z)){
    this.guide.move(position.x,position.z)
   }
   this.position.set(position.x,0,position.z)
+  if(this.twoPlots)this.footprint.rotation.y=rotation.y
   position.y=(lift+bob*wave)*liftScale
   this.shadow.material.uniforms.pulse.value=this.rim.material.uniforms.pulse.value=.5+.5*wave
  }

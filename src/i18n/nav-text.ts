@@ -14,6 +14,7 @@ const pageKeys = {
   仓库: 'warehouse',
   订单中心: 'orders',
   行脚商: 'merchant',
+  商业: 'commerce',
   买入: 'merchantBuy',
   卖出: 'merchantSell',
   远征: 'merchantExpedition',

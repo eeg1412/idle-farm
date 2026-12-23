@@ -3,7 +3,10 @@ import data from '../content/game-data.json' with { type: 'json' };
 import { playGuideCandidates, playGuideTarget } from '../game/play-guides.ts';
 import { nearestEmptyPlot } from '../game/production-lines.ts';
 import { farmDecorKind } from '../game/harbor.ts';
+import { decorationUnlocked } from '../game/crop-decorations.ts';
+import { countDecorations, decorationAtLimit, decorationQuote } from '../game/decoration-economy.ts';
 import { defaultHouseRoofColor, isHouseKind, resolveHouseRoofColor, type HouseKind, type HouseRoofColorId } from '../game/house-catalog.ts';
+import { isShopKind, shopDefinitions, shopKinds } from '../game/shop-catalog.ts';
 import { getHouseInterior, HOUSE_NAME_MAX_WEIGHT, houseNameWeight, normalizeHouseName, truncateByWeight } from '../game/house-interior.ts';
 import { isRoadside } from '../game/parking.ts';
 import { managerDailyAffinityCap, managerIds, managerStatus } from '../game/managers.ts';
@@ -45,7 +48,8 @@ import { playGuideAskButtons, playGuideDeclineText, playGuideTalk, playGuideTip 
 import { merchantEntryIndicator, renderMerchant } from './merchant-page.ts';
 import { expeditionRewardReady, expeditionRushAffordability } from './merchant-expedition.ts';
 import { orderRushAffordability, renderOrders } from './order-page.ts';
-import { managerPages, openManagerGift, renderManager, renderManagerDirectory } from './manager-page.ts';
+import { hasCommerceRestockAlert, openShopDetail, renderCommerce } from './commerce-page.ts';
+import { managerPages, openManagerGift, renderManager, renderManagerDirectory, renderShopManager } from './manager-page.ts';
 import { renderStatistics, renderFarmSaleHistory } from './management-records.ts';
 import { createManagerSpeechQueue, fitManagerSpeech, managerSpeechReadMs, managerSpeechTypingMs } from './manager-speech.ts';
 import { createGuideTip, createOnboardingSpeech, mountOnboardingOverlay } from './onboarding-overlay.ts';
@@ -73,7 +77,7 @@ const pages = {
   田地: (ui) => renderProduction(ui, 'C'), 畜牧: (ui) => renderProduction(ui, 'L'),
   鱼塘: (ui) => renderProduction(ui, 'F'), 矿洞: (ui) => renderProduction(ui, 'M'),
   料坊: (ui) => renderWorkshop(ui, 'I'), 工房: (ui) => renderWorkshop(ui, 'P'),
-  仓库: renderWarehouse, 订单中心: renderOrders, 行脚商: renderMerchant, 研究: renderResearch, 经营: renderManagement,
+  仓库: renderWarehouse, 订单中心: renderOrders, 行脚商: renderMerchant, 商业: renderCommerce, 研究: renderResearch, 经营: renderManagement,
   角色管理: renderManagerDirectory, 成就: renderAchievements, 统计: renderStatistics, 出售庄园历史: renderFarmSaleHistory,
   图鉴: renderCatalog, 任务: renderTasks, 出售庄园: renderFarmSale, 设置: renderSettings,
 };
@@ -81,6 +85,7 @@ const menuPages = Object.keys(pages);
 const menuIcons = {
   [homePage]: 'menu-map', 田地: 'menu-field', 畜牧: 'menu-livestock', 鱼塘: 'menu-fish', 矿洞: 'menu-mine',
   料坊: 'menu-processing', 工房: 'menu-refining', 仓库: 'menu-warehouse', 订单中心: 'menu-orders', 行脚商: 'menu-merchant',
+  商业: 'menu-commerce',
   研究: 'menu-research', 经营: 'menu-operations', 图鉴: 'menu-catalog', 任务: 'menu-tasks',
   角色管理: 'manager-directory', 成就: 'menu-achievements', 统计: 'statistics', 出售庄园历史: 'sale-history',
   出售庄园: 'menu-farm-sale', 设置: 'menu-settings',
@@ -88,6 +93,7 @@ const menuIcons = {
 const estateDestinations = {
   field: '田地', livestock: '畜牧', fish: '鱼塘', mine: '矿洞', processing: '料坊', refining: '工房',
   warehouse: '仓库', orders: '订单中心', research: '研究', operations: '经营', tasks: '任务', merchant: '行脚商',
+  commerce: '商业',
 };
 const noResearchReadyTabs = new Set();
 const defaultDialogSampleEveryMs = 3000;
@@ -112,7 +118,7 @@ const uiIconKeys = new Set([...Object.keys(drawnIcons), ...techIconPaths.keys(),
   'house-exit', 'house-decorate', 'house-rotate-left', 'house-rotate-right',
   'house-wall-full', 'house-wall-half', 'house-wall-low', 'house-reset-view',
   'house-light-on', 'house-light-off', 'house-apply-all',
-  ...Object.values(menuIcons), ...objectiveIconKeys, 'menu-language', 'menu-save', 'task-surprise',
+  ...Object.values(menuIcons), ...shopKinds.map((kind) => shopDefinitions[kind].icon), ...objectiveIconKeys, 'menu-language', 'menu-save', 'task-surprise',
   'nav-catalog', 'facility-field', 'facility-empty-field',
   'mining-tab', 'facility-empty-mine',
   'facility-hen', 'facility-empty-barn', 'facility-fish', 'facility-empty-pond', 'facility-mill',
@@ -173,7 +179,7 @@ const managerExpressions = ['smile', 'happy', 'sad', 'angry'];
 const managerActionIcons = ['gift', 'info', 'receive', 'switch'];
 const outdoorManagerScenes = new Set(['estate', 'field', 'fish', 'livestock', 'merchant', 'mine', 'tasks']);
 const managerScenePath = (role) => imageAssetPath('manager-art:backgrounds/' + role);
-const mapManagerIds = managerIds.filter((role) => role !== 'robot' && role !== 'construction');
+const mapManagerIds = managerIds.filter((role) => role !== 'robot');
 function addSceneVariants(add, path) {
   for (const variant of sceneVariants) add(sceneVariantPath(normalizeAssetPath(path), variant));
 }
@@ -617,6 +623,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let drawn;
   let estateMap;
   let pendingPlacement;
+  let pendingDecorationEdit: string | undefined;
   let retainedEstate;
   let activeHouse: { instanceId: number; kind: string; layer: Container; controller: HouseInteriorController } | undefined;
   let releaseIdleHousePreviews: (() => void) | undefined;
@@ -669,11 +676,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     estateSurpriseState.feedback = null;
   }
   let spotlightRect;
-  // 0 = task banner shown, 1 = faded out for an explanation.
+  // 0 = the speaker's own banner shown, 1 = faded out while that manager talks from the overlay.
   let bannerFade = 0;
   let bannerFadeTarget = 0;
   // The page whose top banner `bannerFade` applies to; banners elsewhere draw as usual.
   let bannerPage;
+  // The telling's speaker ({ role, gender }), kept until its banner is back: only this manager's
+  // banner follows `bannerFade`; any other manager's banner draws as usual under the dim.
+  let bannerSpeaker;
   // A 「前往」 from a starter task: { taskId, page, focus } until that page is built.
   let pendingPageGuide;
   // The open drop-down of layoutUI.select: { owner (page locals or dialog), id, keyboard, layer }.
@@ -1580,7 +1590,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const minLine = Math.max(iconSize, Math.ceil(size * 1.36));
     const cells = entries.map((entry) => {
       const icon = entry.icon && hasIcon(entry.icon) ? entry.icon : undefined;
-      const label = textNode(parent, icon || entry.icon ? compact(entry.value) : entry.text, 0, 0, width,
+      const label = textNode(parent, entry.text != null ? entry.text : (icon || entry.icon ? compact(entry.value) : ''), 0, 0, width,
         { size, color: entry.tone === 'danger' ? palette.red : color, weight: icon ? '700' : '600', wrap: false, fit: false });
       const offset = icon ? iconSize + iconGap : 0;
       const mark: any = entry.marketRate ? marketMark(parent, width, entry.marketRate, size, trackViewport) : undefined;
@@ -2021,7 +2031,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (!openingScreen.complete || offlineOpening || harborOpening || !world || status?.busy || document.hidden || waiting || modal || pendingModal ||
         navigationMenu || navigation?.returning || building || pendingRender || drag || sliderDrag || treeGesture ||
         centerModalActive() || deferredOffline || estateMap?.edit || houseRoofColorDraft || activeHouse || houseRoutePending() ||
-        pendingPlacement || mapActionAfterReturn || drawerMoving() ||
+        pendingPlacement || pendingDecorationEdit || mapActionAfterReturn || drawerMoving() ||
         onboardingShown() || intro || taskTalk || estateDevelopmentPanel?.isOpen || developmentPanelRequest ||
         pressedPointer !== null || !isAvailable()) return false;
     endTaskGuide();
@@ -2074,7 +2084,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   function managerBannerDialog(top = modal) {
     for (let dialog = top; dialog; dialog = dialog.parentDialog) {
-      if (dialog.lineDetailKind || dialog.buildMenu) return dialog;
+      if (dialog.lineDetailKind || dialog.buildMenu || dialog.shopKind) return dialog;
     }
   }
 
@@ -2474,6 +2484,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (options.menu && page === homePage && current === homePage && !modal && !pendingModal) estateMap?.home();
     const tab = page === destination ? options.tab : undefined;
     if (!Object.hasOwn(pages, page) || navigation?.returning) return;
+    if (page !== homePage) {
+      pendingPlacement = undefined;
+      pendingDecorationEdit = undefined;
+    }
     pendingHouseRoute = undefined;
     houseOpeningTarget = undefined;
     closeHouseRoofColor(false);
@@ -2490,7 +2504,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     rememberContext();
     const changedPage = page !== current;
     const directedEntry = options.id !== undefined || tab !== undefined ||
-      options.slot !== undefined || options.source !== undefined;
+      options.slot !== undefined || options.source !== undefined || options.shop !== undefined;
     if (!changedPage && !directedEntry && modal) {
       dismissDialog();
       return;
@@ -2534,6 +2548,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     else delete locals[page].focusSlot;
     if (options.source !== undefined) locals[page].focusSource = options.source;
     else delete locals[page].focusSource;
+    if (page === '商业' && options.shop !== undefined && isShopKind(options.shop)) {
+      locals[page].openShopKind = options.shop;
+      locals[page].scroll = 0;
+    }
     pendingModal = undefined;
     activateDialog(undefined);
     focusIndex = -1;
@@ -2581,6 +2599,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     return {
       ...routeForPage(current, tab),
       id: (current === '图鉴' ? local.id ?? local.catalogId : local.id ?? local.linkedResearchItem) || undefined,
+      shop: current === '商业' && isShopKind(modal?.shopKind) ? modal.shopKind : undefined,
       house: undefined,
       dialog: modal?.routeKey,
     };
@@ -2655,6 +2674,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     pendingHouseRoute = targetHouse;
     const { page: destination, tab: routeTab, id } = entry.route;
     const page = pageForRoute(destination, routeTab);
+    if (!initial && (page !== homePage || targetHouse)) {
+      pendingPlacement = undefined;
+      pendingDecorationEdit = undefined;
+    }
     const tab = page === destination ? routeTab : undefined;
     applyingRoute = true;
     coast = null;
@@ -2692,6 +2715,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         delete local.id;
       } else if (id && (id !== local.linkedResearchItem || local.activeResearchTab !== tab)) local.id = id;
       else delete local.id;
+      if (page === '商业') {
+        if (entry.route.shop && isShopKind(entry.route.shop)) local.openShopKind = entry.route.shop;
+        else delete local.openShopKind;
+      }
       if (page === '研究') local.openResearchItem = Boolean(id && (initial || !entry.key));
       if (page === '研究' && !id && local.linkedResearchItem) {
         const panel = local.researchPanels?.[tab];
@@ -3325,6 +3352,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         if(current===homePage) dismissDialog();
         else go(homePage);
       },
+      openBuildCommerce,
+      editShopOnMap,
       isActive: () => local.routeKey ? modal === local && local.navigationEpoch === navigationEpoch : locals[current] === local,
       // Whether an action or save operation runs now; action and quietAction refuse to start meanwhile.
       isBusy: () => waiting,
@@ -3696,7 +3725,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         const helpSize = options.help ? Math.round(18 * Math.min(scale(), 1.3)) : 0;
         const helpRoom = helpSize ? helpSize + 6 : 0;
         if (options.noWrap && value != null && !options.marketRate && !options.valueMarketRate) {
-          const nameX = x + icon + (options.pill ? 6 : 0);
+          const inlineValueIcon = Boolean(icon && options.valueIcon);
+          const valueIconSize = inlineValueIcon ? Math.round(size * 1.15) : 0;
+          const valueIconGap = inlineValueIcon ? 3 : 0;
+          const valueIconRoom = inlineValueIcon ? valueIconSize + valueIconGap : 0;
+          const nameX = x + (options.valueIcon ? 0 : icon) + (options.pill ? 6 : 0);
           const room = Math.max(1, x + width - nameX - 2);
           // Name and value share one line and shrink together (single-line rule).
           const name = textNode(parent, label, nameX, start, room,
@@ -3712,17 +3745,37 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
             baselineWidth = measure.width;
             measure.destroy();
           }
-          const height = Math.max(32, minimumHeight, Math.ceil(size * 1.36) + 4, icon);
+          const height = Math.max(32, minimumHeight, Math.ceil(size * 1.36) + 4, options.valueIcon ? valueIconSize : icon);
+          let valueIconNode: Container | undefined;
           const align = () => {
             amount.scale.set(1);
-            const fit = clampTextScale(room / (nameWidth + helpRoom + Math.max(amount.width, baselineWidth) + 6));
+            const textWidth = nameWidth + Math.max(amount.width, baselineWidth);
+            const fit = inlineValueIcon
+              ? clampTextScale(Math.max(1, room - helpRoom - valueIconRoom - 6) / Math.max(1, textWidth))
+              : clampTextScale(room / (nameWidth + helpRoom + Math.max(amount.width, baselineWidth) + 6));
             name.scale.set(fit);
             amount.scale.set(fit);
             name.y = start + (height - name.height) / 2;
             help?.position.set(name.x + name.width + 4 + helpSize / 2, start + height / 2);
             amount.position.set(x + width - amount.width, start + (height - amount.height) / 2);
+            valueIconNode?.position.set(amount.x - valueIconGap - valueIconSize, start + (height - valueIconSize) / 2);
           };
           align();
+          if (inlineValueIcon) {
+            const iconX = amount.x - valueIconGap - valueIconSize;
+            const iconY = start + (height - valueIconSize) / 2;
+            if (options.valueAtClock) {
+              valueIconNode = new Container();
+              valueIconNode.eventMode = 'none';
+              valueIconNode.position.set(iconX, iconY);
+              parent.addChild(valueIconNode);
+              drawImage(valueIconNode, options.icon, 0, 0, valueIconSize, valueIconSize, false, false,
+                { silhouette: options.silhouette });
+            } else {
+              drawImage(parent, options.icon, iconX, iconY, valueIconSize, valueIconSize, false, true,
+                { silhouette: options.silhouette });
+            }
+          }
           bindCountdownText(amount, options.valueAtClock, align, options.toneAtClock);
           if (background) paintPanel(background, x, start, width, height, palette.pale, null, 9);
           if (options.divider) parent.addChild(
@@ -4065,9 +4118,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         const left = x - bleed;
         const right = left + span;
         const top = cursor;
-        // The background stays opaque. While the task page's manager talks from the overlay, the
-        // banner's manager sinks below the banner's lower edge (clipped to the banner) and the
-        // bubble, words and buttons in `banner` fade; both follow `bannerFade`.
+        // The background stays opaque. While this banner's own manager talks from the overlay, it
+        // sinks below the banner's lower edge (clipped to the banner) and the bubble, words and
+        // buttons in `banner` fade; both follow `bannerFade`. Another speaker leaves it as it is.
         panel(parent, left, top, sceneWidth, height, 0xd8e5c7, null, 0);
         const scenePath = imageAssetPath(background);
         const roleScene = managerAsset(background).split('/').at(-1);
@@ -4089,7 +4142,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         if (cropMaleRobot) {
           portraitLayer.mask = parent.addChild(inkGraphics().rect(left, top, clipWidth, height).fill(0xffffff));
         }
-        if (bannerPage !== undefined && current === bannerPage) applyBannerFade(banner, portraitLayer, height);
+        if (bannerFollowsSpeaker({ role, gender })) applyBannerFade(banner, portraitLayer, height);
         const art = managerPortraits[role][gender];
         // Position the source's face at the center of the earlier 255px chest crop.
         const formerWidth = Math.min(dialogueX - left + 3, (height - 3) * 255 / art.height);
@@ -4200,6 +4253,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           config,
           urgent: Boolean(receive),
           role,
+          gender,
           layer: banner,
           portraitLayer,
           sinkDepth: height,
@@ -4339,7 +4393,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         cursor += Math.max(icon ? 52 : 0, label.height + extra) + rowGap;
       },
       feature(id, draw, { ratio = 0.31, onClick, style, surface, align, artAspect, cover, silhouette = false,
-        linePreview, managerReply,
+        linePreview, managerReply, moveAction,
         copyClick = false, guide }: any = {}) {
         const top = cursor;
         const scene = Boolean(linePreview) || sceneKeys.has(id);
@@ -4348,13 +4402,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         // view is then at least wide enough for the button's icon and label. The view and the button
         // form one block: the art box is the model's visible height (a flat fishpond fills only a band
         // of its square card), so the button sits right under the model and the block centres as one.
-        const move = linePreview && local.routeKey && local.lineMove?.kind === linePreview.kind &&
+        const lineMove = linePreview && local.routeKey && local.lineMove?.kind === linePreview.kind &&
           local.lineMove.index === linePreview.index ? local.lineMove : undefined;
-        const moveFill = move ? lineFills.get(linePreview.kind + linePreview.index) ?? 1 : 1;
+        const move = lineMove ?? moveAction;
+        const moveFill = lineMove ? lineFills.get(linePreview.kind + linePreview.index) ?? 1 : 1;
         const sideWidth = Math.floor(width * clamp(ratio, 0.16, 0.48));
         const artWidth = stacked ? Math.min(width, 135)
           : move ? Math.max(sideWidth, Math.min(124, Math.floor(width * 0.4))) : sideWidth;
-        const artHeight = move ? Math.max(1, Math.round(artWidth * moveFill))
+        const artHeight = lineMove ? Math.max(1, Math.round(artWidth * moveFill))
           : Math.round(artWidth * (artAspect ?? (style === 'facility' ? 1.08 : 1)));
         const artX = stacked ? x + (width - artWidth) / 2 : x;
         const moveHeight = move ? 48 : 0;
@@ -4400,8 +4455,6 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           if (move) {
             lineArt(viewport, parent, linePreview, artX + inset, artY + artHeight / 2 - imageWidth / 2,
               imageWidth, imageWidth, true);
-            buttonAt(parent, artX, artY + artHeight + 8, artWidth, moveHeight, move.label, move.run,
-              { icon: move.icon, leadingIconSize: 26, compactLabel: true });
           } else lineArt(viewport, parent, linePreview, artX + inset, artY + inset, imageWidth, imageHeight);
         } else {
           const portrait = managerAsset(id)?.match(/^portraits\/([^/]+)\/([^-]+)-/);
@@ -4412,6 +4465,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
             mountManagerPortrait(parent, speech, artX + inset, artY + inset, imageWidth, imageHeight, crop,
               options.observeScroll, options.viewport, availableHeight);
           } else drawImage(parent, id, artX + inset, artY + inset, imageWidth, imageHeight, crop, true, { silhouette });
+        }
+        if (move) {
+          buttonAt(parent, artX, artY + artHeight + 8, artWidth, moveHeight, move.label, move.run,
+            { icon: move.icon, leadingIconSize: 26, compactLabel: true });
         }
         if (!stacked) {
           const divider = parent.addChild(inkGraphics());
@@ -5946,6 +6003,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   function openEstateSite(id) {
+    if (id === 'construction') {
+      closeHouseRoofColor(false);
+      openBuildMenu();
+      return;
+    }
     if (!Object.hasOwn(estateDestinations, id)) return;
     closeHouseRoofColor(false);
     const page = estateDestinations[id];
@@ -6007,6 +6069,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       lastBannerFadeAt = undefined;
       applyTaskBannerFade();
       bannerPage = undefined;
+      bannerSpeaker = undefined;
     }
     if (onboardingMount) {
       onboardingMount.pause();
@@ -6062,14 +6125,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const lines = role === 'robot' ? robotTaskPageLines : taskPageLines(gender);
     intro = { stage: 'taskPage', role, gender, afterRewards: rewardNotice.pending,
       session: createOnboardingSpeech({ role, gender, lines }) };
-    // Continuing from the map, the banner's manager starts already hidden (no leaving animation).
+    // Continuing from the map, the speaker's own banner starts already hidden (no leaving animation).
     if (!intro.afterRewards) hideBannerAtOnce('任务');
   }
 
-  // Arriving from another page, the banner's manager is already away: no leaving animation.
+  // Arriving from another page, the speaker's own banner is already empty: no leaving animation.
   // This runs in the build that drew the banner, so it applies before that frame shows.
   function hideBannerAtOnce(page) {
-    bannerPage = page;
+    setBannerSpeaker(page);
     bannerFade = bannerFadeTarget = 1;
     lastBannerFadeAt = undefined;
     applyTaskBannerFade();
@@ -6104,7 +6167,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (!intro) return;
     intro = undefined;
     spotlightRect = undefined;
-    // The top banner's manager comes back (animated only when visible) and its sentence continues.
+    // A speaker from the top banner comes back there (animated only when visible); the banner's
+    // sentence continues.
     if (!taskTalk && current === '任务') moveTaskBanner('任务', false);
     else if (!taskTalk) bannerFadeTarget = 0;
     estateWeatherSession.setSunnyLock(false);
@@ -6128,7 +6192,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     taskTalk = { page: '任务', helpOwner: modal,
       session: createOnboardingSpeech({ role, gender, lines: [line] }) };
     // Decided before the rebuild, while the drawn banner still reports what the player sees.
-    // The overlay (dim, all taps) appears now; its manager rises once the banner's has sunk.
+    // The overlay (dim, all taps) appears now; its manager rises once it has sunk from the banner,
+    // or at once when the banner shows another manager.
     moveTaskBanner('任务', true);
     focusIndex = -1;
     redraw();
@@ -6139,13 +6204,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function pageExplanationText(topic, manager) {
     const role = onDutyRole(manager);
     const gender = dutyAppearance(role);
-    return gender ? pageExplanation(topic, role === 'robot' ? 'male' : gender) : null;
+    return gender ? pageExplanation(topic, role === 'robot' ? 'male' : gender, world) : null;
   }
 
   // A manager page's 「？」: the named manager rises and explains, on the page or over a dialog
   // opened from it. The dialog stays open as it is (its content and scroll are kept in `modal`);
-  // the overlay is drawn after it, so it covers the dialog until the telling ends. The page's
-  // banner manager sinks meanwhile and comes back afterwards.
+  // the overlay is drawn after it, so it covers the dialog until the telling ends. When the
+  // speaker is the banner's own manager, it sinks there meanwhile and comes back afterwards.
   function startPageExplanation(topic, manager) {
     if (taskTalk || intro || !managerPages[current] || pendingModal || navigationMenu) return;
     if (rewardNotice.pending) {
@@ -6272,9 +6337,29 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     portraitLayer.visible = bannerFade < 1;
   }
 
-  // The current page's banner while a telling owns it (any page's banner, not only the tasks one).
+  // Whether a banner of the current page shows the telling's speaker, so it follows `bannerFade`.
+  function bannerFollowsSpeaker({ role, gender }) {
+    return bannerPage !== undefined && current === bannerPage &&
+      bannerSpeaker?.role === role && bannerSpeaker.gender === gender;
+  }
+
+  // The current page's banner while its own manager is the telling's speaker (any page's banner,
+  // not only the tasks one); undefined for another manager's banner.
   function taskBannerMount() {
-    return bannerPage !== undefined && current === bannerPage ? managerBannerMount : undefined;
+    return managerBannerMount && bannerFollowsSpeaker(managerBannerMount) ? managerBannerMount : undefined;
+  }
+
+  // The telling now on `page` owns `bannerFade`. When the speaker changes, a banner still part way
+  // back for the previous one is put back whole first, and the fade starts over.
+  function setBannerSpeaker(page) {
+    const speaker = overlaySession();
+    if (bannerSpeaker?.role !== speaker?.role || bannerSpeaker?.gender !== speaker?.gender) {
+      bannerFade = 0;
+      lastBannerFadeAt = undefined;
+      applyTaskBannerFade();
+    }
+    bannerSpeaker = speaker;
+    bannerPage = page;
   }
 
   function applyTaskBannerFade() {
@@ -6282,10 +6367,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (mount) applyBannerFade(mount.layer, mount.portraitLayer, mount.sinkDepth);
   }
 
-  // Hide or show a page banner's manager. A player who can see that manager watches it sink
-  // or rise (200ms); otherwise the state is set at once, with no waiting.
+  // Hide or show the speaker in its own page banner. A player who can see it there watches it sink
+  // or rise (200ms); otherwise, or when the banner shows another manager (which stays as it is),
+  // the state is set at once, with no waiting.
   function moveTaskBanner(page, hidden) {
-    if (hidden) bannerPage = page;
+    if (hidden) setBannerSpeaker(page);
     bannerFadeTarget = hidden ? 1 : 0;
     if (taskBannerMount()?.portraitShown()) return;
     bannerFade = bannerFadeTarget;
@@ -6294,7 +6380,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     markDirty();
   }
 
-  // The manager has left: the banner's manager comes back and its sentence continues.
+  // The manager has left: it comes back in its own banner, and the banner's sentence continues.
   function endTaskExplanation() {
     if (!taskTalk) return;
     const { page, pageGuide, speaker, lesson: told, closing } = taskTalk;
@@ -6593,8 +6679,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     } else startGuideClosing(closing);
   }
 
-  // The closing line rises like a lesson's speaker (§6.5 step 1): on a page the banner's manager
-  // sinks first; on the estate map it rises as a map talk. A tap once typed lets it leave
+  // The closing line rises like a lesson's speaker (§6.5 step 1): on a page whose banner shows the
+  // speaker it sinks there first; on the estate map it rises as a map talk. A tap once typed lets it leave
   // (endTaskExplanation). No line, no closing.
   function startGuideClosing({ done, speaker }) {
     if (!world || intro || taskTalk || lesson) return;
@@ -6739,6 +6825,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
     if (bannerPage !== undefined && current !== bannerPage) {
       bannerPage = undefined;
+      bannerSpeaker = undefined;
       bannerFade = bannerFadeTarget = 0;
     }
     const telling = intro?.session ? intro : taskTalk;
@@ -6749,7 +6836,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       else if (telling === taskTalk && current !== homePage) moveTaskBanner(current, true);
     }
     if (intro?.stage === 'taskPage' && current === '任务') {
-      bannerPage = '任务';
+      setBannerSpeaker('任务');
       bannerFadeTarget = 1;
     }
     // Only 「研究一次」 waits for its result dialog. Other closing lines may
@@ -6875,7 +6962,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function lessonScene() {
     if (!world || status?.busy || openingBlocked() || centerModalActive() || navigationMenu || modal || pendingModal ||
         activeHouse || houseRoutePending() || navigation?.returning || mapActionAfterReturn) return undefined;
-    if (current === homePage) return estateMap && !estateMap.edit && !houseRoofColorDraft && !pendingPlacement ? homePage : undefined;
+    if (current === homePage) return estateMap && !estateMap.edit && !houseRoofColorDraft && !pendingPlacement && !pendingDecorationEdit ? homePage : undefined;
     return current;
   }
 
@@ -6955,7 +7042,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   // §6.1: the lesson's role on duty rises (chosen now, kept to the end) and asks; a lesson already
-  // accepted skips the question and says its lead line. On a page the banner's manager sinks first.
+  // accepted skips the question and says its lead line. A speaker shown in the page's banner sinks first.
   function startLesson(id, target) {
     if (!world || !target) return false;
     const referenceRole = lessonRole(id);
@@ -7276,6 +7363,58 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function openBuildMenu(plot?, returnKind?) {
     setDialog(() => t('harbor.build'), dlg => drawPlotChoices(dlg, plot, returnKind),
       { flow: 'build', buildMenu: true, center: true, minHeight: 350, maxHeight: 510 });
+  }
+
+  function canLaunchCommerceBuild(kind) {
+    if (!kind || !isShopKind(kind) || !world) return false;
+    if (world.decorations?.some((d) => d.kind === kind)) return false;
+    const counts = countDecorations(world.decorations);
+    return decorationUnlocked(kind, world.unlocked) && !decorationAtLimit(kind, counts);
+  }
+
+  function consumePendingPlacement() {
+    if (!pendingPlacement || !bareEstatePage() || intro || !estateMap) return;
+    const { kind, cost, plot, index } = pendingPlacement;
+    pendingPlacement = undefined;
+    estateMap.launch(kind, index, plot, cost);
+    if (building) requestRender();
+    else redraw();
+  }
+
+  function openBuildCommerce(kind?) {
+    if (waiting || navigation?.returning) return;
+    if (!canLaunchCommerceBuild(kind)) {
+      void replaceWithMapAction(() => openBuildMenu(null, 'commerceTab'));
+      return;
+    }
+    void replaceWithMapAction(() => {
+      if (!canLaunchCommerceBuild(kind)) {
+        openBuildMenu(null, 'commerceTab');
+        return;
+      }
+      const { cost } = decorationQuote(world, kind, null, countDecorations(world.decorations));
+      endTaskGuide();
+      pendingPlacement = { kind, cost, plot: null, index: -1 };
+      consumePendingPlacement();
+    });
+  }
+
+  function consumePendingDecorationEdit() {
+    if (!pendingDecorationEdit || !bareEstatePage() || intro || !estateMap) return;
+    const targetKind = pendingDecorationEdit;
+    pendingDecorationEdit = undefined;
+    const target = world?.decorations?.find((d) => d.kind === targetKind);
+    if (!target) return;
+    estateMap.editDecoration?.(target);
+    if (building) requestRender();
+    else redraw();
+  }
+
+  function editShopOnMap(shopKind) {
+    if (waiting || navigation?.returning) return;
+    if (!world?.decorations?.some((d) => d.kind === shopKind)) return;
+    pendingDecorationEdit = shopKind;
+    void replaceWithMapAction(() => consumePendingDecorationEdit());
   }
 
   function openVarietyMenu() {
@@ -7718,9 +7857,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const gap=6, bw=(pw-gap*(actions.length+1))/actions.length;
     actions.forEach(([label,run,iconOnly,tone,guide],i)=>{
       const fixedEntrance=isRoadside(kind)&&iconOnly==='harbor-rotate'&&!run;
+      const fixedShopFacing=isShopKind(kind)&&iconOnly==='harbor-rotate'&&!run;
       buttonAt(root,px+gap+(bw+gap)*i,y+31,bw,buttonHeight,label,run,{
         iconOnly,iconOnlySize:34,tone,...(guide&&{guide}),
         ...(fixedEntrance&&{grayscaleIcon:true,reason:t('harbor.'+kind+'Facing')}),
+        ...(fixedShopFacing&&{grayscaleIcon:true,reason:t('harbor.shopSpaceBlocked')}),
       });
     });
   }
@@ -7787,11 +7928,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       }
     }
     const firstControl = controls.length;
-    const signalSites = new Set<TownSite>();
+    const signalSites = new Set<TownSite | 'commerce'>();
     if (hasClaimableReturn) signalSites.add('operations');
     if (researchReady) signalSites.add('research');
     if (hasDeliverableOrder(world)) signalSites.add('orders');
     if (merchantEntryIndicator(world)) signalSites.add('merchant');
+    if (hasCommerceRestockAlert(world)) signalSites.add('commerce');
+    if (world.pendingLines?.length) signalSites.add('construction');
     const presentation = {
       signalSites,
       merchantGuide: merchantCartWaiting(world) ? t('estate.merchantCart') : undefined,
@@ -7818,6 +7961,22 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       retainedEstate.map = harborMountFn(body, {
         getWorld: () => world, action, toast, refresh: requestRender, clock: progressClock,
         resumeEdit, currentMap: () => estateMap, confirmGhost, confirmRetrieveHouse, openHouse,
+        openShop: (ornament) => {
+          if (!ornament || !isShopKind(ornament.kind)) return;
+          openShopDetail({
+            w: world,
+            local: locals[homePage],
+            dialog: setDialog,
+            action,
+            quietAction,
+            refresh,
+            float,
+            toast,
+            editShopOnMap,
+            openBuildCommerce,
+            currentWorld: () => world,
+          }, ornament.kind);
+        },
         openHouseRoofColor,
         cancelHouseRoofColor: () => closeHouseRoofColor(true),
         onHouseCreated: (house) => openHouseNameDialog(house, { cancellable: false }),
@@ -7920,6 +8079,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       const {kind,cost,plot,index}=pendingPlacement;
       pendingPlacement=undefined;
       map.launch(kind,index,plot,cost);
+    }
+    if (pendingDecorationEdit && interactive && !intro) {
+      const targetKind = pendingDecorationEdit;
+      pendingDecorationEdit = undefined;
+      const target = world?.decorations?.find((d) => d.kind === targetKind);
+      if (target) map.editDecoration?.(target);
     }
     // Configure time-dependent poses before the first composite after remounting.
     const now = performance.now();
@@ -8152,7 +8317,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       });
       if (hasClaimableReturn && (page === '经营' || page === '角色管理') ||
           page === '订单中心' && hasDeliverableOrder(world) ||
-          page === '行脚商' && merchantEntryIndicator(world)) drawIndicator(tile, tileWidth - 2, 2);
+          page === '行脚商' && merchantEntryIndicator(world) ||
+          page === '商业' && hasCommerceRestockAlert(world)) drawIndicator(tile, tileWidth - 2, 2);
       hitAt(surface, tile, 0, 0, tileWidth, rowHeight, open ?? (() => go(page, {
         menu: true, tab: page === '行脚商' && expeditionRewardReady(world) ? '远征' : undefined,
       })));
@@ -8191,8 +8357,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       const buildingOnMap = current === homePage && (dialog
         ? dialog.flow === 'build' || managerBannerDialog(dialog)?.buildMenu
         : estateMap?.edit && !estateMap.edit.ghostSelection);
+      const showShells = buildingOnMap || current === '商业' || Boolean(dialog?.shopKind || managerBannerDialog(dialog)?.shopKind);
       const x = coinX + coinWidth + gap;
-      if (buildingOnMap) balance(x, resourceWidth, 'decoration-shell', content.decorationShells, 'estate-shell-balance');
+      if (showShells) balance(x, resourceWidth, 'decoration-shell', content.decorationShells, 'estate-shell-balance');
       else balance(x, resourceWidth, 'time-capsule', content.capsules ?? 0n, 'estate-capsule-balance');
     }
   }
@@ -8818,7 +8985,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       modalCover = { left: x, top: dialogTop, right: x + width, bottom: frame.height };
       const bannerDialog = managerBannerDialog();
       const showBanner = bannerDialog === modal;
-      const renderLineBanner = (ui) => {
+      const renderDialogBanner = (ui) => {
+        if (bannerDialog.shopKind) {
+          renderShopManager(ui, bannerDialog.shopKind);
+          return;
+        }
         const page = productionPages[bannerDialog.lineDetailKind];
         renderManager(ui, managerPages[page], readyTabs.has('品质'), page, bannerDialog.lineDetailIndex);
       };
@@ -8840,12 +9011,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           },
         };
         if (bannerDialog.buildMenu) renderBuildManager(hidden);
-        else renderLineBanner(hidden);
+        else renderDialogBanner(hidden);
         holdPageSpeech();
       }
       // The build menu resolves the active tab before drawing its own banner.
       const draw = showBanner && !bannerDialog.buildMenu ? (ui) => {
-        renderLineBanner(ui);
+        renderDialogBanner(ui);
         holdPageSpeech();
         modal.draw(ui);
       } : modal.draw;
@@ -9270,7 +9441,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     audio.setRain?.(world && !status?.busy && gameShown && !document.hidden
       ? estateWeatherSession.rain : 0);
     if (onboardingMount) {
-      // An explanation's manager starts rising only after the visible banner manager has sunk;
+      // An explanation's manager visible in the page's banner starts rising only after sinking there;
       // until then its telling stays in the not-yet-risen 'enter' state, where taps are ignored.
       const bannerSinking = taskTalk && current === taskTalk.page && bannerFade < bannerFadeTarget;
       const mayPresent = gameShown && !document.hidden && !status?.busy && !drawerMoving();
@@ -9327,7 +9498,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     } else {
       lastBannerFadeAt = undefined;
       // Fully back with no telling left: the banner draws as usual from the next build on.
-      if (bannerPage !== undefined && bannerFade === 0 && !taskTalk && intro?.stage !== 'taskPage') bannerPage = undefined;
+      if (bannerPage !== undefined && bannerFade === 0 && !taskTalk && intro?.stage !== 'taskPage') {
+        bannerPage = undefined;
+        bannerSpeaker = undefined;
+      }
     }
     // An explanation, or the introduction's task-page telling, pauses the task banner's typing;
     // it continues from there afterwards.
@@ -9468,6 +9642,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     navigationEpoch += 1;
     clearEstateSurprise();
     pendingPlacement=undefined;
+    pendingDecorationEdit = undefined;
     pendingHouseRoute = undefined;
     houseOpeningTarget = undefined;
     cancelHarborOpening(true);
@@ -9500,6 +9675,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     spotlightRect = undefined;
     bannerFade = bannerFadeTarget = 0;
     bannerPage = undefined;
+    bannerSpeaker = undefined;
     pendingPageGuide = undefined;
     taskGuide = undefined;
     taskGuideSpot = undefined;

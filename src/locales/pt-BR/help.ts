@@ -1005,6 +1005,8 @@ export default {
       farmSale: 'Venda em espera. Confira os pontos de pesquisa avançados previstos e o início da próxima rodada.',
       // 用途：机器人·设置页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       settings: 'Configurações carregadas. Ajuste o som ou gerencie o save.',
+      // 用途：机器人·商业页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      commerce: 'Resumo comercial carregado. Use 「Repor tudo」 ou melhore 「Estoque」 e 「Marketing」 das lojas.',
     },
     female: {
       // 用途：女管理员·成就页介绍（管理员气泡）｜上限：多行，单段全角 33／半角 60
@@ -1021,6 +1023,8 @@ export default {
       farmSale: 'Confira Pontos de pesquisa avançados e Início da próxima rodada antes de vender.',
       // 用途：瑟菈·设置页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       settings: 'Aqui você ajusta o Áudio e cuida do Save com calma.',
+      // 用途：蜜可·商业页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      commerce: 'Toque em 「Repor tudo」 pra encher as prateleiras e melhore 「Estoque」 e 「Marketing」!',
     },
     male: {
       // 用途：男管理员·成就页介绍（管理员气泡）｜上限：多行，单段全角 33／半角 60
@@ -1037,6 +1041,8 @@ export default {
       farmSale: 'Vamos ver Pontos de pesquisa avançados e Início da próxima rodada? Aí decidimos!',
       // 用途：斐洛·设置页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       settings: 'Quer ajustar o Áudio ou importar e exportar o Save?',
+      // 用途：克洛·商业页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      commerce: 'Já fechei as contas. Use 「Repor tudo」 para abastecer e melhore 「Estoque」 e 「Marketing」.',
     },
   },
   // 用途：页面介绍中额外标红的关键词，须与对应介绍正文中的写法一致（未出现的词不显示）｜上限：每项全角 6／半角 12
@@ -1049,6 +1055,7 @@ export default {
     saleHistory: ['Data', 'Valor produzido'],
     codex: ['Material', 'Origem', 'Usos', 'Requisitos de pesquisa'],
     farmSale: ['Pontos de pesquisa avançados', 'Início da próxima rodada'],
+    commerce: ['Repor tudo', 'Estoque', 'Marketing'],
   },
   // 田地、畜牧、鱼塘、矿洞页存在空位时的页面情境提示，{slot} 为空位，{button} 为排产按钮。
   context: {
@@ -1165,6 +1172,12 @@ export default {
       pending: 'Pedido em aberto. Com estoque, use 「Entregar agora」. Senão, 「Aceitar」.',
       // 用途：机器人·订单中心无订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
       none: 'Sem pedidos no momento. Os próximos aparecem aqui.',
+    },
+    commerce: {
+      // 用途：机器人·商业页尚无已建商店｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      noShop: 'Nenhuma loja aberta detectada. Toque em 「Ir construir」 para erguer uma no mapa.',
+      // 用途：机器人·商业页有空仓商店可补货｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      restock: 'Loja vazia com itens no armazém. Toque em 「Repor todas as lojas」.',
     },
   },
   // 各角色在自己页面的情境提示（help）。none：尚无设施；locked：尚无设施且该类无已解锁品种；empty：有空位；
@@ -1328,6 +1341,20 @@ export default {
         pending: 'Confira quanto pedem. Tem tudo? 「Entregar agora」. Se faltar, 「Aceitar」.',
         // 用途：奥林·无订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
         none: 'Ainda não há pedidos. Volte em breve para ver os novos.',
+      },
+    },
+    commerce: {
+      female: {
+        // 用途：蜜可·尚无已建商店｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        noShop: 'Ainda não tem loja na rua! Toque em 「Ir construir」 que eu já toco o sino!',
+        // 用途：蜜可·有空仓商店可补货｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        restock: 'Trim-trim! Uma loja esvaziou! Toque logo em 「Repor todas as lojas」!',
+      },
+      male: {
+        // 用途：克洛·尚无已建商店｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        noShop: 'Ainda não há lojas na rua. Toque em 「Ir construir」 para lucrar com o fluxo.',
+        // 用途：克洛·有空仓商店可补货｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        restock: 'Há uma loja sem estoque. Use 「Repor todas as lojas」 para não perder vendas.',
       },
     },
   },

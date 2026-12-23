@@ -113,6 +113,9 @@ export const techDefinitions = [
   lineTechnology('I', '料坊', 'station'),
   stationSpeedTechnology('refinerySpeed', '工房'),
   lineTechnology('P', '工房', 'station'),
+  { key: 'commerceMarkup', source: '商业', curve: 'indirect', frontBudget: 200_000n },
+  { key: 'commerceMarketingDiscount', source: '商业', curve: 'discount', frontBudget: 125_000n },
+  { key: 'commerceStorageDiscount', source: '商业', curve: 'discount', frontBudget: 125_000n },
 ].map((definition: any) => {
   const costs = definition.costs ?? techCosts(definition);
   // `budget` is the full price of the technology: the sum of all level costs.
@@ -223,6 +226,7 @@ const effectDefinitions = {
   orderExpansion: ['orderCapacity', 3, 1, 'orders'],
   orderNegotiation: ['orderReplacements', 1, 1, 'times'],
   orderPremium: ['orderRewardRate', 50, 1, 'multiplier', 10],
+  commerceMarkup: ['commerceMarkup', 50, 1, 'multiplier', 100],
 };
 
 const techLevel = (world, key) => world.tech[key] ?? 0;

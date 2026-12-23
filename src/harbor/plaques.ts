@@ -33,6 +33,7 @@ const printRows:Record<string,[number,number]>={
   field:[12,91], livestock:[12,89], fish:[22,84], mine:[15,89],
   processing:[9,94], refining:[9,93], research:[6,92], operations:[9,87],
   warehouse:[5,92], merchant:[7,92], tasks:[4,91], orders:[8,92],
+  commerce:[7,89], construction:[16,87],
 }
 
 // The same painted WebP appears in the navigation menu and on the shop.
@@ -68,7 +69,8 @@ export function storefront(id:string,invalidate:()=>void){
     picture.position.set(0,y,depth)
     picture.scale.set(size,size,1)
     picture.raycast=()=>{}
-    loader.load(assetUrl('ui-icons/menu-'+id+'.webp'),texture=>{
+    const iconPath=id==='construction'?'ui-icons/harbor-build.webp':'ui-icons/menu-'+id+'.webp'
+    loader.load(assetUrl(iconPath),texture=>{
       texture.colorSpace=T.SRGBColorSpace
       texture.anisotropy=4
       material.map=material.emissiveMap=texture
@@ -227,5 +229,29 @@ export function storefront(id:string,invalidate:()=>void){
       k.box(0,4.13,.48,.54,.14,.16,slate)
       hood(1.49,4.31,.51,.21,teal,milk)
       return print(...middle,2.69)
+    case 'commerce':
+      feet(teal,brass,true)
+      panel(brass,cherry,jade)
+      for(const s of both){
+        k.cyl(s*1.5,.38,0,.34,.22,brass)
+        k.cyl(s*1.5,3.68,0,.34,.22,brass)
+      }
+      k.tile(0,3.9,0,4,1,jade,.3)
+      k.tile(0,4.2,0,4,1,cherry,.24)
+      k.box(0,4.44,.08,2.2,.2,.72,brass)
+      sconces(1.56,4.38,.48,jade,brass)
+      return print(...north)
+    case 'construction':
+      feet(cedar,oak)
+      panel(oak,navy,brass)
+      for(const s of both){
+        beam(k,s*1.5,.42,s*.82,1.02,.13,.17,.24,oak)
+        k.box(s*1.6,1.16,.37,.16,2.82,.16,brass)
+      }
+      k.tile(0,3.9,0,4,1,navy,.32)
+      k.tile(0,4.22,0,4,1,oak,.22)
+      k.box(0,4.44,.08,2.4,.2,.72,brass)
+      sconces(1.56,4.38,.48,navy,brass)
+      return print(...north)
   }
 }

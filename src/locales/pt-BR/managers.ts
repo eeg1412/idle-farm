@@ -227,6 +227,22 @@ export default {
         bio: 'Carrega uma balancinha de latão na cintura e a lustra quando sobra tempo. Fala sem pressa e sempre resolve o negócio no meio da piada.',
       },
     },
+    commerce: {
+      // 用途：资料卡与角色管理卡中名字下方的称号（14px 字，文字区约 170px）｜上限：全角 12／半角 22
+      title: 'Gestão comercial',
+      female: {
+        // 用途：管理员名字，资料卡标题（19px 字，文字区约 170px）与全员送礼卡片标题｜上限：全角 8／半角 16
+        name: 'Miko',
+        // 用途：管理员资料弹窗中的简介（14px 字，文字区约 170px）｜上限：每行全角 12／半角 22，建议 5 行以内
+        bio: 'Diretora comercial baixinha e elétrica que chama freguês tocando um sininho de latão. Confundiu com criança? Ela protesta na ponta dos pés.',
+      },
+      male: {
+        // 用途：管理员名字，资料卡标题（19px 字，文字区约 170px）与全员送礼卡片标题｜上限：全角 8／半角 16
+        name: 'Kelo',
+        // 用途：管理员资料弹窗中的简介（14px 字，文字区约 170px）｜上限：每行全角 12／半角 22，建议 5 行以内
+        bio: 'Gestor comercial de óculos dourados e relógio de bolso. Parece sempre contido, mas ajeita os óculos orgulhoso quando os itens caros esgotam.',
+      },
+    },
   },
   units: {
     // 用途：金额显示，{value} 为已缩写的数字，如「1.2K 金币」｜上限：半角 6 加数字
@@ -454,6 +470,16 @@ export default {
           label: 'Comprar enfeites',
           // 用途：管理员资料专长效果行右列的效果值，{value} 为已按语言格式化的数字｜上限：半角 6（含数字）
           value: '-{value}%',
+        },
+      },
+      commerce: {
+        // 用途：管理员资料「岗位专长」首行右列的专长名（与标签同行，16px 字）｜上限：全角 8／半角 15（满级另加「已满」后缀）
+        name: 'Preço certeiro',
+        markup: {
+          // 用途：管理员资料专长效果行左列标签（detailRows 单行，卡内宽约 266px，16px 字，右列留约 115px）｜上限：全角 9／半角 16
+          label: 'Bônus nas lojas',
+          // 用途：管理员资料专长效果行右列的效果值，{value} 为已按语言格式化的两位小数｜上限：半角 8（含数字）
+          value: '+{value}×',
         },
       },
       robot: {

@@ -124,7 +124,7 @@ function prepareTemplate(id:number){
 // planted positions, species and sizes even when a save opens in another block.
 // Only crossed rows need a seed, and only requested blocks allocate trees.
 const cellW=9*3.61,cellH=10*3.24
-const seeds=new Uint32Array(190*26)
+const seeds=new Uint32Array(210*26)
 let checkpoint=194619,nextRow=0
 // Keep the original approach clearance. On the hillside the entire crown
 // must be behind the portal face before planting above the road.
@@ -211,7 +211,7 @@ export function forest(){
     const absCos=Math.abs(cs),absSin=Math.abs(sn),groundH=(halfH+7)/up
     const rx=absCos*halfW+absSin*groundH+1,rz=absSin*halfW+absCos*groundH+1
     const minI=Math.max(-13,Math.floor((cx-rx)/cellW)),maxI=Math.min(12,Math.floor((cx+rx)/cellW))
-    const minJ=Math.max(0,Math.floor((24-cz-rz)/cellH)),maxJ=Math.min(18,Math.floor((24-cz+rz)/cellH))
+    const minJ=Math.max(0,Math.floor((24-cz-rz)/cellH)),maxJ=Math.min(20,Math.floor((24-cz+rz)/cellH))
     const padX=halfW+17*(absCos+absSin),padZ=groundH+17*(absCos+absSin)
     for(let i=minI;i<=maxI;i++)for(let j=minJ;j<=maxJ;j++){
       const x=(i+.5)*cellW-cx,z=24-(j+.5)*cellH-cz

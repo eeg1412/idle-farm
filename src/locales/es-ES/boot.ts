@@ -45,6 +45,10 @@ export default {
     produced: 'Producción real',
     // 用途：离开期间收获弹窗的分组标题（弹窗内容宽约 260px，22px 字）｜上限：全角 11／半角 21
     inventoryDelta: 'Variación de existencias',
+    // 用途：离线收获弹窗中商店售出商品分组标题（弹窗宽 284px，17px 字）｜上限：全角 15／半角 28
+    shopSales: 'Ventas en tiendas',
+    // 用途：离线收获弹窗中商店收入金币行名｜上限：全角 8／半角 15
+    shopRevenue: 'Ingresos tienda',
     // 用途：关闭收获汇总失败的顶部提示（提示文字区宽 226px，15px 字，可换行）｜上限：每行全角 15／半角 27，最多 2 行
     closeFailed: 'No se ha podido cerrar el resumen. Reinténtalo',
   },

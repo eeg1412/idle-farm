@@ -1,10 +1,14 @@
-import { coastalPlots, district } from './harbor-land.ts';
+import { coastalPlots, district, legacyDistrictFront } from './harbor-land.ts';
 
 // Rows run north to south. Both banks read from the town out toward the woods.
 // The two columns of blocks are separated by an existing public street.
 // A trailing > or < faces away from or toward town, ^ faces north.
 const west = [
   [
+    'cherry tulips roseArch garden bench cherry',
+    'hydrangea bench> path teaTable lamp birch',
+    'pergola> path> crossroads path> roseArch> gazebo',
+    'garden birdbath path tulips bench^ topiary',
     'cherry garden lamp bench cherry oak',
     'cherry bench> roseArch garden statue cherry',
     'garden fountain path bench< garden topiary',
@@ -16,6 +20,10 @@ const west = [
     'garden statue path garden bench^ topiary',
   ],
   [
+    'oak wildflowers lamp pergola maple pine',
+    'bench> picnic pond path bench< cypress',
+    'path> path> bridge> crossroads path> sundial',
+    'birch swing shrub path azalea oak',
     'oak cypress picnic oak maple pine',
     'oak swing garden maple bench< pine',
     'picnic garden lamp pergola topiary oak',
@@ -29,6 +37,10 @@ const west = [
 ];
 const east = [
   [
+    'willow pond pergola rockery maple cypress',
+    'azalea bench> path zenGarden lamp willow',
+    'path> bridge> crossroads path> pergola> gazebo',
+    'pond hydrangea path teaTable bench^ maple',
     'willow pond rockery pine maple cypress',
     'maple bench> gazebo willow pond willow',
     'lamp garden path pond rockery pine',
@@ -40,6 +52,10 @@ const east = [
     'pond willow bench^ lamp garden cherry',
   ],
   [
+    'pine hedge lamp roseArch oak cypress',
+    'birch picnic garden path bench< pine',
+    'pergola> path> path> crossroads path> fountain',
+    'maple topiary bench^ path wildflowers oak',
     'pine maple oak bench cypress pine',
     'pine rockery maple gazebo bench< cypress',
     'garden picnic garden path swing oak',
@@ -67,6 +83,12 @@ const plan = wings.map(({ x,z }) => {
   return { kind: turn ? cell.slice(0,-1) : cell, x,z,turn };
 });
 
+const expansionPlan = plan.filter(item => item.z < legacyDistrictFront);
+
 export function parkDecorations() {
   return plan.map(item => ({ ...item }));
+}
+
+export function expansionParkDecorations() {
+  return expansionPlan.map(item => ({ ...item }));
 }

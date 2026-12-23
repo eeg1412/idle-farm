@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import type { Kit } from './bricks'
 import { type Line, ink, smooth } from './line-parts'
 import { boardEdge, boardWidth } from './plot-grid'
 
@@ -125,20 +126,66 @@ const stalled = () => alert(1, (now % 1) < .5 ? 1 : 0)
 const chaseStep = .22
 const unassigned = () => alert(Math.floor(now / chaseStep) % studs.length + 1, 1)
 
+function railChannel(k: Kit, x: number, y: number, z: number, trim: number) {
+  // A keyed channel with a dark bed, two thin side rails and end stops.
+  // The seven sockets sit at integer stud centres, clear of the work deck.
+  k.box(x, y, z, .96, .12, boardWidth - .04, ink)
+  k.box(x, y + .12, z, .79, .065, boardWidth - .22, 0x596575)
+  for (const s of [-1, 1]) {
+    k.box(x + s * .434, y + .12, z, .076, .1, boardWidth - .22, trim)
+    k.box(x, y + .12, z + s * (boardEdge + .41), .94, .115, .12, trim)
+  }
+  for (const dz of studs) k.cyl(x, y + .185, z + dz, .36, .075, ink)
+}
+
+export function mountStockRail(
+  root: T.Group,
+  k: Kit,
+  opts: { x: number; y: number; z: number; trim: number },
+) {
+  const { x, y, z, trim } = opts
+  railChannel(k, x, y, z, trim)
+
+  const row = new T.Group()
+  row.position.set(x, y + .185, z)
+  row.userData.motion = true
+  const caps = new T.InstancedMesh(lenses, glass, 1)
+  const halos = new T.InstancedMesh(glows, glow, 1)
+  for (const mesh of [caps, halos]) {
+    mesh.setColorAt(0, new T.Color())
+    mesh.raycast = () => {}
+    row.add(mesh)
+  }
+  root.add(row)
+
+  let ratio = 0
+  const apply = (timeSeconds: number) => {
+    row.scale.y = ratio > 0 ? 2 + ratio : alert(1, (timeSeconds % 1) < .5 ? 1 : 0)
+    row.scale.z = 1
+    halos.visible = true
+  }
+  apply(now)
+
+  return {
+    setRatio(next: number) {
+      ratio = Number.isFinite(next) ? T.MathUtils.clamp(next, 0, 1) : 0
+      apply(now)
+    },
+    tick(timeSeconds: number) {
+      if (ratio <= 0) apply(timeSeconds)
+    },
+    isBlinking() {
+      return ratio <= 0
+    },
+  }
+}
+
 export function lineProgress(line: Line, kind: string) {
   const k = line.base
   const seat = kind === 'F' ? .86 : .4
   const trim = kind === 'C' ? 0x75933d : kind === 'L' ? 0xb96839
     : kind === 'F' ? 0x207890 : kind === 'M' ? 0xd39431 : 0x98adbb
-  // A keyed channel with a dark bed, two thin side rails and end stops.
-  // The seven sockets sit at integer stud centres, clear of the work deck.
-  k.box(boardEdge, seat, 0, .96, .12, boardWidth-.04, ink)
-  k.box(boardEdge, seat+.12, 0, .79, .065, boardWidth-.22, 0x596575)
-  for (const s of [-1,1]) {
-    k.box(boardEdge + s*.434, seat+.12, 0, .076, .1, boardWidth-.22, trim)
-    k.box(boardEdge, seat+.12, s*(boardEdge+.41), .94, .115, .12, trim)
-  }
-  for (const z of studs) k.cyl(boardEdge, seat+.185, z, .36, .075, ink)
+  railChannel(k, boardEdge, seat, 0, trim)
 
   const row = new T.Group()
   row.position.set(boardEdge, seat+.185, 0)

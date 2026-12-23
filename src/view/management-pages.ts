@@ -11,6 +11,7 @@ import { showProductionChain } from './item-chain.ts';
 import { guideNeedsCoins, guideResearchFocus } from './manager-help.ts';
 import { managerIds, managerStatus } from '../game/managers.ts';
 import { orderItemTags } from '../game/orders.ts';
+import { shopDefinitions, shopTagsForItem } from '../game/shop-catalog.ts';
 import { getLocale, t } from '../i18n/index.ts';
 import { dailyTaskCondition, dailyTaskTitle, itemName, itemSubject, objectiveCondition, objectiveTitle, sourceLabel } from '../i18n/game-text.ts';
 import { homeLabel, pageLabel } from '../i18n/nav-text.ts';
@@ -384,10 +385,18 @@ function warehouseDetail(ui, id) {
       { label: t('management.warehouse.detail.unitPrice'), icon: 'coin',
         value: t('management.units.coins', { amount: wholeNumber(marketUnitPrice(panel.w, id)) }) },
     ], { style: 'lineDetail' });
+    const sellableShops = shopTagsForItem(id);
     panel.card((group) => {
       // The label already names the unit (「品质（级）」).
       group.row(t('management.warehouse.detail.quality'), wholeNumber(panel.w.quality[id] ?? 1), { divider: true });
-      group.row(t('management.warehouse.reserve.title'), wholeNumber(panel.w.reserves[id] ?? 0n));
+      group.row(t('management.warehouse.reserve.title'), wholeNumber(panel.w.reserves[id] ?? 0n),
+        sellableShops.length ? { divider: true } : undefined);
+      if (sellableShops.length) {
+        group.rewards(
+          sellableShops.map((kind) => ({ icon: shopDefinitions[kind].icon, text: t(`commerce.shops.${kind}`) })),
+          { label: t('management.catalog.sellableShops'), fontSize: 14 },
+        );
+      }
     }, { style: 'subtle', padding: 8, gap: 7 });
     // Each row keeps one line: a long caption shrinks the row's labels together.
     panel.footer((footer) => {
@@ -680,6 +689,15 @@ function renderCatalogDetail(ui, id) {
         icon: key, silhouette: !unlocked.has(key), label: itemName(key), value: compact(amount), onClick: () => openDetail(key),
       })), { variant: 'recipe' });
     }, { padding: 8, gap: 7 });
+  }
+  const sellableShops = shopTagsForItem(id);
+  if (sellableShops.length) {
+    ui.card((card) => {
+      card.rewards(
+        sellableShops.map((kind) => ({ icon: shopDefinitions[kind].icon, text: t(`commerce.shops.${kind}`) })),
+        { label: t('management.catalog.sellableShops'), fontSize: 14 },
+      );
+    }, { padding: 8, gap: 6 });
   }
   const hasChain = materials.length > 0 || entries.some(([, entry]) => entry.inputs[id] != null);
   // A locked item has no link to the recipe atlas, which previews unlocked recipes only.

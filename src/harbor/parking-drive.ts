@@ -261,7 +261,7 @@ export function parkingDrive(lot:ParkingLot,bay:0|1,outbound:boolean):Drive{
   const park={x:x+u*fz+parkedZ*fx,z:z-u*fx+parkedZ*fz}
   const street={x:fx?lot.x+fx*plotWidth:park.x,z:fz?lot.z+fz*plotWidth:park.z}
   // Short blocks share the shifted four-stud road at -51 with the wing.
-  if(fz&&lot.z===-59)street.z=fz>0?-51:district.front
+  if(fz&&lot.z===-59)street.z=fz>0?-51:-66
   if(fz<0&&lot.z===-44)street.z=-51
   function height(p:Pose){
     const dx=p.x-x,dz=p.z-z

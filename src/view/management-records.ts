@@ -48,6 +48,7 @@ export function renderStatistics(ui) {
       { label: t('management.statistics.warehouseRevenue'), value: money(world.stats.warehouseRevenue ?? world.stats.revenue) },
       { label: t('management.statistics.merchantRevenue'), value: money(world.merchant.directSales) },
       { label: t('management.statistics.orderRevenue'), value: money(world.stats.orderRevenue) },
+      { label: t('management.statistics.shopRevenue'), value: money(world.stats.shopRevenue) },
       { label: t('management.statistics.inventoryValue'), value: money(inventoryEstimate(world)) },
     ].map((entry) => ({ ...entry, noWrap: true })));
     const { active, acceptedHours, replaced } = world.orders;
@@ -79,6 +80,7 @@ export function renderStatistics(ui) {
       { label: t('management.statistics.soldCount'), value: count(world.stats.sold) },
       { label: t('management.statistics.ordersCompleted'), value: count(world.stats.ordersCompleted) },
       { label: t('management.statistics.lifetimeOrderRevenue'), value: money(world.stats.lifetimeOrderRevenue) },
+      { label: t('management.statistics.lifetimeShopRevenue'), value: money(world.stats.lifetimeShopRevenue) },
       { label: t('management.statistics.runs'), value: count(world.completedRuns) },
       { label: t('management.statistics.researched'), value: count(world.unlocked.filter((id) => catalog.items[id]).length) + ' / ' + count(Object.keys(catalog.items).length) },
       { label: t('management.statistics.qualityDraws'), value: count(world.qualityDraws) },

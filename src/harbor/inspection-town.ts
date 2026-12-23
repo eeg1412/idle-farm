@@ -58,7 +58,10 @@ export function townWalkways(link:Link,walks:readonly Crosswalk[]){
     via(side,-27)
     cross(-30)
     via(verge,-33)
-    via(verge,-62)
-    via(lane,-62)
+    via(verge,-63)
+    cross(-66)
+    via(verge,-69)
+    via(verge,-102)
+    via(lane,-102)
   }
 }

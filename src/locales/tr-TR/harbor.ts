@@ -9,6 +9,8 @@ export default {
       houseTab: 'Sen bir konak seç, bitince içeri girip büyü çemberini aç!',
       // 用途：妮娅的装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Hesapladım! Stoktaki süslere tek süs kabuğu harcamazsın!',
+      // 用途：妮娅的商业横幅提示｜上限：全角 30／半角 60
+      commerceTab: 'Dükkan veya turizm tesisi seç, turistler ve satışlar gelsin!',
       // 用途：点击旅店或帐篷缺停车场气泡时妮娅的说明｜上限：全角 30／半角 60
       needsParking: 'Yakınlarda yol kenarına otopark çağır ki turistler kalsın!',
     },
@@ -21,6 +23,8 @@ export default {
       houseTab: 'İçine sinen bir ev seç, bitince girip yavaş yavaş döşeyelim.',
       // 用途：赫曼的装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Kaldırdığın süsleri sakladım. İstediğin an geri koyabilirsin.',
+      // 用途：赫曼的商业横幅提示｜上限：全角 30／半角 60
+      commerceTab: 'Dükkan veya turizm tesisi seç, güzel bir cadde bulalım.',
       // 用途：点击旅店或帐篷缺停车场气泡时赫曼的说明｜上限：全角 30／半角 60
       needsParking: 'Yakınlarda yol kenarına otopark kuralım, turistler kalsın.',
     },
@@ -33,6 +37,8 @@ export default {
       houseTab: 'Evi ve alanı seçin. İnşa sonrası içeri girip dekore edin.',
       // 用途：夜班机器人装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Süs yerleştirirken öncelikle stok kullanılır.',
+      // 用途：夜班机器人商业横幅提示｜上限：全角 30／半角 60
+      commerceTab: 'Dükkan veya turizm tesisi seçin, ardından uygun alanı belirleyin.',
       // 用途：点击旅店或帐篷缺停车场气泡时夜班机器人的说明｜上限：全角 30／半角 60
       needsParking: 'Yakınlarda yol kenarında otopark yoksa turist kalamaz.',
     },
@@ -365,6 +371,28 @@ export default {
   cropC86: 'Balon çiçeği',
   // 用途：港口建造装饰卡与摆放面板的苦杏树名称（卡片文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
   cropC87: 'Acı badem',
+  // 用途：港口建造弹窗商业页签（宽 88px，15px 字）｜上限：全角 5／半角 10
+  commerceTab: 'Ticaret',
+  // 用途：港口建造弹窗商业烘焙甜品店卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  shopBakery: 'Pastane',
+  // 用途：港口建造弹窗商业茶酒饮品店卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  shopBeverage: 'İçecek Evi',
+  // 用途：港口建造弹窗商业熟食料理店卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  shopDeli: 'Şarküteri',
+  // 用途：港口建造弹窗商业海味鲜品店卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  shopSeafood: 'Balık Evi',
+  // 用途：港口建造弹窗商业草本药妆店卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  shopApothecary: 'Aktar',
+  // 用途：港口建造弹窗商业织品服饰店卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  shopTextile: 'Tekstil Evi',
+  // 用途：港口建造弹窗商业日用杂货店卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  shopGeneral: 'Bakkal',
+  // 用途：港口建造弹窗商业珠宝工艺店卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  shopJewelry: 'Kuyumcu',
+  // 用途：港口地块被商店占用时的顶部提示（宽 260px，14px 字）｜上限：全角 18／半角 33
+  shopBlocked: 'Önce dükkanı taşı veya topla',
+  // 用途：放置或旋转 1×2 商店时空间不足或副格被占用的顶部提示（宽 260px，14px 字）｜上限：全角 18／半角 33
+  shopSpaceBlocked: 'Dükkan için aynı adada yan yana iki boş alan gerekir',
   // 用途：港口建造弹窗房屋页签（宽 88px，15px 字）｜上限：全角 5／半角 10
   houseTab: 'Evler',
   // 用途：港口建造弹窗房屋装饰田园别墅卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10

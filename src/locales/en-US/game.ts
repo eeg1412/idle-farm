@@ -925,6 +925,12 @@ export default {
     orderNegotiation: 'Order Negotiation',
     // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
     orderPremium: 'Order Premium',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    commerceMarkup: 'Shop Markup',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    commerceMarketingDiscount: 'Marketing Plan',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    commerceStorageDiscount: 'Storage Plan',
   },
   techEffect: {
     // 用途：经营改良详情永久新增产线标签（约 180px，15px 字）｜上限：每行全角 12／半角 21，最多 2 行
@@ -967,6 +973,8 @@ export default {
     orderReplacements: 'Daily Order Replacements',
     // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
     orderRewardRate: 'New Order Reward Multiplier',
+    // 用途：改良详情弹窗效果行标签（商业溢价）｜上限：每行全角 12／半角 21，最多 2 行
+    commerceMarkup: 'Shop Price Markup',
     // 用途：改良详情弹窗效果行标签（无效果定义的改良默认值）｜上限：每行全角 12／半角 21，最多 2 行
     costDiscount: 'Cost Discount',
     // 用途：改良详情弹窗效果行标签（代管时长）｜上限：每行全角 12／半角 21，最多 2 行
@@ -1025,5 +1033,7 @@ export default {
     managers: "People",
     // 用途：研究页经营改良及任务卡订单支线分组名（约 56px，15px 字）｜上限：全角 3／半角 6
     orders: 'Orders',
+    // 用途：研究页经营改良商业分组名称（约 56px，15px 字）｜上限：全角 3／半角 6
+    commerce: 'Commerce',
   },
 };

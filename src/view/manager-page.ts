@@ -9,6 +9,8 @@ import {
   quoteManagerGift,
 } from '../game/managers.ts';
 import { managerCharacters } from './manager-dialogue.ts';
+import { hasCommerceRestockAlert, hasPlacedShop, shopManagerHint } from './commerce-page.ts';
+import type { ShopKind } from '../game/shop-catalog.ts';
 import { managerTutorial, managerUpgradeMessages, managerResearchHelp, managerContextHelp } from './manager-help.ts';
 import { robotCharacterHelpCopy } from './manager-help-text.ts';
 import { compact } from './numbers.ts';
@@ -19,10 +21,11 @@ import { pageLabel } from '../i18n/nav-text.ts';
 export const managerPages = {
   任务: 'tasks', 经营: 'estate', 畜牧: 'livestock', 田地: 'field', 矿洞: 'mine', 鱼塘: 'fish',
   料坊: 'processing', 工房: 'refining', 仓库: 'warehouse', 研究: 'research', 行脚商: 'merchant', 订单中心: 'orders',
+  商业: 'commerce',
   角色管理: 'estate', 成就: 'estate', 统计: 'estate', 出售庄园历史: 'estate', 图鉴: 'estate', 出售庄园: 'estate', 设置: 'estate',
 };
 
-const estateIntroductionPages = new Set(['角色管理', '成就', '统计', '出售庄园历史', '图鉴', '出售庄园', '设置']);
+const estateIntroductionPages = new Set(['角色管理', '成就', '统计', '出售庄园历史', '图鉴', '出售庄园', '设置', '商业']);
 
 const facilities = { field: 'C', livestock: 'L', fish: 'F', mine: 'M' };
 const workshops = { processing: 'I', refining: 'P' };
@@ -198,6 +201,10 @@ function managerContextMessages(ui, id, help, researchReady, { role, gender }, l
       active.some(({ status }) => status !== 'locked') ? characterHelpMessage(help('pending')) : null,
     ].filter(Boolean);
   }
+  if (id === 'commerce' && typeof help === 'function') {
+    if (!hasPlacedShop(world)) return [characterHelpMessage(help('noShop'))];
+    if (hasCommerceRestockAlert(world)) return [characterHelpMessage(help('restock'))];
+  }
   return [];
 }
 
@@ -250,6 +257,7 @@ const passiveRows = {
   estate: [['dailyCap', 'dailyCapBonus'], ['startingCoins', 'startingCoinsBonusPercent']],
   tasks: [['step', 'stepMs', 1000]],
   construction: [['line', 'lineDiscountPercent'], ['decor', 'decorDiscountPercent']],
+  commerce: [['markup', 'markupBp', 10000, 2]],
   robot: [['rate', 'rateBp', 100]],
 };
 
@@ -262,8 +270,11 @@ function managerSpecialty(panel, id) {
   const name = t(base + '.name');
   panel.detailRows([
     { label: t('managers.passive.label'), value: next ? name : t('managers.passive.maxed', { name }), noWrap: true },
-    ...passiveRows[id].map(([key, field, divisor = 1]) => {
-      const format = (effect) => t(base + '.' + key + '.value', { value: formatter.format(effect[field] / divisor) });
+    ...passiveRows[id].map(([key, field, divisor = 1, decimals]: any) => {
+      const numFormatter = decimals != null
+        ? new Intl.NumberFormat(getLocale(), { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+        : formatter;
+      const format = (effect) => t(base + '.' + key + '.value', { value: numFormatter.format(effect[field] / divisor) });
       return {
         label: t(base + '.' + key + '.label'),
         value: next ? t('managers.passive.change', { current: format(current), next: format(next) }) : format(current),
@@ -472,7 +483,7 @@ function giftQuantity(page, picker, id, item, inCard, fixed = false) {
 // `lineIndex`: the banner of one production line's detail. It speaks only of that line (its
 // empty, idle or missing-material line) and otherwise the daily greeting; a ready return keeps its prompt.
 export function renderManager(ui, id, researchReady = false, page = Object.keys(managerPages).find((page) => managerPages[page] === id),
-  lineIndex?: number) {
+  lineIndex?: number, customHint?: { text: string; emphasis?: string[] } | null) {
   const role = ui.nightShift ? 'robot' : id;
   const status = managerStatus(ui.w, role);
   const character = managerCharacters[role][status.gender];
@@ -481,7 +492,8 @@ export function renderManager(ui, id, researchReady = false, page = Object.keys(
   const seen = new Set();
   const candidates: any[] = status.claim ? character.returnPrompts.map((text) => ({
     text, expression: 'smile', priority: 4,
-  })) : lineIndex !== undefined ? managerContextMessages(ui, id, help, false, speaker, lineIndex)
+  })) : customHint !== undefined ? (customHint ? [{ priority: 1, ...customHint }] : [])
+    : lineIndex !== undefined ? managerContextMessages(ui, id, help, false, speaker, lineIndex)
     .filter(Boolean).map((help) => ({ priority: 1, ...help })) : [
     ...managerHelp(ui, id, help, researchReady, page, speaker).map((help) => ({ priority: 1, ...help })),
     ...(estateIntroductionPages.has(page) ? [{ ...managerContextHelp(role, status.gender, 'introduction', { page }), priority: 0 }] : []),
@@ -506,9 +518,16 @@ export function renderManager(ui, id, researchReady = false, page = Object.keys(
   });
 }
 
+export function renderShopManager(ui, shopKind: ShopKind) {
+  const role = ui.nightShift ? 'robot' : 'commerce';
+  const status = managerStatus(ui.w, role);
+  const hint = shopManagerHint(ui.w, shopKind, role, status.gender);
+  renderManager(ui, 'commerce', false, '商业', undefined, hint);
+}
+
 
 export const managerDirectoryOrder = ['tasks', 'estate', 'field', 'livestock', 'fish', 'mine',
-  'processing', 'refining', 'warehouse', 'research', 'merchant', 'orders', 'construction', 'robot'];
+  'processing', 'refining', 'warehouse', 'research', 'merchant', 'orders', 'construction', 'commerce', 'robot'];
 
 export function renderManagerDirectory(ui) {
   ui.scrollList(managerDirectoryOrder, (cell, id) => {

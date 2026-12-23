@@ -1,12 +1,18 @@
-import { decorationChoice, decorationGroups, decorationKinds, layoutOf, lineTechKeys,
-  returnCoveredDecorations, validPlacement } from './production-lines.ts';
+import { returnShopStockToInventory } from './commerce.ts';
+import { decorationChoice, decorationKinds, isProtectedDecoration, layoutOf, lineTechKeys,
+  needsDecorationInstanceId, returnCoveredDecorations, validDecorationPlacement, validPlacement } from './production-lines.ts';
 import { countDecorations, decorationAtLimit, decorationQuote } from './decoration-economy.ts';
 import { isHouseKind, type HouseKind } from './house-catalog.ts';
 import { defaultHouseInterior } from './house-interior.ts';
-import { isRoadside, parkingTurns } from './parking.ts';
+import { decorationFootprint, isRoadside, parkingTurns } from './parking.ts';
+import { isShopKind, type ShopKind } from './shop-catalog.ts';
 import { assignProductionBatch, buyFacility, buyStation, facilityOffer, stationOffer } from './world.ts';
 
-export { decorationKinds, decorationGroups, farmDecorKind, layoutOf, nearestLineGhost, plots } from './production-lines.ts';
+export {
+  commerceKinds, decorationGroups, decorationKinds, farmDecorKind, isCommerceKind, isNonSightDecoration,
+  isProtectedDecoration, layoutOf, nearestLineGhost, needsDecorationInstanceId, plots, validDecorationPlacement,
+} from './production-lines.ts';
+export { decorationFootprint, shopBackPlot } from './parking.ts';
 
 export function pendingLines(world) {
   return (world.pendingLines ?? []).map(({ kind, index }) => ({ kind, index }));
@@ -50,60 +56,103 @@ const sameInstance = (a, b) => sameDecoration(a, b) && a.instanceId === b.instan
 // involving that plot, including a move whose source has returned to stock.
 export function placeDecoration(world, kind, x, z, turn = 0, origin = null, approvedGhost = null,
     choice?: { variety?: string, stage?: number }, expected?: { cost: bigint, target: any }) {
-  if ((kind !== null && !decorationKinds.includes(kind)) || !validPlacement(x, z, turn)) return false;
-  if (kind !== null && isRoadside(kind) && !parkingTurns(x, z).includes(turn)) return false;
-  const destination = {x,z};
-  const ghost = ghostAt(world, destination);
-  if (!canCover(ghost, kind, approvedGhost) || (ghost && kind === null) || (origin && ghostAt(world, origin))) return false;
+  if (kind !== null) {
+    if (!decorationKinds.includes(kind) || !validDecorationPlacement(kind, x, z, turn)) return false;
+    if (isRoadside(kind) && !parkingTurns(x, z).includes(turn)) return false;
+  } else if (!validPlacement(x, z, turn)) {
+    return false;
+  }
+  const destination = { x, z };
+  const footprint = kind === null ? [destination] : decorationFootprint(kind, x, z, turn);
+  const originFootprint = origin ? decorationFootprint(origin.kind, origin.x, origin.z, origin.turn ?? 0) : null;
+  const ghosts = footprint.map((cell) => ghostAt(world, cell)).filter(Boolean);
+  if (ghosts.length > 1) return false;
+  const ghost = ghosts[0];
+  if (!canCover(ghost, kind, approvedGhost) || (ghost && kind === null) ||
+      (originFootprint && originFootprint.some((cell) => ghostAt(world, cell)))) return false;
   const layout = layoutOf(world);
-  if (layout.some(brick => at(brick, destination) || (origin && at(brick, origin)))) return false;
+  if (layout.some((brick) => footprint.some((cell) => at(brick, cell)) ||
+      (originFootprint && originFootprint.some((cell) => at(brick, cell))))) return false;
   const decorations = [...(world.decorations ?? [])];
-  const index = decorations.findIndex((item) => item.x === x && item.z === z);
+  const itemFootprint = (item) => decorationFootprint(item.kind, item.x, item.z, item.turn ?? 0);
+  const covers = (item, plot) => itemFootprint(item).some((cell) => at(cell, plot));
+  const index = decorations.findIndex((item) => covers(item, destination));
   const target = decorations[index];
   if (expected !== undefined) {
     if (!expected || typeof expected.cost !== 'bigint') return false;
     if (target ? !sameInstance(target, expected.target) || !at(target, expected.target)
                : expected.target !== null) return false;
   }
-  const source = origin ? decorations.findIndex(item => at(item, origin)) : index;
+  const source = origin ? decorations.findIndex((item) => at(item, origin)) : index;
   if (origin) {
     // A move or retrieval commits once. Reject a stale selection and never
     // replace another decoration during a move, even if the preview was stale.
     if (source < 0 || !sameInstance(decorations[source], origin)) return false;
-    if ((kind !== null && kind !== origin.kind) || (index >= 0 && index !== source)) return false;
+    if (kind !== null && kind !== origin.kind) return false;
+    if (kind === null && (index < 0 || index !== source)) return false;
   }
   let sequence = world.decorationSequence;
   let cost = 0n;
   let createdHouse: { instanceId: number, kind: HouseKind } | null = null;
   let removedHouseId: number | null = null;
+  let removedShopKind: ShopKind | null = null;
   if (kind === null) {
     if (index < 0 || index !== source) return false;
     const removed = decorations[index];
     decorations.splice(index, 1);
     if (isHouseKind(removed.kind) && removed.instanceId !== undefined) removedHouseId = removed.instanceId;
+    if (isShopKind(removed.kind)) removedShopKind = removed.kind;
   } else {
-    if (!origin && target && isHouseKind(target.kind) && target.kind !== kind) return false;
+    const overlapIndices: number[] = [];
+    for (let i = 0; i < decorations.length; i++) {
+      if (itemFootprint(decorations[i]).some((a) => footprint.some((b) => at(a, b)))) overlapIndices.push(i);
+    }
+    const reuseTarget = !origin && !!target && at(target, destination) && target.kind === kind;
+    const keepSource = origin ? source : (reuseTarget ? index : -1);
+    const coveredIndices = overlapIndices.filter((i) => i !== keepSource);
+    if (origin) {
+      if (coveredIndices.length > 0) return false;
+    } else if (coveredIndices.some((i) => isProtectedDecoration(decorations[i].kind))) {
+      return false;
+    }
     // Omit the choice to move as-is, or pass {} to clear an existing selection.
     const selection = decorationChoice(kind, choice === undefined ? origin ?? {} : choice,
       id => world.unlocked.includes(id));
     if (!selection) return false;
     const next = { kind, x, z, turn, ...selection };
-    if (!ghost && sameDecoration(target, next)) return false;
+    if (!ghost && target && at(target, destination) && sameDecoration(target, next)) return false;
     // Only a net addition uses a slot, including placements from stock.
-    if (!origin && target?.kind !== kind) {
+    if (!origin && !reuseTarget) {
       const placed = countDecorations(decorations);
       if (decorationAtLimit(kind, placed)) return false;
       cost = decorationQuote(world, kind, target, placed).cost;
     }
-    if (decorationGroups.tourismTab.includes(kind) || isHouseKind(kind)) {
+    if (needsDecorationInstanceId(kind)) {
       // Moves and in-place rotations reuse the building. Stock has no identity.
-      const reuse = decorations[source]?.kind === kind ? decorations[source].instanceId : undefined;
+      const reuse = keepSource >= 0 && decorations[keepSource].kind === kind
+        ? decorations[keepSource].instanceId : undefined;
       const instanceId = reuse ?? ++sequence;
       if (!Number.isSafeInteger(instanceId)) return false;
       Object.assign(next, { instanceId });
       if (isHouseKind(kind) && reuse === undefined) createdHouse = { instanceId, kind };
     }
-    decorations[source < 0 ? decorations.length : source] = next;
+    if (keepSource >= 0) {
+      decorations[keepSource] = next;
+      if (coveredIndices.length > 0) {
+        const removedSet = new Set(coveredIndices);
+        for (let i = decorations.length - 1; i >= 0; i--) {
+          if (removedSet.has(i)) decorations.splice(i, 1);
+        }
+      }
+    } else {
+      if (coveredIndices.length > 0) {
+        const removedSet = new Set(coveredIndices);
+        for (let i = decorations.length - 1; i >= 0; i--) {
+          if (removedSet.has(i)) decorations.splice(i, 1);
+        }
+      }
+      decorations.push(next);
+    }
   }
 
   if (typeof cost !== 'bigint' || (expected && expected.cost !== cost)) return false;
@@ -114,6 +163,7 @@ export function placeDecoration(world, kind, x, z, turn = 0, origin = null, appr
   }
   world.decorations = decorations;
   world.decorationSequence = sequence;
+  if (removedShopKind !== null) returnShopStockToInventory(world, removedShopKind);
   if (removedHouseId !== null && world.houseInteriors && Object.hasOwn(world.houseInteriors, String(removedHouseId))) {
     const nextInteriors = { ...world.houseInteriors };
     delete nextInteriors[String(removedHouseId)];
@@ -137,7 +187,10 @@ export function placeBrick(world, kind, index, x, z, turn, recipe = null, expect
   const group = station ? 'stations' : 'facilities';
   const lines = world[group][kind];
   if (index >= lines.length) return false;
-  if ((world.decorations ?? []).some((item) => item.x === x && item.z === z && isHouseKind(item.kind))) return false;
+  if ((world.decorations ?? []).some((item) => isProtectedDecoration(item.kind) &&
+      decorationFootprint(item.kind, item.x, item.z, item.turn ?? 0).some((cell) => cell.x === x && cell.z === z))) {
+    return false;
+  }
 
   const ghost = ghostAt(world, { x, z });
   if (!canCover(ghost, kind, approvedGhost)) return false;

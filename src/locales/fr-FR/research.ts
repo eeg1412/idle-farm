@@ -214,6 +214,12 @@ export default {
     orderNegotiation: "Remplacements de commandes par jour",
     // 用途：订单溢价｜上限：全角 18／半角 32
     orderPremium: "Multiplicateur des récompenses de forte valeur et de défi",
+    // 用途：商业溢价｜上限：全角 18／半角 32
+    commerceMarkup: "Multiplicateur bonus des prix en boutique",
+    // 用途：营销筹划｜上限：全角 18／半角 32
+    commerceMarketingDiscount: "Remise en coquillages déco (marketing)",
+    // 用途：仓储统筹｜上限：全角 18／半角 32
+    commerceStorageDiscount: "Remise en coquillages déco (stockage)",
   },
   finder: {
     // 用途：查找节点弹窗标题（18px，宽约 220px）｜上限：全角 12／半角 22

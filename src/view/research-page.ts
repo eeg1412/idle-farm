@@ -15,7 +15,7 @@ const techTab = '经营改良';
 const tabs = [qualityTab, recipeTab, techTab];
 const sources = ['全部', '农业', '畜牧', '水产', '矿业'];
 const kinds = ['all', 'raw', 'intermediate', 'product'];
-const techSources = ['全部', '通用', ...sources.slice(1), '料坊', '工房', '市场', '行脚商', '订单'];
+const techSources = ['全部', '通用', ...sources.slice(1), '料坊', '工房', '市场', '行脚商', '订单', '商业'];
 // Keep the finder in tree order, preserving definition order within each group.
 const groupedTechDefinitions = techSources.slice(1).flatMap((source) =>
   techDefinitions.filter((definition) => definition.source === source));
@@ -75,6 +75,9 @@ export const techArt = {
   orderExpansion: 'tech-order-expansion',
   orderNegotiation: 'tech-order-negotiation',
   orderPremium: 'tech-order-premium',
+  commerceMarkup: 'tech-commerce-markup',
+  commerceMarketingDiscount: 'tech-commerce-marketing-discount',
+  commerceStorageDiscount: 'tech-commerce-storage-discount',
 };
 // Technologies whose effect label comes from research.techEffects.<key>.
 const techEffectKeys = new Set([
@@ -86,6 +89,7 @@ const techEffectKeys = new Set([
   'miningBuy', 'miningUpgrade', 'miningYield', 'miningProcessing', 'miningCycle', 'miningRefining',
   'marketForecast', 'marketManipulation', 'marketPromotion', 'premiumSales',
   'merchantRestock', 'merchantBargaining', 'orderExpansion', 'orderNegotiation', 'orderPremium',
+  'commerceMarkup', 'commerceMarketingDiscount', 'commerceStorageDiscount',
 ]);
 
 function itemKind(item) {
@@ -324,7 +328,8 @@ function formatTechEffect(key, { effectKey, unit }, value, { table = false } = {
   if (effectKey === 'unlockChance') return `${Number(Number(value).toFixed(2))}%`;
   if (key === 'marketForecast') return t(value ? 'research.tech.viewable' : 'research.tech.locked');
   if (key === 'basicResearchRate') return `${value}%`;
-  const shown = key === 'premiumSales' || key === 'merchantBargaining' ? value.toFixed(2) : value;
+  const shown = key === 'premiumSales' || key === 'merchantBargaining' || key === 'commerceMarkup'
+    ? value.toFixed(2) : value;
   if (table && unit === 'multiplier') return t('research.tech.multiplierShort', { value: shown });
   return unit === 'percent' ? `${shown}%` : `${shown} ${techUnitLabel(unit)}`;
 }

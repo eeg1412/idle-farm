@@ -9,6 +9,8 @@ export default {
       houseTab: 'Bạn chọn dinh thự đi, xây xong là vào mở pháp trận nội thất!',
       // 用途：妮娅的装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Mình tính rồi, đặt đồ có sẵn khỏi tốn vỏ sò trang trí!',
+      // 用途：妮娅的商业横幅提示｜上限：全角 30／半角 60
+      commerceTab: 'Chọn cửa hàng hay điểm du lịch đi, xây xong khách kéo tới nườm nượp!',
       // 用途：点击旅店或帐篷缺停车场气泡时妮娅的说明｜上限：全角 30／半角 60
       needsParking: 'Bạn triệu hồi bãi đỗ xe ven đường gần đây để khách ở lại!',
     },
@@ -21,6 +23,8 @@ export default {
       houseTab: 'Bạn chọn căn nhà ưng ý đi, xây xong ta vào từ từ bài trí.',
       // 用途：赫曼的装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Đồ trang trí đã cất, bạn muốn đặt lại lúc nào cũng được.',
+      // 用途：赫曼的商业横幅提示｜上限：全角 30／半角 60
+      commerceTab: 'Bạn chọn cửa hàng hay điểm du lịch đi, ta tìm khu phố đẹp dựng lên.',
       // 用途：点击旅店或帐篷缺停车场气泡时赫曼的说明｜上限：全角 30／半角 60
       needsParking: 'Ta xây bãi đỗ xe ven đường gần đây để khách ở lại nhé.',
     },
@@ -33,6 +37,8 @@ export default {
       houseTab: 'Vui lòng chọn nhà và ô đất. Xây xong có thể vào trang trí.',
       // 用途：夜班机器人装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Ưu tiên dùng đồ trang trí có sẵn trong kho.',
+      // 用途：夜班机器人商业横幅提示｜上限：全角 30／半角 60
+      commerceTab: 'Vui lòng chọn cửa hàng hoặc cơ sở du lịch, sau đó chỉ định ô đất phù hợp.',
       // 用途：点击旅店或帐篷缺停车场气泡时夜班机器人的说明｜上限：全角 30／半角 60
       needsParking: 'Cần có bãi đỗ xe ven đường gần đây để khách lưu trú.',
     },
@@ -365,6 +371,28 @@ export default {
   cropC86: 'Cát cánh',
   // 用途：港口建造装饰卡与摆放面板的苦杏树名称（卡片文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
   cropC87: 'Hạnh nhân',
+  // 用途：港口建造弹窗商业页签（宽 88px，15px 字）｜上限：全角 5／半角 10
+  commerceTab: 'Thương mại',
+  // 用途：港口建造弹窗商业烘焙甜品店卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  shopBakery: 'Tiệm bánh ngọt',
+  // 用途：港口建造弹窗商业茶酒饮品店卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  shopBeverage: 'Tiệm trà rượu',
+  // 用途：港口建造弹窗商业熟食料理店卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  shopDeli: 'Tiệm đồ chín',
+  // 用途：港口建造弹窗商业海味鲜品店卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  shopSeafood: 'Tiệm hải sản',
+  // 用途：港口建造弹窗商业草本药妆店卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  shopApothecary: 'Tiệm thảo dược',
+  // 用途：港口建造弹窗商业织品服饰店卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  shopTextile: 'Tiệm dệt may',
+  // 用途：港口建造弹窗商业日用杂货店卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  shopGeneral: 'Tiệm tạp hóa',
+  // 用途：港口建造弹窗商业珠宝工艺店卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  shopJewelry: 'Tiệm trang sức',
+  // 用途：港口地块被商店占用时的顶部提示（宽 260px，14px 字）｜上限：全角 18／半角 33
+  shopBlocked: 'Hãy dời hoặc thu lại cửa hàng trước',
+  // 用途：放置或旋转 1×2 商店时空间不足或副格被占用的顶部提示（宽 260px，14px 字）｜上限：全角 18／半角 33
+  shopSpaceBlocked: 'Cửa hàng cần hai ô đất liền kề trong cùng khu phố',
   // 用途：港口建造弹窗房屋页签（宽 88px，15px 字）｜上限：全角 5／半角 10
   houseTab: 'Nhà ở',
   // 用途：港口建造弹窗房屋装饰田园别墅卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10

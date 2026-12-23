@@ -213,6 +213,12 @@ export default {
     orderNegotiation: 'Auftragswechsel je Tag',
     // 用途：订单溢价｜上限：全角 18／半角 32
     orderPremium: 'Vergütungsfaktor für lukrative Aufträge und Herausforderungen',
+    // 用途：商业溢价｜上限：全角 18／半角 32
+    commerceMarkup: 'Zusätzlicher Ladenpreisfaktor',
+    // 用途：营销筹划｜上限：全角 18／半角 32
+    commerceMarketingDiscount: 'Dekomuschel-Rabatt für Marketing-Ausbau',
+    // 用途：仓储统筹｜上限：全角 18／半角 32
+    commerceStorageDiscount: 'Dekomuschel-Rabatt für Lager-Ausbau',
   },
   finder: {
     // 用途：查找节点弹窗标题（18px，宽约 220px）｜上限：全角 12／半角 22

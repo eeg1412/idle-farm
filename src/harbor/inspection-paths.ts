@@ -63,14 +63,14 @@ function walkways(){
   }
   for(const mark of marks){
     if(mark.horizontal&&mark.z===district.front&&[20,28].includes(Math.abs(mark.x)))
-      approach(mark,{x:mark.x,z:-62})
+      approach(mark,{x:mark.x,z:district.front+4})
   }
 
   for(const {x,z,strip} of sections){
     const count=plotRows(!!strip)
     const {left,right,top,bottom}=grassBounds(!!strip)
     const verges=[
-      {lane:strip?district.front:z===-32?-51:z-20,row:0,side:-1,edge:z+top},
+      {lane:strip?-66:z===-32?-51:z-20,row:0,side:-1,edge:z+top},
       {lane:strip?-51:z+20,row:count-1,side:1,edge:z+bottom}
     ].map(v=>({...v,z:v.edge-v.side*vergeWidth/2,points:[] as Point[]}))
     const aisles=Array.from({length:plotColumns-1},()=>[] as Point[])

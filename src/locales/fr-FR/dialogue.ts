@@ -2675,4 +2675,180 @@ export default {
       ],
     },
   },
+  commerce: {
+    female: {
+      // 用途：蜜可有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
+      returnPrompts: [
+        "Dring-dring ! Ton cadeau de retour est emballé, viens vite le chercher !",
+        "J’ai mis longtemps à le choisir ! Lâche le registre et ouvre-le d’abord !",
+        "Ton cadeau attend près du comptoir. Je le garde à l’œil depuis ce matin !",
+        "Hé, j’ai un cadeau pour toi ! Attrape-le bien !",
+        "Le ruban est noué ! Si tu tardes, ma clochette va venir te chercher !",
+      ],
+      // 用途：蜜可问候气泡，随机抽取，点头像依次轮换｜上限：每行全角 11／半角 21，最多 3 行
+      hello: [
+        "Dring-dring ! Te voilà enfin ! Les rues débordent de clients aujourd’hui !",
+        "Hé, je ne suis pas une enfant ! Je suis directrice commerciale, adulte et fière !",
+        "J’ai sillonné trois rues avec ma clochette ! Nos beaux produits méritent un beau prix !",
+        "Regarde ma clochette en laiton : un tintement et tous les visiteurs se retournent !",
+        "Qui a posé l’enseigne si haut ? Sur la pointe des pieds, j’affiche quand même mes prix droit !",
+        "J’ai calculé la prime du jour : mets nos raretés en rayon, tout va partir !",
+        "Ne me tapote pas la tête ! Je suis petite pour courir plus vite, pas trop jeune !",
+        "Tu as une mine superbe ! Remplissons toutes nos boutiques à ras bord !",
+        "Un visiteur vient de complimenter nos vitrines, j’ai fait deux tours de place de joie !",
+        "Quel gâchis de laisser ça à l’Entrepôt ! Confie-le-moi, j’en tire un prix d’or !",
+      ],
+      // 用途：蜜可收到普通礼物后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      thanks: [
+        "Ouah, choisi exprès pour moi ? J’adore, merci beaucoup !",
+        "Qu’il est raffiné ! Pas question de le mettre en rayon, je le garde pour moi !",
+        "Héhé, merci ! Je vais agiter ma clochette avec encore plus d’entrain aujourd’hui !",
+        "Quel œil sûr ! Même moi, directrice commerciale, je n’y trouve rien à redire !",
+        "Merci de penser à moi ! Je vais faire deux tournées en plus pour booster nos ventes !",
+        "Oups, un cadeau si soudain ? Ma clochette a failli perdre le rythme !",
+        "Ce cadeau me plaît trop ! Je le pose en plein milieu de mon bureau !",
+        "Merci ! Avec une attention pareille, impossible de me fâcher sur la pointe des pieds !",
+        "Oh, c’est superbe ! J’ai cru un instant que tu me tendais une grille de tarifs !",
+        "Je garde cette attention au chaud dans mon cœur. Merci de veiller sur moi !",
+      ],
+      // 用途：蜜可收到今日心愿物品后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      wantedThanks: [
+        "Incroyable, c’est exactement le trésor dont je rêvais aujourd’hui ! Chapeau !",
+        "Tu as deviné mon vœu ! J’ai envie de sauter trois fois sur place !",
+        "J’en parlais encore pendant ma tournée ! Merci de me l’avoir trouvé !",
+        "Mon cadeau rêvé ! Je décrète que c’est la plus belle journée de la directrice !",
+        "Tu te souviens même de mon petit souhait… j’en ai presque les larmes aux yeux !",
+        "Génial ! Je ne veux plus le lâcher. Merci de me gâter autant !",
+        "Écoute, ma clochette tinte toute seule de bonheur ! Je l’attendais depuis si longtemps !",
+        "Je comptais aller le dénicher après le service, et tu me l’apportes directement !",
+        "Merci ! Ça me rend encore plus heureuse que de vider toute la rue d’un coup !",
+        "Personne ne me connaît mieux que toi ! Je vais chérir ce trésor !",
+      ],
+      // 用途：蜜可回礼备好时的台词（保留词条）｜上限：每行全角 11／半角 21，最多 3 行
+      return: "Ton cadeau de retour est prêt ! Viens vite l’ouvrir !",
+      // 用途：蜜可资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
+      received: "Et voilà, bien remis ! Mon choix va te plaire à coup sûr !",
+      // 用途：大地图点击蜜可时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        "Je reviens de la rue commerçante : les visiteurs restent scotchés aux vitrines !",
+        "Dring-dring ! Je teste à quel carrefour ma clochette porte le plus loin !",
+        "Un passant m’a demandé où étaient mes parents… Je lui ai montré mon badge sur la pointe des pieds !",
+        "Ajoute des parkings et des auberges : avec plus de passage, les rayons se vident à vue d’œil !",
+        "J’adore courir dans les rues au soleil, toutes les enseignes brillent de mille feux !",
+        "L’odeur devant la Boulangerie m’a donné faim avant même les clients !",
+        "Regarde cette foule ! Nos articles les plus chers vont s’arracher en un clin d’œil !",
+        "J’ai beau faire de petits pas, personne ne parcourt le manoir plus vite que moi !",
+        "En passant près du massif, j’imaginais des fanions colorés sur nos nouvelles boutiques !",
+        "Les bonnes affaires se gagnent sur le terrain ! Viens observer le flux des visiteurs avec moi !",
+      ],
+      // 用途：大地图点击蜜可时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        "Une petite pluie ne m’arrête pas ! Imperméable sur le dos, ma clochette tinte pareil !",
+        "Sous la pluie, les visiteurs s’abritent en boutique : moment idéal pour vendre nos perles !",
+        "Ne ris pas de mon manteau long ! C’est un modèle anti-éclaboussures, pas trop grand !",
+        "J’ai vérifié tous les auvents : rayons et coffrets restent parfaitement au sec !",
+        "Il fait frais sous la pluie, deux tours de quartier sans même transpirer !",
+        "Attention aux flaques ! Avant de tremper tes chaussures, abrite-toi avec moi sous l’auvent !",
+        "Les gouttes qui claquent sur la toile… on dirait des pièces d’or qui tombent en caisse !",
+        "J’ai essuyé ma clochette au chiffon huilé, hors de question qu’elle rouille !",
+        "Tu vois ? Quand il pleut, les clients flânent plus longtemps et achètent davantage !",
+        "Dès l’éclaircie, on ira compter combien de pièces nos boutiques ont rapporté !",
+      ],
+      // 用途：大地图点按有心愿的蜜可时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        "Aujourd’hui, j’ai vraiment envie de ça : {item} !",
+        "Dring-dring, j’attends avec impatience cet article : {item} !",
+        "Si tu peux m’apporter ça : {item}, je serais aux anges !",
+        "Toute ma tournée, j’ai pensé à une seule chose : {item} !",
+        "Vœu numéro un de la directrice aujourd’hui : {item} !",
+      ],
+    },
+    male: {
+      // 用途：克洛有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
+      returnPrompts: [
+        "Ton cadeau de retour est vérifié et posé à droite du bureau. Passe le prendre.",
+        "J’ai préparé un cadeau de retour pour toi. Passe le récupérer quand tu veux.",
+        "J’ai choisi ce cadeau selon tes goûts. Il t’attend dès que tu as un moment.",
+        "Ton cadeau est scellé sur le comptoir. Pense à venir le chercher.",
+        "Même la courtoisie gagne à être ponctuelle. Ton cadeau est déjà prêt.",
+      ],
+      // 用途：克洛问候气泡，随机抽取，点头像依次轮换｜上限：每行全角 11／半角 21，最多 3 行
+      hello: [
+        "Tu tombes bien, je viens de relever la courbe d’arrêt des visiteurs.",
+        "Les articles haut de gamme se sont arrachés… Hm, exactement selon mon modèle.",
+        "Ma montre indique encore un instant avant le bilan. Vérifions d’abord les stocks.",
+        "Cours du marché plus prime commerciale : la marge par unité devient très flatteuse.",
+        "J’ai dressé le tableau de rotation des huit boutiques. Consulte-le quand tu veux.",
+        "Affluence et capacité doivent s’équilibrer : chaque minute vide est un manque à gagner.",
+        "On me trouve pointilleux, mais une tarification juste ne trahit jamais le manoir.",
+        "Je viens d’essuyer mes verres et de contrôler chaque étiquette en rayon.",
+        "Exposer nos articles prisés en boutique rapporte bien plus qu’une vente directe.",
+        "Veux-tu ajuster la stratégie de remplissage ? Je peux prioriser les hausses du jour.",
+      ],
+      // 用途：克洛收到普通礼物后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      thanks: [
+        "Merci pour ce cadeau. Une telle attention ne se chiffre pas, j’y tiens beaucoup.",
+        "Ton choix correspond tout à fait à mes goûts. Merci pour cette délicatesse.",
+        "Hm, je vais ranger ce présent avec grand soin. Merci à toi.",
+        "Je ne m’attendais pas à ce présent, mais cela me fait sincèrement plaisir.",
+        "Merci. D’ordinaire je tiens les comptes d’autrui, aujourd’hui c’est moi ton obligé.",
+        "Je l’accepte volontiers. Malgré toute ta charge, tu penses à moi ; c’est rare.",
+        "Quelle belle qualité. On sent un choix réfléchi. Merci beaucoup.",
+        "Merci. Je vais le déposer dans le tiroir juste à côté de ma montre à gousset.",
+        "Juste ce qu’il fallait. Je ne refuse pas, merci encore.",
+        "Je retiens ce geste. Ma prochaine grille tarifaire sera encore plus affinée.",
+      ],
+      // 用途：克洛收到今日心愿物品后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      wantedThanks: [
+        "C’est exactement ce que je cherchais aujourd’hui. Ton flair dépasse mes courbes.",
+        "Je l’avais à peine évoqué, et tu l’as retenu… Merci beaucoup.",
+        "Hm, je dois avouer ma surprise. J’accepte ce souhait avec gratitude.",
+        "Tu vises toujours juste dans mes préférences. Merci pour cette attention.",
+        "À peine ma montre refermée, tu me l’apportes. Une journée faste.",
+        "Ce cadeau compte beaucoup ; il va me falloir réfléchir pour te rendre la pareille.",
+        "Merci. Recevoir exactement ce qu’on espérait me fait même sourire malgré moi.",
+        "Tu m’épargnes bien des recherches. Il me plaît énormément, merci.",
+        "J’ai calculé mille probabilités, mais ton présent reste ma plus belle certitude.",
+        "C’est bien ce que j’attendais. Je lui réserve une ligne à part dans mon carnet.",
+      ],
+      // 用途：克洛回礼备好时的台词（保留词条）｜上限：每行全角 11／半角 21，最多 3 行
+      return: "Ton cadeau de retour est prêt. Passe le prendre quand cela t’arrange.",
+      // 用途：克洛资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
+      received: "Remise effectuée. J’espère que ce cadeau de retour te sera utile.",
+      // 用途：大地图点击克洛时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        "Je mesure la densité de passage. Parkings et auberges dopent nettement l’affluence.",
+        "Chronomètre en main, un visiteur met douze secondes en moyenne du carrefour à la vitrine.",
+        "Ce lot cher s’est vendu sitôt posé. Mon modèle de prime est confirmé.",
+        "Beau soleil. Je vérifie les réserves arrière et j’estime les cycles de remplissage.",
+        "Une tente seule pèse peu, mais réunies, elles font grimper l’affluence globale.",
+        "J’aime parcourir la rue commerçante l’après-midi : le terrain vaut mieux qu’un bilan.",
+        "Chaque nouvelle boutique consolidée renforce la trésorerie de tout le manoir.",
+        "En montant le marketing, l’effet multiplicateur du flux devient impressionnant.",
+        "Hm, la circulation ici est fluide. Les visiteurs s’attardent plus longtemps qu’hier.",
+        "Mon relevé est terminé. Souhaites-tu entendre mes pistes d’optimisation ?",
+      ],
+      // 用途：大地图点击克洛时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        "La pluie embue vite les verres, mais je tiens à contrôler chaque boutique moi-même.",
+        "L’averse ralentit les pas ; les clients restent donc plus longtemps dans nos boutiques.",
+        "J’ai glissé ma montre dans la poche intérieure : l’humidité fausserait sa précision.",
+        "Sans parapluie, mets-toi sous l’auvent. Les chiffres attendront bien un moment.",
+        "Pluie régulière, mais nos auvents et réserves tiennent parfaitement face à l’humidité.",
+        "Je profite du calme pluvieux pour recouper mes relevés d’affluence sur plusieurs rues.",
+        "Le bruit doux de la pluie aide à préparer les paliers de prix de la semaine prochaine.",
+        "J’ai comparé jours secs et pluvieux : sans rupture de stock, les recettes restent stables.",
+        "Le pavé glisse un peu. Fais attention où tu marches pendant ta tournée.",
+        "À la fin de l’averse viendra un pic de clients. Garnissons nos rayons avant.",
+      ],
+      // 用途：大地图点按有心愿的克洛时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        "Mon souhait du jour est tout simple : {item}.",
+        "Si ton stock le permet, j’aimerais recevoir ceci : {item}.",
+        "Sur ma liste personnelle aujourd’hui figure ceci : {item}.",
+        "Si je vois ceci aujourd’hui : {item}, j’en serai ravi.",
+        "À vrai dire, j’attends surtout cet article : {item}.",
+      ],
+    },
+  },
 };

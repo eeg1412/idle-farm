@@ -156,7 +156,7 @@ export function researchHelpCopy(speaker, type, details: any = {}) {
 
 // Estate pages with an introduction, by page key.
 const introductionKeys = { 角色管理: 'managers', 成就: 'achievements', 统计: 'statistics', 出售庄园历史: 'saleHistory',
-  图鉴: 'codex', 出售庄园: 'farmSale', 设置: 'settings' };
+  图鉴: 'codex', 出售庄园: 'farmSale', 设置: 'settings', 商业: 'commerce' };
 const contextRoles = new Set(['field', 'livestock', 'fish', 'mine']);
 
 export function introductionKey(page) {
@@ -204,6 +204,7 @@ export const robotCharacterHelpCopy = {
   research: () => t('help.robotCharacter.research'),
   merchant: (entry) => t(entry === 'expedition' ? 'help.robotCharacter.merchantExpedition' : 'help.robotCharacter.merchant'),
   orders: (kind) => ['ready', 'pending', 'none'].includes(kind) ? t('help.robotCharacter.orders.' + kind) : undefined,
+  commerce: (kind) => ['noShop', 'restock'].includes(kind) ? t('help.robotCharacter.commerce.' + kind) : undefined,
 };
 
 const characterLine = (role, gender, entry, params?) => t('help.character.' + role + '.' + gender + '.' + entry, params);
@@ -228,4 +229,5 @@ export const characterHelpCopy = {
   research: byGender((gender) => characterLine('research', gender, 'ready')),
   merchant: byGender((gender, entry) => characterLine('merchant', gender, entry === 'expedition' ? 'expedition' : 'closed')),
   orders: byGender((gender, kind) => ['ready', 'pending', 'none'].includes(kind) ? characterLine('orders', gender, kind) : undefined),
+  commerce: byGender((gender, kind) => ['noShop', 'restock'].includes(kind) ? characterLine('commerce', gender, kind) : undefined),
 };

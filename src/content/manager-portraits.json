@@ -222,5 +222,21 @@
       "inkLeft": 110.5,
       "inkRight": 328.5
     }
+  },
+  "commerce": {
+    "female": {
+      "width": 303,
+      "height": 289,
+      "faceX": 158,
+      "inkLeft": 0,
+      "inkRight": 303
+    },
+    "male": {
+      "width": 300,
+      "height": 289,
+      "faceX": 145.4,
+      "inkLeft": 0,
+      "inkRight": 300
+    }
   }
 }
