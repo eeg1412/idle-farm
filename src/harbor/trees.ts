@@ -1,6 +1,7 @@
 import type { Kit } from './bricks'
 
 type Point = [number, number, number]
+export type LeafAnchor = (x: number, y: number, z: number) => void
 const tau = 2 * Math.PI
 const base: Point = [0, 0, 0]
 const at = (y: number): Point => [0, y, 0]
@@ -74,7 +75,7 @@ class Plant {
 
   // One moulded spray with a mounting boss, radiating fingers, round ends
   // and exposed studs. The fan opens away from its branch.
-  spray(p: Point, a: number, scale: number, tint: number, drop = .19, count = 5) {
+  spray(p: Point, a: number, scale: number, tint: number, drop = .19, count = 5, anchor?: LeafAnchor) {
     const c = this.greens[tint], m = scale
     this.disc(p,.38*m,.22*m,c)
     this.disc(step(p,0,0,.18*m),.18*m,.15*m,c)
@@ -82,6 +83,11 @@ class Plant {
       const u = a + (i-(count-1)/2)*(.97 + (5-count)*.12)
       const r = m*(i%2 ? .72 : .84)
       const tip = step(p,u,r,-drop*r)
+      // Take the underside of the first leaf blade, not the centre stud.
+      if (i === 0 && anchor) {
+        const [x,y,z] = step(p,u,r*.85,-drop*r*.85-.13*m)
+        anchor(this.x+this.s*x,this.s*y,this.z+this.s*z)
+      }
       const color = this.type===2 && i%2 ? 0xffd3df : c
       this.bar(step(p,u,.15*m),tip,.425*m,.155*m,color)
       this.disc(tip,.215*m,.16*m,color)
@@ -194,7 +200,7 @@ function pine(t: Plant) {
   t.disc(at(6.44),.134,.12,t.greens[2])
 }
 
-function birch(t: Plant) {
+function birch(t: Plant, underLeaf?: LeafAnchor) {
   const white=0xfff8e8, black=0x403731
   for(let i=0;i<3;i++) {
     const a=t.angle+tau*i/3, h=[6.13,5.48,5.08][i]
@@ -208,7 +214,7 @@ function birch(t: Plant) {
         const elbow=step(q,u,.48,.43), end=step(elbow,u,.64,.16)
         t.tube(q,elbow,.101,white)
         t.tube(elbow,end,.088,white)
-        t.spray(end,u,.78,(i+j/2)%4,.44,4)
+        t.spray(end,u,.78,(i+j/2)%4,.44,4,j===2 ? underLeaf : undefined)
       }
       p=q
     }
@@ -324,11 +330,11 @@ function winter(t: Plant) {
   }
 }
 
-export function tree(k: Kit, x: number, z: number, type: number, size: number, seed = 0): void {
+export function tree(k: Kit, x: number, z: number, type: number, size: number, seed = 0, underLeaf?: LeafAnchor): void {
   const t = new Plant(k,x,z,type,size,seed)
   switch (type) {
     case 1: return pine(t)
-    case 4: return birch(t)
+    case 4: return birch(t, underLeaf)
     case 5: return palm(t)
     case 6: return bonsai(t)
     case 8: return baobab(t)

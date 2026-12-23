@@ -1,6 +1,12 @@
 // Both board materials and the final image use view-space normals. The
 // caller supplies the visible fraction from its own depth representation.
 export const localRadiance = /* glsl */`
+// Diffuse return from the underside of a dense crown. Fade it out within
+// the original light volume, even where the crown occludes the lit fork.
+vec3 canopyBounce(vec3 paint, float power, float d2, float radius2) {
+  float edge = 1. - d2 / radius2;
+  return (paint + .07) * vec3(1., .52, .13) * (.145 * power * edge * edge);
+}
 float lampFalloff(float d2, float radius2, float decay) {
   float q2 = d2 / radius2;
   if (decay > 0.) {

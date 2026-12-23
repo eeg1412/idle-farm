@@ -1,0 +1,33 @@
+{
+  "note": "证据图仅本地保存",
+  "tag": "oak-wash",
+  "tier": "high",
+  "hours": [
+    9,
+    21
+  ],
+  "turns": [
+    0
+  ],
+  "selected": [
+    "oak"
+  ],
+  "images": [
+    {
+      "id": "oak",
+      "name": "橡树",
+      "facing": 0,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/oak-wash/oak-0-9.png",
+      "sha256": "1b5d5ebedcad043c1d0f82975d4f0ef3bbe27a5419e2225103b1df20c205a7fb"
+    },
+    {
+      "id": "oak",
+      "name": "橡树",
+      "facing": 0,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/oak-wash/oak-0-21.png",
+      "sha256": "fda6ba5b37c79804255d5002be953c0ed6bde019f5e6d0ceeaa0917316a84252"
+    }
+  ]
+}

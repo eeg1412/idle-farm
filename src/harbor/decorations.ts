@@ -246,6 +246,7 @@ export function decorationModel(kind: string, joins = 0, choice: DecorationChoic
     case 'bench': bench(k); break
     case 'lamp': lamp(k); break
     case 'pine': pine(k); break
+    case 'birch': break // Built with the hidden light positions in plantLamps.
     case 'windmill': windmill(k); break
     case 'cherry': case 'maple': case 'willow': case 'oak': case 'cypress': case 'topiary':
       parkTree(k,kind); break
@@ -272,8 +273,9 @@ export function decorationModel(kind: string, joins = 0, choice: DecorationChoic
   model.position.y = -.4
   root.add(model)
   if (design) {
-    ornamentGlass(model, design.glass, view, design.halos)
-    const fixtures = view === 'card' || !design.sockets.length ? undefined : new DecorationLights(model, design.sockets)
+    if (design.glass.parts.size || design.halos.length) ornamentGlass(model, design.glass, view, design.halos)
+    const fixtures = view === 'card' || !design.sockets.length ? undefined :
+      new DecorationLights(model, design.sockets, design.canopy)
     return { root, fixtures, dispose: () => release(root) }
   }
   let lights: Vector3[] | undefined

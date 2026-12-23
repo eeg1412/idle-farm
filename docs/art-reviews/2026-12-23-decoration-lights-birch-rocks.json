@@ -1,0 +1,84 @@
+{
+  "note": "证据图仅本地保存",
+  "tag": "birch-rocks",
+  "tier": "high",
+  "hours": [
+    9,
+    21
+  ],
+  "turns": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "selected": [
+    "birch"
+  ],
+  "images": [
+    {
+      "id": "birch",
+      "name": "白桦",
+      "facing": 0,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/birch-rocks/birch-0-9.png",
+      "sha256": "4d8ad5953a882ffac1885fe591f668fcbd410b1ae50d8e1f36fb6d109ecad24a"
+    },
+    {
+      "id": "birch",
+      "name": "白桦",
+      "facing": 0,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/birch-rocks/birch-0-21.png",
+      "sha256": "4ae077b592adeac452ecc31eeb8ca2ca3369a443a83611d73cc672c92f6802cc"
+    },
+    {
+      "id": "birch",
+      "name": "白桦",
+      "facing": 1,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/birch-rocks/birch-90-9.png",
+      "sha256": "d1cdeddd699408332012e3fc3763708aa93e70938e948c9e3c76ce87eea66783"
+    },
+    {
+      "id": "birch",
+      "name": "白桦",
+      "facing": 1,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/birch-rocks/birch-90-21.png",
+      "sha256": "bc39fdf69f787f966cb61dcea96daef413693f2c8bb4e048ca0fe6cd8408e679"
+    },
+    {
+      "id": "birch",
+      "name": "白桦",
+      "facing": 2,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/birch-rocks/birch-180-9.png",
+      "sha256": "7dacd9ad3a76013b53249b442bd8a34d5096f9e20fbb8e3aaeab8b312bcfc435"
+    },
+    {
+      "id": "birch",
+      "name": "白桦",
+      "facing": 2,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/birch-rocks/birch-180-21.png",
+      "sha256": "c60852af90490fa62ea08ffddac36c612680d0f1ba18e2c544c6c199cfbb5135"
+    },
+    {
+      "id": "birch",
+      "name": "白桦",
+      "facing": 3,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/birch-rocks/birch-270-9.png",
+      "sha256": "03eebd1398c92b9f795573574ce6cc9b12f99fa239cfad4bd3f0b9a5294b9272"
+    },
+    {
+      "id": "birch",
+      "name": "白桦",
+      "facing": 3,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/birch-rocks/birch-270-21.png",
+      "sha256": "bb48253c092fbaec9c659da78ba4b12301dc844f200bb17f90ad1a533fd3da45"
+    }
+  ]
+}

@@ -26,7 +26,8 @@ const server = await createServer({
     })
   } }],
 })
-const width = 384, height = 384
+const portrait = selected.length === 1 && ['oak','birch'].includes(selected[0])
+const width = portrait ? 768 : 384, height = width
 let browser
 try {
   await server.listen()
@@ -38,7 +39,7 @@ try {
   page.on('pageerror', e => console.error(e.message))
   page.on('console', m => { if (m.type()==='error') console.error(m.text().slice(0,800)) })
   await page.goto(server.resolvedUrls.local[0] + 'still')
-  const catalogue = await page.evaluate(async ({width,height,selected,tier}) => {
+  const catalogue = await page.evaluate(async ({width,height,selected,tier,portrait}) => {
     localStorage.setItem('idle-farm:graphics', JSON.stringify({mode:tier}))
     const { Harbor } = await import('/src/harbor/scene.ts')
     const { decorationKinds } = await import('/src/game/production-lines.ts')
@@ -57,8 +58,10 @@ try {
     let now = 1000
     window.drawStill = async (kind, hour, turn) => {
       const large = kind.startsWith('villa') || kind === 'tavern'
-      scene.zoom = (large ? 25 : 32) * 87 / height
-      scene.focus(32.5,large ? -172.65 : -172.25)
+      scene.zoom = (portrait ? (kind === 'birch' ? 91 : 86) : large ? 25 : 32) * 87 / height
+      if (portrait && kind === 'birch') scene.focus(32.04,-174.53)
+      else if (portrait) scene.focus(31.9,-175.18)
+      else scene.focus(32.5,large ? -172.65 : -172.25)
       const decorations = [{kind,x:32,z:-170,turn}]
       scene.sync({...empty, decorations})
       const clock = {sample:()=>({second:hour*3600,dayKey:'2026-12-23',rate:1,sunrise:21600,sunset:64800})}
@@ -74,7 +77,7 @@ try {
       return scene.renderer.domElement.toDataURL()
     }
     return (selected.length?selected:decorationKinds).map(id=>({id,name:names[id]}))
-  }, {width,height,selected,tier})
+  }, {width,height,selected,tier,portrait})
   const images = []
   for (const {id,name} of catalogue) {
     if (!name || !/^[a-zA-Z0-9]+$/.test(id)) throw new Error('Unknown decoration: ' + id)

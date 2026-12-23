@@ -1,0 +1,84 @@
+{
+  "note": "证据图仅本地保存",
+  "tag": "oak-leaves",
+  "tier": "high",
+  "hours": [
+    9,
+    21
+  ],
+  "turns": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "selected": [
+    "oak"
+  ],
+  "images": [
+    {
+      "id": "oak",
+      "name": "橡树",
+      "facing": 0,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/oak-leaves/oak-0-9.png",
+      "sha256": "c605effa4e064e13d6d45eb99414d63e7ed6f453021e572c2cc868d8c38c5381"
+    },
+    {
+      "id": "oak",
+      "name": "橡树",
+      "facing": 0,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/oak-leaves/oak-0-21.png",
+      "sha256": "cd38e328c1009911ecde83f9fc4d307c9314051da8d27e0d96401da05d73aea7"
+    },
+    {
+      "id": "oak",
+      "name": "橡树",
+      "facing": 1,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/oak-leaves/oak-90-9.png",
+      "sha256": "1f67c841ae7651425b9498180199345a927f42d3238706fca66a257db808e4de"
+    },
+    {
+      "id": "oak",
+      "name": "橡树",
+      "facing": 1,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/oak-leaves/oak-90-21.png",
+      "sha256": "26c5f92da79289543b7968a276ebdfb12a2d1ca21b4c107b55007dba5e6a2487"
+    },
+    {
+      "id": "oak",
+      "name": "橡树",
+      "facing": 2,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/oak-leaves/oak-180-9.png",
+      "sha256": "63eef636f9ce8b0a2c9dd0de711f8d1b8e9e911da90d721a78806c674da95d76"
+    },
+    {
+      "id": "oak",
+      "name": "橡树",
+      "facing": 2,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/oak-leaves/oak-180-21.png",
+      "sha256": "a3f5e1c26e016045df33c8bff5deca345ade4bcf9a8bf85e3402dc720f706d7a"
+    },
+    {
+      "id": "oak",
+      "name": "橡树",
+      "facing": 3,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/oak-leaves/oak-270-9.png",
+      "sha256": "bc3084926786022a0c4172a5a2acc70e7330a3bbee30fae28fdf3733dc99f77c"
+    },
+    {
+      "id": "oak",
+      "name": "橡树",
+      "facing": 3,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/oak-leaves/oak-270-21.png",
+      "sha256": "96300c7d2f0292a1997ac552d42b8df79b072e4f57918dcfe2ee13868c58f9a6"
+    }
+  ]
+}

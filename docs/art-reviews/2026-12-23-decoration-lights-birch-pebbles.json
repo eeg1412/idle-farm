@@ -1,0 +1,84 @@
+{
+  "note": "证据图仅本地保存",
+  "tag": "birch-pebbles",
+  "tier": "high",
+  "hours": [
+    9,
+    21
+  ],
+  "turns": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "selected": [
+    "birch"
+  ],
+  "images": [
+    {
+      "id": "birch",
+      "name": "白桦",
+      "facing": 0,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/birch-pebbles/birch-0-9.png",
+      "sha256": "14770bf901478a64ebf207e3bd4c4dd986e48845e34b077ce6c673fd8a4804f7"
+    },
+    {
+      "id": "birch",
+      "name": "白桦",
+      "facing": 0,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/birch-pebbles/birch-0-21.png",
+      "sha256": "0e7e220b4aa703a7e0523b4beedd4a381a1e6be187109b8f5d53b8631be3e0f1"
+    },
+    {
+      "id": "birch",
+      "name": "白桦",
+      "facing": 1,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/birch-pebbles/birch-90-9.png",
+      "sha256": "7ba129dd1d61d64706f1c79ca5e8b4c4da3f5010ecb2b23ba717c0f8cc175fd3"
+    },
+    {
+      "id": "birch",
+      "name": "白桦",
+      "facing": 1,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/birch-pebbles/birch-90-21.png",
+      "sha256": "df02e73938e711ba3c401f953c87940046a4ee27929ddd0d20c809d5e6fb38b7"
+    },
+    {
+      "id": "birch",
+      "name": "白桦",
+      "facing": 2,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/birch-pebbles/birch-180-9.png",
+      "sha256": "e58569392bc23cd24c21cbdae70e872ab7e8c498b2554f55942188e07ce89090"
+    },
+    {
+      "id": "birch",
+      "name": "白桦",
+      "facing": 2,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/birch-pebbles/birch-180-21.png",
+      "sha256": "bbf9442b2cd6ae525ebd528ce970192fa234a05a5431a24b0e4e72e6dee0fc13"
+    },
+    {
+      "id": "birch",
+      "name": "白桦",
+      "facing": 3,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/birch-pebbles/birch-270-9.png",
+      "sha256": "9a7616a091f70d82ebdc07baa1c20b3617053e7411d2239dc21406bd4b31add1"
+    },
+    {
+      "id": "birch",
+      "name": "白桦",
+      "facing": 3,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/birch-pebbles/birch-270-21.png",
+      "sha256": "6dc3bc175cce05a9a1d336fcadfd584816e9b50f3d84492ad5ec1959033b3abe"
+    }
+  ]
+}

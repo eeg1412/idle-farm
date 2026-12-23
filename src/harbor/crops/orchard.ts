@@ -106,6 +106,15 @@ const trees: Partial<Record<number, Tree>> = {
   }
 }
 
+// The decoration lights use the full-size, mature tree's branch tips.
+export function orchardTree(id: number): {
+  readonly tips: readonly Readonly<Tip>[]
+  readonly crown: Tree['crown']
+  readonly fork: number
+} | undefined {
+  return trees[id]
+}
+
 const wood = 0x86451f
 const cane = 0xd9984d
 const { sin, cos, PI } = Math

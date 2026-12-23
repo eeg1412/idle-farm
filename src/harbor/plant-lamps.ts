@@ -1,9 +1,13 @@
+import { cropDecorations } from '../game/crop-decorations.ts'
+import { cropTreeLights } from './crop-tree-lights'
 import type { Fixture } from './decoration-light'
 import { cream } from './line-parts'
 import { boardEdge } from './plot-grid'
+import { townDecoration } from './town-decorations'
+import { treeLights } from './tree-lights'
 
 const sides = [-1, 1]
-const milk = 0xfff2d4, honey = 0xffdc99, bronze = 0x67412b, wood = 0x874421
+const honey = 0xffdc99
 
 // The original corner studs themselves are the diffusers, including on crop beds.
 function cornerLamps(edge: number): Fixture {
@@ -16,45 +20,11 @@ function cornerLamps(edge: number): Fixture {
 }
 
 export const plantLamps: Record<string, Fixture> = {
-  cherry(k, glass, light) {
-    // Follow the two lowest forks in park-trees, below the blossom plates.
-    for (const [bx, by, bz] of [[-1.91, 3.48, .65], [1.94, 3.98, .48]]) {
-      const t = .61, x = bx * t, z = bz * t
-      const joint = by - 1.56 + 1.68 * t, bottom = joint - 1.13
-      k.cyl(x, bottom + .61, z, .045, .52, bronze)
-      k.cyl(x, bottom, z, .19, .08, wood)
-      glass.cyl(x, bottom + .06, z, .28, .52, milk)
-      k.cyl(x, bottom + .56, z, .2, .09, wood)
-      light(x, bottom - .06, z, 2.65, .55, 0, -1, 0)
-    }
-  },
-  maple(k, glass, light) {
-    // Between the flared root and the lowest fork, under a bronze collar.
-    k.cyl(0, 1.51, 0, .7, .16, bronze)
-    glass.cyl(0, 1.33, 0, .61, .21, honey)
-    for (const s of sides)
-      light(.5 * s, 1.29, .5 * s, 3.21, .67, 0, -1, 0)
-  },
-  oak(k, glass, light) {
-    // The five lower forks have no diametrically opposite pair. Follow the
-    // forward and rear-right forks, including their different heights.
-    for (const a of [0, 4 * Math.PI / 5]) {
-      const x = 1.77 * Math.sin(a), z = 1.77 * Math.cos(a)
-      const branch = 3.4 + .23 * Math.cos(3 * a + .31)
-      k.cyl(x, 1.92, z, .055, branch - 1.92, bronze)
-      for (const y of [1.04, 1.88]) k.box(x, y, z, .76, .12, .76, wood)
-      for (const dx of sides) for (const dz of sides)
-        k.box(x + .29 * dx, 1.12, z + .29 * dz, .09, .8, .09, wood)
-      glass.box(x, 1.13, z, .57, .77, .57, honey)
-      light(x, .98, z, 3.12, .61, 0, -1, 0)
-    }
-  },
-  bonsai(k, glass, _light, halo) {
-    for (const s of sides) {
-      k.cyl(s * 2, .97, 0, .28, .09, bronze)
-      glass.cyl(s * 2, 1.035, 0, .19, .052, milk)
-      halo(s * 2, 1.112, 0, .64)
-    }
+  birch(k, _glass, light) {
+    // The canopy hides the source. Only nearby surfaces receive the light.
+    townDecoration(k, 'birch', (x, y, z) => {
+      light(x, y, z, 2.67, .74, -x, -1.4, -z)
+    })
   },
   hedge(_k, glass, light) {
     // A diffuser through each inner lip exposes the same slit on both faces.
@@ -141,4 +111,19 @@ export const plantLamps: Record<string, Fixture> = {
     glass.cyl(0, .82, 0, .666, .1, 0xb1e0db)
     for (const s of sides) light(0, .78, .73 * s, 1.14, .27, 0, -1, 0)
   },
+}
+
+// Open birch and baobab forks already expose the lit wood. The two crop
+// palms also expose their fruit directly to the light.
+export const denseCanopies = new Set<string>()
+
+// Each canopy needs its own fixture identity for the shared placement/preview cache.
+for (const kind of ['cherry', 'maple', 'willow', 'oak', 'pine', 'cypress', 'palm', 'bonsai', 'baobab']) {
+  plantLamps[kind] = (_k, _glass, light) => treeLights(kind, light)
+  if (kind !== 'baobab') denseCanopies.add(kind)
+}
+for (const [kind, { type, id }] of cropDecorations) {
+  if (type !== 'tree') continue
+  plantLamps[kind] = (_k, _glass, light) => cropTreeLights(id, light)
+  if (id !== 'C43' && id !== 'C45') denseCanopies.add(kind)
 }

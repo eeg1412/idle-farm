@@ -1,0 +1,84 @@
+{
+  "note": "证据图仅本地保存",
+  "tag": "birch-garden",
+  "tier": "high",
+  "hours": [
+    9,
+    21
+  ],
+  "turns": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "selected": [
+    "birch"
+  ],
+  "images": [
+    {
+      "id": "birch",
+      "name": "白桦",
+      "facing": 0,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/birch-garden/birch-0-9.png",
+      "sha256": "506a6615efb26aaef88cfe680f14b751009511a8b179bd2ea669283e57d31c50"
+    },
+    {
+      "id": "birch",
+      "name": "白桦",
+      "facing": 0,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/birch-garden/birch-0-21.png",
+      "sha256": "66b0723ce689756d8a5e3671df12cd6a22c0fb96531361df536d6392a9de24fa"
+    },
+    {
+      "id": "birch",
+      "name": "白桦",
+      "facing": 1,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/birch-garden/birch-90-9.png",
+      "sha256": "ca4847d967e920ff255d6c7e4a158dedc56b897eeb964d87e7b1d5de6063d572"
+    },
+    {
+      "id": "birch",
+      "name": "白桦",
+      "facing": 1,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/birch-garden/birch-90-21.png",
+      "sha256": "5bad1284517aef2c3999c51c7d589545fc24a4f21336e1c13894ac138561b113"
+    },
+    {
+      "id": "birch",
+      "name": "白桦",
+      "facing": 2,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/birch-garden/birch-180-9.png",
+      "sha256": "bfb8d2b3149b5bcecee0e08a9de08fd6d157f3cf74a6d2c4a3fac81e32517e63"
+    },
+    {
+      "id": "birch",
+      "name": "白桦",
+      "facing": 2,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/birch-garden/birch-180-21.png",
+      "sha256": "20df1102fe7627ce9e538360ce6724a399e1fdcbba9fcf69218a40ba9ed5389f"
+    },
+    {
+      "id": "birch",
+      "name": "白桦",
+      "facing": 3,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/birch-garden/birch-270-9.png",
+      "sha256": "a436326ef7aa4cc42a1faa8cdd78650903ce0f0af080001d531ec510b4a75f9a"
+    },
+    {
+      "id": "birch",
+      "name": "白桦",
+      "facing": 3,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/birch-garden/birch-270-21.png",
+      "sha256": "5faf0535679144e52fe4c7817f9927183139dcd5a90b747eb14f3d5507a5e996"
+    }
+  ]
+}

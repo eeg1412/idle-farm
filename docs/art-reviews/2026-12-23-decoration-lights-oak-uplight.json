@@ -1,0 +1,84 @@
+{
+  "note": "证据图仅本地保存",
+  "tag": "oak-uplight",
+  "tier": "high",
+  "hours": [
+    9,
+    21
+  ],
+  "turns": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "selected": [
+    "oak"
+  ],
+  "images": [
+    {
+      "id": "oak",
+      "name": "橡树",
+      "facing": 0,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/oak-uplight/oak-0-9.png",
+      "sha256": "1b5d5ebedcad043c1d0f82975d4f0ef3bbe27a5419e2225103b1df20c205a7fb"
+    },
+    {
+      "id": "oak",
+      "name": "橡树",
+      "facing": 0,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/oak-uplight/oak-0-21.png",
+      "sha256": "61496b79642c059421618884f7fc4d86e29471b795c9de0c6ea0bf2e7a48f395"
+    },
+    {
+      "id": "oak",
+      "name": "橡树",
+      "facing": 1,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/oak-uplight/oak-90-9.png",
+      "sha256": "7d3ca6d31f06fda67320b2d553fa4dc0c8053ded223e314d57d72845d62b7883"
+    },
+    {
+      "id": "oak",
+      "name": "橡树",
+      "facing": 1,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/oak-uplight/oak-90-21.png",
+      "sha256": "a6b7dcc51d48aa923a434c8f1a6bb8128376f1ef14c999225aca5862935dbe0d"
+    },
+    {
+      "id": "oak",
+      "name": "橡树",
+      "facing": 2,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/oak-uplight/oak-180-9.png",
+      "sha256": "4db5f22da264c034cf6e496f68e3732fc1daf811a02389bec1c62632a8d1d822"
+    },
+    {
+      "id": "oak",
+      "name": "橡树",
+      "facing": 2,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/oak-uplight/oak-180-21.png",
+      "sha256": "a637b9f4dc7ca14435538b25d6ca5e32150f45bfcd9d241321337db4761e7e81"
+    },
+    {
+      "id": "oak",
+      "name": "橡树",
+      "facing": 3,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/oak-uplight/oak-270-9.png",
+      "sha256": "8b07c78d655243916469928173fde6aa3ec43764e9d2b15eb98962b82b2c14e6"
+    },
+    {
+      "id": "oak",
+      "name": "橡树",
+      "facing": 3,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/oak-uplight/oak-270-21.png",
+      "sha256": "cbd17bb4e36cedf430bcc5ee5cf89b0986cfa5c7d2678869db5090bc15cf0429"
+    }
+  ]
+}

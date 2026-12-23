@@ -1,0 +1,149 @@
+{
+  "note": "证据图仅本地保存",
+  "tag": "tree-broad",
+  "tier": "high",
+  "hours": [
+    9,
+    21
+  ],
+  "turns": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "selected": [
+    "oak",
+    "cherry"
+  ],
+  "images": [
+    {
+      "id": "oak",
+      "name": "橡树",
+      "facing": 0,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/tree-broad/oak-0-9.png",
+      "sha256": "82ff378cc2fe58841ccdec671fc9ed2438e7b77affda683f1113de8f51e88aa9"
+    },
+    {
+      "id": "oak",
+      "name": "橡树",
+      "facing": 0,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/tree-broad/oak-0-21.png",
+      "sha256": "4e56c1e1ce793e2ce7b0a378661c2e5d305f4db7abc4acaf093b011869424f35"
+    },
+    {
+      "id": "oak",
+      "name": "橡树",
+      "facing": 1,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/tree-broad/oak-90-9.png",
+      "sha256": "20ffd45d40a3bec9cd479004ae5dbaca1276fc43d9f9bfe74a3063920942cc89"
+    },
+    {
+      "id": "oak",
+      "name": "橡树",
+      "facing": 1,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/tree-broad/oak-90-21.png",
+      "sha256": "a25612fe5b5132852e0eec2953fc84157172573f6db5fd22a0b57a447f9fed3a"
+    },
+    {
+      "id": "oak",
+      "name": "橡树",
+      "facing": 2,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/tree-broad/oak-180-9.png",
+      "sha256": "32561984161c70466db347afaa47bad3e17f95bf01e2a5c6ef1ed4ec51781980"
+    },
+    {
+      "id": "oak",
+      "name": "橡树",
+      "facing": 2,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/tree-broad/oak-180-21.png",
+      "sha256": "6f2fdf45465478dfbe0af47eb42ffdda32a66f02fa3970f1ac086ede543c397f"
+    },
+    {
+      "id": "oak",
+      "name": "橡树",
+      "facing": 3,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/tree-broad/oak-270-9.png",
+      "sha256": "96cac7c98189967c0375192036fbe33542a05658c810b0145b329ef045c32a61"
+    },
+    {
+      "id": "oak",
+      "name": "橡树",
+      "facing": 3,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/tree-broad/oak-270-21.png",
+      "sha256": "4cfd3d4bb7de23d90ec064ec93c47ac8cb814a0f0b29e7483619db665709d27b"
+    },
+    {
+      "id": "cherry",
+      "name": "樱花树",
+      "facing": 0,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/tree-broad/cherry-0-9.png",
+      "sha256": "34af9d5df1ab5f26638992d396f52deecd023de86988038b0bb5b553fcbdd3a5"
+    },
+    {
+      "id": "cherry",
+      "name": "樱花树",
+      "facing": 0,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/tree-broad/cherry-0-21.png",
+      "sha256": "9d936d0679a348ae52292fa4e899a121c7997bbe3743afb4da8766397ec4d06f"
+    },
+    {
+      "id": "cherry",
+      "name": "樱花树",
+      "facing": 1,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/tree-broad/cherry-90-9.png",
+      "sha256": "1d819085b91aca13a093134b4a788d8bbdb8df800c19d17b1c6524720631541a"
+    },
+    {
+      "id": "cherry",
+      "name": "樱花树",
+      "facing": 1,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/tree-broad/cherry-90-21.png",
+      "sha256": "ca001dead5682dc044eb6deec9313ec8c6a6cdb87b5c21e3962ed687ae51156e"
+    },
+    {
+      "id": "cherry",
+      "name": "樱花树",
+      "facing": 2,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/tree-broad/cherry-180-9.png",
+      "sha256": "dc9e06e9937af55c6f78b8289db380234f50922f4092dae900eb6792b5a2af55"
+    },
+    {
+      "id": "cherry",
+      "name": "樱花树",
+      "facing": 2,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/tree-broad/cherry-180-21.png",
+      "sha256": "841e0a29f722ee27c4f47440190d3d2038016d7dbaaad2c088f141fb1eddb010"
+    },
+    {
+      "id": "cherry",
+      "name": "樱花树",
+      "facing": 3,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/tree-broad/cherry-270-9.png",
+      "sha256": "d388150968d1408f2649e3c546f8b468fc791a16dbda07aa85f967a981f76bc8"
+    },
+    {
+      "id": "cherry",
+      "name": "樱花树",
+      "facing": 3,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/tree-broad/cherry-270-21.png",
+      "sha256": "9ddcc2f9f60d73cd183ad355d304a82e36e6f3faece7984f4e92ff08203e4206"
+    }
+  ]
+}

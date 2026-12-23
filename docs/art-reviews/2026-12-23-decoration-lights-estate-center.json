@@ -1,0 +1,377 @@
+{
+  "note": "证据图仅本地保存",
+  "tag": "estate-center",
+  "tier": "high",
+  "size": 384,
+  "hours": [
+    9,
+    21
+  ],
+  "turns": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "selected": [
+    "gardenCypress",
+    "hcSucculentStand"
+  ],
+  "command": "node scripts/capture-garden-lights.mjs estate-center --four gardenCypress hcSucculentStand",
+  "scene": "Chrome SwiftShader / HouseInteriorScene，高画质，固定晴天，日出 6 时、日落 18 时。",
+  "limits": "审图专用正交近景，方位和仰角以弧度记录。默认装修，普通别墅客厅放置三件绿植，无其他家具。跳过机器人、粒子、时钟过渡和界面。未验证浏览器完整游戏运行。",
+  "images": [
+    {
+      "kind": "villa",
+      "id": "hcSucculentStand",
+      "name": "多肉花架",
+      "placed": {
+        "id": "hcSucculentStand",
+        "x": 7,
+        "z": 7,
+        "turn": 0,
+        "uid": 3
+      },
+      "span": 3.25,
+      "y": 1.15,
+      "azimuth": 0.31,
+      "elevation": 0.58,
+      "target": [
+        5,
+        1.15,
+        5
+      ],
+      "facing": 0,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/estate-center/hcSucculentStand-0-9.png",
+      "sha256": "a1563dd3d43ec907d3848d3b7603c6b3170f91a16c2af45ab62ad3a830733a9c"
+    },
+    {
+      "kind": "villa",
+      "id": "hcSucculentStand",
+      "name": "多肉花架",
+      "placed": {
+        "id": "hcSucculentStand",
+        "x": 7,
+        "z": 7,
+        "turn": 1,
+        "uid": 3
+      },
+      "span": 3.25,
+      "y": 1.15,
+      "azimuth": 0.31,
+      "elevation": 0.58,
+      "target": [
+        5,
+        1.15,
+        5
+      ],
+      "facing": 1,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/estate-center/hcSucculentStand-90-9.png",
+      "sha256": "9d189b1ccf02223649c87c07b27d034893d18b9d58eb6984c9c2bc7420876d76"
+    },
+    {
+      "kind": "villa",
+      "id": "hcSucculentStand",
+      "name": "多肉花架",
+      "placed": {
+        "id": "hcSucculentStand",
+        "x": 7,
+        "z": 7,
+        "turn": 2,
+        "uid": 3
+      },
+      "span": 3.25,
+      "y": 1.15,
+      "azimuth": 0.31,
+      "elevation": 0.58,
+      "target": [
+        5,
+        1.15,
+        5
+      ],
+      "facing": 2,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/estate-center/hcSucculentStand-180-9.png",
+      "sha256": "c8c3ba00487b0dfec2d06fa3577c87c880bbdefb12276e4dc10df3db299f3070"
+    },
+    {
+      "kind": "villa",
+      "id": "hcSucculentStand",
+      "name": "多肉花架",
+      "placed": {
+        "id": "hcSucculentStand",
+        "x": 7,
+        "z": 7,
+        "turn": 3,
+        "uid": 3
+      },
+      "span": 3.25,
+      "y": 1.15,
+      "azimuth": 0.31,
+      "elevation": 0.58,
+      "target": [
+        5,
+        1.15,
+        5
+      ],
+      "facing": 3,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/estate-center/hcSucculentStand-270-9.png",
+      "sha256": "96156125ff225762c2a6292455718ceecab89364673cca6fb93e221e59641127"
+    },
+    {
+      "kind": "villa",
+      "id": "hcSucculentStand",
+      "name": "多肉花架",
+      "placed": {
+        "id": "hcSucculentStand",
+        "x": 7,
+        "z": 7,
+        "turn": 0,
+        "uid": 3
+      },
+      "span": 3.25,
+      "y": 1.15,
+      "azimuth": 0.31,
+      "elevation": 0.58,
+      "target": [
+        5,
+        1.15,
+        5
+      ],
+      "facing": 0,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/estate-center/hcSucculentStand-0-21.png",
+      "sha256": "e0d1a1460dd4b2765f67e57426212032fbf5f27108d42f19bff259021060f09a"
+    },
+    {
+      "kind": "villa",
+      "id": "hcSucculentStand",
+      "name": "多肉花架",
+      "placed": {
+        "id": "hcSucculentStand",
+        "x": 7,
+        "z": 7,
+        "turn": 1,
+        "uid": 3
+      },
+      "span": 3.25,
+      "y": 1.15,
+      "azimuth": 0.31,
+      "elevation": 0.58,
+      "target": [
+        5,
+        1.15,
+        5
+      ],
+      "facing": 1,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/estate-center/hcSucculentStand-90-21.png",
+      "sha256": "9a781c924b770daecc4f6cab3f7571d382de640a1b89841634e5e5dc7ffa7a24"
+    },
+    {
+      "kind": "villa",
+      "id": "hcSucculentStand",
+      "name": "多肉花架",
+      "placed": {
+        "id": "hcSucculentStand",
+        "x": 7,
+        "z": 7,
+        "turn": 2,
+        "uid": 3
+      },
+      "span": 3.25,
+      "y": 1.15,
+      "azimuth": 0.31,
+      "elevation": 0.58,
+      "target": [
+        5,
+        1.15,
+        5
+      ],
+      "facing": 2,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/estate-center/hcSucculentStand-180-21.png",
+      "sha256": "a2d340f43cc2eb591a209ae4ff3e1e6007b0a4f8cdede2e1ea16e9ccd713e7d3"
+    },
+    {
+      "kind": "villa",
+      "id": "hcSucculentStand",
+      "name": "多肉花架",
+      "placed": {
+        "id": "hcSucculentStand",
+        "x": 7,
+        "z": 7,
+        "turn": 3,
+        "uid": 3
+      },
+      "span": 3.25,
+      "y": 1.15,
+      "azimuth": 0.31,
+      "elevation": 0.58,
+      "target": [
+        5,
+        1.15,
+        5
+      ],
+      "facing": 3,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/estate-center/hcSucculentStand-270-21.png",
+      "sha256": "26a7cb060e9b0411cfc61ab2ad0155039aa55c77481f2f5b92be36a7f400fc02"
+    },
+    {
+      "kind": "villaPalace",
+      "id": "gardenCypress",
+      "name": "柏树组",
+      "target": [
+        8.5,
+        3.48,
+        24.5
+      ],
+      "span": 8.6,
+      "azimuth": -0.48,
+      "elevation": 0.96,
+      "facing": 0,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/estate-center/gardenCypress-0-9.png",
+      "sha256": "464cd3fbc6e1c737604ef83fc2adb521f600467bd765b8a44dc89c2665d39e1c"
+    },
+    {
+      "kind": "villaPalace",
+      "id": "gardenCypress",
+      "name": "柏树组",
+      "target": [
+        8.5,
+        3.48,
+        24.5
+      ],
+      "span": 8.6,
+      "azimuth": 1.0907963267948966,
+      "elevation": 0.96,
+      "facing": 1,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/estate-center/gardenCypress-90-9.png",
+      "sha256": "1a6f4758206a3176e2e11169d9ec0c3be896e58cb22f211aa40a1f9bbd38873b"
+    },
+    {
+      "kind": "villaPalace",
+      "id": "gardenCypress",
+      "name": "柏树组",
+      "target": [
+        8.5,
+        3.48,
+        24.5
+      ],
+      "span": 8.6,
+      "azimuth": 2.661592653589793,
+      "elevation": 0.96,
+      "facing": 2,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/estate-center/gardenCypress-180-9.png",
+      "sha256": "41e9723543f626a5aa8ba7b9e90f9c81b98d223c60d519e0232346de3054d15f"
+    },
+    {
+      "kind": "villaPalace",
+      "id": "gardenCypress",
+      "name": "柏树组",
+      "target": [
+        8.5,
+        3.48,
+        24.5
+      ],
+      "span": 8.6,
+      "azimuth": 4.232388980384689,
+      "elevation": 0.96,
+      "facing": 3,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/estate-center/gardenCypress-270-9.png",
+      "sha256": "e05878e3877170becf1d4feeb6a762802c202908611cdea180b7ba655b481f09"
+    },
+    {
+      "kind": "villaPalace",
+      "id": "gardenCypress",
+      "name": "柏树组",
+      "target": [
+        8.5,
+        3.48,
+        24.5
+      ],
+      "span": 8.6,
+      "azimuth": -0.48,
+      "elevation": 0.96,
+      "facing": 0,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/estate-center/gardenCypress-0-21.png",
+      "sha256": "0b7f995352809b55b8d348da72c73f5f2b18f42c84bdfbe735acc3511d412413"
+    },
+    {
+      "kind": "villaPalace",
+      "id": "gardenCypress",
+      "name": "柏树组",
+      "target": [
+        8.5,
+        3.48,
+        24.5
+      ],
+      "span": 8.6,
+      "azimuth": 1.0907963267948966,
+      "elevation": 0.96,
+      "facing": 1,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/estate-center/gardenCypress-90-21.png",
+      "sha256": "57154261353917d1f2c0bc6c690c011b1ef84b1f81b5907bfb5856fa739afb1b"
+    },
+    {
+      "kind": "villaPalace",
+      "id": "gardenCypress",
+      "name": "柏树组",
+      "target": [
+        8.5,
+        3.48,
+        24.5
+      ],
+      "span": 8.6,
+      "azimuth": 2.661592653589793,
+      "elevation": 0.96,
+      "facing": 2,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/estate-center/gardenCypress-180-21.png",
+      "sha256": "b5fbbec6688d5e4349558f74cdbb529077e1cde6c8a860a55a6d367c499cfcce"
+    },
+    {
+      "kind": "villaPalace",
+      "id": "gardenCypress",
+      "name": "柏树组",
+      "target": [
+        8.5,
+        3.48,
+        24.5
+      ],
+      "span": 8.6,
+      "azimuth": 4.232388980384689,
+      "elevation": 0.96,
+      "facing": 3,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/estate-center/gardenCypress-270-21.png",
+      "sha256": "a3a8ed96739b32be6f65182dd7d21105ec483e3e619295afd60dea09d3a85ea9"
+    }
+  ]
+}

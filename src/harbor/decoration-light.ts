@@ -1,7 +1,7 @@
 import { Matrix4, Vector3, type Group } from 'three'
 import { Kit } from './bricks'
 import type { LocalLightPass } from './local-light-pass'
-import { plantLamps } from './plant-lamps'
+import { denseCanopies, plantLamps } from './plant-lamps'
 import { recreationLamps } from './recreation-lamps'
 import { sightLamps } from './sight-lamps'
 
@@ -10,7 +10,7 @@ type Socket = (x: number, y: number, z: number, radius: number, power: number,
 type Glow = (x: number, y: number, z: number, radius: number) => void
 export type Fixture = (body: Kit, glass: Kit, light: Socket, halo: Glow) => void
 type Emitter = { position: Vector3, direction?: Vector3, radius: number, power: number }
-type Design = { body: Kit, glass: Kit, sockets: Emitter[], halos: Matrix4[] }
+type Design = { body: Kit, glass: Kit, sockets: Emitter[], halos: Matrix4[], canopy: boolean }
 
 const fixtures = new Map(Object.entries({ ...plantLamps, ...recreationLamps, ...sightLamps }))
 const designs = new Map<Fixture, Design>()
@@ -34,7 +34,7 @@ export function fitDecorationLights(k: Kit, kind: string) {
       const r = radius / 4.6
       halos.push(new Matrix4().makeScale(r,r,r).setPosition(x,y,z))
     })
-    design = { body, glass, sockets, halos }
+    design = { body, glass, sockets, halos, canopy: denseCanopies.has(kind) }
     designs.set(draw, design)
   }
   for (const [shape, parts] of design.body.parts) {
@@ -51,7 +51,9 @@ export class DecorationLights {
   private model: Group
   private local: Emitter[]
   private world: Emitter[]
-  constructor(model: Group, sockets: Emitter[]) {
+  private readonly canopy: boolean
+  constructor(model: Group, sockets: Emitter[], canopy = false) {
+    this.canopy = canopy
     this.model = model
     this.local = sockets
     this.world = sockets.map(({radius,power,direction}) => ({
@@ -69,7 +71,7 @@ export class DecorationLights {
   }
   submit(pass: LocalLightPass, nightPower: number) {
     for (const {position:p, radius, power, direction} of this.world) {
-      pass.add(p.x,p.y,p.z,radius,nightPower*power,undefined,0,direction)
+      pass.add(p.x,p.y,p.z,radius,nightPower*power,undefined,0,direction,0,this.canopy)
     }
   }
 }

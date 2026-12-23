@@ -1,0 +1,33 @@
+{
+  "note": "证据图仅本地保存",
+  "tag": "birch-before",
+  "tier": "high",
+  "hours": [
+    9,
+    21
+  ],
+  "turns": [
+    0
+  ],
+  "selected": [
+    "birch"
+  ],
+  "images": [
+    {
+      "id": "birch",
+      "name": "白桦",
+      "facing": 0,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/birch-before/birch-0-9.png",
+      "sha256": "5f6b014605f336896f7f7de919622b09334b2656e42d16c4f365331ce4d9c8fa"
+    },
+    {
+      "id": "birch",
+      "name": "白桦",
+      "facing": 0,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/birch-before/birch-0-21.png",
+      "sha256": "0346d0e034dcba4ecd8a13a6d19b058e1870da8485b43c769babd3b453c60402"
+    }
+  ]
+}

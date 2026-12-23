@@ -25,6 +25,7 @@ export interface GraphicsProfile {
   maxCasterReachRatio: number
   interiorShadowLamps: number
   interiorLampShadowSize: number
+  /** Point lamps lit in each villa room. */
   interiorMaxLamps: number
   interiorLowDetail: boolean
   interiorRainDrops: number

@@ -3,7 +3,8 @@ import { after, before, test } from 'node:test'
 import { Matrix4, OrthographicCamera, Vector3, Vector4 } from 'three'
 import { createServer } from 'vite'
 
-let server, Harbor, decorationKinds, decorationModel, lightLines, LocalLightPass
+let server, Harbor, decorationKinds, decorationModel, lightLines, lawnPower, LocalLightPass
+let Kit, release, townDecoration, trees, plastic
 before(async () => {
   server = await createServer({
     configFile:false, server:{middlewareMode:true,hmr:false,ws:false,watch:null},
@@ -15,14 +16,26 @@ before(async () => {
   ;({ Harbor } = await server.ssrLoadModule('/src/harbor/scene.ts'))
   ;({ decorationKinds } = await server.ssrLoadModule('/src/game/production-lines.ts'))
   ;({ decorationModel } = await server.ssrLoadModule('/src/harbor/decorations.ts'))
-  ;({ lightLines } = await server.ssrLoadModule('/src/harbor/line-light.ts'))
+  ;({ lightLines, lawnPower } = await server.ssrLoadModule('/src/harbor/line-light.ts'))
   ;({ LocalLightPass } = await server.ssrLoadModule('/src/harbor/local-light-pass.ts'))
+  ;({ Kit, release } = await server.ssrLoadModule('/src/harbor/bricks.ts'))
+  ;({ townDecoration } = await server.ssrLoadModule('/src/harbor/town-decorations.ts'))
+  const {cropDecorationKinds} = await server.ssrLoadModule('/src/game/crop-decorations.ts')
+  trees = new Set(['cherry','maple','willow','oak','pine','cypress','palm','bonsai','baobab','birch',
+    ...cropDecorationKinds('tree')])
+  for (const kind of trees) styles.add(kind)
+  // A plain studded plate supplies both standard Kit materials.
+  const kit = new Kit()
+  kit.plate(0,0,0,1,1,0)
+  const sample = kit.build()
+  plastic = new Set(sample.children.map(m=>m.material))
+  release(sample)
 })
 after(async () => { await server?.close() })
 
-// Table 2, independent of the model registration tables.
+// The non-tree styles from table 2. The catalogue adds all leafy trees above.
 const styles = new Set([
-  'cherry','maple','oak','bonsai','hedge','clipped','topiary','garden',
+  'hedge','clipped','topiary','garden',
   'cropC53','cropC62','cropC64','cropC65','cropC77','cropC85','cropC86',
   'border','tulips','flowerPots','trellis','waterLilies','sunflower','daffodil','succulent','orchid',
   'path','crossroads','bridge','roseArch','pergola',
@@ -34,11 +47,11 @@ const styles = new Set([
 const existing = ['lamp','tent','parking','farmField','farmPond','farmRanch','tavern','villa','villaLuxury','villaPalace']
 const beds = ['garden','cropC53','cropC62','cropC64','cropC65','cropC77','cropC85','cropC86']
 const haloOnly = new Set([
-  ...beds,'bonsai','topiary','border','tulips','trellis','sunflower','succulent',
+  ...beds,'topiary','border','tulips','trellis','sunflower','succulent',
   'path','crossroads','bridge','slide',
   'fountain','rockery','statue','waterwheel','cascade','stonePagoda','anchor',
 ])
-// The parasols and bell tower also have separate downward-facing lights.
+// These fittings combine a local halo with downward illumination.
 const mixed = new Set(['sunLounger','teaTable','bellTower'])
 
 function panes(root) {
@@ -83,7 +96,7 @@ function checkLighting(model,kind) {
   if (mixed.has(kind)) assert.ok(lamps.every(l=>l.direction?.y<0),kind)
 }
 
-test('only the 55 listed styles gain glowing lenses and their build cards stay unlit at night', t => {
+test('only the 85 listed styles gain night lighting and their build cards stay unlit', t => {
   lightLines(1)
   t.after(() => lightLines(0))
   const fitted = new Set()
@@ -93,28 +106,36 @@ test('only the 55 listed styles gain glowing lenses and their build cards stay u
     checkLighting(model,kind)
     const lit = glass.some(m=>m.material.emissiveIntensity>0)
     if (existing.includes(kind)) assert.ok(lit,kind)
-    else if (lit) fitted.add(kind)
+    else if (lit || model.fixtures) fitted.add(kind)
     if (kind==='lamp' || kind==='tent') assert.equal(model.root.userData.lawnLights.anchors.length,kind==='lamp'?2:1)
     if (kind==='parking' || kind.startsWith('farm')) assert.ok(model.root.userData.workLamp,kind)
     if (styles.has(kind)) {
-      assert.ok(glass.length && glass.every(m=>m.count && m.material.emissiveIntensity>0),kind)
+      if (trees.has(kind)) assert.equal(glass.length,0,kind)
+      else assert.ok(glass.length && glass.every(m=>m.count && m.material.emissiveIntensity>0),kind)
       const preview = decorationModel(kind,0,{},'preview')
       checkLighting(preview,kind)
       const lifted = panes(preview.root)
       assert.deepEqual(lifted.map(m=>m.count),glass.map(m=>m.count),kind)
       assert.ok(lifted.every(m=>m.material.emissiveIntensity>0),kind)
-      preview.dispose()
       const card = decorationModel(kind,0,{},'card')
       const still = panes(card.root)
       assert.equal(card.fixtures,undefined,kind)
       assert.equal(card.root.getObjectByName('ornament-halo'),undefined,kind)
+      if (trees.has(kind)) {
+        checkTreeBody(preview.root,kind)
+        checkTreeBody(card.root,kind)
+        const expected = parts(card.root)
+        assert.deepEqual(parts(model.root),expected,kind)
+        assert.deepEqual(parts(preview.root),expected,kind)
+      }
       assert.deepEqual(still.map(m=>m.count),glass.map(m=>m.count),kind)
       assert.ok(still.every(m=>m.material.emissiveIntensity===0),kind)
+      preview.dispose()
       card.dispose()
     }
     model.dispose()
   }
-  assert.equal(fitted.size,55)
+  assert.equal(fitted.size,85)
   assert.deepEqual(fitted,styles)
 })
 
@@ -155,6 +176,137 @@ function harbor(t) {
 }
 
 const origin = {kind:'bikeRack',x:160,z:-98,turn:0}
+
+function checkTreeBody(root,kind) {
+  assert.equal(panes(root).length,0,kind)
+  assert.equal(root.getObjectByName('ornament-halo'),undefined,kind)
+  assert.equal(root.userData.lawnLights,undefined,kind)
+  assert.equal(root.userData.workLamp,undefined,kind)
+  root.traverse(node=>{
+    if (node.isMesh) assert.ok(plastic.has(node.material),kind)
+  })
+}
+
+test('all 34 leafy trees keep ordinary bricks and their hidden beams follow each turn', t => {
+  const {scene,frame} = harbor(t)
+  assert.equal(trees.size,34)
+  for (const kind of trees) {
+    const tree = {...origin,kind}
+    scene.night=0
+    assert.deepEqual(frame(null,[tree]),[],kind)
+    scene.night=1
+    const lamps = frame(null)
+    assert.ok(lamps.length,kind)
+    const placed = scene.visibleOrnaments.get('160,-98').root
+    checkTreeBody(placed,kind)
+    const local = lamps.map(({position,direction,radius})=>{
+      assert.ok(direction?.y<0 && radius<=position.y,kind)
+      return {position:placed.worldToLocal(position.clone()),direction}
+    })
+    scene.night=.4
+    const dusk = frame(null)
+    assert.equal(dusk.length,lamps.length,kind)
+    dusk.forEach((light,i)=>assert.ok(Math.abs(light.power/lamps[i].power-lawnPower(.4))<1e-6,kind))
+    scene.night=1
+    for (const turn of [0,1,2,3]) {
+      const lifted = frame({...tree,origin:tree,x:152,turn,decor:true,index:-1})
+      const root = scene.ghost.root
+      assert.equal(lifted.length,local.length,kind)
+      for (const {position,direction} of local) {
+        const point = root.localToWorld(position.clone())
+        const axis = direction.clone().applyQuaternion(root.quaternion)
+        assert.ok(lifted.some(l=>l.position.distanceTo(point)<1e-5 && l.direction.distanceTo(axis)<1e-5),kind)
+      }
+    }
+    assert.deepEqual(frame(null),lamps,kind)
+  }
+})
+
+test('winter trees stay dark on the map, in hand and on the card', t => {
+  const {scene,frame} = harbor(t)
+  const tree = {...origin,kind:'winter'}
+  assert.deepEqual(frame({...tree,x:152,turn:1,decor:true,index:-1},[tree]),[])
+  const card = decorationModel('winter',0,{},'card')
+  t.after(()=>card.dispose())
+  for (const model of [scene.visibleOrnaments.get('160,-98'),scene.ghost,card]) {
+    checkTreeBody(model.root,'winter')
+    assert.equal(model.fixtures,undefined)
+  }
+})
+
+// Compare Kit instances and materials independent of how they are batched.
+function parts(root) {
+  const instances = [], matrix = new Matrix4()
+  root.traverse(mesh=>{
+    if (!mesh.isInstancedMesh) return
+    for (let i=0;i<mesh.count;i++) {
+      mesh.getMatrixAt(i,matrix)
+      const color = new Vector3().fromBufferAttribute(mesh.instanceColor,i)
+      instances.push([mesh.geometry.id,mesh.material.id,...matrix.elements,...color.toArray()])
+    }
+  })
+  return instances.sort()
+}
+
+function lowerBirchPads(kit) {
+  // At a branch tip, the leaf spray has a horizontal mounting disc
+  // and a smaller button directly above it in the same colour.
+  const cylinders = kit.parts.get('1')
+  const tips = cylinders.map(({matrix})=>new Vector3(0,.5,0).applyMatrix4(matrix))
+  const pads = cylinders.filter(({matrix,color})=>{
+    const p = new Vector3().setFromMatrixPosition(matrix)
+    if (!tips.some(tip=>tip.distanceTo(p)<1e-6)) return false
+    return cylinders.some(part=>{
+      const e = part.matrix.elements
+      return part.color===color && e[12]===p.x && e[14]===p.z && e[13]>p.y && e[0]<matrix.elements[0]
+    })
+  })
+  return pads.map(p=>p.matrix).sort((a,b)=>a.elements[13]-b.elements[13]).slice(0,3)
+}
+
+test('birch hides three inward lights below the low leaf sprays without changing any original parts', t => {
+  const {scene,frame} = harbor(t)
+  const kit = new Kit()
+  townDecoration(kit,'birch')
+  const original = kit.build(), expected = parts(original), pads = lowerBirchPads(kit)
+  t.after(()=>release(original))
+  assert.equal(pads.length,3)
+  const tree = {...origin,kind:'birch'}
+  const card = decorationModel('birch',0,{},'card')
+  t.after(()=>card.dispose())
+  const held = {...tree,origin:tree,turn:1,x:152,decor:true,index:-1}
+  for (const view of ['map','preview','card']) {
+    const edit = view==='preview'?held:null
+    scene.night=0
+    assert.deepEqual(frame(edit,view==='card'?[]:[tree]),[])
+    const model = view==='card'?card:edit?scene.ghost:scene.visibleOrnaments.get('160,-98')
+    function checkOriginal() {
+      assert.deepEqual(parts(model.root),expected,view)
+      checkTreeBody(model.root,view)
+    }
+    checkOriginal()
+    scene.night=1
+    const lamps = frame(edit)
+    checkOriginal()
+    if (view==='card') {
+      assert.equal(model.fixtures,undefined)
+      assert.deepEqual(lamps,[])
+      continue
+    }
+    assert.equal(lamps.length,3,view)
+    for (const pad of pads) {
+      const bottom = model.root.children[0].localToWorld(new Vector3(0,-.5,0).applyMatrix4(pad))
+      const below = lamps.filter(({position:p})=>Math.hypot(p.x-bottom.x,p.z-bottom.z)<=.65+1e-6 && p.y<bottom.y)
+      assert.equal(below.length,1,view)
+    }
+    for (const {position,direction,radius} of lamps) {
+      const inward = model.root.position.clone().sub(position).setY(0)
+      assert.ok(direction.y<0 && direction.dot(inward)>0,view)
+      assert.ok(radius<=position.y,view)
+    }
+  }
+})
+
 test('the lifted headlamp follows all turns, cancels, lands, gets covered and returns without stray light', t => {
   const {scene,frame} = harbor(t)
   const initial = frame(null,[origin])
@@ -192,7 +344,7 @@ test('the lifted headlamp follows all turns, cancels, lands, gets covered and re
   const target = scene.visibleOrnaments.get('160,-106').root
   assert.ok(landed[0].position.distanceTo(target.localToWorld(local.clone()))<1e-6)
   assert.ok(landed[0].direction.distanceTo(direction.clone().applyQuaternion(target.quaternion))<1e-6)
-  assert.deepEqual(frame({...moved,kind:'pine',decor:true,index:-1}),[])
+  assert.deepEqual(frame({...moved,kind:'winter',decor:true,index:-1}),[])
   assert.deepEqual(frame(null),landed)
   assert.deepEqual(frame(null,[]),[])
 })

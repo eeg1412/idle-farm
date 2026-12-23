@@ -1,7 +1,7 @@
 import { Matrix4 } from 'three'
 import { Kit } from './bricks'
 import { bush, flower } from './gardens'
-import { tree } from './trees'
+import { tree, type LeafAnchor } from './trees'
 
 const slate = 0x607584, stone = 0xb2c2be
 const wood = 0x98552a, cream = 0xfff4cf, clay = 0xd66832
@@ -85,13 +85,15 @@ function specimen(k: Kit, type: number) {
   mount(k, .4, 1, p => tree(p, 0, 0, type, 1))
 }
 
-export function townDecoration(k: Kit, kind: string): void {
+export function townDecoration(k: Kit, kind: string, underLeaf?: LeafAnchor): void {
   switch (kind) {
     case 'shrub': case 'hedge': case 'fern': case 'berries': case 'clipped': case 'groundcover':
       return shrubs(k, kind)
     case 'flowerPots': case 'border': case 'trellis': case 'tulips': case 'wildflowers': case 'waterLilies':
       return flowerBed(k, kind)
-    case 'birch': return specimen(k, 4)
+    case 'birch':
+      return mount(k, .4, 1, p => tree(p, 0, 0, 4, 1, 0,
+        underLeaf && ((x,y,z) => underLeaf(x, y + .4, z))))
     case 'palm': return specimen(k, 5)
     case 'bonsai': return specimen(k, 6)
     case 'baobab': return specimen(k, 8)

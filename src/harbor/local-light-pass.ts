@@ -97,23 +97,28 @@ void main(){
  float d2=dot(delta,delta);
  if(d2>=lamp.w*lamp.w||d2<.000001)discard;
  vec3 L=delta*inversesqrt(d2);
+ bool canopy=beam.w>2.;
  float angular=1.;
  if(beam.w>.5){
-  // L points back to the lamp. Reject its rear hemisphere before
-  // sampling the four neighbours or tracing the occlusion ray.
+  // L points back to the lamp. Only canopy bounce reaches behind it.
   float forward=dot(beam.xyz,-L);
-  if(forward<=0.)discard;
+  if(forward<=0.&&!canopy)discard;
   angular=smoothstep(0.,1.,forward);
  }
- vec2 gradient=vec2(slope(uv,vec2(pixel.x,0.),z),slope(uv,vec2(0.,pixel.y),z))*span.z/(pixel*span.xy);
- vec3 normal=normalize(vec3(-gradient,1.));
- float diffuse=dot(normal,L);
- if(diffuse<=0.)discard;
- float visible=lampVisibility(depthMap,receiver,lamp.xyz,span,region,lamp.w,max(0.,-tintDecay.w));
- // A single screen-depth ray overstates the shadow of a diffuser's own
- // bracket. Let it dim the pool gradually near a decorative fixture.
- if(beam.w>.5)visible=mix(visible,1.,.84*(1.-smoothstep(.3,1.,d2/(lamp.w*lamp.w))));
- if(visible<=0.)discard;
+ vec3 normal=vec3(0.);
+ float diffuse=0.,visible=0.;
+ if(angular>0.){
+  vec2 gradient=vec2(slope(uv,vec2(pixel.x,0.),z),slope(uv,vec2(0.,pixel.y),z))*span.z/(pixel*span.xy);
+  normal=normalize(vec3(-gradient,1.));
+  diffuse=dot(normal,L);
+  if(diffuse>0.){
+   visible=lampVisibility(depthMap,receiver,lamp.xyz,span,region,lamp.w,max(0.,-tintDecay.w));
+   // A single screen-depth ray overstates the shadow of a diffuser's own
+   // bracket. Let it dim the pool gradually near a decorative fixture.
+   if(beam.w>.5)visible=mix(visible,1.,.84*(1.-smoothstep(.3,1.,d2/(lamp.w*lamp.w))));
+  }
+ }
+ if(visible<=0.&&!canopy)discard;
  float falloff=lampFalloff(d2,lamp.w*lamp.w,max(0.,tintDecay.w))*angular;
  // A stationary surface keeps its own paint when a car enters the frame.
  // The live colour may also contain a halo, rain or translucent water.
@@ -125,7 +130,9 @@ void main(){
  // Portable sources are specified in point-light units. Keep the former
  // Lambertian 1/pi conversion instead of applying the fixture gain twice.
  if(pointSource)falloff/=1.7*3.14159265;
- vec3 energy=lampRadiance(normal,L,paint,tintDecay.rgb,power,diffuse,visible,falloff);
+ vec3 energy=vec3(0.);
+ if(visible>0.)energy=lampRadiance(normal,L,paint,tintDecay.rgb,power,diffuse,visible,falloff);
+ if(canopy)energy+=canopyBounce(paint,power,d2,lamp.w*lamp.w);
  // WebGL decodes the sRGB capture on read. Compute a single light in
  // linear space, then express its display-space increment as a fraction
  // of the remaining headroom. Overlap is order independent and bounded.
@@ -223,7 +230,8 @@ export class LocalLightPass {
     lamp=vec4(region.xy+source.xy*region.zw,source.z-depthOffset,source.w);
     power=strength;
     tintDecay=colorDecay;
-    beam=vec4(beamAxis,dot(beamAxis,beamAxis));
+    float axis2=dot(beamAxis,beamAxis);
+    beam=vec4(axis2>2.?beamAxis*.5:beamAxis,axis2);
     vec2 screenUV=source.xy+position.xy*source.w/(span.xy*region.zw);
     gl_Position=vec4(2.*screenUV-1.,0.,1.);
    }`,
@@ -271,7 +279,7 @@ export class LocalLightPass {
   this.add(p.x,p.y,p.z,light.distance,light.intensity,light.color,light.decay)
  }
  // Optional world-space direction points from the fixture to the receiver.
- add(x:number,y:number,z:number,radius:number,power:number,color?:T.Color,decay=0,direction?:T.Vector3,selfRadius=0){
+ add(x:number,y:number,z:number,radius:number,power:number,color?:T.Color,decay=0,direction?:T.Vector3,selfRadius=0,canopy=false){
   if(radius<=0||power<=0)return
   const p=this.position.set(x,y,z).applyMatrix4(this.projection).multiplyScalar(.5).addScalar(.5)
   const s=this.uniforms.span.value
@@ -307,10 +315,13 @@ export class LocalLightPass {
   // Zero-decay fixtures can store their head radius in world units as
   // negative colorDecay.w. Changes participate in the usual mask upload.
   data[i+8]=decay===0&&selfRadius>0?-selfRadius:Math.max(0,decay)
-  // Store the axis beside the source so direction-only changes expire
-  // the cached mask through upload(). Clear reused omnidirectional slots.
-  if(direction)this.viewPoint.copy(direction).transformDirection(this.viewMatrix).toArray(data,i+9)
-  else data[i+9]=data[i+10]=data[i+11]=0
+  // Axis length 0/1/2 marks omnidirectional, directed or canopy. Both
+  // direction and canopy changes expire the cached mask through upload().
+  if(direction){
+   this.viewPoint.copy(direction).transformDirection(this.viewMatrix)
+   if(canopy===true)this.viewPoint.multiplyScalar(2)
+   this.viewPoint.toArray(data,i+9)
+  }else data[i+9]=data[i+10]=data[i+11]=0
   const vp=this.viewPoint.set(x,y,z).applyMatrix4(this.viewMatrix),vi=slot*4
   this.viewLamps[vi]=vp.x
   this.viewLamps[vi+1]=vp.y

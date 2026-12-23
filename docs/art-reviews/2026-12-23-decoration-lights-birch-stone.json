@@ -1,0 +1,33 @@
+{
+  "note": "证据图仅本地保存",
+  "tag": "birch-stone",
+  "tier": "high",
+  "hours": [
+    9,
+    21
+  ],
+  "turns": [
+    0
+  ],
+  "selected": [
+    "birch"
+  ],
+  "images": [
+    {
+      "id": "birch",
+      "name": "白桦",
+      "facing": 0,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/birch-stone/birch-0-9.png",
+      "sha256": "5138a173ae6970232615851e69829c52cf9eef91df89e8b9303d01d93ea30665"
+    },
+    {
+      "id": "birch",
+      "name": "白桦",
+      "facing": 0,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/birch-stone/birch-0-21.png",
+      "sha256": "6f23b20c1ef2b42783709322a24a5e12cf1da3e010e45a2ba4085011ffbba5a0"
+    }
+  ]
+}

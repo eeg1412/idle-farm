@@ -1,0 +1,328 @@
+{
+  "note": "证据图仅本地保存",
+  "tag": "garden-d3d11",
+  "tier": "high",
+  "size": 384,
+  "hours": [
+    9,
+    21
+  ],
+  "turns": [
+    0
+  ],
+  "selected": [
+    "gardenCherry",
+    "gardenOak",
+    "gardenMaple",
+    "gardenCypress",
+    "ldFiddleFig",
+    "ldMonsteraPot",
+    "hcSucculentStand"
+  ],
+  "command": "node scripts/capture-garden-lights.mjs garden-d3d11 --d3d11 gardenCherry gardenOak gardenMaple gardenCypress ldFiddleFig ldMonsteraPot hcSucculentStand",
+  "scene": "Chrome / HouseInteriorScene，高画质，固定晴天，日出 6 时、日落 18 时。",
+  "backend": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002488) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "limits": "审图专用正交近景，方位和仰角以弧度记录。默认装修，普通别墅客厅放置三件绿植，无其他家具。跳过机器人、粒子、时钟过渡和界面。未验证浏览器完整游戏运行。",
+  "images": [
+    {
+      "kind": "villa",
+      "id": "gardenCherry",
+      "name": "樱花树",
+      "target": [
+        10,
+        3.15,
+        21
+      ],
+      "span": 8.5,
+      "azimuth": 3.2615926535897932,
+      "elevation": 0.62,
+      "facing": 0,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/garden-d3d11/gardenCherry-0-9.png",
+      "sha256": "fb8892f7c5aaf090dbe8a972a8f8c1718606c8e014fddcbfc1246ba857b09156"
+    },
+    {
+      "kind": "villa",
+      "id": "ldFiddleFig",
+      "name": "琴叶榕盆栽",
+      "placed": {
+        "id": "ldFiddleFig",
+        "x": 1,
+        "z": 7,
+        "turn": 0,
+        "uid": 1
+      },
+      "span": 3.55,
+      "y": 1.32,
+      "azimuth": 0.31,
+      "elevation": 0.58,
+      "target": [
+        -7,
+        1.32,
+        5
+      ],
+      "facing": 0,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/garden-d3d11/ldFiddleFig-0-9.png",
+      "sha256": "e7e807c12cb4fdf952c293cd9ba527517c8021cd455c8e387bbfd8ff8c4142e3"
+    },
+    {
+      "kind": "villa",
+      "id": "ldMonsteraPot",
+      "name": "龟背竹盆栽",
+      "placed": {
+        "id": "ldMonsteraPot",
+        "x": 4,
+        "z": 7,
+        "turn": 0,
+        "uid": 2
+      },
+      "span": 3.4,
+      "y": 1.2,
+      "azimuth": 0.31,
+      "elevation": 0.58,
+      "target": [
+        -1,
+        1.2,
+        5
+      ],
+      "facing": 0,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/garden-d3d11/ldMonsteraPot-0-9.png",
+      "sha256": "3ad534ee64adddb54837d784cc56c6ac9596b080c3cb314bbaf2e81edf4e17ea"
+    },
+    {
+      "kind": "villa",
+      "id": "hcSucculentStand",
+      "name": "多肉花架",
+      "placed": {
+        "id": "hcSucculentStand",
+        "x": 7,
+        "z": 7,
+        "turn": 0,
+        "uid": 3
+      },
+      "span": 3.25,
+      "y": 1.15,
+      "azimuth": 0.31,
+      "elevation": 0.58,
+      "target": [
+        5,
+        1.15,
+        5
+      ],
+      "facing": 0,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/garden-d3d11/hcSucculentStand-0-9.png",
+      "sha256": "8eaa9a23cd4c8e01b5ce712d8cd31fb58748f6365bc4659400584ca4b5e3d882"
+    },
+    {
+      "kind": "villa",
+      "id": "gardenCherry",
+      "name": "樱花树",
+      "target": [
+        10,
+        3.15,
+        21
+      ],
+      "span": 8.5,
+      "azimuth": 3.2615926535897932,
+      "elevation": 0.62,
+      "facing": 0,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/garden-d3d11/gardenCherry-0-21.png",
+      "sha256": "0e9e8793c2b5e621344abdde4e46adcd2834a3a8392dc4ccc2d1fdfbb52de8dd"
+    },
+    {
+      "kind": "villa",
+      "id": "ldFiddleFig",
+      "name": "琴叶榕盆栽",
+      "placed": {
+        "id": "ldFiddleFig",
+        "x": 1,
+        "z": 7,
+        "turn": 0,
+        "uid": 1
+      },
+      "span": 3.55,
+      "y": 1.32,
+      "azimuth": 0.31,
+      "elevation": 0.58,
+      "target": [
+        -7,
+        1.32,
+        5
+      ],
+      "facing": 0,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/garden-d3d11/ldFiddleFig-0-21.png",
+      "sha256": "90e9fd4f5be28d9f4a62e3f82a230ca527022e202eddcf20be49b0da15c9127d"
+    },
+    {
+      "kind": "villa",
+      "id": "ldMonsteraPot",
+      "name": "龟背竹盆栽",
+      "placed": {
+        "id": "ldMonsteraPot",
+        "x": 4,
+        "z": 7,
+        "turn": 0,
+        "uid": 2
+      },
+      "span": 3.4,
+      "y": 1.2,
+      "azimuth": 0.31,
+      "elevation": 0.58,
+      "target": [
+        -1,
+        1.2,
+        5
+      ],
+      "facing": 0,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/garden-d3d11/ldMonsteraPot-0-21.png",
+      "sha256": "7a9e8cc85db579d5f881a23d58dfea83e809082b3352b2074b7f726ceaf2fe0c"
+    },
+    {
+      "kind": "villa",
+      "id": "hcSucculentStand",
+      "name": "多肉花架",
+      "placed": {
+        "id": "hcSucculentStand",
+        "x": 7,
+        "z": 7,
+        "turn": 0,
+        "uid": 3
+      },
+      "span": 3.25,
+      "y": 1.15,
+      "azimuth": 0.31,
+      "elevation": 0.58,
+      "target": [
+        5,
+        1.15,
+        5
+      ],
+      "facing": 0,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/garden-d3d11/hcSucculentStand-0-21.png",
+      "sha256": "24c549a331b151e8cee8c95608c1fd267ee190369e610ec89b140b573d3770b8"
+    },
+    {
+      "kind": "villaLuxury",
+      "id": "gardenOak",
+      "name": "橡树",
+      "target": [
+        0,
+        3.28,
+        -24
+      ],
+      "span": 8.6,
+      "azimuth": 0.12,
+      "elevation": 0.65,
+      "facing": 0,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/garden-d3d11/gardenOak-0-9.png",
+      "sha256": "062533e88d6b5929e8aa3740d5da749b27b1bbf39543ddc7368a54859897a523"
+    },
+    {
+      "kind": "villaLuxury",
+      "id": "gardenOak",
+      "name": "橡树",
+      "target": [
+        0,
+        3.28,
+        -24
+      ],
+      "span": 8.6,
+      "azimuth": 0.12,
+      "elevation": 0.65,
+      "facing": 0,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/garden-d3d11/gardenOak-0-21.png",
+      "sha256": "bf7b322e51342abf93a632071f12907ec9aff5c6984e14cd1f96d13d73d030eb"
+    },
+    {
+      "kind": "villaPalace",
+      "id": "gardenMaple",
+      "name": "枫树",
+      "target": [
+        0,
+        3.12,
+        -33
+      ],
+      "span": 8.6,
+      "azimuth": 0.1,
+      "elevation": 0.64,
+      "facing": 0,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/garden-d3d11/gardenMaple-0-9.png",
+      "sha256": "986a68553725198ec6d2dee095820d59220e37daecc45ca07881f9403baa6c40"
+    },
+    {
+      "kind": "villaPalace",
+      "id": "gardenCypress",
+      "name": "柏树组",
+      "target": [
+        8.5,
+        3.48,
+        24.5
+      ],
+      "span": 8.6,
+      "azimuth": -0.48,
+      "elevation": 0.96,
+      "facing": 0,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/garden-d3d11/gardenCypress-0-9.png",
+      "sha256": "5cd25f34dd50f8caec7493f5c0bcbee673da6cb33d314799010db3b986b69393"
+    },
+    {
+      "kind": "villaPalace",
+      "id": "gardenMaple",
+      "name": "枫树",
+      "target": [
+        0,
+        3.12,
+        -33
+      ],
+      "span": 8.6,
+      "azimuth": 0.1,
+      "elevation": 0.64,
+      "facing": 0,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/garden-d3d11/gardenMaple-0-21.png",
+      "sha256": "a8a69e30d4507e8521173b237227c315dcbfb928fd77cb3fbcd5ccd25a8eb525"
+    },
+    {
+      "kind": "villaPalace",
+      "id": "gardenCypress",
+      "name": "柏树组",
+      "target": [
+        8.5,
+        3.48,
+        24.5
+      ],
+      "span": 8.6,
+      "azimuth": -0.48,
+      "elevation": 0.96,
+      "facing": 0,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/garden-d3d11/gardenCypress-0-21.png",
+      "sha256": "b321808614b8e7c0f309bb6357ee41f50aa4f4b3b954a8f1e41804756ff37c0d"
+    }
+  ]
+}

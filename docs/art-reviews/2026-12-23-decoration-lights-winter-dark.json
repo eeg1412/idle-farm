@@ -1,0 +1,33 @@
+{
+  "note": "证据图仅本地保存",
+  "tag": "winter-dark",
+  "tier": "high",
+  "hours": [
+    9,
+    21
+  ],
+  "turns": [
+    0
+  ],
+  "selected": [
+    "winter"
+  ],
+  "images": [
+    {
+      "id": "winter",
+      "name": "冬树",
+      "facing": 0,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/winter-dark/winter-0-9.png",
+      "sha256": "ba4a2534369b68a4343b0ed8d3090df3b7bb1fe43271a60b6b05e9ecb6f6a634"
+    },
+    {
+      "id": "winter",
+      "name": "冬树",
+      "facing": 0,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/winter-dark/winter-0-21.png",
+      "sha256": "8b12ba8ab4d3d3b5eb5cd910b0184f8181b743dcba554a3cfbfcdb088859b123"
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "note": "证据图仅本地保存",
+  "tag": "birch-leaf",
+  "tier": "high",
+  "hours": [
+    9,
+    21
+  ],
+  "turns": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "selected": [
+    "birch"
+  ],
+  "images": [
+    {
+      "id": "birch",
+      "name": "白桦",
+      "facing": 0,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/birch-leaf/birch-0-9.png",
+      "sha256": "daf56c266ac49ed19dead2a849f02601c2e60ea5df3ca70b35e26112a9337b34"
+    },
+    {
+      "id": "birch",
+      "name": "白桦",
+      "facing": 0,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/birch-leaf/birch-0-21.png",
+      "sha256": "8645125bf219186862a7fa9712d452891b5f88cee54a23ffe24dfa98e1920045"
+    },
+    {
+      "id": "birch",
+      "name": "白桦",
+      "facing": 1,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/birch-leaf/birch-90-9.png",
+      "sha256": "a5d729eb04df21172e2d87974830b9ab292a34fbad3128ba4f53e5248476d399"
+    },
+    {
+      "id": "birch",
+      "name": "白桦",
+      "facing": 1,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/birch-leaf/birch-90-21.png",
+      "sha256": "1dfcae6a977fac61bbd23c95439b1992ad6cfaef81c070a52cce418450b80cfa"
+    },
+    {
+      "id": "birch",
+      "name": "白桦",
+      "facing": 2,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/birch-leaf/birch-180-9.png",
+      "sha256": "777ce9fcbd574573b2176ce37428dd0b14a2f0f8d3dafec67cb81bd9b75e3c8d"
+    },
+    {
+      "id": "birch",
+      "name": "白桦",
+      "facing": 2,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/birch-leaf/birch-180-21.png",
+      "sha256": "9b2ed132911e3b7f9402a980c3f41bb7bdb495fb1b958e3e2c44fdfe6b4cc211"
+    },
+    {
+      "id": "birch",
+      "name": "白桦",
+      "facing": 3,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/birch-leaf/birch-270-9.png",
+      "sha256": "d7d837645ea6b05205d90b820c6065b62fcd62c29d718be60b68326846fde59d"
+    },
+    {
+      "id": "birch",
+      "name": "白桦",
+      "facing": 3,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/birch-leaf/birch-270-21.png",
+      "sha256": "44b3c4701db9276dcb956bd66373fc9f1edb6598f98d8e90a07e32667574c909"
+    }
+  ]
+}

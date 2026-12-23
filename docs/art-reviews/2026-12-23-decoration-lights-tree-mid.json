@@ -1,0 +1,409 @@
+{
+  "note": "证据图仅本地保存",
+  "tag": "tree-mid",
+  "tier": "high",
+  "hours": [
+    9,
+    21
+  ],
+  "turns": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "selected": [
+    "oak",
+    "cherry",
+    "cropC08",
+    "cropC25",
+    "cropC28",
+    "cropC44"
+  ],
+  "images": [
+    {
+      "id": "oak",
+      "name": "橡树",
+      "facing": 0,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/oak-0-9.png",
+      "sha256": "82ff378cc2fe58841ccdec671fc9ed2438e7b77affda683f1113de8f51e88aa9"
+    },
+    {
+      "id": "oak",
+      "name": "橡树",
+      "facing": 0,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/oak-0-21.png",
+      "sha256": "3cb060dc14ea3a6de1852a8b48d0c43b4c45e209b762035f544951db3f951c0b"
+    },
+    {
+      "id": "oak",
+      "name": "橡树",
+      "facing": 1,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/oak-90-9.png",
+      "sha256": "20ffd45d40a3bec9cd479004ae5dbaca1276fc43d9f9bfe74a3063920942cc89"
+    },
+    {
+      "id": "oak",
+      "name": "橡树",
+      "facing": 1,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/oak-90-21.png",
+      "sha256": "c181bfe083e3ae0efdfb60ed72853ad1ac93c182b901585a958e77aad78146ff"
+    },
+    {
+      "id": "oak",
+      "name": "橡树",
+      "facing": 2,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/oak-180-9.png",
+      "sha256": "32561984161c70466db347afaa47bad3e17f95bf01e2a5c6ef1ed4ec51781980"
+    },
+    {
+      "id": "oak",
+      "name": "橡树",
+      "facing": 2,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/oak-180-21.png",
+      "sha256": "219a2c93c29c12a0e453d9b67067a3803bfb58b0949a0b8dc85d5ed5f370064c"
+    },
+    {
+      "id": "oak",
+      "name": "橡树",
+      "facing": 3,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/oak-270-9.png",
+      "sha256": "96cac7c98189967c0375192036fbe33542a05658c810b0145b329ef045c32a61"
+    },
+    {
+      "id": "oak",
+      "name": "橡树",
+      "facing": 3,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/oak-270-21.png",
+      "sha256": "640277dade00eda68326cfdd33df8ba241f33372a580f16b4a3db1675a95a37d"
+    },
+    {
+      "id": "cherry",
+      "name": "樱花树",
+      "facing": 0,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/cherry-0-9.png",
+      "sha256": "34af9d5df1ab5f26638992d396f52deecd023de86988038b0bb5b553fcbdd3a5"
+    },
+    {
+      "id": "cherry",
+      "name": "樱花树",
+      "facing": 0,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/cherry-0-21.png",
+      "sha256": "1ad71a61b7b43d02cdf31284a6d9366e7353754d88ed24ebd28254ac92c75d23"
+    },
+    {
+      "id": "cherry",
+      "name": "樱花树",
+      "facing": 1,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/cherry-90-9.png",
+      "sha256": "1d819085b91aca13a093134b4a788d8bbdb8df800c19d17b1c6524720631541a"
+    },
+    {
+      "id": "cherry",
+      "name": "樱花树",
+      "facing": 1,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/cherry-90-21.png",
+      "sha256": "4a5d4ff46525b300e28462021db0581e870d800aa39c483066892cba39973c29"
+    },
+    {
+      "id": "cherry",
+      "name": "樱花树",
+      "facing": 2,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/cherry-180-9.png",
+      "sha256": "dc9e06e9937af55c6f78b8289db380234f50922f4092dae900eb6792b5a2af55"
+    },
+    {
+      "id": "cherry",
+      "name": "樱花树",
+      "facing": 2,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/cherry-180-21.png",
+      "sha256": "1b4d05f39d76200d6d2ead3afe925120e1ae5ec87ccd619614a9d74d5ab22efb"
+    },
+    {
+      "id": "cherry",
+      "name": "樱花树",
+      "facing": 3,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/cherry-270-9.png",
+      "sha256": "d388150968d1408f2649e3c546f8b468fc791a16dbda07aa85f967a981f76bc8"
+    },
+    {
+      "id": "cherry",
+      "name": "樱花树",
+      "facing": 3,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/cherry-270-21.png",
+      "sha256": "d354243e6a0888d64a2464066b1a4c9fd063db618aa88c920e971c04f5a77a54"
+    },
+    {
+      "id": "cropC08",
+      "name": "桂花树",
+      "facing": 0,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/cropC08-0-9.png",
+      "sha256": "d29baa684df5978c6b2c331640d4370606929c71dd33b4592f7b14f4785df631"
+    },
+    {
+      "id": "cropC08",
+      "name": "桂花树",
+      "facing": 0,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/cropC08-0-21.png",
+      "sha256": "4130b6ce25338d0e29c49fe093ad608bec9e9fbb55e8e23646ea0502e2b14993"
+    },
+    {
+      "id": "cropC08",
+      "name": "桂花树",
+      "facing": 1,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/cropC08-90-9.png",
+      "sha256": "1a3862672d12b6985290fe261e435d6984e3fb23bcc4ff7af04f32b53da2d755"
+    },
+    {
+      "id": "cropC08",
+      "name": "桂花树",
+      "facing": 1,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/cropC08-90-21.png",
+      "sha256": "9797e77259f02c4437907ebb3038ab3c6d9b9285c267d27541ecffd63b8f5054"
+    },
+    {
+      "id": "cropC08",
+      "name": "桂花树",
+      "facing": 2,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/cropC08-180-9.png",
+      "sha256": "787829772aa866905aed9ba1bfff334b2284f159db66eb08d3e1669f55cf7860"
+    },
+    {
+      "id": "cropC08",
+      "name": "桂花树",
+      "facing": 2,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/cropC08-180-21.png",
+      "sha256": "05b2c20d990d1259576023dee429a85bab654537253e54139d46933a78cdc623"
+    },
+    {
+      "id": "cropC08",
+      "name": "桂花树",
+      "facing": 3,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/cropC08-270-9.png",
+      "sha256": "9b11734c70c76e90ae0f938caf1778aa74941c568edb5994422cd7aeb04b7176"
+    },
+    {
+      "id": "cropC08",
+      "name": "桂花树",
+      "facing": 3,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/cropC08-270-21.png",
+      "sha256": "222ef2fd696af2482839a7f02cf17005221aabe825cdfa8a02a22b8db9e3b2c9"
+    },
+    {
+      "id": "cropC25",
+      "name": "蜜柑树",
+      "facing": 0,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/cropC25-0-9.png",
+      "sha256": "92d5073b73408060e8b4804133ec0e2191d26edb3c6fcbdb6ff5b24aa29efe26"
+    },
+    {
+      "id": "cropC25",
+      "name": "蜜柑树",
+      "facing": 0,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/cropC25-0-21.png",
+      "sha256": "d8f80a24fa8fdbc3d7cb67b48c8311e67dad556047f3d7f1c15688791267d4ef"
+    },
+    {
+      "id": "cropC25",
+      "name": "蜜柑树",
+      "facing": 1,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/cropC25-90-9.png",
+      "sha256": "fb317e04bb86647ed4db56b7eb47a4a8fd1084a57b49aa36273d186bfa4db496"
+    },
+    {
+      "id": "cropC25",
+      "name": "蜜柑树",
+      "facing": 1,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/cropC25-90-21.png",
+      "sha256": "e8412c9682ddeb039f7dfb50d6e8a993c79eb9bb1b4dad7929e8ab6d1c1d08a2"
+    },
+    {
+      "id": "cropC25",
+      "name": "蜜柑树",
+      "facing": 2,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/cropC25-180-9.png",
+      "sha256": "74025962e1bba4d2cf966c78e174b88c0b7dd4cb559ef6ab3b6b32dd84e7cc57"
+    },
+    {
+      "id": "cropC25",
+      "name": "蜜柑树",
+      "facing": 2,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/cropC25-180-21.png",
+      "sha256": "ad90c2161337d5c0c52e0988b6cd7835fe047cb3707fe3e925518dc5d98ae30c"
+    },
+    {
+      "id": "cropC25",
+      "name": "蜜柑树",
+      "facing": 3,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/cropC25-270-9.png",
+      "sha256": "c51a7b22238cee18cf18230b8ac8dd285d409760a95ea771bd4d2cf07509f793"
+    },
+    {
+      "id": "cropC25",
+      "name": "蜜柑树",
+      "facing": 3,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/cropC25-270-21.png",
+      "sha256": "a4eca503a289f7f2002563994bfdcbd90867f7b66e57c6f03e53a7d9c970a306"
+    },
+    {
+      "id": "cropC28",
+      "name": "金柑树",
+      "facing": 0,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/cropC28-0-9.png",
+      "sha256": "50746d77bda6d27fd2c1dfb7a38071f6f794e067df8dc1412df61946ff72844c"
+    },
+    {
+      "id": "cropC28",
+      "name": "金柑树",
+      "facing": 0,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/cropC28-0-21.png",
+      "sha256": "a901eced442d9b1affc9cb35d29cc49d8b65da3d35601468f6c47376f14de11e"
+    },
+    {
+      "id": "cropC28",
+      "name": "金柑树",
+      "facing": 1,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/cropC28-90-9.png",
+      "sha256": "d95ecdb812edb9c9ae7ba144bcc361b1a1410866df0041eb4c4c484737bfdedc"
+    },
+    {
+      "id": "cropC28",
+      "name": "金柑树",
+      "facing": 1,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/cropC28-90-21.png",
+      "sha256": "8db3fc64cbe687c2561716a2c12ebe5f9f5261d4e1f09952bc6bd67d1115be23"
+    },
+    {
+      "id": "cropC28",
+      "name": "金柑树",
+      "facing": 2,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/cropC28-180-9.png",
+      "sha256": "4ce43df716c97d4b55bad7fca70a1ff858a3762e04bd53229abd5a3786fb430b"
+    },
+    {
+      "id": "cropC28",
+      "name": "金柑树",
+      "facing": 2,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/cropC28-180-21.png",
+      "sha256": "62ae53726dafb78b2dab30d7a99c145926c9d53420a7220be5d61010bdbeabf5"
+    },
+    {
+      "id": "cropC28",
+      "name": "金柑树",
+      "facing": 3,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/cropC28-270-9.png",
+      "sha256": "47e0dc7363489c8ac1644d5365b81334def8f3c6eac6e36ef4f93fd906e63b86"
+    },
+    {
+      "id": "cropC28",
+      "name": "金柑树",
+      "facing": 3,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/cropC28-270-21.png",
+      "sha256": "116d1509a8e6217495f789c2798b997728482da31bf6b4897b28dde2c5e6dc56"
+    },
+    {
+      "id": "cropC44",
+      "name": "翡翠青柠树",
+      "facing": 0,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/cropC44-0-9.png",
+      "sha256": "1b068542fded13acd761791b1001f94526d932c33c3197144767dd8e090cd32d"
+    },
+    {
+      "id": "cropC44",
+      "name": "翡翠青柠树",
+      "facing": 0,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/cropC44-0-21.png",
+      "sha256": "9ce01012e8c04197db5e8a1184adf91de8745ecd00b48bc03cbf0abd0d448ebe"
+    },
+    {
+      "id": "cropC44",
+      "name": "翡翠青柠树",
+      "facing": 1,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/cropC44-90-9.png",
+      "sha256": "4430125415eac299718040d9349adf5994cfa5bab12e4ee721e361c293fd24af"
+    },
+    {
+      "id": "cropC44",
+      "name": "翡翠青柠树",
+      "facing": 1,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/cropC44-90-21.png",
+      "sha256": "0649790c246f44b45bb029466bb4f6ae8b7f9581394760c91fc7788149942b31"
+    },
+    {
+      "id": "cropC44",
+      "name": "翡翠青柠树",
+      "facing": 2,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/cropC44-180-9.png",
+      "sha256": "400b4434fe3bbe3f37aac4ec0f9ae2db7e04ee67d6b35d9d2475ce12696375e3"
+    },
+    {
+      "id": "cropC44",
+      "name": "翡翠青柠树",
+      "facing": 2,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/cropC44-180-21.png",
+      "sha256": "3b506f9bea4d733bcf66dfa154d2fea30770892822e6f19ac8a7af18e789534f"
+    },
+    {
+      "id": "cropC44",
+      "name": "翡翠青柠树",
+      "facing": 3,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/cropC44-270-9.png",
+      "sha256": "778037f37c1ad90eede8fe37f088fc04dded8ee65fcc5aa082b0a4a525341a13"
+    },
+    {
+      "id": "cropC44",
+      "name": "翡翠青柠树",
+      "facing": 3,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/tree-mid/cropC44-270-21.png",
+      "sha256": "9de7dfaf5336264273ec15a4a2c58a259b2c4a152168e64aae49bdd62bb356e9"
+    }
+  ]
+}

@@ -1,0 +1,1230 @@
+{
+  "note": "证据图仅本地保存",
+  "tag": "estate-turns",
+  "tier": "high",
+  "size": 384,
+  "hours": [
+    9,
+    21
+  ],
+  "turns": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "selected": [
+    "gardenCherry",
+    "gardenOak",
+    "gardenMaple",
+    "gardenCypress",
+    "ldFiddleFig",
+    "ldMonsteraPot",
+    "hcSucculentStand"
+  ],
+  "command": "node scripts/capture-garden-lights.mjs estate-turns --four gardenCherry gardenOak gardenMaple gardenCypress ldFiddleFig ldMonsteraPot hcSucculentStand",
+  "scene": "Chrome SwiftShader / HouseInteriorScene，高画质，固定晴天，日出 6 时、日落 18 时。",
+  "limits": "审图专用正交近景，方位和仰角以弧度记录。默认装修，普通别墅客厅放置三件绿植，无其他家具。跳过机器人、粒子、时钟过渡和界面。未验证浏览器完整游戏运行。",
+  "images": [
+    {
+      "kind": "villa",
+      "id": "gardenCherry",
+      "name": "樱花树",
+      "target": [
+        10,
+        3.15,
+        21
+      ],
+      "span": 8.5,
+      "azimuth": 3.2615926535897932,
+      "elevation": 0.62,
+      "facing": 0,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/gardenCherry-0-9.png",
+      "sha256": "246f17ec1fbb608c5c3834d0cbd9fa0c28de36985db0b18ebae53b61f9ba0c03"
+    },
+    {
+      "kind": "villa",
+      "id": "gardenCherry",
+      "name": "樱花树",
+      "target": [
+        10,
+        3.15,
+        21
+      ],
+      "span": 8.5,
+      "azimuth": 4.83238898038469,
+      "elevation": 0.62,
+      "facing": 1,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/gardenCherry-90-9.png",
+      "sha256": "73941edbc87ffd519551f0f7314f7064a1ceb508fd5f0660fa2d40535e703570"
+    },
+    {
+      "kind": "villa",
+      "id": "gardenCherry",
+      "name": "樱花树",
+      "target": [
+        10,
+        3.15,
+        21
+      ],
+      "span": 8.5,
+      "azimuth": 6.403185307179586,
+      "elevation": 0.62,
+      "facing": 2,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/gardenCherry-180-9.png",
+      "sha256": "71f0430c5477856ed7bdd75bdb7e0c7c781fa5ffcc444ec1025ca88728162ee9"
+    },
+    {
+      "kind": "villa",
+      "id": "gardenCherry",
+      "name": "樱花树",
+      "target": [
+        10,
+        3.15,
+        21
+      ],
+      "span": 8.5,
+      "azimuth": 7.973981633974483,
+      "elevation": 0.62,
+      "facing": 3,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/gardenCherry-270-9.png",
+      "sha256": "e192ace6d70a0028b076e4eaec3ff11850c0c6c314900b7766a2b03271aa7322"
+    },
+    {
+      "kind": "villa",
+      "id": "ldFiddleFig",
+      "name": "琴叶榕盆栽",
+      "placed": {
+        "id": "ldFiddleFig",
+        "x": 1,
+        "z": 7,
+        "turn": 0,
+        "uid": 1
+      },
+      "span": 3.55,
+      "y": 1.32,
+      "azimuth": 0.31,
+      "elevation": 0.58,
+      "target": [
+        -7,
+        1.32,
+        5
+      ],
+      "facing": 0,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/ldFiddleFig-0-9.png",
+      "sha256": "0fad82720f86b5eed86a9c614d285b5242a6554b17a1bc53aed212d462344b02"
+    },
+    {
+      "kind": "villa",
+      "id": "ldFiddleFig",
+      "name": "琴叶榕盆栽",
+      "placed": {
+        "id": "ldFiddleFig",
+        "x": 1,
+        "z": 7,
+        "turn": 1,
+        "uid": 1
+      },
+      "span": 3.55,
+      "y": 1.32,
+      "azimuth": 0.31,
+      "elevation": 0.58,
+      "target": [
+        -7,
+        1.32,
+        5
+      ],
+      "facing": 1,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/ldFiddleFig-90-9.png",
+      "sha256": "5ec1d6f17876898fb5f31a6a38ddfa1d8698cecd049caf4a8a3e74f72d3b935d"
+    },
+    {
+      "kind": "villa",
+      "id": "ldFiddleFig",
+      "name": "琴叶榕盆栽",
+      "placed": {
+        "id": "ldFiddleFig",
+        "x": 1,
+        "z": 7,
+        "turn": 2,
+        "uid": 1
+      },
+      "span": 3.55,
+      "y": 1.32,
+      "azimuth": 0.31,
+      "elevation": 0.58,
+      "target": [
+        -7,
+        1.32,
+        5
+      ],
+      "facing": 2,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/ldFiddleFig-180-9.png",
+      "sha256": "ecaecbb156c873eb381b7dd8a41afbe251096589dd9212e946a4ff6406f37871"
+    },
+    {
+      "kind": "villa",
+      "id": "ldFiddleFig",
+      "name": "琴叶榕盆栽",
+      "placed": {
+        "id": "ldFiddleFig",
+        "x": 1,
+        "z": 7,
+        "turn": 3,
+        "uid": 1
+      },
+      "span": 3.55,
+      "y": 1.32,
+      "azimuth": 0.31,
+      "elevation": 0.58,
+      "target": [
+        -7,
+        1.32,
+        5
+      ],
+      "facing": 3,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/ldFiddleFig-270-9.png",
+      "sha256": "b05f2bdfa1f12d87b68ed946093d7ac16411c0237d07bc2101c0c8ec91e0ae31"
+    },
+    {
+      "kind": "villa",
+      "id": "ldMonsteraPot",
+      "name": "龟背竹盆栽",
+      "placed": {
+        "id": "ldMonsteraPot",
+        "x": 4,
+        "z": 7,
+        "turn": 0,
+        "uid": 2
+      },
+      "span": 3.4,
+      "y": 1.2,
+      "azimuth": 0.31,
+      "elevation": 0.58,
+      "target": [
+        -1,
+        1.2,
+        5
+      ],
+      "facing": 0,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/ldMonsteraPot-0-9.png",
+      "sha256": "d7a91835dbba8e98381f9b308776f64c70fad233d5ccf2f834ef6068f4d356dc"
+    },
+    {
+      "kind": "villa",
+      "id": "ldMonsteraPot",
+      "name": "龟背竹盆栽",
+      "placed": {
+        "id": "ldMonsteraPot",
+        "x": 4,
+        "z": 7,
+        "turn": 1,
+        "uid": 2
+      },
+      "span": 3.4,
+      "y": 1.2,
+      "azimuth": 0.31,
+      "elevation": 0.58,
+      "target": [
+        -1,
+        1.2,
+        5
+      ],
+      "facing": 1,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/ldMonsteraPot-90-9.png",
+      "sha256": "9a1bffcda31ea8bf8ee3202f4898cad442f27b27a0c8eef655c5aa7a6990fd06"
+    },
+    {
+      "kind": "villa",
+      "id": "ldMonsteraPot",
+      "name": "龟背竹盆栽",
+      "placed": {
+        "id": "ldMonsteraPot",
+        "x": 4,
+        "z": 7,
+        "turn": 2,
+        "uid": 2
+      },
+      "span": 3.4,
+      "y": 1.2,
+      "azimuth": 0.31,
+      "elevation": 0.58,
+      "target": [
+        -1,
+        1.2,
+        5
+      ],
+      "facing": 2,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/ldMonsteraPot-180-9.png",
+      "sha256": "a8a3ab31beffc33bcb228646d414fa7d92badbd37a738b9ac5faab41d0534948"
+    },
+    {
+      "kind": "villa",
+      "id": "ldMonsteraPot",
+      "name": "龟背竹盆栽",
+      "placed": {
+        "id": "ldMonsteraPot",
+        "x": 4,
+        "z": 7,
+        "turn": 3,
+        "uid": 2
+      },
+      "span": 3.4,
+      "y": 1.2,
+      "azimuth": 0.31,
+      "elevation": 0.58,
+      "target": [
+        -1,
+        1.2,
+        5
+      ],
+      "facing": 3,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/ldMonsteraPot-270-9.png",
+      "sha256": "604e5aabfa522b87470393f6cbea9d47db9115aa6ceeada655457c13c73032bd"
+    },
+    {
+      "kind": "villa",
+      "id": "hcSucculentStand",
+      "name": "多肉花架",
+      "placed": {
+        "id": "hcSucculentStand",
+        "x": 7,
+        "z": 7,
+        "turn": 0,
+        "uid": 3
+      },
+      "span": 3.25,
+      "y": 1.15,
+      "azimuth": 0.31,
+      "elevation": 0.58,
+      "target": [
+        5,
+        1.15,
+        5
+      ],
+      "facing": 0,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/hcSucculentStand-0-9.png",
+      "sha256": "a1563dd3d43ec907d3848d3b7603c6b3170f91a16c2af45ab62ad3a830733a9c"
+    },
+    {
+      "kind": "villa",
+      "id": "hcSucculentStand",
+      "name": "多肉花架",
+      "placed": {
+        "id": "hcSucculentStand",
+        "x": 7,
+        "z": 7,
+        "turn": 1,
+        "uid": 3
+      },
+      "span": 3.25,
+      "y": 1.15,
+      "azimuth": 0.31,
+      "elevation": 0.58,
+      "target": [
+        5,
+        1.15,
+        5
+      ],
+      "facing": 1,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/hcSucculentStand-90-9.png",
+      "sha256": "9d189b1ccf02223649c87c07b27d034893d18b9d58eb6984c9c2bc7420876d76"
+    },
+    {
+      "kind": "villa",
+      "id": "hcSucculentStand",
+      "name": "多肉花架",
+      "placed": {
+        "id": "hcSucculentStand",
+        "x": 7,
+        "z": 7,
+        "turn": 2,
+        "uid": 3
+      },
+      "span": 3.25,
+      "y": 1.15,
+      "azimuth": 0.31,
+      "elevation": 0.58,
+      "target": [
+        5,
+        1.15,
+        5
+      ],
+      "facing": 2,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/hcSucculentStand-180-9.png",
+      "sha256": "c8c3ba00487b0dfec2d06fa3577c87c880bbdefb12276e4dc10df3db299f3070"
+    },
+    {
+      "kind": "villa",
+      "id": "hcSucculentStand",
+      "name": "多肉花架",
+      "placed": {
+        "id": "hcSucculentStand",
+        "x": 7,
+        "z": 7,
+        "turn": 3,
+        "uid": 3
+      },
+      "span": 3.25,
+      "y": 1.15,
+      "azimuth": 0.31,
+      "elevation": 0.58,
+      "target": [
+        5,
+        1.15,
+        5
+      ],
+      "facing": 3,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/hcSucculentStand-270-9.png",
+      "sha256": "96156125ff225762c2a6292455718ceecab89364673cca6fb93e221e59641127"
+    },
+    {
+      "kind": "villa",
+      "id": "gardenCherry",
+      "name": "樱花树",
+      "target": [
+        10,
+        3.15,
+        21
+      ],
+      "span": 8.5,
+      "azimuth": 3.2615926535897932,
+      "elevation": 0.62,
+      "facing": 0,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/gardenCherry-0-21.png",
+      "sha256": "24c2104425cc35c181929ac73846528b76c6b384eca31cd5968eab1cdcf81275"
+    },
+    {
+      "kind": "villa",
+      "id": "gardenCherry",
+      "name": "樱花树",
+      "target": [
+        10,
+        3.15,
+        21
+      ],
+      "span": 8.5,
+      "azimuth": 4.83238898038469,
+      "elevation": 0.62,
+      "facing": 1,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/gardenCherry-90-21.png",
+      "sha256": "ad999fb46b1425a0394b7b076a38142d7df61e4f2ce21a4db869781d76affb8a"
+    },
+    {
+      "kind": "villa",
+      "id": "gardenCherry",
+      "name": "樱花树",
+      "target": [
+        10,
+        3.15,
+        21
+      ],
+      "span": 8.5,
+      "azimuth": 6.403185307179586,
+      "elevation": 0.62,
+      "facing": 2,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/gardenCherry-180-21.png",
+      "sha256": "0268c53c52b609b371c47e74c86db1857451ed85eb9dd2447651135c3b4afa94"
+    },
+    {
+      "kind": "villa",
+      "id": "gardenCherry",
+      "name": "樱花树",
+      "target": [
+        10,
+        3.15,
+        21
+      ],
+      "span": 8.5,
+      "azimuth": 7.973981633974483,
+      "elevation": 0.62,
+      "facing": 3,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/gardenCherry-270-21.png",
+      "sha256": "3e3ae8158275e0cc85d60ee4088a99ea0eea33d6a9b38559f782cc98c0febe85"
+    },
+    {
+      "kind": "villa",
+      "id": "ldFiddleFig",
+      "name": "琴叶榕盆栽",
+      "placed": {
+        "id": "ldFiddleFig",
+        "x": 1,
+        "z": 7,
+        "turn": 0,
+        "uid": 1
+      },
+      "span": 3.55,
+      "y": 1.32,
+      "azimuth": 0.31,
+      "elevation": 0.58,
+      "target": [
+        -7,
+        1.32,
+        5
+      ],
+      "facing": 0,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/ldFiddleFig-0-21.png",
+      "sha256": "e3b3390eff1c9c80a5f36544708bc4fa172b1a4c3c71d19ae9cc95a0a4ba4ba6"
+    },
+    {
+      "kind": "villa",
+      "id": "ldFiddleFig",
+      "name": "琴叶榕盆栽",
+      "placed": {
+        "id": "ldFiddleFig",
+        "x": 1,
+        "z": 7,
+        "turn": 1,
+        "uid": 1
+      },
+      "span": 3.55,
+      "y": 1.32,
+      "azimuth": 0.31,
+      "elevation": 0.58,
+      "target": [
+        -7,
+        1.32,
+        5
+      ],
+      "facing": 1,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/ldFiddleFig-90-21.png",
+      "sha256": "0c164a14b2da6a8cfabdad11ec388ca56b9bbb6299aa978104d705037fb7192a"
+    },
+    {
+      "kind": "villa",
+      "id": "ldFiddleFig",
+      "name": "琴叶榕盆栽",
+      "placed": {
+        "id": "ldFiddleFig",
+        "x": 1,
+        "z": 7,
+        "turn": 2,
+        "uid": 1
+      },
+      "span": 3.55,
+      "y": 1.32,
+      "azimuth": 0.31,
+      "elevation": 0.58,
+      "target": [
+        -7,
+        1.32,
+        5
+      ],
+      "facing": 2,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/ldFiddleFig-180-21.png",
+      "sha256": "43ce4afaf1fba2838dd5c812b713d844fbdd05452eb440aec4d071230d018f53"
+    },
+    {
+      "kind": "villa",
+      "id": "ldFiddleFig",
+      "name": "琴叶榕盆栽",
+      "placed": {
+        "id": "ldFiddleFig",
+        "x": 1,
+        "z": 7,
+        "turn": 3,
+        "uid": 1
+      },
+      "span": 3.55,
+      "y": 1.32,
+      "azimuth": 0.31,
+      "elevation": 0.58,
+      "target": [
+        -7,
+        1.32,
+        5
+      ],
+      "facing": 3,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/ldFiddleFig-270-21.png",
+      "sha256": "fd80ac2db8de6d911e42fb2c425ce4c3a91eccb517e513909431f1edf6d6cfef"
+    },
+    {
+      "kind": "villa",
+      "id": "ldMonsteraPot",
+      "name": "龟背竹盆栽",
+      "placed": {
+        "id": "ldMonsteraPot",
+        "x": 4,
+        "z": 7,
+        "turn": 0,
+        "uid": 2
+      },
+      "span": 3.4,
+      "y": 1.2,
+      "azimuth": 0.31,
+      "elevation": 0.58,
+      "target": [
+        -1,
+        1.2,
+        5
+      ],
+      "facing": 0,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/ldMonsteraPot-0-21.png",
+      "sha256": "34bbd498cfd3075207c0ba60f3b87392296f5f9f067aff3940183998a555d0b6"
+    },
+    {
+      "kind": "villa",
+      "id": "ldMonsteraPot",
+      "name": "龟背竹盆栽",
+      "placed": {
+        "id": "ldMonsteraPot",
+        "x": 4,
+        "z": 7,
+        "turn": 1,
+        "uid": 2
+      },
+      "span": 3.4,
+      "y": 1.2,
+      "azimuth": 0.31,
+      "elevation": 0.58,
+      "target": [
+        -1,
+        1.2,
+        5
+      ],
+      "facing": 1,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/ldMonsteraPot-90-21.png",
+      "sha256": "8c69287a7e3cdfe906c2b5eaea71de4bc3b07cd07ba1adebe3cec89afbb4289e"
+    },
+    {
+      "kind": "villa",
+      "id": "ldMonsteraPot",
+      "name": "龟背竹盆栽",
+      "placed": {
+        "id": "ldMonsteraPot",
+        "x": 4,
+        "z": 7,
+        "turn": 2,
+        "uid": 2
+      },
+      "span": 3.4,
+      "y": 1.2,
+      "azimuth": 0.31,
+      "elevation": 0.58,
+      "target": [
+        -1,
+        1.2,
+        5
+      ],
+      "facing": 2,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/ldMonsteraPot-180-21.png",
+      "sha256": "63459185e49aa76353bade9403f1077f76aacc4eda1fe68d0f43425780e47c32"
+    },
+    {
+      "kind": "villa",
+      "id": "ldMonsteraPot",
+      "name": "龟背竹盆栽",
+      "placed": {
+        "id": "ldMonsteraPot",
+        "x": 4,
+        "z": 7,
+        "turn": 3,
+        "uid": 2
+      },
+      "span": 3.4,
+      "y": 1.2,
+      "azimuth": 0.31,
+      "elevation": 0.58,
+      "target": [
+        -1,
+        1.2,
+        5
+      ],
+      "facing": 3,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/ldMonsteraPot-270-21.png",
+      "sha256": "2561f44fa869af2b1c318e9740a2c723a7bb103db697fb57fec80d2c0dabc8e5"
+    },
+    {
+      "kind": "villa",
+      "id": "hcSucculentStand",
+      "name": "多肉花架",
+      "placed": {
+        "id": "hcSucculentStand",
+        "x": 7,
+        "z": 7,
+        "turn": 0,
+        "uid": 3
+      },
+      "span": 3.25,
+      "y": 1.15,
+      "azimuth": 0.31,
+      "elevation": 0.58,
+      "target": [
+        5,
+        1.15,
+        5
+      ],
+      "facing": 0,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/hcSucculentStand-0-21.png",
+      "sha256": "c154542070e6ff3de4f8497f5f644b8b232c399b789e711aadb3c100fb0627b0"
+    },
+    {
+      "kind": "villa",
+      "id": "hcSucculentStand",
+      "name": "多肉花架",
+      "placed": {
+        "id": "hcSucculentStand",
+        "x": 7,
+        "z": 7,
+        "turn": 1,
+        "uid": 3
+      },
+      "span": 3.25,
+      "y": 1.15,
+      "azimuth": 0.31,
+      "elevation": 0.58,
+      "target": [
+        5,
+        1.15,
+        5
+      ],
+      "facing": 1,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/hcSucculentStand-90-21.png",
+      "sha256": "2f3547af6ce4628f32f56dca1280859fd6eed22a582b2b503fbef8051d4caaa1"
+    },
+    {
+      "kind": "villa",
+      "id": "hcSucculentStand",
+      "name": "多肉花架",
+      "placed": {
+        "id": "hcSucculentStand",
+        "x": 7,
+        "z": 7,
+        "turn": 2,
+        "uid": 3
+      },
+      "span": 3.25,
+      "y": 1.15,
+      "azimuth": 0.31,
+      "elevation": 0.58,
+      "target": [
+        5,
+        1.15,
+        5
+      ],
+      "facing": 2,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/hcSucculentStand-180-21.png",
+      "sha256": "e6005335bc56f3e9ea523593ad0cc9fa6f16efa1d7047b97b05ca50656df06d3"
+    },
+    {
+      "kind": "villa",
+      "id": "hcSucculentStand",
+      "name": "多肉花架",
+      "placed": {
+        "id": "hcSucculentStand",
+        "x": 7,
+        "z": 7,
+        "turn": 3,
+        "uid": 3
+      },
+      "span": 3.25,
+      "y": 1.15,
+      "azimuth": 0.31,
+      "elevation": 0.58,
+      "target": [
+        5,
+        1.15,
+        5
+      ],
+      "facing": 3,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/hcSucculentStand-270-21.png",
+      "sha256": "1587783a3c5a0b40c6062c100fa2e10c83a3895ac8e12f6cdc19c71e23ddc13a"
+    },
+    {
+      "kind": "villaLuxury",
+      "id": "gardenOak",
+      "name": "橡树",
+      "target": [
+        0,
+        3.28,
+        -24
+      ],
+      "span": 8.6,
+      "azimuth": 0.12,
+      "elevation": 0.65,
+      "facing": 0,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/gardenOak-0-9.png",
+      "sha256": "d727c17fe59dc67593f4fb01d275e1d7cb9b69aa7dbe1e14448fcb2f8df609c7"
+    },
+    {
+      "kind": "villaLuxury",
+      "id": "gardenOak",
+      "name": "橡树",
+      "target": [
+        0,
+        3.28,
+        -24
+      ],
+      "span": 8.6,
+      "azimuth": 1.6907963267948967,
+      "elevation": 0.65,
+      "facing": 1,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/gardenOak-90-9.png",
+      "sha256": "1bc204fbef7a151df2a746f3fe22ae5b22e55231750e1162a830096d182ff62c"
+    },
+    {
+      "kind": "villaLuxury",
+      "id": "gardenOak",
+      "name": "橡树",
+      "target": [
+        0,
+        3.28,
+        -24
+      ],
+      "span": 8.6,
+      "azimuth": 3.2615926535897932,
+      "elevation": 0.65,
+      "facing": 2,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/gardenOak-180-9.png",
+      "sha256": "487b5af6c8e9a288b34844f5029bb4b36992b3054310875846a647c60fea192d"
+    },
+    {
+      "kind": "villaLuxury",
+      "id": "gardenOak",
+      "name": "橡树",
+      "target": [
+        0,
+        3.28,
+        -24
+      ],
+      "span": 8.6,
+      "azimuth": 4.83238898038469,
+      "elevation": 0.65,
+      "facing": 3,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/gardenOak-270-9.png",
+      "sha256": "cf042461e648ec1782180e89fb7593bfc1e081bf7c43ee94b38bac97cab6c80c"
+    },
+    {
+      "kind": "villaLuxury",
+      "id": "gardenOak",
+      "name": "橡树",
+      "target": [
+        0,
+        3.28,
+        -24
+      ],
+      "span": 8.6,
+      "azimuth": 0.12,
+      "elevation": 0.65,
+      "facing": 0,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/gardenOak-0-21.png",
+      "sha256": "29b05ec677fff4afe50c232a73d810eb4b192a1e11da9ba62fe93be3fb0e3217"
+    },
+    {
+      "kind": "villaLuxury",
+      "id": "gardenOak",
+      "name": "橡树",
+      "target": [
+        0,
+        3.28,
+        -24
+      ],
+      "span": 8.6,
+      "azimuth": 1.6907963267948967,
+      "elevation": 0.65,
+      "facing": 1,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/gardenOak-90-21.png",
+      "sha256": "ee0143ac46cbffd81bcddfb96fa9d770bc6e2db4ad802bc9c6862177a06abe75"
+    },
+    {
+      "kind": "villaLuxury",
+      "id": "gardenOak",
+      "name": "橡树",
+      "target": [
+        0,
+        3.28,
+        -24
+      ],
+      "span": 8.6,
+      "azimuth": 3.2615926535897932,
+      "elevation": 0.65,
+      "facing": 2,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/gardenOak-180-21.png",
+      "sha256": "d9bbf5dfae62befcd75e67ce53776a8bcd262e8231de4c4f35f4b84d70d4d4d6"
+    },
+    {
+      "kind": "villaLuxury",
+      "id": "gardenOak",
+      "name": "橡树",
+      "target": [
+        0,
+        3.28,
+        -24
+      ],
+      "span": 8.6,
+      "azimuth": 4.83238898038469,
+      "elevation": 0.65,
+      "facing": 3,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/gardenOak-270-21.png",
+      "sha256": "f900cd218fa95c0a5654f3e00d409c5479cb302fed5a6c48e54e682c21078a13"
+    },
+    {
+      "kind": "villaPalace",
+      "id": "gardenMaple",
+      "name": "枫树",
+      "target": [
+        0,
+        3.12,
+        -33
+      ],
+      "span": 8.6,
+      "azimuth": 0.1,
+      "elevation": 0.64,
+      "facing": 0,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/gardenMaple-0-9.png",
+      "sha256": "add66af5b2bb3a4baa77718e74ce78df7f819aef40c3db5f299ad707220783bc"
+    },
+    {
+      "kind": "villaPalace",
+      "id": "gardenMaple",
+      "name": "枫树",
+      "target": [
+        0,
+        3.12,
+        -33
+      ],
+      "span": 8.6,
+      "azimuth": 1.6707963267948966,
+      "elevation": 0.64,
+      "facing": 1,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/gardenMaple-90-9.png",
+      "sha256": "796a94276ea065cc86edd76359a1bccb43060e174f990fbad3054118d8a3d3cc"
+    },
+    {
+      "kind": "villaPalace",
+      "id": "gardenMaple",
+      "name": "枫树",
+      "target": [
+        0,
+        3.12,
+        -33
+      ],
+      "span": 8.6,
+      "azimuth": 3.241592653589793,
+      "elevation": 0.64,
+      "facing": 2,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/gardenMaple-180-9.png",
+      "sha256": "4e6589106b29147eb41914b995a8f427de0d118109b2a1bf26c548f12162efd9"
+    },
+    {
+      "kind": "villaPalace",
+      "id": "gardenMaple",
+      "name": "枫树",
+      "target": [
+        0,
+        3.12,
+        -33
+      ],
+      "span": 8.6,
+      "azimuth": 4.812388980384689,
+      "elevation": 0.64,
+      "facing": 3,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/gardenMaple-270-9.png",
+      "sha256": "8066c65cfb4d0d169a92e36f997929ba25f1f7c6fea39be0c9f5356c2ed7f749"
+    },
+    {
+      "kind": "villaPalace",
+      "id": "gardenCypress",
+      "name": "柏树组",
+      "target": [
+        8.5,
+        3.48,
+        24.5
+      ],
+      "span": 8.9,
+      "azimuth": -0.1,
+      "elevation": 0.56,
+      "facing": 0,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/gardenCypress-0-9.png",
+      "sha256": "860ab512af9e96aa226611d1bc4767fff3c622a59fb2e49d73b5903e40d18c86"
+    },
+    {
+      "kind": "villaPalace",
+      "id": "gardenCypress",
+      "name": "柏树组",
+      "target": [
+        8.5,
+        3.48,
+        24.5
+      ],
+      "span": 8.9,
+      "azimuth": 1.4707963267948965,
+      "elevation": 0.56,
+      "facing": 1,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/gardenCypress-90-9.png",
+      "sha256": "5ced6ea18a6dfbbd4f1f43951fd891cbc45943ab686b79c38d217e26f5ba68cf"
+    },
+    {
+      "kind": "villaPalace",
+      "id": "gardenCypress",
+      "name": "柏树组",
+      "target": [
+        8.5,
+        3.48,
+        24.5
+      ],
+      "span": 8.9,
+      "azimuth": 3.041592653589793,
+      "elevation": 0.56,
+      "facing": 2,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/gardenCypress-180-9.png",
+      "sha256": "cc7ca2e86da86e8add377653abac5f66d6939c35f050127022fde0ba99aad6d0"
+    },
+    {
+      "kind": "villaPalace",
+      "id": "gardenCypress",
+      "name": "柏树组",
+      "target": [
+        8.5,
+        3.48,
+        24.5
+      ],
+      "span": 8.9,
+      "azimuth": 4.61238898038469,
+      "elevation": 0.56,
+      "facing": 3,
+      "hour": 9,
+      "night": 0,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/gardenCypress-270-9.png",
+      "sha256": "977155a5862f43409f0d6540afa33cca49a5875bb927ab81044d3ec858493e6e"
+    },
+    {
+      "kind": "villaPalace",
+      "id": "gardenMaple",
+      "name": "枫树",
+      "target": [
+        0,
+        3.12,
+        -33
+      ],
+      "span": 8.6,
+      "azimuth": 0.1,
+      "elevation": 0.64,
+      "facing": 0,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/gardenMaple-0-21.png",
+      "sha256": "c5d1e9f982ec98d6f383532b82f90f4fe1921966fc364b208a552bdf55e5843b"
+    },
+    {
+      "kind": "villaPalace",
+      "id": "gardenMaple",
+      "name": "枫树",
+      "target": [
+        0,
+        3.12,
+        -33
+      ],
+      "span": 8.6,
+      "azimuth": 1.6707963267948966,
+      "elevation": 0.64,
+      "facing": 1,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/gardenMaple-90-21.png",
+      "sha256": "ddb8f570d5645c94bb0ff2e0233908a78fa38274f03e0440ca5134098267922d"
+    },
+    {
+      "kind": "villaPalace",
+      "id": "gardenMaple",
+      "name": "枫树",
+      "target": [
+        0,
+        3.12,
+        -33
+      ],
+      "span": 8.6,
+      "azimuth": 3.241592653589793,
+      "elevation": 0.64,
+      "facing": 2,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/gardenMaple-180-21.png",
+      "sha256": "0c38893695557ae9dc97ca0ba7057e7edceb54b0c81aeebb2aefa766a25b3835"
+    },
+    {
+      "kind": "villaPalace",
+      "id": "gardenMaple",
+      "name": "枫树",
+      "target": [
+        0,
+        3.12,
+        -33
+      ],
+      "span": 8.6,
+      "azimuth": 4.812388980384689,
+      "elevation": 0.64,
+      "facing": 3,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/gardenMaple-270-21.png",
+      "sha256": "c4f858db9415ee83ae967ef6d26e01388175bb6a2ba05dbcc4aadb2250fb0b96"
+    },
+    {
+      "kind": "villaPalace",
+      "id": "gardenCypress",
+      "name": "柏树组",
+      "target": [
+        8.5,
+        3.48,
+        24.5
+      ],
+      "span": 8.9,
+      "azimuth": -0.1,
+      "elevation": 0.56,
+      "facing": 0,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/gardenCypress-0-21.png",
+      "sha256": "81334caceb977b2e12416d6fa20ea56a475f5e0917f03bf2dc299a0e235eca93"
+    },
+    {
+      "kind": "villaPalace",
+      "id": "gardenCypress",
+      "name": "柏树组",
+      "target": [
+        8.5,
+        3.48,
+        24.5
+      ],
+      "span": 8.9,
+      "azimuth": 1.4707963267948965,
+      "elevation": 0.56,
+      "facing": 1,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/gardenCypress-90-21.png",
+      "sha256": "c9a6c15399079e05a874981e05bb53f91d4d4d1c2ce2d7cef1b75ea9368a2196"
+    },
+    {
+      "kind": "villaPalace",
+      "id": "gardenCypress",
+      "name": "柏树组",
+      "target": [
+        8.5,
+        3.48,
+        24.5
+      ],
+      "span": 8.9,
+      "azimuth": 3.041592653589793,
+      "elevation": 0.56,
+      "facing": 2,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/gardenCypress-180-21.png",
+      "sha256": "260b2a0fff7abe809553d903adb6ec47534a110b66baeba2a203ca4889251c70"
+    },
+    {
+      "kind": "villaPalace",
+      "id": "gardenCypress",
+      "name": "柏树组",
+      "target": [
+        8.5,
+        3.48,
+        24.5
+      ],
+      "span": 8.9,
+      "azimuth": 4.61238898038469,
+      "elevation": 0.56,
+      "facing": 3,
+      "hour": 21,
+      "night": 1,
+      "path": "assets/plot/reviews/decoration-lights/estate-turns/gardenCypress-270-21.png",
+      "sha256": "38e0f0b222356dce3721e8eb21390d15f2839e98a0c67eaf7c7d0c682459c04d"
+    }
+  ]
+}

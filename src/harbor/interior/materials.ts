@@ -1,9 +1,11 @@
 import * as T from 'three'
 import { brickPlastic, Kit, release, studLighting, studTint } from '../bricks'
 import { applyDirectSunFilter, daylightHighlights, directSunLightsChunk } from '../sun-response'
-import { bush, flower } from '../gardens'
+import { bush as makeBush, flower as makeFlower } from '../gardens'
 import { parkTree } from '../park-trees'
 import { courtyardLayout } from './courtyard'
+import { GardenKit } from './garden-light'
+import { cellSize, roomLampLookup, roomLampLoop, RoomLampTable } from './room-lamps'
 import { getSurfacePattern } from './surface-patterns'
 import {
   defaultDoorId,
@@ -17,7 +19,7 @@ import {
 } from '../../game/house-catalog.ts'
 import type { HouseInterior } from '../../game/house-interior.ts'
 
-export const cellSize = 2
+export { cellSize }
 
 export function cellToWorld(layout: HouseLayoutDef, x: number, z: number): { wx: number; wz: number } {
   return {
@@ -44,10 +46,27 @@ export type HouseShell = {
   innerWalls: { full: T.Group; half: T.Group; low: T.Group }
   windowPanes: T.Mesh[]
   setCutaway: (hiddenSides: readonly ExteriorWallSide[], innerMode: WallMode) => void
-  setWindowTint: (color: number, emissive: number, intensity: number) => void
   setDoorOpen: (doorKey: string, angleRad: number) => void
   getDoorOpen: (doorKey: string) => number
   dispose: () => void
+}
+
+// Owned by the scene and shared by every shell it rebuilds, so changing a
+// floor, wall or door style never recompiles a program.
+export type HouseMaterials = {
+  surface: T.MeshStandardMaterial
+  window: T.MeshStandardMaterial
+  frosted: T.MeshStandardMaterial
+  shadowOnly: T.MeshBasicMaterial
+  setWindowTint(color: number, emissive: number, intensity: number): void
+  dispose(): void
+}
+
+// Lawn, walkway and courtyard. They depend on the house kind only.
+export type HouseGrounds = {
+  root: T.Group
+  setGardenNight(night: number): void
+  dispose(): void
 }
 
 // Architectural dimensions in LEGO stud units (1 cell = 2×2 studs).
@@ -205,40 +224,33 @@ const PLANTER_LEAF = 0x3ea642
 const PLANTER_LEAF_DARK = 0x228445
 const PLANTER_BLOOMS = [0xffd128, 0xff659e, 0xed2533, 0xff8214, 0xbc74eb, 0xfffdf3]
 
+// The scene adds its four window lights first, so they are pointLights[0..3].
+export const INTERIOR_WINDOW_LIGHT_COUNT = 4
+// Real point lights for glass, lamp shades, water and placement ghosts, whose
+// materials do not read the room table.
 export const INTERIOR_LAMP_POOL_SIZE = 14
 export const INTERIOR_SPOT_SHADOW_POOL_SIZE = 3
 
 export type InteriorLampUniforms = {
-  uLampWorldPos: { value: T.Vector4[] }
-  uLampRoomBounds: { value: T.Vector4[] }
-  uLampBounce: { value: T.Vector4[] }
+  table: RoomLampTable
+  uRoomLamps: { value: T.DataTexture }
   uSpotRoomBounds: { value: T.Vector4[] }
 }
 
-export function createInteriorLampUniforms(): InteriorLampUniforms {
-  const uLampWorldPos: T.Vector4[] = []
-  const uLampRoomBounds: T.Vector4[] = []
-  const uLampBounce: T.Vector4[] = []
+export function createInteriorLampUniforms(layout: HouseLayoutDef): InteriorLampUniforms {
+  const table = new RoomLampTable(layout)
   const uSpotRoomBounds: T.Vector4[] = []
-  for (let i = 0; i < INTERIOR_LAMP_POOL_SIZE; i++) {
-    uLampWorldPos.push(new T.Vector4(0, 0, 0, 0))
-    uLampRoomBounds.push(new T.Vector4(0, 0, 0, 0))
-    uLampBounce.push(new T.Vector4(0, 0, 0, 0))
-  }
   for (let i = 0; i < INTERIOR_SPOT_SHADOW_POOL_SIZE; i++) {
     uSpotRoomBounds.push(new T.Vector4(0, 0, 0, 0))
   }
   return {
-    uLampWorldPos: { value: uLampWorldPos },
-    uLampRoomBounds: { value: uLampRoomBounds },
-    uLampBounce: { value: uLampBounce },
+    table,
+    uRoomLamps: { value: table.texture },
     uSpotRoomBounds: { value: uSpotRoomBounds },
   }
 }
 
-const LAMP_MASK_GLSL = /* glsl */ `
-uniform vec4 uLampWorldPos[${INTERIOR_LAMP_POOL_SIZE}];
-uniform vec4 uLampRoomBounds[${INTERIOR_LAMP_POOL_SIZE}];
+const ROOM_MASK_GLSL = /* glsl */ `
 uniform vec4 uSpotRoomBounds[${INTERIOR_SPOT_SHADOW_POOL_SIZE}];
 float interiorRectMask( vec4 bounds, vec2 worldXZ ) {
   float mx = smoothstep( bounds.x - 0.02, bounds.x + 0.06, worldXZ.x )
@@ -247,24 +259,16 @@ float interiorRectMask( vec4 bounds, vec2 worldXZ ) {
            * ( 1.0 - smoothstep( bounds.w - 0.06, bounds.w + 0.02, worldXZ.y ) );
   return mx * mz;
 }
-float interiorLampRoomMaskWithFlag( vec3 lightViewPos, vec2 worldXZ, out bool isPlayerLamp ) {
-  isPlayerLamp = false;
-  for ( int j = 0; j < ${INTERIOR_LAMP_POOL_SIZE}; j ++ ) {
-    if ( uLampWorldPos[ j ].w < 0.5 ) continue;
-    vec3 slotViewPos = ( viewMatrix * vec4( uLampWorldPos[ j ].xyz, 1.0 ) ).xyz;
-    vec3 dp = lightViewPos - slotViewPos;
-    if ( dot( dp, dp ) < 0.0025 ) {
-      isPlayerLamp = true;
-      return interiorRectMask( uLampRoomBounds[ j ], worldXZ );
-    }
-  }
-  return 1.0;
-}
-float interiorLampRoomMask( vec3 lightViewPos, vec2 worldXZ ) {
-  bool ignoredPlayerLamp = false;
-  return interiorLampRoomMaskWithFlag( lightViewPos, worldXZ, ignoredPlayerLamp );
-}
 `
+
+// Stop three's point loop after the window lights. The literal bound still
+// matches its unroller, and the lamp pool behind them is left to other materials.
+function windowLightsOnly(chunk: string): string {
+  return chunk.replace(
+    'for ( int i = 0; i < NUM_POINT_LIGHTS; i ++ ) {',
+    `for ( int i = 0; i < ${INTERIOR_WINDOW_LIGHT_COUNT}; i ++ ) {`,
+  )
+}
 
 const INTERIOR_RIM_LIGHTS_BEGIN = directSunLightsChunk.replace(
   'getDirectionalLightInfo( directionalLight, directLight );',
@@ -275,16 +279,16 @@ const INTERIOR_RIM_LIGHTS_BEGIN = directSunLightsChunk.replace(
 )
 
 const ROOM_BOUNDED_LIGHTS_BEGIN =
-  'float interiorPointLitPeak = 0.0;\n' +
-  INTERIOR_RIM_LIGHTS_BEGIN
+  `float interiorPointLitPeak = 0.0;
+int interiorRoomRow = roomLampRow( vInteriorWorldPos.xz );
+float interiorRoomMask = interiorRectMask( texelFetch( uRoomLamps, ivec2( 0, interiorRoomRow ), 0 ), vInteriorWorldPos.xz );
+vec4 interiorRoomInfo = texelFetch( uRoomLamps, ivec2( 1, interiorRoomRow ), 0 );
+` +
+  windowLightsOnly(INTERIOR_RIM_LIGHTS_BEGIN)
     .replace(
-      'getPointLightInfo( pointLight, geometryPosition, directLight );',
-      `getPointLightInfo( pointLight, geometryPosition, directLight );
-  if ( directLight.visible ) {
-    bool isPlayerLamp = false;
-    directLight.color *= interiorLampRoomMaskWithFlag( pointLight.position, vInteriorWorldPos.xz, isPlayerLamp );
-    if ( isPlayerLamp ) interiorPointLitPeak = max( interiorPointLitPeak, max3( directLight.color ) );
-  }`,
+      '#if ( NUM_SPOT_LIGHTS > 0 ) && defined( RE_Direct )',
+      `${roomLampLoop}
+#if ( NUM_SPOT_LIGHTS > 0 ) && defined( RE_Direct )`,
     )
     .replace(
       'getSpotLightInfo( spotLight, geometryPosition, directLight );',
@@ -297,21 +301,16 @@ const ROOM_BOUNDED_LIGHTS_BEGIN =
   #endif`,
     )
 
-const STUD_BOUNDED_LIGHTS_BEGIN = directSunLightsChunk
-  .replace(
-    'getPointLightInfo( pointLight, geometryPosition, directLight );',
-    `getPointLightInfo( pointLight, geometryPosition, directLight );
-  if ( directLight.visible ) directLight.color *= interiorLampRoomMask( pointLight.position, grid );`,
-  )
-  .replace(
-    'getSpotLightInfo( spotLight, geometryPosition, directLight );',
-    `getSpotLightInfo( spotLight, geometryPosition, directLight );
+// Room lamps are clipped to the house, so the lawn only needs the window lights.
+const STUD_BOUNDED_LIGHTS_BEGIN = windowLightsOnly(directSunLightsChunk).replace(
+  'getSpotLightInfo( spotLight, geometryPosition, directLight );',
+  `getSpotLightInfo( spotLight, geometryPosition, directLight );
   #if UNROLLED_LOOP_INDEX < ${INTERIOR_SPOT_SHADOW_POOL_SIZE}
     if ( directLight.visible ) {
       directLight.color *= interiorRectMask( uSpotRoomBounds[ UNROLLED_LOOP_INDEX ], grid );
     }
   #endif`,
-  )
+)
 
 // World-aligned 1.0-pitch LEGO stud shader matching coast.ts parameters 1:1.
 // Uses worldNormal.y > 0.9 + worldPos.y bounds so narrow oak planks and
@@ -325,14 +324,10 @@ function createStudSurfaceMaterial(
   const maxLiteral = maxY.toFixed(4)
   const material = brickPlastic()
   material.customProgramCacheKey = () =>
-    `interior-stud-surface-v3:${minLiteral}:${maxLiteral}:${lampUniforms ? 'room-lamps' : 'plain'}`
+    `interior-stud-surface-v4:${minLiteral}:${maxLiteral}:${lampUniforms ? 'room-lamps' : 'plain'}`
   material.onBeforeCompile = s => {
     daylightHighlights(s)
-    if (lampUniforms) {
-      s.uniforms.uLampWorldPos = lampUniforms.uLampWorldPos
-      s.uniforms.uLampRoomBounds = lampUniforms.uLampRoomBounds
-      s.uniforms.uSpotRoomBounds = lampUniforms.uSpotRoomBounds
-    }
+    if (lampUniforms) s.uniforms.uSpotRoomBounds = lampUniforms.uSpotRoomBounds
     const varyings = 'varying vec2 grid; varying float facing; varying float studSurfaceY;\n'
     s.vertexShader = varyings + s.vertexShader.replace('#include <project_vertex>', `
       vec4 studLocalPos = vec4(transformed, 1.);
@@ -374,7 +369,7 @@ function createStudSurfaceMaterial(
         ${studTint}
       }`)
     if (lampUniforms) {
-      frag = frag.replace('void main() {', `${LAMP_MASK_GLSL}\nvoid main() {`)
+      frag = frag.replace('void main() {', `${ROOM_MASK_GLSL}\nvoid main() {`)
     }
     s.fragmentShader = frag
     applyDirectSunFilter(s, lampUniforms ? STUD_BOUNDED_LIGHTS_BEGIN : directSunLightsChunk)
@@ -385,9 +380,9 @@ function createStudSurfaceMaterial(
 // Interior roof-occluded brick plastic material.
 // Attenuates sky hemisphere + IBL diffuse light inside the house footprint
 // (|x| <= width + 0.08, |z| <= depth + 0.08), isolates outdoor rimLight
-// (directionalLights[1]) from dark interiors, strictly clips player-placed
-// PointLight fixtures to their containing room rectangle, adds per-room
-// ceiling indirect bounce, and restores crisp ABS specular radiance in lit rooms.
+// (directionalLights[1]) from dark interiors, lights each pixel with the lamps
+// of its own room only, adds that room's ceiling indirect bounce, and restores
+// crisp ABS specular radiance in lit rooms.
 export function createInteriorBrickMaterial(
   width: number,
   depth: number,
@@ -402,13 +397,11 @@ export function createInteriorBrickMaterial(
   const outerZ = (depth + 0.12).toFixed(4)
   const material = brickPlastic(vertexColors)
   material.customProgramCacheKey = () =>
-    `interior-roof-occlusion-v4:${innerX}:${innerZ}:${scaleLiteral}:${lampUniforms ? 'room-lamps' : 'plain'}:${vertexColors ? 'vc' : 'flat'}`
+    `interior-roof-occlusion-v5:${innerX}:${innerZ}:${scaleLiteral}:${lampUniforms ? `room-lamps-${lampUniforms.table.roomCount}` : 'plain'}:${vertexColors ? 'vc' : 'flat'}`
   material.onBeforeCompile = s => {
     daylightHighlights(s)
     if (lampUniforms) {
-      s.uniforms.uLampWorldPos = lampUniforms.uLampWorldPos
-      s.uniforms.uLampRoomBounds = lampUniforms.uLampRoomBounds
-      s.uniforms.uLampBounce = lampUniforms.uLampBounce
+      s.uniforms.uRoomLamps = lampUniforms.uRoomLamps
       s.uniforms.uSpotRoomBounds = lampUniforms.uSpotRoomBounds
     }
     const varyings = 'varying vec3 vInteriorWorldPos;\n'
@@ -431,14 +424,7 @@ float interiorFootprintFactor( vec2 worldXZ ) {
     )
     const ceilingBounceSnippet = lampUniforms
       ? `
-          vec3 ceilingBounce = vec3( 0.0 );
-          for ( int j = 0; j < ${INTERIOR_LAMP_POOL_SIZE}; j ++ ) {
-            float bStrength = uLampBounce[ j ].a;
-            if ( bStrength > 0.0001 ) {
-              float rMask = interiorRectMask( uLampRoomBounds[ j ], vInteriorWorldPos.xz );
-              ceilingBounce += uLampBounce[ j ].rgb * ( bStrength * rMask );
-            }
-          }
+          vec3 ceilingBounce = interiorRoomInfo.rgb * interiorRoomMask;
           float worldNormalY = dot( geometryNormal, viewMatrix[ 1 ].xyz );
           float bounceHemi = 0.72 + 0.28 * max( worldNormalY, -0.2 );
           float bouncePeak = max3( ceilingBounce );
@@ -446,7 +432,7 @@ float interiorFootprintFactor( vec2 worldXZ ) {
           litBoost = clamp( max( bouncePeak * 1.4, interiorPointLitPeak * 0.65 ), 0.0, 1.0 );`
       : ''
     const headerDecls = lampUniforms
-      ? `${footprintFn}\n${LAMP_MASK_GLSL}\nuniform vec4 uLampBounce[${INTERIOR_LAMP_POOL_SIZE}];`
+      ? `${footprintFn}\n${ROOM_MASK_GLSL}\n${roomLampLookup(lampUniforms.table.roomCount, width, depth)}`
       : footprintFn
     const frag = varyings + s.fragmentShader
       .replace('void main() {', `${headerDecls}\nvoid main() {`)
@@ -1187,13 +1173,18 @@ function buildFloorsAndPlinth(
 }
 
 // Low wooden-bordered LEGO flowerbed (height ~0.95 <= 1.5) for mid-ring garden accents.
-function addWoodFlowerBed(k: Kit, x: number, z: number, alongZ = false, seed = 0) {
+function addWoodFlowerBed(k: GardenKit, x: number, z: number, alongZ = false, seed = 0) {
   const len = 3
   const wid = 2
   const bw = alongZ ? wid : len
   const bd = alongZ ? len : wid
   const rimT = 0.22
   const boxH = 0.24
+  for (const side of [-1, 1]) {
+    const dx = alongZ ? .22 : .78
+    const dz = alongZ ? .78 : .22
+    k.underLeaves(x + side * dx, GROUND_Y + .55, z + side * dz, 1.08, .21, -side * dx, -side * dz)
+  }
 
   // The timber rim and trim both stay inside the same 3×2 footprint.
   k.box(x, GROUND_Y, z, bw - rimT * 2, 0.22, bd - rimT * 2, PLANTER_SOIL)
@@ -1226,7 +1217,8 @@ function addWoodFlowerBed(k: Kit, x: number, z: number, alongZ = false, seed = 0
 }
 
 // Cottage entrance planter: cream stone plinth + warm timber pot + low blooms (h <= 1.0).
-function addCottageEntryPlanter(k: Kit, x: number, z: number, seed = 0) {
+function addCottageEntryPlanter(k: GardenKit, x: number, z: number, seed = 0) {
+  k.underLeaves(x + .17, GROUND_Y + .63, z + .54, .89, .24, -.17, -.54)
   k.box(x, GROUND_Y, z, 1, 0.16, 1, ENT_VILLA_CREAM)
   k.box(x, GROUND_Y + 0.16, z, 0.88, 0.30, 0.88, PLANTER_WOOD)
   k.box(x, GROUND_Y + 0.46, z, 0.96, 0.06, 0.96, PLANTER_TRIM)
@@ -1249,7 +1241,8 @@ function addCottageEntryPlanter(k: Kit, x: number, z: number, seed = 0) {
 }
 
 // Formal stone/marble urn planter for luxury & palace entrances (h <= 1.25).
-function addFormalUrnPlanter(k: Kit, x: number, z: number, isPalace: boolean, seed = 0) {
+function addFormalUrnPlanter(k: GardenKit, x: number, z: number, isPalace: boolean, seed = 0) {
+  k.underLeaves(x + .15, GROUND_Y + .76, z + .55, .92, .22, -.15, -.55)
   const stone = isPalace ? ENT_PAL_MARBLE : ENT_LUX_MARBLE
   const gold = isPalace ? ENT_PAL_GOLD : ENT_LUX_GOLD
   const roses = isPalace ? GARDEN_PAL_ROSES : GARDEN_LUX_ROSES
@@ -1391,7 +1384,7 @@ function addCourtyardFence(k: Kit, yard: ReturnType<typeof courtyardLayout>) {
 
 // Rectangular rose beds. A built-in fountain or topiary occupies the four central studs.
 function addBoxwoodParterre(
-  k: Kit,
+  k: GardenKit,
   cx: number,
   cz: number,
   pw: number,
@@ -1429,7 +1422,7 @@ function addBoxwoodParterre(
       k.box(cx, GROUND_Y, cz + s * (inD + 2) / 4, 2, 0.18, (inD - 2) / 2, PLANTER_SOIL)
     }
     if (feature === 'topiary') addSpiralTopiaryUrn(k, cx, cz)
-    else addFrenchFountain(k, cx, cz)
+    else addFrenchFountain(k.masonry, cx, cz)
   } else {
     k.box(cx, GROUND_Y, cz, inW, 0.18, inD, PLANTER_SOIL)
   }
@@ -1439,6 +1432,11 @@ function addBoxwoodParterre(
       const fx = cx - pw / 2 + 1.5 + c
       const fz = cz - pd / 2 + 1.5 + r
       if (feature && Math.abs(fx - cx) < 1 && Math.abs(fz - cz) < 1) continue
+      if (roseColors === GARDEN_LUX_ROSES) {
+        k.underLeaves(fx + .24, GROUND_Y + .51, fz + .13, .72, .26, -.24, -.13, true)
+      } else {
+        k.underLeaves(fx + .2, GROUND_Y + .48, fz + .13, .72, .15, -.2, -.13)
+      }
       const h = hash(seed + c * 5, r * 11 + Math.round(cx), Math.round(cz))
       const roseCol = roseColors[h % roseColors.length]
       const leaf = (r + c) % 2 === 0 ? GARDEN_HEDGE_MID : GARDEN_HEDGE_BRIGHT
@@ -1451,7 +1449,8 @@ function addBoxwoodParterre(
 }
 
 // Sculpted marble urn with three-tier spiral topiary (total h = 1.60 <= 1.65).
-function addSpiralTopiaryUrn(k: Kit, x: number, z: number) {
+function addSpiralTopiaryUrn(k: GardenKit, x: number, z: number) {
+  k.underLeaves(x + .21, GROUND_Y + .8, z + .52, 1.04, .22, -.21, -.52)
   k.box(x, GROUND_Y, z, 2, 0.16, 2, ENT_LUX_STONE)
   k.box(x, GROUND_Y + 0.16, z, 1.06, 0.22, 1.06, ENT_LUX_MARBLE)
   k.box(x, GROUND_Y + 0.36, z, 1.1, 0.05, 1.1, ENT_LUX_GOLD)
@@ -1533,12 +1532,13 @@ function addPalaceFountain(k: Kit, x: number, z: number) {
 
 
 // Reuse harbor parkTree(k, kind), grounding its y = 0.4 base cleanly onto GROUND_Y (-0.34).
-function addParkTree(dest: Kit, kind: 'cherry' | 'oak' | 'maple' | 'cypress', x: number, z: number, quarterTurns = 0) {
+function addParkTree(dest: GardenKit, kind: 'cherry' | 'oak' | 'maple' | 'cypress', x: number, z: number, quarterTurns = 0) {
   const tmp = new Kit()
   parkTree(tmp, kind)
   const xform = new T.Matrix4()
     .makeRotationY(quarterTurns * Math.PI / 2)
     .setPosition(x, GROUND_Y - 0.4, z)
+  dest.tree(kind, xform)
   for (const [shape, parts] of tmp.parts) {
     let list = dest.parts.get(shape)
     if (!list) {
@@ -1551,13 +1551,42 @@ function addParkTree(dest: Kit, kind: 'cherry' | 'oak' | 'maple' | 'cypress', x:
   }
 }
 
+function bush(k: GardenKit, x: number, z: number, style: number, size: number, y: number) {
+  makeBush(k, x, z, style, size, y)
+  function socket(dx: number, h: number, dz: number, radius: number, power: number) {
+    k.underLeaves(x + dx * size, y + h * size, z + dz * size, radius * size, power,
+      -dx * size, -dz * size, true)
+  }
+  if (style === 1) {
+    // The hedge core stays .97 deep at every size. Light opposite faces
+    // just under the cap, clear of the petals along the sides.
+    for (const s of [-1, 1]) socket(.52 * s, 1.17, .76 * s / size, 1.14, .46)
+  } else if (style === 2) {
+    // Between the high fern fronds, above the four lower sprays.
+    socket(.34, .77, .22, .87, .39)
+    socket(-.36, .72, -.17, .83, .36)
+  } else if (style === 0 || style === 3) {
+    // Beneath the upper whorl. The berry bush also has a side fork at x=.82.
+    if (style === 3) socket(.87, 1.08, .31, 1.06, .46)
+    else socket(.38, 1.18, .81, 1.06, .46)
+    socket(-.76, 1.16, -.48, 1.06, .46)
+  } else {
+    k.underLeaves(x + .24 * size, y + .37 * size, z + .45 * size, 1.25 * size, .24, -.24, -.45)
+  }
+}
+
+function flower(k: GardenKit, x: number, z: number, style: number, size: number, y: number) {
+  makeFlower(k, x, z, style, size, y)
+  k.underLeaves(x + .26 * size, y + (style === 4 ? .47 : .75) * size, z + .26 * size, 1.34 * size, .21, -.26, -.26)
+}
+
 // All anchors are in the lawn's world grid. Low beds flank the stone apron;
 // full-height trees begin beyond the fence and leave room for adjacent crowns.
-function addCourtyardGarden(greeneryKit: Kit, layout: HouseLayoutDef) {
+function addCourtyardGarden(greeneryKit: GardenKit, layout: HouseLayoutDef) {
   const yard = courtyardLayout(layout)
   const { width: W, depth: D } = layout
   const { entryX, entryZ, frontX, frontZ, sideX, sideZ, backX, backZ } = yard
-  addCourtyardFence(greeneryKit, yard)
+  addCourtyardFence(greeneryKit.masonry, yard)
 
   if (yard.kind === 'villa') {
     for (const s of [-1, 1]) {
@@ -1619,7 +1648,7 @@ function addCourtyardGarden(greeneryKit: Kit, layout: HouseLayoutDef) {
   } else {
     for (const s of [-1, 1]) {
       addFormalUrnPlanter(greeneryKit, s * entryX, entryZ, true, s > 0 ? 29 : 19)
-      addPalaceFountain(greeneryKit, s * yard.fountainX, frontZ)
+      addPalaceFountain(greeneryKit.masonry, s * yard.fountainX, frontZ)
       addBoxwoodParterre(greeneryKit, s * frontX, frontZ, 3, 3, ENT_PAL_MARBLE, ENT_PAL_GOLD, GARDEN_PAL_ROSES, s > 0 ? 41 : 37)
       addBoxwoodParterre(greeneryKit, s * yard.outerX, frontZ, 4, 3, ENT_PAL_MARBLE, ENT_PAL_GOLD, GARDEN_PAL_ROSES, s > 0 ? 59 : 53)
       bush(greeneryKit, s * 20, frontZ, 1, 0.88, GROUND_Y)
@@ -1659,7 +1688,7 @@ function buildSurroundings(
   layout: HouseLayoutDef,
   outdoorGroundMaterial: T.MeshStandardMaterial,
   outdoorPropMaterial: T.MeshStandardMaterial,
-): T.Group {
+) {
   const surroundingsGroup = new T.Group()
   surroundingsGroup.name = 'house-surroundings'
 
@@ -1860,15 +1889,36 @@ function buildSurroundings(
   surroundingsGroup.add(walkwayGroup)
 
   // 3. One static batch for the courtyard and its surrounding trees.
-  const greeneryKit = new Kit()
+  const greeneryKit = new GardenKit()
   addCourtyardGarden(greeneryKit, layout)
 
-  const greeneryGroup = greeneryKit.build(true)
+  const garden = greeneryKit.buildGarden()
+  const greeneryGroup = garden.group
   greeneryGroup.name = 'house-outdoor-greenery'
   applyInstancedMaterial(greeneryGroup, outdoorPropMaterial)
+  garden.attach()
   surroundingsGroup.add(greeneryGroup)
 
-  return surroundingsGroup
+  return { surroundingsGroup, garden }
+}
+
+export function buildHouseGrounds(
+  layout: HouseLayoutDef,
+  materials: HouseMaterials,
+  lampUniforms?: InteriorLampUniforms,
+): HouseGrounds {
+  const outdoorGroundMaterial = createStudSurfaceMaterial(GROUND_Y - 0.03, GROUND_Y + 0.03, lampUniforms)
+  const { surroundingsGroup, garden } = buildSurroundings(layout, outdoorGroundMaterial, materials.surface)
+
+  return {
+    root: surroundingsGroup,
+    setGardenNight: garden.setGardenNight,
+    dispose() {
+      release(surroundingsGroup)
+      garden.dispose()
+      outdoorGroundMaterial.dispose()
+    },
+  }
 }
 
 function addExteriorWindow(
@@ -1922,7 +1972,7 @@ function addExteriorWindow(
     k.flat(wallCenter + inwardNormal * 0.04, WIN_TOP - 0.55, uCenter - openW * 0.24, 0.012, 0.42, 0.07, WIN_GLINT, 0, -0.52)
   }
 
-  // Translucent glass pane mesh (controlled via setWindowTint)
+  // Translucent glass pane mesh (controlled via HouseMaterials.setWindowTint)
   const paneGeo =
     axis === 'x'
       ? new T.BoxGeometry(openW - frameT * 1.4, openH - 0.16, 0.045)
@@ -2856,19 +2906,13 @@ function buildDoorHitboxes(layout: HouseLayoutDef): {
 // glass cutouts. Casts real architectural shadows into sunLight.shadow.map regardless
 // of which cutaway walls are lowered for viewing, while writing zero color/depth to
 // the main camera pass and ignoring raycasts.
-function buildShadowEnclosure(layout: HouseLayoutDef): {
+function buildShadowEnclosure(layout: HouseLayoutDef, shadowOnlyMat: T.MeshBasicMaterial): {
   shadowGroup: T.Group
   shadowGeos: T.BufferGeometry[]
-  shadowOnlyMat: T.MeshBasicMaterial
 } {
   const shadowGroup = new T.Group()
   shadowGroup.name = 'house-shadow-enclosure'
   const shadowGeos: T.BufferGeometry[] = []
-  const shadowOnlyMat = new T.MeshBasicMaterial({
-    colorWrite: false,
-    depthWrite: false,
-    side: T.DoubleSide,
-  })
 
   const W = layout.width
   const D = layout.depth
@@ -3178,31 +3222,15 @@ function buildShadowEnclosure(layout: HouseLayoutDef): {
     }
   }
 
-  return { shadowGroup, shadowGeos, shadowOnlyMat }
+  return { shadowGroup, shadowGeos }
 }
 
-export function buildHouseShell(
+export function createHouseMaterials(
   layout: HouseLayoutDef,
-  interior: HouseInterior,
   lampUniforms?: InteriorLampUniforms,
-): HouseShell {
-  const root = new T.Group()
-  root.name = `house-shell-${layout.kind}`
-
-  const outdoorGroundMaterial = createStudSurfaceMaterial(GROUND_Y - 0.03, GROUND_Y + 0.03, lampUniforms)
-  const interiorSurfaceMat = createInteriorBrickMaterial(layout.width, layout.depth, 0.24, lampUniforms)
-
-  const grid = buildRoomGrid(layout)
-  const { floorGroup, floorMeshes, hitGeos, hitMat } = buildFloorsAndPlinth(
-    layout,
-    interior,
-    grid,
-  )
-  applyInstancedMaterial(floorGroup, interiorSurfaceMat)
-  const surroundingsGroup = buildSurroundings(layout, outdoorGroundMaterial, interiorSurfaceMat)
-  root.add(surroundingsGroup, floorGroup)
-
-  const windowMat = new T.MeshStandardMaterial({
+): HouseMaterials {
+  const surface = createInteriorBrickMaterial(layout.width, layout.depth, 0.24, lampUniforms)
+  const window = new T.MeshStandardMaterial({
     color: 0xaad8f5,
     emissive: 0x8bc8f0,
     emissiveIntensity: 0.25,
@@ -3213,7 +3241,7 @@ export function buildHouseShell(
     depthWrite: false,
     side: T.DoubleSide,
   })
-  const frostedGlassMat = new T.MeshStandardMaterial({
+  const frosted = new T.MeshStandardMaterial({
     color: 0xd9ecf6,
     emissive: 0xbdd8e8,
     emissiveIntensity: 0.14,
@@ -3224,6 +3252,48 @@ export function buildHouseShell(
     depthWrite: false,
     side: T.DoubleSide,
   })
+  const shadowOnly = new T.MeshBasicMaterial({
+    colorWrite: false,
+    depthWrite: false,
+    side: T.DoubleSide,
+  })
+
+  return {
+    surface,
+    window,
+    frosted,
+    shadowOnly,
+    setWindowTint(color, emissive, intensity) {
+      window.color.setHex(color)
+      window.emissive.setHex(emissive)
+      window.emissiveIntensity = intensity
+    },
+    dispose() {
+      surface.dispose()
+      window.dispose()
+      frosted.dispose()
+      shadowOnly.dispose()
+    },
+  }
+}
+
+export function buildHouseShell(
+  layout: HouseLayoutDef,
+  interior: HouseInterior,
+  materials: HouseMaterials,
+): HouseShell {
+  const root = new T.Group()
+  root.name = `house-shell-${layout.kind}`
+
+  const grid = buildRoomGrid(layout)
+  const { floorGroup, floorMeshes, hitGeos, hitMat } = buildFloorsAndPlinth(
+    layout,
+    interior,
+    grid,
+  )
+  applyInstancedMaterial(floorGroup, materials.surface)
+  root.add(floorGroup)
+
   const paneGeos: T.BufferGeometry[] = []
   const windowPanes: T.Mesh[] = []
   const doorPivots = new Map<string, DoorPivotEntry>()
@@ -3231,20 +3301,20 @@ export function buildHouseShell(
   const sides: ExteriorWallSide[] = ['north', 'south', 'east', 'west']
   const wallGroups = {} as Record<ExteriorWallSide, { full: T.Group; low: T.Group }>
   for (const side of sides) {
-    const pair = buildExteriorWall(side, layout, interior, grid, windowMat, paneGeos, windowPanes, doorPivots)
-    applyInstancedMaterial(pair.full, interiorSurfaceMat)
-    applyInstancedMaterial(pair.low, interiorSurfaceMat)
+    const pair = buildExteriorWall(side, layout, interior, grid, materials.window, paneGeos, windowPanes, doorPivots)
+    applyInstancedMaterial(pair.full, materials.surface)
+    applyInstancedMaterial(pair.low, materials.surface)
     wallGroups[side] = pair
     root.add(pair.full, pair.low)
   }
 
-  const innerWalls = buildInnerWalls(layout, interior, grid, windowMat, frostedGlassMat, paneGeos, windowPanes, doorPivots)
-  applyInstancedMaterial(innerWalls.full, interiorSurfaceMat)
-  applyInstancedMaterial(innerWalls.half, interiorSurfaceMat)
-  applyInstancedMaterial(innerWalls.low, interiorSurfaceMat)
+  const innerWalls = buildInnerWalls(layout, interior, grid, materials.window, materials.frosted, paneGeos, windowPanes, doorPivots)
+  applyInstancedMaterial(innerWalls.full, materials.surface)
+  applyInstancedMaterial(innerWalls.half, materials.surface)
+  applyInstancedMaterial(innerWalls.low, materials.surface)
   root.add(innerWalls.full, innerWalls.half, innerWalls.low)
 
-  const { shadowGroup, shadowGeos, shadowOnlyMat } = buildShadowEnclosure(layout)
+  const { shadowGroup, shadowGeos } = buildShadowEnclosure(layout, materials.shadowOnly)
   root.add(shadowGroup)
 
   const { doorHitGroup, doorMeshes, doorHitGeos, doorHitMat } = buildDoorHitboxes(layout)
@@ -3260,12 +3330,6 @@ export function buildHouseShell(
     innerWalls.full.visible = innerMode === 'full'
     innerWalls.half.visible = innerMode === 'half'
     innerWalls.low.visible = innerMode === 'low'
-  }
-
-  function setWindowTint(color: number, emissive: number, intensity: number) {
-    windowMat.color.setHex(color)
-    windowMat.emissive.setHex(emissive)
-    windowMat.emissiveIntensity = intensity
   }
 
   function setDoorOpen(doorKey: string, angleRad: number) {
@@ -3299,12 +3363,7 @@ export function buildHouseShell(
     for (const geo of doorHitGeos) geo.dispose()
     doorHitMat.dispose()
     for (const geo of paneGeos) geo.dispose()
-    windowMat.dispose()
-    frostedGlassMat.dispose()
     for (const geo of shadowGeos) geo.dispose()
-    shadowOnlyMat.dispose()
-    interiorSurfaceMat.dispose()
-    outdoorGroundMaterial.dispose()
   }
 
   return {
@@ -3315,7 +3374,6 @@ export function buildHouseShell(
     innerWalls,
     windowPanes,
     setCutaway,
-    setWindowTint,
     setDoorOpen,
     getDoorOpen,
     dispose,
