@@ -21,6 +21,7 @@ import {t} from '../i18n/index.ts'
 import {taskGuide} from './task-guide'
 import {mountEstateManagerWish} from '../view/estate-manager-wish.ts'
 import {mountEstateSurprise} from '../view/estate-surprise.ts'
+import {createPerformanceHud} from '../view/performance-hud.ts'
 
 declare const __DEV_TEST_MODE__:boolean
 const development=typeof __DEV_TEST_MODE__!=='undefined'&&__DEV_TEST_MODE__
@@ -617,6 +618,9 @@ export async function harborFactory(sharedHost?:SharedThreeHost){
  }
  // The factory retains both caches across UI unmounts. Never create either to trim it.
  return Object.assign(mount,{
+  createPerformanceHud(options:Omit<Parameters<typeof createPerformanceHud>[0],'getHost'>){
+   return createPerformanceHud({...options,getHost:()=>host})
+  },
   releaseBackgroundResources(deep:boolean,mapActive:boolean):void{
    preview?.releaseBackgroundResources()
    if(deep||!mapActive)scene.releaseBackgroundResources()

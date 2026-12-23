@@ -338,6 +338,56 @@ export default {
     detecting: 'Detectando',
     // 用途：画面区块省电模式开关行名（开关左侧约 212px，15px 字，单行）｜上限：全角 14／半角 25
     powerSaving: 'Economia de energia',
+    // 用途：设置页画面区块性能监控开关行名（开关左侧约 212px，15px 字）｜上限：全角 14／半角 25
+    performanceMonitor: 'Monitor de desempenho',
+    performance: {
+      // 用途：性能监控面板主循环、地图与界面帧率标题（左栏宽 108px，12px 字）｜上限：全角 9／半角 16
+      fps: 'FPS Jogo/Mapa/UI',
+      // 用途：性能监控面板帧耗时平均值、P95 与峰值标题（左栏宽 108px，12px 字）｜上限：全角 9／半角 16
+      frameMs: 'ms méd/P95/máx',
+      // 用途：性能监控面板超过 {ms} 毫秒的慢帧数标题（左栏宽 108px，12px 字）｜上限：全角 9／半角 16
+      slow: 'Lentos >{ms} ms',
+      // 用途：性能监控面板地图 CPU 与 GPU 耗时标题（左栏宽 108px，12px 字）｜上限：全角 9／半角 16
+      mapTime: 'Mapa CPU/GPU ms',
+      // 用途：性能监控面板界面 CPU 耗时标题（左栏宽 108px，12px 字）｜上限：全角 9／半角 16
+      uiTime: 'UI CPU ms',
+      // 用途：性能监控面板地图绘制调用与三角形数标题（左栏宽 108px，12px 字）｜上限：全角 9／半角 16
+      draws: 'Mapa cham./tri',
+      // 用途：性能监控面板地图点与线段数标题（左栏宽 108px，12px 字）｜上限：全角 9／半角 16
+      primitives: 'Mapa pts/linhas',
+      // 用途：性能监控面板三维几何体、纹理与着色器程序数标题（左栏宽 108px，12px 字）｜上限：全角 9／半角 16
+      resources: '3D geo/tex/prog',
+      // 用途：性能监控面板界面批次与三角形数标题（左栏宽 108px，12px 字）｜上限：全角 9／半角 16
+      batches: 'UI lotes/tri',
+      // 用途：性能监控面板界面本帧纹理数与总数标题（左栏宽 108px，12px 字）｜上限：全角 9／半角 16
+      textures: 'UI tex quadro/Σ',
+      // 用途：性能监控面板日影尺寸、更新间隔与光照步数配置标题（左栏宽 108px，12px 字）｜上限：全角 9／半角 16
+      shadows: 'Sombra/ms/p. luz',
+      // 用途：性能监控面板三维画布像素尺寸标题（左栏宽 108px，12px 字）｜上限：全角 9／半角 16
+      mapSize: 'Tela 3D px',
+      // 用途：性能监控面板界面画布像素尺寸标题（左栏宽 108px，12px 字）｜上限：全角 9／半角 16
+      uiSize: 'Tela UI px',
+      // 用途：性能监控面板设备像素比与界面倍率标题（左栏宽 108px，12px 字）｜上限：全角 9／半角 16
+      ratio: 'DPR/escala UI',
+      // 用途：性能监控面板JS 堆已用量、总量与上限标题（左栏宽 108px，12px 字）｜上限：全角 9／半角 16
+      heap: 'JS uso/Σ/máx MiB',
+      // 用途：性能监控面板逻辑核心数与设备内存标题（左栏宽 108px，12px 字）｜上限：全角 9／半角 16
+      hardware: 'Threads/RAM GiB',
+      // 用途：性能监控面板手动画质模式片段（画质行约 54px，12px 字）｜上限：全角 4／半角 8
+      manual: 'Manual',
+      // 用途：性能监控面板省电模式已开启片段（画质行约 54px，12px 字）｜上限：全角 4／半角 8
+      savingOn: 'Eco sim',
+      // 用途：性能监控面板省电模式已关闭片段（画质行约 54px，12px 字）｜上限：全角 4／半角 8
+      savingOff: 'Eco não',
+      // 用途：性能监控面板主循环限帧值 {fps}片段（画质行约 54px，12px 字）｜上限：全角 4／半角 8
+      capped: 'Máx {fps}',
+      // 用途：性能监控面板主循环不限帧片段（画质行约 54px，12px 字）｜上限：全角 4／半角 8
+      uncapped: 'Sem teto',
+      // 用途：性能监控面板画质模式、档位、省电与主循环限帧状态（值区约 170px，12px 字）｜上限：全角 14／半角 25
+      qualityValue: '{mode}·{tier}  {power}  {limit}',
+      // 用途：性能监控面板日影尺寸、更新间隔与光照步数配置（值区宽 116px，12px 字）｜上限：全角 9／半角 17
+      shadowValue: '{size} / {ms} ms / {steps}',
+    },
     // 用途：画面区块显卡偏好行名（整行约 264px，16px 字）｜上限：全角 16／半角 30
     gpu: 'Placa de vídeo',
     gpuPreference: {

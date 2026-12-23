@@ -2,6 +2,12 @@
 
 按实际源码接入、构建和交付结果维护；未运行的验收不得记为通过。用户重新报告的问题应重新打开。
 
+## 2026-12-23 设置页性能监控
+
+- [ ] 用户追加要求将入口从开发工具移到「设置 → 画面」，定名「性能监控」。正式版和开发版均可用，记住开关状态并支持全部现有语言。开启时在右上角菜单下方显示半透明面板，关闭时移除面板并停止额外采样。
+- [接入与指标口径](tasks/2026-12-23-performance-monitor.md)。已核对 `renderGraphics` → `card.toggle` → `setPerformanceMonitorEnabled` → `ui.refresh()` → `syncPerformanceHud`。同源浏览器以 `idle-farm:performance-monitor` 保存状态，地图工厂提供当前渲染器。主循环、`Harbor.frame`、`app.render()` 分别计数。12 个语言包的 `management.settings` 提供开关与面板词条，切换语言时重新创建面板。
+- 用户明确不编译、不测试，未预览。两种构建、开关恢复、横竖屏与多语言排版、指标实测、前后台及上下文切换均未验证。
+
 ## 2026-12-23 气球木匣球面阴影闪烁
 
 - [ ] 用户反馈飞行时气球表面阴影闪烁，截图中金色球瓣出现阶梯状暗边。`estate-surprise.ts → HarborFlight.paint → airParcel.tick` 更新位置与摆动，`SunShadow.peekDue` 允许相邻帧共用动态日影，球瓣可能采到旧位置的自身投影。

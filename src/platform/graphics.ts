@@ -111,12 +111,26 @@ export const tierProfiles: Record<GraphicsTier, Omit<GraphicsProfile, 'powerPref
 }
 
 const storageKey = 'idle-farm:graphics'
+const monitorKey = 'idle-farm:performance-monitor'
 const modes: readonly GraphicsMode[] = ['auto', 'high', 'medium', 'low']
 const gpus: readonly GpuPreference[] = ['high-performance', 'low-power']
 const savingFps = 30
 
 let storage: Storage | undefined
 try { storage = globalThis.localStorage } catch { storage = undefined }
+
+// Keep the overlay independent of graphics changes and automatic tier detection.
+let monitorEnabled = false
+try { monitorEnabled = storage?.getItem(monitorKey) === '1' } catch { /* 默认关闭 */ }
+
+export function performanceMonitorEnabled(): boolean {
+  return monitorEnabled
+}
+
+export function setPerformanceMonitorEnabled(enabled: boolean): void {
+  monitorEnabled = enabled
+  try { storage?.setItem(monitorKey, enabled ? '1' : '0') } catch { /* 本次运行仍按内存中的设定生效 */ }
+}
 
 type Stored = Pick<GraphicsState, 'mode' | 'powerSaving' | 'gpu'>
 const defaults: Stored = { mode: 'auto', powerSaving: false, gpu: 'high-performance' }

@@ -13,6 +13,8 @@ import { capsulesPerMinute, capsuleStepDurationMs } from '../game/capsules.ts';
 import { canSpawnEstateSurprise } from '../game/estate-surprise.ts';
 import managerPortraits from '../content/manager-portraits.json' with { type: 'json' };
 import { compact } from './numbers.ts';
+import { performanceMonitorEnabled } from '../platform/graphics.ts';
+import type { createPerformanceHud } from './performance-hud.ts';
 import { getLocale, localeTypography, locales, onLocaleChange, setLocale, t } from '../i18n/index.ts';
 import { itemName, itemSubject } from '../i18n/game-text.ts';
 import { homeLabel, pageLabel } from '../i18n/nav-text.ts';
@@ -539,6 +541,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let developmentTitleTarget;
   let estateDevelopmentPanel;
   let developmentPanelRequest;
+  let performanceHud: ReturnType<typeof createPerformanceHud> | undefined;
   const root = new Container();
   const clip = inkGraphics();
   app.stage.addChild(root, clip);
@@ -8372,6 +8375,23 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     };
   }
 
+  function releasePerformanceHud() {
+    performanceHud?.destroy();
+    performanceHud = undefined;
+  }
+
+  function syncPerformanceHud(menu, left, bottomInset) {
+    if (!performanceMonitorEnabled()) {
+      releasePerformanceHud();
+      return;
+    }
+    if (!menu || !estateMap) return;
+    const hud = performanceHud ??= harborMountFn.createPerformanceHud({ app, panel, textNode, markDirty });
+    hud.layout(menu.right, menu.y, Math.max(1, menu.right - left),
+      Math.max(1, frame.height - bottomInset - 8 - menu.y));
+    return hud.layer;
+  }
+
   function build() {
     const { x, y, width, height, scale: zoom, inset } = layout;
     frame.width = width / zoom;
@@ -8432,6 +8452,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     retireDrawer(dialogDrawer, Boolean(modal && hasWorld && dialogDrawer?.key.parentDialog !== modal));
     for (const leaving of leavingDrawers) leaving.layer.removeFromParent();
     rewardNotice.layer.removeFromParent();
+    performanceHud?.layer.removeFromParent();
     for (const child of root.removeChildren()) child.destroy({ children: true });
     controls = [];
     guideTrees = [];
@@ -8507,6 +8528,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         if (!isHome || modal) controls = menu.control ? [menu.control] : [];
       }
     }
+    const performanceLayer = syncPerformanceHud(menu, left, inset.bottom);
+    // Keep the settings switch readable even when the drawer uses the full width.
+    if (performanceLayer && current === '设置') root.addChild(performanceLayer);
     if (hasWorld && isHome && !activeHouse && estateMap) {
       if (!estateMap.edit && !intro && !taskTalk && !lesson && !onboardingShown() && !modal && !pendingModal && !navigationMenu) {
         const bw = Math.min(132, w);
@@ -8634,6 +8658,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
     positionDrawers(performance.now(), false);
     positionLeavingDrawers(performance.now(), Boolean(hasWorld && !document.hidden));
+    if (performanceLayer && current !== '设置') root.addChild(performanceLayer);
     feedbackLayer = new Container();
     feedbackLayer.eventMode = 'passive';
     root.addChild(feedbackLayer);
@@ -8751,9 +8776,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
   const wheelCanvas = app.canvas;
   const interruptHarborCover = () => {
+    performanceHud?.reset();
     if (harborReturn) harborReturn = 'cover';
   };
-  const restoreEstateOutput = () => retainedEstate?.map?.invalidateLiveScenes();
+  const restoreEstateOutput = () => {
+    performanceHud?.reset();
+    retainedEstate?.map?.invalidateLiveScenes();
+  };
   wheelCanvas.addEventListener('webglcontextlost', interruptHarborCover);
   wheelCanvas.addEventListener('webglcontextrestored', restoreEstateOutput);
   wheelCanvas.addEventListener('wheel', preventScrollWheel, { passive: false });
@@ -8765,6 +8794,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       estateDevelopmentPanel?.destroy();
       estateDevelopmentPanel = undefined;
     }
+    releasePerformanceHud();
     cancelHarborOpening(true);
     closeHouse(true);
     destroyEstateArea();
@@ -8968,6 +8998,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // routes and open dialogs stay as they are.
   onLocaleChange(() => {
     virtualRowShapes.clear();
+    releasePerformanceHud();
     centerConfirm.refresh();
     centerInput.refresh();
     // A map chat line was picked in the old language; it closes instead of showing it.
@@ -9149,10 +9180,16 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     app.ticker.add(() => {
       if (document.hidden) return;
       const now = performance.now();
+      const hud = performanceHud?.layer.parent && !openingBlocked() &&
+        app.stage.visible && !app.renderer?.gl?.isContextLost() ? performanceHud : undefined;
+      if (hud) hud.tick(now);
+      else performanceHud?.reset();
       if (!frameDirty && now - lastRenderAt < idleRenderMs) return;
       frameDirty = false;
       lastRenderAt = now;
+      const started = hud ? performance.now() : 0;
       app.render();
+      if (hud) hud.uiRendered(performance.now() - started);
       const startupPresented = openingScreen.afterRender();
       const offlinePresented = offlineOpening?.afterRender();
       const harborPresented = harborOpening?.afterRender();

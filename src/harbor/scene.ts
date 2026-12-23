@@ -38,7 +38,7 @@ import {plots,layoutOf} from '../game/harbor.ts'
 import {estateDayAt,estateSunAt} from './day-cycle'
 import {graphicsProfile,onGraphicsChange} from '../platform/graphics'
 // Imported for its side effect as well: it settles the initial automatic tier before any Harbor exists.
-import {harborFrameProbe} from '../platform/graphics-detect'
+import {harborFrameProbe,invalidateMapTimer,mapPerformanceSession} from '../platform/graphics-detect'
 import {getSharedThreeHost,type SharedThreeHost} from './shared-renderer'
 
 export {addresses}
@@ -223,7 +223,10 @@ export class Harbor {
     }
     this.syncReplacedRenderer(r)
    },
-   onContextLost:()=>{this.contextLost=true},
+   onContextLost:()=>{
+    this.contextLost=true
+    invalidateMapTimer()
+   },
    onContextRestored:(r)=>{
     this.renderer=r
     this.contextLost=false
@@ -838,6 +841,28 @@ export class Harbor {
   if(this.contextLost||(!force&&!this.flag&&now<this.needed-frameSlack))return false
   this.viewTargetsReleased=false
   if(this.graphicsPending)this.applyGraphics()
+  const session=mapPerformanceSession()
+  if(!session)return this.drawFrame(now,clock,sample,rain,force)
+  // 各 pass 共用一份计数，保留 Three 的 render.frame 和外层已有的累计值。
+  const info=this.renderer.info,autoReset=info.autoReset
+  if(autoReset)info.reset()
+  const {calls,triangles,points,lines}=info.render
+  const start=performance.now()
+  let completed=false
+  try{
+   info.autoReset=false
+   this.drawFrame(now,clock,sample,rain,force)
+   completed=true
+  }finally{
+   info.autoReset=autoReset
+   if(!completed)invalidateMapTimer()
+  }
+  const r=info.render
+  if(session===mapPerformanceSession()&&!this.contextLost)
+   session.listener.frame(performance.now()-start,r.calls-calls,r.triangles-triangles,r.points-points,r.lines-lines)
+  return true
+ }
+ private drawFrame(now:number,clock:number,sample:any,rain:number,force:boolean){
   this.frameProbe.begin(now)
   const elapsed=now-this.lastFrame
   if(elapsed>0&&elapsed<90)this.averageFrame+=.05*(elapsed-this.averageFrame)

@@ -135,6 +135,43 @@ const deviceBase = baseKey()
 /** 显卡字符串；第一次创建探针时读取。 */
 let gpuName: string | null = null
 
+// 性能监控只有一个订阅者。重新订阅同一个监听器也要隔开上次尚未返回的计时。
+interface MapPerformanceListener {
+  frame(cpuMs: number, calls: number, triangles: number, points: number, lines: number): void
+  gpu(ms: number): void
+}
+let panel: { listener: MapPerformanceListener; queryEpoch: number } | undefined
+
+export function subscribeMapPerformance(listener: MapPerformanceListener): () => void {
+  const session = panel = { listener, queryEpoch: -1 }
+  return () => {
+    if (panel !== session) return
+    panel = undefined
+    // 仅供面板的查询不再轮询。检测中的共享查询仍由探针收取。
+    if (current && current.queryEpoch < 0) current.queryInFlight = false
+  }
+}
+
+export function performanceGpuName(): string {
+  return gpuName && gpuName !== 'unknown' ? gpuName : ''
+}
+
+export function mapPerformanceSession() { return panel }
+
+/** 上下文丢失后旧扩展与查询均失效。绘制异常时同样要结束并丢弃当前查询。 */
+export function invalidateMapTimer() {
+  const probe = current
+  if (!probe) return
+  if (probe.gl?.isContextLost()) {
+    probe.timer = undefined
+    probe.query = null
+    probe.queryActive = false
+  } else if (probe.queryActive) {
+    probe.stopQuery()
+  }
+  probe.queryInFlight = false
+}
+
 function fullKey() { return `${deviceBase}|${gpuName ?? 'unknown'}` }
 
 function recordMatches(record: DetectRecord | undefined): record is DetectRecord {
@@ -389,13 +426,28 @@ class ProbeImpl implements HarborFrameProbe {
   begin(now: number) {
     if (this.disposed || this !== current) return
     this.pollGpu()
-    if (!active()) { this.lastBegin = now; this.frameStart = -1; return }
-    if (pendingWarm !== null) { warmUntil = now + pendingWarm; pendingWarm = null }
-    this.frameGap = this.lastBegin >= 0 ? now - this.lastBegin : Infinity
-    this.lastBegin = now
-    this.countable = now >= warmUntil
-    this.frameStart = perfNow ? perfNow() : now
-    if (run && this.countable && this.frameGap <= detectThresholds.maxGapMs) this.startQuery()
+    if (active()) {
+      if (pendingWarm !== null) { warmUntil = now + pendingWarm; pendingWarm = null }
+      this.frameGap = this.lastBegin >= 0 ? now - this.lastBegin : Infinity
+      this.lastBegin = now
+      this.countable = now >= warmUntil
+      this.frameStart = perfNow ? perfNow() : now
+      if (run && this.countable && this.frameGap <= detectThresholds.maxGapMs) {
+        // 检测优先，不让仅供面板的预热帧查询占用采样机会。
+        if (panel && this.queryEpoch < 0) this.queryInFlight = false
+        this.startQuery()
+      }
+    } else {
+      this.lastBegin = now
+      this.frameStart = -1
+    }
+    if (panel) {
+      if (!this.queryActive && !this.queryInFlight) {
+        this.startQuery()
+        this.queryEpoch = -1 // 面板独占的结果永不参与自动定档。
+      }
+      if (this.queryActive) panel.queryEpoch = epoch
+    }
   }
 
   end(now: number) {
@@ -424,7 +476,7 @@ class ProbeImpl implements HarborFrameProbe {
     this.queryActive = false; this.queryInFlight = false; this.query = null; this.gl = null
   }
 
-  /** 只在检测采样期间调用；同一时刻至多一个查询进行中。 */
+  /** 自动画质检测与性能监控共用，同一时刻至多一个查询进行中。 */
   startQuery() {
     const gl = this.gl
     if (!gl || this.queryInFlight || this.queryActive) return
@@ -464,6 +516,7 @@ class ProbeImpl implements HarborFrameProbe {
       const ns = Number(gl.getQueryParameter(this.query!, gl.QUERY_RESULT))
       this.queryInFlight = false
       if (run && this.queryEpoch === epoch && ns > 0) recordGpu(ns / 1e6)
+      if (panel?.queryEpoch === epoch && ns > 0 && Number.isFinite(ns)) panel.listener.gpu(ns / 1e6)
     } catch {
       this.queryInFlight = false
     }

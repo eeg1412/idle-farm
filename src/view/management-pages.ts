@@ -14,7 +14,9 @@ import { orderItemTags } from '../game/orders.ts';
 import { getLocale, t } from '../i18n/index.ts';
 import { dailyTaskCondition, dailyTaskTitle, itemName, itemSubject, objectiveCondition, objectiveTitle, sourceLabel } from '../i18n/game-text.ts';
 import { homeLabel, pageLabel } from '../i18n/nav-text.ts';
-import { graphicsState, onGraphicsChange, redetect, setGraphics } from '../platform/graphics.ts';
+import {
+  graphicsState, onGraphicsChange, performanceMonitorEnabled, redetect, setGraphics, setPerformanceMonitorEnabled,
+} from '../platform/graphics.ts';
 
 const entries = Object.entries(catalog.items);
 // Tab values are internal identifiers; the shown text comes from the locale at draw time.
@@ -1247,6 +1249,11 @@ function renderGraphics(ui, card) {
     (mode) => apply({ mode }), { style: 'filter', compact: true, keepScroll: true });
   card.divider();
   card.toggle(t('management.settings.powerSaving'), state.powerSaving, (powerSaving) => apply({ powerSaving }));
+  card.divider();
+  card.toggle(t('management.settings.performanceMonitor'), performanceMonitorEnabled(), (enabled) => {
+    setPerformanceMonitorEnabled(enabled);
+    ui.refresh();
+  });
   card.divider();
   card.row(t('management.settings.gpu'), null, { compact: true });
   card.tabs(Object.keys(gpuPreferenceKeys).map((key) => ({
