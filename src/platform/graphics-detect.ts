@@ -1,4 +1,4 @@
-// 自动画质检测：按设备信息立即定初始档，再用大地图真实渲染帧采样定档；自动模式下持续明显卡顿时本次运行再降一档。
+// 自动画质检测：按设备信息立即定初始档，创建共用渲染器时再按显卡型号核对，之后用大地图真实渲染帧采样定档；自动模式下持续明显卡顿时本次运行再降一档。
 // 结果只存本机浏览器（localStorage `idle-farm:graphics-detect`），不写入游戏存档。检测静默进行，不显示提示。
 import type * as THREE from 'three'
 import {
@@ -57,11 +57,31 @@ export const detectThresholds = {
   maxDowngrades: 2,
   /** 一次检测最多试升的次数。 */
   maxUpgrades: 1,
+  /** 因集成显卡从低档起步的检测最多试升的次数：低 → 中 → 高。 */
+  maxUpgradesIntegrated: 2,
   /** 启发式：触屏为主、逻辑核心数或设备内存（GB）不超过这些值时初始中档。 */
   heuristicCores: 4,
   heuristicMemoryGb: 4,
   /** 软件渲染器的显卡字符串，初始低档并直接结束检测。 */
   softwareGpu: /swiftshader|llvmpipe|softpipe|microsoft basic render|software/i,
+  /**
+   * 集成显卡的字符串，初始低档。只用于 isIntegratedGpu：匹配前已去掉 (R)、(TM)。
+   * 独立显卡在同一位置带型号（Arc A770、Radeon RX 6600、RX Vega 56），因此不匹配。
+   */
+  integratedGpu: new RegExp([
+    // Intel HD／UHD／Iris／Iris Xe，以及不带型号的 Intel Graphics 与 Xe Graphics。
+    String.raw`\bIntel\s+(?:HD|UHD|Iris|Xe|Graphics)\b`,
+    // 不带型号的 Arc Graphics，以及 Arc 140V、130T。
+    String.raw`\bArc\s+(?:Pro\s+)?(?:Graphics|\d{3}[VT])\b`,
+    // Radeon Graphics、Radeon R2–R7 Graphics；R7 M265、R7 200 Series 等独立型号不会紧跟 Graphics。
+    String.raw`\bRadeon\s+(?:R[2-7]\s+)?Graphics\b`,
+    // Radeon 780M；RX 6700M 与 HD 8670M 不是「Radeon + 三位数 + M」。
+    String.raw`\bRadeon\s+\d{3}M\b`,
+    // Vega 3–11 为集成显卡，56／64 为独立显卡。
+    String.raw`\bRadeon\s+(?:RX\s+)?Vega\s+(?:[36-9]|1[01])\b`,
+    // Windows 设备的 Adreno X1-85；手机 Adreno 不带 X。
+    String.raw`\bAdreno\s+X\d`,
+  ].join('|'), 'i'),
   /** 单轮最多缓存的帧数，到达即提前判定。 */
   capacity: 4096,
 }
@@ -79,6 +99,8 @@ interface DetectRecord { key: string; tier: GraphicsTier }
 
 interface DetectRun {
   tier: GraphicsTier
+  /** 本轮因集成显卡从低档起步，允许逐档试升到高档。 */
+  integrated: boolean
   failed: Set<GraphicsTier>
   downgrades: number
   upgrades: number
@@ -132,7 +154,7 @@ function baseKey(): string {
 }
 
 const deviceBase = baseKey()
-/** 显卡字符串；第一次创建探针时读取。 */
+/** 显卡字符串；创建共用渲染器时读取，创建探针时再核对。 */
 let gpuName: string | null = null
 
 // 性能监控只有一个订阅者。重新订阅同一个监听器也要隔开上次尚未返回的计时。
@@ -181,8 +203,15 @@ function recordMatches(record: DetectRecord | undefined): record is DetectRecord
 
 function isSoftware(gpu: string | null) { return gpu !== null && detectThresholds.softwareGpu.test(gpu) }
 
+/** 显卡字符串是否为集成显卡。兼容 ANGLE 的 `ANGLE (Intel, Intel(R) UHD Graphics 620 …)` 与 Firefox 的 `…, or similar`。 */
+export function isIntegratedGpu(gpu: string): boolean {
+  return detectThresholds.integratedGpu.test(gpu.replace(/\((?:r|tm)\)|[®™]/gi, ' '))
+}
+
+function knownIntegrated() { return gpuName !== null && !isSoftware(gpuName) && isIntegratedGpu(gpuName) }
+
 function heuristicTier(): GraphicsTier {
-  if (isSoftware(gpuName)) return 'low'
+  if (isSoftware(gpuName) || knownIntegrated()) return 'low'
   let coarse = false, cores = 0, memory = 0
   try { coarse = typeof globalThis.matchMedia === 'function' && globalThis.matchMedia('(pointer: coarse)').matches } catch { /* 忽略 */ }
   try { cores = Number(globalThis.navigator?.hardwareConcurrency) || 0 } catch { /* 忽略 */ }
@@ -208,7 +237,7 @@ function readGpuName(gl: WebGL2RenderingContext | WebGLRenderingContext | null):
 
 const perfNow = typeof globalThis.performance?.now === 'function' ? () => globalThis.performance.now() : null
 
-// ---------- 档位提交（延后到当前调用栈结束，避免在渲染帧或渲染器构造中重建渲染器） ----------
+// ---------- 档位提交（延后到当前调用栈结束，避免在渲染帧或渲染器替换中重建渲染器） ----------
 
 let pendingApply: { tier: GraphicsTier; detecting: boolean } | null = null
 const defer: (task: () => void) => void = typeof globalThis.queueMicrotask === 'function'
@@ -219,11 +248,14 @@ function applyTier(tier: GraphicsTier, detecting: boolean) {
   const queued = pendingApply !== null
   pendingApply = { tier, detecting }
   if (queued) return
-  defer(() => {
-    const next = pendingApply
-    pendingApply = null
-    if (next) setAutoTier(next.tier, next.detecting)
-  })
+  defer(flushTier)
+}
+
+/** 提交最近一次待提交的档位。identifyGpu 会提前调用，之后到达的延后任务已无内容，不会用旧值覆盖。 */
+function flushTier() {
+  const next = pendingApply
+  pendingApply = null
+  if (next) setAutoTier(next.tier, next.detecting)
 }
 
 // ---------- 样本 ----------
@@ -308,13 +340,16 @@ function active(): boolean {
   return run !== null || lastTier !== 'low'
 }
 
+function createRun(): DetectRun {
+  return { tier: heuristicTier(), integrated: knownIntegrated(), failed: new Set(), downgrades: 0, upgrades: 0, upgradeFrom: null }
+}
+
 function startDetection() {
   removeRecord()
   if (isSoftware(gpuName)) { finish('low'); return }
-  const tier = heuristicTier()
-  run = { tier, failed: new Set(), downgrades: 0, upgrades: 0, upgradeFrom: null }
+  run = createRun()
   resetSamples(detectThresholds.rewarmMs)
-  applyTier(tier, true)
+  applyTier(run.tier, true)
 }
 
 function finish(tier: GraphicsTier) {
@@ -347,20 +382,19 @@ function evaluateDetection() {
     slow = cpu90 > t.downgradeCost * budget || (interval90 > t.intervalSlow * budget && !lockedAt30(cpu90))
     headroom = t.upgradeWithoutGpu && cpu90 < t.upgradeCost * upgradeBudget && interval90 <= budget * 1.05
   }
-  if (r.upgradeFrom !== null) {
-    // 试升档：不达标退回原档，达标保留；两种情况都结束。
-    finish(slow ? r.upgradeFrom : r.tier)
-    return
-  }
   const index = tiers.indexOf(r.tier)
   if (slow) {
+    // 试升档不达标：退回原档并结束。
+    if (r.upgradeFrom !== null) { finish(r.upgradeFrom); return }
     r.failed.add(r.tier)
     if (index > 0 && r.downgrades < t.maxDowngrades) { r.downgrades += 1; switchRunTier(tiers[index - 1]) }
     else finish(r.tier)
     return
   }
+  // 达标：仍有次数与余量时再试升一档，否则保留当前档并结束。
   const above = tiers[index + 1]
-  if (above && headroom && r.upgrades < t.maxUpgrades && !r.failed.has(above)) {
+  const maxUpgrades = r.integrated ? t.maxUpgradesIntegrated : t.maxUpgrades
+  if (above && headroom && r.upgrades < maxUpgrades && !r.failed.has(above)) {
     r.upgrades += 1
     r.upgradeFrom = r.tier
     switchRunTier(above)
@@ -523,27 +557,43 @@ class ProbeImpl implements HarborFrameProbe {
   }
 }
 
+function contextOf(renderer: THREE.WebGLRenderer): WebGL2RenderingContext | null {
+  try { return renderer.getContext() as WebGL2RenderingContext } catch { return null }
+}
+
+/** 记录显卡名。显卡确定或改变后核对完整设备键；手动档时留到切回自动再核对。 */
+function confirmGpu(gpu: string) {
+  // 上下文丢失时读不到名称，不代表换了显卡，保留已知名称。
+  if (gpu === gpuName || (gpu === 'unknown' && gpuName !== null)) return
+  gpuName = gpu
+  if (lastMode !== 'auto') return
+  if (run) {
+    if (isSoftware(gpu)) finish('low')
+    // 起步依据改变：导入时未知显卡，或检测中在集成与独立显卡之间切换，按新显卡重新起步。
+    else if (run.integrated !== knownIntegrated()) startDetection()
+  } else if (!recordMatches(readRecord())) {
+    startDetection()
+  }
+}
+
+/**
+ * 共用渲染器创建后立即调用，此时没有任何渲染，档位同步生效：
+ * 场景构建会在同一任务内读取 graphicsProfile()，不能等延后提交。
+ */
+export function identifyGpu(renderer: THREE.WebGLRenderer): void {
+  confirmGpu(readGpuName(contextOf(renderer)))
+  flushTier()
+}
+
 /** 地图渲染器的帧探针。渲染器重建时旧探针 dispose，对新渲染器重新创建。 */
 export function harborFrameProbe(renderer: THREE.WebGLRenderer): HarborFrameProbe {
-  let gl: WebGL2RenderingContext | null = null
-  try { gl = renderer.getContext() as WebGL2RenderingContext } catch { gl = null }
+  const gl = contextOf(renderer)
   if (current) current.dispose()
   const probe = new ProbeImpl(gl)
   current = probe
   resetSamples(probedOnce ? detectThresholds.rewarmMs : detectThresholds.warmupMs)
   probedOnce = true
-  const gpu = readGpuName(gl)
-  if (gpu !== gpuName) {
-    gpuName = gpu
-    // 显卡确定或改变后核对完整设备键；手动档时留到切回自动再核对。
-    if (lastMode === 'auto') {
-      if (run) {
-        if (isSoftware(gpu)) finish('low')
-      } else if (!recordMatches(readRecord())) {
-        startDetection()
-      }
-    }
-  }
+  confirmGpu(readGpuName(gl))
   return probe
 }
 
@@ -589,9 +639,8 @@ registerDetector({
   if (recordMatches(saved)) {
     setAutoTier(saved.tier, false)
   } else if (state.mode === 'auto') {
-    const tier = heuristicTier()
-    run = { tier, failed: new Set(), downgrades: 0, upgrades: 0, upgradeFrom: null }
-    setAutoTier(tier, true)
+    run = createRun()
+    setAutoTier(run.tier, true)
   } else {
     // 手动档不检测；切回自动时再开始。
     setAutoTier(heuristicTier(), false)

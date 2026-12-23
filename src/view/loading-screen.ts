@@ -29,8 +29,12 @@ export const openingAssetPaths = () => [openingLogoPath,
 const orientationOf = (box) => (box && box.width >= box.height ? 'landscape' : 'portrait');
 const sceneVariant = (scene, orientation) => (orientation === 'landscape' ? scene.landscape : scene);
 
+// Bar units given to the map's download, build and first frame, next to one unit per task.
+const mapStageWeight = 6;
+
 // A single UI overlay shares the game's canvas; it never pauses page construction.
-export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryStartup, onComplete, preparedArt, logoTexture }: any) {
+// `stage` returns the map's own progress (0-1), or undefined when this opening shows no map.
+export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryStartup, onComplete, preparedArt, logoTexture, stage }: any) {
   const layer = app.stage.addChild(new Container({ label: 'opening-screen' }));
   layer.eventMode = 'static';
   const shade = layer.addChild(new Graphics());
@@ -103,6 +107,9 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
   };
   document.addEventListener('visibilitychange', resetVisibleTime);
   let firstCompleteRendered = false;
+  // The scene image has been part of a rendered frame, or its required request ended without one.
+  let sceneRendered = false;
+  let sceneUnavailable = false;
   let fadeAt;
   let lastVersion = -1;
   let stableFrames = 0;
@@ -143,9 +150,13 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
   retryButton.visible = false;
   problemButton.visible = false;
 
-  function drawProgress(completed, total) {
+  function drawProgress(state) {
+    const completed = state.done + (pageReady ? 1 : 0);
+    const mapStage = stage?.();
+    const ratio = mapStage === undefined ? completed / (state.total + 1)
+      : (completed + mapStageWeight * mapStage) / (state.total + 1 + mapStageWeight);
     // The fade can be canceled. The overlay disappears when opening completes.
-    displayedProgress = Math.max(displayedProgress, Math.min(completed / total, 0.99));
+    displayedProgress = Math.max(displayedProgress, Math.min(ratio, 0.99));
     const pixels = Math.floor(progressBarWidth * displayedProgress);
     if (pixels === lastPixels) return;
     fill.scale.x = progressBarWidth ? pixels / progressBarWidth : 0;
@@ -218,7 +229,7 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
     fill.position.set(barX, barY);
     progressBarWidth = barWidth;
     lastPixels = -1;
-    drawProgress(state.done + (pageReady ? 1 : 0), state.total + 1);
+    drawProgress(state);
     captionSurface.clear().roundRect(geometry.caption.x, geometry.caption.y,
       geometry.caption.width, geometry.caption.height, 7).fill(0x203b2a);
     label.position.set(geometry.label.x, geometry.label.y);
@@ -241,6 +252,7 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
     load(url, selectedScene.role === 'orders' ? 'nearest' : 'linear', required).then((texture) => {
       sceneRequests.delete(orientation);
       if (!texture || texture.destroyed || done) {
+        if (orientation === requiredOrientation) sceneUnavailable = true;
         if (!tasks && orientation === requiredOrientation && !done) { sceneFailed = true; markDirty(); }
         return;
       }
@@ -282,9 +294,14 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
     get blocking() { return !done && !revealedProblem; },
     get complete() { return done; },
     get completedArt() { return completedArt; },
+    // True once waiting longer cannot bring the scene image to the screen any sooner: it was
+    // rendered, it failed, or this overlay is closed, hidden or has no scene to show.
+    get artSettled() {
+      return done || !layer.visible || sceneRendered || sceneUnavailable || !selectedScene || (!load && !art[0].visible);
+    },
     cancel: dispose,
     setWorld(world, houseTarget?: { kind: string; instanceId: number } | null) {
-      // Called only after restoration/new-save creation has resolved. Lock the one
+      // Called once the save has been read or a new estate exists in memory. Lock the one
       // startup draw, including its selected gender or villa target, across resource retries.
       if (selectedScene || done || !world) return;
       const houseEntry = houseTarget?.kind && Object.hasOwn(houseLoadingScenes.houses, houseTarget.kind)
@@ -321,6 +338,7 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
       if (!problem && revealedProblem) { revealedProblem = false; layer.visible = true; markDirty(); }
     },
     afterRender() {
+      if (!done && layer.visible && art[0].visible) sceneRendered = true;
       const artReady = (art[0].visible || sceneFailed) && (art[1].visible || logoFailed);
       if (!done && !firstCompleteRendered && layer.visible && artReady) {
         firstCompleteRendered = true; shownMs = 0; lastTick = undefined;
@@ -338,7 +356,7 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
       const failed = state.failed.length > 0 || Boolean(startupProblem);
       const total = state.total + 1;
       const completed = state.done + (pageReady ? 1 : 0);
-      drawProgress(completed, total);
+      drawProgress(state);
       const caption = startupProblem?.title ??
         (failed ? t('boot.loading.failed') : t('boot.loading.progress', { completed, total }));
       if (caption !== lastCaption) { label.text = caption; lastCaption = caption; arrange(); markDirty(); }

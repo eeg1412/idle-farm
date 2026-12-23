@@ -66,7 +66,8 @@ try {
       scene.sync({...empty, decorations})
       const clock = {sample:()=>({second:hour*3600,dayKey:'2026-12-23',rate:1,sunrise:21600,sunset:64800})}
       const draw = () => scene.frame(now+=16, hour*3600000,clock,0,true)
-      draw()
+      // The first frames only compile. Wait for one that was drawn.
+      while (!draw()) await new Promise(requestAnimationFrame)
       if (kind==='tavern' && hour===9) {
         let release
         await new Promise(resolve => { release = waitForInnSign(resolve) })

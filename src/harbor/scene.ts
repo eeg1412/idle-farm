@@ -16,6 +16,7 @@ import {roofSignal} from './roof-signal'
 import {roofGlow} from './roof-glow'
 import {applyNaturalLighting,renderSunDirection,skylight} from './daylight'
 import {Atmosphere} from './atmosphere'
+import {DeferredPrograms,OpeningPrograms,type GpuProgram} from './program-warmup.ts'
 import {validPlacement} from '../game/production-lines.ts'
 import {isHouseKind,type HouseRoofColorId} from '../game/house-catalog.ts'
 import {buildTown,type Town} from './town'
@@ -72,6 +73,16 @@ const seaBlue=new T.Color(0x399dd3),moonBlue=new T.Color(0x183e76)
 // Unforced map frames are paced to 60 per second on a fixed grid of due times.
 // A frame up to this early still counts, so 60 Hz timing jitter never drops one.
 const frameInterval=1000/60,frameSlack=4
+// About as many steps as buildTown() yields. It only paces the progress bar.
+const townSteps=110
+// Report the steps of one builder as its share of the whole startup.
+function* share<R>(work:Generator<void,R,void>,steps:number,from:number,to:number):Generator<number,R,void>{
+ for(let n=1;;n++){
+  const step=work.next()
+  if(step.done)return step.value as R
+  yield from+(to-from)*Math.min(1,n/steps)
+ }
+}
 export class Harbor {
  private readonly host:SharedThreeHost
  scene=new T.Scene()
@@ -110,6 +121,12 @@ export class Harbor {
  backdrop!:Backdrop
  private readonly atmosphere=new Atmosphere()
  private prepareOutputs=true
+ // Set until the map has been drawn once: compile without drawing first.
+ private opening?:OpeningPrograms
+ // Programs the first frame did not need, compiled while the map runs.
+ private deferred?:DeferredPrograms
+ // 0-1, how much of the first frame is ready. 1 once it has been drawn.
+ openingProgress=0
  layoutDirty=true
  private planned?:unknown[]
  private prewarming=true
@@ -178,28 +195,29 @@ export class Harbor {
  private constructor(host:SharedThreeHost){
   this.host=host
  }
+ // Yields the share of the work done so far.
  static *startup(host?:SharedThreeHost){
   host??=getSharedThreeHost()
-  yield
+  yield .02
   const map=new Harbor(host)
-  map.land=yield* buildTown()
-  yield
+  map.land=yield* share(buildTown(),townSteps,.02,.55)
+  yield .55
   map.cars=traffic()
   const passages=new PassageBook()
   map.visits=new ParkingVisits(Math.random,passages)
-  yield
-  yield* map.visits.prepareStatic()
-  yield
+  yield .58
+  yield* share(map.visits.prepareStatic(),4,.58,.72)
+  yield .72
   map.fx=life()
-  yield
+  yield .75
   map.crew=townspeople(addresses,passages)
-  for(const site of addresses){
-   yield
-   map.buildings.push(map.createBuilding(site))
+  for(let i=0;i<addresses.length;i++){
+   yield .78+.18*i/addresses.length
+   map.buildings.push(map.createBuilding(addresses[i]))
   }
-  yield
+  yield .96
   map.attachRenderer()
-  yield
+  yield 1
   return {scene:map,host}
  }
  // No yields between reading the current renderer/profile and subscribing
@@ -220,6 +238,7 @@ export class Harbor {
   Object.assign(sh.camera,{left:-68,right:68,top:68,bottom:-68,near:.5,far:345})
   sh.camera.updateProjectionMatrix(); sh.bias=-.000074;sh.normalBias=0
   this.setupRenderer()
+  this.opening=new OpeningPrograms(this.renderer)
   this.rim.position.set(24,25,-36)
   this.scene.add(this.light,this.light.target,this.sky,this.rim)
   this.backdrop.fixed(this.land.root,this.houses.fixed.root,this.production.rigs.fixed.root)
@@ -290,12 +309,19 @@ export class Harbor {
  // Shadow and pipeline settings of the current shared renderer.
  private setupRenderer(){
   const r=this.renderer
-  this.prepareOutputs=true
+  this.restartPrograms()
   this.applyRendererState()
   this.backdrop.multisample=this.graphics.antialias
   this.syncGraphicsLighting()
   const res=Math.min(this.graphics.shadowSize,r.capabilities.maxTextureSize)
   this.light.shadow.mapSize.set(res,res)
+ }
+ // Programs belong to one renderer and one context. A map already on screen
+ // redraws at once and only queues the rest again.
+ private restartPrograms(){
+  this.prepareOutputs=true
+  this.deferred=undefined
+  if(this.opening)this.opening=new OpeningPrograms(this.renderer)
  }
  private syncReplacedRenderer(r:T.WebGLRenderer){
   this.pendingRendererSync=false
@@ -316,7 +342,7 @@ export class Harbor {
  private restoreAfterContextLoss(){
   this.pendingContextRestore=false
   this.contextLost=false
-  this.prepareOutputs=true
+  this.restartPrograms()
   this.atmosphere.dispose()
   this.probe.dispose()
   this.probe=skylight(this.renderer)
@@ -458,6 +484,8 @@ export class Harbor {
  }
  suspendForInterior(){
   this.suspendedForInterior=true
+  // The return from a house has no loading screen of its own. Draw at once.
+  this.opening=undefined
   this.stopPlacementFocus()
   this.releaseViewTargets()
   this.flag=false
@@ -987,6 +1015,11 @@ export class Harbor {
   if(this.contextLost||(!force&&!this.flag&&now<this.needed-frameSlack))return false
   this.viewTargetsReleased=false
   if(this.graphicsPending)this.applyGraphics()
+  if(this.opening){
+   // Nothing is on screen yet. Do not fade the light or the weather in.
+   force=true
+   if(!this.advanceOpening())return false
+  }
   const session=mapPerformanceSession()
   if(!session)return this.drawFrame(now,clock,sample,rain,force)
   // 各 pass 共用一份计数，保留 Three 的 render.frame 和外层已有的累计值。
@@ -994,22 +1027,38 @@ export class Harbor {
   if(autoReset)info.reset()
   const {calls,triangles,points,lines}=info.render
   const start=performance.now()
-  let completed=false
+  let completed=false,drawn=false
   try{
    info.autoReset=false
-   this.drawFrame(now,clock,sample,rain,force)
+   drawn=this.drawFrame(now,clock,sample,rain,force)
    completed=true
   }finally{
    info.autoReset=autoReset
    if(!completed)invalidateMapTimer()
   }
+  if(!drawn)return false
   const r=info.render
   if(session===mapPerformanceSession()&&!this.contextLost)
    session.listener.frame(performance.now()-start,r.calls-calls,r.triangles-triangles,r.points-points,r.lines-lines)
   return true
  }
- private drawFrame(now:number,clock:number,sample:any,rain:number,force:boolean){
-  this.frameProbe.begin(now)
+ private linkProgram=(program:GpuProgram)=>this.backdrop.link(program)
+ // Compile the first frame's programs a slice at a time. True when the frame
+ // can be prepared, for the first time or again to draw it.
+ private advanceOpening():boolean{
+  const opening=this.opening!,direct=this.backdrop.direct
+  const ready=opening.advance(this.backdrop.cache,this.linkProgram)
+  if(this.backdrop.direct!==direct)opening.restart()
+  this.openingProgress=Math.max(this.openingProgress,opening.progress)
+  if(!ready)this.flag=true
+  return ready
+ }
+ // False if the frame was only prepared, while its programs still compile.
+ private drawFrame(now:number,clock:number,sample:any,rain:number,force:boolean):boolean{
+  // Compiling would count as frame cost. Measure the map once that is over.
+  const probing=!this.prepareOutputs&&!this.deferred
+  if(probing)this.frameProbe.begin(now)
+  const {lastFrame,needed,averageFrame}=this
   const elapsed=now-this.lastFrame
   if(elapsed>0&&elapsed<90)this.averageFrame+=.05*(elapsed-this.averageFrame)
   // Advance the due time by one interval, so 144 Hz alternates two and three
@@ -1147,19 +1196,43 @@ export class Harbor {
    previewLamp(ghost.root)
   }
   bakeLampShadows(this.renderer)
+  const lantern=this.crew.lantern(),{flashes}=this.visits
+  const lamps=this.land.lightPower>0||this.night>.001?this.collectLamps:undefined
+  if(this.opening){
+   // Actors, lamps and the light may have changed since the last attempt.
+   // Draw only if this very frame needs no further program.
+   const jobs=this.backdrop.drawJobs(c,lantern,flashes,lamps)
+   if(this.atmosphere.draws(day.twilight,r))jobs.push(...this.atmosphere.programJobs())
+   const ready=this.opening.cover(jobs,this.backdrop.cache)
+   this.openingProgress=Math.max(this.openingProgress,this.opening.progress)
+   if(!ready){
+    // The map has not been shown. Leave the pacing, the view and the roof
+    // signals as they are before a first frame.
+    this.lastFrame=lastFrame;this.needed=needed;this.averageFrame=averageFrame
+    this.backdrop.forgetView()
+    for(const {signal} of this.visibleBuildings)signal.updated=0
+    this.flag=true
+    return false
+   }
+  }
   this.backdrop.draw(c,now,this.cx,this.cz,this.bg,shadowMotion,this.averageFrame,
-    this.crew.lantern(),this.visits.flashes,this.land.lightPower>0||this.night>.001?this.collectLamps:undefined,
-    shadowSpeed)
+    lantern,flashes,lamps,shadowSpeed)
   this.atmosphere.draw(this.renderer,day.twilight,n,r)
+  // A context lost during this draw is replaced before anything was shown.
+  if(this.opening&&!this.renderer.getContext().isContextLost())this.opening=undefined
+  if(!this.opening)this.openingProgress=1
   if(this.prepareOutputs){
-   this.backdrop.prepareOutputs(c)
-   this.atmosphere.prepare(this.renderer)
+   this.deferred=new DeferredPrograms(this.renderer,[...this.backdrop.prepareOutputs(c),...this.atmosphere.programJobs()])
    this.prepareOutputs=false
+  }else if(this.deferred){
+   // The full scene path has no bake: it returns the camera itself.
+   const busy=moved||!!snapshot&&snapshot!==c
+   if(this.deferred.step(busy,this.backdrop.cache,this.linkProgram))this.deferred=undefined
   }
   // Invalidate after draw so the next prepare can rebuild the affected street blocks.
   this.releaseDriveways()
   const finished=performance.now()
-  this.frameProbe.end(finished)
+  if(probing)this.frameProbe.end(finished)
   if(this.prewarming)this.prewarm(moved,!snapshot&&!force&&finished-now<=prewarmSpare)
   return true
  }

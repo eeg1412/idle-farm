@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { graphicsProfile, onGraphicsChange, type GraphicsProfile } from '../platform/graphics.ts'
+import { identifyGpu } from '../platform/graphics-detect.ts'
 
 export type SharedRendererBox = {
   x: number
@@ -105,6 +106,8 @@ class SharedThreeHostImpl implements SharedThreeHost {
         next.powerPreference !== this.activePowerPreference ||
         next.shadowFilter !== this.activeShadowFilter
     })
+    // 自动画质在首帧与场景构建之前按显卡定初始档。放在订阅之后，档位变化才会计入 rebuildPending。
+    identifyGpu(this._renderer)
   }
 
   get renderer(): T.WebGLRenderer {

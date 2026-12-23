@@ -40,8 +40,8 @@ function plotTurn({kind,turn},{x,z}){
 
 // The UI canvas stage owns all controls, dialogs, badges and tutorial overlays.
 // Only contextual indicators are projected. Building hits use the model itself.
-export async function harborFactory(sharedHost?:SharedThreeHost){
- const {scene,host}=await runStartup(Harbor.startup(sharedHost))
+export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProgress?:(value:number)=>void}){
+ const {scene,host}=await runStartup(Harbor.startup(sharedHost),options?.onProgress)
  let preview:ReturnType<typeof decorationCards>
  let committing:object|null=null
  let inInterior=false
@@ -620,6 +620,7 @@ export async function harborFactory(sharedHost?:SharedThreeHost){
    focus(id){const b=scene.buildings.find(b=>b.id===id);if(b){scene.focus(b.x,b.z);markDirty()}},
    height:H,update,suspend,pauseAnimations:pause,
    get openingReady(){return openingReady},
+   get openingProgress(){return scene.openingProgress},
    get needsRendererRestore(){return scene.needsRendererRestore},
    get suspendedForInterior(){return inInterior},
    get renderer(){return host.renderer},

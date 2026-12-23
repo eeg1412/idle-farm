@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {localRadiance} from './local-radiance.ts'
+import {everyJob,type ProgramJob} from './program-warmup.ts'
 
 // Follow the actor's hierarchy without adding an unshadowed scene light.
 export class LocalEmitter extends T.Object3D {
@@ -242,8 +243,22 @@ export class LocalLightPass {
   this.gains.frustumCulled=this.base.frustumCulled=this.lamps.frustumCulled=false
   this.scene.add(this.base,this.lamps,this.gains)
  }
- prepare(r:T.WebGLRenderer){
-  r.compile(this.scene,this.camera)
+ // Every draw of this pass, for each kind of output.
+ outputJobs(outputs:readonly boolean[]):ProgramJob[]{
+  return everyJob(this.scene,this.camera,outputs)
+ }
+ // The draws of one frame: staticMask() and overlay(), or render().
+ drawJobs(masked:boolean):ProgramJob[]{
+  const {scene,camera,base,lamps,gains}=this
+  return masked
+   ?[{scene,camera,object:lamps,offscreen:true},{scene,camera,object:gains,offscreen:false}]
+   :[{scene,camera,object:base,offscreen:false},{scene,camera,object:lamps,offscreen:false}]
+ }
+ // Whether render() will capture. Keeps the target it had to try.
+ capturable(r:T.WebGLRenderer):boolean{
+  if(!this.count||r.getRenderTarget()!==null)return false
+  this.allocate(r)
+  return this.target!==undefined
  }
  get captured(){return this.count>0&&this.target!==undefined}
  setMaxSteps(steps:number):void{

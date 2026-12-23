@@ -2,6 +2,12 @@
 
 按实际源码接入、构建和交付结果维护；未运行的验收不得记为通过。用户重新报告的问题应重新打开。
 
+## 2026-12-23 集成显卡首次加载
+
+- [ ] 用户反馈集成显卡设备首次加载只有 LOGO 与进度条，没有背景图，长时间卡住才进入，并指出首次没有存档。用户同意五项修改，集成显卡从低画质起步。见[任务卡](tasks/2026-12-23-first-load.md)。
+- 已接入：读档后立即选背景图（`main.ts` 的 `prepareOpening`）；背景图显示后才构建地图；进度条计入地图进度；首帧只编译所需着色器，其余在首帧后逐个编译（`program-warmup.ts`）；集成显卡初始低档并可逐档试升（`graphics-detect.ts`）。
+- PM 已核对差异，执行 `npm run build` 退出码 0。待验收：集成显卡设备首次加载的背景图、进度条与总耗时，低档起步后的升档，3070 进入游戏后的流畅度。未运行测试、类型检查或预览。
+
 ## 2026-12-23 建造菜单房屋提升为装饰左侧同级页签
 
 - [ ] 用户要求将建造菜单中的「房屋」分类挪到与「装饰」同级且位于「装饰」左侧，成为一个独立顶层 tab 分类。B1 `build-menu-core` 负责 `src/game/production-lines.ts`、`src/harbor/visitor-walk.ts`、`src/view/production-pages.ts`、`tests/view-pages-regressions.test.js`，B2–B4 分别负责 12 种语言包的 `src/locales/*/harbor.ts`，均为独立新上下文，已交还。

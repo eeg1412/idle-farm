@@ -633,6 +633,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     ? harborInput.load : undefined;
   let harborLoadPromise: Promise<any> | undefined;
   let harborLoadFailed = false;
+  // Build progress (0-1) of the running or finished load; undefined until its module has arrived.
+  let harborBuildProgress: number | undefined;
+  // Set while a map build waits for the opening art to reach the screen.
+  const harborArtWaitMs = 4000;
+  let releaseHarborBuild: (() => void) | undefined;
   // New-estate introduction ({ stage: 'speech' | 'spotlight', session }) and task explanation
   // ({ taskId, session }); both draw through one onboarding overlay mount.
   let intro;
@@ -1055,7 +1060,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   async function retryOpeningResources() {
     // Failed Assets promises are explicitly removed before a fresh request. Successful
     // page/animation textures retain their normal bounded/pinned cache ownership.
-    await openingTasks.settlePending();
+    // Without a world, a failed startup is retried at once: the early map load may still be building.
+    if (world) await openingTasks.settlePending();
     const failedKeys = new Set(openingTasks.snapshot().failed.map((task) => task.key));
     const failed = [...failedImages].filter((url) => failedKeys.has('image:' + url));
     await Promise.allSettled(failed.map((url) => {
@@ -1080,7 +1086,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   openingScreen = createLoadingScreen(app, {
-    tasks: openingTasks, load: loadOpeningImage, markDirty, retry: retryOpeningResources,
+    tasks: openingTasks, load: loadOpeningImage, markDirty, retry: retryOpeningResources, stage: harborStage,
     retryStartup: () => saveManagement.retryInitialization?.(),
     onComplete: () => {
       harborReturn = undefined;
@@ -1149,6 +1155,32 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     harborOpening.pageState(Boolean(harborMountFn && world && !status?.busy && !harborLoadFailed), undefined);
   }
 
+  // The map's share of the opening: download, build, then the shaders of its first frame.
+  function harborStage() {
+    if ((!harborLoader && !harborMountFn) || activeHouse || houseRoutePending()) return undefined;
+    const downloaded = harborMountFn || harborBuildProgress !== undefined ? 1 : 0;
+    const built = harborMountFn ? 1 : harborBuildProgress ?? 0;
+    return 0.1 * downloaded + 0.45 * built + 0.45 * (estateMap?.openingProgress ?? 0);
+  }
+
+  const openingArtSettled = () => (harborOpening ?? openingScreen).artSettled;
+
+  // Resolves once the current opening art is on screen or cannot appear, at most 4 seconds later.
+  // The ticker checks it, so a rendered image has had a whole frame to reach the display.
+  function openingArtShown() {
+    if (openingArtSettled()) return Promise.resolve();
+    return new Promise<void>((resolve) => {
+      const release = () => {
+        clearTimeout(timer);
+        if (releaseHarborBuild === release) releaseHarborBuild = undefined;
+        resolve();
+      };
+      // Runs while the page is hidden too; the build itself then pauses until it is visible.
+      const timer = setTimeout(release, harborArtWaitMs);
+      releaseHarborBuild = release;
+    });
+  }
+
   function ensureHarborLoaded(force = false) {
     if (harborMountFn) return Promise.resolve(harborMountFn);
     if (!harborLoader) return undefined;
@@ -1157,9 +1189,18 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     harborLoadFailed = false;
     syncHarborOpeningState();
     const runLoad = async () => {
-      const mountFn = await harborLoader();
-      if (typeof mountFn !== 'function') throw new Error('大地图加载失败');
-      return mountFn;
+      harborBuildProgress = undefined;
+      try {
+        const mountFn = await harborLoader({
+          ready: openingArtShown(),
+          onProgress: (value) => { harborBuildProgress = Math.max(harborBuildProgress ?? 0, clamp(value, 0, 1)); },
+        });
+        if (typeof mountFn !== 'function') throw new Error('大地图加载失败');
+        return mountFn;
+      } finally {
+        // A failed download leaves the wait and its timer behind.
+        releaseHarborBuild?.();
+      }
     };
     const activeTasks = harborTasks?.active ? harborTasks : openingTasks.active ? openingTasks : undefined;
     const pending = (activeTasks ? activeTasks.run('harbor:module', runLoad) : runLoad())
@@ -1215,7 +1256,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const logoTexture = preparedArt ? undefined : completedArt?.textures?.logo;
     harborTasks = createLoadingTasks(markDirty);
     harborOpening = createLoadingScreen(app, {
-      preparedArt, logoTexture, tasks: harborTasks,
+      preparedArt, logoTexture, tasks: harborTasks, stage: harborStage,
       load: (url, scaleMode = 'linear', required = true) => {
         const tasks = harborTasks;
         const key = 'image:' + url;
@@ -1274,6 +1315,15 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       syncLinePreviews();
     }
     markDirty();
+  }
+
+  // Startup, before offline settlement and the first commit: lock the opening art and start its
+  // download together with the map's. A direct house link loads no map. Repeated calls do nothing.
+  function prepareOpening(nextWorld) {
+    if (openingScreen.complete || !nextWorld) return;
+    const house = routedHouse(nextWorld);
+    openingScreen.setWorld(nextWorld, house);
+    if (!house) void ensureHarborLoaded();
   }
 
   function requestHarborLoad() {
@@ -7460,11 +7510,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     );
   }
 
-  function directHouseTarget(w) {
-    if (pendingHouseRoute == null || !w || status?.busy || w.introPending === true || intro ||
+  // The placed house a direct link opens in `w`, which may not be committed yet.
+  function routedHouse(w) {
+    if (pendingHouseRoute == null || !w || w.introPending === true || intro ||
         current !== homePage || modal || pendingModal || navigationMenu || centerModalActive()) return null;
     return w.decorations?.find((d) => d.instanceId === pendingHouseRoute && isHouseKind(d.kind)) ?? null;
   }
+
+  const directHouseTarget = (w) => (status?.busy ? null : routedHouse(w));
 
   function consumePendingHouseRoute() {
     if (pendingHouseRoute == null || building || applyingRoute || harborReturn || !world || status?.busy ||
@@ -9171,6 +9224,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   document.addEventListener?.('pointermove', markDirty, { passive: true, capture: true });
   app.ticker.add(() => {
     if (document.hidden) return;
+    if (releaseHarborBuild && openingArtSettled()) releaseHarborBuild();
     if (notices || floating) drawFeedback();
     const now = performance.now();
     if (harborReturn === 'presented' && sceneReady() && world && !status?.busy &&
@@ -9508,7 +9562,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     go, toast, float, dialog: setDialog, close: closeDialog, dismiss: dismissDialog, resize, resetSession, isImportingSave,
     showGameUpdate,
     merchantBatchChanged, hasMerchantRefreshNotice,
-    beginOfflineOpening, cancelOfflineOpening,
+    beginOfflineOpening, cancelOfflineOpening, prepareOpening,
     get loading() { return openingBlocked(); },
     resumeScene() {
       if (!sceneResumePending || document.hidden) return;

@@ -579,6 +579,8 @@ async function initialize(recovery?) {
     initializeAccountSeed(base);
     // Offline order generation reads recorded capacity; saves from before it start empty.
     recordOrderCapacity(base);
+    // Start the opening art and the map before settlement and the first save are done.
+    view.prepareOpening(base);
     await settleOffline(base, now, anchor);
   } catch (error) {
     if (error.code === 'revision-conflict') { staleSave(); return; }
@@ -920,7 +922,15 @@ const view = createGameView(app, dispatch, () => {
       if (message || toast) view.toast(message || toast);
     });
   }
-}, window, saveManagement, audio, { load: () => import('./harbor/interface.ts').then((mod) => mod.harborFactory()) });
+}, window, saveManagement, audio, {
+  // The module downloads at once; building waits until the opening art is on screen.
+  async load({ ready, onProgress }) {
+    const mod = await import('./harbor/interface.ts');
+    onProgress(0);
+    await ready;
+    return mod.harborFactory(undefined, { onProgress });
+  },
+});
 productionViewReady = true;
 
 window.addEventListener('resize', requestViewportResize);

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import type {Twilight} from './day-cycle'
+import {everyJob,type ProgramJob} from './program-warmup.ts'
 
 // Display-space endpoints. Each channel has gain + lift <= 1, and the
 // weights below form a convex mix with the unfiltered picture.
@@ -39,15 +40,21 @@ export class Atmosphere {
  prepare(r:T.WebGLRenderer){
   r.compile(this.scene,this.camera)
  }
+ // The filter only ever draws to the default framebuffer.
+ programJobs():ProgramJob[]{
+  return everyJob(this.scene,this.camera,[false])
+ }
+ draws({dawn,sunrise,sunset,dusk}:Twilight,rain:number):boolean{
+  return !!(dawn+sunrise+sunset+dusk)||!!rain
+ }
  private mix(tint:typeof mist,weight:number){
   this.gain.addScaledVector(tint.gainDelta,weight)
   this.lift.addScaledVector(tint.lift,weight)
  }
  draw(r:T.WebGLRenderer,twilight:Twilight,night:number,rain:number):void{
-  if(r.getRenderTarget()!==null)return
+  if(r.getRenderTarget()!==null||!this.draws(twilight,rain))return
   const {dawn,sunrise,sunset,dusk}=twilight
   const envelope=dawn+sunrise+sunset+dusk
-  if(!envelope&&!rain)return
 
   this.gain.set(1,1,1)
   this.lift.set(0,0,0)

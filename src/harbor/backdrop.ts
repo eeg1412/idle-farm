@@ -5,6 +5,7 @@ import {LocalLightPass,type LocalEmitter} from './local-light-pass'
 import {captureSunResponse,prepareSunReceivers,prepareDirectSunReceivers,releaseSunReceivers,watchLiveSunReceivers} from './sun-response'
 import {SunShadow,pixelShift,type ShadowMotion} from './sun-shadow'
 import {composite,seedShadow,vertexShader} from './backdrop-shaders'
+import {everyJob,visibleJobs,type GpuProgram,type ProgramJob} from './program-warmup.ts'
 
 const worldCenter=new T.Vector3(),worldBox=new T.Box3()
 let activePass:LocalLightPass|null=null
@@ -70,6 +71,9 @@ export class Backdrop {
  private readonly sun:SunShadow
  private receiversDirty=true
  get sunStrength(){return this.sun.strength}
+ // The full scene path is in use because the driver rejected the cache.
+ get direct(){return this.disabled}
+ get cache(){return this.target}
  private uniforms={
   colorMap:{value:null as T.Texture|null},depthMap:{value:null as T.Texture|null},
   shadeMap:{value:null as T.Texture|null},combined:{value:null as T.Texture|null},
@@ -179,30 +183,53 @@ export class Backdrop {
   this.invalidate()
  }
  live(...objects:T.Object3D[]){this.dynamicRoot.add(...objects)}
- // After the first presentation the static root is detached, the real
- // lights and moving batches exist, and the default framebuffer is bound.
- // r180 keys programs by output colour space even for an sRGB texture, and
- // compile() also reaches hidden meshes. Submit both variants once, before
- // the street lamps switch or a hidden mesh first appears. A variant that
- // the presentation already linked costs only its key lookup.
- prepareOutputs(camera:T.OrthographicCamera){
-  const {r,scene,target,localLights}=this
+ // After the first presentation the static root is detached and the real
+ // lights and moving batches exist. r180 keys programs by output colour
+ // space even for an sRGB texture. List both variants, hidden meshes too, so
+ // they exist before the street lamps switch or a hidden mesh first appears.
+ // A variant that is already linked costs only its key lookup.
+ prepareOutputs(camera:T.OrthographicCamera):ProgramJob[]{
+  const {localLights}=this
   prepareDirectSunReceivers(this.dynamicRoot)
-  // compile() never draws, so the cache can supply the offscreen colour space
-  // without losing its baked pixels. Without a cache any target will do.
-  const offscreen=target??new T.WebGLRenderTarget(1,1)
-  try{
-   // Finish with the output in use, which leaves its programs current.
-   for(const output of localLights.captured?[null,offscreen]:[offscreen,null]){
-    r.setRenderTarget(output)
-    r.compile(scene,camera)
-    localLights.prepare(r)
-   }
-  }finally{
-   r.setRenderTarget(null)
-   if(!target)offscreen.dispose()
-  }
+  // Finish each mesh with the output in use, which leaves its program current.
+  const outputs=[!localLights.captured,localLights.captured]
+  return [...everyJob(this.scene,camera,outputs),...localLights.outputJobs(outputs)]
  }
+ // Everything the next draw() renders, with the output it goes to. Call it
+ // after prepare() and with the arguments of that draw(). Nothing is drawn and
+ // the cache stays dirty, so draw() still bakes it in full.
+ drawJobs(c:T.OrthographicCamera,lantern?:LocalEmitter,flashes?:readonly LocalEmitter[],
+          collect?:(pass:LocalLightPass)=>void):ProgramJob[]{
+  const {scene,localLights,disabled}=this
+  // Both change the program keys. draw() repeats them without effect.
+  this.prepareReceivers()
+  prepareDirectSunReceivers(this.dynamicRoot)
+  const camera=disabled?c:this.aligned
+  let masked=false,captured=false
+  if(collect||lantern||flashes?.length){
+   this.gatherLamps(camera,collect,lantern,flashes)
+   masked=!disabled&&this.sun.strength<=0&&this.staticLamps(lantern,flashes)
+   captured=!masked&&localLights.capturable(this.r)
+  }
+  // The bake always goes to the offscreen cache. Without one the static root
+  // is drawn together with everything else.
+  const jobs=[
+   ...visibleJobs(scene,this.staticRoot,disabled?c:this.camera,!disabled||captured),
+   ...visibleJobs(scene,this.dynamicRoot,camera,captured)
+  ]
+  if(!disabled)jobs.push({scene,camera,object:this.layer,offscreen:captured})
+  if(masked||captured)jobs.push(...localLights.drawJobs(masked))
+  return jobs
+ }
+ // The first use of a program outside draw(). If the driver rejects one that
+ // the cache needs, switch to the full scene path just as a failed bake does.
+ link(program:GpuProgram){
+  const before=this.disabled
+  program.getUniforms()
+  if(this.disabled&&!before)this.disableCache()
+ }
+ // Nothing was drawn since prepare(). Do not take the next view for a zoom.
+ forgetView(){this.lastZoom=0}
  // Free transient offscreen render targets and static sun shadow while
  // suspended (e.g. inside a house interior). Keeps disabled state and
  // persistent geometries/materials intact so resume rebakes in one frame.
@@ -320,6 +347,19 @@ export class Backdrop {
   // especially visible when a shadow refresh precedes a cached frame.
   if(shadows&&T.REVISION==='180')r.info.render.frame++
  }
+ private gatherLamps(camera:T.OrthographicCamera,collect?:(pass:LocalLightPass)=>void,
+                     lantern?:LocalEmitter,flashes?:readonly LocalEmitter[]){
+  this.localLights.begin(camera)
+  collect?.(this.localLights)
+  if(lantern)this.localLights.addEmitter(lantern)
+  if(flashes)for(const flash of flashes)this.localLights.addEmitter(flash)
+ }
+ // Only fixtures are lit and nothing that moves changes what they reach.
+ private staticLamps(lantern?:LocalEmitter,flashes?:readonly LocalEmitter[]):boolean{
+  if(!this.localLights.active||lantern||flashes?.length)return false
+  this.dynamicRoot.updateMatrixWorld()
+  return !writesDepthNearLamps(this.dynamicRoot,this.localLights)
+ }
  // Use the final, pixel-aligned view. Its depth contains both the cached
  // buildings and the current pose of every car, pedestrian and moving rig.
  private present(camera:T.OrthographicCamera,collect?:(pass:LocalLightPass)=>void,
@@ -330,25 +370,25 @@ export class Backdrop {
    this.renderPass(camera)
    return
   }
-  this.localLights.begin(camera)
-  collect?.(this.localLights)
-  if(lantern)this.localLights.addEmitter(lantern)
-  if(flashes)for(const flash of flashes)this.localLights.addEmitter(flash)
+  this.gatherLamps(camera,collect,lantern,flashes)
   // At night the backdrop already holds the shaded surface colours. Daytime
   // sunlight needs the combined shadow map, so use the final image instead.
   const source=!this.disabled&&!u.sunlit.value?this.target:undefined
-  if(source&&this.localLights.active&&!lantern&&!flashes?.length){
-   this.dynamicRoot.updateMatrixWorld()
-   if(!writesDepthNearLamps(this.dynamicRoot,this.localLights)){
-    const mask=this.localLights.staticMask(this.r,source,u.rect.value,u.depthOffset.value)
-    if(mask){
-     this.renderPass(camera)
-     this.localLights.overlay(this.r,mask)
-     return
-    }
+  if(source&&this.staticLamps(lantern,flashes)){
+   const mask=this.localLights.staticMask(this.r,source,u.rect.value,u.depthOffset.value)
+   if(mask){
+    this.renderPass(camera)
+    this.localLights.overlay(this.r,mask)
+    return
    }
   }
   this.localLights.render(this.r,()=>this.renderPass(camera),source,u.rect.value,u.depthOffset.value)
+ }
+ private prepareReceivers(){
+  if(!this.receiversDirty)return
+  if(this.disabled)prepareDirectSunReceivers(this.staticRoot)
+  else prepareSunReceivers(this.staticRoot)
+  this.receiversDirty=false
  }
  private drawDirect(camera:T.OrthographicCamera,bg:T.Color,collect?:(pass:LocalLightPass)=>void,
                     lantern?:LocalEmitter,flashes?:readonly LocalEmitter[]){
@@ -357,10 +397,7 @@ export class Backdrop {
   layer.visible=false
   scene.background=bg
   if(!this.staticRoot.parent)scene.add(this.staticRoot)
-  if(this.receiversDirty){
-   prepareDirectSunReceivers(this.staticRoot)
-   this.receiversDirty=false
-  }
+  this.prepareReceivers()
   r.shadowMap.needsUpdate=this.sun.strength>0||!light.shadow.map
   this.present(camera,collect,lantern,flashes)
  }
@@ -380,10 +417,7 @@ export class Backdrop {
   const day=sun.strength>0
   // Register the same material programs on the first bake, even at night.
   // Only captureSunResponse and the composite's sunlit flag switch at dawn.
-  if(this.receiversDirty){
-   prepareSunReceivers(this.staticRoot)
-   this.receiversDirty=false
-  }
+  this.prepareReceivers()
   this.dynamicRoot.visible=false
   const dynamic=sun.beginBake()
   r.shadowMap.needsUpdate=day||!sun.baked.map
