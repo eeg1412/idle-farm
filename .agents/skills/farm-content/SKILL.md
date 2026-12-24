@@ -50,6 +50,8 @@ description: 新增或修改《放置农场》的作物、牲畜、鱼类、矿�
 
 ## 物品图标与选择图（新 ID 通用）
 
+执行者是 Gemini 时，图标与选择图一律用 nano banana 输出原生透明通道，禁止抠图，见 [Gemini 生图](../../../docs/development.md#gemini-生图)。
+
 - 物品图标：96×96 透明 `assets/source/items/overrides/<ID>.png`，在 `assets/source/items/overrides.json` 登记；不改 08「图标格序」。先生成 `game-data.json`，再运行图标导出器（它从 game-data 找追加 ID），产出 `public/wiki/icons/<ID>.webp`。该图同时用于仓库、产物栏、三维收集箱、矿车货物、料坊与工房传送带、完工飘字和产线管理页的紧凑卡与瓷砖。
 - 选择图（仅 L／F）：用 `image_gen` 独立生成牲畜普通抬头站立、鱼游动姿态的透明全身 PNG，存为 `assets/source/art/choices/<livestock|fish>-<ID>.png`，运行 `node scripts/export-choice-icons.mjs <livestock|fish> <ID>` 导出 `public/ui-icons/<livestock|fish>-<ID>.webp`（96×96 透明），登记写入 `assets/source/art/choices/registration.json`。源图带透明通道、四角完全透明、主体不贴边；该 ID 须先由第 2 步写入 `game-data.json`，否则导出脚本拒绝。导出时源图与成品的 sha256 写入登记，`npm run art:check` 校验该登记。选择图用于品种选择网格，与同类已有选择图保持脸型、毛色、比例统一。细则见 [new-livestock.md](references/new-livestock.md) 与 [new-fish.md](references/new-fish.md)。
 

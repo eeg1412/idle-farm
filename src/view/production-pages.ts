@@ -1761,7 +1761,7 @@ export function drawPlotChoices(dlg,plot,returnKind) {
     dlg.local.indexKeyboard = 0;
     dlg.local.scroll = 0;
     dlg.refresh();
-  }, {style:'segmented', sticky:true, guides:{ houseTab: 'build.tab.house' }});
+  }, {style:'segmented', sticky:true, uniformLabel:true, guides:{ houseTab: 'build.tab.house' }});
   // Every tab lists cards like the decorations: picture, name, then price.
   const pick = item => item.onClick();
   const drawDecorationCards = kinds => {

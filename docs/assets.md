@@ -138,11 +138,13 @@ L02 仓库牛奶使用奶桶图：规范透明 96px PNG 持久保存在 `assets/
 
 竖版 CG 采用纵向近景构图。顶部 Logo 和底部进度控件避开脸部；横屏时 Logo 置于左上角，进度控件在底部居中、宽度不超过 520px；竖屏时 Logo 居中，宽度以全部竖版 CG 中最高的脸部上缘为限。Logo 与进度控件的位置和大小只由视口决定，与抽中的角色、显示横版还是竖版、图是否已到达无关，加载过程中不跳变；竖版图暂代横屏显示时，裁切下移使脸部位于 Logo 下方。画面边缘可裁切身体与环境。Logo 区域保留窗、天光等自然环境。`loading-layout.ts` 为运行与静态渲染共享几何，manifest 登记实际尺寸与 faceBounds。分别对照角色身份、源图、成品及四尺寸开屏画面审图，运行验收单列。[原 22 套开屏审图](art-reviews/2026-11-20-solo-manager-loading.md) · [订单男女新设计审图](art-reviews/2026-11-22-order-art-redesign-v2.md)
 
+[人物全身立绘](Pixel-Characters-Complete-Pack/立绘/)按编号分目录保存。订单和商业管理员分别在 `12_订单管理` 和 `14_商业管理`，夜班双人原稿在 [15_夜班代工机器人](Pixel-Characters-Complete-Pack/立绘/15_夜班代工机器人/robot-night-shift.png)。机器人单人高清半身图保留在 `assets/source/art/managers/robot/`。
+
 订单两张开屏原画位于 `assets/source/art/loading/solo/orders/redesign-v2/{female,male}-scene-v3.png`，均为 1024×1536 独立完整场景，各自以对应人物全身立绘作为身份输入。茜梨在室外突风中抬手压住帽子，另一手抓住包裹的蓝签；奥林在乡路篷车旁系稳货物的防雨罩。两场景分别呈现茜梨护好货物的细心和奥林守住交付承诺的耐心。`src/content/loading-scenes.json` 分别登记发布图 `art/loading/scenes/orders-female.webp` 和 `art/loading/scenes/orders-male.webp`，faceBounds 按各自新原画登记。
 
-茜梨以 `assets/source/art/managers/orders/anime/female-{smile,happy,angry,sad}.png` 四张全身原图导出胸像。角色页和管理员列表按岗位、性别与表情读取 `public/art/managers/portraits/orders/{gender}-{expression}.webp`；窗口背景为 `public/art/managers/backgrounds/orders.webp`。[茜梨原画及导出记录](../assets/source/art/managers/orders/anime/female-source.md)
+茜梨以 `docs/Pixel-Characters-Complete-Pack/立绘/12_订单管理/订单管理_女_{微笑,高兴,生气,不高兴}.png` 四张全身原图导出胸像。角色页和管理员列表按岗位、性别与表情读取 `public/art/managers/portraits/orders/{gender}-{expression}.webp`；窗口背景为 `public/art/managers/backgrounds/orders.webp`。[茜梨原画及导出记录](../assets/source/art/managers/orders/anime/female-source.md)
 
-奥林的微笑、高兴、生气和失落全身原画位于 `assets/source/art/managers/orders/redesign-v2/male-{smile,happy,angry,sad}.png`。四表情共用裁切范围，以 nearest 缩至 500×283，顶部透明留 6 像素，发布为 500×289 胸像。`assets/source/art/managers/orders/anchors.json` 的 male 字段与 `src/content/manager-portraits.json` 的 orders.male 保持同一登记。四张全身原图、两张 CG 的提示词、真实生成来源、裁切参数及发布图对应记录在 [source-manifest.json](../assets/source/art/managers/orders/redesign-v2/source-manifest.json)，专用导出入口为 `scripts/export-order-redesign-v2.mjs`。
+奥林的微笑、高兴、生气和失落全身原画位于 `docs/Pixel-Characters-Complete-Pack/立绘/12_订单管理/订单管理_男_{微笑,高兴,生气,不高兴}.png`。四表情共用裁切范围，以 nearest 缩至 500×283，顶部透明留 6 像素，发布为 500×289 胸像。`assets/source/art/managers/orders/anchors.json` 的 male 字段与 `src/content/manager-portraits.json` 的 orders.male 保持同一登记。四张全身原图、两张 CG 的提示词、真实生成来源、裁切参数及发布图对应记录在 [source-manifest.json](../assets/source/art/managers/orders/redesign-v2/source-manifest.json)，专用导出入口为 `scripts/export-order-redesign-v2.mjs`。
 
 旧群像与背景两层仅作历史留存，运行开屏不以它们回退。独立场景 CG 须保留真实背景、角色身份参考与场景登记，禁止程序拼立绘或用纯色背景替代。
 

@@ -28,14 +28,14 @@
 
 | 角色与表情 | 归档路径 | 尺寸 | 通道 | `tlA` | 字节数 | SHA-256 |
 | --- | --- | --- | --- | --- | --- | --- |
-| 蜜可·微笑（`female-smile`） | `assets/source/art/managers/commerce/female-smile.png` | 832×1248 | 4ch | 0 | 1,621,144 | `6eed0f8a38267e06d192088a73f2060cb84f26ca3f41dad7626992ead95de207` |
-| 蜜可·高兴（`female-happy`） | `assets/source/art/managers/commerce/female-happy.png` | 832×1248 | 4ch | 0 | 1,725,015 | `604b1864b316da3190f43e5f6ba82bdf0e2e222bc4b7daad0addaf35ed0b6ed5` |
-| 蜜可·难过（`female-sad`） | `assets/source/art/managers/commerce/female-sad.png` | 832×1248 | 4ch | 0 | 1,697,895 | `0988c722dac180aafd1021e28cd45434df26581f102aed625f3fb82c8321d9c7` |
-| 蜜可·生气（`female-angry`） | `assets/source/art/managers/commerce/female-angry.png` | 832×1248 | 4ch | 0 | 1,702,643 | `abb3e2e0f6651755d36ea4cc562f0525b80c4e55bab3888804bb94f0062d06ad` |
-| 克洛·微笑（`male-smile`） | `assets/source/art/managers/commerce/male-smile.png` | 832×1248 | 4ch | 0 | 1,496,487 | `5e3c342c6284763478a6b9ed377bda5bdf8f6c4b53bd469233ff0a769dcb6cbf` |
-| 克洛·高兴（`male-happy`） | `assets/source/art/managers/commerce/male-happy.png` | 832×1248 | 4ch | 0 | 1,611,717 | `ac1e85e6da85104841a1784cedd3a034a2a85e2aeb9d7e61caf57f6399155100` |
-| 克洛·难过（`male-sad`） | `assets/source/art/managers/commerce/male-sad.png` | 832×1248 | 4ch | 0 | 1,613,688 | `6cd613e4a5a12354673e42b9231fad54e28f589b855c94bf5ea38544ddd4849a` |
-| 克洛·生气（`male-angry`） | `assets/source/art/managers/commerce/male-angry.png` | 832×1248 | 4ch | 0 | 1,594,794 | `34be74f4296cb161e106272652e23217b38759e506e3f79758ab263a840b9abf` |
+| 蜜可·微笑（`female-smile`） | `docs/Pixel-Characters-Complete-Pack/立绘/14_商业管理/商业管理_女_微笑.png` | 832×1248 | 4ch | 0 | 1,621,144 | `6eed0f8a38267e06d192088a73f2060cb84f26ca3f41dad7626992ead95de207` |
+| 蜜可·高兴（`female-happy`） | `docs/Pixel-Characters-Complete-Pack/立绘/14_商业管理/商业管理_女_高兴.png` | 832×1248 | 4ch | 0 | 1,725,015 | `604b1864b316da3190f43e5f6ba82bdf0e2e222bc4b7daad0addaf35ed0b6ed5` |
+| 蜜可·难过（`female-sad`） | `docs/Pixel-Characters-Complete-Pack/立绘/14_商业管理/商业管理_女_不高兴.png` | 832×1248 | 4ch | 0 | 1,697,895 | `0988c722dac180aafd1021e28cd45434df26581f102aed625f3fb82c8321d9c7` |
+| 蜜可·生气（`female-angry`） | `docs/Pixel-Characters-Complete-Pack/立绘/14_商业管理/商业管理_女_生气.png` | 832×1248 | 4ch | 0 | 1,702,643 | `abb3e2e0f6651755d36ea4cc562f0525b80c4e55bab3888804bb94f0062d06ad` |
+| 克洛·微笑（`male-smile`） | `docs/Pixel-Characters-Complete-Pack/立绘/14_商业管理/商业管理_男_微笑.png` | 832×1248 | 4ch | 0 | 1,496,487 | `5e3c342c6284763478a6b9ed377bda5bdf8f6c4b53bd469233ff0a769dcb6cbf` |
+| 克洛·高兴（`male-happy`） | `docs/Pixel-Characters-Complete-Pack/立绘/14_商业管理/商业管理_男_高兴.png` | 832×1248 | 4ch | 0 | 1,611,717 | `ac1e85e6da85104841a1784cedd3a034a2a85e2aeb9d7e61caf57f6399155100` |
+| 克洛·难过（`male-sad`） | `docs/Pixel-Characters-Complete-Pack/立绘/14_商业管理/商业管理_男_不高兴.png` | 832×1248 | 4ch | 0 | 1,613,688 | `6cd613e4a5a12354673e42b9231fad54e28f589b855c94bf5ea38544ddd4849a` |
+| 克洛·生气（`male-angry`） | `docs/Pixel-Characters-Complete-Pack/立绘/14_商业管理/商业管理_男_生气.png` | 832×1248 | 4ch | 0 | 1,594,794 | `34be74f4296cb161e106272652e23217b38759e506e3f79758ab263a840b9abf` |
 
 ## 发布 WebP 清单与 SHA-256
 

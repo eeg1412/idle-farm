@@ -1654,7 +1654,7 @@ export class MahjongMatch implements AiEngineView {
     const ev = this.emit(declareRiichi ? 'riichi' : 'discard', seatIdx, {
       tile: discarded,
       speechEvent: declareRiichi ? 'riichi' : undefined,
-      expression: declareRiichi ? 'angry' : undefined,
+      expression: declareRiichi ? 'smile' : undefined,
     });
 
     this.openReactionWindow('discard', seatIdx, discarded);

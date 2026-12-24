@@ -8,6 +8,7 @@ import { decorationUnlocked } from '../game/crop-decorations.ts';
 import { countDecorations, decorationAtLimit, decorationQuote } from '../game/decoration-economy.ts';
 import { defaultHouseRoofColor, isHouseKind, resolveHouseRoofColor, type HouseKind, type HouseRoofColorId } from '../game/house-catalog.ts';
 import { isEntertainmentKind } from '../game/entertainment-catalog.ts';
+import { mahjongActiveMatch } from '../game/mahjong/index.ts';
 import { isShopKind, shopDefinitions, shopKinds } from '../game/shop-catalog.ts';
 import { getHouseInterior, HOUSE_NAME_MAX_WEIGHT, houseNameWeight, normalizeHouseName, truncateByWeight } from '../game/house-interior.ts';
 import { isRoadside } from '../game/parking.ts';
@@ -121,7 +122,7 @@ const uiIconKeys = new Set([...Object.keys(drawnIcons), ...techIconPaths.keys(),
   'house-exit', 'house-decorate', 'house-rotate-left', 'house-rotate-right',
   'house-wall-full', 'house-wall-half', 'house-wall-low', 'house-reset-view',
   'house-light-on', 'house-light-off', 'house-apply-all',
-  'mahjong-sign', 'mahjong-rules', 'mahjong-shuffle', 'mahjong-riichi', 'mahjong-trophy',
+  'mahjong-sign', 'mahjong-rules', 'mahjong-shuffle', 'mahjong-riichi', 'mahjong-trophy', 'mahjong-player-avatar', 'mahjong-abandon',
   ...Object.values(menuIcons), ...shopKinds.map((kind) => shopDefinitions[kind].icon), ...objectiveIconKeys, 'menu-language', 'menu-save', 'task-surprise',
   'nav-catalog', 'facility-field', 'facility-empty-field',
   'mining-tab', 'facility-empty-mine',
@@ -159,6 +160,7 @@ const hasIcon = (id) => uiIconKeys.has(id) || Object.hasOwn(data.items, id) || r
 // public/ paths of runtime images; assetUrl() turns them into (hashed) URLs.
 const itemIconPath = (id) => `wiki/icons/${id}.webp`;
 const managerPortraitPath = (role, gender, expression) => `art/managers/portraits/${role}/${gender}-${expression}.webp`;
+const mahjongFullPortraitPath = (role, gender) => `art/mahjong/full-portraits/${role}/${gender}-happy.webp`;
 
 // The public path drawImage loads for an id; undefined when drawImage draws nothing.
 function imageAssetPath(id) {
@@ -214,6 +216,26 @@ export function runtimeAssetPaths() {
   for (const path of openingAssetPaths()) add(path);
   add('art/mahjong/parlor-bg.webp');
   add('art/mahjong/table-felt.webp');
+  add('art/mahjong/player-emblem.webp');
+  add('art/mahjong/player-victory-art.webp');
+  add('art/mahjong/score-flow-card.webp');
+  add('art/mahjong/settlement-board.webp');
+  add('art/mahjong/lobby-signboard.webp');
+  add('art/mahjong/lobby-rule-ribbon.webp');
+  add('art/mahjong/lobby-btn-green.webp');
+  add('art/mahjong/lobby-btn-start.webp');
+  add('art/mahjong/lobby-btn-cream.webp');
+  add('art/mahjong/table-btn-walnut.webp');
+  add('art/mahjong/table-btn-active.webp');
+  add('art/mahjong/table-btn-forfeit.webp');
+  add('art/mahjong/table-dora-frame.webp');
+  add('art/mahjong/round-banner.webp');
+  add('art/mahjong/brush-splash-red.webp');
+  add('art/mahjong/han-medallion.webp');
+  add('art/mahjong/action-seal.webp');
+  for (const role of managerIds) {
+    for (const gender of managerGenders) add(mahjongFullPortraitPath(role, gender));
+  }
   return paths;
 }
 const marketLabelGap = 4;
@@ -1840,8 +1862,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     else show();
   }
 
-  // Label font size buttonAt picks for a text button: shrinks with the label length to fit the width.
-  function buttonLabelSize(width, height, label, options: any = {}) {
+  function buttonCaptionMetrics(width, height, options: any = {}) {
     const faceHeight = Math.max(1, height - (options.segment ? 4 : 3));
     const contentHeight = Math.max(1, faceHeight - (options.compactLabel ? 2 : 4));
     const iconSize = Math.min(18, contentHeight);
@@ -1849,11 +1870,22 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const leadSize = Math.min(options.leadingIconSize ?? iconSize, contentHeight);
     const icon = options.icon && hasIcon(options.icon) && width >= 63 ? leadSize + 3 : 0;
     const trailing = options.trailingIcon && hasIcon(options.trailingIcon) ? iconSize + 4 : 0;
-    const baseSize = options.emphasis ? 23 : 18;
+    // midIcon + midText continue the label after it: label, icon, then midText on one line.
     const midSize = Math.min(options.midIconSize ?? iconSize, contentHeight);
     const mid = options.midIcon && hasIcon(options.midIcon) ? midSize + 4 : 0;
+    // checked (boolean) leads the content with a checkbox; a tick inside marks the on state.
     const check = typeof options.checked === 'boolean' ? iconSize + 5 : 0;
-    const captionWidth = Math.max(1, width - 8 - check - icon - trailing - mid);
+    const chrome = check + icon + trailing + mid;
+    return {
+      faceHeight, contentHeight, iconSize, leadSize, icon, trailing, midSize, mid, check, chrome,
+      captionWidth: Math.max(1, width - 8 - chrome),
+    };
+  }
+
+  // Label font size buttonAt picks for a text button: shrinks with the label length to fit the width.
+  function buttonLabelSize(width, height, label, options: any = {}) {
+    const { mid, captionWidth } = buttonCaptionMetrics(width, height, options);
+    const baseSize = options.emphasis ? 23 : 18;
     // Half-width characters (digits, Latin letters, spaces) take about 0.6 of a full-width glyph.
     const labelUnits = Array.from(String(label) + (mid ? String(options.midText ?? '') : ''))
       .reduce((units, char) => units + (char.charCodeAt(0) < 0x2e80 ? 0.6 : 1), 0);
@@ -1891,26 +1923,18 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         false, true, { smooth: !!options.iconOnlySize, grayscale: options.grayscaleIcon });
     } else {
       const faceY = y + (options.segment ? 2 : 0);
-      const faceHeight = Math.max(1, height - (options.segment ? 4 : 3));
-      const contentHeight = Math.max(1, faceHeight - (options.compactLabel ? 2 : 4));
-      const iconSize = Math.min(18, contentHeight);
-      // leadingIconSize: a larger leading icon than the label-sized one, e.g. the map's build button.
-      const leadSize = Math.min(options.leadingIconSize ?? iconSize, contentHeight);
-      const icon = options.icon && hasIcon(options.icon) && width >= 63 ? leadSize + 3 : 0;
-      const trailing = options.trailingIcon && hasIcon(options.trailingIcon) ? iconSize + 4 : 0;
-      // midIcon + midText continue the label after it: label, icon, then midText on one line.
-      const midSize = Math.min(options.midIconSize ?? iconSize, contentHeight);
-      const mid = options.midIcon && hasIcon(options.midIcon) ? midSize + 4 : 0;
-      // checked (boolean) leads the content with a checkbox; a tick inside marks the on state.
-      const check = typeof options.checked === 'boolean' ? iconSize + 5 : 0;
-      const captionWidth = Math.max(1, width - 8 - check - icon - trailing - mid);
+      const {
+        faceHeight, contentHeight, iconSize, leadSize, icon, trailing, midSize, mid, check, captionWidth,
+      } = buttonCaptionMetrics(width, height, options);
       // labelSize: a row-wide size chosen by buttons({ uniformLabel }).
       const size = options.labelSize ?? buttonLabelSize(width, height, label, options);
       // A wrapped caption shrinks as a block when its lines overflow the button face; a compact
-      // caption stays on one line and scales to the content box.
+      // caption stays on one line and scales to the content box; singleLineLabel keeps one line
+      // with fitTextWidth fallback so narrow segmented tabs never wrap or spill past their pill.
+      const singleLine = Boolean(options.compactLabel || options.singleLineLabel);
       const caption = textNode(parent, label, 0, 0, captionWidth,
         { size: Math.max(8, size), align: 'center', color: disabled ? palette.muted : green ? palette.cream : palette.ink,
-          weight: '750', wrap: !options.compactLabel, fit: !options.compactLabel, maxHeight: faceHeight });
+          weight: '750', wrap: !singleLine, fit: !options.compactLabel, maxHeight: faceHeight });
       if (options.compactLabel) caption.scale.set(clampTextScale(Math.min(
         captionWidth / Math.max(1, caption.width), contentHeight / Math.max(1, caption.height))));
       const midCaption = mid ? textNode(parent, String(options.midText ?? ''), 0, 0, captionWidth,
@@ -4015,12 +4039,29 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           const optionsOf = (item) => ({
             emphasis: segmented || style === 'production', segment: segmented, compactLabel: compact, ...item,
           });
-          const labelSize = uniformLabel && !compact
-            ? Math.min(...part.map((item) => buttonLabelSize(buttonWidth, height, item.label, optionsOf(item))))
-            : undefined;
+          const singleLineLabel = segmented && uniformLabel && !compact;
+          let labelSize;
+          if (uniformLabel && !compact) {
+            const items = part.map((item) => ({ item, options: optionsOf(item) }));
+            let candidate = Math.min(...items.map(({ item, options }) =>
+              buttonLabelSize(buttonWidth, height, item.label, options)));
+            if (candidate > 0) {
+              const pad = segmented ? 10 : 8;
+              let ratio = 1;
+              for (const { item, options } of items) {
+                const { mid, chrome } = buttonCaptionMetrics(buttonWidth, height, options);
+                const availableWidth = Math.max(1, buttonWidth - pad - chrome);
+                const measured = measureTextWidth(item.label, candidate, '750') +
+                  (mid ? measureTextWidth(String(options.midText ?? ''), candidate, '750') : 0);
+                if (measured > availableWidth) ratio = Math.min(ratio, availableWidth / measured);
+              }
+              if (ratio < 1) candidate *= ratio;
+            }
+            labelSize = candidate;
+          }
           part.forEach((item, pos) => buttonAt(parent, rowLeft + pos * (buttonWidth + gap), cursor,
             buttonWidth, height, item.label, item.onClick, labelSize === undefined ? optionsOf(item)
-              : { ...optionsOf(item), labelSize }));
+              : { ...optionsOf(item), labelSize, ...(singleLineLabel && { singleLineLabel: true }) }));
           cursor += height + rowGap;
         }
       },
@@ -4035,7 +4076,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       // shown, while `selected`, `onSelect` and `indicatorTabs` use the key.
       // trailing: optional { icon, label, onClick } icon button kept on the same row, right of the tabs.
       // guides: optional { <key>: guide mark } for the task and lesson guides; the selected tab carries none.
-      tabs(values, selected, onSelect, { keepScroll = false, sticky = false, style, size, compact, indicatorTabs, trailing, guides }: any = {}) {
+      tabs(values, selected, onSelect, { keepScroll = false, sticky = false, style, size, compact, uniformLabel, indicatorTabs, trailing, guides }: any = {}) {
         const choices = values.map((value) => {
           const key = typeof value === 'object' && value !== null ? value.key : value;
           const label = typeof value === 'object' && value !== null ? value.label : value;
@@ -4047,7 +4088,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
             ...(guide && { guide }),
           };
         });
-        const buttonOptions = { style, size, compact, ...(trailing && { trailing }) };
+        const buttonOptions = { style, size, compact, ...(uniformLabel && { uniformLabel }), ...(trailing && { trailing }) };
         if (sticky && pinTabs) cursor += pinTabs(cursor, choices, buttonOptions);
         else ui.buttons(choices, buttonOptions);
       },
@@ -8441,6 +8482,25 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       }
       return undefined;
     };
+    const fullPortraitTexture = (role: string, gender: string) => {
+      const path = mahjongFullPortraitPath(role, gender);
+      const url = assetUrl(path);
+      const tex = textures.get(url);
+      if (tex && !tex.destroyed) { touchImage(url, 'icon'); return tex; }
+      if (!failedImages.has(url)) {
+        touchImage(url, 'icon');
+        if (!pendingMahjongAssets.has(url)) {
+          pendingMahjongAssets.add(url);
+          void loadImage(url, false).then((asset) => {
+            pendingMahjongAssets.delete(url);
+            if (asset && activeMahjong?.controller === controllerRef && !root.destroyed) {
+              controllerRef?.onIconsLoaded?.();
+            }
+          });
+        }
+      }
+      return undefined;
+    };
     const controller = mountMahjongParlor(layer, {
       host: ensureSharedHost(),
       uiCanvas: app.canvas,
@@ -8461,6 +8521,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         return loadImage(url, false);
       },
       portraitTexture,
+      fullPortraitTexture,
       initialViewport: { width: frame.width, height: frame.height, inset: layout.inset },
     });
     controllerRef = controller;
@@ -9813,6 +9874,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       const mapGuideNeedsBuild = Boolean(taskGuide && taskGuide.page === homePage && !taskGuide.placing);
       if (!estateMap.edit && !roofColorOpen && !intro && !taskTalk && !lesson && (!onboardingShown() || mapGuideNeedsBuild) && !modal && !pendingModal && !navigationMenu) {
         const bw = Math.min(132, w);
+        const activeParlor = mahjongActiveMatch(world)
+          ? world.decorations?.find((d) => d.kind === 'mahjongParlor')
+          : undefined;
+        if (activeParlor) {
+          buttonAt(root, left + w - bw, bottom - 165, bw, 48, t('harbor.mahjongEntry'), () => {
+            void openMahjongParlor(activeParlor);
+          }, { icon: 'mahjong-sign', leadingIconSize: 34, tone: 'gold', compactLabel: true, labelSize: 17 });
+        }
         // 「产线」 above 「建造」 (same size, tone and gap as the build button's to the bottom edge):
         // opens the farming line page as the field building does.
         buttonAt(root, left + w - bw, bottom - 110, bw, 48, t('harbor.linesEntry'), () => openEstateSite('field'),

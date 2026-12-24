@@ -576,6 +576,7 @@ export class MahjongTable3DScene {
   private lastTilesSig = '';
   private lastDiscardKey: string | null = null;
   private lastDiscardGroup: T.Group | null = null;
+  private lastDiscardWorldPos: T.Vector3 | null = null;
   private dropAnimStart = 0;
   private dropAnimActive = false;
 
@@ -1029,6 +1030,12 @@ export class MahjongTable3DScene {
       right: this.projectWorldPoint(rightPt),
       center: this.projectWorldPoint(ANCHOR_CENTER),
     };
+  }
+
+  getLastDiscardAnchor(): MahjongTable3DAnchor | null {
+    if (!this.lastDiscardWorldPos) return null;
+    this.camera.updateMatrixWorld();
+    return this.projectWorldPoint(this.lastDiscardWorldPos);
   }
 
   update(now: number, active: boolean): boolean {
@@ -1821,6 +1828,7 @@ export class MahjongTable3DScene {
     // Only remove Mesh/Group references; shared geometries & materials stay alive until dispose()
     this.tilesGroup.clear();
     this.lastDiscardGroup = null;
+    this.lastDiscardWorldPos = null;
 
     for (let i = 0; i < state.seats.length; i++) {
       const seat = state.seats[i];
@@ -1918,6 +1926,10 @@ export class MahjongTable3DScene {
         if (isLast) {
           this.attachLastDiscardGlow(tileGroup);
           this.lastDiscardGroup = tileGroup;
+          seatGroup.updateMatrixWorld(true);
+          this.lastDiscardWorldPos = seatGroup.localToWorld(
+            new T.Vector3(cx, TILE_H * 0.5, cz),
+          );
         }
 
         seatGroup.add(tileGroup);

@@ -332,10 +332,10 @@ function drawPinCircle(
   ctx.lineWidth = 1.05;
   ctx.stroke();
 
-  // Crisp ivory (or golden for 0p) inner separator ring.
+  // Crisp ivory inner separator ring.
   ctx.beginPath();
   ctx.arc(cx, cy, r * 0.72, 0, Math.PI * 2);
-  ctx.fillStyle = variant === 'goldRed' ? PALETTE.goldBright : PALETTE.ivoryTop;
+  ctx.fillStyle = PALETTE.ivoryTop;
   ctx.fill();
 
   // Inner colored floral medallion.
@@ -348,7 +348,7 @@ function drawPinCircle(
   const petalCount = 6;
   const petalDist = r * 0.40;
   const petalR = Math.max(1.05, r * 0.125);
-  ctx.fillStyle = variant === 'goldRed' ? PALETTE.goldBright : PALETTE.ivoryTop;
+  ctx.fillStyle = PALETTE.ivoryTop;
   for (let i = 0; i < petalCount; i++) {
     const a = (i * Math.PI * 2) / petalCount;
     ctx.beginPath();
@@ -359,12 +359,12 @@ function drawPinCircle(
   // Center dot.
   ctx.beginPath();
   ctx.arc(cx, cy, r * 0.24, 0, Math.PI * 2);
-  ctx.fillStyle = variant === 'goldRed' ? PALETTE.gold : PALETTE.ivoryTop;
+  ctx.fillStyle = PALETTE.ivoryTop;
   ctx.fill();
 
   ctx.beginPath();
   ctx.arc(cx, cy, r * 0.12, 0, Math.PI * 2);
-  ctx.fillStyle = variant === 'goldRed' ? '#fff9d6' : main;
+  ctx.fillStyle = main;
   ctx.fill();
 
   ctx.restore();
@@ -376,7 +376,7 @@ function drawOnePin(ctx: CanvasRenderingContext2D): void {
 
   ctx.save();
 
-  // Scalloped emerald-green outer flower medallion (12 petals).
+  // Scalloped deep-navy outer flower medallion (12 petals).
   const outerPetals = 12;
   ctx.beginPath();
   for (let i = 0; i < outerPetals; i++) {
@@ -386,15 +386,15 @@ function drawOnePin(ctx: CanvasRenderingContext2D): void {
     ctx.moveTo(px + 5.5, py);
     ctx.arc(px, py, 5.5, 0, Math.PI * 2);
   }
-  ctx.strokeStyle = PALETTE.greenDark;
+  ctx.strokeStyle = PALETTE.navyDark;
   ctx.lineWidth = 2.2;
   ctx.stroke();
-  ctx.fillStyle = PALETTE.green;
+  ctx.fillStyle = PALETTE.navy;
   ctx.fill();
 
   ctx.beginPath();
   ctx.arc(cx, cy, 23.6, 0, Math.PI * 2);
-  ctx.fillStyle = PALETTE.green;
+  ctx.fillStyle = PALETTE.navy;
   ctx.fill();
 
   // Crisp ivory ring.
@@ -465,7 +465,7 @@ function drawPinzu(ctx: CanvasRenderingContext2D, rank: number, red: boolean): v
       drawOnePin(ctx);
       return;
     case 2:
-      drawPinCircle(ctx, 40, 38, 14.5, 'green');
+      drawPinCircle(ctx, 40, 38, 14.5, 'navy');
       drawPinCircle(ctx, 40, 81, 14.5, 'green');
       return;
     case 3:
@@ -475,18 +475,19 @@ function drawPinzu(ctx: CanvasRenderingContext2D, rank: number, red: boolean): v
       return;
     case 4:
       drawPinCircle(ctx, 25.5, 37.5, 12.2, 'navy');
-      drawPinCircle(ctx, 54.5, 37.5, 12.2, 'navy');
-      drawPinCircle(ctx, 25.5, 81.5, 12.2, 'navy');
+      drawPinCircle(ctx, 54.5, 37.5, 12.2, 'green');
+      drawPinCircle(ctx, 25.5, 81.5, 12.2, 'green');
       drawPinCircle(ctx, 54.5, 81.5, 12.2, 'navy');
       return;
     case 5: {
-      const corner: PinVariant = red ? 'goldRed' : 'navy';
+      const topLeftBottomRight: PinVariant = red ? 'goldRed' : 'navy';
+      const topRightBottomLeft: PinVariant = red ? 'goldRed' : 'green';
       const center: PinVariant = red ? 'goldRed' : 'red';
-      drawPinCircle(ctx, 23, 32, 10.6, corner);
-      drawPinCircle(ctx, 57, 32, 10.6, corner);
+      drawPinCircle(ctx, 23, 32, 10.6, topLeftBottomRight);
+      drawPinCircle(ctx, 57, 32, 10.6, topRightBottomLeft);
       drawPinCircle(ctx, 40, 59.5, 10.6, center);
-      drawPinCircle(ctx, 23, 87, 10.6, corner);
-      drawPinCircle(ctx, 57, 87, 10.6, corner);
+      drawPinCircle(ctx, 23, 87, 10.6, topRightBottomLeft);
+      drawPinCircle(ctx, 57, 87, 10.6, topLeftBottomRight);
       return;
     }
     case 6:
