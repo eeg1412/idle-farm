@@ -732,7 +732,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let houseCoursePendingSpeech: 'chapterEnter' | 'chapterWashroom' | 'chapterStudio' | null = null;
   let houseCoursePraisePending = false;
   let houseCourseSpeaker: { role: string; gender: string } | undefined;
-  let houseCourseSpot: { rect: { left: number; top: number; right: number; bottom: number }; run: () => void; key: string } | undefined;
+  let houseCourseSpot: {
+    rect: { left: number; top: number; right: number; bottom: number };
+    run: () => void;
+    key: string;
+    secondary?: Array<{ left: number; top: number; right: number; bottom: number }>;
+  } | undefined;
   let houseCourseTip: { key: string; state: any } | undefined;
   let lastBannerFadeAt;
   let lastResearchReady;
@@ -7372,6 +7377,18 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     return right > left && bottom > top ? { left, top, right, bottom } : null;
   }
 
+  function houseCourseEditPreviewSecondary(
+    ctrl: HouseInteriorController,
+    rect: { left: number; top: number; right: number; bottom: number },
+  ): Array<{ left: number; top: number; right: number; bottom: number }> | undefined {
+    const preview = clampSpotRect(ctrl.getEditPreviewBounds?.());
+    if (!preview) return undefined;
+    const maxBottom = rect.top - 24;
+    const bottom = Math.min(preview.bottom, maxBottom);
+    if (bottom - preview.top < 24) return undefined;
+    return [{ left: preview.left, top: preview.top, right: preview.right, bottom }];
+  }
+
   function startHouseCourseSpeech(lines: string[], extra: { houseCoursePraise?: boolean } = {}): boolean {
     if (!world || !lines.length || intro || taskTalk) return false;
     const speaker = resolveHouseCourseSpeaker();
@@ -7561,6 +7578,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
             return {
               key: `interior.edit.rotate:${step.id}`,
               rect,
+              secondary: houseCourseEditPreviewSecondary(ctrl, rect),
               run: rotateSpot.run,
               tipKey: 'rotateFurniture',
               tipParams: {},
@@ -7575,6 +7593,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           return {
             key: `interior.edit.confirm:${step.id}`,
             rect,
+            secondary: houseCourseEditPreviewSecondary(ctrl, rect),
             run: confirmSpot.run,
             tipKey: 'confirmFurniture',
             tipParams: {},
@@ -7625,12 +7644,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       const text = playGuideTip(spot.tipKey, speaker.role, speaker.gender, spot.tipParams ?? {}) ?? '';
       houseCourseTip = { key: tipCacheKey, state: createGuideTip({ role: speaker.role, gender: speaker.gender, text }) };
     }
-    houseCourseSpot = { rect: spot.rect, run: spot.run, key: spot.key };
+    houseCourseSpot = { rect: spot.rect, run: spot.run, key: spot.key, secondary: spot.secondary };
     onboardingMount = mountOnboardingOverlay(root, {
       width: frame.width, height: frame.height,
       insetTop: layout.inset.top + 50, insetLeft: layout.inset.left, insetRight: layout.inset.right,
       insetBottom: layout.inset.bottom,
-      spotlight: spot.rect, dim: 0.55, avoid: spot.avoid,
+      spotlight: spot.rect, secondary: spot.secondary, dim: 0.55, avoid: spot.avoid,
       tip: speaker && houseCourseTip ? guideTipOptions(speaker, houseCourseTip.state) : undefined,
       caption: managerCaption,
       colors: { dim: palette.dark, card: palette.card, border: palette.border, ring: 0xfff0a9, arrow: palette.gold, arrowStroke: 0x76502a },
@@ -7764,9 +7783,18 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       return;
     }
     const cur = houseCourseSpot;
+    const curSecondary = cur?.secondary ?? [];
+    const probedSecondary = probed.secondary ?? [];
+    const secondaryMoved = curSecondary.length !== probedSecondary.length ||
+      curSecondary.some((box, i) => {
+        const nextBox = probedSecondary[i];
+        return Math.abs(box.left - nextBox.left) > 1 || Math.abs(box.top - nextBox.top) > 1 ||
+          Math.abs(box.right - nextBox.right) > 1 || Math.abs(box.bottom - nextBox.bottom) > 1;
+      });
     const moved = !cur || cur.key !== probed.key || !onboardingMount || onboardingMount.layer.destroyed ||
       Math.abs(cur.rect.left - probed.rect.left) > 1 || Math.abs(cur.rect.top - probed.rect.top) > 1 ||
-      Math.abs(cur.rect.right - probed.rect.right) > 1 || Math.abs(cur.rect.bottom - probed.rect.bottom) > 1;
+      Math.abs(cur.rect.right - probed.rect.right) > 1 || Math.abs(cur.rect.bottom - probed.rect.bottom) > 1 ||
+      secondaryMoved;
     if (moved) requestRender();
   }
 

@@ -2055,6 +2055,68 @@ export class HouseInteriorScene {
     return { left, top, right, bottom }
   }
 
+  projectEditPreviewBounds(): { left: number; top: number; right: number; bottom: number } | null {
+    if (
+      this.disposed ||
+      !this.prepared ||
+      this.w <= 0 ||
+      this.h <= 0 ||
+      !this.editPreview ||
+      !this.previewModel
+    ) {
+      return null
+    }
+    const def = Object.hasOwn(furnitureById, this.editPreview.furnitureId)
+      ? furnitureById[this.editPreview.furnitureId]
+      : undefined
+    if (!def) return null
+
+    const root = this.previewModel.root
+    const prevY = root.position.y
+    root.position.y = def.layer === 'ceiling' ? 0 : 0.14
+    root.updateMatrixWorld(true)
+    const box = new T.Box3().setFromObject(root)
+    root.position.y = prevY
+    root.updateMatrixWorld(true)
+    if (box.isEmpty()) return null
+
+    this.camera.updateMatrixWorld()
+    let minX = Infinity
+    let maxX = -Infinity
+    let minY = Infinity
+    let maxY = -Infinity
+
+    const xs = [box.min.x, box.max.x]
+    const ys = [box.min.y, box.max.y]
+    const zs = [box.min.z, box.max.z]
+    for (const wx of xs) {
+      for (const wy of ys) {
+        for (const wz of zs) {
+          this.projTmp.set(wx, wy, wz).project(this.camera)
+          const sx = (this.projTmp.x * 0.5 + 0.5) * this.w
+          const sy = (-this.projTmp.y * 0.5 + 0.5) * this.h
+          if (!Number.isFinite(sx) || !Number.isFinite(sy)) continue
+          if (sx < minX) minX = sx
+          if (sx > maxX) maxX = sx
+          if (sy < minY) minY = sy
+          if (sy > maxY) maxY = sy
+        }
+      }
+    }
+
+    if (!Number.isFinite(minX) || !Number.isFinite(minY)) return null
+    if (maxX <= 0 || minX >= this.w || maxY <= 0 || minY >= this.h) return null
+
+    let left = clamp(minX - 6, 0, this.w)
+    let right = clamp(maxX + 6, 0, this.w)
+    let top = clamp(minY - 6, 0, this.h)
+    let bottom = clamp(maxY + 6, 0, this.h)
+
+    ;[left, right] = clampSpan(left, right, 56, this.w)
+    ;[top, bottom] = clampSpan(top, bottom, 56, this.h)
+    return { left, top, right, bottom }
+  }
+
   setRobotTalking(active: boolean): void {
     if (this.disposed) return
     this.robot?.setTalking(active, this.camera.position)

@@ -113,6 +113,7 @@ export type HouseInteriorController = {
   getCourseSpot(
     key: string,
   ): { rect: { left: number; top: number; right: number; bottom: number }; run: () => void } | null;
+  getEditPreviewBounds(): { left: number; top: number; right: number; bottom: number } | null;
   isInEditOrPaint(): 'edit' | 'paint' | null;
   getActiveEditTurn(): number | null;
   hasPaintTargetSelected(targetId: string): boolean;
@@ -3261,6 +3262,11 @@ export function mountHouseInterior(
     return null;
   }
 
+  function getEditPreviewBounds(): { left: number; top: number; right: number; bottom: number } | null {
+    if (disposed || !editState) return null;
+    return scene.projectEditPreviewBounds();
+  }
+
   function isInEditOrPaint(): 'edit' | 'paint' | null {
     if (editState) return 'edit';
     if (paintState) return 'paint';
@@ -3355,6 +3361,7 @@ export function mountHouseInterior(
     onIconsLoaded,
     setRobotTalking,
     getCourseSpot,
+    getEditPreviewBounds,
     isInEditOrPaint,
     getActiveEditTurn,
     hasPaintTargetSelected,
