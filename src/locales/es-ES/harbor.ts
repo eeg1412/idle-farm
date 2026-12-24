@@ -391,10 +391,10 @@ export default {
   shopJewelry: 'Joyería',
   // 用途：港口地块被商店占用时的顶部提示（宽 260px，14px 字）｜上限：全角 18／半角 33
   shopBlocked: 'Mueve o guarda la tienda primero',
-  // 用途：放置或旋转 1×2 商店时空间不足或副格被占用的顶部提示（宽 260px，14px 字）｜上限：全角 18／半角 33
-  shopSpaceBlocked: 'La tienda necesita dos parcelas contiguas en la misma manzana',
   // 用途：港口建造弹窗房屋页签（宽 88px，15px 字）｜上限：全角 5／半角 10
   houseTab: 'Casas',
+  // 用途：港口建造弹窗房屋装饰独栋单间卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  studioCabin: 'Mini casa',
   // 用途：港口建造弹窗房屋装饰田园别墅卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
   villa: 'Casa rural',
   // 用途：港口建造弹窗房屋装饰法式别墅卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10

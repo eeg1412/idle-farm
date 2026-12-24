@@ -12,6 +12,7 @@ import {
   defaultFloorId,
   defaultWallId,
   doorKeyOf,
+  roomRects,
   type ExteriorWindowDef,
   type HouseKind,
   type HouseLayoutDef,
@@ -106,9 +107,16 @@ const PLINTH_LIP = 0x5d412e
 const PORCH_STONE = 0xe6dfd0
 const PORCH_EDGE = 0xc9bfb0
 const APRON_GROUT = 0x9aa2ab
+const APRON_CABIN = [0xe2dacb, 0xd8cebe, 0xece5d8]
 const APRON_VILLA = [0xe8dfd0, 0xf0e7d6, 0xdfd5c4]
 const APRON_LUX = [0xfffef7, 0xf3ead9, 0xe8e0d0]
 const APRON_PAL = [0xfffdf5, 0xf3ead9, 0xebe2d0]
+const APRON_PALETTES: Readonly<Record<HouseKind, readonly number[]>> = {
+  studioCabin: APRON_CABIN,
+  villa: APRON_VILLA,
+  villaLuxury: APRON_LUX,
+  villaPalace: APRON_PAL,
+}
 
 const DOOR_WOOD = 0xa85528
 const DOOR_WOOD_LIGHT = 0xd47d3b
@@ -142,7 +150,17 @@ const DOOR_PALACE_GOLD = 0xffc83d
 const DOOR_PALACE_GOLD_BRIGHT = 0xffe073
 const DOOR_PALACE_THRESHOLD = 0xf5be3b
 
-// Exterior-matched bespoke villa entrance door palettes.
+// Exterior-matched bespoke house entrance door palettes.
+const ENT_CABIN_STONE = 0xb0a99c
+const ENT_CABIN_TIMBER_DARK = 0x8a4d24
+const ENT_CABIN_TIMBER = 0xc47b3f
+const ENT_CABIN_TIMBER_LIGHT = 0xe3a05b
+const ENT_CABIN_TIMBER_DEEP = 0x5e3318
+const ENT_CABIN_CREAM = 0xfff6e6
+const ENT_CABIN_IRON = 0x38434f
+const ENT_CABIN_BRASS = 0xffcb45
+const ENT_CABIN_LAMP = 0xfff0c2
+
 const ENT_VILLA_CREAM = 0xfffef4
 const ENT_VILLA_WALNUT = 0xa85528
 const ENT_VILLA_HONEY = 0xe39246
@@ -215,6 +233,7 @@ const TERRAZZO_CHIPS = [0xe63327, 0x009878, 0xffb114, 0x389bd8, 0xef5943]
 const GROUND_Y = -0.34
 const GROUND_BASE_GRASS = 0x93ca50
 const GROUND_LAWN_TONES = [0x93ca50, 0x89c84a, 0x94ce48, 0x83c349, 0x95cc4d]
+const WALKWAY_CABIN_STONE = [0xe2dacb, 0xd8cebe, 0xc7c0b3, 0xece5d8]
 const WALKWAY_PEARL = [0xe2d7c6, 0xeadfcc, 0xe6d9c2, 0xede2ce]
 const WALKWAY_CURB = 0xd4cab8
 const PLANTER_WOOD = 0x98552a
@@ -223,6 +242,7 @@ const PLANTER_SOIL = 0x6b3e24
 const PLANTER_LEAF = 0x3ea642
 const PLANTER_LEAF_DARK = 0x228445
 const PLANTER_BLOOMS = [0xffd128, 0xff659e, 0xed2533, 0xff8214, 0xbc74eb, 0xfffdf3]
+const CABIN_PLANTER_BLOOMS = [0xfff5dc, 0xffc845, 0xe85a4f, 0xf27da1, 0x8cc9f0]
 
 const INTERIOR_RIM_LIGHTS_BEGIN = directSunLightsChunk.replace(
   'getDirectionalLightInfo( directionalLight, directLight );',
@@ -452,13 +472,15 @@ function buildRoomGrid(layout: HouseLayoutDef): (RoomDef | null)[][] {
     Array.from({ length: layout.width }, () => null),
   )
   for (const room of layout.rooms) {
-    for (let dz = 0; dz < room.d; dz++) {
-      const z = room.z + dz
-      if (z < 0 || z >= layout.depth) continue
-      for (let dx = 0; dx < room.w; dx++) {
-        const x = room.x + dx
-        if (x < 0 || x >= layout.width) continue
-        grid[z][x] = room
+    for (const rect of roomRects(room)) {
+      for (let dz = 0; dz < rect.d; dz++) {
+        const z = rect.z + dz
+        if (z < 0 || z >= layout.depth) continue
+        for (let dx = 0; dx < rect.w; dx++) {
+          const x = rect.x + dx
+          if (x < 0 || x >= layout.width) continue
+          grid[z][x] = room
+        }
       }
     }
   }
@@ -1102,19 +1124,21 @@ function buildFloorsAndPlinth(
   const hitGeos: T.BufferGeometry[] = []
   const floorMeshes: T.Object3D[] = []
   for (const room of layout.rooms) {
-    const geo = new T.PlaneGeometry(room.w * cellSize, room.d * cellSize)
-    hitGeos.push(geo)
-    const mesh = new T.Mesh(geo, hitMat)
-    mesh.rotation.x = -Math.PI / 2
-    mesh.position.set(
-      (room.x + room.w / 2) * cellSize - W,
-      0.004,
-      (room.z + room.d / 2) * cellSize - D,
-    )
-    mesh.name = `floor-hit-${room.id}`
-    mesh.userData = { roomId: room.id }
-    floorGroup.add(mesh)
-    floorMeshes.push(mesh)
+    for (const rect of roomRects(room)) {
+      const geo = new T.PlaneGeometry(rect.w * cellSize, rect.d * cellSize)
+      hitGeos.push(geo)
+      const mesh = new T.Mesh(geo, hitMat)
+      mesh.rotation.x = -Math.PI / 2
+      mesh.position.set(
+        (rect.x + rect.w / 2) * cellSize - W,
+        0.004,
+        (rect.z + rect.d / 2) * cellSize - D,
+      )
+      mesh.name = `floor-hit-${room.id}`
+      mesh.userData = { roomId: room.id }
+      floorGroup.add(mesh)
+      floorMeshes.push(mesh)
+    }
   }
 
   return { floorGroup, floorMeshes, hitGeos, hitMat }
@@ -1161,6 +1185,30 @@ function addWoodFlowerBed(k: GardenKit, x: number, z: number, alongZ = false, se
       k.cyl(fx, GROUND_Y + 0.32 + stemH, fz, 0.2, 0.14, bloomCol)
       k.cyl(fx, GROUND_Y + 0.45 + stemH, fz, 0.075, 0.055, bloomCol === 0xffd128 ? 0xff8214 : 0xffd128)
     }
+  }
+}
+
+// Studio cabin entrance planter: warm grey stone plinth + dark oak box + light oak rim + wildflowers.
+function addCabinEntryPlanter(k: GardenKit, x: number, z: number, seed = 0) {
+  k.underLeaves(x + .17, GROUND_Y + .63, z + .54, .89, .24, -.17, -.54)
+  k.box(x, GROUND_Y, z, 1, 0.14, 1, ENT_CABIN_STONE)
+  k.box(x, GROUND_Y + 0.14, z, 0.86, 0.30, 0.86, ENT_CABIN_TIMBER_DARK)
+  k.box(x, GROUND_Y + 0.44, z, 0.94, 0.06, 0.94, ENT_CABIN_TIMBER_LIGHT)
+  k.box(x, GROUND_Y + 0.50, z, 0.74, 0.04, 0.74, PLANTER_SOIL)
+  const offsets: readonly [number, number][] = [
+    [-0.2, -0.18],
+    [0.2, -0.16],
+    [0, 0],
+    [-0.18, 0.2],
+    [0.2, 0.18],
+  ]
+  for (let i = 0; i < offsets.length; i++) {
+    const [dx, dz] = offsets[i]
+    const h = hash(seed + i, Math.round(x * 3), Math.round(z * 3))
+    const col = CABIN_PLANTER_BLOOMS[h % CABIN_PLANTER_BLOOMS.length]
+    k.box(x + dx, GROUND_Y + 0.52, z + dz, 0.28, 0.14, 0.28, i % 2 === 0 ? PLANTER_LEAF : PLANTER_LEAF_DARK, 0, 0, i * 0.4)
+    k.cyl(x + dx, GROUND_Y + 0.66, z + dz, 0.12, 0.10, col)
+    k.cyl(x + dx, GROUND_Y + 0.76, z + dz, 0.05, 0.045, col === 0xffc845 ? 0xe85a4f : 0xffc845)
   }
 }
 
@@ -1216,17 +1264,35 @@ function addFormalUrnPlanter(k: GardenKit, x: number, z: number, isPalace: boole
 // Posts sit on lawn studs. Each bay ends at the matching face of its two posts.
 function addCourtyardFence(k: Kit, yard: ReturnType<typeof courtyardLayout>) {
   const { kind, fx, fz, gateX } = yard
+  const cabin = kind === 'studioCabin'
   const cottage = kind === 'villa'
   const luxury = kind === 'villaLuxury'
-  const spacing = cottage ? 3 : luxury ? 5 : 6
-  const shaft = cottage ? 0.24 : luxury ? 0.42 : 0.48
-  const gateShaft = cottage ? 0.36 : luxury ? 0.68 : 0.78
-  const base = luxury ? 0.5 : 0.56
-  const gateBase = luxury ? 0.84 : 0.94
-  const baseH = luxury ? 0.36 : 0.24
+  const spacing = cabin || cottage ? 3 : luxury ? 5 : 6
+  const shaft = cabin ? 0.26 : cottage ? 0.24 : luxury ? 0.42 : 0.48
+  const gateShaft = cabin ? 0.38 : cottage ? 0.36 : luxury ? 0.68 : 0.78
+  const base = cabin ? 0.36 : luxury ? 0.5 : 0.56
+  const gateBase = cabin ? 0.52 : luxury ? 0.84 : 0.94
+  const baseH = cabin ? 0.16 : luxury ? 0.36 : 0.24
 
   const addPost = (x: number, z: number, gate = false) => {
-    if (cottage) {
+    if (kind === 'studioCabin') {
+      if (gate) {
+        k.box(x, GROUND_Y, z, gateBase, 0.22, gateBase, ENT_CABIN_STONE)
+        k.box(x, GROUND_Y + 0.22, z, 0.44, 0.05, 0.44, ENT_CABIN_TIMBER_LIGHT)
+        k.box(x, GROUND_Y + 0.27, z, gateShaft, 0.75, gateShaft, ENT_CABIN_TIMBER_DARK)
+        k.box(x, GROUND_Y + 1.02, z, 0.46, 0.07, 0.46, ENT_CABIN_TIMBER_LIGHT)
+        k.box(x, GROUND_Y + 1.09, z, 0.28, 0.05, 0.28, ENT_CABIN_IRON)
+        k.box(x, GROUND_Y + 1.14, z, 0.2, 0.18, 0.2, ENT_CABIN_LAMP)
+        k.box(x, GROUND_Y + 1.32, z, 0.3, 0.06, 0.3, ENT_CABIN_IRON)
+        k.cyl(x, GROUND_Y + 1.38, z, 0.045, 0.07, ENT_CABIN_BRASS)
+      } else {
+        k.box(x, GROUND_Y, z, base, baseH, base, ENT_CABIN_STONE)
+        k.box(x, GROUND_Y + baseH, z, shaft, 0.72, shaft, ENT_CABIN_TIMBER_DARK)
+        k.box(x, GROUND_Y + baseH + 0.72, z, 0.32, 0.07, 0.32, ENT_CABIN_TIMBER_LIGHT)
+      }
+      return
+    }
+    if (kind === 'villa') {
       if (gate) {
         k.box(x, GROUND_Y, z, 0.5, 0.22, 0.5, GARDEN_FENCE_POST_BASE)
         k.box(x, GROUND_Y + 0.22, z, gateShaft, 0.86, gateShaft, GARDEN_FENCE_WHITE)
@@ -1238,30 +1304,36 @@ function addCourtyardFence(k: Kit, yard: ReturnType<typeof courtyardLayout>) {
       }
       return
     }
-    const stone = luxury ? ENT_LUX_STONE : ENT_PAL_STONE
-    const marble = luxury ? ENT_LUX_MARBLE : ENT_PAL_MARBLE
-    const gold = luxury ? ENT_LUX_GOLD : ENT_PAL_GOLD
-    if (!gate) {
-      k.box(x, GROUND_Y, z, base, baseH, base, stone)
-      k.box(x, GROUND_Y + baseH, z, shaft, 0.96 - baseH, shaft, marble)
-      k.box(x, GROUND_Y + 0.96, z, shaft + 0.06, 0.08, shaft + 0.06, gold)
-      k.cyl(x, GROUND_Y + 1.04, z, 0.14, 0.14, gold, 0.07)
+    if (kind === 'villaLuxury' || kind === 'villaPalace') {
+      const isLux = kind === 'villaLuxury'
+      const stone = isLux ? ENT_LUX_STONE : ENT_PAL_STONE
+      const marble = isLux ? ENT_LUX_MARBLE : ENT_PAL_MARBLE
+      const gold = isLux ? ENT_LUX_GOLD : ENT_PAL_GOLD
+      if (!gate) {
+        k.box(x, GROUND_Y, z, base, baseH, base, stone)
+        k.box(x, GROUND_Y + baseH, z, shaft, 0.96 - baseH, shaft, marble)
+        k.box(x, GROUND_Y + 0.96, z, shaft + 0.06, 0.08, shaft + 0.06, gold)
+        k.cyl(x, GROUND_Y + 1.04, z, 0.14, 0.14, gold, 0.07)
+        return
+      }
+      const capY = isLux ? 1.1 : 1.04
+      k.box(x, GROUND_Y, z, gateBase, baseH, gateBase, stone)
+      k.box(x, GROUND_Y + baseH, z, gateShaft + 0.04, 0.06, gateShaft + 0.04, gold)
+      k.box(x, GROUND_Y + baseH + 0.06, z, gateShaft, capY - baseH - 0.06, gateShaft, marble)
+      k.box(x, GROUND_Y + capY, z, gateShaft + 0.06, 0.08, gateShaft + 0.06, gold)
+      if (isLux) {
+        k.box(x, GROUND_Y + 1.18, z, 0.8, 0.12, 0.8, marble)
+        k.cyl(x, GROUND_Y + 1.3, z, 0.19, 0.24, gold, 0.08)
+      } else {
+        k.box(x, GROUND_Y + 1.12, z, 0.88, 0.1, 0.88, marble)
+        k.cyl(x, GROUND_Y + 1.22, z, 0.34, 0.18, GARDEN_VERDIGRIS, 0.22)
+        k.cyl(x, GROUND_Y + 1.4, z, 0.22, 0.1, GARDEN_EMERALD, 0.08)
+        k.cyl(x, GROUND_Y + 1.5, z, 0.055, 0.1, gold, 0.012)
+      }
       return
     }
-    const capY = luxury ? 1.1 : 1.04
-    k.box(x, GROUND_Y, z, gateBase, baseH, gateBase, stone)
-    k.box(x, GROUND_Y + baseH, z, gateShaft + 0.04, 0.06, gateShaft + 0.04, gold)
-    k.box(x, GROUND_Y + baseH + 0.06, z, gateShaft, capY - baseH - 0.06, gateShaft, marble)
-    k.box(x, GROUND_Y + capY, z, gateShaft + 0.06, 0.08, gateShaft + 0.06, gold)
-    if (luxury) {
-      k.box(x, GROUND_Y + 1.18, z, 0.8, 0.12, 0.8, marble)
-      k.cyl(x, GROUND_Y + 1.3, z, 0.19, 0.24, gold, 0.08)
-    } else {
-      k.box(x, GROUND_Y + 1.12, z, 0.88, 0.1, 0.88, marble)
-      k.cyl(x, GROUND_Y + 1.22, z, 0.34, 0.18, GARDEN_VERDIGRIS, 0.22)
-      k.cyl(x, GROUND_Y + 1.4, z, 0.22, 0.1, GARDEN_EMERALD, 0.08)
-      k.cyl(x, GROUND_Y + 1.5, z, 0.055, 0.1, gold, 0.012)
-    }
+    const _exhaustive: never = kind
+    throw new Error(`Unhandled courtyard fence kind: ${String(_exhaustive)}`)
   }
 
   const addSpan = (axis: 'x' | 'z', fixed: number, a: number, b: number, startGate = false, endGate = false) => {
@@ -1286,25 +1358,40 @@ function addCourtyardFence(k: Kit, yard: ReturnType<typeof courtyardLayout>) {
         if (alongX) k.box(mid, GROUND_Y + y, fixed, to - from, h, width, color)
         else k.box(fixed, GROUND_Y + y, mid, width, h, to - from, color)
       }
-      if (cottage) {
+      if (kind === 'studioCabin') {
+        rail(0.28, 0.09, 0.09, ENT_CABIN_TIMBER_DARK)
+        rail(0.62, 0.09, 0.09, ENT_CABIN_TIMBER_DARK)
+        const from = left + (i === 1 && startGate ? gateShaft : shaft) / 2
+        const to = right - (i === count && endGate ? gateShaft : shaft) / 2
+        for (let u = left + 0.5; u < right; u += 0.5) {
+          if (u < from + 0.16 || u > to - 0.16) continue
+          const x = alongX ? u : fixed
+          const z = alongX ? fixed : u
+          k.box(x, GROUND_Y + 0.14, z, 0.13, 0.68, 0.13, ENT_CABIN_TIMBER)
+          k.box(x, GROUND_Y + 0.82, z, 0.13, 0.04, 0.13, ENT_CABIN_TIMBER_LIGHT)
+        }
+      } else if (kind === 'villa') {
         rail(0.28, 0.11, 0.1, GARDEN_FENCE_WOOD)
         rail(0.62, 0.11, 0.1, GARDEN_FENCE_WOOD)
-      } else if (luxury) {
+      } else if (kind === 'villaLuxury') {
         rail(0, 0.3, 0.32, ENT_LUX_STONE, true)
         rail(0.3, 0.06, 0.36, GARDEN_MARBLE_WARM, true)
         rail(0.44, 0.05, 0.08, GARDEN_IRON)
         rail(0.8, 0.06, 0.08, GARDEN_IRON)
-      } else {
+      } else if (kind === 'villaPalace') {
         rail(0, 0.2, 0.34, ENT_PAL_MARBLE, true)
         rail(0.2, 0.04, 0.37, ENT_PAL_GOLD, true)
         rail(0.82, 0.095, 0.34, ENT_PAL_MARBLE)
         rail(0.915, 0.04, 0.37, ENT_PAL_GOLD)
+      } else {
+        const _exhaustive: never = kind
+        throw new Error(`Unhandled courtyard fence span kind: ${String(_exhaustive)}`)
       }
-      if (!cottage) {
+      if (kind === 'villaLuxury' || kind === 'villaPalace') {
         for (let u = left + 1; u < right; u++) {
           const x = alongX ? u : fixed
           const z = alongX ? fixed : u
-          if (luxury) {
+          if (kind === 'villaLuxury') {
             k.box(x, GROUND_Y + 0.36, z, 0.065, 0.08, 0.065, GARDEN_IRON)
             k.box(x, GROUND_Y + 0.49, z, 0.065, 0.31, 0.065, GARDEN_IRON)
             k.cyl(x, GROUND_Y + 0.86, z, 0.045, 0.09, ENT_LUX_GOLD, 0.012)
@@ -1536,7 +1623,34 @@ function addCourtyardGarden(greeneryKit: GardenKit, layout: HouseLayoutDef) {
   const { entryX, entryZ, frontX, frontZ, sideX, sideZ, backX, backZ } = yard
   addCourtyardFence(greeneryKit.masonry, yard)
 
-  if (yard.kind === 'villa') {
+  if (yard.kind === 'studioCabin') {
+    for (const s of [-1, 1]) {
+      addCabinEntryPlanter(greeneryKit, s * entryX, entryZ, s > 0 ? 13 : 5)
+      addWoodFlowerBed(greeneryKit, s * frontX, frontZ, false, s > 0 ? 19 : 11)
+      bush(greeneryKit, s * yard.frontBushX, yard.frontBushZ, 3, 0.68, GROUND_Y)
+
+      addWoodFlowerBed(greeneryKit, s * sideX, -sideZ, true, s > 0 ? 31 : 23)
+      addWoodFlowerBed(greeneryKit, s * sideX, sideZ, true, s > 0 ? 41 : 37)
+      bush(greeneryKit, s * sideX, 0, 5, 0.72, GROUND_Y)
+      flower(greeneryKit, s * sideX, -7, 3, 0.72, GROUND_Y)
+      flower(greeneryKit, s * sideX, 7, 4, 0.72, GROUND_Y)
+
+      addWoodFlowerBed(greeneryKit, s * backX, backZ, false, s > 0 ? 53 : 47)
+      flower(greeneryKit, s * 8, backZ, s > 0 ? 4 : 3, 0.72, GROUND_Y)
+
+      // Outer woodland trees strictly beyond fence (|x| > fx + 2 or |z| > fz + 2).
+      addParkTree(greeneryKit, 'cypress', s * (W + 10.5), -(D + 10.5), s > 0 ? 1 : 0)
+      addParkTree(greeneryKit, s > 0 ? 'cherry' : 'oak', s * (W + 10), D + 10, 2)
+      addParkTree(greeneryKit, s > 0 ? 'oak' : 'cherry', s * 5, -(D + 11), s > 0 ? 0 : 1)
+      addParkTree(greeneryKit, s > 0 ? 'oak' : 'maple', s * (W + 11), s, 3)
+      addParkTree(greeneryKit, s > 0 ? 'cherry' : 'oak', s * 9, D + 11, 1)
+      bush(greeneryKit, s * (W + 8.5), -(D + 8.5), 0, 0.76, GROUND_Y)
+      bush(greeneryKit, s * (W + 9.5), -(D + 3.5), 3, 0.76, GROUND_Y)
+      bush(greeneryKit, s * (W + 9.5), D + 3.5, 2, 0.76, GROUND_Y)
+      flower(greeneryKit, s * 4.5, D + 9, 1, 0.76, GROUND_Y)
+    }
+    bush(greeneryKit, 0, backZ, 5, 0.72, GROUND_Y)
+  } else if (yard.kind === 'villa') {
     for (const s of [-1, 1]) {
       addCottageEntryPlanter(greeneryKit, s * entryX, entryZ, s > 0 ? 11 : 7)
       addWoodFlowerBed(greeneryKit, s * frontX, frontZ, false, s > 0 ? 21 : 13)
@@ -1593,7 +1707,7 @@ function addCourtyardGarden(greeneryKit: GardenKit, layout: HouseLayoutDef) {
     }
     addBoxwoodParterre(greeneryKit, 0, backZ, 6, 3, ENT_LUX_STONE, ENT_LUX_GOLD, GARDEN_LUX_ROSES, 103)
     addParkTree(greeneryKit, 'oak', 0, -(D + 12), 1)
-  } else {
+  } else if (yard.kind === 'villaPalace') {
     for (const s of [-1, 1]) {
       addFormalUrnPlanter(greeneryKit, s * entryX, entryZ, true, s > 0 ? 29 : 19)
       addPalaceFountain(greeneryKit.masonry, s * yard.fountainX, frontZ)
@@ -1629,6 +1743,9 @@ function addCourtyardGarden(greeneryKit: GardenKit, layout: HouseLayoutDef) {
     }
     addBoxwoodParterre(greeneryKit, 0, backZ, 6, 3, ENT_PAL_MARBLE, ENT_PAL_GOLD, GARDEN_PAL_ROSES, 101)
     addParkTree(greeneryKit, 'maple', 0, -(D + 19), 1)
+  } else {
+    const _exhaustive: never = yard
+    throw new Error(`Unhandled courtyard garden kind: ${String(_exhaustive)}`)
   }
 }
 
@@ -1693,8 +1810,7 @@ function buildSurroundings(
   const apronW = apronOuterX - apronInnerX
   const apronCX = (apronInnerX + apronOuterX) / 2
   const apronCZ = (apronInnerZ + apronOuterZ) / 2
-  const apronPalette =
-    layout.kind === 'villa' ? APRON_VILLA : layout.kind === 'villaLuxury' ? APRON_LUX : APRON_PAL
+  const apronPalette = APRON_PALETTES[layout.kind]
   const stepHalfW = (ent.span * cellSize + 0.8) / 2
 
   const addStoneApronRun = (axis: 'x' | 'z', fixed: number, a: number, b: number, seedBase: number) => {
@@ -1738,7 +1854,39 @@ function buildSurroundings(
   const walkEndZ = plotHalf
   const walkLen = walkEndZ - walkStartZ
 
-  if (layout.kind === 'villa') {
+  if (layout.kind === 'studioCabin') {
+    // 4-stud-wide warm natural flagstone & timber-sleeper cabin path with dark oak curbs
+    for (let z = walkStartZ; z < walkEndZ; z += 2) {
+      const rowIdx = (z - walkStartZ) >> 1
+      const segD = Math.min(2, walkEndZ - z)
+      if (segD < 0.3) continue
+      walkwayKit.box(entCenterX, GROUND_Y - 0.01, z + 0.12, 3.88, 0.048, 0.2, ENT_CABIN_TIMBER)
+      const stoneD = segD - 0.3
+      if (stoneD > 0.1) {
+        const cz = z + 0.26 + stoneD / 2
+        const flip = rowIdx % 2 === 1
+        const leftW = flip ? 1.62 : 2.16
+        const leftX = entCenterX + (flip ? -1.12 : -0.85)
+        const rightW = flip ? 2.16 : 1.62
+        const rightX = entCenterX + (flip ? 0.85 : 1.12)
+        const colL = WALKWAY_CABIN_STONE[hash(rowIdx * 2, rowIdx * 5, 79) % WALKWAY_CABIN_STONE.length]
+        const colR = WALKWAY_CABIN_STONE[hash(rowIdx * 2 + 1, rowIdx * 7, 97) % WALKWAY_CABIN_STONE.length]
+        walkwayKit.box(leftX, GROUND_Y - 0.01, cz, leftW, 0.045, stoneD, colL)
+        walkwayKit.box(rightX, GROUND_Y - 0.01, cz, rightW, 0.045, stoneD, colR)
+      }
+    }
+    for (const side of [-1, 1]) {
+      walkwayKit.box(
+        entCenterX + side * 2.04,
+        GROUND_Y - 0.01,
+        walkStartZ + walkLen / 2,
+        0.18,
+        0.064,
+        walkLen,
+        ENT_CABIN_TIMBER_DARK,
+      )
+    }
+  } else if (layout.kind === 'villa') {
     // 4-stud-wide warm pearl-stone cottage path with light stone curbs
     for (let z = walkStartZ; z < walkEndZ; z += 2) {
       const rowIdx = (z - walkStartZ) >> 1
@@ -1792,7 +1940,7 @@ function buildSurroundings(
         ENT_LUX_STONE,
       )
     }
-  } else {
+  } else if (layout.kind === 'villaPalace') {
     // 5.2-stud-wide royal white-marble ceremonial avenue with crimson carpet inlay & twin gilded borders
     for (let z = walkStartZ; z < walkEndZ; z += 2) {
       const rowIdx = (z - walkStartZ) >> 1
@@ -1829,6 +1977,9 @@ function buildSurroundings(
         ENT_PAL_STONE,
       )
     }
+  } else {
+    const _exhaustive: never = layout.kind
+    throw new Error(`Unhandled walkway house kind: ${String(_exhaustive)}`)
   }
 
   const walkwayGroup = walkwayKit.build(false)
@@ -1976,6 +2127,109 @@ function addSouthEntranceDoor(
     pivot.add(leafKit.build())
     for (const pane of leafPanes) pivot.add(pane)
     return pivot
+  }
+
+  if (kind === 'studioCabin') {
+    // Studio Cabin: dark oak timber frame + light oak trim + exterior dark-iron warm porch lanterns +
+    // dark oak double leaves with 3 light-wood horizontal rails + lower deep-timber recess with 3 vertical
+    // honey-wood planks + upper cream-white 2×2 muntin window + dark-iron outer hinges & straps + brass pulls.
+    k.box(uCenter, 0, wallCenter, openW + 0.22, 0.04, EXT_WALL_T + 0.2, ENT_CABIN_TIMBER_DARK)
+    k.box(uCenter, 0.04, wallCenter, openW + 0.14, 0.02, EXT_WALL_T + 0.14, ENT_CABIN_TIMBER_LIGHT)
+    k.box(uCenter, EXT_DOOR_TOP - 0.06, wallCenter, openW + 0.32, 0.18, EXT_WALL_T + 0.18, ENT_CABIN_TIMBER_DARK)
+    k.box(uCenter, EXT_DOOR_TOP + 0.12, wallCenter, openW + 0.42, 0.08, EXT_WALL_T + 0.24, ENT_CABIN_TIMBER_LIGHT)
+    for (const s of [-1, 1]) {
+      const jx = uCenter + s * (openW / 2 - jambW / 2)
+      k.box(jx, 0.06, wallCenter, jambW, doorH - 0.06, EXT_WALL_T + 0.14, ENT_CABIN_TIMBER_DARK)
+      // Exterior dark-iron & warm-glow porch wall lantern with brass finial
+      const lanternX = uCenter + s * (openW / 2 + 0.09)
+      const faceZ = wallCenter + EXT_WALL_T / 2
+      k.box(lanternX, 2.38, faceZ + 0.03, 0.14, 0.26, 0.06, ENT_CABIN_IRON)
+      k.box(lanternX, 2.55, faceZ + 0.1, 0.06, 0.06, 0.14, ENT_CABIN_IRON)
+      k.box(lanternX, 2.25, faceZ + 0.17, 0.18, 0.05, 0.18, ENT_CABIN_IRON)
+      k.box(lanternX, 2.3, faceZ + 0.17, 0.14, 0.2, 0.14, ENT_CABIN_LAMP)
+      k.box(lanternX, 2.5, faceZ + 0.17, 0.22, 0.06, 0.22, ENT_CABIN_IRON)
+      k.cyl(lanternX, 2.56, faceZ + 0.17, 0.044, 0.065, ENT_CABIN_BRASS)
+      // Outer dark-iron hinge barrels along the jamb pivot axis
+      const pinX = uCenter + s * (openW / 2 - jambW - 0.01)
+      for (const hy of [0.48, 2.86]) {
+        k.cyl(pinX, hy, wallCenter, 0.058, 0.36, ENT_CABIN_IRON)
+      }
+    }
+
+    const buildCabinLeaf = (s: -1 | 1) =>
+      buildLeaf(s, (leafKit, lx, hingeX, leafPanes) => {
+        const lowerTop = 1.56
+        const glassY0 = 1.76
+        const glassY1 = 3.28
+        const glassH = glassY1 - glassY0
+        const stileW = 0.16
+        const inward = -s
+
+        // Solid dark oak body: lower panel field, middle rail, upper outer stiles & top rail
+        leafKit.box(lx, 0.06, 0, leafSpan, lowerTop - 0.06, leafT, ENT_CABIN_TIMBER_DARK)
+        leafKit.box(lx, lowerTop, 0, leafSpan, glassY0 - lowerTop, leafT, ENT_CABIN_TIMBER_DARK)
+        leafKit.box(lx, glassY1, 0, leafSpan, doorH - glassY1, leafT, ENT_CABIN_TIMBER_DARK)
+        for (const side of [-1, 1]) {
+          leafKit.box(lx + side * (leafSpan / 2 - stileW / 2), glassY0, 0, stileW, glassH, leafT, ENT_CABIN_TIMBER_DARK)
+        }
+
+        // Three light-oak horizontal trim rails (+0.022 proud of slab on both faces)
+        for (const ry of [0.16, 1.58, 3.34]) {
+          leafKit.box(lx, ry, 0, leafSpan - 0.24, 0.1, leafT + 0.044, ENT_CABIN_TIMBER_LIGHT)
+        }
+
+        // Lower recessed deep-timber groove (+0.021 proud of slab) + 3 vertical honey-wood planks (+0.022 proud of groove)
+        leafKit.box(lx, 0.3, 0, leafSpan - 0.24, 1.22, leafT + 0.042, ENT_CABIN_TIMBER_DEEP)
+        for (const offset of [-0.35, 0, 0.35]) {
+          leafKit.box(lx + offset, 0.36, 0, 0.28, 1.1, leafT + 0.086, ENT_CABIN_TIMBER)
+        }
+
+        // Upper cream-white window outer frame (+0.022 proud of slab) + split 2×2 cream cross muntins
+        const frameW = leafSpan - stileW * 2
+        leafKit.box(lx, glassY0, 0, frameW, 0.08, leafT + 0.044, ENT_CABIN_CREAM)
+        leafKit.box(lx, glassY1 - 0.08, 0, frameW, 0.08, leafT + 0.044, ENT_CABIN_CREAM)
+        for (const side of [-1, 1]) {
+          leafKit.box(lx + side * (frameW / 2 - 0.04), glassY0 + 0.08, 0, 0.08, glassH - 0.16, leafT + 0.044, ENT_CABIN_CREAM)
+        }
+        leafKit.flat(lx, glassY0 + 0.08, 0, 0.06, glassH - 0.16, 0.1, ENT_CABIN_CREAM)
+        const halfMuntinW = (frameW - 0.16 - 0.06) / 2
+        const midY = (glassY0 + glassY1) / 2 - 0.03
+        for (const side of [-1, 1]) {
+          leafKit.flat(lx + side * (0.03 + halfMuntinW / 2), midY, 0, halfMuntinW, 0.06, 0.1, ENT_CABIN_CREAM)
+        }
+
+        // Outer dark-iron decorative hinge strap plates strictly inside the outer stile
+        for (const hy of [0.48, 2.86]) {
+          leafKit.box(inward * 0.06, hy + 0.12, 0, 0.11, 0.11, leafT + 0.044, ENT_CABIN_IRON)
+        }
+
+        // Double-sided brass pull handle mounted cleanly on the inner meeting stile
+        const hx = uCenter + s * 0.085 - hingeX
+        leafKit.box(hx, 1.4, 0, 0.08, 0.44, leafT + 0.044, ENT_CABIN_BRASS)
+        for (const fz of [-1, 1]) {
+          for (const py of [1.48, 1.76]) {
+            leafKit.box(hx, py, fz * 0.106, 0.042, 0.042, 0.028, ENT_CABIN_BRASS)
+          }
+          leafKit.box(hx, 1.46, fz * 0.136, 0.048, 0.34, 0.032, ENT_CABIN_BRASS)
+        }
+
+        addDoorGlassPane(
+          'x',
+          lx,
+          0,
+          glassY0 + 0.08,
+          glassY1 - 0.08,
+          frameW - 0.16,
+          0.04,
+          windowMat,
+          paneGeos,
+          leafPanes,
+          'house-door-pane',
+          allWindowPanes,
+        )
+      })
+
+    return { leftPivot: buildCabinLeaf(-1), rightPivot: buildCabinLeaf(1) }
   }
 
   if (kind === 'villa') {
@@ -2150,104 +2404,109 @@ function addSouthEntranceDoor(
     return { leftPivot: buildLuxuryLeaf(-1), rightPivot: buildLuxuryLeaf(1) }
   }
 
-  // 'villaPalace' — Corinthian white-marble & gold pilasters + gilded marble threshold +
-  // royal ebony double doors + full gilded perimeter trim + double-framed diamond crimson jewel panel +
-  // grand gold-mullioned 6-pane French glass + elongated royal gilded pulls.
-  k.box(uCenter, 0, wallCenter, openW + 0.28, 0.06, EXT_WALL_T + 0.22, ENT_PAL_MARBLE)
-  k.box(uCenter, 0.045, wallCenter, openW + 0.2, 0.025, EXT_WALL_T + 0.25, ENT_PAL_GOLD)
-  k.box(uCenter, EXT_DOOR_TOP - 0.07, wallCenter, openW + 0.34, 0.18, EXT_WALL_T + 0.2, ENT_PAL_MARBLE)
-  k.box(uCenter, EXT_DOOR_TOP + 0.09, wallCenter, openW + 0.48, 0.08, EXT_WALL_T + 0.26, ENT_PAL_GOLD)
-  // Royal gilded pediment crest above the palace lintel
-  k.box(uCenter, EXT_DOOR_TOP + 0.17, wallCenter, openW * 0.58, 0.12, EXT_WALL_T + 0.24, ENT_PAL_MARBLE)
-  k.box(uCenter, EXT_DOOR_TOP + 0.27, wallCenter, openW * 0.32, 0.1, EXT_WALL_T + 0.26, ENT_PAL_GOLD)
-  for (const s of [-1, 1]) {
-    const jx = uCenter + s * (openW / 2 - jambW / 2)
-    // Corinthian stepped plinth + fluted marble shaft + gilded Corinthian capital
-    k.box(jx, 0.05, wallCenter, jambW + 0.1, 0.24, EXT_WALL_T + 0.2, ENT_PAL_MARBLE)
-    k.box(jx, 0.28, wallCenter, jambW + 0.12, 0.06, EXT_WALL_T + 0.22, ENT_PAL_GOLD)
-    k.box(jx, 0.34, wallCenter, jambW + 0.04, doorH - 0.68, EXT_WALL_T + 0.16, ENT_PAL_MARBLE)
-    k.box(jx, 0.38, wallCenter, 0.05, doorH - 0.76, EXT_WALL_T + 0.2, ENT_PAL_STONE)
-    k.box(jx, doorH - 0.34, wallCenter, jambW + 0.1, 0.12, EXT_WALL_T + 0.22, ENT_PAL_GOLD)
-    k.box(jx, doorH - 0.22, wallCenter, jambW + 0.14, 0.14, EXT_WALL_T + 0.24, ENT_PAL_GOLD_DEEP)
-    k.box(jx, doorH - 0.08, wallCenter, jambW + 0.16, 0.08, EXT_WALL_T + 0.26, ENT_PAL_MARBLE)
-    const pinX = uCenter + s * (openW / 2 - jambW - 0.01)
-    for (const hy of [0.44, 1.72, 2.98]) {
-      k.cyl(pinX, hy, wallCenter, 0.052, 0.32, ENT_PAL_GOLD)
+  if (kind === 'villaPalace') {
+    // 'villaPalace' — Corinthian white-marble & gold pilasters + gilded marble threshold +
+    // royal ebony double doors + full gilded perimeter trim + double-framed diamond crimson jewel panel +
+    // grand gold-mullioned 6-pane French glass + elongated royal gilded pulls.
+    k.box(uCenter, 0, wallCenter, openW + 0.28, 0.06, EXT_WALL_T + 0.22, ENT_PAL_MARBLE)
+    k.box(uCenter, 0.045, wallCenter, openW + 0.2, 0.025, EXT_WALL_T + 0.25, ENT_PAL_GOLD)
+    k.box(uCenter, EXT_DOOR_TOP - 0.07, wallCenter, openW + 0.34, 0.18, EXT_WALL_T + 0.2, ENT_PAL_MARBLE)
+    k.box(uCenter, EXT_DOOR_TOP + 0.09, wallCenter, openW + 0.48, 0.08, EXT_WALL_T + 0.26, ENT_PAL_GOLD)
+    // Royal gilded pediment crest above the palace lintel
+    k.box(uCenter, EXT_DOOR_TOP + 0.17, wallCenter, openW * 0.58, 0.12, EXT_WALL_T + 0.24, ENT_PAL_MARBLE)
+    k.box(uCenter, EXT_DOOR_TOP + 0.27, wallCenter, openW * 0.32, 0.1, EXT_WALL_T + 0.26, ENT_PAL_GOLD)
+    for (const s of [-1, 1]) {
+      const jx = uCenter + s * (openW / 2 - jambW / 2)
+      // Corinthian stepped plinth + fluted marble shaft + gilded Corinthian capital
+      k.box(jx, 0.05, wallCenter, jambW + 0.1, 0.24, EXT_WALL_T + 0.2, ENT_PAL_MARBLE)
+      k.box(jx, 0.28, wallCenter, jambW + 0.12, 0.06, EXT_WALL_T + 0.22, ENT_PAL_GOLD)
+      k.box(jx, 0.34, wallCenter, jambW + 0.04, doorH - 0.68, EXT_WALL_T + 0.16, ENT_PAL_MARBLE)
+      k.box(jx, 0.38, wallCenter, 0.05, doorH - 0.76, EXT_WALL_T + 0.2, ENT_PAL_STONE)
+      k.box(jx, doorH - 0.34, wallCenter, jambW + 0.1, 0.12, EXT_WALL_T + 0.22, ENT_PAL_GOLD)
+      k.box(jx, doorH - 0.22, wallCenter, jambW + 0.14, 0.14, EXT_WALL_T + 0.24, ENT_PAL_GOLD_DEEP)
+      k.box(jx, doorH - 0.08, wallCenter, jambW + 0.16, 0.08, EXT_WALL_T + 0.26, ENT_PAL_MARBLE)
+      const pinX = uCenter + s * (openW / 2 - jambW - 0.01)
+      for (const hy of [0.44, 1.72, 2.98]) {
+        k.cyl(pinX, hy, wallCenter, 0.052, 0.32, ENT_PAL_GOLD)
+      }
     }
+
+    const buildPalaceLeaf = (s: -1 | 1) =>
+      buildLeaf(s, (leafKit, lx, hingeX, leafPanes) => {
+        const lowerTop = 1.26
+        const glassY0 = 1.36
+        const glassY1 = doorH - 0.16
+        const glassH = glassY1 - glassY0
+        const stileW = 0.14
+
+        // Royal ebony lower leaf body + wide gilded kickplate, waist rail & full perimeter gilded trim
+        leafKit.box(lx, 0.06, 0, leafSpan, lowerTop - 0.06, leafT, ENT_PAL_EBONY)
+        leafKit.box(lx, 0.06, 0, leafSpan - 0.04, 0.26, leafT + 0.034, ENT_PAL_GOLD)
+        for (const ry of [1.18, doorH - 0.11]) {
+          leafKit.box(lx, ry, 0, leafSpan - 0.04, 0.08, leafT + 0.034, ENT_PAL_GOLD)
+        }
+        for (const side of [-1, 1]) {
+          leafKit.box(lx + side * (leafSpan / 2 - 0.045), 0.3, 0, 0.055, doorH - 0.36, leafT + 0.032, ENT_PAL_GOLD)
+        }
+
+        // Lower double-framed gilded ebony relief panel with central gold diamond & royal crimson jewel
+        leafKit.box(lx, 0.36, 0, leafSpan - 0.2, 0.76, leafT + 0.028, ENT_PAL_GOLD)
+        leafKit.box(lx, 0.41, 0, leafSpan - 0.3, 0.66, leafT + 0.044, ENT_PAL_EBONY_DEEP)
+        leafKit.box(lx, 0.48, 0, leafSpan - 0.42, 0.52, leafT + 0.056, ENT_PAL_GOLD_DEEP)
+        leafKit.box(lx, 0.52, 0, leafSpan - 0.5, 0.44, leafT + 0.066, ENT_PAL_EBONY)
+        leafKit.box(lx, 0.62, 0, 0.24, 0.24, leafT + 0.078, ENT_PAL_GOLD, Math.PI / 4)
+        leafKit.box(lx, 0.675, 0, 0.13, 0.13, leafT + 0.092, ENT_PAL_CRIMSON, Math.PI / 4)
+
+        // Upper royal ebony stiles & top rail
+        leafKit.box(lx, glassY1, 0, leafSpan, doorH - glassY1, leafT, ENT_PAL_EBONY)
+        for (const side of [-1, 1]) {
+          leafKit.box(lx + side * (leafSpan / 2 - stileW / 2), lowerTop, 0, stileW, glassY1 - lowerTop, leafT, ENT_PAL_EBONY)
+        }
+        // Gilded window frame + white-marble inner bezel + fine gilded 6-pane French muntins
+        const frameW = leafSpan - stileW * 2
+        leafKit.box(lx, lowerTop, 0, frameW + 0.06, 0.06, leafT + 0.034, ENT_PAL_GOLD)
+        leafKit.box(lx, glassY1 - 0.05, 0, frameW + 0.06, 0.06, leafT + 0.034, ENT_PAL_GOLD)
+        for (const side of [-1, 1]) {
+          leafKit.box(lx + side * (frameW / 2 - 0.025), lowerTop, 0, 0.055, glassY1 - lowerTop, leafT + 0.034, ENT_PAL_GOLD)
+          leafKit.box(lx + side * (frameW / 2 - 0.062), glassY0, 0, 0.042, glassH, leafT + 0.02, ENT_PAL_MARBLE)
+        }
+        leafKit.box(lx, glassY0 - 0.04, 0, frameW - 0.06, 0.042, leafT + 0.02, ENT_PAL_MARBLE)
+        leafKit.box(lx, glassY1 - 0.09, 0, frameW - 0.06, 0.042, leafT + 0.02, ENT_PAL_MARBLE)
+        leafKit.flat(lx, glassY0, 0, 0.048, glassH, 0.1, ENT_PAL_GOLD)
+        for (const frac of [1 / 3, 2 / 3]) {
+          leafKit.flat(lx, glassY0 + glassH * frac - 0.024, 0, frameW - 0.12, 0.048, 0.1, ENT_PAL_GOLD)
+        }
+
+        // Elongated royal gilded double pulls (double-sided)
+        const hx = uCenter + s * 0.16 - hingeX
+        leafKit.box(hx, 1.28, 0, 0.105, 0.7, leafT + 0.038, ENT_PAL_GOLD)
+        for (const fz of [-1, 1]) {
+          leafKit.box(hx, 1.38, fz * 0.125, 0.048, 0.52, 0.04, ENT_PAL_GOLD)
+          for (const py of [1.42, 1.84]) {
+            leafKit.box(hx, py, fz * 0.092, 0.042, 0.042, 0.062, ENT_PAL_GOLD)
+          }
+        }
+        addDoorGlassPane(
+          'x',
+          lx,
+          0,
+          glassY0 + 0.01,
+          glassY1 - 0.09,
+          frameW - 0.16,
+          0.04,
+          windowMat,
+          paneGeos,
+          leafPanes,
+          'house-door-pane',
+          allWindowPanes,
+        )
+      })
+
+    return { leftPivot: buildPalaceLeaf(-1), rightPivot: buildPalaceLeaf(1) }
   }
 
-  const buildPalaceLeaf = (s: -1 | 1) =>
-    buildLeaf(s, (leafKit, lx, hingeX, leafPanes) => {
-      const lowerTop = 1.26
-      const glassY0 = 1.36
-      const glassY1 = doorH - 0.16
-      const glassH = glassY1 - glassY0
-      const stileW = 0.14
-
-      // Royal ebony lower leaf body + wide gilded kickplate, waist rail & full perimeter gilded trim
-      leafKit.box(lx, 0.06, 0, leafSpan, lowerTop - 0.06, leafT, ENT_PAL_EBONY)
-      leafKit.box(lx, 0.06, 0, leafSpan - 0.04, 0.26, leafT + 0.034, ENT_PAL_GOLD)
-      for (const ry of [1.18, doorH - 0.11]) {
-        leafKit.box(lx, ry, 0, leafSpan - 0.04, 0.08, leafT + 0.034, ENT_PAL_GOLD)
-      }
-      for (const side of [-1, 1]) {
-        leafKit.box(lx + side * (leafSpan / 2 - 0.045), 0.3, 0, 0.055, doorH - 0.36, leafT + 0.032, ENT_PAL_GOLD)
-      }
-
-      // Lower double-framed gilded ebony relief panel with central gold diamond & royal crimson jewel
-      leafKit.box(lx, 0.36, 0, leafSpan - 0.2, 0.76, leafT + 0.028, ENT_PAL_GOLD)
-      leafKit.box(lx, 0.41, 0, leafSpan - 0.3, 0.66, leafT + 0.044, ENT_PAL_EBONY_DEEP)
-      leafKit.box(lx, 0.48, 0, leafSpan - 0.42, 0.52, leafT + 0.056, ENT_PAL_GOLD_DEEP)
-      leafKit.box(lx, 0.52, 0, leafSpan - 0.5, 0.44, leafT + 0.066, ENT_PAL_EBONY)
-      leafKit.box(lx, 0.62, 0, 0.24, 0.24, leafT + 0.078, ENT_PAL_GOLD, Math.PI / 4)
-      leafKit.box(lx, 0.675, 0, 0.13, 0.13, leafT + 0.092, ENT_PAL_CRIMSON, Math.PI / 4)
-
-      // Upper royal ebony stiles & top rail
-      leafKit.box(lx, glassY1, 0, leafSpan, doorH - glassY1, leafT, ENT_PAL_EBONY)
-      for (const side of [-1, 1]) {
-        leafKit.box(lx + side * (leafSpan / 2 - stileW / 2), lowerTop, 0, stileW, glassY1 - lowerTop, leafT, ENT_PAL_EBONY)
-      }
-      // Gilded window frame + white-marble inner bezel + fine gilded 6-pane French muntins
-      const frameW = leafSpan - stileW * 2
-      leafKit.box(lx, lowerTop, 0, frameW + 0.06, 0.06, leafT + 0.034, ENT_PAL_GOLD)
-      leafKit.box(lx, glassY1 - 0.05, 0, frameW + 0.06, 0.06, leafT + 0.034, ENT_PAL_GOLD)
-      for (const side of [-1, 1]) {
-        leafKit.box(lx + side * (frameW / 2 - 0.025), lowerTop, 0, 0.055, glassY1 - lowerTop, leafT + 0.034, ENT_PAL_GOLD)
-        leafKit.box(lx + side * (frameW / 2 - 0.062), glassY0, 0, 0.042, glassH, leafT + 0.02, ENT_PAL_MARBLE)
-      }
-      leafKit.box(lx, glassY0 - 0.04, 0, frameW - 0.06, 0.042, leafT + 0.02, ENT_PAL_MARBLE)
-      leafKit.box(lx, glassY1 - 0.09, 0, frameW - 0.06, 0.042, leafT + 0.02, ENT_PAL_MARBLE)
-      leafKit.flat(lx, glassY0, 0, 0.048, glassH, 0.1, ENT_PAL_GOLD)
-      for (const frac of [1 / 3, 2 / 3]) {
-        leafKit.flat(lx, glassY0 + glassH * frac - 0.024, 0, frameW - 0.12, 0.048, 0.1, ENT_PAL_GOLD)
-      }
-
-      // Elongated royal gilded double pulls (double-sided)
-      const hx = uCenter + s * 0.16 - hingeX
-      leafKit.box(hx, 1.28, 0, 0.105, 0.7, leafT + 0.038, ENT_PAL_GOLD)
-      for (const fz of [-1, 1]) {
-        leafKit.box(hx, 1.38, fz * 0.125, 0.048, 0.52, 0.04, ENT_PAL_GOLD)
-        for (const py of [1.42, 1.84]) {
-          leafKit.box(hx, py, fz * 0.092, 0.042, 0.042, 0.062, ENT_PAL_GOLD)
-        }
-      }
-      addDoorGlassPane(
-        'x',
-        lx,
-        0,
-        glassY0 + 0.01,
-        glassY1 - 0.09,
-        frameW - 0.16,
-        0.04,
-        windowMat,
-        paneGeos,
-        leafPanes,
-        'house-door-pane',
-        allWindowPanes,
-      )
-    })
-
-  return { leftPivot: buildPalaceLeaf(-1), rightPivot: buildPalaceLeaf(1) }
+  const _exhaustive: never = kind
+  throw new Error(`Unhandled entrance door kind: ${String(_exhaustive)}`)
 }
 
 function addInteriorDoor(
@@ -2965,9 +3224,23 @@ function buildShadowEnclosure(layout: HouseLayoutDef, shadowOnlyMat: T.MeshBasic
   // 1. Invisible roof cap sealing overhead sunlight from entering the room.
   addShadowBox(0, EXT_WALL_H + 0.06, 0, roofHalfW * 2, roofThick, roofHalfD * 2)
 
-  // 1b. Architectural upper-roof shadow silhouettes matching the three 7×7 exterior villas
+  // 1b. Architectural upper-roof shadow silhouettes matching the 7×7 exterior houses
   //     (strictly above y = EXT_WALL_H and within [-roofHalfW, +roofHalfW] × [-roofHalfD, +roofHalfD]).
-  if (layout.kind === 'villa') {
+  if (layout.kind === 'studioCabin') {
+    // East-west dual-slope gable roof (ridge along X at z = 0, y = 4.6..8.0)
+    addShadowMesh(
+      makeGableGeo(roofHalfD, 3.4, roofHalfW * 2),
+      0,
+      EXT_WALL_H,
+      0,
+      Math.PI / 2,
+    )
+    // Rear-left stone masonry chimney matching exterior (-2, -2) proportion (y = 5.4..8.58)
+    const chimX = -roofHalfW * 0.56
+    const chimZ = -roofHalfD * 0.54
+    addShadowBox(chimX, EXT_WALL_H + 2.275, chimZ, 1.5, 2.95, 1.5)
+    addShadowBox(chimX, EXT_WALL_H + 3.865, chimZ, 1.75, 0.23, 1.75)
+  } else if (layout.kind === 'villa') {
     // Main dual-slope gable roof (ridge along X at z = 0, y = 4.6..8.6)
     addShadowMesh(
       makeGableGeo(roofHalfD, 4.0, roofHalfW * 2),
@@ -3090,6 +3363,9 @@ function buildShadowEnclosure(layout: HouseLayoutDef, shadowOnlyMat: T.MeshBasic
       EXT_WALL_H + 7.45,
       domeZ,
     )
+  } else {
+    const _exhaustive: never = layout.kind
+    throw new Error(`Unhandled shadow roof kind: ${String(_exhaustive)}`)
   }
 
   // 2. Four exterior wall shadow planes with real cutouts for windows & south door glass.

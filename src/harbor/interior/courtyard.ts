@@ -4,6 +4,13 @@ import type { HouseLayoutDef } from '../../game/house-catalog.ts'
 export function courtyardLayout({ kind, width: W, depth: D }: HouseLayoutDef) {
   const entry = { gateX: 3.5, entryX: 3.5, entryZ: D + 2.5 }
   switch (kind) {
+    case 'studioCabin':
+      return {
+        kind, ...entry, fx: W + 5.5, fz: D + 5.5,
+        frontX: 6.5, frontZ: D + 3, frontBushX: 9.5, frontBushZ: D + 3.5,
+        sideX: W + 3, sideZ: 3.5,
+        backX: 4.5, backZ: -(D + 3),
+      } as const
     case 'villa':
       return {
         kind, ...entry, fx: W + 5.5, fz: D + 6.5,

@@ -77,5 +77,10 @@ export function mountHouseActions(
       const column = bubble.hitColumn(x, y)
       return column === null ? null : actions[column].id
     },
+    actionBounds(id: HouseActionId): { left: number; top: number; right: number; bottom: number } | null {
+      if (layer.destroyed || !selected || !bubble.node.visible) return null
+      const index = actions.findIndex((action) => action.id === id)
+      return index < 0 ? null : bubble.columnBounds(index)
+    },
   }
 }

@@ -3,6 +3,10 @@ import generatedCoinCaps from '../content/task-coin-caps.json' with { type: 'jso
 import { purchasedTechLevels, techTotalLevels } from './advancement.ts';
 import { coinScale } from './coin-scale.ts';
 import { commerceTrafficBonus, isShopPlaced } from './commerce.ts';
+import {
+  HOUSE_COURSE_COMPLETE_SHELLS, HOUSE_COURSE_GRANT_SHELLS,
+  countPlacedHouses, houseFurnishTaskProgress, houseSurfaceTaskProgress,
+} from './house-course.ts';
 import { managerAffinityLevel } from './manager-affinity.ts';
 import { managerIds } from './manager-roster.ts';
 import { lineTechKeys } from './production-lines.ts';
@@ -153,7 +157,7 @@ const additionalRewards: any[] = [
     'surprise500', 'affinityAll5', 'daily100', 'lineExpansion300', 'orderPlans500', 'returnGifts365']],
   [1_000n, 8_000n, ['orders2000', 'expedition200', 'affinityAll10', 'daily365', 'lineExpansion600']],
   [1_000n, 3_000n, ['fourSectorProduct']],
-  [300n, 300n, ['firstShopBuild']],
+  [300n, 0n, ['firstShopBuild']],
   [500n, 300n, ['firstShopRestock']],
   [500n, 500n, ['firstShopSale']],
   [800n, 500n, ['firstShopUpgrade']],
@@ -305,12 +309,19 @@ const fixedCapsuleRewards = Object.freeze({
 });
 // As above: only the fixed part is pinned.
 export const fixedTaskCapsuleRewardTotal = sumRewards(fixedCapsuleRewards);
-if (fixedTaskCapsuleRewardTotal !== 330_200n) throw new Error('固定任务胶囊奖励合计须为 330,200');
+if (fixedTaskCapsuleRewardTotal !== 329_900n) throw new Error('固定任务胶囊奖励合计须为 329,900');
 export const taskCapsuleRewards = Object.freeze({
   ...fixedCapsuleRewards,
   ...dynamicCollectionRewards(dynamicCollectionCapsuleReward),
 });
 export const taskCapsuleRewardTotal = sumRewards(taskCapsuleRewards);
+
+// Fixed decoration-shell rewards (hardcoded regardless of any build-cost discount).
+export const taskShellRewards = Object.freeze({
+  firstShopBuild: 3_000n,
+  firstHouseBuild: HOUSE_COURSE_GRANT_SHELLS,
+  firstHouseComplete: HOUSE_COURSE_COMPLETE_SHELLS,
+});
 
 // Lifetime production value T (prestige ledger) each gated task needs before it counts as done.
 export const taskProductionGates = Object.freeze({
@@ -423,6 +434,16 @@ const introductionBranches: any[] = [
   ['firstShopRestock', commerce, stat('shopRestocks'), 1n, '商业'],
   ['firstShopSale', commerce, stat('shopItemsSold'), 10n, '商业'],
   ['firstShopUpgrade', commerce, shopUpgradeLevels, 1n, '商业'],
+  ['firstHouseBuild', estate, countPlacedHouses, 1n, '房屋'],
+  ['firstHouseSurface', estate, houseSurfaceTaskProgress, 3n, '房屋'],
+  ['firstHouseFurnish', estate, houseFurnishTaskProgress, 8n, '房屋'],
+  ['firstHouseComplete', estate, (world) => {
+    const r = world.taskRewards ?? [];
+    const doneBuild = r.includes('firstHouseBuild') || countPlacedHouses(world) >= 1n;
+    const doneSurface = r.includes('firstHouseSurface') || houseSurfaceTaskProgress(world) >= 3n;
+    const doneFurnish = r.includes('firstHouseFurnish') || houseFurnishTaskProgress(world) >= 8n;
+    return BigInt(Number(doneBuild) + Number(doneSurface) + Number(doneFurnish));
+  }, 3n, '房屋'],
 ];
 
 const tiers = (series, location, count, targets, prefix = series) =>
@@ -503,6 +524,10 @@ export const taskCoinRewards = Object.freeze({
   })),
   ...dynamicCollectionRewards(() => dynamicCollectionCoinReward),
   ...additionalRewardEntries(() => 0n),
+  firstHouseBuild: 0n,
+  firstHouseSurface: 0n,
+  firstHouseFurnish: 0n,
+  firstHouseComplete: 0n,
 });
 
 function progress(world, [id, location, count, required = 1n, branch, series]) {
@@ -519,6 +544,7 @@ function progress(world, [id, location, count, required = 1n, branch, series]) {
     required, gate, gateMet, done,
     rewardCoins: taskCoinRewards[id], rewardResearchPoints: taskResearchPointRewards[id] ?? 0n,
     rewardBasicResearchPoints: taskBasicResearchPointRewards[id] ?? 0n,
+    rewardShells: taskShellRewards[id] ?? 0n,
     rewardCapsules: taskCapsuleRewards[id] ?? 0n, rewarded, ...(branch && { branch }), ...(series && { series }) };
 }
 
@@ -571,7 +597,7 @@ export function settleTaskRewards(world) {
   const previous = world.taskRewards ?? [];
   const rewarded = new Set(previous);
   function settle(entries) {
-    const group = { ids: [], coins: 0n, researchPoints: 0n, basicResearchPoints: 0n, capsules: 0n };
+    const group = { ids: [], coins: 0n, researchPoints: 0n, basicResearchPoints: 0n, shells: 0n, capsules: 0n };
     for (const entry of entries) {
       const item = unsettledTask(world, rewarded, entry);
       if (item === null) continue;
@@ -580,6 +606,7 @@ export function settleTaskRewards(world) {
       group.coins += item.rewardCoins;
       group.researchPoints += item.rewardResearchPoints;
       group.basicResearchPoints += item.rewardBasicResearchPoints;
+      group.shells += item.rewardShells;
       group.capsules += item.rewardCapsules;
     }
     return group;
@@ -591,6 +618,7 @@ export function settleTaskRewards(world) {
   const coins = task.coins + achievement.coins;
   const researchPoints = task.researchPoints + achievement.researchPoints;
   const basicResearchPoints = task.basicResearchPoints + achievement.basicResearchPoints;
+  const shells = task.shells + achievement.shells;
   const capsuleReward = task.capsules + achievement.capsules;
   world.taskRewards = [...previous, ...ids];
   if (achievement.ids.length) {
@@ -600,10 +628,11 @@ export function settleTaskRewards(world) {
   world.coins += coins;
   world.researchPoints += researchPoints;
   world.basicResearchPoints = (world.basicResearchPoints ?? 0n) + basicResearchPoints;
+  if (shells > 0n) world.decorationShells = (world.decorationShells ?? 0n) + shells;
   // Only new receipts grant capsules. Holdings have no cap, so overflow is always 0n.
   const { added: capsules, remaining: capsuleOverflow } = grantCapsules(world, capsuleReward);
   if (capsuleOverflow > 0n) world.pendingTaskCapsules = (world.pendingTaskCapsules ?? 0n) + capsuleOverflow;
-  return { ids, coins, researchPoints, basicResearchPoints, capsules, capsuleOverflow, task, achievement };
+  return { ids, coins, researchPoints, basicResearchPoints, shells, capsules, capsuleOverflow, task, achievement };
 }
 
 // Moves capsules that older saves left pending into holdings (all of them; there is no cap).

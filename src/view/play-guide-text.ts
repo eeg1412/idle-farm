@@ -37,3 +37,9 @@ export function playGuideDeclineText(lessonId) {
     confirm: t('playGuide.decline.confirm'),
   };
 }
+
+export function houseCoursePraiseLines(role, gender) {
+  return ['doneHouse1', 'doneHouse2']
+    .map((key) => playGuideTip(key, role, gender))
+    .filter((line): line is string => Boolean(line));
+}

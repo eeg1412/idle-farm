@@ -44,7 +44,7 @@ const styles = new Set([
   'fountain','pond','rockery','statue','windmill','lighthouse','waterwheel',
   'cascade','zenGarden','stonePagoda','anchor','bellTower','sailboat',
 ])
-const existing = ['lamp','tent','parking','farmField','farmPond','farmRanch','tavern','villa','villaLuxury','villaPalace']
+const existing = ['lamp','tent','parking','farmField','farmPond','farmRanch','tavern','studioCabin','villa','villaLuxury','villaPalace']
 const beds = ['garden','cropC53','cropC62','cropC64','cropC65','cropC77','cropC85','cropC86']
 const haloOnly = new Set([
   ...beds,'topiary','border','tulips','trellis','sunflower','succulent',

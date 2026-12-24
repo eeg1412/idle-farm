@@ -1,8 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { expeditionDailyCap } from '../src/game/expedition.ts';
+import { placeDecoration } from '../src/game/harbor.ts';
+import {
+  HOUSE_COURSE_COMPLETE_SHELLS, HOUSE_COURSE_GRANT_SHELLS, HOUSE_COURSE_KIND, HOUSE_COURSE_TRIGGER_SHELLS,
+  findCourseHouse, houseCourseNeedsLock, houseCourseSteps, isActionAllowedDuringHouseCourseLock,
+  nextHouseCourseStep,
+} from '../src/game/house-course.ts';
+import { applyHouseSurface, placeHouseFurniture } from '../src/game/house-interior.ts';
 import { localCalendarDay } from '../src/game/market.ts';
-import { objectives, settleTaskRewards } from '../src/game/objectives.ts';
+import { objectives, settleTaskRewards, taskShellRewards } from '../src/game/objectives.ts';
 import { highBudgetHours } from '../src/game/orders.ts';
 import { layoutOf, nearestEmptyPlot, plots } from '../src/game/production-lines.ts';
 import {
@@ -34,7 +41,7 @@ function openExpeditions(world) {
 
 test('lesson IDs follow the §3.1 priority order', () => {
   assert.deepEqual([...playGuideLessonIds], ['field', 'processing', 'research', 'refining', 'orders', 'upgrade', 'livestock',
-    'fish', 'mine', 'capsule', 'expedition', 'merchantTrade', 'market', 'tech', 'sellFarm']);
+    'fish', 'mine', 'capsule', 'expedition', 'merchantTrade', 'market', 'commerce', 'house', 'tech', 'sellFarm']);
   assert.deepEqual(newWorld(0).playGuides, emptyPlayGuides());
 });
 
@@ -367,4 +374,312 @@ test('delegationTech pays 15 advanced research points once', () => {
   claimed.tech.delegation = 1;
   claimed.taskRewards = ['delegationTech'];
   assert.equal(settleTaskRewards(claimed).researchPoints, 0n);
+});
+
+function setupAcceptedCourseHouse(world) {
+  world.decorationShells = HOUSE_COURSE_TRIGGER_SHELLS;
+  assert.ok(acceptPlayGuide(world, 'house'));
+  const plot = nearestEmptyPlot(world);
+  assert.ok(plot);
+  assert.ok(placeDecoration(world, HOUSE_COURSE_KIND, plot.x, plot.z, 0));
+  const reward = settleTaskRewards(world);
+  assert.deepEqual(reward.ids, ['firstHouseBuild']);
+  assert.equal(reward.shells, HOUSE_COURSE_GRANT_SHELLS);
+  const house = findCourseHouse(world);
+  assert.ok(house);
+  return { house, plot };
+}
+
+function performHouseCourseStep(world, instanceId, step) {
+  if (step.kind === 'surface') {
+    return applyHouseSurface(world, instanceId, step.surfaceKind, step.styleId, step.targetId);
+  }
+  return placeHouseFurniture(world, instanceId, step.furnitureId, step.x, step.z, step.turn);
+}
+
+test('house lesson trigger requires 1,000 shells, an empty plot, and no owned or placed house', () => {
+  assert.equal(HOUSE_COURSE_TRIGGER_SHELLS, 1000n);
+  assert.equal(HOUSE_COURSE_GRANT_SHELLS, 2200n);
+  assert.equal(HOUSE_COURSE_COMPLETE_SHELLS, 1000n);
+  assert.equal(HOUSE_COURSE_KIND, 'studioCabin');
+
+  const world = newWorld(wall, seed);
+  world.decorationShells = HOUSE_COURSE_TRIGGER_SHELLS - 1n;
+  assert.equal(playGuideTarget(world, 'house'), null);
+  assert.equal(playGuideCandidates(world).some(({ id }) => id === 'house'), false);
+
+  world.decorationShells = HOUSE_COURSE_TRIGGER_SHELLS;
+  assert.deepEqual(playGuideTarget(world, 'house'), { mode: 'buy', kind: HOUSE_COURSE_KIND });
+  assert.equal(playGuideCandidates(world).some(({ id }) => id === 'house'), true);
+
+  // Without an empty plot the guided house purchase cannot start.
+  const initialDecorations = world.decorations;
+  world.decorations = coverAllPlots();
+  assert.equal(playGuideTarget(world, 'house'), null);
+  world.decorations = initialDecorations;
+
+  // Owning a house in stock suppresses the first-house buy prompt.
+  const owned = newWorld(wall, seed);
+  owned.decorationShells = HOUSE_COURSE_TRIGGER_SHELLS;
+  owned.decorationOwned = { ...owned.decorationOwned, [HOUSE_COURSE_KIND]: 1n };
+  assert.equal(playGuideTarget(owned, 'house'), null);
+
+  // Buying a house without accepting the house lesson does not enter decorate continuation.
+  const unaccepted = newWorld(wall, seed);
+  unaccepted.decorationShells = HOUSE_COURSE_TRIGGER_SHELLS;
+  const plot = nearestEmptyPlot(unaccepted);
+  assert.ok(placeDecoration(unaccepted, HOUSE_COURSE_KIND, plot.x, plot.z, 0));
+  settleTaskRewards(unaccepted);
+  assert.equal(playGuideTarget(unaccepted, 'house'), null);
+  assert.equal(houseCourseNeedsLock(unaccepted), false);
+});
+
+test('house lesson continuation walks through all 11 course steps on the 2,200-shell grant', () => {
+  const world = newWorld(wall, seed);
+  const { house } = setupAcceptedCourseHouse(world);
+  assert.equal(world.decorationShells, HOUSE_COURSE_GRANT_SHELLS);
+  assert.equal(houseCourseSteps.length, 11);
+
+  for (let index = 0; index < houseCourseSteps.length; index++) {
+    const step = houseCourseSteps[index];
+    const target = playGuideTarget(world, 'house');
+    assert.ok(target);
+    assert.equal(target.mode, 'decorate');
+    assert.equal(target.instanceId, house.instanceId);
+    assert.equal(target.stepIndex, index);
+    assert.deepEqual(target.step, step);
+    assert.ok(target.cost > 0n);
+    assert.equal(houseCourseNeedsLock(world), true);
+    assert.ok(performHouseCourseStep(world, house.instanceId, step), step.id);
+  }
+
+  assert.equal(world.decorationShells, 0n);
+  assert.equal(nextHouseCourseStep(world, house.instanceId), null);
+  assert.equal(playGuideTarget(world, 'house'), null);
+  assert.equal(houseCourseNeedsLock(world), false);
+
+  const completion = settleTaskRewards(world);
+  assert.deepEqual(completion.ids, ['firstHouseSurface', 'firstHouseFurnish', 'firstHouseComplete']);
+  assert.equal(completion.shells, HOUSE_COURSE_COMPLETE_SHELLS);
+  assert.equal(world.decorationShells, HOUSE_COURSE_COMPLETE_SHELLS);
+  assert.equal(playGuideCompleted(world, 'house'), true);
+});
+
+test('house course lock blocks unrelated shell spending and allows only the current step', () => {
+  const world = newWorld(wall, seed);
+  const { house } = setupAcceptedCourseHouse(world);
+  assert.equal(houseCourseNeedsLock(world), true);
+
+  // Step 0: surface:floor:ceramicTile on washroom.
+  for (const blocked of ['placeDecoration', 'upgradeShopStorage', 'upgradeShopMarketing', 'removeHouseFurniture']) {
+    assert.equal(isActionAllowedDuringHouseCourseLock(world, blocked, []), false, blocked);
+  }
+  assert.equal(isActionAllowedDuringHouseCourseLock(world, 'placeHouseFurniture',
+    [house.instanceId, 'btFreeTub', 3, 0, 0]), false);
+  assert.equal(isActionAllowedDuringHouseCourseLock(world, 'applyHouseSurface',
+    [house.instanceId, 'floor', 'herringbone', 'washroom']), false);
+  assert.equal(isActionAllowedDuringHouseCourseLock(world, 'applyHouseSurface',
+    [house.instanceId, 'floor', 'ceramicTile', 'studioRoom']), false);
+  assert.equal(isActionAllowedDuringHouseCourseLock(world, 'applyHouseSurface',
+    [house.instanceId, 'floor', 'ceramicTile', 'all']), false);
+  assert.equal(isActionAllowedDuringHouseCourseLock(world, 'applyHouseSurface',
+    [house.instanceId, 'floor', 'ceramicTile', ['washroom', 'studioRoom']]), false);
+  assert.equal(isActionAllowedDuringHouseCourseLock(world, 'applyHouseSurface',
+    [house.instanceId, 'wall', 'ceramicTile', 'washroom']), false);
+  assert.equal(isActionAllowedDuringHouseCourseLock(world, 'applyHouseSurface',
+    [house.instanceId + 1, 'floor', 'ceramicTile', 'washroom']), false);
+  assert.equal(isActionAllowedDuringHouseCourseLock(world, 'applyHouseSurface',
+    [house.instanceId, 'floor', 'ceramicTile', 'washroom']), true);
+  assert.equal(isActionAllowedDuringHouseCourseLock(world, 'applyHouseSurface',
+    [house.instanceId, 'floor', 'ceramicTile', ['washroom']]), true);
+  assert.equal(isActionAllowedDuringHouseCourseLock(world, 'assignFacility', ['C', 0, 'C01']), true);
+
+  // Complete the 3 surface steps to reach step 3 (furniture:btFreeTub).
+  for (let i = 0; i < 3; i++) {
+    assert.ok(performHouseCourseStep(world, house.instanceId, houseCourseSteps[i]));
+  }
+  assert.equal(playGuideTarget(world, 'house').stepIndex, 3);
+  assert.equal(isActionAllowedDuringHouseCourseLock(world, 'applyHouseSurface',
+    [house.instanceId, 'floor', 'ceramicTile', 'washroom']), false);
+  assert.equal(isActionAllowedDuringHouseCourseLock(world, 'placeHouseFurniture',
+    [house.instanceId, 'tfCreamRound', 5, 0, 0]), false);
+  assert.equal(isActionAllowedDuringHouseCourseLock(world, 'placeHouseFurniture',
+    [house.instanceId + 1, 'btFreeTub', 3, 0, 0]), false);
+  assert.equal(isActionAllowedDuringHouseCourseLock(world, 'placeHouseFurniture',
+    [house.instanceId, 'btFreeTub', 3, 0, 0, 1]), false);
+  assert.equal(isActionAllowedDuringHouseCourseLock(world, 'placeHouseFurniture',
+    [house.instanceId, 'btFreeTub', 3, 0, 0]), true);
+  assert.equal(isActionAllowedDuringHouseCourseLock(world, 'placeHouseFurniture',
+    [house.instanceId, 'btFreeTub', 3, 0, 0, null]), true);
+});
+
+test('house course circuit breakers and finishPlayGuide("house") release the lock', () => {
+  // Insufficient shells for the next step pauses the target and opens the lock.
+  const world = newWorld(wall, seed);
+  const { house } = setupAcceptedCourseHouse(world);
+  const step0Cost = nextHouseCourseStep(world, house.instanceId).cost;
+  world.decorationShells = step0Cost - 1n;
+  assert.equal(houseCourseNeedsLock(world), false);
+  assert.equal(playGuideTarget(world, 'house'), null);
+  assert.equal(isActionAllowedDuringHouseCourseLock(world, 'placeDecoration', []), true);
+
+  // Regaining shells resumes the step and lock.
+  world.decorationShells = step0Cost;
+  assert.equal(houseCourseNeedsLock(world), true);
+  assert.equal(playGuideTarget(world, 'house').stepIndex, 0);
+
+  // finishPlayGuide accepts 'house' (and rejects other non-done lessons like 'commerce').
+  assert.equal(finishPlayGuide(world, 'commerce'), false);
+  assert.ok(finishPlayGuide(world, 'house'));
+  assert.ok(finishPlayGuide(world, 'house'));
+  assert.deepEqual(world.playGuides.done, ['house']);
+  assert.equal(playGuideCompleted(world, 'house'), true);
+  assert.equal(playGuideTarget(world, 'house'), null);
+  assert.equal(houseCourseNeedsLock(world), false);
+  assert.equal(playGuideCandidates(world).some(({ id }) => id === 'house'), false);
+
+  // Declining the lesson releases the lock and clears the target.
+  const declined = newWorld(wall, seed);
+  setupAcceptedCourseHouse(declined);
+  assert.ok(declinePlayGuide(declined, 'house'));
+  assert.equal(houseCourseNeedsLock(declined), false);
+  assert.equal(playGuideTarget(declined, 'house'), null);
+
+  // Retrieving the course house releases the lock and clears the target.
+  const retrieved = newWorld(wall, seed);
+  const { house: placed, plot } = setupAcceptedCourseHouse(retrieved);
+  assert.ok(placeDecoration(retrieved, null, plot.x, plot.z, 0, placed));
+  assert.equal(findCourseHouse(retrieved), null);
+  assert.equal(houseCourseNeedsLock(retrieved), false);
+  assert.equal(playGuideTarget(retrieved, 'house'), null);
+});
+
+test('house play guide state, in-progress course and task receipts persist through saves and farm sales', () => {
+  const world = newWorld(wall, seed);
+  const { house } = setupAcceptedCourseHouse(world);
+  assert.ok(performHouseCourseStep(world, house.instanceId, houseCourseSteps[0]));
+
+  const saved = encodeWorldRecord(world);
+  const restored = decodeWorldRecord(saved);
+  assert.deepEqual(restored.playGuides, { accepted: ['house'], declined: [], done: [] });
+  assert.ok(restored.taskRewards.includes('firstHouseBuild'));
+  assert.equal(restored.decorationShells, HOUSE_COURSE_GRANT_SHELLS - 300n);
+  assert.equal(playGuideTarget(restored, 'house').stepIndex, 1);
+  assert.equal(houseCourseNeedsLock(restored), true);
+
+  // done keeps both 'sellFarm' and 'house' while dropping other lesson IDs.
+  const doneRecord = encodeWorldRecord(newWorld(wall, seed));
+  const messy = {
+    ...doneRecord,
+    playGuides: {
+      accepted: ['house', 'commerce'],
+      declined: ['commerce'],
+      done: ['sellFarm', 'house', 'field', 'house'],
+    },
+    taskRewards: ['firstHouseBuild', 'firstHouseSurface', 'firstHouseFurnish', 'firstHouseComplete'],
+  };
+  const decoded = decodeWorldRecord(messy);
+  assert.deepEqual(decoded.playGuides, {
+    accepted: ['house', 'commerce'],
+    declined: ['commerce'],
+    done: ['sellFarm', 'house'],
+  });
+  assert.deepEqual(decoded.taskRewards,
+    ['firstHouseBuild', 'firstHouseSurface', 'firstHouseFurnish', 'firstHouseComplete']);
+  assert.equal(playGuideCompleted(decoded, 'house'), true);
+
+  // Selling the farm preserves house and commerce play guide records.
+  const saleWorld = newWorld(wall, seed);
+  saleWorld.legacyGuideCompleted = true;
+  saleWorld.playGuides = { accepted: ['house'], declined: ['commerce'], done: ['house'] };
+  assert.ok(sellFarm(saleWorld, farmSaleOffer(saleWorld)));
+  assert.deepEqual(saleWorld.playGuides, { accepted: ['house'], declined: ['commerce'], done: ['house'] });
+});
+
+test('house branch tasks track build, surfaces, furnishings and settle rewardShells once', () => {
+  assert.equal(taskShellRewards.firstHouseBuild, HOUSE_COURSE_GRANT_SHELLS);
+  assert.equal(taskShellRewards.firstHouseComplete, HOUSE_COURSE_COMPLETE_SHELLS);
+
+  const world = newWorld(wall, seed);
+  world.stats.sold = 1n;
+  world.taskRewards = ['firstSale'];
+  world.decorationShells = 10_000n;
+
+  const taskOf = (id) => objectives(world).guide.find((entry) => entry.id === id);
+  for (const [id, required, rewardShells] of [
+    ['firstHouseBuild', 1n, HOUSE_COURSE_GRANT_SHELLS],
+    ['firstHouseSurface', 3n, 0n],
+    ['firstHouseFurnish', 8n, 0n],
+    ['firstHouseComplete', 3n, HOUSE_COURSE_COMPLETE_SHELLS],
+  ]) {
+    const task = taskOf(id);
+    assert.ok(task, id);
+    assert.equal(task.branch, '房屋', id);
+    assert.equal(task.current, 0n, id);
+    assert.equal(task.required, required, id);
+    assert.equal(task.rewardCoins, 0n, id);
+    assert.equal(task.rewardShells, rewardShells, id);
+    assert.equal(task.done, false, id);
+  }
+
+  // 1) Build first house -> settles firstHouseBuild and grants 2,200 shells once.
+  const plot = nearestEmptyPlot(world);
+  assert.ok(placeDecoration(world, HOUSE_COURSE_KIND, plot.x, plot.z, 0));
+  const house = findCourseHouse(world);
+  assert.ok(house);
+  assert.equal(world.decorationShells, 9_000n);
+
+  const buildSettle = settleTaskRewards(world);
+  assert.deepEqual(buildSettle.ids, ['firstHouseBuild']);
+  assert.equal(buildSettle.shells, HOUSE_COURSE_GRANT_SHELLS);
+  assert.equal(buildSettle.task.shells, HOUSE_COURSE_GRANT_SHELLS);
+  assert.equal(world.decorationShells, 9_000n + HOUSE_COURSE_GRANT_SHELLS);
+  assert.equal(settleTaskRewards(world).shells, 0n);
+
+  // 2) Surfaces: distinct unlocked non-default floor, wall and door count up to 3.
+  assert.ok(applyHouseSurface(world, house.instanceId, 'floor', 'ceramicTile', 'washroom'));
+  assert.equal(taskOf('firstHouseSurface').current, 1n);
+  // A second non-default floor does not double-count the floor category.
+  assert.ok(applyHouseSurface(world, house.instanceId, 'floor', 'herringbone', 'studioRoom'));
+  assert.equal(taskOf('firstHouseSurface').current, 1n);
+  assert.ok(applyHouseSurface(world, house.instanceId, 'wall', 'sageWainscot', 'studioRoom'));
+  assert.equal(taskOf('firstHouseSurface').current, 2n);
+  assert.ok(applyHouseSurface(world, house.instanceId, 'door', 'frostedBathDoor', 'x:4,3'));
+  assert.equal(taskOf('firstHouseSurface').current, 3n);
+  assert.equal(taskOf('firstHouseSurface').done, true);
+
+  // 3) Furnishings: 8 pieces without all essentials (only 1 lamp) cap progress at 7/8.
+  for (let i = 3; i <= 9; i++) {
+    assert.ok(performHouseCourseStep(world, house.instanceId, houseCourseSteps[i]));
+  }
+  assert.ok(placeHouseFurniture(world, house.instanceId, 'ldGeoRug', 1, 3, 0));
+  assert.equal(taskOf('firstHouseFurnish').current, 7n);
+  assert.equal(taskOf('firstHouseFurnish').done, false);
+  assert.equal(taskOf('firstHouseComplete').current, 2n);
+  assert.equal(taskOf('firstHouseComplete').done, false);
+
+  // Adding the 2nd lamp fulfills all essentials and completes both furnish and complete tasks.
+  assert.ok(performHouseCourseStep(world, house.instanceId, houseCourseSteps[10]));
+  assert.equal(taskOf('firstHouseFurnish').current, 8n);
+  assert.equal(taskOf('firstHouseFurnish').done, true);
+  assert.equal(taskOf('firstHouseComplete').current, 3n);
+  assert.equal(taskOf('firstHouseComplete').done, true);
+
+  // 4) Final settlement pays 1,000 shells for firstHouseComplete once.
+  const shellsBeforeComplete = world.decorationShells;
+  const finalSettle = settleTaskRewards(world);
+  assert.deepEqual(finalSettle.ids, ['firstHouseSurface', 'firstHouseFurnish', 'firstHouseComplete']);
+  assert.equal(finalSettle.shells, HOUSE_COURSE_COMPLETE_SHELLS);
+  assert.equal(finalSettle.task.shells, HOUSE_COURSE_COMPLETE_SHELLS);
+  assert.equal(world.decorationShells, shellsBeforeComplete + HOUSE_COURSE_COMPLETE_SHELLS);
+  assert.equal(settleTaskRewards(world).shells, 0n);
+
+  // Already-claimed receipts never pay shells again.
+  const claimed = newWorld(wall, seed);
+  claimed.decorationShells = HOUSE_COURSE_TRIGGER_SHELLS;
+  claimed.taskRewards = ['firstHouseBuild', 'firstHouseComplete'];
+  const claimedPlot = nearestEmptyPlot(claimed);
+  assert.ok(placeDecoration(claimed, HOUSE_COURSE_KIND, claimedPlot.x, claimedPlot.z, 0));
+  assert.equal(settleTaskRewards(claimed).shells, 0n);
+  assert.equal(claimed.decorationShells, 0n);
 });

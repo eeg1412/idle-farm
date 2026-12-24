@@ -121,6 +121,30 @@ export default {
       // 用途：支线任务 firstShopUpgrade「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
       male: "En una tienda, usa monedas de platino para mejorar 「Ampliar stock」 o 「Marketing」.",
     },
+    firstHouseBuild: {
+      // 用途：支线任务 firstHouseBuild「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "¡Abre 「Construir」, ve a 「Casas」 y coloca una 「Mini casa」 en el mapa!",
+      // 用途：支线任务 firstHouseBuild「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "En 「Construir」, abre 「Casas」 para comprar y colocar una 「Mini casa」 en el mapa.",
+    },
+    firstHouseSurface: {
+      // 用途：支线任务 firstHouseSurface「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "¡Entra en casa, abre 「Decorar」 y renueva 「Suelos」, 「Paredes」 y 「Puertas」!",
+      // 用途：支线任务 firstHouseSurface「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Entra en casa, abre 「Decorar」 y aplica nuevos 「Suelos」, 「Paredes」 y 「Puertas」.",
+    },
+    firstHouseFurnish: {
+      // 用途：支线任务 firstHouseFurnish「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "¡En 「Decorar」, coloca los 8 muebles esenciales para que la casa quede de lujo!",
+      // 用途：支线任务 firstHouseFurnish「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Abre 「Decorar」 y coloca los 8 muebles esenciales dentro de la casa.",
+    },
+    firstHouseComplete: {
+      // 用途：支线任务 firstHouseComplete「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "¡Completa las 3 tareas del hogar y llévate 1.000 monedas de platino!",
+      // 用途：支线任务 firstHouseComplete「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Completa las 3 tareas del hogar para recibir 1.000 monedas de platino.",
+    },
     firstHarvest: {
       // 用途：任务 firstHarvest 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
       female: 'Vamos a sembrar trigo. Al madurar irá solo al almacén. ¡Ya tendremos para hacer harina!',

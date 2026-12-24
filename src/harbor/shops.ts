@@ -1,9 +1,9 @@
 import { Group } from 'three'
-import { shopDefinitions, type ShopKind, type ShopStockTier } from '../game/shop-catalog.ts'
+import type { ShopKind } from '../game/shop-catalog.ts'
 import { Kit, release } from './bricks'
 import { lawnLamp, signLamp, signLampFace, type LampView } from './line-light'
 import { mountStockRail } from './line-progress'
-import { boardEdge as edge, boardWidth, plotWidth } from './plot-grid'
+import { boardEdge as edge, boardWidth } from './plot-grid'
 import { mountShopSign } from './shop-sign'
 import {
   tavernDoorHeight as lintel,
@@ -13,11 +13,9 @@ import {
   tavernOutsideZ,
 } from './tavern-layout'
 
-// Local coordinate convention (1×2 plots, total 7×15 studs):
-// - Primary plot (front boutique): center (0, 0, 0), x ∈ [-3.5, 3.5], z ∈ [-3.5, 3.5]
-//   Front wall at z = 3, door hinges at z = 3.5 (matching tavern-layout).
-// - Seam connector corridor: z = -4 (z ∈ [-4.5, -3.5]), width 5 (x ∈ [-2.5, 2.5]).
-// - Secondary plot (rear 5-tier warehouse): center (0, 0, -8), x ∈ [-3.5, 3.5], z ∈ [-11.5, -4.5].
+// Local coordinate convention (1×1 plot, 7×7 studs):
+// - Boutique plot: center (0, 0, 0), x ∈ [-3.5, 3.5], z ∈ [-3.5, 3.5]
+//   Front wall at z = 3, rear wall at z = -3, door hinges at z = 3.5 (matching tavern-layout).
 export const shopDoorWidth = tavernDoorWidth
 export const shopDoorHeight = lintel
 export const shopDoorZ = tavernDoorZ
@@ -28,15 +26,10 @@ const sides = [-1, 1] as const
 const half = shopDoorWidth / 2
 const front = shopDoorZ - 0.5 // z = 3
 const shopBack = -edge // z = -3
-const seamZ = -edge - 1 // z = -4
-const warehouseCenterZ = -plotWidth // z = -8
-const warehouseFront = warehouseCenterZ + edge // z = -5
-const warehouseBack = warehouseCenterZ - edge // z = -11
 
 // Shared ABS architectural tones
 const white = 0xfffef3
 const cream = 0xfff5dc
-const stoneLight = 0xb8bec8
 const stone = 0x8f98a4
 const slateDark = 0x435163
 const woodLight = 0xd99b52
@@ -47,13 +40,6 @@ const iron = 0x2a3442
 const pane = 0x3590c8
 const glint = 0xa8e2f5
 const lampWarm = 0xffebbc
-const safetyYellow = 0xf5c038
-
-// Shared warehouse crate tones
-const crateWood = 0xd4964f
-const crateWoodAlt = 0xc68642
-const crateTrim = 0x995d28
-const crateDark = 0x73411b
 
 type ShopTheme = {
   wall: number
@@ -72,8 +58,6 @@ type ShopTheme = {
   signBack: number
   floorA: number
   floorB: number
-  warehouseWall: number
-  warehousePost: number
 }
 
 const shopThemes: Readonly<Record<ShopKind, ShopTheme>> = {
@@ -94,8 +78,6 @@ const shopThemes: Readonly<Record<ShopKind, ShopTheme>> = {
     signBack: 0x452014,
     floorA: 0xf0ba72,
     floorB: 0xffd796,
-    warehouseWall: 0xf4dec0,
-    warehousePost: 0x8a4722,
   },
   shopBeverage: {
     wall: 0xf2ebd4,
@@ -114,8 +96,6 @@ const shopThemes: Readonly<Record<ShopKind, ShopTheme>> = {
     signBack: 0x133327,
     floorA: 0xd9a15b,
     floorB: 0xecc07e,
-    warehouseWall: 0xe2dac3,
-    warehousePost: 0x225440,
   },
   shopDeli: {
     wall: 0xf7e6c4,
@@ -134,8 +114,6 @@ const shopThemes: Readonly<Record<ShopKind, ShopTheme>> = {
     signBack: 0x401410,
     floorA: 0xdfa255,
     floorB: 0xf2c179,
-    warehouseWall: 0xe8d0a9,
-    warehousePost: 0x632b1a,
   },
   shopSeafood: {
     wall: 0xdff1f8,
@@ -154,8 +132,6 @@ const shopThemes: Readonly<Record<ShopKind, ShopTheme>> = {
     signBack: 0x0f2a47,
     floorA: 0xc8d9e3,
     floorB: 0xe2edf2,
-    warehouseWall: 0xcde4f0,
-    warehousePost: 0x1d4b75,
   },
   shopApothecary: {
     wall: 0xf5eedb,
@@ -174,8 +150,6 @@ const shopThemes: Readonly<Record<ShopKind, ShopTheme>> = {
     signBack: 0x153b2f,
     floorA: 0xdeae6f,
     floorB: 0xf0cc95,
-    warehouseWall: 0xe6dec8,
-    warehousePost: 0x6e4526,
   },
   shopTextile: {
     wall: 0xfbf0e8,
@@ -194,8 +168,6 @@ const shopThemes: Readonly<Record<ShopKind, ShopTheme>> = {
     signBack: 0x2d173d,
     floorA: 0xedd3c0,
     floorB: 0xf7e5d7,
-    warehouseWall: 0xefe0d6,
-    warehousePost: 0x5d3775,
   },
   shopGeneral: {
     wall: 0xf5e8cf,
@@ -214,8 +186,6 @@ const shopThemes: Readonly<Record<ShopKind, ShopTheme>> = {
     signBack: 0x3d2410,
     floorA: 0xdca560,
     floorB: 0xf0c484,
-    warehouseWall: 0xe8d9be,
-    warehousePost: 0x7a4a1e,
   },
   shopJewelry: {
     wall: 0xfdfaf0,
@@ -234,8 +204,6 @@ const shopThemes: Readonly<Record<ShopKind, ShopTheme>> = {
     signBack: 0x0e1c3d,
     floorA: 0xe8dfc8,
     floorB: 0xf7f1e1,
-    warehouseWall: 0xede6d5,
-    warehousePost: 0x213d78,
   },
 }
 
@@ -281,14 +249,14 @@ function windowBay(
   frame(k, 0, 2.18, 0.145, width, 0.1, 0.075, mullionColor)
   frame(k, 0, 0.91, 0.075, width + 0.21, 0.19, 0.35, theme.windowSill)
   frame(k, 0, 3.0, 0.06, width + 0.21, 0.18, 0.28, theme.windowSill)
-  if (dz > 0) {
+  if (dz !== 0) {
     for (const s of sides) {
       k.flat(x + s * width * 0.22, 2.47, z + dz * 0.642, 0.072, 0.36, 0.009, glint, -0.52)
     }
   }
 }
 
-// Front boutique shell (x ∈ [-3.5, 3.5], z ∈ [-3.5, 3.5]).
+// Boutique shell (x ∈ [-3.5, 3.5], z ∈ [-3.5, 3.5]).
 function shopShell(k: Kit, glass: Kit, kind: ShopKind, theme: ShopTheme) {
   k.tile(0, 0, 0, boardWidth, boardWidth, cedar, 0.023)
   function lay(x: number, z: number, w: number, d: number, color: number) {
@@ -304,9 +272,10 @@ function shopShell(k: Kit, glass: Kit, kind: ShopKind, theme: ShopTheme) {
     lay(side * 1.5, z, 2, 1, theme.floorA)
     lay(-side, z, 3, 1, theme.floorB)
   }
-  // Flush front & rear doorway thresholds
+  // Flush front doorway threshold & full rear stone footing + center pier
   lay(0, front, shopDoorWidth, 1, theme.doorWood)
-  lay(0, shopBack, shopDoorWidth, 1, theme.floorA)
+  footing(0, shopBack, boardWidth, 1)
+  k.tile(0, 0.4, shopBack, 1, 1, theme.wall, lintel - 0.4)
 
   const mullion = kind === 'shopJewelry' ? brass : kind === 'shopApothecary' ? woodLight : white
 
@@ -314,7 +283,6 @@ function shopShell(k: Kit, glass: Kit, kind: ShopKind, theme: ShopTheme) {
     const x = s * edge
     footing(x, 0, 1, boardWidth - 2)
     footing(s * (half + 1), front, 2, 1)
-    footing(s * (half + 1), shopBack, 2, 1)
     // Mid-side solid pier (x = ±3, z = 0) & 4 corner columns (x = ±3, z = ±3)
     k.tile(x, 0.4, 0, 1, 1, theme.wall, lintel - 0.4)
     for (const end of [shopBack, front]) {
@@ -338,9 +306,9 @@ function shopShell(k: Kit, glass: Kit, kind: ShopKind, theme: ShopTheme) {
       }
     }
 
-    // Front 1-stud display window, rear 1-stud wall flanking corridor passage, two 2-stud side windows
+    // Front 1-stud display window, two symmetric 2-stud rear windows, and two 2-stud side windows
     windowBay(k, glass, theme, s * (half + 0.5), front, 0, 1, 1, mullion)
-    k.tile(s * (half + 0.5), 0.4, shopBack, 1, 1, theme.wall, lintel - 0.4)
+    windowBay(k, glass, theme, s * 1.5, shopBack, 0, -1, 2, mullion)
     for (const z of [-1.5, 1.5]) {
       windowBay(k, glass, theme, x, z, s, 0, 2, mullion)
     }
@@ -363,15 +331,14 @@ function shopShell(k: Kit, glass: Kit, kind: ShopKind, theme: ShopTheme) {
     }
   }
 
-  // Rear doorway lintel & full front/back cornice beams
-  k.tile(0, 3.2, shopBack, shopDoorWidth, 1, theme.windowFrame, 0.4)
+  // Full front/back cornice beams
   for (const z of [shopBack, front]) {
     k.tile(0, lintel, z, boardWidth, 1, theme.corner)
   }
 }
 
-// Pitched Lego roof over front shop (base y = 4.0, ridge at x = 0, z = -3..3).
-function shopRoof(k: Kit, kind: ShopKind, theme: ShopTheme) {
+// Pitched Lego roof over shop (base y = 4.0, ridge at x = 0, z = -3..3).
+function shopRoof(k: Kit, theme: ShopTheme) {
   const base = lintel + 0.4
   const rise = 1.44
   const run = boardWidth / 2
@@ -405,10 +372,6 @@ function shopRoof(k: Kit, kind: ShopKind, theme: ShopTheme) {
   }
 
   k.tile(0, base + 1.4, 0, 1, boardWidth, theme.roofAccent)
-  const ridgeStudColor = kind === 'shopJewelry' ? brass : theme.roofAccent
-  for (let z = shopBack; z <= front; z++) {
-    k.gridStud(0, base + 1.79, z, ridgeStudColor)
-  }
 }
 
 // Shop-specific architectural accents & storefront displays (strictly outside [-1.5, 1.5] doorway
@@ -417,11 +380,9 @@ function shopProps(k: Kit, kind: ShopKind) {
   const displayZ = shopDoorZ + 0.24 // z = 3.74 (tucked neatly under front windows)
 
   if (kind === 'shopBakery') {
-    // Roof chimney on left slope at (-2, -1) seated firmly into slope, with steam puffs
+    // Roof chimney on left slope at (-2, -1) seated firmly into slope
     k.tile(-2, 4.35, -1, 1, 1, 0xb8532a, 1.85)
     k.tile(-2, 6.2, -1, 1.12, 1.12, cream, 0.18)
-    k.cyl(-2, 6.46, -1, 0.24, 0.22, white)
-    k.cyl(-1.82, 6.72, -1.12, 0.19, 0.18, white)
     // Twin outdoor pastry counters (top <= 0.86 < 0.91 sill)
     for (const s of sides) {
       const x = s * 2.42
@@ -515,8 +476,6 @@ function shopProps(k: Kit, kind: ShopKind) {
       }
     }
   } else if (kind === 'shopTextile') {
-    // Gilded rear gable finial
-    k.cyl(0, 5.99, shopBack, 0.14, 0.36, brass, 0.05)
     // Vibrant fabric bolt display racks flanking the door (top 0.88 < 0.91)
     const bolts = [0xe84a5f, 0x38b2ac, 0xf5be3b, 0x9b6bcc]
     for (const s of sides) {
@@ -534,7 +493,7 @@ function shopProps(k: Kit, kind: ShopKind) {
     // Left: supply barrel (at corner pier x = -2.74, clear of window sill) + tool crate
     k.cyl(-2.74, 0.04, displayZ, 0.24, 0.72, woodMid)
     k.cyl(-2.74, 0.76, displayZ, 0.05, 0.46, woodLight) // broom handle
-    k.box(-2.12, 0.04, displayZ, 0.58, 0.58, 0.42, crateWood)
+    k.box(-2.12, 0.04, displayZ, 0.58, 0.58, 0.42, 0xd4964f)
     k.box(-2.12, 0.62, displayZ, 0.48, 0.16, 0.34, 0xc98a2c)
     // Right: dry-goods stand with copper kettle & jars (top 0.88 < 0.91)
     k.box(2.42, 0.04, displayZ, 1.24, 0.48, 0.42, 0x693f1a)
@@ -554,10 +513,6 @@ function shopProps(k: Kit, kind: ShopKind) {
       for (let i = -1; i <= 1; i++) {
         k.cyl(x + i * 0.32, 0.67, displayZ, 0.11, 0.21, gems[(i + 1 + (s > 0 ? 1 : 0)) % gems.length], 0.03)
       }
-    }
-    // Gold ridge cresting seated cleanly in the gaps between ridge studs
-    for (const z of [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5]) {
-      k.box(0, 5.8, z, 0.14, 0.24, 0.22, brass)
     }
   }
 }
@@ -615,205 +570,11 @@ function shopDoorLeaf(side: number, theme: ShopTheme, view: LampView) {
   return leaf
 }
 
-// 1-stud board-seam connector corridor at z = -4 (x ∈ [-2.5, 2.5]).
-function connectorCorridor(k: Kit, glass: Kit, theme: ShopTheme) {
-  // Base plate & flush walkthrough floor
-  k.tile(0, 0, seamZ, 5, 1, cedar, 0.023)
-  k.flat(0, 0.016, seamZ, 3 - 0.026, 0.017, 1 - 0.026, theme.floorB)
-
-  // Left & right corridor side walls at x = ±2, z = -4 with small glazed transoms
-  for (const s of sides) {
-    const x = s * 2
-    k.tile(x, 0.04, seamZ, 1, 1, stone, 0.36)
-    k.tile(x, 0.4, seamZ, 1, 1, theme.wall, 2.8)
-    // Compact side archway window facing ±X
-    k.box(x + s * 0.505, 1.36, seamZ, 0.12, 1.26, 0.68, theme.windowFrame)
-    glass.box(x + s * 0.56, 1.46, seamZ, 0.06, 1.06, 0.52, pane)
-    k.box(x + s * 0.56, 1.26, seamZ, 0.24, 0.12, 0.78, theme.windowSill)
-  }
-
-  // Overhead tie beam & stud-aligned connector roof slab
-  k.tile(0, 3.2, seamZ, 5, 1, theme.corner, 0.4)
-  k.tile(0, 3.6, seamZ, 5, 1, theme.roofPrimary, 0.4)
-  for (let x = -2; x <= 2; x++) {
-    k.gridStud(x, 3.99, seamZ, theme.roofPrimary)
-  }
-}
-
-// Semi-open Lego loading warehouse on the rear 7×7 plot (x ∈ [-3.5, 3.5], z ∈ [-11.5, -4.5]).
-// Low perimeter pony walls + slender posts + exposed overhead gable trusses ensure
-// stacked cargo crates are clearly readable from all 4 isometric camera angles.
-const warehouseFloorY = 0.36
-
-function warehouseStructure(k: Kit, glass: Kit, theme: ShopTheme) {
-  // 7×7 industrial stone plinth (y = 0..0.24)
-  k.tile(0, 0, warehouseCenterZ, boardWidth, boardWidth, slateDark, 0.24)
-
-  // 5×5 timber storage floor deck (x ∈ [-2.5, 2.5], z ∈ [-10.5, -5.5], y = 0.24..0.36)
-  for (let z = warehouseBack + 1; z <= warehouseFront - 1; z++) {
-    k.tile(0, 0.24, z, 5, 1, z % 2 === 0 ? 0xcfa06b : 0xb88956, 0.12)
-  }
-
-  // Front warehouse doorway threshold (flush at y = 0.36) & rear loading apron (z = -11)
-  k.tile(0, 0.24, warehouseFront, 3, 1, 0xb88956, 0.12)
-  k.tile(0, 0.24, warehouseBack, 5, 1, stoneLight, 0.12)
-  // Painted hazard curb along rear dock edge (z = -11.38)
-  for (let x = -2; x <= 2; x++) {
-    k.box(x, 0.36, warehouseBack - 0.38, 0.92, 0.08, 0.18, Math.abs(x) % 2 === 0 ? safetyYellow : iron)
-  }
-
-  // Side curbs, corner piers, mid posts & low pony walls (height <= 1.12 so crates remain visible)
-  for (const s of sides) {
-    const x = s * edge
-    k.tile(x, 0.24, warehouseCenterZ, 1, boardWidth, stone, 0.16)
-    // Corner piers at (x = ±3, z = -5 and z = -11)
-    for (const z of [warehouseFront, warehouseBack]) {
-      k.tile(x, 0.4, z, 1, 1, stoneLight, 0.72)
-      k.box(x, 1.12, z, 0.7, 2.28, 0.7, theme.warehousePost)
-    }
-    // Mid-side structural post at (x = ±3, z = -8)
-    k.tile(x, 0.4, warehouseCenterZ, 1, 1, stoneLight, 0.72)
-    k.box(x, 1.12, warehouseCenterZ, 0.54, 2.28, 0.54, theme.warehousePost)
-
-    // Low side brick pony walls between posts (z = -10..-9 and z = -7..-6)
-    for (const wz of [warehouseCenterZ - 1.5, warehouseCenterZ + 1.5]) {
-      k.tile(x, 0.4, wz, 1, 2, theme.warehouseWall, 0.56)
-      k.tile(x, 0.96, wz, 1, 2, theme.corner, 0.16)
-      k.gridStud(x, 1.11, wz - 0.5, theme.corner)
-      k.gridStud(x, 1.11, wz + 0.5, theme.corner)
-    }
-
-    // Front transition wing walls (x = ±2, z = -5) connecting seamlessly to corridor
-    k.tile(s * 2, 0.24, warehouseFront, 1, 1, stone, 0.16)
-    k.tile(s * 2, 0.4, warehouseFront, 1, 1, theme.warehouseWall, 3.0)
-
-    // Rear loading dock safety bollards at (x = ±2, z = -11)
-    k.cyl(s * 2, 0.36, warehouseBack, 0.2, 0.64, iron)
-    k.cyl(s * 2, 1.0, warehouseBack, 0.21, 0.14, safetyYellow)
-
-    // Side longitudinal top tie beams (running cleanly from z = -5.50 to -11.35, clear of front eave)
-    k.box(x, 3.4, warehouseCenterZ - 0.42, 0.58, 0.32, 5.86, theme.warehousePost)
-  }
-
-  // Front warehouse protective eave strip (z = -5, w = 7, d = 1) uniting roof line with connector
-  k.tile(0, 3.4, warehouseFront, boardWidth, 1, theme.roofPrimary, 0.4)
-  for (let x = -edge; x <= edge; x++) {
-    if (x !== 0) k.gridStud(x, 3.79, warehouseFront, theme.roofPrimary)
-  }
-
-  // Exposed open gable trusses at z = -5, -8, -11 (leaves cargo yard wide open to top-down view)
-  const trussRise = 1.08
-  const trussRun = 3.25
-  const trussPitch = Math.atan2(trussRise, trussRun)
-  const rafterLen = Math.hypot(trussRun, trussRise)
-
-  for (const tz of [warehouseFront, warehouseCenterZ, warehouseBack]) {
-    // Horizontal tie beam for mid & rear bents (z = -5 uses the solid front eave as its tie beam)
-    if (tz !== warehouseFront) {
-      k.box(0, 3.44, tz, 5.42, 0.24, 0.34, theme.warehousePost)
-    }
-    // King post
-    const kingBottom = tz === warehouseFront ? 3.8 : 3.68
-    k.box(0, kingBottom, tz, 0.28, 3.64 + trussRise - kingBottom, 0.28, theme.warehousePost)
-    // Sloping rafters
-    for (const s of sides) {
-      k.box(s * trussRun / 2, 3.54 + trussRise / 2, tz, rafterLen, 0.24, 0.3, theme.roofPrimary, -s * trussPitch)
-    }
-    // Ridge cap (encloses rafter apex with >= 0.04 relief on all sides; top y = 4.92 supports stock rail)
-    k.box(0, 3.56 + trussRise, tz, 0.62, 0.28, 0.42, theme.roofAccent)
-  }
-
-  // Longitudinal overhead hoist beam supported across all 3 gable trusses (z = -11..-5) & mini brass pulley
-  k.box(0, 3.52 + trussRise, warehouseCenterZ, 0.28, 0.24, 6.0, theme.warehousePost)
-  k.box(0, 3.28 + trussRise, warehouseCenterZ, 0.16, 0.24, 0.22, iron)
-  k.cyl(0, 3.16 + trussRise, warehouseCenterZ, 0.16, 0.1, brass, 0.16, 0, Math.PI / 2)
-
-  // Warm overhead loading-bay lantern mounted under the front warehouse eave
-  k.box(0, 3.26, warehouseFront - 0.34, 0.56, 0.14, 0.32, iron)
-  glass.box(0, 3.12, warehouseFront - 0.34, 0.42, 0.14, 0.22, lampWarm)
-}
-
-// Reusable stud-aligned 1×1 Lego wooden cargo crate module.
-// Height is strictly 0.90 per stack layer so stacked crates sit cleanly on the stud below
-// with >= 0.02 relief between all distinct colored faces (zero Z-fighting).
-const crateHeight = 0.9
-
-function crateModule(
-  k: Kit,
-  x: number,
-  y: number,
-  z: number,
-  woodColor: number,
-  sealColor: number,
-) {
-  // Framed wooden shipping crate with corner posts, recessed slat core, wood lid & shop seal
-  k.box(x, y, z, 0.92, 0.12, 0.92, crateTrim)
-  k.box(x, y + 0.12, z, 0.78, 0.66, 0.78, woodColor)
-  k.box(x, y + 0.78, z, 0.92, 0.1, 0.92, crateTrim)
-  k.box(x, y + 0.88, z, 0.78, 0.02, 0.78, woodColor)
-  for (const sx of sides) {
-    for (const sz of sides) {
-      k.box(x + sx * 0.39, y + 0.12, z + sz * 0.39, 0.1, 0.66, 0.1, crateDark)
-    }
-  }
-  // Recessed shipping seal badge on front & back faces (protrudes 0.03 past core, inside rim)
-  k.box(x, y + 0.34, z, 0.34, 0.22, 0.84, sealColor)
-  k.gridStud(x, y + 0.89, z, woodColor)
-}
-
-type CrateSpec = readonly [x: number, layer: number, z: number]
-
-const warehouseXs = [-2, -1, 0, 1, 2] as const
-const warehouseZs = [-6, -7, -8, -9, -10] as const
-
-function buildStockTierLayout(): readonly (readonly CrateSpec[])[] {
-  const tier1: CrateSpec[] = []
-  const tier2: CrateSpec[] = []
-  const tier3: CrateSpec[] = []
-  const tier4: CrateSpec[] = []
-
-  for (const z of warehouseZs) {
-    for (const x of warehouseXs) {
-      const isTier1Slot = x !== 0 && (z === -6 || z === -7)
-      const layer0Spec: CrateSpec = [x, 0, z]
-      if (isTier1Slot) {
-        tier1.push(layer0Spec)
-      } else {
-        tier2.push(layer0Spec)
-      }
-      tier3.push([x, 1, z])
-      tier4.push([x, 2, z])
-    }
-  }
-
-  return [tier1, tier2, tier3, tier4]
-}
-
-// 4 incremental stock tiers (0 -> 8 -> 25 -> 50 -> 75 crates) filling the 5×5×3 warehouse grid.
-// Every layer > 0 crate sits directly on a crate from the previous tier.
-const stockTierLayout: readonly (readonly CrateSpec[])[] = buildStockTierLayout()
-
-function buildStockTiers(kind: ShopKind): Group[] {
-  const accent = shopDefinitions[kind].accentColor
-  return stockTierLayout.map((specs, idx) => {
-    const kit = new Kit()
-    for (const [x, layer, z] of specs) {
-      const y = warehouseFloorY + layer * crateHeight
-      const woodColor = (Math.abs(x) + layer) % 2 === 0 ? crateWood : crateWoodAlt
-      crateModule(kit, x, y, z, woodColor, accent)
-    }
-    const group = kit.build()
-    group.name = `shop-stock-tier-${idx + 1}`
-    return group
-  })
-}
-
-const warehouseRailY = 3.56 + 1.08 + 0.28
+const roofRidgeRailY = lintel + 0.4 + 1.4 + 0.4
 
 export function shopModel(
   kind: ShopKind,
   view: LampView,
-  initialTier: ShopStockTier = 0,
   initialRatio = 0,
 ) {
   const theme = shopThemes[kind]
@@ -821,10 +582,8 @@ export function shopModel(
   const glass = new Kit()
 
   shopShell(k, glass, kind, theme)
-  shopRoof(k, kind, theme)
+  shopRoof(k, theme)
   shopProps(k, kind)
-  connectorCorridor(k, glass, theme)
-  warehouseStructure(k, glass, theme)
 
   const root = new Group()
   const left = shopDoorLeaf(-1, theme, view)
@@ -832,13 +591,13 @@ export function shopModel(
   storefrontSign(root, k, theme, view)
   const stockRail = mountStockRail(root, k, {
     x: 0,
-    y: warehouseRailY,
-    z: warehouseCenterZ,
+    y: roofRidgeRailY,
+    z: 0,
     trim: theme.roofAccent,
+    frontEdge: 3.37,
   })
 
-  const tierGroups = buildStockTiers(kind)
-  root.add(k.build(), left, right, ...tierGroups)
+  root.add(k.build(), left, right)
   lawnLamp(root, glass, view)
 
   const disposeSign = mountShopSign(root, kind, 0, signY, signZ, 1.98)
@@ -849,24 +608,15 @@ export function shopModel(
     right.rotation.y = -angle
   }
 
-  function setStockTier(tier: ShopStockTier) {
-    const clamped = tier <= 0 ? 0 : tier >= 4 ? 4 : tier
-    for (let i = 0; i < tierGroups.length; i++) {
-      tierGroups[i].visible = clamped >= i + 1
-    }
-  }
-
   function setStockRatio(ratio: number) {
     stockRail.setRatio(ratio)
   }
 
-  setStockTier(initialTier)
   setStockRatio(initialRatio)
 
   return {
     root,
     setDoorOpen,
-    setStockTier,
     setStockRatio,
     ...(view !== 'card' ? { animate: (time: number) => stockRail.tick(time) } : {}),
     dispose: () => {

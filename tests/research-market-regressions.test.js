@@ -98,9 +98,9 @@ test('full technology pays at 2987 only once and preserves an older receipt', ()
   assert.equal(claimed.coins, before);
   assert.ok(upgradeTech(world, 'cropLines', offer));
   const achievement = { ids: [fullTechId, 'lineExpansion600'], coins: 18_000_000n, researchPoints: 0n,
-    basicResearchPoints: 1_000n + 1_000n, capsules: 20_000n + 8_000n };
+    basicResearchPoints: 1_000n + 1_000n, shells: 0n, capsules: 20_000n + 8_000n };
   assert.deepEqual(settleTaskRewards(world), { ...achievement, capsuleOverflow: 0n, achievement,
-    task: { ids: [], coins: 0n, researchPoints: 0n, basicResearchPoints: 0n, capsules: 0n } });
+    task: { ids: [], coins: 0n, researchPoints: 0n, basicResearchPoints: 0n, shells: 0n, capsules: 0n } });
   assert.equal(world.coins - before, 18_000_000n);
   assert.equal(settleTaskRewards(world).coins, 0n);
 

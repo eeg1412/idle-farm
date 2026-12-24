@@ -153,6 +153,30 @@ export default {
       // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
       condition: "Alcanza el nivel {target} en Ampliar stock o Marketing en cualquier tienda",
     },
+    firstHouseBuild: {
+      // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
+      title: "Casa nueva",
+      // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Construye y coloca {target} casa",
+    },
+    firstHouseSurface: {
+      // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
+      title: "Acabados",
+      // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Desbloquea y aplica suelo, pared y puerta interior ({target} tipos)",
+    },
+    firstHouseFurnish: {
+      // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
+      title: "Amueblar",
+      // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Coloca {target} muebles esenciales dentro de la casa",
+    },
+    firstHouseComplete: {
+      // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
+      title: "Dulce hogar",
+      // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Completa las {target} tareas del hogar",
+    },
     orders10: {
       // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
       title: "10 pedidos",
@@ -1117,5 +1141,7 @@ export default {
     orders: 'Pedidos',
     // 用途：研究页经营改良商业分组名称（约 56px，15px 字）｜上限：全角 3／半角 6
     commerce: 'Comercio',
+    // 用途：任务卡房屋支线分组名（约 56px，15px 字）｜上限：全角 3／半角 6
+    '房屋': 'Casas',
   },
 };

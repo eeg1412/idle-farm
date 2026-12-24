@@ -36,7 +36,7 @@ export const decorationPrices: Readonly<Record<string, bigint>> = Object.freeze(
 
   farmField: 1000n, farmPond: 1000n, farmRanch: 1000n,
 
-  villa: 50000n, villaLuxury: 100000n, villaPalace: 200000n,
+  studioCabin: 1000n, villa: 50000n, villaLuxury: 100000n, villaPalace: 200000n,
 });
 
 // Count placements on the map independently of permanent ownership and stock.

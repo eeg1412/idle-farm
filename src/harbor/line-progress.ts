@@ -126,14 +126,29 @@ const stalled = () => alert(1, (now % 1) < .5 ? 1 : 0)
 const chaseStep = .22
 const unassigned = () => alert(Math.floor(now / chaseStep) % studs.length + 1, 1)
 
-function railChannel(k: Kit, x: number, y: number, z: number, trim: number) {
+function railChannel(k: Kit, x: number, y: number, z: number, trim: number, frontEdge?: number) {
   // A keyed channel with a dark bed, two thin side rails and end stops.
   // The seven sockets sit at integer stud centres, clear of the work deck.
-  k.box(x, y, z, .96, .12, boardWidth - .04, ink)
-  k.box(x, y + .12, z, .79, .065, boardWidth - .22, 0x596575)
-  for (const s of [-1, 1]) {
-    k.box(x + s * .434, y + .12, z, .076, .1, boardWidth - .22, trim)
-    k.box(x, y + .12, z + s * (boardEdge + .41), .94, .115, .12, trim)
+  if (frontEdge === undefined) {
+    k.box(x, y, z, .96, .12, boardWidth - .04, ink)
+    k.box(x, y + .12, z, .79, .065, boardWidth - .22, 0x596575)
+    for (const s of [-1, 1]) {
+      k.box(x + s * .434, y + .12, z, .076, .1, boardWidth - .22, trim)
+      k.box(x, y + .12, z + s * (boardEdge + .41), .94, .115, .12, trim)
+    }
+  } else {
+    const bedBack = boardWidth / 2 - .02
+    const bedDepth = bedBack + frontEdge
+    const bedZ = z + (frontEdge - bedBack) / 2
+    const slotBack = boardWidth / 2 - .11
+    const slotDepth = slotBack + frontEdge
+    const slotZ = z + (frontEdge - slotBack) / 2
+    k.box(x, y, bedZ, .96, .12, bedDepth, ink)
+    k.box(x, y + .12, slotZ, .79, .065, slotDepth, 0x596575)
+    for (const s of [-1, 1]) {
+      k.box(x + s * .434, y + .12, slotZ, .076, .1, slotDepth, trim)
+    }
+    k.box(x, y + .12, z - (boardEdge + .41), .94, .115, .12, trim)
   }
   for (const dz of studs) k.cyl(x, y + .185, z + dz, .36, .075, ink)
 }
@@ -141,10 +156,10 @@ function railChannel(k: Kit, x: number, y: number, z: number, trim: number) {
 export function mountStockRail(
   root: T.Group,
   k: Kit,
-  opts: { x: number; y: number; z: number; trim: number },
+  opts: { x: number; y: number; z: number; trim: number; frontEdge?: number },
 ) {
-  const { x, y, z, trim } = opts
-  railChannel(k, x, y, z, trim)
+  const { x, y, z, trim, frontEdge } = opts
+  railChannel(k, x, y, z, trim, frontEdge)
 
   const row = new T.Group()
   row.position.set(x, y + .185, z)

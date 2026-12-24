@@ -97,6 +97,30 @@ export default {
       // 用途：支线任务 firstSurprise「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
       male: "Hòm bóng bay đôi lúc bay qua Bản đồ. Bạn chạm để lấy quà.",
     },
+    firstHouseBuild: {
+      // 用途：支线任务 firstHouseBuild「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Mở 「Xây dựng」 rồi vào 「Nhà ở」, mua một căn 「Nhà studio」 đặt lên bản đồ nha!",
+      // 用途：支线任务 firstHouseBuild「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Bạn vào 「Xây dựng」, chọn mục 「Nhà ở」 rồi mua và đặt một căn 「Nhà studio」 lên bản đồ.",
+    },
+    firstHouseSurface: {
+      // 用途：支线任务 firstHouseSurface「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Vào nhà mở 「Trang trí」, đổi mới cả 「Sàn」, 「Tường」 và 「Cửa」 là xong nhé!",
+      // 用途：支线任务 firstHouseSurface「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Bạn vào nhà, mở 「Trang trí」 rồi mở khóa và áp dụng đủ 「Sàn」, 「Tường」 và 「Cửa」.",
+    },
+    firstHouseFurnish: {
+      // 用途：支线任务 firstHouseFurnish「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Mở 「Trang trí」 đặt đủ 8 món nội thất sinh hoạt thiết yếu trong nhà là ấm cúng ngay!",
+      // 用途：支线任务 firstHouseFurnish「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Bạn mở 「Trang trí」 và bày đủ 8 món nội thất thiết yếu cho các phòng trong nhà.",
+    },
+    firstHouseComplete: {
+      // 用途：支线任务 firstHouseComplete「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Hoàn thành cả 3 việc an cư là bạn nhận trọn 1.000 xu bạch kim thưởng đấy!",
+      // 用途：支线任务 firstHouseComplete「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Hoàn thành đủ 3 nhiệm vụ an cư, bạn sẽ nhận phần thưởng 1.000 xu bạch kim.",
+    },
     firstHarvest: {
       // 用途：任务 firstHarvest 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
       female: 'Trồng lúa mì trước nha. Khi chín, lúa tự vào Kho, vừa hay để dành xay bột!',

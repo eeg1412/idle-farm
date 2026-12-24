@@ -12,7 +12,7 @@ export {
   commerceKinds, decorationGroups, decorationKinds, farmDecorKind, isCommerceKind, isNonSightDecoration,
   isProtectedDecoration, layoutOf, nearestLineGhost, needsDecorationInstanceId, plots, validDecorationPlacement,
 } from './production-lines.ts';
-export { decorationFootprint, shopBackPlot } from './parking.ts';
+export { decorationFootprint } from './parking.ts';
 
 export function pendingLines(world) {
   return (world.pendingLines ?? []).map(({ kind, index }) => ({ kind, index }));

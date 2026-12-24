@@ -61,7 +61,7 @@ test('the first warehouse sale grants task coins, capsules and 300 basic researc
   assert.deepEqual(settleTaskRewards(world).ids, []);
   assert.ok(sell(world, 'C01', 25, quote));
   assert.equal(world.researchPoints, 0n);
-  const empty = { ids: [], coins: 0n, researchPoints: 0n, basicResearchPoints: 0n, capsules: 0n };
+  const empty = { ids: [], coins: 0n, researchPoints: 0n, basicResearchPoints: 0n, shells: 0n, capsules: 0n };
   const task = { ...empty, ids: ['firstSale'], coins: 710n * coinScale, basicResearchPoints: 300n, capsules: 300n };
   assert.deepEqual(settleTaskRewards(world), { ...task, capsuleOverflow: 0n, task, achievement: empty });
   assert.equal(world.coins, 1_680n * coinScale);

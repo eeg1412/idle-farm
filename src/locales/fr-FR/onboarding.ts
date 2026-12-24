@@ -124,6 +124,30 @@ export default {
       // 用途：支线任务 firstShopUpgrade「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
       male: "Dans une boutique, dépense des pièces de platine pour améliorer 「Stockage」 ou 「Marketing」.",
     },
+    firstHouseBuild: {
+      // 用途：支线任务 firstHouseBuild「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Ouvre 「Construire」, va dans 「Maisons」 et pose une 「Maisonnette」 sur la carte !",
+      // 用途：支线任务 firstHouseBuild「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Dans 「Construire」, ouvre 「Maisons」 pour acheter et placer une 「Maisonnette」 sur la carte.",
+    },
+    firstHouseSurface: {
+      // 用途：支线任务 firstHouseSurface「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Entre chez toi, ouvre 「Décorer」 et change 「Sols」, 「Murs」 et 「Portes」 !",
+      // 用途：支线任务 firstHouseSurface「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Entre dans la maison, ouvre 「Décorer」 puis applique de nouveaux 「Sols」, 「Murs」 et 「Portes」.",
+    },
+    firstHouseFurnish: {
+      // 用途：支线任务 firstHouseFurnish「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Via 「Décorer」, place les 8 meubles essentiels dedans pour un vrai nid douillet !",
+      // 用途：支线任务 firstHouseFurnish「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Ouvre 「Décorer」 et dispose les 8 meubles essentiels à l’intérieur de la maison.",
+    },
+    firstHouseComplete: {
+      // 用途：支线任务 firstHouseComplete「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Termine les 3 tâches d’aménagement pour décrocher 1 000 pièces de platine !",
+      // 用途：支线任务 firstHouseComplete「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Termine les 3 tâches d’aménagement pour recevoir 1 000 pièces de platine en récompense.",
+    },
     firstHarvest: {
       // 用途：任务 firstHarvest 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
       female: "Semons du blé ! Une fois mûr, il ira tout seul à l’Entrepôt. On en fera de la farine.",

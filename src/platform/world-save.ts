@@ -658,7 +658,7 @@ function orderRecord(world, merchant, market, convert) {
 // Play guide choices (docs/tasks/2026-12-17-guided-play.md §8), account-level and kept across farm sales.
 // Records from before play guides read as three empty lists without a schema bump. Each present list must
 // be an array of strings; lesson IDs this build does not know are dropped and repeats kept once. done only
-// records the sellFarm lesson.
+// records the sellFarm and house lessons.
 function playGuideRecord(world) {
   if (!Object.hasOwn(world, 'playGuides')) return emptyPlayGuides();
   const stored = object(world.playGuides, 'playGuides');
@@ -671,7 +671,7 @@ function playGuideRecord(world) {
   return {
     accepted: list('accepted', isPlayGuideLesson),
     declined: list('declined', isPlayGuideLesson),
-    done: list('done', (id) => id === 'sellFarm'),
+    done: list('done', (id) => id === 'sellFarm' || id === 'house'),
   };
 }
 

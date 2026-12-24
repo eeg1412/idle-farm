@@ -1,6 +1,10 @@
 {
   "version": "house-loading-v1",
   "houses": {
+    "studioCabin": {
+      "portrait": { "path": "art/loading/houses/studioCabin-portrait.webp", "width": 1024, "height": 1536 },
+      "landscape": { "path": "art/loading/houses/studioCabin-landscape.webp", "width": 2048, "height": 1152 }
+    },
     "villa": {
       "portrait": { "path": "art/loading/houses/villa-portrait.webp", "width": 1024, "height": 1536 },
       "landscape": { "path": "art/loading/houses/villa-landscape.webp", "width": 2048, "height": 1152 }

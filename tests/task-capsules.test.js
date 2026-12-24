@@ -5,7 +5,7 @@ import { dailyTaskStatus, settleDailyTasks, synchronizeDailyTasks } from '../src
 import { claimAllManagerGifts, managerStatus } from '../src/game/managers.ts';
 import {
   claimTaskCapsules, objectives, settleTaskRewards, taskBasicResearchPointRewards, taskCapsuleRewards,
-  taskCapsuleRewardTotal, taskCoinRewards, taskResearchPointRewards,
+  taskCapsuleRewardTotal, taskCoinRewards, taskResearchPointRewards, taskShellRewards,
 } from '../src/game/objectives.ts';
 import { catalog, newWorld } from '../src/game/world.ts';
 
@@ -65,12 +65,12 @@ test('branch and achievement rewards have separate totals, with timestamps only 
   world.achievementStats.expeditions = 1n;
   const result = settleTaskRewards(world);
   assert.deepEqual(result.task, {
-    ids: ['firstExpedition'], coins: 0n, researchPoints: 0n, basicResearchPoints: 500n, capsules: 500n,
+    ids: ['firstExpedition'], coins: 0n, researchPoints: 0n, basicResearchPoints: 500n, shells: 0n, capsules: 500n,
   });
   assert.deepEqual(result.achievement, {
-    ids: ['expedition1'], coins: 0n, researchPoints: 0n, basicResearchPoints: 300n, capsules: 1_000n,
+    ids: ['expedition1'], coins: 0n, researchPoints: 0n, basicResearchPoints: 300n, shells: 0n, capsules: 1_000n,
   });
-  for (const key of ['coins', 'researchPoints', 'basicResearchPoints', 'capsules']) {
+  for (const key of ['coins', 'researchPoints', 'basicResearchPoints', 'shells', 'capsules']) {
     assert.equal(result[key], result.task[key] + result.achievement[key]);
   }
   world.wallAnchorMs += 1000;
@@ -332,4 +332,42 @@ test('each collection tier from 500 settles once when the unlocked count reaches
     const again = settleTaskRewards(world);
     assert.deepEqual([again.ids, again.coins, again.basicResearchPoints, again.capsules], [[], 0n, 0n, 0n]);
   }
+});
+
+test('firstShopBuild grants fixed 3,000 shells and 300 basic research points with no capsules regardless of build discount', () => {
+  assert.ok(Object.isFrozen(taskShellRewards));
+  assert.equal(taskShellRewards.firstShopBuild, 3_000n);
+  assert.equal(taskCapsuleRewards.firstShopBuild, 0n);
+  assert.equal(taskBasicResearchPointRewards.firstShopBuild, 300n);
+
+  const world = settledWorld();
+  world.stats.sold = 1n;
+  world.managers.roles.construction.affinity = 100_000n;
+  settleTaskRewards(world);
+  world.basicResearchPoints = 0n;
+  world.capsules = 0n;
+  world.decorationShells = 150n;
+
+  const beforeGoal = objectives(world).guide.find(({ id }) => id === 'firstShopBuild');
+  assert.deepEqual(
+    [beforeGoal.rewardBasicResearchPoints, beforeGoal.rewardShells, beforeGoal.rewardCapsules],
+    [300n, 3_000n, 0n],
+  );
+
+  world.decorations.push({ kind: 'shopBakery', x: 0, y: 0 });
+  const result = settleTaskRewards(world);
+  assert.deepEqual(result.ids, ['firstShopBuild']);
+  assert.deepEqual(result.task, {
+    ids: ['firstShopBuild'], coins: 0n, researchPoints: 0n, basicResearchPoints: 300n, shells: 3_000n, capsules: 0n,
+  });
+  assert.equal(result.shells, 3_000n);
+  assert.equal(result.basicResearchPoints, 300n);
+  assert.equal(result.capsules, 0n);
+  assert.equal(world.decorationShells, 3_150n);
+  assert.equal(world.basicResearchPoints, 300n);
+  assert.equal(world.capsules, 0n);
+
+  const again = settleTaskRewards(world);
+  assert.deepEqual([again.ids, again.shells, again.basicResearchPoints, again.capsules], [[], 0n, 0n, 0n]);
+  assert.equal(world.decorationShells, 3_150n);
 });

@@ -41,6 +41,7 @@ export function settlementRewards(tasks: TaskReceipt, daily: ReturnType<typeof s
   add(batch, 'coin', tasks.coins);
   add(batch, 'research-point', tasks.researchPoints);
   add(batch, 'research-point-basic', tasks.basicResearchPoints + daily.basicResearchPoints);
+  add(batch, 'decoration-shell', tasks.shells ?? 0n);
   add(batch, 'time-capsule', tasks.capsules + daily.capsules);
   return batch;
 }

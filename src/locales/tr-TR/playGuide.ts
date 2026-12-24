@@ -58,6 +58,8 @@ export default {
     sellFarm: 'Çiftliği Sat',
     // 用途：课 commerce 课名｜上限：全角 6／半角 12
     commerce: 'Ticaret',
+    // 用途：课 house 课名｜上限：全角 6／半角 12
+    house: 'Evler',
   },
   // 询问句（ask，以问句结尾）与引导句（lead，说去哪里），键为 talkKey；均显示在讲解者头顶气泡
   talk: {
@@ -326,6 +328,48 @@ export default {
       robot: { ask: 'İkmal için ürün hazır. Ticaret dersi açılsın mı?',
         // 用途：商业课（补货）引导句（夜班机器人）｜上限：全角 24
         lead: 'Hedef: Ticaret. İşaretleri izle.' },
+    },
+    houseBuy: {
+      // 用途：房屋课购屋阶段询问句（建造女管理员妮娅）｜上限：全角 24
+      female: { ask: 'Hıh, ilk evini kurmak istiyor musun? Büyü çemberini açayım mı?',
+        // 用途：房屋课购屋阶段引导句（妮娅）｜上限：全角 24
+        lead: '「İnşa et」 aç, 「Evler」 sekmesinden 「Stüdyo ev」 seç!' },
+      // 用途：房屋课购屋阶段询问句（建造男管理员赫曼）｜上限：全角 24
+      male: { ask: 'Kendi yuvanı kurma vakti geldi. İlk evini birlikte seçelim mi?',
+        // 用途：房屋课购屋阶段引导句（赫曼）｜上限：全角 24
+        lead: '「İnşa et」 altında 「Evler」 sekmesine geçip 「Stüdyo ev」 seçelim.' },
+      // 用途：房屋课购屋阶段询问句（夜班机器人）｜上限：全角 24
+      robot: { ask: 'İlk ev inşası hazır. Ev kurulum dersi açılsın mı?',
+        // 用途：房屋课购屋阶段引导句（夜班机器人）｜上限：全角 24
+        lead: 'Hedef: İnşa et. İşaretleri izle.' },
+    },
+    houseEnter: {
+      // 用途：房屋课进屋阶段询问句（妮娅）｜上限：全角 24
+      female: { ask: 'Yeni evin dikildi bile! İçeri girip dekor büyüsüne bakalım mı?',
+        // 用途：房屋课进屋阶段引导句（妮娅）｜上限：全角 24
+        lead: 'Haritada 「Stüdyo ev」 üzerine dokun, sonra 「Gir」 de!' },
+      // 用途：房屋课进屋阶段询问句（赫曼）｜上限：全角 24
+      male: { ask: 'Evin sapasağlam kuruldu. İçeri girip yavaş yavaş döşeyelim mi?',
+        // 用途：房屋课进屋阶段引导句（赫曼）｜上限：全角 24
+        lead: 'Haritada 「Stüdyo ev」 üstüne dokunup 「Gir」 seç.' },
+      // 用途：房屋课进屋阶段询问句（夜班机器人）｜上限：全角 24
+      robot: { ask: 'Ev yerleştirildi. Eve giriş rehberi açılsın mı?',
+        // 用途：房屋课进屋阶段引导句（夜班机器人）｜上限：全角 24
+        lead: 'Stüdyo ev seç, ardından Gir.' },
+    },
+    houseInterior: {
+      // 用途：房屋课室内装修阶段询问句（妮娅）｜上限：全角 24
+      female: { ask: 'İçerideyiz! Endişelendiğimden değil de, dekore ederken yardım ister misin?',
+        // 用途：房屋课室内装修阶段引导句（妮娅）｜上限：全角 24
+        lead: '「Dekore et」 aç, burayı harika bir yuvaya çevirelim!' },
+      // 用途：房屋课室内装修阶段询问句（赫曼）｜上限：全角 24
+      male: { ask: 'İçerisi ne kadar ferah. Birlikte döşeyip mobilyaları dizelim mi?',
+        // 用途：房屋课室内装修阶段引导句（赫曼）｜上限：全角 24
+        lead: '「Dekore et」 aç, adım adım ve telaşsızca düzenleyelim.' },
+      // 用途：房屋课室内装修阶段询问句（夜班机器人）｜上限：全角 24
+      robot: { ask: 'İç mekana girildi. Dekorasyon dersi açılsın mı?',
+        // 用途：房屋课室内装修阶段引导句（夜班机器人）｜上限：全角 24
+        lead: 'Hedef: Dekore et. İşaretleri izle.' },
     },
   },
   // 小气泡台词，键为岗位 ID → female／male → tipKey；robot 为夜班机器人一套，含全部 tipKey。
@@ -1006,6 +1050,96 @@ export default {
         doneCommerceUpgrade: 'Dükkan yükseldi. Kapasite ya da satış hızı artık daha yüksek.',
       },
     },
+    construction: {
+      female: {
+        // 用途：大地图「建造」按钮一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        openBuild: '「İnşa et」 aç!',
+        // 用途：建造弹窗「房屋」页签一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        tabHouse: '「Evler」 sekmesine geç!',
+        // 用途：建造弹窗「独栋单间」卡片一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        pickCabin: '「Stüdyo ev」 seç!',
+        // 用途：地图摆放房屋「确认放置」一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        placeCabin: 'Harika yer! 「Yerleştir」!',
+        // 用途：大地图点击已摆放房屋一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        tapCabin: '「Stüdyo ev」 üstüne dokun!',
+        // 用途：屋顶气泡「进入」一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        enterCabin: '「Gir」 düğmesine bas!',
+        // 用途：室内「装修」按钮一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        openDecorate: '「Dekore et」 aç!',
+        // 用途：室内装修分类页签一环（妮娅），{tab} 为页签名｜上限：固定部分全角 12，代入后最多 2 行
+        tabDecor: '「{tab}」 sekmesine geç!',
+        // 用途：室内地板／墙面／门材质选择一环（妮娅），{item} 为材质名｜上限：固定部分全角 12，代入后最多 2 行
+        pickSurface: '「{item}」 seç bakalım!',
+        // 用途：室内点击目标房间预览材质一环（妮娅），{room} 为房名｜上限：固定部分全角 12，代入后最多 2 行
+        tapRoom: '「{room}」 odasına dokun!',
+        // 用途：室内点击内门预览门样式一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        tapDoor: 'İç kapıya dokun!',
+        // 用途：室内材质与内门「确认」一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        confirmSurface: 'Tamamdır! 「Onayla」!',
+        // 用途：室内选择家具卡片一环（妮娅），{item} 为家具名｜上限：固定部分全角 12，代入后最多 2 行
+        pickFurniture: '「{item}」 alalım!',
+        // 用途：室内家具「旋转」一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        rotateFurniture: '「Döndür」 ile yön ver!',
+        // 用途：室内家具「确认」一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        confirmFurniture: 'Cuk oturdu! 「Onayla」!',
+        // 用途：购屋放好后告知 2,200 铂金币装修金到账并引导进屋（妮娅）｜上限：每行全角 17／半角 32，最多 4 行
+        chapterEnter: 'Hıh, milimi milimine oturdu! Dekorasyon için 2.200 platin sikke hesabına geçti—「Stüdyo ev」 üstüne dokunup hemen gir!',
+        // 用途：首次进屋欢迎，说明 2,200 铂金币正好配齐硬装与刚需家具，先换内饰（妮娅）｜上限：每行全角 17／半角 32，最多 4 行
+        chapterWelcome: 'Yeni evine hoş geldin! 2.200 platin sikke iç kaplama ve temel mobilyalar için tam yetiyor. Hadi önce zemin, duvar ve kapıyı yenileyelim!',
+        // 用途：硬装完成短赞，转场布置卫浴间（妮娅）｜上限：每行全角 17／半角 32，最多 4 行
+        chapterWashroom: 'Bak sen, malzeme zevkin bayağı iyiymiş! Şimdi önce 「Banyo WC」 bölümünü dizelim!',
+        // 用途：卫浴完成短赞，转场布置单间（妮娅）｜上限：每行全角 17／半角 32，最多 4 行
+        chapterStudio: '「Banyo WC」 pırıl pırıl oldu! Sıra 「Stüdyo」 alanını yaşam mobilyalarıyla doldurmakta!',
+        // 用途：结课夸奖第 1 句（妮娅）｜上限：每行全角 17／半角 32，最多 4 行
+        doneHouse1: 'İnanılmaz olmuş! Renk uyumu, alan paylaşımı, mobilyalar ve sıcacık ışık—senin zevkin gerçekten birinci sınıf!',
+        // 用途：结课夸奖第 2 句（妮娅）｜上限：每行全角 17／半角 32，最多 4 行
+        doneHouse2: '1.000 platin sikke ödülünü kaptın, tebrikler! İleride ışık ve mobilyaları dilediğin gibi değiştir ya da daha büyük villalar ekle!',
+      },
+      male: {
+        // 用途：大地图「建造」按钮一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        openBuild: '「İnşa et」 düğmesine bas.',
+        // 用途：建造弹窗「房屋」页签一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        tabHouse: '「Evler」 sekmesini aç.',
+        // 用途：建造弹窗「独栋单间」卡片一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        pickCabin: '「Stüdyo ev」 seçelim.',
+        // 用途：地图摆放房屋「确认放置」一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        placeCabin: 'Güzel yer—「Yerleştir」.',
+        // 用途：大地图点击已摆放房屋一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        tapCabin: '「Stüdyo ev」 üstüne dokun.',
+        // 用途：屋顶气泡「进入」一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        enterCabin: '「Gir」 ile içeri geçelim.',
+        // 用途：室内「装修」按钮一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        openDecorate: '「Dekore et」 açalım.',
+        // 用途：室内装修分类页签一环（赫曼），{tab} 为页签名｜上限：固定部分全角 12，代入后最多 2 行
+        tabDecor: '「{tab}」 sekmesini aç.',
+        // 用途：室内地板／墙面／门材质选择一环（赫曼），{item} 为材质名｜上限：固定部分全角 12，代入后最多 2 行
+        pickSurface: '「{item}」 seçelim.',
+        // 用途：室内点击目标房间预览材质一环（赫曼），{room} 为房名｜上限：固定部分全角 12，代入后最多 2 行
+        tapRoom: '「{room}」 odasına dokun.',
+        // 用途：室内点击内门预览门样式一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        tapDoor: 'İç kapıya dokun.',
+        // 用途：室内材质与内门「确认」一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        confirmSurface: 'İçine sindiyse 「Onayla」.',
+        // 用途：室内选择家具卡片一环（赫曼），{item} 为家具名｜上限：固定部分全角 12，代入后最多 2 行
+        pickFurniture: '「{item}」 seçelim.',
+        // 用途：室内家具「旋转」一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        rotateFurniture: '「Döndür」 ile çevir.',
+        // 用途：室内家具「确认」一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        confirmFurniture: 'Çok güzel—「Onayla」.',
+        // 用途：购屋放好后告知 2,200 铂金币装修金到账并引导进屋（赫曼）｜上限：每行全角 17／半角 32，最多 4 行
+        chapterEnter: 'Evin ne güzel oturdu. Dekorasyon için 2.200 platin sikke hesabına geçti, gel içeri girip bakalım.',
+        // 用途：首次进屋欢迎，说明 2,200 铂金币正好配齐硬装与刚需家具，先换内饰（赫曼）｜上限：每行全角 17／半角 32，最多 4 行
+        chapterWelcome: 'Yeni yuvana hoş geldin. 2.200 platin sikke kaplamalar ve temel mobilyalar için tam yetiyor. Önce zemin, duvar ve kapıyla başlayalım.',
+        // 用途：硬装完成短赞，转场布置卫浴间（赫曼）｜上限：每行全角 17／半角 32，最多 4 行
+        chapterWashroom: 'Kaplamalar birbiriyle çok uyumlu oldu. Şimdi yavaş yavaş 「Banyo WC」 bölümünü düzenleyelim.',
+        // 用途：卫浴完成短赞，转场布置单间（赫曼）｜上限：每行全角 17／半角 32，最多 4 行
+        chapterStudio: '「Banyo WC」 tertemiz ve sıcacık görünüyor. Şimdi 「Stüdyo」 bölümünü döşemeye geçelim.',
+        // 用途：结课夸奖第 1 句（赫曼）｜上限：每行全角 17／半角 32，最多 4 行
+        doneHouse1: 'Ne kadar huzurlu bir yuva oldu. Renk uyumu, oda düzeni, mobilyalar ve sıcacık ışık—gerçekten çok zarif bir zevkin var.',
+        // 用途：结课夸奖第 2 句（赫曼）｜上限：每行全角 17／半角 32，最多 4 行
+        doneHouse2: '1.000 platin sikke ödülün kutlu olsun. Bundan sonra ışıkları ve mobilyaları istediğin zaman değiştirebilir ya da daha büyük villalar alabilirsin.',
+      },
+    },
     // 夜班机器人一套，全部岗位共用；merchant 与 warehouse 的 amount 同键同文
     robot: {
       // 用途：地图段目标建筑旁小气泡（夜班机器人），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -1138,6 +1272,48 @@ export default {
       commerceUpgrade: 'Bas: 「Yükselt」.',
       // 用途：商店升级成功后的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
       doneCommerceUpgrade: 'Yükseltme tamam. Dükkan performansı arttı.',
+      // 用途：大地图「建造」按钮一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      openBuild: 'Bas: 「İnşa et」.',
+      // 用途：建造弹窗「房屋」页签一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      tabHouse: 'Bas: 「Evler」.',
+      // 用途：建造弹窗「独栋单间」卡片一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      pickCabin: 'Seç: 「Stüdyo ev」.',
+      // 用途：地图摆放房屋「确认放置」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      placeCabin: 'Bas: 「Yerleştir」.',
+      // 用途：大地图点击已摆放房屋一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      tapCabin: 'Dokun: 「Stüdyo ev」.',
+      // 用途：屋顶气泡「进入」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      enterCabin: 'Bas: 「Gir」.',
+      // 用途：室内「装修」按钮一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      openDecorate: 'Bas: 「Dekore et」.',
+      // 用途：室内装修分类页签一环（夜班机器人），{tab} 为页签名｜上限：固定部分全角 12，代入后最多 2 行
+      tabDecor: 'Aç: 「{tab}」.',
+      // 用途：室内地板／墙面／门材质选择一环（夜班机器人），{item} 为材质名｜上限：固定部分全角 12，代入后最多 2 行
+      pickSurface: 'Seç: 「{item}」.',
+      // 用途：室内点击目标房间预览材质一环（夜班机器人），{room} 为房名｜上限：固定部分全角 12，代入后最多 2 行
+      tapRoom: 'Dokun: 「{room}」.',
+      // 用途：室内点击内门预览门样式一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      tapDoor: 'İç kapıya dokun.',
+      // 用途：室内材质与内门「确认」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      confirmSurface: 'Bas: 「Onayla」.',
+      // 用途：室内选择家具卡片一环（夜班机器人），{item} 为家具名｜上限：固定部分全角 12，代入后最多 2 行
+      pickFurniture: 'Seç: 「{item}」.',
+      // 用途：室内家具「旋转」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      rotateFurniture: 'Bas: 「Döndür」.',
+      // 用途：室内家具「确认」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      confirmFurniture: 'Bas: 「Onayla」.',
+      // 用途：购屋放好后告知 2,200 铂金币装修金到账并引导进屋（夜班机器人）｜上限：每行全角 17／半角 32，最多 4 行
+      chapterEnter: 'Ev yerleştirildi. Dekorasyon için 2.200 platin sikke aktarıldı. 「Stüdyo ev」 seç ve 「Gir」 bas.',
+      // 用途：首次进屋欢迎，说明 2,200 铂金币正好配齐硬装与刚需家具，先换内饰（夜班机器人）｜上限：每行全角 17／半角 32，最多 4 行
+      chapterWelcome: 'İç mekana girildi. 2.200 platin sikke kaplama ve temel mobilyalar için yeterlidir. Önce zemin, duvar ve kapıyı değiştir.',
+      // 用途：硬装完成短赞，转场布置卫浴间（夜班机器人）｜上限：每行全角 17／半角 32，最多 4 行
+      chapterWashroom: 'Kaplamalar tamamlandı. Sonraki adım: 「Banyo WC」 yerleşimi.',
+      // 用途：卫浴完成短赞，转场布置单间（夜班机器人）｜上限：每行全角 17／半角 32，最多 4 行
+      chapterStudio: '「Banyo WC」 tamamlandı. Sonraki adım: 「Stüdyo」 mobilya yerleşimi.',
+      // 用途：结课夸奖第 1 句（夜班机器人）｜上限：每行全角 17／半角 32，最多 4 行
+      doneHouse1: 'Dekorasyon tamamlandı. Renk dengesi, alan bölümü, mobilya ve sıcak aydınlatma ideal düzeyde.',
+      // 用途：结课夸奖第 2 句（夜班机器人）｜上限：每行全角 17／半角 32，最多 4 行
+      doneHouse2: '1.000 platin sikke ödül hesaba geçti. Işık ve mobilyaları dilediğinde düzenle veya daha büyük villalar ekle.',
     },
   },
 };

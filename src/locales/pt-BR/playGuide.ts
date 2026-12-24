@@ -58,6 +58,8 @@ export default {
     sellFarm: 'Vender a fazenda',
     // 用途：课 commerce 课名｜上限：全角 6／半角 12
     commerce: 'Comércio',
+    // 用途：课 house 课名｜上限：全角 6／半角 12
+    house: 'Casas',
   },
   // 询问句（ask，以问句结尾）与引导句（lead，说去哪里），键为 talkKey；均显示在讲解者头顶气泡
   talk: {
@@ -326,6 +328,48 @@ export default {
       robot: { ask: 'Itens prontos para reposição. Abrir guia?',
         // 用途：商业课（补货）引导句（夜班机器人）｜上限：全角 24
         lead: 'Siga a indicação até Comércio.' },
+    },
+    houseBuy: {
+      // 用途：房屋课购屋阶段询问句（建造女管理员妮娅）｜上限：全角 24
+      female: { ask: 'Humpf, quer erguer sua primeira casa? Deixa eu traçar o círculo mágico?',
+        // 用途：房屋课购屋阶段引导句（妮娅）｜上限：全角 24
+        lead: 'Abre 「Construir」, entra em 「Casas」 e pega a 「Mini casa」!' },
+      // 用途：房屋课购屋阶段询问句（建造男管理员赫曼）｜上限：全角 24
+      male: { ask: 'Já dá pra ter seu cantinho. Quer que eu ajude a montar a primeira casa?',
+        // 用途：房屋课购屋阶段引导句（赫曼）｜上限：全角 24
+        lead: 'Vamos abrir 「Construir」 e olhar a 「Mini casa」 em 「Casas」.' },
+      // 用途：房屋课购屋阶段询问句（夜班机器人）｜上限：全角 24
+      robot: { ask: 'Primeira casa disponível. Abrir guia de construção?',
+        // 用途：房屋课购屋阶段引导句（夜班机器人）｜上限：全角 24
+        lead: 'Abra Construir e siga a indicação.' },
+    },
+    houseEnter: {
+      // 用途：房屋课进屋阶段询问句（妮娅）｜上限：全角 24
+      female: { ask: 'A casa tá de pé! Quer entrar logo pra ver meu círculo mágico de obra?',
+        // 用途：房屋课进屋阶段引导句（妮娅）｜上限：全角 24
+        lead: 'Toca na 「Mini casa」 e aperta 「Entrar」!' },
+      // 用途：房屋课进屋阶段询问句（赫曼）｜上限：全角 24
+      male: { ask: 'A casa ficou bem firme. Vamos entrar para decorar com calma?',
+        // 用途：房屋课进屋阶段引导句（赫曼）｜上限：全角 24
+        lead: 'Toque na 「Mini casa」 no mapa e escolha 「Entrar」.' },
+      // 用途：房屋课进屋阶段询问句（夜班机器人）｜上限：全角 24
+      robot: { ask: 'Casa concluída. Abrir guia de acesso ao interior?',
+        // 用途：房屋课进屋阶段引导句（夜班机器人）｜上限：全角 24
+        lead: 'Toque na Mini casa e selecione Entrar.' },
+    },
+    houseInterior: {
+      // 用途：房屋课室内装修阶段询问句（妮娅）｜上限：全角 24
+      female: { ask: 'Lá dentro já! Não que eu me preocupe, mas quer ajuda pra decorar?',
+        // 用途：房屋课室内装修阶段引导句（妮娅）｜上限：全角 24
+        lead: 'Toca em 「Decorar」 que eu mostro como transformar tudo!' },
+      // 用途：房屋课室内装修阶段询问句（赫曼）｜上限：全角 24
+      male: { ask: 'O espaço é bem aconchegante. Quer decorar e mobiliar junto comigo?',
+        // 用途：房屋课室内装修阶段引导句（赫曼）｜上限：全角 24
+        lead: 'Abra 「Decorar」 e vamos arrumando tudo passo a passo.' },
+      // 用途：房屋课室内装修阶段询问句（夜班机器人）｜上限：全角 24
+      robot: { ask: 'Interior acessado. Abrir guia de decoração?',
+        // 用途：房屋课室内装修阶段引导句（夜班机器人）｜上限：全角 24
+        lead: 'Abra Decorar e siga a indicação.' },
     },
   },
   // 小气泡台词，键为岗位 ID → female／male → tipKey；robot 为夜班机器人一套，含全部 tipKey。
@@ -1006,6 +1050,96 @@ export default {
         doneCommerceUpgrade: 'Loja melhorada. A capacidade ou o ritmo de vendas aumentou.',
       },
     },
+    construction: {
+      female: {
+        // 用途：大地图「建造」按钮一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        openBuild: 'Toca em 「Construir」!',
+        // 用途：建造弹窗「房屋」页签一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        tabHouse: 'Abre a aba 「Casas」!',
+        // 用途：建造弹窗「独栋单间」卡片一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        pickCabin: 'Escolhe 「Mini casa」!',
+        // 用途：地图摆放房屋「确认放置」一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        placeCabin: 'Ótimo ponto! 「Colocar」!',
+        // 用途：大地图点击已摆放房屋一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        tapCabin: 'Toca em 「Mini casa」!',
+        // 用途：屋顶气泡「进入」一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        enterCabin: 'Vai em 「Entrar」!',
+        // 用途：室内「装修」按钮一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        openDecorate: 'Abre 「Decorar」!',
+        // 用途：室内装修分类页签一环（妮娅），{tab} 为页签名｜上限：固定部分全角 12，代入后最多 2 行
+        tabDecor: 'Muda pra aba 「{tab}」!',
+        // 用途：室内地板／墙面／门材质选择一环（妮娅），{item} 为材质名｜上限：固定部分全角 12，代入后最多 2 行
+        pickSurface: 'Pega 「{item}」!',
+        // 用途：室内点击目标房间预览材质一环（妮娅），{room} 为房名｜上限：固定部分全角 12，代入后最多 2 行
+        tapRoom: 'Toca em 「{room}」!',
+        // 用途：室内点击内门预览门样式一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        tapDoor: 'Toca na porta interna!',
+        // 用途：室内材质与内门「确认」一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        confirmSurface: 'Ficou show! 「Confirmar」!',
+        // 用途：室内选择家具卡片一环（妮娅），{item} 为家具名｜上限：固定部分全角 12，代入后最多 2 行
+        pickFurniture: 'Escolhe 「{item}」!',
+        // 用途：室内家具「旋转」一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        rotateFurniture: 'Usa 「Girar」 pra virar!',
+        // 用途：室内家具「确认」一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        confirmFurniture: 'Perfeito! 「Confirmar」!',
+        // 用途：购屋放好后告知 2,200 铂金币装修金到账并引导进屋（妮娅）｜上限：每行全角 17／半角 32，最多 4 行
+        chapterEnter: 'Humpf, alinhamento impecável! Caíram 2.200 moedas de platina pra obra—toca em 「Mini casa」 e entra logo!',
+        // 用途：首次进屋欢迎，说明 2,200 铂金币正好配齐硬装与刚需家具，先换内饰（妮娅）｜上限：每行全角 17／半角 32，最多 4 行
+        chapterWelcome: 'Boas-vindas à casa nova! Essas 2.200 moedas de platina dão certinho pro acabamento e móveis essenciais. Bora renovar pisos, paredes e porta!',
+        // 用途：硬装完成短赞，转场布置卫浴间（妮娅）｜上限：每行全角 17／半角 32，最多 4 行
+        chapterWashroom: 'Ei, essa combinação ficou mesmo boa! Agora vamos equipar 「Banho e WC」 primeiro!',
+        // 用途：卫浴完成短赞，转场布置单间（妮娅）｜上限：每行全角 17／半角 32，最多 4 行
+        chapterStudio: '「Banho e WC」 tá tinindo! Bora caprichar na mobília de 「Estúdio」 agora!',
+        // 用途：结课夸奖第 1 句（妮娅）｜上限：每行全角 17／半角 32，最多 4 行
+        doneHouse1: 'Uau, ficou incrível! Cores em harmonia, espaço bem dividido, móveis no ponto e luz quentinha—que bom gosto você tem!',
+        // 用途：结课夸奖第 2 句（妮娅）｜上限：每行全角 17／半角 32，最多 4 行
+        doneHouse2: 'Parabéns pelas 1.000 moedas de platina de prêmio! Depois você pode mudar luzes e móveis quando quiser ou comprar mansões maiores!',
+      },
+      male: {
+        // 用途：大地图「建造」按钮一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        openBuild: 'Toque em 「Construir」.',
+        // 用途：建造弹窗「房屋」页签一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        tabHouse: 'Abra a aba 「Casas」.',
+        // 用途：建造弹窗「独栋单间」卡片一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        pickCabin: 'Escolha 「Mini casa」.',
+        // 用途：地图摆放房屋「确认放置」一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        placeCabin: 'Bom lugar—use 「Colocar」.',
+        // 用途：大地图点击已摆放房屋一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        tapCabin: 'Toque em 「Mini casa」.',
+        // 用途：屋顶气泡「进入」一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        enterCabin: 'Toque em 「Entrar」.',
+        // 用途：室内「装修」按钮一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        openDecorate: 'Abra 「Decorar」.',
+        // 用途：室内装修分类页签一环（赫曼），{tab} 为页签名｜上限：固定部分全角 12，代入后最多 2 行
+        tabDecor: 'Abra a aba 「{tab}」.',
+        // 用途：室内地板／墙面／门材质选择一环（赫曼），{item} 为材质名｜上限：固定部分全角 12，代入后最多 2 行
+        pickSurface: 'Escolha 「{item}」.',
+        // 用途：室内点击目标房间预览材质一环（赫曼），{room} 为房名｜上限：固定部分全角 12，代入后最多 2 行
+        tapRoom: 'Toque em 「{room}」.',
+        // 用途：室内点击内门预览门样式一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        tapDoor: 'Toque na porta interna.',
+        // 用途：室内材质与内门「确认」一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        confirmSurface: 'Gostou? Toque 「Confirmar」.',
+        // 用途：室内选择家具卡片一环（赫曼），{item} 为家具名｜上限：固定部分全角 12，代入后最多 2 行
+        pickFurniture: 'Selecione 「{item}」.',
+        // 用途：室内家具「旋转」一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        rotateFurniture: 'Use 「Girar」 para ajustar.',
+        // 用途：室内家具「确认」一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        confirmFurniture: 'Ficou ótimo—「Confirmar」.',
+        // 用途：购屋放好后告知 2,200 铂金币装修金到账并引导进屋（赫曼）｜上限：每行全角 17／半角 32，最多 4 行
+        chapterEnter: 'A casa ficou bem assentada. Você recebeu 2.200 moedas de platina para decorar—vamos entrar para conhecer.',
+        // 用途：首次进屋欢迎，说明 2,200 铂金币正好配齐硬装与刚需家具，先换内饰（赫曼）｜上限：每行全角 17／半角 32，最多 4 行
+        chapterWelcome: 'Boas-vindas ao seu novo lar. As 2.200 moedas de platina cobrem o acabamento e os móveis essenciais. Vamos começar por pisos, paredes e porta.',
+        // 用途：硬装完成短赞，转场布置卫浴间（赫曼）｜上限：每行全角 17／半角 32，最多 4 行
+        chapterWashroom: 'O acabamento ficou muito harmonioso. Agora vamos mobiliar 「Banho e WC」 com calma.',
+        // 用途：卫浴完成短赞，转场布置单间（赫曼）｜上限：每行全角 17／半角 32，最多 4 行
+        chapterStudio: '「Banho e WC」 ficou bem caprichado. Vamos agora arrumar o cantinho de 「Estúdio」.',
+        // 用途：结课夸奖第 1 句（赫曼）｜上限：每行全角 17／半角 32，最多 4 行
+        doneHouse1: 'Que lar acolhedor! As cores, a divisão dos espaços, os móveis e a luz quentinha mostram um gosto admirável.',
+        // 用途：结课夸奖第 2 句（赫曼）｜上限：每行全角 17／半角 32，最多 4 行
+        doneHouse2: 'Parabéns por conquistar as 1.000 moedas de platina! Sempre que quiser, pode mudar luzes e móveis ou construir casas maiores.',
+      },
+    },
     // 夜班机器人一套，全部岗位共用；merchant 与 warehouse 的 amount 同键同文
     robot: {
       // 用途：地图段目标建筑旁小气泡（夜班机器人），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -1138,6 +1272,48 @@ export default {
       commerceUpgrade: 'Toque em 「Melhorar」.',
       // 用途：商店升级成功后的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
       doneCommerceUpgrade: 'Melhoria concluída. Desempenho da loja aumentado.',
+      // 用途：大地图「建造」按钮一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      openBuild: 'Toque em 「Construir」.',
+      // 用途：建造弹窗「房屋」页签一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      tabHouse: 'Toque em 「Casas」.',
+      // 用途：建造弹窗「独栋单间」卡片一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      pickCabin: 'Selecione 「Mini casa」.',
+      // 用途：地图摆放房屋「确认放置」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      placeCabin: 'Toque em 「Colocar」.',
+      // 用途：大地图点击已摆放房屋一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      tapCabin: 'Toque em 「Mini casa」.',
+      // 用途：屋顶气泡「进入」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      enterCabin: 'Toque em 「Entrar」.',
+      // 用途：室内「装修」按钮一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      openDecorate: 'Toque em 「Decorar」.',
+      // 用途：室内装修分类页签一环（夜班机器人），{tab} 为页签名｜上限：固定部分全角 12，代入后最多 2 行
+      tabDecor: 'Abra a aba 「{tab}」.',
+      // 用途：室内地板／墙面／门材质选择一环（夜班机器人），{item} 为材质名｜上限：固定部分全角 12，代入后最多 2 行
+      pickSurface: 'Selecione 「{item}」.',
+      // 用途：室内点击目标房间预览材质一环（夜班机器人），{room} 为房名｜上限：固定部分全角 12，代入后最多 2 行
+      tapRoom: 'Toque em 「{room}」.',
+      // 用途：室内点击内门预览门样式一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      tapDoor: 'Toque na porta interna.',
+      // 用途：室内材质与内门「确认」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      confirmSurface: 'Toque em 「Confirmar」.',
+      // 用途：室内选择家具卡片一环（夜班机器人），{item} 为家具名｜上限：固定部分全角 12，代入后最多 2 行
+      pickFurniture: 'Selecione 「{item}」.',
+      // 用途：室内家具「旋转」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      rotateFurniture: 'Toque em 「Girar」.',
+      // 用途：室内家具「确认」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      confirmFurniture: 'Toque em 「Confirmar」.',
+      // 用途：购屋放好后告知 2,200 铂金币装修金到账并引导进屋（夜班机器人）｜上限：每行全角 17／半角 32，最多 4 行
+      chapterEnter: 'Casa colocada. 2.200 moedas de platina creditadas para obra. Toque em 「Mini casa」 e selecione 「Entrar」.',
+      // 用途：首次进屋欢迎，说明 2,200 铂金币正好配齐硬装与刚需家具，先换内饰（夜班机器人）｜上限：每行全角 17／半角 32，最多 4 行
+      chapterWelcome: 'Interior acessado. 2.200 moedas de platina cobrem acabamento e móveis essenciais. Inicie por pisos, paredes e porta.',
+      // 用途：硬装完成短赞，转场布置卫浴间（夜班机器人）｜上限：每行全角 17／半角 32，最多 4 行
+      chapterWashroom: 'Acabamento concluído. Próxima etapa: mobiliar 「Banho e WC」.',
+      // 用途：卫浴完成短赞，转场布置单间（夜班机器人）｜上限：每行全角 17／半角 32，最多 4 行
+      chapterStudio: '「Banho e WC」 concluído. Próxima etapa: mobiliar 「Estúdio」.',
+      // 用途：结课夸奖第 1 句（夜班机器人）｜上限：每行全角 17／半角 32，最多 4 行
+      doneHouse1: 'Decoração concluída. Cores, setorização, móveis e iluminação quente dentro do padrão ideal.',
+      // 用途：结课夸奖第 2 句（夜班机器人）｜上限：每行全角 17／半角 32，最多 4 行
+      doneHouse2: 'Prêmio total de 1.000 moedas de platina creditado. Ajuste luzes e móveis ou adquira casas maiores quando desejar.',
     },
   },
 };
