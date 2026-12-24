@@ -8,7 +8,7 @@ export default {
       // 用途：妮娅的房屋横幅提示｜上限：全角 30／半角 60
       houseTab: 'Elige una mansión. ¡Luego entra y trazo el círculo mágico!',
       // 用途：妮娅的装饰横幅提示｜上限：全角 30／半角 60
-      decor: '¡Lo calculé! Usa adornos en stock y no gastarás conchas.',
+      decor: '¡Lo calculé! Usa adornos en stock sin gastar platino.',
       // 用途：妮娅的商业横幅提示｜上限：全角 30／半角 60
       commerceTab: '¡Elige una tienda o zona turística y atrae visitas y ventas!',
       // 用途：点击旅店或帐篷缺停车场气泡时妮娅的说明｜上限：全角 30／半角 60
@@ -82,7 +82,7 @@ export default {
   // 用途：建造菜单停车场、旅店、帐篷卡片居中提示与放置浮字（卡片宽约 82px，14px 字，浮字宽 210px，17px 字）｜上限：全角 5／半角 10
   decorLimit: 'Al máximo',
   // 用途：点选装饰卡或确认时余额不足的浮层提示（宽 226px，15px 字）｜上限：每行全角 15／半角 27，最多 2 行
-  shellShort: 'Faltan conchas de adorno',
+  shellShort: 'Faltan monedas de platino',
   // 用途：港口装饰移除按钮（宽 88px，15px 字）｜上限：全角 5／半角 10
   remove: 'Quitar',
   // 用途：港口放置完成提示（宽 260px，14px 字）｜上限：全角 18／半角 33

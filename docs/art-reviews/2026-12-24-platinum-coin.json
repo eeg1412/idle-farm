@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-24",
+  "iconKey": "decoration-shell",
+  "currencyName": "铂金币",
+  "reference": "public/ui-icons/coin.webp",
+  "generator": "image-generator (Nano Banana, native transparent PNG)",
+  "promptFile": "assets/source/ui-icons/platinum-coin-prompt.txt",
+  "files": {
+    "rawTransparentPng": {
+      "path": "assets/source/ui-icons/raw/platinum-coin.png",
+      "width": 1024,
+      "height": 1024,
+      "nativeTransparent": true,
+      "cropBox": { "minX": 106, "minY": 85, "width": 812, "height": 854 },
+      "sha256": "4255a7927a2660610845941e1cfdfb3ad757eeb62444d9eed6f030ca5c9bc6eb"
+    },
+    "publishedWebp": {
+      "path": "public/ui-icons/decoration-shell.webp",
+      "width": 96,
+      "height": 96,
+      "lossless": true,
+      "visualSpan": 79,
+      "sha256": "88ff00e1b9af1ea5e4de4b6ea5be357de76b2e795d20deed60276041b03ac0a6"
+    }
+  },
+  "localOnlyEvidence": [
+    {
+      "path": "assets/source/ui-icons/reviews/platinum-coin-20261224/compare.png",
+      "note": "证据图仅本地保存",
+      "sha256": "c37238fcdc7eab7168beb76ae4da7e810c35e29f23bccdfa7911eceace345057"
+    }
+  ],
+  "reviewStatus": {
+    "staticReview": "passed",
+    "browserRuntime": "unverified",
+    "userApproval": "pending"
+  }
+}

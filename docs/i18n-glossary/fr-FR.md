@@ -8,7 +8,7 @@
 | 虚影 | Silhouette | 产线布局 | 自拟 |
 | 金币 | Pièces d’or | 资源 | 自拟 |
 | 时空胶囊 | Capsules temporelles | 资源 | 自拟 |
-| 装饰贝 | Coquillages déco | 资源 | 自拟 |
+| 铂金币 | Pièces de platine | 资源 | 自拟 |
 | 普通研发点 | Points de recherche ordinaires | 资源 | 自拟 |
 | 高级研发点 | Points de recherche avancés | 资源 | 自拟 |
 | 经营改良 | Améliorations | 研究 | 自拟 |

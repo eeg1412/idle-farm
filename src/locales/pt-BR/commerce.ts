@@ -96,7 +96,7 @@ export default {
     baseRate: 'Base',
     // 用途：含客流加成后实际销量行标签（并排卡片左列约 56px，13px 字）｜上限：全角 4／半角 8
     actualRate: 'Real',
-    // 用途：升级装饰贝费用行标签（并排卡片左列约 56px，13px 字）｜上限：全角 4／半角 8
+    // 用途：升级铂金币费用行标签（并排卡片左列约 56px，13px 字）｜上限：全角 4／半角 8
     cost: 'Custo',
     // 用途：数值对比格式，{from}、{to} 为已格式化值｜上限：全角 10／半角 18
     change: '{from} → {to}',
@@ -154,8 +154,8 @@ export default {
     shopFull: 'O estoque da loja está cheio',
     // 用途：升级按钮禁用原因：已满级（浮字宽 210px，15px 字）｜上限：全角 14／半角 26
     atMax: 'Nível máximo atingido',
-    // 用途：升级按钮禁用原因：装饰贝不足，{amount} 为差额（浮字宽 210px，15px 字）｜上限：全角 14／半角 26
-    shellShort: 'Faltam {amount} conchas',
+    // 用途：升级按钮禁用原因：铂金币不足，{amount} 为差额（浮字宽 210px，15px 字）｜上限：全角 14／半角 26
+    shellShort: 'Faltam {amount} de platina',
   },
   toast: {
     // 用途：库存升级成功中央浮字（浮字宽 210px，17px 字）｜上限：全角 12／半角 22

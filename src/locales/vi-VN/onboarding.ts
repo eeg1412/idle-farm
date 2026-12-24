@@ -333,9 +333,9 @@ export default {
     },
     firstShopUpgrade: {
       // 用途：商业支线任务 firstShopUpgrade「？」讲解（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Mở 「Xem cửa hàng」, dùng vỏ sò trang trí để 「Nâng tồn kho」 hoặc 「Nâng tiếp thị」 nha!',
+      female: 'Mở 「Xem cửa hàng」, dùng xu bạch kim để 「Nâng tồn kho」 hoặc 「Nâng tiếp thị」 nha!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Bạn bấm 「Xem cửa hàng」, dùng vỏ sò trang trí để nâng 「Nâng tồn kho」 hoặc 「Nâng tiếp thị」 một cấp.',
+      male: 'Bạn bấm 「Xem cửa hàng」, dùng xu bạch kim để nâng 「Nâng tồn kho」 hoặc 「Nâng tiếp thị」 một cấp.',
     },
   },
   // 畜牧／水产／矿业支线任务（livestockIntro、buildLivestock、collectLivestock 及鱼塘、矿洞同类任务）的「？」讲解，

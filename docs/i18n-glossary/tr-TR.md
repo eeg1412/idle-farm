@@ -9,7 +9,7 @@ Türkçe oyun metinlerinde kullanılan adlar ve özel terimler.
 | 庄园 | Çiftlik | Oyun terimi | 自拟 |
 | 金币 | Altın | Para birimi | 模型知识 |
 | 时空胶囊 | Zaman Kapsülü | Kaynak | 自拟 |
-| 装饰贝 | Süs kabuğu | 资源 | 自拟 |
+| 铂金币 | Platin Sikke | 资源 | 自拟 |
 | 普通研发点 | Araştırma Puanı | Kaynak | 自拟 |
 | 高级研发点 | İleri Araştırma Puanı | Kaynak | 自拟 |
 | 经营改良 | İyileştirmeler | Arayüz | 自拟 |

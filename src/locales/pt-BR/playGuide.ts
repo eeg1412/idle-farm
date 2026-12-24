@@ -305,7 +305,7 @@ export default {
         // 用途：商业课（建店）引导句（蜜可）｜上限：全角 24
         lead: 'Vem comigo pra 「Comércio」 abrir as portas!' },
       // 用途：商业课（建店）询问句（商业男管理员克洛）｜上限：全角 24
-      male: { ask: 'Temos conchas para uma loja. Quer que eu mostre?',
+      male: { ask: 'Temos platina para uma loja. Quer que eu mostre?',
         // 用途：商业课（建店）引导句（克洛）｜上限：全角 24
         lead: 'Vamos a 「Comércio」 escolher a primeira loja.' },
       // 用途：商业课（建店）询问句（夜班机器人）｜上限：全角 24

@@ -336,9 +336,9 @@ export default {
     },
     firstShopUpgrade: {
       // 用途：商业支线任务 firstShopUpgrade「？」讲解（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Toque em 「Ver loja」 e use conchas em 「Ampliar estoque」 ou 「Marketing」 pra melhorar!',
+      female: 'Toque em 「Ver loja」 e use moedas de platina em 「Ampliar estoque」 ou 「Marketing」 pra melhorar!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Abra 「Ver loja」 e use conchas em 「Ampliar estoque」 ou 「Marketing」 para subir um nível.',
+      male: 'Abra 「Ver loja」 e use moedas de platina em 「Ampliar estoque」 ou 「Marketing」 para subir um nível.',
     },
   },
   // 畜牧／水产／矿业支线任务（livestockIntro、buildLivestock、collectLivestock 及鱼塘、矿洞同类任务）的「？」讲解，

@@ -336,9 +336,9 @@ export default {
     },
     firstShopUpgrade: {
       // 用途：商业支线任务 firstShopUpgrade「？」讲解（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
-      female: '「Dükkanı Gör」 de, süs kabuğuyla 「Stok Yükselt」 veya 「Pazarlama」 yükselt!',
+      female: '「Dükkanı Gör」 de, platin sikkeyle 「Stok Yükselt」 veya 「Pazarlama」 yükselt!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: '「Dükkanı Gör」 ile dükkanı aç, süs kabuğuyla 「Stok Yükselt」 ya da 「Pazarlama」 yükselt.',
+      male: '「Dükkanı Gör」 ile dükkanı aç, platin sikkeyle 「Stok Yükselt」 ya da 「Pazarlama」 yükselt.',
     },
   },
   // 畜牧／水产／矿业支线任务（livestockIntro、buildLivestock、collectLivestock 及鱼塘、矿洞同类任务）的「？」讲解，

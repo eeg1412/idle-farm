@@ -13,7 +13,7 @@
 | 工坊 | Talleres | 游戏术语 | 自拟 |
 | 金币 | Monedas | 资源 | 自拟 |
 | 时空胶囊 | Cápsulas espaciotemporales | 资源 | 自拟 |
-| 装饰贝 | Conchas de adorno | 资源 | 自拟 |
+| 铂金币 | Monedas de platino | 资源 | 自拟 |
 | 普通研发点 | Puntos básicos de investigación | 资源 | 自拟 |
 | 高级研发点 | Puntos avanzados de investigación | 资源 | 自拟 |
 | 田地 | Campos | 设施 | 自拟 |

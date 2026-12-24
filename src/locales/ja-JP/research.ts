@@ -216,9 +216,9 @@ export default {
     // 用途：商业溢价｜上限：全角 18／半角 32
     commerceMarkup: 'ショップ売価の追加倍率ボーナス',
     // 用途：营销筹划｜上限：全角 18／半角 32
-    commerceMarketingDiscount: '販促強化のデコ貝費用割引',
+    commerceMarketingDiscount: '販促強化のプラチナコイン費用割引',
     // 用途：仓储统筹｜上限：全角 18／半角 32
-    commerceStorageDiscount: '在庫拡張のデコ貝費用割引',
+    commerceStorageDiscount: '在庫拡張のプラチナコイン費用割引',
   },
   finder: {
     // 用途：查找节点弹窗标题（18px，宽约 220px）｜上限：全角 12／半角 22

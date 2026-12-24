@@ -30,7 +30,7 @@
 | 角色管理 | Personagens | 页面 | 自拟 |
 | 金币 | moedas | 账号资源 | 自拟 |
 | 时空胶囊 | cápsulas do tempo | 账号资源 | 自拟 |
-| 装饰贝 | Conchas decorativas | 资源 | 自拟 |
+| 铂金币 | Moedas de platina | 资源 | 自拟 |
 | 普通研发点 | pontos de pesquisa básicos | 账号资源 | 自拟 |
 | 高级研发点 | pontos de pesquisa avançados | 账号资源 | 自拟 |
 | 好感 | afinidade | 角色数值 | 自拟 |

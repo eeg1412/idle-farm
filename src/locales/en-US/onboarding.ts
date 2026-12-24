@@ -120,9 +120,9 @@ export default {
     },
     firstShopUpgrade: {
       // 用途：支线任务 firstShopUpgrade「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Spend Decor Shells in 「Commerce」 to level 「Storage」 or 「Marketing」!",
+      female: "Spend Platinum Coins in 「Commerce」 to level 「Storage」 or 「Marketing」!",
       // 用途：支线任务 firstShopUpgrade「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Open a shop in 「Commerce」 and use Decor Shells to upgrade 「Storage」 or 「Marketing」.",
+      male: "Open a shop in 「Commerce」 and use Platinum Coins to upgrade 「Storage」 or 「Marketing」.",
     },
     firstHarvest: {
       // 用途：任务 firstHarvest 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行

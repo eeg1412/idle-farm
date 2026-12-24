@@ -102,8 +102,8 @@ export default {
   wallRequired: 'Duvara yaslı olmalı',
   // 用途：房间内无可用空位摆放家具时的顶部提示（宽 260px，14px 字）｜上限：全角 18／半角 33
   noValidSpot: 'Bu odada yer yok',
-  // 用途：购买家具或解锁材质时装饰贝不足的顶部提示（宽 260px，14px 字）｜上限：全角 18／半角 33
-  shellShort: 'Süs kabuğu yetersiz',
+  // 用途：购买家具或解锁材质时铂金币不足的顶部提示（宽 260px，14px 字）｜上限：全角 18／半角 33
+  shellShort: 'Platin sikke yetersiz',
   // 用途：家具卡片库存数量行，count 为已格式化的可用件数（卡片文字宽 84.67px，13px 字）｜上限：全角 6／半角 11（含数字）
   stock: 'Stok ×{count}',
   // 用途：家具卡片占地格数角标，w、d 为长宽格数（角标宽 52px，11px 字）｜上限：全角 4／半角 8

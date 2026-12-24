@@ -120,9 +120,9 @@ export default {
     },
     firstShopUpgrade: {
       // 用途：支线任务 firstShopUpgrade「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Dans ta boutique, utilise des coquillages déco pour monter 「Stockage」 ou 「Marketing」 !",
+      female: "Dans ta boutique, utilise des pièces de platine pour monter 「Stockage」 ou 「Marketing」 !",
       // 用途：支线任务 firstShopUpgrade「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Dans une boutique, dépense des coquillages déco pour améliorer 「Stockage」 ou 「Marketing」.",
+      male: "Dans une boutique, dépense des pièces de platine pour améliorer 「Stockage」 ou 「Marketing」.",
     },
     firstHarvest: {
       // 用途：任务 firstHarvest 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行

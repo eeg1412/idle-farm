@@ -214,9 +214,9 @@ export default {
     // 用途：商业溢价｜上限：全角 18／半角 32
     commerceMarkup: 'Hệ số cộng thêm giá bán tại cửa hàng',
     // 用途：营销筹划｜上限：全角 18／半角 32
-    commerceMarketingDiscount: 'Giảm vỏ sò nâng cấp tiếp thị cửa hàng',
+    commerceMarketingDiscount: 'Giảm xu bạch kim nâng cấp tiếp thị cửa hàng',
     // 用途：仓储统筹｜上限：全角 18／半角 32
-    commerceStorageDiscount: 'Giảm vỏ sò nâng cấp tồn kho cửa hàng',
+    commerceStorageDiscount: 'Giảm xu bạch kim nâng cấp tồn kho cửa hàng',
   },
   finder: {
     // 用途：查找节点弹窗标题（18px，宽约 220px）｜上限：全角 12／半角 22

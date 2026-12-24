@@ -216,9 +216,9 @@ export default {
     // 用途：商业溢价｜上限：全角 18／半角 32
     commerceMarkup: 'Dükkan satış fiyatına ek çarpan',
     // 用途：营销筹划｜上限：全角 18／半角 32
-    commerceMarketingDiscount: 'Dükkan pazarlama yükseltme kabuk indirimi',
+    commerceMarketingDiscount: 'Dükkan pazarlama yükseltme platin indirimi',
     // 用途：仓储统筹｜上限：全角 18／半角 32
-    commerceStorageDiscount: 'Dükkan stok yükseltme kabuk indirimi',
+    commerceStorageDiscount: 'Dükkan stok yükseltme platin indirimi',
   },
   finder: {
     // 用途：查找节点弹窗标题（18px，宽约 220px）｜上限：全角 12／半角 22

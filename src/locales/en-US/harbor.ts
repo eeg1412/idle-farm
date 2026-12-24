@@ -8,7 +8,7 @@ export default {
       // 用途：妮娅的房屋横幅提示｜上限：全角 30／半角 60
       houseTab: 'Pick a manor! Once built, head in and I’ll cast my spell!',
       // 用途：妮娅的装饰横幅提示｜上限：全角 30／半角 60
-      decor: 'I did the math! Placing stored decor costs no Decor Shells!',
+      decor: 'I did the math! Stored decor costs no Platinum Coins!',
       // 用途：妮娅的商业横幅提示｜上限：全角 30／半角 60
       commerceTab: 'Pick a shop or attraction to draw crowds and great sales!',
       // 用途：点击旅店或帐篷缺停车场气泡时妮娅的说明｜上限：全角 30／半角 60
@@ -74,7 +74,7 @@ export default {
   // 用途：建造菜单停车场、旅店、帐篷卡片居中提示与放置浮字（卡片宽约 82px，14px 字，浮字宽 210px，17px 字）｜上限：全角 5／半角 10
   decorLimit: 'Maxed out',
   // 用途：点选装饰卡或确认时余额不足的浮层提示（宽 226px，15px 字）｜上限：每行全角 15／半角 27，最多 2 行
-  shellShort: 'Not enough Decor Shells',
+  shellShort: 'Not enough Platinum Coins',
   // 用途：港口装饰移除按钮（宽 88px，15px 字）｜上限：全角 5／半角 10
   remove: 'Remove',
   // 用途：港口放置完成提示（宽 260px，14px 字）｜上限：全角 18／半角 33
