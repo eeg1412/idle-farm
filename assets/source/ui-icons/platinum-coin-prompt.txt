@@ -1,0 +1,14 @@
+# Platinum Coin UI Icon Prompt (2026-12-24)
+
+Reference: `public/ui-icons/coin.webp`
+Tool: Nano Banana (`image-generator`, native transparent PNG output, no background matting/cutout)
+Output raw transparent PNG: `assets/source/ui-icons/raw/platinum-coin.png` (1024×1024, native RGBA)
+Published WebP: `public/ui-icons/decoration-shell.webp` (96×96, lossless, transparent, visual diameter matched to `coin.webp` 79px)
+
+Prompt:
+Generate a single pixel-art game UI icon for a "Platinum Coin" (铂金币) using `public/ui-icons/coin.webp` as the direct style and composition reference, with a native transparent background (PNG with alpha channel, no solid background, no checkerboard, no drop shadow).
+1. Reference matching: Match the exact pixel-art style, front-facing slightly-beveled circular coin silhouette, thick crisp pixel outline, raised outer rim, recessed inner face, and bright top-left specular highlight of `public/ui-icons/coin.webp`.
+2. Material & palette: Platinum / bright silver-white precious metal instead of gold — crisp pure-white specular highlights, bright cool silver-platinum body, subtle cool pale ice-blue metallic midtones, steel-blue/slate-gray recessed shading, and dark cool charcoal-navy pixel outline so it clearly contrasts with the warm yellow gold coin.
+3. Center emblem (建筑建造 / building & construction): Replace the wheat ear in the center of the coin with a clean, bold, high-contrast embossed pixel-art building-construction emblem — specifically a classic pitched-roof house / manor building silhouette with a small crisp builder's hammer cleanly embossed on the coin face. Keep the emblem bold, iconic, and uncluttered so it remains clearly legible even when scaled down to 20px–25px in a game UI.
+4. Framing & background: Single centered coin with ~12% empty margin on all sides (do not clip edges). No drop shadow, no ground shadow, no text, no letters, no numbers, no sparkles outside the coin. Native transparent background PNG.
+5. Style discipline: Genuine crisp pixel art with discrete color blocks and stepped pixel edges — NO blurry anti-aliasing, NO realistic 3D rendering, NO soft airbrush gradients.

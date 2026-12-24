@@ -216,9 +216,9 @@ export default {
     // 用途：商业溢价｜上限：全角 18／半角 32
     commerceMarkup: 'Multiplicador extra de preço nas lojas',
     // 用途：营销筹划｜上限：全角 18／半角 32
-    commerceMarketingDiscount: 'Desconto em conchas no marketing da loja',
+    commerceMarketingDiscount: 'Desconto em platina no marketing da loja',
     // 用途：仓储统筹｜上限：全角 18／半角 32
-    commerceStorageDiscount: 'Desconto em conchas no estoque da loja',
+    commerceStorageDiscount: 'Desconto em platina no estoque da loja',
   },
   finder: {
     // 用途：查找节点弹窗标题（18px，宽约 220px）｜上限：全角 12／半角 22

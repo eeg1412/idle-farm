@@ -54,9 +54,9 @@ export default {
     },
     firstChallenge: {
       // 用途：支线任务 firstChallenge「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "You earn Time Capsules the first time you deliver a 「Challenge Order」 for each product!",
+      female: "You earn Research Points and Platinum Coins from a 「Challenge Order」—such a great deal!",
       // 用途：支线任务 firstChallenge「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "For each product, your first 「Challenge Order」 delivery also earns Time Capsules.",
+      male: "Along with Coins, you earn Research Points and Platinum Coins for a 「Challenge Order」.",
     },
     firstExpedition: {
       // 用途：支线任务 firstExpedition「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
@@ -120,9 +120,33 @@ export default {
     },
     firstShopUpgrade: {
       // 用途：支线任务 firstShopUpgrade「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Spend Decor Shells in 「Commerce」 to level 「Storage」 or 「Marketing」!",
+      female: "Spend Platinum Coins in 「Commerce」 to level 「Storage」 or 「Marketing」!",
       // 用途：支线任务 firstShopUpgrade「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Open a shop in 「Commerce」 and use Decor Shells to upgrade 「Storage」 or 「Marketing」.",
+      male: "Open a shop in 「Commerce」 and use Platinum Coins to upgrade 「Storage」 or 「Marketing」.",
+    },
+    firstHouseBuild: {
+      // 用途：支线任务 firstHouseBuild「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Tap 「Build」 → 「Houses」 on the map, place 「Tiny cabin」, and get Platinum Coins!",
+      // 用途：支线任务 firstHouseBuild「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "On the map, open 「Build」 → 「Houses」 and place 「Tiny cabin」 for Platinum Coins.",
+    },
+    firstHouseSurface: {
+      // 用途：支线任务 firstHouseSurface「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Head in, tap 「Decorate」, and unlock & apply new 「Floors」, 「Walls」, and 「Doors」!",
+      // 用途：支线任务 firstHouseSurface「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Inside, tap 「Decorate」 to unlock and apply new 「Floors」, 「Walls」, and 「Doors」.",
+    },
+    firstHouseFurnish: {
+      // 用途：支线任务 firstHouseFurnish「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Tap 「Decorate」 to add a bed, stove, table, 3 bath items, and 2 ceiling lights!",
+      // 用途：支线任务 firstHouseFurnish「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Use 「Decorate」 to place a bed, stove, table, 3 bath items, and 2 ceiling lights.",
+    },
+    firstHouseComplete: {
+      // 用途：支线任务 firstHouseComplete「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Finish all 3 home tasks—buy, style, and furnish—to earn 1,000 Platinum Coins!",
+      // 用途：支线任务 firstHouseComplete「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Complete all three home tasks to claim the 1,000 Platinum Coins reward.",
     },
     firstHarvest: {
       // 用途：任务 firstHarvest 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行

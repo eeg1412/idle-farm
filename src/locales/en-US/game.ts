@@ -161,6 +161,30 @@ export default {
       // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
       condition: "Reach level {target} in Storage or Marketing for any shop",
     },
+    firstHouseBuild: {
+      // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
+      title: "First Home",
+      // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Build and place {target} house",
+    },
+    firstHouseSurface: {
+      // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
+      title: "Fresh Trim",
+      // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Unlock and apply floor, wall, and interior door ({target} types)",
+    },
+    firstHouseFurnish: {
+      // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
+      title: "Furnish It",
+      // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Place all {target} living essentials (bed, stove, table, bath & 2 lights)",
+    },
+    firstHouseComplete: {
+      // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
+      title: "Cozy Home",
+      // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Complete all {target} homemaking tasks",
+    },
     orders10: {
       // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
       title: "10 Orders",
@@ -1125,5 +1149,7 @@ export default {
     orders: 'Orders',
     // 用途：研究页经营改良商业分组名称（约 56px，15px 字）｜上限：全角 3／半角 6
     commerce: 'Commerce',
+    // 用途：任务卡房屋支线分组名（约 56px，15px 字）｜上限：全角 3／半角 6
+    '房屋': 'Housing',
   },
 };

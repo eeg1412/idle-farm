@@ -1752,7 +1752,7 @@ export function drawPlotChoices(dlg,plot,returnKind) {
     dlg.local.indexKeyboard = 0;
     dlg.local.scroll = 0;
     dlg.refresh();
-  }, {style:'segmented', sticky:true});
+  }, {style:'segmented', sticky:true, guides:{ houseTab: 'build.tab.house' }});
   // Every tab lists cards like the decorations: picture, name, then price.
   const pick = item => item.onClick();
   const drawDecorationCards = kinds => {
@@ -1763,7 +1763,7 @@ export function drawPlotChoices(dlg,plot,returnKind) {
       const disabled = decorationAtLimit(kind, placed);
       const purchaseHint = disabled ? t('harbor.decorLimit') : undefined;
       const price = disabled && quote.stock <= 0n ? undefined : decorationPrice(quote, existing?.kind === kind);
-      return { kind, label: t('harbor.' + kind), price, cost: quote.cost, disabled, purchaseHint, reason: purchaseHint };
+      return { kind, label: t('harbor.' + kind), price, cost: quote.cost, disabled, purchaseHint, reason: purchaseHint, guide: 'build.decor.' + kind };
     }), item => {
       const world = dlg.currentWorld?.() ?? dlg.w;
       const counts = countDecorations(world.decorations);

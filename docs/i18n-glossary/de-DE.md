@@ -26,7 +26,7 @@
 | 普通研发点 | Forschungspunkte | 游戏资源 | 自拟 |
 | 高级研发点 | Premium-Forschungspunkte | 游戏资源 | 自拟 |
 | 时空胶囊 | Zeitkapseln | 游戏资源 | 自拟 |
-| 装饰贝 | Dekomuscheln | 资源 | 自拟 |
+| 铂金币 | Platinmünzen | 资源 | 自拟 |
 | 好感 | Sympathie | 游戏设定 | 自拟 |
 | 回礼 | Gegengabe | 游戏设定 | 模型知识 |
 | 常驻保留量 | Feste Reserve | 游戏设定 | 自拟 |

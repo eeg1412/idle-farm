@@ -3,19 +3,20 @@ import test from 'node:test';
 import catalog from '../src/content/game-data.json' with { type: 'json' };
 import { accountRandom } from '../src/game/account-random.ts';
 import { basicResearchRatePercent, unitPrice } from '../src/game/advancement.ts';
+import { accelerateOrder, capsuleStepDurationMs, orderCapsuleQuote } from '../src/game/capsules.ts';
 import { managerGiftRemaining } from '../src/game/managers.ts';
 import { localCalendarDay } from '../src/game/market.ts';
 import { objectives, settleTaskRewards } from '../src/game/objectives.ts';
 import { drawQuality, qualityDrawOffer } from '../src/game/quality.ts';
 import {
-  abandonOrder, acceptOrder, addUnlockChallenge, canDeliverOffered, canDeliverOrder, canReplaceOrder, challengeCooldownMs,
-  deliverOfferedOrder, deliverOrder, hasDeliverableOrder, highBudgetHours, orderPlaceholders,
-  orderItemTags, orderRushCost, orderSelectedReward, orderShellReward, raiseOrderCapacity, replaceOrder,
-  rushOrder, synchronizeOrders,
+  abandonOrder, acceptOrder, addUnlockChallenge, canDeliverOffered, canDeliverOrder, canReplaceOrder, challengeCapsules,
+  challengeCooldownMs, deliverOfferedOrder, deliverOrder, hasDeliverableOrder, highBudgetHours, orderCapsuleReward,
+  orderDeliveryRewards, orderPlaceholders, orderItemTags, orderRushCost, orderSelectedReward, orderShellReward,
+  raiseOrderCapacity, replaceOrder, rushOrder, synchronizeOrders,
 } from '../src/game/orders.ts';
 import {
-  advanceWorld, arrangeStation, buyStation, deliverLockedOrder, farmSaleOffer, newWorld, orderStandardTime, productionDurationMs, sellFarm,
-  stationMultiplier, updateWorldWallTime,
+  advanceWorld, arrangeStation, assignFacility, buyStation, deliverLockedOrder, farmSaleOffer, newWorld, orderStandardTime,
+  productionDurationMs, sellFarm, stationMultiplier, updateWorldWallTime,
 } from '../src/game/world.ts';
 import { decodeWorldRecord, encodeWorldRecord } from '../src/platform/world-save.ts';
 
@@ -361,18 +362,32 @@ test("after today's high orders a checkpoint adds one challenge and a small norm
   assert.equal(replaceOrder(replaced, challenges[0].id), false);
   assert.deepEqual(replaced.orders, restored.orders);
   assert.equal(replaced.orders.replaced, 0);
-  // Delivering a challenge pays its fixed coin reward, grants 240 + 20 per reward hour basic research points
-  // scaled by the basic research rate, grants 2,000 capsules once per product and boosts high orders.
+  // Delivering a challenge pays its fixed coin reward, grants both basic research points and decoration
+  // shells (no capsules), records the item in challengeCapsuleItems for challenge tasks, and boosts high orders.
   const delivered = decodeWorldRecord(encodeWorldRecord(world));
   const [first] = challenges;
+  assert.equal(challengeCapsules, 0n);
+  assert.equal(orderCapsuleReward(delivered, first), 0n);
+  assert.deepEqual(orderDeliveryRewards(delivered, first), {
+    research: orderPoints(delivered, first),
+    shells: orderShellReward(first),
+  });
   assert.ok(acceptOrder(delivered, first.id));
   assert.deepEqual(delivered.orders.active.map(({ type }) => type), ['challenge', 'normal', 'normal']);
   delivered.inventory[first.item] = first.count;
   const before = { coins: delivered.coins, capsules: delivered.capsules, points: delivered.basicResearchPoints };
   assert.ok(deliverOrder(delivered, first.id));
-  assert.deepEqual([delivered.coins - before.coins, delivered.capsules - before.capsules], [first.reward, 2000n]);
+  assert.deepEqual([delivered.coins - before.coins, delivered.capsules - before.capsules], [first.reward, 0n]);
   assert.equal(delivered.basicResearchPoints - before.points, orderPoints(delivered, first));
-  assert.equal(delivered.decorationShells, 0n);
+  assert.equal(delivered.decorationShells, orderShellReward(first));
+  assert.deepEqual(delivered.challengeCapsuleItems, [first.item]);
+  const firstChallengeTask = objectives(delivered).guide.find(({ id }) => id === 'firstChallenge');
+  assert.deepEqual([firstChallengeTask.current, firstChallengeTask.done], [1n, true]);
+  // Completing another challenge for the same product keeps challengeCapsuleItems deduplicated.
+  assert.ok(addUnlockChallenge(delivered, first.item));
+  const repeat = delivered.orders.active.at(-1);
+  delivered.inventory[first.item] = repeat.count;
+  assert.ok(deliverOfferedOrder(delivered, repeat.id));
   assert.deepEqual(delivered.challengeCapsuleItems, [first.item]);
   // Challenges neither use budget nor add delivered reward time.
   assert.deepEqual([delivered.orders.boost, delivered.orders.deliveredMs, delivered.orders.acceptedHours],
@@ -657,9 +672,17 @@ test('shell payouts use fixed reward time, independent of budget hours, legacy r
     ['challenge', 'unlock', hourMs, 162n], ['challenge', 'unlock', 24 * hourMs, 450n],
   ]) {
     const order = { type, origin, rewardMs, hours: 1, legacyResearch: 10_000n };
-    assert.equal(orderSelectedReward(world, order), 36_000n);
     assert.equal(orderShellReward(order), expected);
-    assert.equal(orderSelectedReward(world, { ...order, shellReward: true }), expected);
+    if (type === 'challenge') {
+      assert.deepEqual(orderDeliveryRewards(world, order), { research: 36_000n, shells: expected });
+      assert.deepEqual(orderDeliveryRewards(world, { ...order, shellReward: true }), { research: 36_000n, shells: expected });
+      assert.equal(orderCapsuleReward(world, order), 0n);
+    } else {
+      assert.equal(orderSelectedReward(world, order), 36_000n);
+      assert.equal(orderSelectedReward(world, { ...order, shellReward: true }), expected);
+      assert.deepEqual(orderDeliveryRewards(world, order), { research: 36_000n, shells: 0n });
+      assert.deepEqual(orderDeliveryRewards(world, { ...order, shellReward: true }), { research: 0n, shells: expected });
+    }
   }
 });
 
@@ -729,7 +752,7 @@ test('the first high offer rolls shells at generation and an old unmarked order 
   assert.deepEqual(legacy, { ...restored, basicResearchPoints: restored.basicResearchPoints + points, decorationShells: 0n });
 });
 
-test('timed and normal offers keep their generated shells through acceptance and reload, with challenge capsules and boost', () => {
+test('timed challenges pay dual rewards with no capsules while normal offers keep their generated shells', () => {
   const world = newWorld(afternoon, rewardSeed(draw => draw(4n) < 20n && draw(5n) < 20n));
   world.unlocked.push('P01', 'I02', 'P02');
   world.inventory.I01 = 2n;
@@ -741,52 +764,72 @@ test('timed and normal offers keep their generated shells through acceptance and
   advanceWorld(world, world.orders.nextAttemptMs);
   const [timed, normal] = world.orders.active;
   assert.deepEqual([timed.origin, normal.type], ['timed', 'normal']);
-  assert.deepEqual([timed.id, timed.shellReward, normal.id, normal.shellReward], ['4', true, '5', true]);
+  assert.deepEqual([timed.id, Object.hasOwn(timed, 'shellReward'), normal.id, normal.shellReward], ['4', false, '5', true]);
   assert.ok(acceptOrder(world, normal.id));
   assert.ok(acceptOrder(world, timed.id));
   assert.deepEqual(world.orders.active, [timed, normal].map(order => ({ ...order, status: 'locked' })));
   const restored = decodeWorldRecord(encodeWorldRecord(world));
   assert.deepEqual(restored.orders, world.orders);
   const before = structuredClone(restored);
+  const challengeResearch = orderPoints(restored, timed);
   const challengeShells = 600n + BigInt(timed.rewardMs) / 72_000n;
-  assert.equal(deliverLockedOrder(restored, timed.id, challengeShells), false);
+  const challengeExpected = { research: challengeResearch, shells: challengeShells };
+  assert.deepEqual(orderDeliveryRewards(restored, timed), challengeExpected);
+  assert.equal(deliverLockedOrder(restored, timed.id, challengeExpected), false);
   assert.deepEqual(restored, before);
   restored.inventory[timed.item] = timed.count;
   restored.inventory[normal.item] = normal.count;
-  assert.equal(deliverLockedOrder(restored, timed.id, challengeShells + 1n), false);
-  assert.ok(deliverLockedOrder(restored, timed.id, challengeShells));
+  assert.equal(deliverLockedOrder(restored, timed.id, { research: challengeResearch, shells: challengeShells + 1n }), false);
+  assert.equal(deliverLockedOrder(restored, timed.id, { research: challengeResearch + 1n, shells: challengeShells }), false);
+  assert.ok(deliverLockedOrder(restored, timed.id, challengeExpected));
   assert.equal(restored.decorationShells, challengeShells);
-  assert.equal(restored.capsules, before.capsules + 2000n);
+  assert.equal(restored.basicResearchPoints, before.basicResearchPoints + challengeResearch);
+  assert.equal(restored.capsules, before.capsules);
   assert.deepEqual(restored.challengeCapsuleItems, [timed.item]);
   assert.equal(restored.orders.boost[timed.item], 3);
   const normalShells = 85n + BigInt(normal.rewardMs) / 240_000n;
   assert.ok(deliverLockedOrder(restored, normal.id, normalShells));
   assert.equal(restored.decorationShells, challengeShells + normalShells);
-  assert.equal(restored.basicResearchPoints, before.basicResearchPoints);
+  assert.equal(restored.basicResearchPoints, before.basicResearchPoints + challengeResearch);
   assert.equal(restored.coins, before.coins + timed.reward + normal.reward);
   assert.equal(restored.orders.acceptedHours, highBudgetHours(restored));
 });
 
-test('an unlock challenge retains its generated shells through sale and reload, with a quarter of the payout', () => {
+test('an unlock challenge pays both quarter research and quarter shells with no capsules, including legacy shellReward saves', () => {
   const world = newWorld(afternoon, shellsFirst);
   world.legacyGuideCompleted = true;
   world.unlocked.push('P01');
   assert.ok(addUnlockChallenge(world, 'P01'));
   const [order] = world.orders.active;
-  assert.equal(order.shellReward, true);
+  assert.equal(Object.hasOwn(order, 'shellReward'), false);
   assert.ok(acceptOrder(world, order.id));
   assert.ok(sellFarm(world, farmSaleOffer(world)));
-  const restored = decodeWorldRecord(encodeWorldRecord(world));
-  assert.deepEqual(restored.orders.active, [{ ...order, status: 'locked', shellReward: true }]);
+  const record = encodeWorldRecord(world);
+  const restored = decodeWorldRecord(record);
+  assert.deepEqual(restored.orders.active, [{ ...order, status: 'locked' }]);
   const before = structuredClone(restored);
   restored.inventory.P01 = order.count;
+  const research = orderPoints(restored, order);
   const shells = 150n + BigInt(order.rewardMs) / 288_000n;
-  assert.ok(deliverLockedOrder(restored, order.id, shells));
+  const expected = { research, shells };
+  assert.deepEqual(orderDeliveryRewards(restored, order), expected);
+  assert.ok(deliverLockedOrder(restored, order.id, expected));
   assert.equal(restored.decorationShells, shells);
-  assert.equal(restored.basicResearchPoints, before.basicResearchPoints);
-  assert.equal(restored.capsules, before.capsules + 2000n);
+  assert.equal(restored.basicResearchPoints, before.basicResearchPoints + research);
+  assert.equal(restored.capsules, before.capsules);
+  assert.deepEqual(restored.challengeCapsuleItems, ['P01']);
   assert.equal(restored.coins, before.coins + order.reward);
-  assert.equal(deliverLockedOrder(restored, order.id, shells), false);
+  assert.equal(deliverLockedOrder(restored, order.id, expected), false);
+  // A legacy save whose unlock challenge carries shellReward: true still pays both rewards and 0 capsules.
+  record.orders.active[0].shellReward = true;
+  const legacy = decodeWorldRecord(record);
+  const legacyBefore = structuredClone(legacy);
+  legacy.inventory.P01 = order.count;
+  assert.deepEqual(orderDeliveryRewards(legacy, legacy.orders.active[0]), expected);
+  assert.ok(deliverLockedOrder(legacy, order.id, expected));
+  assert.equal(legacy.decorationShells, shells);
+  assert.equal(legacy.basicResearchPoints, legacyBefore.basicResearchPoints + research);
+  assert.equal(legacy.capsules, legacyBefore.capsules);
 });
 
 test('the opening draws unlock bread then sugarcane and the bread unlock challenge outlives days and farm sales', () => {
@@ -832,16 +875,16 @@ test('the opening draws unlock bread then sugarcane and the bread unlock challen
   // Abandoning an unlock challenge removes it without a cooldown.
   assert.ok(abandonOrder(sold, challenge.id));
   assert.deepEqual([sold.orders.active, sold.orders.challengeHoldUntilMs], [[], null]);
-  // Delivering one grants a quarter of 240 + 20 per reward hour basic research points, scaled, and the
-  // first-completion capsules. One loaf takes well under an hour, so this is 240 / 4 = 60 scaled.
+  // Delivering one grants both a quarter of basic research points and a quarter of decoration shells,
+  // with no capsules, and still records the product in challengeCapsuleItems.
   assert.equal(orderPoints(restored, challenge), 60n * BigInt(basicResearchRatePercent(restored)) / 100n);
   const delivered = decodeWorldRecord(encodeWorldRecord(restored));
   delivered.inventory.P01 = 1n;
   const before = { points: delivered.basicResearchPoints, capsules: delivered.capsules };
   assert.ok(deliverOrder(delivered, challenge.id));
   assert.deepEqual([delivered.basicResearchPoints - before.points, delivered.capsules - before.capsules],
-    [orderPoints(delivered, challenge), 2000n]);
-  assert.equal(delivered.decorationShells, 0n);
+    [orderPoints(delivered, challenge), 0n]);
+  assert.equal(delivered.decorationShells, orderShellReward(challenge));
   assert.deepEqual(delivered.challengeCapsuleItems, ['P01']);
 });
 
@@ -909,4 +952,334 @@ test('research draws follow the unlockable pool draw by draw and replay from the
   // Every unlocked product got its unlock challenge in unlock order.
   const products = result.unlocked.filter((id) => catalog.items[id].kind.startsWith('P'));
   assert.deepEqual(world.orders.active.map(({ item, origin }) => [item, origin]), products.map((id) => [id, 'unlock']));
+});
+
+function unlockRecipeChain(world, id) {
+  const stack = [id];
+  while (stack.length) {
+    const current = stack.pop();
+    if (!world.unlocked.includes(current)) world.unlocked.push(current);
+    for (const input of Object.keys(catalog.items[current]?.inputs ?? {})) stack.push(input);
+  }
+}
+
+function setActiveMerchantHold(world, item, count) {
+  world.merchant.batch = {
+    id: 1n, stock: {}, wanted: { id: item, capacity: count + 10n, remaining: count + 10n, multiplier: 150 },
+    baseline: 0n, initialCost: 0n, initialCostIsUpperBound: false, spent: 0n, pending: [], trades: 0n,
+  };
+  world.merchantHold = { id: item, count, run: world.completedRuns, batchId: 1n };
+}
+
+test('orderCapsuleQuote merges full-chain duration before one ceiling step, ignores upstream stock and night shift, and reports blocked states', () => {
+  const night = new Date(2026, 10, 22, 23, 0).getTime();
+  const world = newWorld(night, researchFirst);
+  world.unlocked.push('P01');
+  // Robot night shift does not affect order acceleration quotes.
+  world.managers.roles.robot.affinity = 10_950_000n;
+  raiseOrderCapacity(world, [{ id: 'P01', produced: 10_000n }]);
+  const order = {
+    id: '1', type: 'high', item: 'P01', status: 'offered', count: 8n, reward: 10_000n,
+    rewardRate: 500, rewardMs: 2 * hourMs, tierHours: 2, hours: 2,
+  };
+  world.orders = { ...world.orders, sequence: 1n, nextAttemptMs: world.clockMs + halfHour, active: [order] };
+  // Existing upstream stock (C01, I01) is not subtracted; only deliverable P01 stock (5 - 3 hold = 2) reduces gap to 6.
+  world.inventory = { C01: 500n, I01: 500n, P01: 5n };
+  setActiveMerchantHold(world, 'P01', 3n);
+  world.capsules = 300n;
+
+  // For P01 gap=6: P01 needs 6 (186,000 ms), I01 needs 12 (14,000 ms), C01 needs 2 across 2 plots (6,000 ms).
+  // Total = 206,000 ms -> single ceiling at 60,000 ms/100 = 400n (versus 600n if each tier rounded separately).
+  const byId = orderCapsuleQuote(world, '1');
+  const byOrder = orderCapsuleQuote(world, order);
+  assert.deepEqual(byId, byOrder);
+  assert.equal(byId.status, 'ok');
+  assert.equal(byId.gap, 6n);
+  assert.equal(byId.totalMs, 206_000n);
+  assert.equal(byId.capsules, 400n);
+  assert.equal(byId.affordable, false);
+  assert.equal(byId.plan.items.length, 3);
+  for (const id of ['C01', 'I01', 'P01']) assert.ok(byId.plan.items.includes(id));
+  assert.deepEqual(
+    [byId.plan.produce.get('P01'), byId.plan.produce.get('I01'), byId.plan.produce.get('C01')],
+    [6n, 12n, 2n],
+  );
+  world.capsules = 400n;
+  assert.equal(orderCapsuleQuote(world, '1').affordable, true);
+
+  // Task manager passive level stretches each 100-capsule step to 90,000 ms -> ceil(206,000 / 90,000) * 100 = 300n.
+  world.managers.roles.tasks.affinity = 10_950_000n;
+  assert.equal(capsuleStepDurationMs(world), 90_000);
+  const withTaskManager = orderCapsuleQuote(world, '1');
+  assert.deepEqual([withTaskManager.totalMs, withTaskManager.capsules], [206_000n, 300n]);
+
+  // Line levels and technology reduce full-speed chain time without moving the clock or relying on current recipes.
+  world.managers.roles.tasks.affinity = 0n;
+  world.stations.P[0].level = '2';
+  world.tech.cropYield = 50;
+  world.tech.processorSpeed = 50;
+  const upgraded = orderCapsuleQuote(world, '1');
+  assert.deepEqual([upgraded.totalMs, upgraded.capsules], [103_000n, 200n]);
+
+  // Order acceleration has no 12,000-capsule single-use cap.
+  const largeWorld = newWorld(afternoon, researchFirst);
+  largeWorld.unlocked.push('P01');
+  const largeOrder = {
+    id: '1', type: 'high', item: 'P01', status: 'locked', count: 300n, reward: 100_000n,
+    rewardRate: 500, rewardMs: 24 * hourMs, tierHours: 24, hours: 24,
+  };
+  largeWorld.orders = { ...largeWorld.orders, sequence: 1n, nextAttemptMs: halfHour, active: [largeOrder] };
+  const largeQuote = orderCapsuleQuote(largeWorld, '1');
+  assert.deepEqual([largeQuote.status, largeQuote.totalMs, largeQuote.capsules], ['ok', 10_300_000n, 17_200n]);
+
+  // gap === 0n returns ready with 0 capsules (still respecting merchant hold).
+  world.inventory.P01 = 11n;
+  const ready = orderCapsuleQuote(world, '1');
+  assert.deepEqual([ready.status, ready.gap, ready.totalMs, ready.capsules, ready.affordable],
+    ['ready', 0n, 0n, 0n, true]);
+
+  // Blocked: notFound, budget, locked, missingFacility.
+  assert.deepEqual([orderCapsuleQuote(world, '999').status, orderCapsuleQuote(world, '999').reason],
+    ['blocked', 'notFound']);
+
+  world.inventory.P01 = 0n;
+  world.orders.acceptedHours = highBudgetHours(world) - 1;
+  const overBudget = orderCapsuleQuote(world, '1');
+  assert.deepEqual([overBudget.status, overBudget.reason, overBudget.affordable], ['blocked', 'budget', false]);
+  world.orders.acceptedHours = 0;
+
+  const lockedOrder = {
+    id: '2', type: 'challenge', origin: 'timed', item: 'P02', status: 'offered', count: 1n, reward: 10_000n,
+    rewardRate: 1300, bonus: 0n, rewardMs: hourMs,
+  };
+  world.orders = { ...world.orders, sequence: 2n, active: [order, lockedOrder] };
+  const locked = orderCapsuleQuote(world, '2');
+  assert.deepEqual([locked.status, locked.reason, locked.affordable], ['blocked', 'locked', false]);
+
+  // Pick a product whose chain depends on livestock (L) and not F/M; with all chain items unlocked and 0 L sites,
+  // quote reports missingFacility for 'L'.
+  const livestockProduct = Object.keys(catalog.items).find((id) => {
+    if (!catalog.items[id].kind.startsWith('P')) return false;
+    const seen = new Set();
+    const stack = [id];
+    let hasL = false;
+    while (stack.length) {
+      const key = stack.pop();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const kind = catalog.items[key].kind;
+      if (kind === 'L') hasL = true;
+      else if (kind === 'F' || kind === 'M') return false;
+      for (const input of Object.keys(catalog.items[key].inputs ?? {})) stack.push(input);
+    }
+    return hasL;
+  });
+  assert.ok(livestockProduct);
+  unlockRecipeChain(world, livestockProduct);
+  const missingOrder = {
+    id: '3', type: 'challenge', origin: 'unlock', item: livestockProduct, status: 'offered', count: 1n,
+    reward: 10_000n, rewardRate: 1300, bonus: 0n, rewardMs: hourMs,
+  };
+  world.orders = { ...world.orders, sequence: 3n, active: [order, lockedOrder, missingOrder] };
+  const missing = orderCapsuleQuote(world, '3');
+  assert.deepEqual([missing.status, missing.reason, missing.kind, missing.affordable],
+    ['blocked', 'missingFacility', 'L', false]);
+});
+
+test('accelerateOrder settles offered high orders and locked bound orders without moving the clock or running batches', () => {
+  // 1. Offered high order: consumes budget, withdraws over-budget high offers, keeps upstream stock net zero,
+  // credits produced/productionValue/prestige/merchant/sales/orders/capsulesSpent, and leaves clock & batches intact.
+  const world = newWorld(afternoon, researchFirst);
+  world.unlocked.push('P01', 'I02', 'P02');
+  raiseOrderCapacity(world, [{ id: 'P01', produced: 10_000n }, { id: 'P02', produced: 10_000n }]);
+  world.inventory = { C01: 100n, I01: 50n, P01: 5n };
+  assert.ok(assignFacility(world, 'C', 0, 'C01'));
+  assert.ok(arrangeStation(world, 'I', 0, 'I01'));
+  setActiveMerchantHold(world, 'P01', 3n);
+  const order1 = {
+    id: '1', type: 'high', item: 'P01', status: 'offered', count: 8n, reward: 12_000n,
+    rewardRate: 500, rewardMs: 24 * hourMs, tierHours: 24, hours: 24,
+  };
+  const order2 = {
+    id: '2', type: 'high', item: 'P02', status: 'offered', count: 1n, reward: 10_000n,
+    rewardRate: 500, rewardMs: 24 * hourMs, tierHours: 24, hours: 24,
+  };
+  world.orders = { ...world.orders, sequence: 2n, nextAttemptMs: world.clockMs + halfHour, active: [order1, order2] };
+  const quote = orderCapsuleQuote(world, '1');
+  assert.deepEqual([quote.status, quote.gap, quote.capsules], ['ok', 6n, 400n]);
+  world.capsules = 500n;
+  const expectedReward = orderDeliveryRewards(world, order1);
+  const before = {
+    clockMs: world.clockMs,
+    coins: world.coins,
+    points: world.basicResearchPoints,
+    prodVal: world.productionValue,
+    lifetimeVal: world.lifetimeProductionValue,
+    credit: world.prestigeCredit,
+    invC01: world.inventory.C01,
+    invI01: world.inventory.I01,
+    producedC01: world.stats.produced.C01 ?? 0n,
+    producedI01: world.stats.produced.I01 ?? 0n,
+    producedP01: world.stats.produced.P01 ?? 0n,
+    facilities: structuredClone(world.facilities),
+    stations: structuredClone(world.stations),
+  };
+
+  const result = accelerateOrder(world, '1', quote.capsules, expectedReward);
+  assert.deepEqual(result, { capsulesUsed: 400n, gap: 6n });
+  assert.equal(world.capsules, 100n);
+  assert.equal(world.achievementStats.capsulesSpent, 400n);
+  assert.equal(world.orders.acceptedHours, 24);
+  assert.deepEqual(world.orders.active, []);
+  assert.deepEqual(world.orders.deliveredMs, { P01: 24 * hourMs });
+  // Upstream stock net change is 0; merchant hold on P01 stays intact.
+  assert.deepEqual([world.inventory.C01, world.inventory.I01, world.inventory.P01], [before.invC01, before.invI01, 3n]);
+  assert.deepEqual(
+    [
+      world.stats.produced.C01 - before.producedC01,
+      world.stats.produced.I01 - before.producedI01,
+      world.stats.produced.P01 - before.producedP01,
+    ],
+    [2n, 12n, 6n],
+  );
+  const expectedAddedValue = 2n * unitPrice(world, 'C01') + 12n * unitPrice(world, 'I01') + 6n * unitPrice(world, 'P01');
+  assert.equal(world.productionValue - before.prodVal, expectedAddedValue);
+  assert.equal(world.lifetimeProductionValue - before.lifetimeVal, expectedAddedValue);
+  assert.ok(world.prestigeCredit > before.credit);
+  for (const id of ['C01', 'I01', 'P01']) assert.ok(Object.hasOwn(world.merchant.produced, id));
+  assert.deepEqual([world.stats.sold, world.stats.ordersCompleted, world.coins - before.coins], [8n, 1n, 12_000n]);
+  assert.equal(world.basicResearchPoints - before.points, expectedReward.research);
+  assert.equal(world.clockMs, before.clockMs);
+  assert.deepEqual(world.facilities, before.facilities);
+  assert.deepEqual(world.stations, before.stations);
+
+  // 2. Locked order: calls deliverLockedOrder so releaseOrderLines clears non-priority bound lines
+  // while keeping manual-priority bound lines and unbound running lines untouched.
+  const lockedWorld = newWorld(afternoon, researchFirst);
+  lockedWorld.unlocked.push('P01');
+  raiseOrderCapacity(lockedWorld, [{ id: 'P01', produced: 10_000n }]);
+  lockedWorld.inventory = { C01: 40n, I01: 20n };
+  assert.ok(assignFacility(lockedWorld, 'C', 0, 'C01'));
+  assert.ok(arrangeStation(lockedWorld, 'I', 0, 'I01'));
+  assert.ok(arrangeStation(lockedWorld, 'P', 0, 'P01'));
+  lockedWorld.stations.I[0].priority = true;
+  lockedWorld.stations.I[0].plans = ['1'];
+  lockedWorld.stations.P[0].plans = ['1'];
+  const lockedOrder = {
+    id: '1', type: 'high', item: 'P01', status: 'locked', count: 6n, reward: 8_000n,
+    rewardRate: 500, rewardMs: hourMs, tierHours: 1, hours: 1, acceptDay: lockedWorld.orders.day,
+  };
+  lockedWorld.orders = { ...lockedWorld.orders, sequence: 1n, acceptedHours: 1, nextAttemptMs: halfHour, active: [lockedOrder] };
+  const lockedQuote = orderCapsuleQuote(lockedWorld, '1');
+  assert.deepEqual([lockedQuote.status, lockedQuote.gap, lockedQuote.capsules], ['ok', 6n, 400n]);
+  lockedWorld.capsules = 400n;
+  const returnedI01 = lockedWorld.stations.P[0].batch?.inputs?.I01 ?? 0n;
+  const lockedBefore = {
+    clockMs: lockedWorld.clockMs,
+    invC01: lockedWorld.inventory.C01,
+    invI01: lockedWorld.inventory.I01,
+    c0Batch: structuredClone(lockedWorld.facilities.C[0].batch),
+    i0Batch: structuredClone(lockedWorld.stations.I[0].batch),
+  };
+
+  assert.deepEqual(accelerateOrder(lockedWorld, '1', 400n), { capsulesUsed: 400n, gap: 6n });
+  assert.equal(lockedWorld.clockMs, lockedBefore.clockMs);
+  assert.deepEqual(lockedWorld.orders.active, []);
+  assert.equal(lockedWorld.stations.P[0].recipe, null);
+  assert.equal(lockedWorld.stations.P[0].plans, undefined);
+  assert.equal(lockedWorld.stations.I[0].recipe, 'I01');
+  assert.equal(lockedWorld.stations.I[0].plans, undefined);
+  assert.deepEqual(lockedWorld.stations.I[0].batch, lockedBefore.i0Batch);
+  assert.deepEqual(lockedWorld.facilities.C[0].batch, lockedBefore.c0Batch);
+  assert.equal(lockedWorld.inventory.C01, lockedBefore.invC01);
+  assert.equal(lockedWorld.inventory.I01, lockedBefore.invI01 + returnedI01);
+});
+
+test('accelerateOrder enforces confirmedCapsules, zero-cost delivery, holdings, and expectedReward boundaries', () => {
+  const makeWorld = (count) => {
+    const world = newWorld(afternoon, researchFirst);
+    world.unlocked.push('P01');
+    raiseOrderCapacity(world, [{ id: 'P01', produced: 10_000n }]);
+    const order = {
+      id: '1', type: 'high', item: 'P01', status: 'locked', count, reward: 10_000n,
+      rewardRate: 500, rewardMs: hourMs, tierHours: 1, hours: 1, acceptDay: world.orders.day,
+    };
+    world.orders = { ...world.orders, sequence: 1n, acceptedHours: 1, nextAttemptMs: halfHour, active: [order] };
+    return world;
+  };
+
+  // actualCost < confirmedCapsules charges the lower actual cost and succeeds.
+  const cheaper = makeWorld(12n);
+  const initialQuote = orderCapsuleQuote(cheaper, '1');
+  assert.equal(initialQuote.capsules, 700n);
+  cheaper.inventory.P01 = 6n;
+  cheaper.capsules = 500n;
+  assert.deepEqual(accelerateOrder(cheaper, '1', initialQuote.capsules), { capsulesUsed: 400n, gap: 6n });
+  assert.equal(cheaper.capsules, 100n);
+  assert.equal(cheaper.stats.ordersCompleted, 1n);
+
+  // actualCost === 0n delivers at 0 capsules even with 0 holdings and produces no extra items.
+  const free = makeWorld(6n);
+  free.inventory.P01 = 6n;
+  free.capsules = 0n;
+  const freeBefore = { produced: structuredClone(free.stats.produced), prodVal: free.productionValue };
+  assert.deepEqual(accelerateOrder(free, '1', 400n), { capsulesUsed: 0n, gap: 0n });
+  assert.deepEqual([free.capsules, free.stats.ordersCompleted, free.inventory.P01], [0n, 1n, 0n]);
+  assert.deepEqual(free.stats.produced, freeBefore.produced);
+  assert.equal(free.productionValue, freeBefore.prodVal);
+
+  // actualCost > confirmedCapsules refuses without modifying state.
+  const higher = makeWorld(6n);
+  higher.capsules = 1_000n;
+  const higherBefore = structuredClone(higher);
+  assert.equal(accelerateOrder(higher, '1', 300n), false);
+  assert.deepEqual(higher, higherBefore);
+
+  // Insufficient capsule holdings refuses without modifying state.
+  higher.capsules = 300n;
+  const shortBefore = structuredClone(higher);
+  assert.equal(accelerateOrder(higher, '1', 400n), false);
+  assert.deepEqual(higher, shortBefore);
+
+  // Mismatched expectedReward refuses without modifying state.
+  higher.capsules = 1_000n;
+  const mismatchBefore = structuredClone(higher);
+  assert.equal(accelerateOrder(higher, '1', 400n, { research: 1n, shells: 999n }), false);
+  assert.deepEqual(higher, mismatchBefore);
+});
+
+test('accelerating a retained unlock challenge after selling the farm backfills capacity and starts the first-order timer', () => {
+  const world = newWorld(afternoon, researchFirst);
+  world.legacyGuideCompleted = true;
+  world.unlocked.push('P01');
+  assert.ok(addUnlockChallenge(world, 'P01'));
+  assert.ok(sellFarm(world, farmSaleOffer(world)));
+  assert.deepEqual([world.orders.capacity, world.orders.candidates, world.orders.nextAttemptMs], [{}, [], null]);
+  const [challenge] = world.orders.active;
+  assert.deepEqual([challenge.type, challenge.origin, challenge.item], ['challenge', 'unlock', 'P01']);
+
+  const quote = orderCapsuleQuote(world, challenge.id);
+  assert.equal(quote.status, 'ok');
+  assert.equal(quote.gap, challenge.count);
+  assert.ok(quote.capsules > 0n);
+  world.capsules = quote.capsules;
+  const expectedReward = orderDeliveryRewards(world, challenge);
+  const before = {
+    clockMs: world.clockMs,
+    points: world.basicResearchPoints,
+    shells: world.decorationShells,
+  };
+
+  assert.deepEqual(accelerateOrder(world, challenge.id, quote.capsules, expectedReward),
+    { capsulesUsed: quote.capsules, gap: challenge.count });
+  assert.equal(world.orders.capacity.P01, baseHourly('P01'));
+  assert.ok(world.orders.candidates.includes('P01'));
+  assert.equal(world.orders.nextAttemptMs, before.clockMs + halfHour);
+  assert.equal(world.basicResearchPoints - before.points, expectedReward.research);
+  assert.equal(world.decorationShells - before.shells, expectedReward.shells);
+  assert.equal(world.capsules, 0n);
+  assert.deepEqual(world.challengeCapsuleItems, ['P01']);
+  assert.ok(world.orders.active.every(({ id }) => id !== challenge.id));
+  assert.ok(world.orders.active.some(({ type, item }) => type === 'high' && item === 'P01'));
+  assert.deepEqual(decodeWorldRecord(encodeWorldRecord(world)).orders, world.orders);
 });

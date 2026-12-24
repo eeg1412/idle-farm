@@ -1,4 +1,4 @@
-import { isProtectedDecoration, plots, validDecorationPlacement } from '../game/production-lines.ts'
+import { isProtectedDecoration, plots } from '../game/production-lines.ts'
 import { decorationFootprint, isRoadside, parkingTurns } from '../game/parking.ts'
 import { isShopKind } from '../game/shop-catalog.ts'
 import { boardOffset } from './plot-grid.ts'
@@ -29,7 +29,6 @@ export function initialPlot(
   preferred: Plot | null,
   origin: (Plot & { kind?: string, turn?: number, instanceId?: number }) | null,
 ): Plot | null {
-  const shop = isShopKind(kind)
   const roadside = isRoadside(kind)
   const target = roadside && preferred
   const cx = target ? target.x + boardOffset : map.cx
@@ -55,39 +54,6 @@ export function initialPlot(
 
   let bare: Plot | null = null, covered: Plot | null = null
   let bareDistance = Infinity, coveredDistance = Infinity
-
-  if (shop) {
-    for (const { plot } of candidates) {
-      let hasBareTurn = false
-      let hasCoveredTurn = false
-      for (let turn = 0; turn < 4; turn++) {
-        if (!validDecorationPlacement(kind, plot.x, plot.z, turn)) continue
-        const cells = decorationFootprint(kind, plot.x, plot.z, turn)
-        if (cells.some(cell => {
-          const k = keyOf(cell)
-          return taken.has(k) || protectedCells.has(k)
-        })) continue
-        const anyDecor = cells.some(cell => decorated.has(keyOf(cell)))
-        if (!anyDecor) {
-          hasBareTurn = true
-          break
-        }
-        if (!origin) hasCoveredTurn = true
-      }
-      if (!hasBareTurn && (!hasCoveredTurn || bare)) continue
-      const distance = (plot.x + boardOffset - cx) ** 2 + (plot.z + boardOffset - cz) ** 2
-      if (hasBareTurn) {
-        if (distance < bareDistance) {
-          bare = plot
-          bareDistance = distance
-        }
-      } else if (distance < coveredDistance) {
-        covered = plot
-        coveredDistance = distance
-      }
-    }
-    return bare ?? covered
-  }
 
   for (const { plot, key } of candidates) {
     if (taken.has(key)) continue

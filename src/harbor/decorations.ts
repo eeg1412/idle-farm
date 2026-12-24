@@ -3,7 +3,7 @@ import crops from '../content/harbor-crops.json' with { type: 'json' }
 import { cropDecorations } from '../game/crop-decorations.ts'
 import type { HouseRoofColorId } from '../game/house-catalog.ts'
 import { decorationGroups, farmDecorKind } from '../game/production-lines.ts'
-import { isShopKind, type ShopStockTier } from '../game/shop-catalog.ts'
+import { isShopKind } from '../game/shop-catalog.ts'
 import { Kit, release } from './bricks'
 import { cropBuilder } from './crops/catalog'
 import { planted } from './crops/parts'
@@ -21,6 +21,7 @@ import { parkLeisure, tentLight } from './park-leisure'
 import { parkingLot } from './parking-lot'
 import { shopModel } from './shops'
 import { tavern } from './tavern'
+import { studioCabin } from './studio-cabin'
 import { villa } from './villa'
 import { villaLuxury } from './villa-luxury'
 import { villaPalace } from './villa-palace'
@@ -229,24 +230,22 @@ export type DecorationChoice = {
   variety?: string
   stage?: number
   roofColor?: HouseRoofColorId
-  stockTier?: ShopStockTier
   stockRatio?: number
 }
 
 export function decorationModel(kind: string, joins = 0, choice: DecorationChoice = {}, view: LampView = 'map'): {
   root: Group, dispose: () => void, animate?: (seconds: number) => void, setDoorOpen?: (fraction: number) => void
-  setStockTier?: (tier: ShopStockTier) => void
   setStockRatio?: (ratio: number) => void
   fixtures?: DecorationLights
 } {
   if (farmDecorKind(kind)) return farmDecoration(kind, choice, view)
   if (isShopKind(kind)) {
-    const initialTier: ShopStockTier = choice.stockTier ?? (view === 'card' ? 2 : 0)
     const initialRatio = choice.stockRatio ?? (view === 'card' ? 0.5 : 0)
-    return shopModel(kind, view, initialTier, initialRatio)
+    return shopModel(kind, view, initialRatio)
   }
   if (kind === 'parking') return parkingLot(view)
   if (kind === 'tavern') return tavern(view)
+  if (kind === 'studioCabin') return studioCabin(view, choice.roofColor)
   if (kind === 'villa') return villa(view, choice.roofColor)
   if (kind === 'villaLuxury') return villaLuxury(view, choice.roofColor)
   if (kind === 'villaPalace') return villaPalace(view, choice.roofColor)

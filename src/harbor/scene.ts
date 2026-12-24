@@ -17,10 +17,10 @@ import {roofGlow} from './roof-glow'
 import {applyNaturalLighting,renderSunDirection,skylight} from './daylight'
 import {Atmosphere} from './atmosphere'
 import {DeferredPrograms,OpeningPrograms,type GpuProgram} from './program-warmup.ts'
-import {shopStockVisualTier,shopTotalStock} from '../game/commerce.ts'
+import {shopTotalStock} from '../game/commerce.ts'
 import {validPlacement} from '../game/production-lines.ts'
 import {isHouseKind,type HouseRoofColorId} from '../game/house-catalog.ts'
-import {isShopKind,shopStorageCapacity,type ShopKind,type ShopStockTier} from '../game/shop-catalog.ts'
+import {isShopKind,shopStorageCapacity,type ShopKind} from '../game/shop-catalog.ts'
 import {buildTown,type Town} from './town'
 import {traffic} from './traffic'
 import {ParkingVisits} from './parking-visits'
@@ -38,9 +38,8 @@ import {decorationModel,pathConnections,type DecorationChoice} from './decoratio
 import type {DecorationLights} from './decoration-light'
 import {DecorationPlacement,decorationPeakLift,projectedHeight} from './placement'
 import {PlacementFocus,cameraLimits,clampZoom,lineLift,lineBob} from './placement-camera'
-import {boardOffset,boardWidth,onPlot,plotWidth} from './plot-grid'
-import {sections} from '../game/harbor-land.ts'
-import {decorationFootprint,isProtectedDecoration,layoutOf,plots,shopBackPlot,validDecorationPlacement} from '../game/harbor.ts'
+import {boardOffset,onPlot} from './plot-grid'
+import {decorationFootprint,isProtectedDecoration,layoutOf,plots,validDecorationPlacement} from '../game/harbor.ts'
 import {estateDayAt,estateSunAt} from './day-cycle'
 import {graphicsProfile,onGraphicsChange} from '../platform/graphics'
 // Imported for its side effect as well: it settles the initial automatic tier before any Harbor exists.
@@ -169,7 +168,6 @@ export class Harbor {
  private activeOrnaments:OrnamentModel[]=[]
  private roofColorPreview:{instanceId:number,roofColor?:HouseRoofColorId}|null=null
  private houseRoofColors=new Map<number,HouseRoofColorId|undefined>()
- private shopStockTiers=new Map<ShopKind,ShopStockTier>()
  private shopStockRatios=new Map<ShopKind,number>()
  private missingParking=new Set<string>()
  private warningPoints:{x:number,y:number}[]=[]
@@ -462,20 +460,7 @@ export class Harbor {
  pick(x:number,y:number){
   const p=this.unproject(x,y)
   if(this.placementEdit){
-   let plot=plots.find(q=>onPlot(q,p))
-   if(!plot&&isShopKind(this.placementEdit.kind)){
-    const hit=this.marks.plots.find(b=>{
-     const hw=(b.w??boardWidth)/2,hd=(b.d??boardWidth)/2
-     return Math.abs(p.x-(b.x+boardOffset))<=hw&&Math.abs(p.z-(b.z+boardOffset))<=hd
-    })
-    if(hit&&(hit.w??boardWidth)!==(hit.d??boardWidth)){
-     const turn=this.placementEdit.turn
-     plot=(hit.d??boardWidth)>(hit.w??boardWidth)
-      ?{x:hit.x,z:hit.z+(turn===2?-4:4)}
-      :{x:hit.x+(turn===3?-4:4),z:hit.z}
-    }
-   }
-   return {type:'place',plot}
+   return {type:'place',plot:plots.find(q=>onPlot(q,p))}
   }
   const list:any[]=[...this.buildings.map(b=>({root:b.root,type:'house',id:b.id})),
     ...Array.from(this.visibleOrnaments.values(),m=>({root:m.root,type:'empty',plot:{x:m.root.position.x-boardOffset,z:m.root.position.z-boardOffset}})),
@@ -623,9 +608,6 @@ export class Harbor {
    ?{variety:item.variety,stage:item.stage}
    :{variety:item.variety,stage:item.stage,roofColor}
  }
- private stockTierFor(kind:string,world=this.worldRef):ShopStockTier|undefined{
-  return isShopKind(kind)?shopStockVisualTier(world,kind):undefined
- }
  private stockRatioFor(kind:string,world=this.worldRef):number|undefined{
   if(!isShopKind(kind))return undefined
   const level=world?.commerce?.shops?.[kind]?.storageLevel??0
@@ -637,50 +619,29 @@ export class Harbor {
   const scaled=Number(total*10_000n/capacity)/10_000
   return scaled>0?scaled:1e-4
  }
- private syncShopStockTiers(world:any,ornaments:readonly Ornament[]){
+ private syncShopStockRatios(world:any,ornaments:readonly Ornament[]){
   let changed=false
   const placed=new Set<ShopKind>()
   for(const d of ornaments){
    if(!isShopKind(d.kind))continue
    placed.add(d.kind)
-   const tier=shopStockVisualTier(world,d.kind)
    const ratio=this.stockRatioFor(d.kind,world)??0
-   if(this.shopStockTiers.get(d.kind)!==tier){
-    this.shopStockTiers.set(d.kind,tier)
-    changed=true
-   }
    if(this.shopStockRatios.get(d.kind)!==ratio){
     this.shopStockRatios.set(d.kind,ratio)
     changed=true
    }
    const entry=this.visibleOrnaments.get(d.x+','+d.z)
-   if(entry&&entry.kind===d.kind){
-    if(entry.stockTier!==tier){
-     entry.setStockTier?.(tier)
-     entry.stockTier=tier
-     changed=true
-    }
-    if(entry.stockRatio!==ratio){
-     entry.setStockRatio?.(ratio)
-     entry.stockRatio=ratio
-     changed=true
-    }
+   if(entry&&entry.kind===d.kind&&entry.stockRatio!==ratio){
+    entry.setStockRatio?.(ratio)
+    entry.stockRatio=ratio
+    changed=true
    }
-  }
-  for(const kind of this.shopStockTiers.keys()){
-   if(!placed.has(kind))this.shopStockTiers.delete(kind)
   }
   for(const kind of this.shopStockRatios.keys()){
    if(!placed.has(kind))this.shopStockRatios.delete(kind)
   }
   if(this.ghost&&isShopKind(this.ghost.kind)){
-   const tier=shopStockVisualTier(world,this.ghost.kind)
    const ratio=this.stockRatioFor(this.ghost.kind,world)??0
-   if(this.ghost.stockTier!==tier){
-    this.ghost.setStockTier?.(tier)
-    this.ghost.stockTier=tier
-    changed=true
-   }
    if(this.ghost.stockRatio!==ratio){
     this.ghost.setStockRatio?.(ratio)
     this.ghost.stockRatio=ratio
@@ -801,18 +762,7 @@ export class Harbor {
   // Hide the lifted lot only in the render pass, including its lamps and
   // shadow casters. This also applies when a camera change rebuilds the batch.
   if(selected)occupied.add(selected.x+','+selected.z)
-  if(edit){
-   occupied.add(edit.x+','+edit.z)
-   if(edit.decor&&isShopKind(edit.kind)){
-    for(const cell of decorationFootprint(edit.kind,edit.x,edit.z,edit.turn)){
-     const under=this.ornamentAt(cell)
-     if(!under||!isProtectedDecoration(under.kind)||
-        edit.origin&&under.x===edit.origin.x&&under.z===edit.origin.z){
-      occupied.add(cell.x+','+cell.z)
-     }
-    }
-   }
-  }
+  if(edit)occupied.add(edit.x+','+edit.z)
   const connections=pathConnections(this.ornaments,occupied)
   const parked=this.parkedOrnaments??=new Map()
   const outside=new Map<string,Ornament>()
@@ -820,15 +770,13 @@ export class Harbor {
    const {kind,x,z,turn}=item
    const dx=x+boardOffset-this.cx,dz=z+boardOffset-this.cz
    const key=x+','+z
-   const shopPad=isShopKind(kind)?12:0
-   if(!this.casters.covers(dx*cs-dz*sn,2-(dx*sn+dz*cs)*up,c.right+8+shopPad,c.top+10+shopPad,12)){
+   if(!this.casters.covers(dx*cs-dz*sn,2-(dx*sn+dz*cs)*up,c.right+8,c.top+10,12)){
     if(this.visibleOrnaments.has(key)&&!occupied.has(key))outside.set(key,item)
     continue
    }
    if(occupied.has(key))continue
    const joins=connections(item)
    const choice=this.ornamentChoice(item)
-   const stockTier=this.stockTierFor(kind)
    const stockRatio=this.stockRatioFor(kind)
    const fits=(m?:OrnamentModel)=>m?.kind===kind&&m.joins===joins&&sameChoice(m,choice)
    let m=this.visibleOrnaments.get(key)
@@ -843,25 +791,12 @@ export class Harbor {
      m.setDoorOpen?.(0)
     }else{
      kept?.dispose()
-     const buildChoice=stockTier===undefined&&stockRatio===undefined
-      ?choice
-      :{...choice,stockTier,stockRatio}
+     const buildChoice=stockRatio===undefined?choice:{...choice,stockRatio}
      m={
-      kind,joins,variety:choice.variety,stage:choice.stage,roofColor:choice.roofColor,stockTier,stockRatio,
+      kind,joins,variety:choice.variety,stage:choice.stage,roofColor:choice.roofColor,stockRatio,
       ...decorationModel(kind,joins,buildChoice)
      }
-     if(isShopKind(kind)){
-      // Route stock-tier crate groups through Assembly.moving so setStockTier()
-      // toggles their visibility without rebuilding the shop model.
-      for(const child of m.root.children){
-       if(child.name.startsWith('shop-stock-tier-'))child.userData.motion=true
-      }
-     }
     }
-   }
-   if(stockTier!==undefined&&m.stockTier!==stockTier){
-    m.setStockTier?.(stockTier)
-    m.stockTier=stockTier
    }
    if(stockRatio!==undefined&&m.stockRatio!==stockRatio){
     m.setStockRatio?.(stockRatio)
@@ -950,13 +885,12 @@ export class Harbor {
  }
  // Match the live line bounds, even when panning within the larger baked
  // terrain. The cached bases stay put; only the live parts use root.visible.
- private inOrnamentView(root:T.Group,tall=false,wide=false){
+ private inOrnamentView(root:T.Group,tall=false){
   const {x,z}=root.position,c=this.camera,e=c.matrixWorldInverse.elements
-  // The tavern ridge, chimney and 1×2 shop rear warehouse can still be in view
-  // when the front ground floor is outside the frame. Keep generous padding.
-  const pad=wide?12:0
+  // The tavern ridge and chimney can still be in view when the ground floor
+  // is outside the frame. Keep generous padding for tall buildings.
   return this.casters.covers(e[0]*x+e[8]*z+e[12],e[1]*x+e[9]*z+e[13]+2,
-   c.right+(tall?8:6)+pad,c.top+(tall?10:7)+pad,tall?12:6)
+   c.right+(tall?8:6),c.top+(tall?10:7),tall?12:6)
  }
  private selectOrnaments(){
   this.activeOrnaments.length=0
@@ -970,8 +904,7 @@ export class Harbor {
   }
   for(const [key,m] of this.visibleOrnaments){
    if(m.animate||m.setDoorOpen){
-    const shop=isShopKind(m.kind)
-    m.root.visible=this.inOrnamentView(m.root,m.kind==='tavern'||isHouseKind(m.kind)||shop,shop)
+    m.root.visible=this.inOrnamentView(m.root,m.kind==='tavern'||isHouseKind(m.kind)||isShopKind(m.kind))
     if(!m.root.visible)continue
     this.activeOrnaments.push(m)
    }else if(m.kind!=='tent')continue
@@ -993,7 +926,7 @@ export class Harbor {
  sync(world:any){
   const changedGhosts=this.lineGhosts.index(world.lineGhosts)
   const ornaments=world.decorations??emptyOrnaments
-  const changedStock=this.syncShopStockTiers(world,ornaments)
+  const changedStock=this.syncShopStockRatios(world,ornaments)
   if(changedStock){
    this.backdrop.invalidate();this.flag=true
   }
@@ -1046,14 +979,6 @@ export class Harbor {
   const oldLot=this.selectedLot(before),newLot=this.selectedLot(edit)
   const covered=(e:any,selected:Ornament|undefined)=>{
    if(!e)return ''
-   if(e.decor&&isShopKind(e.kind)){
-    return decorationFootprint(e.kind,e.x,e.z,e.turn).map(cell=>{
-     const target=this.ghostAt(cell)??this.ornamentAt(cell)
-     if(!target||target===selected)return ''
-     if(e.origin&&target.x===e.origin.x&&target.z===e.origin.z)return ''
-     return `${target.kind}:${target.x},${target.z}`
-    }).join('|')
-   }
    if(e.decor&&e.origin&&!showsTourismRange(e.kind)&&e.x===e.origin.x&&e.z===e.origin.z)return ''
    const target=this.ghostAt(e)??this.ornamentAt(e)
    return target&&target!==selected?`${target.kind}:${target.x},${target.z}`:''
@@ -1081,25 +1006,23 @@ export class Harbor {
    this.ghost.dispose();this.ghost=undefined
   }
   if(edit){
-   const stockTier=edit.decor?this.stockTierFor(edit.kind):undefined
    const stockRatio=edit.decor?this.stockRatioFor(edit.kind):undefined
-   const previewChoice=editChoice&&(stockTier!==undefined||stockRatio!==undefined)
-    ?{...editChoice,stockTier,stockRatio}:editChoice
+   const previewChoice=editChoice&&stockRatio!==undefined
+    ?{...editChoice,stockRatio}:editChoice
    const m=this.ghost??={
     ...(edit.decor?decorationModel(edit.kind,0,previewChoice,'preview'):lineModel(edit.kind,edit.recipe,true)),
-    kind:edit.kind,recipe:edit.recipe,variety:editChoice?.variety,stage:editChoice?.stage,roofColor:editChoice?.roofColor,stockTier,stockRatio
+    kind:edit.kind,recipe:edit.recipe,variety:editChoice?.variety,stage:editChoice?.stage,roofColor:editChoice?.roofColor,stockRatio
    }
    m.root.position.set(edit.x+boardOffset,.58,edit.z+boardOffset);m.root.rotation.y=edit.turn*half;if(!m.root.parent)this.backdrop.live(m.root)
    if(edit.decor&&!this.placement){
-    this.placement=new DecorationPlacement(m.root,showsTourismRange(edit.kind),isShopKind(edit.kind))
+    this.placement=new DecorationPlacement(m.root,showsTourismRange(edit.kind))
     this.backdrop.live(this.placement)
    }
   }
   this.flag=true
  }
  private tickDecorationPreview(time:number,placement:DecorationPlacement){
-  const shop=isShopKind(this.ghost.kind)
-  if(this.ghost.animate&&this.inOrnamentView(this.ghost.root,shop,shop))this.ghost.animate(time)
+  if(this.ghost.animate&&this.inOrnamentView(this.ghost.root,isShopKind(this.ghost.kind)))this.ghost.animate(time)
   if(this.ghost.setDoorOpen){
    const {origin,x,z}=this.current
    this.ghost.setDoorOpen(origin&&x===origin.x&&z===origin.z?this.visits.doorOpen(x,z):0)
@@ -1131,65 +1054,6 @@ export class Harbor {
   this.markerKey=key
   this.marks.plots.length=0
   const cs=Math.cos(this.angle),sn=Math.sin(this.angle),up=Math.sin(this.elevation)
-  if(!edit.ghostSelection&&isShopKind(edit.kind)){
-   const mergedSpan=boardWidth+plotWidth
-   const inView=(x:number,z:number,padX=20,padY=20)=>{
-    const dx=x-this.cx,dz=z-this.cz
-    return Math.abs(dx*cs-dz*sn)<=this.camera.right+padX&&Math.abs((dx*sn+dz*cs)*up)<=this.camera.top+padY
-   }
-   const back=shopBackPlot(edit.x,edit.z,edit.turn)
-   const selX=(edit.x+back.x)/2,selZ=(edit.z+back.z)/2
-   const vertical=edit.turn%2===0
-   if(inView(selX,selZ)){
-    this.marks.plots.push({x:selX,z:selZ,w:vertical?boardWidth:mergedSpan,d:vertical?mergedSpan:boardWidth,selected:true})
-   }
-   const excluded=new Set([`${edit.x},${edit.z}`,`${back.x},${back.z}`])
-   const probe={...edit,turn:vertical?0:1}
-   for(const section of sections){
-    const strip=!!section.strip
-    if(vertical&&strip)continue
-    if(!inView(section.x,section.z,44,38))continue
-    const cols=6,rows=strip?1:4
-    const cells:{x:number,z:number}[]=new Array(rows*cols)
-    const used=new Uint8Array(rows*cols)
-    for(let r=0;r<rows;r++){
-     const z=strip?section.z:section.z+12-r*8
-     for(let c=0;c<cols;c++){
-      const x=section.x-20+c*8
-      const i=r*cols+c
-      cells[i]={x,z}
-      if(excluded.has(`${x},${z}`))used[i]=1
-     }
-    }
-    if(vertical){
-     for(let c=0;c<cols;c++){
-      for(let r=0;r<rows-1;r++){
-       const i0=r*cols+c,i1=(r+1)*cols+c
-       if(used[i0]||used[i1])continue
-       const a=cells[i0],b=cells[i1]
-       if(!this.free(a,probe))continue
-       used[i0]=used[i1]=1
-       const mx=(a.x+b.x)/2,mz=(a.z+b.z)/2
-       if(inView(mx,mz))this.marks.plots.push({x:mx,z:mz,w:boardWidth,d:mergedSpan,selected:false})
-      }
-     }
-    }else{
-     for(let r=0;r<rows;r++){
-      for(let c=0;c<cols-1;c++){
-       const i0=r*cols+c,i1=r*cols+c+1
-       if(used[i0]||used[i1])continue
-       const a=cells[i0],b=cells[i1]
-       if(!this.free(b,probe))continue
-       used[i0]=used[i1]=1
-       const mx=(a.x+b.x)/2,mz=(a.z+b.z)/2
-       if(inView(mx,mz))this.marks.plots.push({x:mx,z:mz,w:mergedSpan,d:boardWidth,selected:false})
-      }
-     }
-    }
-   }
-   this.marks.draw(edit,line)
-   return
-  }
   for(const p of edit.ghostSelection?[edit]:plots){
    const dx=p.x-this.cx,dz=p.z-this.cz
    if(Math.abs(dx*cs-dz*sn)>this.camera.right+16||Math.abs((dx*sn+dz*cs)*up)>this.camera.top+16)continue

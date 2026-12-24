@@ -1,5 +1,5 @@
 import * as T from 'three'
-import type { HouseLayoutDef } from '../../game/house-catalog.ts'
+import { roomContainsCell, roomRects, type HouseLayoutDef } from '../../game/house-catalog.ts'
 import type { RoomLampLight } from './room-lamps.ts'
 
 const texelsPerCell = 8
@@ -32,15 +32,25 @@ function attenuationTable(distance: number, decay: number, reach: number): Float
   return table
 }
 
-// Voxel centres, except for the outermost ones, which sit on the wall face so
-// that a lamp hung on that wall lights the wall at the right angle.
-function samplePositions(start: number, cells: number, total: number): Float64Array {
-  const count = cells * texelsPerCell
-  const at = (texel: number) => (start * texelsPerCell + texel) * texelSize - total
-  const positions = Float64Array.from({ length: count }, (_, i) => at(i + 0.5))
-  positions[0] = at(0) + (start === 0 ? 0 : innerWallHalf)
-  positions[count - 1] = at(count) - (start + cells === total ? 0 : innerWallHalf)
-  return positions
+// Voxel centres for one cell, except for edges that touch a wall, which sit on
+// the wall face so that a lamp hung on that wall lights the wall at the right angle.
+function fillCellSamplePositions(
+  out: Float64Array,
+  cell: number,
+  total: number,
+  wallNeg: boolean,
+  wallPos: boolean,
+): void {
+  const base = (t: number) => (cell * texelsPerCell + t) * texelSize - total
+  for (let t = 0; t < texelsPerCell; t++) {
+    out[t] = base(t + 0.5)
+  }
+  if (wallNeg) {
+    out[0] = base(0) + (cell === 0 ? 0 : innerWallHalf)
+  }
+  if (wallPos) {
+    out[texelsPerCell - 1] = base(texelsPerCell) - (cell + 1 === total ? 0 : innerWallHalf)
+  }
 }
 
 function sameLamps(a: readonly RoomLampLight[], b: readonly RoomLampLight[]): boolean {
@@ -102,8 +112,6 @@ export class RoomLightVolume {
     const { layout, data, width, height } = this
     const room = layout.rooms[roomIndex]
     const lamps = this.lamps[roomIndex]
-    const xs = samplePositions(room.x, room.w, layout.width)
-    const zs = samplePositions(room.z, room.d, layout.depth)
     // Only an unbounded lamp needs the size of the house.
     const farthest = 2 * (layout.width + layout.depth) + volumeLevels
     const reaches = lamps.map(lamp => lamp.distance > 0 ? lamp.distance : farthest)
@@ -111,46 +119,73 @@ export class RoomLightVolume {
     const peaks = lamps.map(lamp => Math.max(lamp.r, lamp.g, lamp.b))
 
     const sum = new Float64Array(volumeFacings * 3)
+    const xs = new Float64Array(texelsPerCell)
+    const zs = new Float64Array(texelsPerCell)
     const facingStride = volumeLevels * height * width * channels
-    const firstColumn = room.x * texelsPerCell
-    const firstRow = room.z * texelsPerCell
 
-    for (let level = 0; level < volumeLevels; level++) {
-      const y = level * volumeLevelHeight
-      for (let row = 0; row < zs.length; row++) {
-        let offset = ((level * height + firstRow + row) * width + firstColumn) * channels
-        for (let column = 0; column < xs.length; column++, offset += channels) {
-          sum.fill(0)
-          let peak = 0
-          for (let i = 0; i < lamps.length; i++) {
-            const lamp = lamps[i]
-            const dx = lamp.x - xs[column]
-            const dy = lamp.y - y
-            const dz = lamp.z - zs[row]
-            const length = Math.sqrt(dx * dx + dy * dy + dz * dz)
-            const step = (Math.max(length, nearestDistance) / reaches[i]) * tableSteps
-            if (step >= tableSteps) continue
-            const entry = Math.floor(step)
-            const table = tables[i]
-            const attenuation = table[entry] + (table[entry + 1] - table[entry]) * (step - entry)
-            peak = Math.max(peak, peaks[i] * attenuation)
-            if (length === 0) continue
-            const scale = attenuation / length
-            for (let facing = 0; facing < volumeFacings; facing++) {
-              const along = facing === 0 ? dx : facing === 1 ? -dx : facing === 2 ? dy : facing === 3 ? dz : -dz
-              if (along <= 0) continue
-              sum[facing * 3] += lamp.r * along * scale
-              sum[facing * 3 + 1] += lamp.g * along * scale
-              sum[facing * 3 + 2] += lamp.b * along * scale
+    for (const rect of roomRects(room)) {
+      for (let cz = rect.z; cz < rect.z + rect.d; cz++) {
+        if (cz < 0 || cz >= layout.depth) continue
+        for (let cx = rect.x; cx < rect.x + rect.w; cx++) {
+          if (cx < 0 || cx >= layout.width) continue
+          fillCellSamplePositions(
+            xs,
+            cx,
+            layout.width,
+            !roomContainsCell(room, cx - 1, cz),
+            !roomContainsCell(room, cx + 1, cz),
+          )
+          fillCellSamplePositions(
+            zs,
+            cz,
+            layout.depth,
+            !roomContainsCell(room, cx, cz - 1),
+            !roomContainsCell(room, cx, cz + 1),
+          )
+          const firstColumn = cx * texelsPerCell
+          const firstRow = cz * texelsPerCell
+
+          for (let level = 0; level < volumeLevels; level++) {
+            const y = level * volumeLevelHeight
+            for (let tz = 0; tz < texelsPerCell; tz++) {
+              const sz = zs[tz]
+              let offset = ((level * height + firstRow + tz) * width + firstColumn) * channels
+              for (let tx = 0; tx < texelsPerCell; tx++, offset += channels) {
+                sum.fill(0)
+                let peak = 0
+                const sx = xs[tx]
+                for (let i = 0; i < lamps.length; i++) {
+                  const lamp = lamps[i]
+                  const dx = lamp.x - sx
+                  const dy = lamp.y - y
+                  const dz = lamp.z - sz
+                  const length = Math.sqrt(dx * dx + dy * dy + dz * dz)
+                  const step = (Math.max(length, nearestDistance) / reaches[i]) * tableSteps
+                  if (step >= tableSteps) continue
+                  const entry = Math.floor(step)
+                  const table = tables[i]
+                  const attenuation = table[entry] + (table[entry + 1] - table[entry]) * (step - entry)
+                  peak = Math.max(peak, peaks[i] * attenuation)
+                  if (length === 0) continue
+                  const scale = attenuation / length
+                  for (let facing = 0; facing < volumeFacings; facing++) {
+                    const along = facing === 0 ? dx : facing === 1 ? -dx : facing === 2 ? dy : facing === 3 ? dz : -dz
+                    if (along <= 0) continue
+                    sum[facing * 3] += lamp.r * along * scale
+                    sum[facing * 3 + 1] += lamp.g * along * scale
+                    sum[facing * 3 + 2] += lamp.b * along * scale
+                  }
+                }
+                const alpha = T.DataUtils.toHalfFloat(peak)
+                for (let facing = 0; facing < volumeFacings; facing++) {
+                  const texel = offset + facing * facingStride
+                  data[texel] = T.DataUtils.toHalfFloat(sum[facing * 3])
+                  data[texel + 1] = T.DataUtils.toHalfFloat(sum[facing * 3 + 1])
+                  data[texel + 2] = T.DataUtils.toHalfFloat(sum[facing * 3 + 2])
+                  data[texel + 3] = alpha
+                }
+              }
             }
-          }
-          const alpha = T.DataUtils.toHalfFloat(peak)
-          for (let facing = 0; facing < volumeFacings; facing++) {
-            const texel = offset + facing * facingStride
-            data[texel] = T.DataUtils.toHalfFloat(sum[facing * 3])
-            data[texel + 1] = T.DataUtils.toHalfFloat(sum[facing * 3 + 1])
-            data[texel + 2] = T.DataUtils.toHalfFloat(sum[facing * 3 + 2])
-            data[texel + 3] = alpha
           }
         }
       }

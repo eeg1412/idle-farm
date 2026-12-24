@@ -1,12 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { accelerateOrder, orderCapsuleQuote } from '../src/game/capsules.ts';
 import { dailyTaskPool, recordDailyEvent } from '../src/game/daily-task-pool.ts';
 import { dailyTaskStatus, settleDailyTasks, synchronizeDailyTasks } from '../src/game/daily-tasks.ts';
 import { claimAllManagerGifts, managerStatus } from '../src/game/managers.ts';
 import {
   claimTaskCapsules, objectives, settleTaskRewards, taskBasicResearchPointRewards, taskCapsuleRewards,
-  taskCapsuleRewardTotal, taskCoinRewards, taskResearchPointRewards,
+  taskCapsuleRewardTotal, taskCoinRewards, taskResearchPointRewards, taskShellRewards,
 } from '../src/game/objectives.ts';
+import {
+  addUnlockChallenge, challengeCapsules, deliverOfferedOrder, orderCapsuleReward, orderDeliveryRewards,
+} from '../src/game/orders.ts';
 import { catalog, newWorld } from '../src/game/world.ts';
 
 // Collection tasks come one per 100 catalog items. Tiers 100 to 400 keep a fixed reward table;
@@ -65,12 +69,12 @@ test('branch and achievement rewards have separate totals, with timestamps only 
   world.achievementStats.expeditions = 1n;
   const result = settleTaskRewards(world);
   assert.deepEqual(result.task, {
-    ids: ['firstExpedition'], coins: 0n, researchPoints: 0n, basicResearchPoints: 500n, capsules: 500n,
+    ids: ['firstExpedition'], coins: 0n, researchPoints: 0n, basicResearchPoints: 500n, shells: 0n, capsules: 500n,
   });
   assert.deepEqual(result.achievement, {
-    ids: ['expedition1'], coins: 0n, researchPoints: 0n, basicResearchPoints: 300n, capsules: 1_000n,
+    ids: ['expedition1'], coins: 0n, researchPoints: 0n, basicResearchPoints: 300n, shells: 0n, capsules: 1_000n,
   });
-  for (const key of ['coins', 'researchPoints', 'basicResearchPoints', 'capsules']) {
+  for (const key of ['coins', 'researchPoints', 'basicResearchPoints', 'shells', 'capsules']) {
     assert.equal(result[key], result.task[key] + result.achievement[key]);
   }
   world.wallAnchorMs += 1000;
@@ -332,4 +336,104 @@ test('each collection tier from 500 settles once when the unlocked count reaches
     const again = settleTaskRewards(world);
     assert.deepEqual([again.ids, again.coins, again.basicResearchPoints, again.capsules], [[], 0n, 0n, 0n]);
   }
+});
+
+test('firstShopBuild grants fixed 3,000 shells and 300 basic research points with no capsules regardless of build discount', () => {
+  assert.ok(Object.isFrozen(taskShellRewards));
+  assert.equal(taskShellRewards.firstShopBuild, 3_000n);
+  assert.equal(taskCapsuleRewards.firstShopBuild, 0n);
+  assert.equal(taskBasicResearchPointRewards.firstShopBuild, 300n);
+
+  const world = settledWorld();
+  world.stats.sold = 1n;
+  world.managers.roles.construction.affinity = 100_000n;
+  settleTaskRewards(world);
+  world.basicResearchPoints = 0n;
+  world.capsules = 0n;
+  world.decorationShells = 150n;
+
+  const beforeGoal = objectives(world).guide.find(({ id }) => id === 'firstShopBuild');
+  assert.deepEqual(
+    [beforeGoal.rewardBasicResearchPoints, beforeGoal.rewardShells, beforeGoal.rewardCapsules],
+    [300n, 3_000n, 0n],
+  );
+
+  world.decorations.push({ kind: 'shopBakery', x: 0, y: 0 });
+  const result = settleTaskRewards(world);
+  assert.deepEqual(result.ids, ['firstShopBuild']);
+  assert.deepEqual(result.task, {
+    ids: ['firstShopBuild'], coins: 0n, researchPoints: 0n, basicResearchPoints: 300n, shells: 3_000n, capsules: 0n,
+  });
+  assert.equal(result.shells, 3_000n);
+  assert.equal(result.basicResearchPoints, 300n);
+  assert.equal(result.capsules, 0n);
+  assert.equal(world.decorationShells, 3_150n);
+  assert.equal(world.basicResearchPoints, 300n);
+  assert.equal(world.capsules, 0n);
+
+  const again = settleTaskRewards(world);
+  assert.deepEqual([again.ids, again.shells, again.basicResearchPoints, again.capsules], [[], 0n, 0n, 0n]);
+  assert.equal(world.decorationShells, 3_150n);
+});
+
+test('challenge orders pay dual research and shells with 0 direct capsules while driving challenge tasks via challengeCapsuleItems', () => {
+  const world = settledWorld();
+  world.taskRewards.push('breadRecipe', 'firstOrder', 'firstSale');
+  world.unlocked.push('P01');
+  assert.ok(addUnlockChallenge(world, 'P01'));
+  const [challenge] = world.orders.active;
+  assert.equal(challengeCapsules, 0n);
+  assert.equal(orderCapsuleReward(world, challenge), 0n);
+  const expected = orderDeliveryRewards(world, challenge);
+  assert.ok(expected.research > 0n && expected.shells > 0n);
+
+  world.inventory.P01 = challenge.count;
+  assert.ok(deliverOfferedOrder(world, challenge.id, expected));
+  assert.equal(world.basicResearchPoints, expected.research);
+  assert.equal(world.decorationShells, expected.shells);
+  assert.equal(world.capsules, 0n);
+  assert.deepEqual(world.challengeCapsuleItems, ['P01']);
+
+  const firstChallenge = objectives(world).guide.find(({ id }) => id === 'firstChallenge');
+  const challenge5 = objectives(world).achievements.find(({ id }) => id === 'challenge5');
+  assert.deepEqual([firstChallenge.current, firstChallenge.done], [1n, true]);
+  assert.deepEqual([challenge5.current, challenge5.done], [1n, false]);
+  const settled = settleTaskRewards(world);
+  assert.deepEqual(settled.ids, ['firstChallenge']);
+  assert.equal(settled.basicResearchPoints, 500n);
+  assert.equal(settled.capsules, 500n);
+  assert.equal(world.capsules, 500n);
+
+  // Repeating a challenge for the same product does not duplicate challengeCapsuleItems.
+  assert.ok(addUnlockChallenge(world, 'P01'));
+  const [repeat] = world.orders.active;
+  world.inventory.P01 = repeat.count;
+  assert.ok(deliverOfferedOrder(world, repeat.id));
+  assert.deepEqual(world.challengeCapsuleItems, ['P01']);
+  assert.equal(objectives(world).achievements.find(({ id }) => id === 'challenge5').current, 1n);
+});
+
+test('accelerateOrder records spent capsules for firstCapsule and dailyCapsules without granting challenge capsules', () => {
+  const world = settledWorld();
+  world.taskRewards.push('firstHarvest', 'firstFlour', 'breadRecipe', 'firstBread', 'firstOrder', 'firstSale', 'firstChallenge');
+  world.unlocked.push('P01');
+  world.dailyTasks = {
+    day: '2026-12-24', bonusRewarded: false,
+    tasks: [{ id: 'dailyCapsules', progress: 0, rewarded: false }],
+  };
+  assert.ok(addUnlockChallenge(world, 'P01'));
+  const [challenge] = world.orders.active;
+  const quote = orderCapsuleQuote(world, challenge.id);
+  assert.equal(quote.status, 'ok');
+  world.capsules = quote.capsules;
+
+  const result = accelerateOrder(world, challenge.id, quote.capsules);
+  assert.deepEqual(result, { capsulesUsed: quote.capsules, gap: challenge.count });
+  assert.equal(world.capsules, 0n);
+  assert.equal(world.achievementStats.capsulesSpent, quote.capsules);
+  assert.equal(world.dailyTasks.tasks[0].progress, Math.min(500, Number(quote.capsules)));
+  const settled = settleTaskRewards(world);
+  assert.deepEqual(settled.ids, ['firstCapsule']);
+  assert.equal(settled.capsules, 500n);
+  assert.equal(world.capsules, 500n);
 });

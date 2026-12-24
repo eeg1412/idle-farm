@@ -1,4 +1,4 @@
-export const houseKinds = ['villa', 'villaLuxury', 'villaPalace'] as const;
+export const houseKinds = ['studioCabin', 'villa', 'villaLuxury', 'villaPalace'] as const;
 export type HouseKind = typeof houseKinds[number];
 
 export function isHouseKind(kind: unknown): kind is HouseKind {
@@ -50,6 +50,7 @@ export const houseRoofColorById: Readonly<Record<HouseRoofColorId, HouseRoofPale
 );
 
 export const defaultHouseRoofColor: Readonly<Record<HouseKind, HouseRoofColorId>> = Object.freeze({
+  studioCabin: 'forest',
   villa: 'terracotta',
   villaLuxury: 'slate',
   villaPalace: 'verdigris',
@@ -67,7 +68,8 @@ export function resolveHouseRoofPalette(kind: HouseKind, roofColor?: HouseRoofCo
   return houseRoofColorById[resolveHouseRoofColor(kind, roofColor)];
 }
 
-export type RoomDef = { id: string, x: number, z: number, w: number, d: number };
+export type RoomRect = { readonly x: number, readonly z: number, readonly w: number, readonly d: number };
+export type RoomDef = { id: string, x: number, z: number, w: number, d: number, rects?: readonly RoomRect[] };
 export type InteriorDoorDef = { axis: 'x' | 'z', x: number, z: number };
 export type ExteriorWindowDef = { wall: 'north' | 'south' | 'east' | 'west', offset: number, span: number };
 export type HouseLayoutDef = {
@@ -80,14 +82,88 @@ export type HouseLayoutDef = {
   windows: readonly ExteriorWindowDef[],
 };
 
+const rect = (x: number, z: number, w: number, d: number): RoomRect =>
+  Object.freeze({ x, z, w, d });
 const room = (id: string, x: number, z: number, w: number, d: number): RoomDef =>
   Object.freeze({ id, x, z, w, d });
+const roomL = (id: string, rects: readonly RoomRect[]): RoomDef => {
+  if (rects.length === 0) throw new Error(`roomL(${id}) requires at least one rect`);
+  let minX = rects[0].x;
+  let minZ = rects[0].z;
+  let maxX = rects[0].x + rects[0].w;
+  let maxZ = rects[0].z + rects[0].d;
+  for (let i = 1; i < rects.length; i++) {
+    const r = rects[i];
+    if (r.x < minX) minX = r.x;
+    if (r.z < minZ) minZ = r.z;
+    if (r.x + r.w > maxX) maxX = r.x + r.w;
+    if (r.z + r.d > maxZ) maxZ = r.z + r.d;
+  }
+  return Object.freeze({
+    id,
+    x: minX,
+    z: minZ,
+    w: maxX - minX,
+    d: maxZ - minZ,
+    rects: Object.freeze([...rects]),
+  });
+};
 const door = (axis: 'x' | 'z', x: number, z: number): InteriorDoorDef =>
   Object.freeze({ axis, x, z });
 const win = (wall: 'north' | 'south' | 'east' | 'west', offset: number, span: number): ExteriorWindowDef =>
   Object.freeze({ wall, offset, span });
 
+export function roomRects(room: RoomDef): readonly RoomRect[] {
+  return room.rects ?? [room];
+}
+
+export function roomContainsCell(room: RoomDef, x: number, z: number): boolean {
+  if (!Number.isInteger(x) || !Number.isInteger(z)) return false;
+  for (const r of roomRects(room)) {
+    if (x >= r.x && x < r.x + r.w && z >= r.z && z < r.z + r.d) return true;
+  }
+  return false;
+}
+
+export function roomContainsFootprint(
+  room: RoomDef,
+  x: number,
+  z: number,
+  w: number,
+  d: number,
+): boolean {
+  if (!Number.isInteger(x) || !Number.isInteger(z) || !Number.isInteger(w) || !Number.isInteger(d)) {
+    return false;
+  }
+  if (w <= 0 || d <= 0) return false;
+  for (let cz = z; cz < z + d; cz++) {
+    for (let cx = x; cx < x + w; cx++) {
+      if (!roomContainsCell(room, cx, cz)) return false;
+    }
+  }
+  return true;
+}
+
 export const houseLayouts: Readonly<Record<HouseKind, HouseLayoutDef>> = Object.freeze({
+  studioCabin: Object.freeze({
+    kind: 'studioCabin',
+    width: 6,
+    depth: 6,
+    rooms: Object.freeze([
+      room('washroom', 3, 0, 3, 3),
+      roomL('studioRoom', [rect(0, 0, 3, 3), rect(0, 3, 6, 3)]),
+    ]),
+    entrance: Object.freeze({ wall: 'south', x: 2, z: 5, span: 2 }),
+    doors: Object.freeze([
+      door('x', 4, 3),
+    ]),
+    windows: Object.freeze([
+      win('north', 1, 1), win('north', 4, 1),
+      win('west', 1, 1), win('west', 3, 1),
+      win('east', 1, 1), win('east', 4, 1),
+      win('south', 1, 1), win('south', 4, 1),
+    ]),
+  }),
   villa: Object.freeze({
     kind: 'villa',
     width: 10,

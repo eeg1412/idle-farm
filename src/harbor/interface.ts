@@ -7,12 +7,11 @@ import {boardOffset} from './plot-grid'
 import {initialPlot} from './initial-plot'
 import {mountProductionFloats} from './production-floats'
 import {mountTavernWarnings} from './tavern-warnings'
-import {mountHouseActions} from './house-actions'
+import {mountHouseActions,type HouseActionId} from './house-actions'
 import {decorationCards} from './decoration-cards'
 import {lineCards} from './line-cards'
 import {isRaining} from './weather'
-import {decorationFootprint,decorationKinds,farmDecorKind,nearestLineGhost,sameDecoration,shopBackPlot} from '../game/harbor.ts'
-import {validDecorationPlacement} from '../game/production-lines.ts'
+import {decorationFootprint,decorationKinds,farmDecorKind,nearestLineGhost,sameDecoration} from '../game/harbor.ts'
 import {decorationUnlocked} from '../game/crop-decorations.ts'
 import {countDecorations,decorationAtLimit,decorationQuote} from '../game/decoration-economy.ts'
 import {isRoadside,parkingTurns} from '../game/parking.ts'
@@ -33,23 +32,11 @@ const sameGhost=(a,b)=>!!a&&!!b&&a.kind===b.kind&&a.x===b.x&&a.z===b.z&&a.turn==
 const decorChoice=({variety,stage})=>variety===undefined?{}:stage===undefined?{variety}:{variety,stage}
 const sameQuote=(a,b)=>a.cost===b.cost&&a.stock===b.stock&&(a.target===b.target||sameDecoration(a.target,b.target))
 const sameHouse=(a,b)=>!!a&&!!b&&a.kind===b.kind&&a.x===b.x&&a.z===b.z&&a.turn===b.turn&&a.instanceId===b.instanceId
-const shopValidTurns=(kind:string,x:number,z:number)=>[0,1,2,3].filter(t=>validDecorationPlacement(kind,x,z,t))
 // Called only for a free plot. Keep the entrance on the same side when possible.
-function plotTurn(request,{x,z},freeTurn?:(turn:number)=>boolean){
- const {kind,turn}=request
- if(isRoadside(kind)){
-  const turns=parkingTurns(x,z)
-  return turns.includes(turn)?turn:turns[0]
- }
- if(isShopKind(kind)){
-  const valid=shopValidTurns(kind,x,z)
-  if(freeTurn){
-   const free=valid.filter(freeTurn)
-   if(free.length)return free.includes(turn)?turn:free[0]
-  }
-  return valid.includes(turn)?turn:(valid[0]??0)
- }
- return turn
+function plotTurn({kind,turn},{x,z}){
+ if(!isRoadside(kind))return turn
+ const turns=parkingTurns(x,z)
+ return turns.includes(turn)?turn:turns[0]
 }
 
 // The UI canvas stage owns all controls, dialogs, badges and tutorial overlays.
@@ -188,6 +175,17 @@ export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProg
    if(events.rootBoundary)events.rootBoundary.cursor=cursor
    events.setCursor?.(cursor)
   }
+  function findHouseById(instanceId:number,world=getWorld()){
+   if(!Number.isSafeInteger(instanceId)||!world?.decorations)return undefined
+   return world.decorations.find(d=>isHouseKind(d.kind)&&d.instanceId===instanceId)
+  }
+  function projectedHouseRoof(house:{x:number;z:number}){
+   const p=scene.project(house.x+boardOffset,7.5,house.z+boardOffset)
+   return p.x>=0&&p.x<=W&&p.y>=0&&p.y<=H?p:null
+  }
+  function houseRoofFor(house:{x:number;z:number},allowFallback=false){
+   return scene.ornamentRoofPoint(house.x,house.z)??(allowFallback?projectedHouseRoof(house):null)
+  }
   function liveHouse(target,world=getWorld()){
    if(!target||!isHouseKind(target.kind)||!world?.decorations)return undefined
    return world.decorations.find(d=>sameHouse(d,target))
@@ -195,20 +193,31 @@ export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProg
   function dismissHouseActions(){
    if(houseActions.dismiss()){markDirty();syncCursor()}
   }
-  function showHouseActions(ornament){
-   if(gate()||edit||covered()||opts.inIntro()||(development&&demo)){dismissHouseActions();return}
+  function showHouseActions(ornament,allowWhileBlocked=false){
+   if((allowWhileBlocked?!active||parent.destroyed||!parent.parent:gate())||edit||covered()||opts.inIntro()||(development&&demo)){dismissHouseActions();return false}
    const live=liveHouse(ornament)
-   if(!live){dismissHouseActions();return}
+   if(!live){dismissHouseActions();return false}
    opts.cancelHouseRoofColor?.()
-   let roof=scene.ornamentRoofPoint(live.x,live.z)
-   if(!roof){dismissHouseActions();return}
+   let moved=false
+   let roof=houseRoofFor(live,allowWhileBlocked)
+   if(!roof&&allowWhileBlocked){
+    scene.focus(live.x+boardOffset,live.z+boardOffset)
+    position()
+    moved=true
+    roof=houseRoofFor(live,true)
+   }
+   if(!roof){dismissHouseActions();return false}
    const top=houseActions.topAt(roof.y,scene.zoom)
    if(top<hudBottom+4){
     scene.pan(0,hudBottom+8-top)
-    roof=scene.ornamentRoofPoint(live.x,live.z)
-    if(!roof){dismissHouseActions();return}
+    if(allowWhileBlocked)position()
+    moved=true
+    roof=houseRoofFor(live,allowWhileBlocked)
+    if(!roof){dismissHouseActions();return false}
    }
-   if(houseActions.open(live,roof,scene.zoom)){markDirty();syncCursor()}
+   const changed=houseActions.open(live,roof,scene.zoom)
+   if(changed||moved){markDirty();syncCursor()}
+   return houseActions.visible
   }
   function syncHouseActions(world){
    if(!houseActions.visible)return false
@@ -222,18 +231,35 @@ export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProg
    return changed
   }
 
-  function canPlaceAt(plot,request){
-   if(!plot)return false
-   if(isShopKind(request?.kind)){
-    return shopValidTurns(request.kind,plot.x,plot.z).some(t=>scene.free(plot,{...request,turn:t}))
+  function projectPlotCenter(x:number,z:number,height=2.2){
+   return scene.project(x+boardOffset,height,z+boardOffset)
+  }
+  function projectDecorationCenter(kind:string,x:number,z:number,turn=0):{x:number;y:number}{
+   const cells=decorationFootprint(kind,x,z,turn)
+   const count=cells.length||1
+   let sumX=0,sumZ=0
+   for(const cell of cells){sumX+=cell.x;sumZ+=cell.z}
+   const cx=(cells.length?sumX/count:x)+boardOffset
+   const cz=(cells.length?sumZ/count:z)+boardOffset
+   const base=scene.project(cx,0,cz)
+   const roof=scene.ornamentRoofPoint(x,z)
+   if(roof&&Number.isFinite(roof.x)&&Number.isFinite(roof.y)){
+    return {x:(base.x+roof.x)/2,y:(base.y+roof.y)/2}
    }
-   return scene.free(plot,request)
+   return scene.project(cx,2.2,cz)
+  }
+  const emitSceneFloat=(message:string,at?:{x:number;y:number})=>{
+   if(opts.sceneFloat)opts.sceneFloat(message,at)
+   else opts.toast(message)
+  }
+  function canPlaceAt(plot,request){
+   return !!plot&&scene.free(plot,request)
   }
   // Quote the actual plot after automatic selection or a tap, including any
   // decoration hidden under a line ghost. Keep the target independent of world.
   function atPlot(world,request,plot){
    const current=scene.ornamentAt(plot)
-   const turn=plotTurn(request,plot,t=>scene.free(plot,{...request,turn:t}))
+   const turn=plotTurn(request,plot)
    const next={...request,x:plot.x,z:plot.z,turn,cover:!!current}
    if(!request.decor)return next
    // New placements share this check on launch, retarget and both sides of ghost approval.
@@ -268,7 +294,7 @@ export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProg
     dest=initialPlot(scene,w.lineGhosts??[],kind,preferred,origin)
     if(!dest){
      const canClear=w.lineGhosts?.some(p=>canPlaceAt(p,request)&&(!newRoadside||scene.ornamentAt(p)?.kind!==kind))
-     opts.toast(t(canClear?'harbor.clearGhosts':roadside?'harbor.noParkingSpace':isShopKind(kind)?'harbor.shopSpaceBlocked':'harbor.noSpace'))
+     opts.toast(t(canClear?'harbor.clearGhosts':roadside?'harbor.noParkingSpace':'harbor.noSpace'))
      return
     }
    }
@@ -281,18 +307,7 @@ export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProg
    if(dismissed)syncCursor()
    scene.place(edit)
    if(!line&&!origin)scene.focusPlacement(hudBottom,opts.placementBottom(kind))
-   else if(origin&&isShopKind(kind)){
-    const back=shopBackPlot(edit.x,edit.z,edit.turn)
-    const mx=(edit.x+back.x)/2+boardOffset,mz=(edit.z+back.z)/2+boardOffset
-    const p0=scene.project(edit.x+boardOffset,0,edit.z+boardOffset)
-    const p1=scene.project(back.x+boardOffset,0,back.z+boardOffset)
-    const pm=scene.project(mx,0,mz)
-    const padX=Math.max(80,W*.16)
-    const topLim=hudBottom+72
-    const botLim=Math.min(H-150,opts.placementBottom(kind)-24)
-    const outside=(v:{x:number,y:number})=>v.x<padX||v.x>W-padX||v.y<topLim||v.y>botLim
-    if(outside(pm)||outside(p0)||outside(p1))scene.focus(mx,mz)
-   }else{
+   else{
     const x=edit.x+boardOffset,z=edit.z+boardOffset
     const v=scene.project(x,0,z)
     if(v.x<45||v.x>W-45||v.y<hudBottom+62||v.y>H-135)scene.focus(x,z)
@@ -335,8 +350,9 @@ export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProg
     return
    }
    const doRetrieve=async()=>{
+    const at=projectDecorationCenter(origin.kind,origin.x,origin.z,origin.turn)
     if(!await submit('placeDecoration',null,origin.x,origin.z,origin.turn,origin,null))return
-    opts.toast(t('harbor.removed'))
+    emitSceneFloat(t('harbor.removed'),at)
    }
    if(isHouseKind(origin.kind)&&houseHasFurniture(getWorld(),origin.instanceId)&&opts.confirmRetrieveHouse){
     opts.confirmRetrieveHouse(origin,doRetrieve)
@@ -354,20 +370,18 @@ export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProg
    if(target&&isShopKind(target.kind)&&!sameOriginTarget){
     return t('harbor.shopBlocked')
    }
-   if(isShopKind(edit?.kind))return t('harbor.shopSpaceBlocked')
    if(!plot||!edit?.decor)return t('harbor.busy')
    if(edit.origin&&target&&!scene.parcels.some(p=>p.x===plot.x&&p.z===plot.z))return t('harbor.decorBusy')
    return t('harbor.occupied')
   }
-  const directions=(e:any)=>isRoadside(e.kind)?parkingTurns(e.x,e.z):isShopKind(e.kind)?shopValidTurns(e.kind,e.x,e.z).filter(t=>scene.free(e,{...e,turn:t})):[0,1,2,3]
+  const directions=(e:any)=>isRoadside(e.kind)?parkingTurns(e.x,e.z):[0,1,2,3]
   const rotatable=(e:any)=>!!e&&!e.ghostSelection&&directions(e).length>1
   function rotate(){
    if(!edit||edit.ghostSelection)return
    const turns=directions(edit)
    if(turns.length<2){
-    if(turns.length===1&&!committing&&!gate()&&!covered()){
-     if(isRoadside(edit.kind))opts.toast(t('harbor.'+edit.kind+'Facing'))
-     else if(isShopKind(edit.kind))opts.toast(t('harbor.shopSpaceBlocked'))
+    if(turns.length===1&&!committing&&!gate()&&!covered()&&isRoadside(edit.kind)){
+     opts.toast(t('harbor.'+edit.kind+'Facing'))
     }
     return
    }
@@ -395,7 +409,7 @@ export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProg
    if(ghosts.length>1){opts.toast(t('harbor.clearGhosts'));return false}
    const ghost=ghosts[0]
    if(expectedEdit&&!sameGhost(ghost,approvedGhost))return false
-   if(!scene.free(edit,edit)||(isShopKind(kind)&&!validDecorationPlacement(kind,x,z,turn))){opts.toast(blockedMessage(edit));return false}
+   if(!scene.free(edit,edit)){opts.toast(blockedMessage(edit));return false}
    if(decor){
     // Recheck on both sides of the overwrite dialog. A stock preview must
     // never become a purchase without first showing the new quote.
@@ -418,7 +432,10 @@ export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProg
     const creatingHouse=isHouseKind(kind)&&!edit.origin&&current?.kind!==kind
     const creatingShop=isShopKind(kind)&&!edit.origin
     if(!await submit('placeDecoration',kind,x,z,turn,edit.origin,approvedGhost,decorChoice(edit),edit.decorQuote))return false
-    opts.toast(t('harbor.placed'))
+    if(!creatingHouse){
+     const at=projectDecorationCenter(kind,x,z,turn)
+     emitSceneFloat(t('harbor.placed'),at)
+    }
     if(creatingHouse){
      const placed=getWorld()?.decorations?.find(d=>d.x===x&&d.z===z&&d.kind===kind&&Number.isSafeInteger(d.instanceId))
      if(placed)opts.onHouseCreated?.(placed)
@@ -433,7 +450,10 @@ export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProg
    const id=index<0?(getWorld().facilities[kind]??getWorld().stations[kind]).length:index
    if(!await submit('placeBrick',kind,index,x,z,turn,null,cost,approvedGhost))return false
    if(index<0)opts.openLine(kind,id)
-   else opts.toast(t(pending?'harbor.placed':'harbor.moved'))
+   else{
+    const at=projectPlotCenter(x,z,2.0)
+    emitSceneFloat(t(pending?'harbor.placed':'harbor.moved'),at)
+   }
    return true
   }
   function tap(x:number,y:number,held:boolean){
@@ -482,18 +502,9 @@ export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProg
     if(!pick.plot&&!isRoadside(edit.kind))return
     const world=getWorld()
     if(edit.decor)scene.sync(world)
-    let targetPlot=pick.plot
-    if(targetPlot&&isShopKind(edit.kind)&&!scene.free(targetPlot,edit)){
-     const back=shopBackPlot(targetPlot.x,targetPlot.z,edit.turn)
-     const shifted={x:2*targetPlot.x-back.x,z:2*targetPlot.z-back.z}
-     const shiftedBack=shopBackPlot(shifted.x,shifted.z,edit.turn)
-     if(shiftedBack.x===targetPlot.x&&shiftedBack.z===targetPlot.z&&scene.free(shifted,edit)){
-      targetPlot=shifted
-     }
-    }
-    if(!canPlaceAt(targetPlot,edit)){opts.toast(blockedMessage(targetPlot));return}
+    if(!canPlaceAt(pick.plot,edit)){opts.toast(blockedMessage(pick.plot));return}
     scene.stopPlacementFocus()
-    const next=atPlot(world,edit,targetPlot)
+    const next=atPlot(world,edit,pick.plot)
     if(!next)return
     const refresh=(edit.decor?!sameQuote(edit.decorQuote,next.decorQuote):next.cover!==edit.cover)||rotatable(edit)!==rotatable(next)
     edit=next;scene.place(edit);markDirty()
@@ -757,7 +768,62 @@ export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProg
     if(!pin.full){scene.focus(b.x,b.z);position();markDirty()}
     const r=pin.bounds
     return pin.cell.visible&&r&&r.right>r.left&&r.bottom>r.top?r:undefined
-   }
+   },
+   revealHouse(instanceId:number):{left:number;top:number;right:number;bottom:number}|null{
+    const house=findHouseById(instanceId)
+    if(!house)return null
+    const wx=house.x+boardOffset,wz=house.z+boardOffset
+    const safeTop=hudBottom+56
+    const safeBottom=Math.max(safeTop+48,H-32)
+    const safeLeft=24,safeRight=Math.max(safeLeft+48,W-24)
+    const boxAt=()=>{
+     const base=scene.project(wx,0,wz)
+     const roof=scene.ornamentRoofPoint(house.x,house.z)??scene.project(wx,7.5,wz)
+     const midX=(base.x+roof.x)/2,midY=(base.y+roof.y)/2
+     const halfW=Math.max(48,Math.ceil(5.2*scene.scale))
+     const rawTop=Math.min(roof.y-.6*scene.scale,midY-48)
+     const rawBottom=Math.max(base.y+3.6*scene.scale,midY+48)
+     return {rawLeft:midX-halfW,rawRight:midX+halfW,rawTop,rawBottom,midX,midY,roof}
+    }
+    let box=boxAt()
+    const fitsBox=box.rawRight-box.rawLeft<=safeRight-safeLeft&&box.rawBottom-box.rawTop<=safeBottom-safeTop
+    const inSafe=fitsBox
+     ?box.rawLeft>=safeLeft&&box.rawRight<=safeRight&&box.rawTop>=safeTop&&box.rawBottom<=safeBottom
+     :box.midX>=safeLeft&&box.midX<=safeRight&&box.midY>=safeTop&&box.midY<=safeBottom
+    if(!inSafe){
+     const prevCx=scene.cx,prevCz=scene.cz
+     scene.focus(wx,wz)
+     box=boxAt()
+     const bubbleTop=houseActions.topAt(box.roof.y,scene.zoom)
+     if(bubbleTop<hudBottom+4){
+      scene.pan(0,hudBottom+8-bubbleTop)
+      box=boxAt()
+     }
+     if(scene.cx!==prevCx||scene.cz!==prevCz){
+      position()
+      markDirty()
+     }
+    }
+    const left=Math.max(0,Math.round(box.rawLeft))
+    const right=Math.min(W,Math.round(box.rawRight))
+    const top=Math.max(hudBottom,Math.round(box.rawTop))
+    const bottom=Math.min(H,Math.round(box.rawBottom))
+    return right>left&&bottom>top?{left,top,right,bottom}:null
+   },
+   openHouseActionsById(instanceId:number):boolean{
+    const house=findHouseById(instanceId)
+    if(!house)return false
+    return showHouseActions(house,true)
+   },
+   houseActionBounds(instanceId:number,actionId:HouseActionId):{left:number;top:number;right:number;bottom:number}|null{
+    if(houseActions.selected?.instanceId!==instanceId)return null
+    const live=liveHouse(houseActions.selected,getWorld())
+    if(!live)return null
+    const roof=houseRoofFor(live,true)
+    if(houseActions.update(roof,scene.zoom)){markDirty();syncCursor()}
+    return houseActions.actionBounds(actionId)
+   },
+   projectDecorationCenter
   }
  }
  // The factory retains both caches across UI unmounts. Never create either to trim it.

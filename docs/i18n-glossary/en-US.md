@@ -12,7 +12,7 @@
 | 大地图 | Map | 游戏术语 | 自拟 |
 | 金币 | Coins | 游戏术语 | 自拟 |
 | 时空胶囊 | Time Capsules | 游戏术语 | 自拟 |
-| 装饰贝 | Decor Shells | 资源 | 自拟 |
+| 铂金币 | Platinum Coins | 资源 | 自拟 |
 | 普通研发点 | Research Points | 游戏术语 | 自拟 |
 | 高级研发点 | Advanced Research Points | 游戏术语 | 自拟 |
 | 田地 | Field | 游戏术语 | 自拟 |

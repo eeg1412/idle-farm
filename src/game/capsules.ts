@@ -1,14 +1,19 @@
 // Time capsules (expansion spec 10): an account resource that fast-forwards one building category.
 // The world clock never moves here; only the chosen category's slots are advanced on a virtual
 // timeline and then shifted back so their remaining time reflects the skipped duration.
+import catalog from '../content/game-data.json' with { type: 'json' };
+import { facilityYieldBasis } from './advancement.ts';
 import { recordCapsulesSpent } from './daily-task-pool.ts';
 import { managerPassiveLevel } from './managers.ts';
-import { recordOrderAcquisition, recordOrderProduction } from './orders.ts';
+import {
+  acceptOrder, activeMerchantHoldQuantity, baseHourlyOutput, deliverOrder, highBudgetHours,
+  orderDeliveryRewards, orderSelectedReward, raiseOrderCapacity, recordOrderAcquisition, recordOrderProduction,
+} from './orders.ts';
 import { productionContributionBatch } from './prestige-ledger.ts';
 import { recordProduction } from './production-notices.ts';
 import {
-  completeProductionBatch, deposit, facilityCompletionBonuses, orderedStations, popEvent,
-  productionDurationMs, productionRestarter, pushEvent, settleProduction, startFacility,
+  completeProductionBatch, deliverLockedOrder, deposit, facilityCompletionBonuses, orderedStations, popEvent,
+  productionDurationMs, productionRestarter, pushEvent, settleProduction, startFacility, stationMultiplier,
 } from './world.ts';
 
 export const capsulesPerMinute = 100n;
@@ -347,4 +352,266 @@ export function advanceSingleProductionSlot(world, target, durationMs) {
     ? runStations(world, slotKind, [slot], durationMs, true)
     : advanceFacilities(world, slotKind, [slot], durationMs);
   return { batches, produced };
+}
+
+const facilityKinds = new Set(['C', 'L', 'F', 'M']);
+const ceilDiv = (numerator: bigint, denominator: bigint) => (numerator + denominator - 1n) / denominator;
+
+const orderChainCache = new Map<string, string[]>();
+
+// Items reachable from `root` through recipe inputs, consumers before their inputs.
+function orderTopologicalChain(root: string): string[] {
+  let cached = orderChainCache.get(root);
+  if (cached) return cached;
+  const order: string[] = [];
+  const done = new Set<string>();
+  const visiting = new Set<string>();
+  const visit = (id: string) => {
+    if (done.has(id) || visiting.has(id) || !Object.hasOwn(catalog.items, id)) return;
+    visiting.add(id);
+    for (const input of Object.keys(catalog.items[id].inputs ?? {})) visit(input);
+    visiting.delete(id);
+    done.add(id);
+    order.push(id);
+  };
+  visit(root);
+  cached = order.reverse();
+  orderChainCache.set(root, cached);
+  return cached;
+}
+
+type FacilityLevelCache = {
+  ref: any[];
+  levels: any[];
+  groups: Array<[bigint, bigint]>;
+};
+
+type StationLevelCache = {
+  ref: any[];
+  levels: any[];
+  totalMultiplier: bigint;
+};
+
+type WorldOrderQuoteCache = {
+  unlockedRef: any[] | null;
+  unlockedLen: number;
+  unlockedFirst: any;
+  unlockedLast: any;
+  unlockedSet: Set<string>;
+  facilities: Record<string, FacilityLevelCache>;
+  stations: Record<string, StationLevelCache>;
+};
+
+const worldQuoteCache = new WeakMap<object, WorldOrderQuoteCache>();
+
+function getWorldQuoteCache(world): WorldOrderQuoteCache {
+  let cache = worldQuoteCache.get(world);
+  if (!cache) {
+    cache = {
+      unlockedRef: null,
+      unlockedLen: -1,
+      unlockedFirst: undefined,
+      unlockedLast: undefined,
+      unlockedSet: new Set(),
+      facilities: {},
+      stations: {},
+    };
+    worldQuoteCache.set(world, cache);
+  }
+  return cache;
+}
+
+function cachedUnlocked(world, cache: WorldOrderQuoteCache): Set<string> {
+  const list = world.unlocked ?? [];
+  const len = list.length;
+  const first = len > 0 ? list[0] : undefined;
+  const last = len > 0 ? list[len - 1] : undefined;
+  if (cache.unlockedRef !== list || cache.unlockedLen !== len ||
+      cache.unlockedFirst !== first || cache.unlockedLast !== last) {
+    cache.unlockedRef = list;
+    cache.unlockedLen = len;
+    cache.unlockedFirst = first;
+    cache.unlockedLast = last;
+    cache.unlockedSet = new Set(list);
+  }
+  return cache.unlockedSet;
+}
+
+function levelsMatch(slots: any[], cachedLevels: any[]): boolean {
+  if (slots.length !== cachedLevels.length) return false;
+  for (let i = 0; i < slots.length; i += 1) {
+    if ((slots[i]?.level ?? '1') !== cachedLevels[i]) return false;
+  }
+  return true;
+}
+
+function kindBatchOutput(world, cache: WorldOrderQuoteCache, kind: string, def): bigint {
+  const base = BigInt(def.output);
+  if (facilityKinds.has(kind)) {
+    const slots = world.facilities?.[kind] ?? [];
+    let entry = cache.facilities[kind];
+    if (!entry || entry.ref !== slots || !levelsMatch(slots, entry.levels)) {
+      const levels = new Array(slots.length);
+      const counts = new Map<string, bigint>();
+      for (let i = 0; i < slots.length; i += 1) {
+        const level = slots[i]?.level ?? '1';
+        levels[i] = level;
+        const key = String(level);
+        counts.set(key, (counts.get(key) ?? 0n) + 1n);
+      }
+      const groups: Array<[bigint, bigint]> = [];
+      for (const [level, count] of counts) {
+        groups.push([stationMultiplier(level), count]);
+      }
+      entry = { ref: slots, levels, groups };
+      cache.facilities[kind] = entry;
+    }
+    if (!entry.groups.length) return 0n;
+    const yieldBasis = BigInt(facilityYieldBasis(world, kind));
+    let total = 0n;
+    for (const [mult, count] of entry.groups) {
+      total += (base * mult * yieldBasis / 10000n) * count;
+    }
+    return total;
+  }
+  const slots = world.stations?.[kind] ?? [];
+  let entry = cache.stations[kind];
+  if (!entry || entry.ref !== slots || !levelsMatch(slots, entry.levels)) {
+    const levels = new Array(slots.length);
+    let totalMultiplier = 0n;
+    for (let i = 0; i < slots.length; i += 1) {
+      const level = slots[i]?.level ?? '1';
+      levels[i] = level;
+      totalMultiplier += stationMultiplier(level);
+    }
+    entry = { ref: slots, levels, totalMultiplier };
+    cache.stations[kind] = entry;
+  }
+  return base * entry.totalMultiplier;
+}
+
+export type OrderCapsuleQuote = {
+  status: 'ok' | 'ready' | 'blocked';
+  reason?: 'notFound' | 'budget' | 'locked' | 'missingFacility';
+  item?: string;
+  kind?: string;
+  gap: bigint;
+  totalMs: bigint;
+  capsules: bigint;
+  affordable: boolean;
+  plan?: { items: string[]; produce: Map<string, bigint> };
+};
+
+export function orderCapsuleQuote(world, orderOrId): OrderCapsuleQuote {
+  const order = typeof orderOrId === 'string'
+    ? world.orders?.active?.find((entry) => entry.id === orderOrId)
+    : orderOrId;
+  if (!order || typeof order.item !== 'string' || !Object.hasOwn(catalog.items, order.item)) {
+    return { status: 'blocked', reason: 'notFound', gap: 0n, totalMs: 0n, capsules: 0n, affordable: false };
+  }
+  if (order.status === 'offered' && order.type === 'high' &&
+      order.hours > highBudgetHours(world) - (world.orders?.acceptedHours ?? 0)) {
+    return { status: 'blocked', reason: 'budget', gap: 0n, totalMs: 0n, capsules: 0n, affordable: false };
+  }
+  const freeStock = (world.inventory?.[order.item] ?? 0n) - activeMerchantHoldQuantity(world, order.item);
+  const deliverable = freeStock > 0n ? freeStock : 0n;
+  const count = BigInt(order.count);
+  const gap = count > deliverable ? count - deliverable : 0n;
+  if (gap === 0n) {
+    return { status: 'ready', gap: 0n, totalMs: 0n, capsules: 0n, affordable: true };
+  }
+  const items = orderTopologicalChain(order.item);
+  const produce = new Map<string, bigint>([[order.item, gap]]);
+  for (const id of items) {
+    const wanted = produce.get(id) ?? 0n;
+    if (wanted <= 0n) continue;
+    const def = catalog.items[id];
+    const output = BigInt(def.output);
+    for (const [input, amount] of Object.entries(def.inputs ?? {}) as [string, any][]) {
+      produce.set(input, (produce.get(input) ?? 0n) + ceilDiv(wanted * BigInt(amount), output));
+    }
+  }
+  const cache = getWorldQuoteCache(world);
+  const unlocked = cachedUnlocked(world, cache);
+  let totalMs = 0n;
+  for (const id of items) {
+    const wanted = produce.get(id) ?? 0n;
+    if (wanted <= 0n) continue;
+    if (!unlocked.has(id)) {
+      return { status: 'blocked', reason: 'locked', item: id, gap, totalMs: 0n, capsules: 0n, affordable: false };
+    }
+    const def = catalog.items[id];
+    const kind = facilityKinds.has(def.kind) ? def.kind : def.kind[0];
+    const totalBatchOutput = kindBatchOutput(world, cache, kind, def);
+    const duration = BigInt(productionDurationMs(world, id) ?? 0);
+    if (totalBatchOutput <= 0n || duration <= 0n) {
+      return { status: 'blocked', reason: 'missingFacility', kind, gap, totalMs: 0n, capsules: 0n, affordable: false };
+    }
+    totalMs += ceilDiv(wanted * duration, totalBatchOutput);
+  }
+  const stepMs = BigInt(capsuleStepDurationMs(world));
+  const steps = ceilDiv(totalMs, stepMs);
+  const capsules = steps * capsuleStep;
+  const affordable = owned(world) >= capsules;
+  return { status: 'ok', gap, totalMs, capsules, affordable, plan: { items, produce } };
+}
+
+function matchesExpectedOrderReward(world, order, expectedReward) {
+  if (expectedReward === undefined) return true;
+  if (typeof expectedReward === 'bigint') return orderSelectedReward(world, order) === expectedReward;
+  if (expectedReward && typeof expectedReward === 'object') {
+    const rewards = orderDeliveryRewards(world, order);
+    return rewards.research === expectedReward.research && rewards.shells === expectedReward.shells;
+  }
+  return false;
+}
+
+export function accelerateOrder(world, id, confirmedCapsules?, expectedReward?) {
+  settleProduction(world);
+  const order = world.orders?.active?.find((entry) => entry.id === id);
+  if (!order || (order.status !== 'offered' && order.status !== 'locked')) return false;
+  if (!matchesExpectedOrderReward(world, order, expectedReward)) return false;
+  const quote = orderCapsuleQuote(world, order);
+  if (quote.status === 'blocked') return false;
+  const cost = quote.status === 'ready' ? 0n : quote.capsules;
+  if (confirmedCapsules !== undefined && (typeof confirmedCapsules !== 'bigint' || cost > confirmedCapsules)) {
+    return false;
+  }
+  if (owned(world) < cost) return false;
+  if (quote.status === 'ok' && quote.plan) {
+    const wallAt = world.wallAnchorMs;
+    const contributions = productionContributionBatch(world);
+    try {
+      const { items, produce } = quote.plan;
+      for (let index = items.length - 1; index >= 0; index -= 1) {
+        const itemId = items[index];
+        const wanted = produce.get(itemId) ?? 0n;
+        if (wanted <= 0n) continue;
+        const def = catalog.items[itemId];
+        const output = BigInt(def.output);
+        for (const [input, amount] of Object.entries(def.inputs ?? {}) as [string, any][]) {
+          const needed = ceilDiv(wanted * BigInt(amount), output);
+          world.inventory[input] = (world.inventory[input] ?? 0n) - needed;
+        }
+        deposit(world, { id: itemId }, contributions, wallAt, wanted);
+      }
+    } finally {
+      contributions.flush();
+    }
+  }
+  if (cost > 0n) {
+    world.capsules = owned(world) - cost;
+    recordCapsulesSpent(world, cost);
+  }
+  if ((world.orders.capacity[order.item] ?? 0n) <= 0n) {
+    raiseOrderCapacity(world, [{ id: order.item, produced: baseHourlyOutput(order.item) }]);
+  }
+  const delivered = order.status === 'offered'
+    ? acceptOrder(world, order.id) && deliverOrder(world, order.id, expectedReward)
+    : deliverLockedOrder(world, order.id, expectedReward);
+  if (!delivered) return false;
+  if (world.orders.nextAttemptMs === null) {
+    recordOrderProduction(world, order.item, world.clockMs);
+  }
+  return { capsulesUsed: cost, gap: quote.gap };
 }

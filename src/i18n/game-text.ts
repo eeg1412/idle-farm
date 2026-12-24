@@ -21,6 +21,7 @@ const sourceKeys = {
   角色: 'managers',
   订单: 'orders',
   商业: 'commerce',
+  房屋: '房屋',
 };
 
 export function itemName(id) {

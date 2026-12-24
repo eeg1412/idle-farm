@@ -9,6 +9,10 @@ import { availableToStockShop, isShopPlaced, shopTotalStock } from './commerce.t
 import { decorationUnlocked } from './crop-decorations.ts';
 import { countDecorations, decorationQuote } from './decoration-economy.ts';
 import { expeditionOffer, expeditionStatus, suggestExpeditionCargo } from './expedition.ts';
+import {
+  HOUSE_COURSE_KIND, HOUSE_COURSE_TRIGGER_SHELLS,
+  findCourseHouse, hasAnyHouse, nextHouseCourseStep,
+} from './house-course.ts';
 import { marketIsActive, marketRate } from './market.ts';
 import { merchantTradeOffer } from './merchant.ts';
 import { canDeliverOffered, canDeliverOrder, highBudgetHours } from './orders.ts';
@@ -20,7 +24,7 @@ import { facilityOffer, farmSaleOffer, stationRequirements } from './world.ts';
 // §3.1 order is the priority: when several lessons are due at one checkpoint the first one wins.
 export const playGuideLessonIds = Object.freeze([
   'field', 'processing', 'research', 'refining', 'orders', 'upgrade', 'livestock', 'fish', 'mine',
-  'capsule', 'expedition', 'merchantTrade', 'market', 'commerce', 'tech', 'sellFarm',
+  'capsule', 'expedition', 'merchantTrade', 'market', 'commerce', 'house', 'tech', 'sellFarm',
 ]);
 const lessonIdSet = new Set(playGuideLessonIds);
 export const isPlayGuideLesson = (id) => typeof id === 'string' && lessonIdSet.has(id);
@@ -191,6 +195,23 @@ function commerceTarget(world) {
   return null;
 }
 
+// First house purchase and guided interior decoration course.
+function houseTarget(world) {
+  if (!hasAnyHouse(world)) {
+    return (world.decorationShells ?? 0n) >= HOUSE_COURSE_TRIGGER_SHELLS && nearestEmptyPlot(world) != null
+      ? { mode: 'buy', kind: HOUSE_COURSE_KIND }
+      : null;
+  }
+  const rec = records(world);
+  if (!rec.accepted.includes('house') || rec.declined.includes('house') || playGuideCompleted(world, 'house')) {
+    return null;
+  }
+  const house = findCourseHouse(world);
+  const next = house ? nextHouseCourseStep(world, house.instanceId) : null;
+  if (!house || !next || (world.decorationShells ?? 0n) < next.cost) return null;
+  return { mode: 'decorate', instanceId: house.instanceId, stepIndex: next.index, step: next.step, cost: next.cost };
+}
+
 // §5.4: the first order (board order) whose 「立即交付」, then 「交付」, then a new-recipe challenge's 「接受」,
 // then any other 「接受」 is usable. challengeOnly keeps challenge orders only (firstChallenge).
 export function orderGuideTarget(world, challengeOnly = false) {
@@ -217,7 +238,7 @@ const lessonTasks = Object.freeze({
   field: 'firstHarvest', processing: 'firstFlour', research: 'breadRecipe', refining: 'firstBread', orders: 'firstOrder',
   upgrade: 'firstUpgrade', livestock: 'collectLivestock', fish: 'collectFish', mine: 'collectMining',
   capsule: 'firstCapsule', expedition: 'firstExpedition', merchantTrade: 'merchantTrade', market: 'marketSale',
-  tech: 'firstTech', sellFarm: 'newFarm', commerce: 'firstShopRestock',
+  tech: 'firstTech', sellFarm: 'newFarm', commerce: 'firstShopRestock', house: 'firstHouseComplete',
 });
 
 // §3.2 completion: the account statistic reached, or the matching task's receipt is held, so players
@@ -240,6 +261,7 @@ export function playGuideCompleted(world, id) {
     case 'tech': return purchasedTechLevels(world) >= 1;
     case 'sellFarm': return world.completedRuns >= 1 || records(world).done.includes('sellFarm');
     case 'commerce': return stat(world, 'shopRestocks') >= 1n;
+    case 'house': return records(world).done.includes('house') || (world.taskRewards ?? []).includes('firstHouseComplete');
     default: return false;
   }
 }
@@ -260,6 +282,7 @@ export function playGuideTarget(world, id) {
     case 'tech': return techTarget(world);
     case 'sellFarm': return sellFarmTarget(world);
     case 'commerce': return commerceTarget(world);
+    case 'house': return houseTarget(world);
     default: return null;
   }
 }
@@ -296,8 +319,8 @@ export function declinePlayGuide(world, id) {
   return record(world, 'declined', id);
 }
 
-// The sellFarm chain reached the farm sale page (§6.4); no other lesson records done.
+// The sellFarm and house chains record done on completion; no other lesson records done.
 export function finishPlayGuide(world, id) {
-  if (id !== 'sellFarm') return false;
+  if (id !== 'sellFarm' && id !== 'house') return false;
   return record(world, 'done', id);
 }

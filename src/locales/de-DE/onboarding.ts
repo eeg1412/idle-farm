@@ -54,9 +54,9 @@ export default {
     },
     firstChallenge: {
       // 用途：支线任务 firstChallenge「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Liefer pro Ware erstmals eine 「Herausforderung」 und hol dir Zeitkapseln!",
+      female: 'Lieferst du eine 「Herausforderung」, gibt’s Forschungspunkte und Platinmünzen!',
       // 用途：支线任务 firstChallenge「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Für jede Ware bringt die erste Lieferung einer 「Herausforderung」 auch Zeitkapseln.",
+      male: 'Lieferst du eine 「Herausforderung」, bekommst du neben Gold Forschungspunkte und Platinmünzen.',
     },
     firstExpedition: {
       // 用途：支线任务 firstExpedition「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
@@ -120,9 +120,33 @@ export default {
     },
     firstShopUpgrade: {
       // 用途：支线任务 firstShopUpgrade「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Im Laden kannst du mit Dekomuscheln 「Lager-Ausbau」 oder 「Marketing」 hochstufen!",
+      female: "Im Laden kannst du mit Platinmünzen 「Lager-Ausbau」 oder 「Marketing」 hochstufen!",
       // 用途：支线任务 firstShopUpgrade「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Nutze im Laden Dekomuscheln, um 「Lager-Ausbau」 oder 「Marketing」 auszubauen.",
+      male: "Nutze im Laden Platinmünzen, um 「Lager-Ausbau」 oder 「Marketing」 auszubauen.",
+    },
+    firstHouseBuild: {
+      // 用途：支线任务 firstHouseBuild「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Öffne 「Bauen」, wähl 「Häuser」 und stell dein erstes 「Studiohaus」 auf die Karte!",
+      // 用途：支线任务 firstHouseBuild「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Öffne unter 「Bauen」 den Reiter 「Häuser」, kauf ein 「Studiohaus」 und platziere es.",
+    },
+    firstHouseSurface: {
+      // 用途：支线任务 firstHouseSurface「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Geh ins Haus, öffne 「Einrichten」 und erneuere 「Böden」, 「Wände」 und 「Türen」!",
+      // 用途：支线任务 firstHouseSurface「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Betritt dein Haus, öffne 「Einrichten」 und wende neue 「Böden」, 「Wände」 und 「Türen」 an.",
+    },
+    firstHouseFurnish: {
+      // 用途：支线任务 firstHouseFurnish「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Stell über 「Einrichten」 alle 8 wichtigen Alltagsmöbel ins Haus – dann wird’s richtig gemütlich!",
+      // 用途：支线任务 firstHouseFurnish「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Öffne 「Einrichten」 und platziere alle 8 wichtigen Alltagsmöbel im Haus.",
+    },
+    firstHouseComplete: {
+      // 用途：支线任务 firstHouseComplete「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Schließ alle 3 Hausaufgaben ab und hol dir 1.000 Platinmünzen Belohnung!",
+      // 用途：支线任务 firstHouseComplete「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Erledige alle 3 Einzugsaufgaben, dann bekommst du 1.000 Platinmünzen als Belohnung.",
     },
     firstHarvest: {
       // 用途：任务 firstHarvest 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行

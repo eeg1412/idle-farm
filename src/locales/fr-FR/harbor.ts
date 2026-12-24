@@ -8,7 +8,7 @@ export default {
       // 用途：妮娅的房屋横幅提示｜上限：全角 30／半角 60
       houseTab: 'Choisis un manoir, puis entrons tracer mon cercle magique !',
       // 用途：妮娅的装饰横幅提示｜上限：全角 30／半角 60
-      decor: 'Pose tes décos en stock sans payer un seul coquillage déco !',
+      decor: 'Pose tes décos en stock sans payer une pièce de platine !',
       // 用途：妮娅的商业横幅提示｜上限：全角 30／半角 60
       commerceTab: 'Choisis une boutique ou un site touristique pour attirer les clients !',
       // 用途：点击旅店或帐篷缺停车场气泡时妮娅的说明｜上限：全角 30／半角 60
@@ -82,7 +82,7 @@ export default {
   // 用途：建造菜单停车场、旅店、帐篷卡片居中提示与放置浮字（卡片宽约 82px，14px 字，浮字宽 210px，17px 字）｜上限：全角 5／半角 10
   decorLimit: 'Au maximum',
   // 用途：点选装饰卡或确认时余额不足的浮层提示（宽 226px，15px 字）｜上限：每行全角 15／半角 27，最多 2 行
-  shellShort: 'Manque de coquillages déco',
+  shellShort: 'Manque de pièces de platine',
   // 用途：港口装饰移除按钮（宽 88px，15px 字）｜上限：全角 5／半角 10
   remove: 'Retirer',
   // 用途：港口放置完成提示（宽 260px，14px 字）｜上限：全角 18／半角 33
@@ -391,10 +391,10 @@ export default {
   shopJewelry: 'Joaillerie',
   // 用途：港口地块被商店占用时的顶部提示（宽 260px，14px 字）｜上限：全角 18／半角 33
   shopBlocked: 'Déplacez ou rangez la boutique',
-  // 用途：放置或旋转 1×2 商店时空间不足或副格被占用的顶部提示（宽 260px，14px 字）｜上限：全角 18／半角 33
-  shopSpaceBlocked: 'Il faut deux parcelles libres côte à côte',
   // 用途：港口建造弹窗房屋页签（宽 88px，15px 字）｜上限：全角 5／半角 10
   houseTab: 'Maisons',
+  // 用途：港口建造弹窗房屋装饰独栋单间卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  studioCabin: 'Maisonnette',
   // 用途：港口建造弹窗房屋装饰田园别墅卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
   villa: 'Villa champêtre',
   // 用途：港口建造弹窗房屋装饰法式别墅卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10

@@ -1,6 +1,7 @@
 import { CanvasSource, Container, FillGradient, Graphics, ImageSource, Rectangle, Sprite, Text, TextStyle, CanvasTextMetrics, Texture, Assets, UPDATE_PRIORITY } from '../gl-ui/index.ts';
 import data from '../content/game-data.json' with { type: 'json' };
 import { playGuideCandidates, playGuideTarget } from '../game/play-guides.ts';
+import { findCourseHouse, houseCourseNeedsLock, nextHouseCourseStep, type HouseCourseStep } from '../game/house-course.ts';
 import { nearestEmptyPlot } from '../game/production-lines.ts';
 import { farmDecorKind } from '../game/harbor.ts';
 import { decorationUnlocked } from '../game/crop-decorations.ts';
@@ -33,7 +34,7 @@ import { createEstateWeatherSession, isRaining } from '../harbor/weather.ts';
 import { inNightShift, mountSceneRain, sceneVariantAt, sceneVariantPath, sceneVariants } from './scene-weather.ts';
 import { estateSurpriseAssetPaths } from './estate-surprise.ts';
 import { createLoadingTasks, loadWithDeadline } from './loading-tasks.ts';
-import { createLoadingScreen, openingAssetPaths } from './loading-screen.ts';
+import { createLoadingScreen, openingAssetPaths, openingLogoPathFor } from './loading-screen.ts';
 import { assetUrl, normalizeAssetPath, reportAssetLoadFailure } from './asset-url.ts';
 import {
   renderProduction, renderWorkshop, openMappedLine, drawPlotChoices, renderBuildManager, drawVarietyChoices, capsuleDuration,
@@ -42,9 +43,9 @@ import miningVisuals from '../content/mining-visuals.json' with { type: 'json' }
 import { renderResearch, researchReadyTabs, techArt } from './research-page.ts';
 import { mountResearchTree, productionTreeHeight } from './research-tree.ts';
 import {
-  lessonGuideChain, lessonMapStep, lessonPage, lessonRole, lessonTalkKey, lessonTriggerPages, taskGuideChain, taskGuideRole,
+  houseBuyGuideChain, lessonGuideChain, lessonMapStep, lessonPage, lessonRole, lessonTalkKey, lessonTriggerPages, taskGuideChain, taskGuideRole,
 } from './task-guide.ts';
-import { playGuideAskButtons, playGuideDeclineText, playGuideTalk, playGuideTip } from './play-guide-text.ts';
+import { houseCoursePraiseLines, playGuideAskButtons, playGuideDeclineText, playGuideTalk, playGuideTip } from './play-guide-text.ts';
 import { merchantEntryIndicator, renderMerchant } from './merchant-page.ts';
 import { expeditionRewardReady, expeditionRushAffordability } from './merchant-expedition.ts';
 import { orderRushAffordability, renderOrders } from './order-page.ts';
@@ -724,6 +725,20 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let merchantSaleReserving = 0;
   // Research trees mounted in the current build; each offers guideTarget(key).
   let guideTrees = [];
+  // House purchase & interior decoration course lock state (session-scoped; recovered from world on reload).
+  let houseCourseAborted = false;
+  let houseCourseMissingSince: number | null = null;
+  const houseCourseSpokenChapters = new Set<string>();
+  let houseCoursePendingSpeech: 'chapterEnter' | 'chapterWashroom' | 'chapterStudio' | null = null;
+  let houseCoursePraisePending = false;
+  let houseCourseSpeaker: { role: string; gender: string } | undefined;
+  let houseCourseSpot: {
+    rect: { left: number; top: number; right: number; bottom: number };
+    run: () => void;
+    key: string;
+    secondary?: Array<{ left: number; top: number; right: number; bottom: number }>;
+  } | undefined;
+  let houseCourseTip: { key: string; state: any } | undefined;
   let lastBannerFadeAt;
   let lastResearchReady;
   // Any change to the stage sets this; the stage is rendered only on dirty frames (plus a slow
@@ -1111,9 +1126,17 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   function beginOfflineOpening() {
     if (!openingScreen.complete || offlineOpening || harborReturn) return;
+    const logoPath = openingLogoPathFor();
     const completedArt = openingScreen.completedArt;
-    const preparedArt = completedArt && !completedArt.isHouse ? completedArt : lastManagerArt;
-    const logoTexture = preparedArt ? undefined : completedArt?.textures?.logo;
+    const cachedManagerArt = lastManagerArt ?? (completedArt && !completedArt.isHouse ? completedArt : undefined);
+    const preparedArt = cachedManagerArt
+      ? (cachedManagerArt.logoPath === logoPath
+        ? cachedManagerArt
+        : { ...cachedManagerArt, logoPath: undefined, textures: { ...cachedManagerArt.textures, logo: undefined } })
+      : undefined;
+    const logoTexture = preparedArt
+      ? undefined
+      : (completedArt?.logoPath === logoPath ? completedArt.textures?.logo : undefined);
     if (!preparedArt && !world) return;
     if (developmentToolsEnabled) closeEstateDevelopmentPanel();
     endTaskGuide();
@@ -1261,9 +1284,17 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (harborOpening || offlineOpening) return;
     if (developmentToolsEnabled) closeEstateDevelopmentPanel();
     endTaskGuide();
+    const logoPath = openingLogoPathFor();
     const completedArt = openingScreen.completedArt;
-    const preparedArt = completedArt && !completedArt.isHouse ? completedArt : lastManagerArt;
-    const logoTexture = preparedArt ? undefined : completedArt?.textures?.logo;
+    const cachedManagerArt = lastManagerArt ?? (completedArt && !completedArt.isHouse ? completedArt : undefined);
+    const preparedArt = cachedManagerArt
+      ? (cachedManagerArt.logoPath === logoPath
+        ? cachedManagerArt
+        : { ...cachedManagerArt, logoPath: undefined, textures: { ...cachedManagerArt.textures, logo: undefined } })
+      : undefined;
+    const logoTexture = preparedArt
+      ? undefined
+      : (completedArt?.logoPath === logoPath ? completedArt.textures?.logo : undefined);
     harborTasks = createLoadingTasks(markDirty);
     harborOpening = createLoadingScreen(app, {
       preparedArt, logoTexture, tasks: harborTasks, stage: harborStage,
@@ -2004,6 +2035,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     info.ownerPage = current;
     info.navigationEpoch = navigationEpoch;
     if (current === '行脚商') info.merchantDialogEpoch = merchantDialogEpoch;
+    if (current === homePage && (taskGuide?.lessonId || lesson)) info.guidedVisit = true;
     info.pageContext = { ...captureContext(modal), linkedEntryParent: undefined };
     if (info.onImportText || info.onImportFile) app.canvas.focus?.({ preventScroll: true });
     if (!modal && current === '研究' && linkedEntryParent) {
@@ -2755,7 +2787,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       // Closing the last reward unlocks the usual page and dialog checks. The
       // automatic lesson checkpoints are picked up by syncLessonVisit below.
       if (intro?.afterRewards || taskTalk?.afterRewards || guideClosing || pendingPageGuide ||
-          pendingHelp || lesson?.queuedLead) requestRender();
+          pendingHelp || lesson?.queuedLead || houseCoursePendingSpeech || houseCoursePraisePending ||
+          isHouseCourseLockedNow()) requestRender();
     },
     drawIcon(parent, icon, x, y, size) {
       const draw = () => drawImage(parent, icon, x, y, size, size, false, false);
@@ -2786,6 +2819,15 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function float(message, { tone }: any = {}) {
     floating = { message, tone, at: point ? { x: point.x, y: point.y } : undefined, started: performance.now(),
       touch: lastPressTouch };
+    drawFeedback();
+  }
+
+  // In-scene feedback shown directly above a placed or edited object on the estate map or inside a
+  // house: rises and fades immediately without a dark band. Falls back to the visible safe area's
+  // center when `at` is missing or outside it.
+  function sceneFloat(message, at?: { x: number; y: number }) {
+    const anchor = at && Number.isFinite(at.x) && Number.isFinite(at.y) ? { x: at.x, y: at.y } : undefined;
+    floating = { message, placement: 'spot', at: anchor, started: performance.now(), touch: lastPressTouch };
     drawFeedback();
   }
 
@@ -6241,7 +6283,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // the overlay, as during the introduction.
   function startMapChat(manager, explanation?: string) {
     if (blockTap || waiting || openingBlocked() || !world || status?.busy || current !== homePage ||
-        (!estateMap && !activeHouse) ||
+        (!estateMap && !activeHouse) || isHouseCourseLockedNow() || houseCoursePraisePending ||
         modal || pendingModal || navigationMenu || intro || taskTalk || onboardingShown()) return;
     const { role, gender } = manager;
     if (!managerPortraits[role]?.[gender]) return;
@@ -6383,13 +6425,22 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // The manager has left: it comes back in its own banner, and the banner's sentence continues.
   function endTaskExplanation() {
     if (!taskTalk) return;
-    const { page, pageGuide, speaker, lesson: told, closing } = taskTalk;
+    const { page, pageGuide, speaker, lesson: told, closing, houseCourse, houseCoursePraise } = taskTalk;
     taskTalk = undefined;
     if (activeHouse) {
       activeHouse.controller.setRobotTalking(false);
       activeHouse.controller.onDialogStateChange();
     }
     moveTaskBanner(page, false);
+    if (houseCoursePraise) {
+      queueMicrotask(() => { Promise.resolve(dispatch('finishPlayGuide', 'house')).catch(() => {}); });
+      requestRender();
+      return;
+    }
+    if (houseCourse) {
+      requestRender();
+      return;
+    }
     // A closing line (§6.5) ends the play: the page is usable again, no guide follows it.
     if (closing) {
       requestRender();
@@ -6429,6 +6480,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (taskTalk?.afterRewards) taskTalk = undefined;
     endLesson();
     dropGuideClosing();
+    houseCourseSpot = undefined;
     if (!taskGuide && !taskGuideSpot) return;
     taskGuide = undefined;
     taskGuideSpot = undefined;
@@ -6792,6 +6844,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       if (session.tap()) markDirty();
       return;
     }
+    if (houseCourseSpot) {
+      houseCourseTap(at);
+      return;
+    }
     if (taskGuideSpot) {
       taskGuideTap(at);
       return;
@@ -6865,9 +6921,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const introShown = Boolean(intro && (intro.stage === 'taskPage' ? current === '任务' : current === homePage && estateMap));
     let session = overlaySession();
     taskGuideSpot = undefined;
+    houseCourseSpot = undefined;
     if (!introShown && !session) {
       if (lesson?.stage === 'map') {
         drawLessonMapStep();
+        return;
+      }
+      if (isHouseCourseLockedNow()) {
+        drawHouseCourseSpotlight();
         return;
       }
       // The deep-button guide: dim and a lit ring with its arrow, and beside it the speaker's
@@ -6975,11 +7036,21 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       !lesson && !guideClosing && !offlineOpening && !harborOpening && !waiting && !building && !document.hidden && !onboardingShown());
   }
 
+  function lessonVisitKey() {
+    if (activeHouse) return 'house';
+    if (current === homePage) {
+      for (let dialog = modal ?? pendingModal; dialog; dialog = dialog.parentDialog) {
+        if (dialog.buildMenu) return dialog.guidedVisit ? homePage : 'map-drawer:build';
+      }
+    }
+    return current;
+  }
+
   // Whether render() compares the drawn worlds for checkpoint 2 (§4.2): only while the shown scene's
   // visit had its entry check and has no lesson yet; other states clear the checkpoint anyway.
   function lessonWatching() {
-    return Boolean(sceneVisit && sceneVisit.page === current && sceneVisit.entryChecked && !sceneVisit.started &&
-      !worldCheckpoint);
+    return Boolean(sceneVisit && sceneVisit.key === lessonVisitKey() && sceneVisit.entryChecked && !sceneVisit.started &&
+      !worldCheckpoint && !isHouseCourseLockedNow() && !houseCoursePraisePending);
   }
 
   // Called every frame: tracks the visit of the current scene and runs its checkpoints (§4.2):
@@ -6988,12 +7059,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // scene stays shown. At most one lesson per visit (§4.4).
   function syncLessonVisit(now) {
     if (!world || status?.busy) return;
-    // A visit is one stay on a page or on the map; dialogs and chats opened there do not start another.
-    if (sceneVisit?.page !== current) {
-      sceneVisit = { page: current, started: false, entryChecked: false, settledAt: undefined };
+    const visitKey = lessonVisitKey();
+    // A visit is one stay on a page, the map, the map's build drawer or a house interior; other dialogs and chats opened there do not start another.
+    if (sceneVisit?.key !== visitKey) {
+      sceneVisit = { key: visitKey, page: current, started: false, entryChecked: false, settledAt: undefined };
       worldCheckpoint = false;
     }
-    if (sceneVisit.started) {
+    if (sceneVisit.started || isHouseCourseLockedNow() || houseCoursePraisePending) {
+      sceneVisit.settledAt = undefined;
       worldCheckpoint = false;
       return;
     }
@@ -7189,6 +7262,18 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       lesson = undefined;
       return;
     }
+    if (told.id === 'house') {
+      lesson = undefined;
+      houseCourseSpeaker = told.speaker;
+      const target = playGuideTarget(world, 'house') ?? told.target;
+      if (target?.mode === 'buy') {
+        const chain = houseBuyGuideChain();
+        taskGuide = chain?.length
+          ? newTaskGuide({ lessonId: 'house', page: homePage, chain, speaker: told.speaker }) : undefined;
+        if (!taskGuide) failedLessons.add('house');
+      }
+      return;
+    }
     if (told.scene === homePage) {
       told.stage = 'map';
       told.tip = undefined;
@@ -7268,10 +7353,479 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     // Without a chain the page segment ends before it starts: not offered again this session.
     if (!taskGuide) failedLessons.add(told.id);
     // The lesson goes on into this page: the visit it opens has its lesson already (§4.4).
-    sceneVisit = { page, started: true, entryChecked: true, settledAt: undefined };
+    sceneVisit = { key: page, page, started: true, entryChecked: true, settledAt: undefined };
     showAllLessonSources(told.id, page);
     openEstateSite(step.site);
     requestRender();
+  }
+
+  // ---- House purchase & interior decoration course lock ----
+
+  function isHouseCourseLockedNow(): boolean {
+    return Boolean(world && !houseCourseAborted && houseCourseNeedsLock(world));
+  }
+
+  function activeHouseCourseStep(w = world): HouseCourseStep | null {
+    if (!w || houseCourseAborted || !houseCourseNeedsLock(w)) return null;
+    const courseHouse = findCourseHouse(w);
+    return courseHouse ? (nextHouseCourseStep(w, courseHouse.instanceId)?.step ?? null) : null;
+  }
+
+  function resolveHouseCourseSpeaker(): { role: string; gender: string } | null {
+    if (houseCourseSpeaker && managerPortraits[houseCourseSpeaker.role]?.[houseCourseSpeaker.gender]) {
+      return houseCourseSpeaker;
+    }
+    const role = onDutyRole('construction');
+    const gender = dutyAppearance(role);
+    if (!gender || !managerPortraits[role]?.[gender]) return null;
+    houseCourseSpeaker = { role, gender };
+    return houseCourseSpeaker;
+  }
+
+  function houseCourseStepItemName(step: HouseCourseStep): string {
+    if (step.kind === 'surface') {
+      const group = step.surfaceKind === 'floor' ? 'floors' : step.surfaceKind === 'wall' ? 'walls' : 'doors';
+      return t(`house.${group}.${step.styleId}`);
+    }
+    return t(`house.furniture.${step.furnitureId}`);
+  }
+
+  function clampSpotRect(rect: { left: number; top: number; right: number; bottom: number } | null | undefined) {
+    if (!rect) return null;
+    const left = Math.max(0, rect.left);
+    const top = Math.max(0, rect.top);
+    const right = Math.min(frame.width, rect.right);
+    const bottom = Math.min(frame.height, rect.bottom);
+    return right > left && bottom > top ? { left, top, right, bottom } : null;
+  }
+
+  function houseCourseEditPreviewSecondary(
+    ctrl: HouseInteriorController,
+    rect: { left: number; top: number; right: number; bottom: number },
+  ): Array<{ left: number; top: number; right: number; bottom: number }> | undefined {
+    const preview = clampSpotRect(ctrl.getEditPreviewBounds?.());
+    if (!preview) return undefined;
+    const maxBottom = rect.top - 24;
+    const bottom = Math.min(preview.bottom, maxBottom);
+    if (bottom - preview.top < 24) return undefined;
+    return [{ left: preview.left, top: preview.top, right: preview.right, bottom }];
+  }
+
+  function startHouseCourseSpeech(lines: string[], extra: { houseCoursePraise?: boolean } = {}): boolean {
+    if (!world || !lines.length || intro || taskTalk) return false;
+    const speaker = resolveHouseCourseSpeaker();
+    if (!speaker) return false;
+    taskTalk = {
+      page: current,
+      houseCourse: true,
+      houseCoursePraise: Boolean(extra.houseCoursePraise),
+      session: createOnboardingSpeech({ role: speaker.role, gender: speaker.gender, lines }),
+    };
+    if (activeHouse) activeHouse.controller.onDialogStateChange();
+    coast = null;
+    focusIndex = -1;
+    redraw();
+    return true;
+  }
+
+  function startHouseCoursePraise() {
+    houseCoursePraisePending = false;
+    houseCourseSpot = undefined;
+    houseCourseTip = undefined;
+    houseCourseMissingSince = null;
+    const speaker = resolveHouseCourseSpeaker();
+    const lines = speaker ? houseCoursePraiseLines(speaker.role, speaker.gender) : [];
+    if (!lines.length || !startHouseCourseSpeech(lines, { houseCoursePraise: true })) {
+      queueMicrotask(() => { Promise.resolve(dispatch('finishPlayGuide', 'house')).catch(() => {}); });
+      requestRender();
+    }
+  }
+
+  function handleHouseCourseAction(_kind: 'surface' | 'furniture', stepId: string) {
+    if (!world || houseCourseAborted) return;
+    const courseHouse = findCourseHouse(world);
+    if (!courseHouse) return;
+    const next = nextHouseCourseStep(world, courseHouse.instanceId);
+    if (!next) {
+      if (!world.playGuides?.done?.includes('house') && !world.playGuides?.declined?.includes('house')) {
+        houseCoursePraisePending = true;
+      }
+      houseCourseSpot = undefined;
+      houseCourseTip = undefined;
+      houseCourseMissingSince = null;
+      requestRender();
+      return;
+    }
+    if (stepId === 'surface:door:frostedBathDoor' && next.step.chapter === 'washroom' &&
+        !houseCourseSpokenChapters.has('chapterWashroom')) {
+      houseCoursePendingSpeech = 'chapterWashroom';
+    } else if (stepId === 'furniture:tlWoodSquareCeiling' && next.step.chapter === 'studio' &&
+        !houseCourseSpokenChapters.has('chapterStudio')) {
+      houseCoursePendingSpeech = 'chapterStudio';
+    }
+    houseCourseMissingSince = null;
+    requestRender();
+  }
+
+  function computeHouseCourseSpot(reveal = false): any {
+    if (!world || !isHouseCourseLockedNow()) return null;
+    const courseHouse = findCourseHouse(world);
+    if (!courseHouse) return null;
+    if (current === homePage && !activeHouse && !houseRoutePending()) {
+      if (!estateMap || estateMap.suspendedForInterior || modal || pendingModal || navigationMenu) return null;
+      const enterRect = clampSpotRect(estateMap.houseActionBounds?.(courseHouse.instanceId, 'enter'));
+      if (enterRect) {
+        return {
+          key: 'map.enter:' + courseHouse.instanceId,
+          rect: enterRect,
+          run: () => { void openHouse(courseHouse); },
+          tipKey: 'enterCabin',
+          tipParams: {},
+          avoid: undefined,
+        };
+      }
+      const houseRect = clampSpotRect(estateMap.revealHouse?.(courseHouse.instanceId));
+      if (houseRect) {
+        return {
+          key: 'map.tap:' + courseHouse.instanceId,
+          rect: houseRect,
+          run: () => { estateMap?.openHouseActionsById?.(courseHouse.instanceId); },
+          tipKey: 'tapCabin',
+          tipParams: {},
+          avoid: undefined,
+        };
+      }
+      return null;
+    }
+    if (activeHouse && activeHouse.instanceId === courseHouse.instanceId) {
+      const ctrl = activeHouse.controller;
+      if (!ctrl.loadingFinished || ctrl.isCommitting?.()) return null;
+      const next = nextHouseCourseStep(world, courseHouse.instanceId);
+      if (!next) return null;
+      const { step } = next;
+      const mode = ctrl.isInEditOrPaint();
+      if (modal?.flow === 'house-decorate') {
+        const targetTab = step.kind === 'surface'
+          ? (step.surfaceKind === 'floor' ? 'floors' : step.surfaceKind === 'wall' ? 'walls' : 'doors')
+          : step.category;
+        const cardMark = step.kind === 'surface'
+          ? `house.surface.${step.surfaceKind}.${step.styleId}`
+          : `house.furniture.${step.furnitureId}`;
+        const cardControl = findGuideMark(cardMark);
+        if (cardControl) {
+          const rect = reveal ? revealTaskGuideTarget(cardControl) : taskGuideTargetRect(cardControl);
+          if (rect) {
+            return {
+              key: 'interior.card:' + step.id,
+              rect,
+              run: () => cardControl.run(),
+              tipKey: step.kind === 'surface' ? 'pickSurface' : 'pickFurniture',
+              tipParams: { item: houseCourseStepItemName(step) },
+              avoid: modalCover,
+            };
+          }
+          if (!reveal) return { key: 'interior.card:' + step.id, needsReveal: true };
+        }
+        const tabMark = `house.tab.${targetTab}`;
+        const tabControl = findGuideMark(tabMark);
+        if (tabControl) {
+          const rect = reveal ? revealTaskGuideTarget(tabControl) : taskGuideTargetRect(tabControl);
+          if (rect) {
+            return {
+              key: 'interior.tab:' + step.id + ':' + targetTab,
+              rect,
+              run: () => tabControl.run(),
+              tipKey: 'tabDecor',
+              tipParams: { tab: t('house.tabs.' + targetTab) },
+              avoid: modalCover,
+            };
+          }
+          if (!reveal) return { key: 'interior.tab:' + step.id + ':' + targetTab, needsReveal: true };
+        }
+        return null;
+      }
+      if (!modal && !mode) {
+        const openSpot = ctrl.getCourseSpot('house.openDecorate');
+        const rect = clampSpotRect(openSpot?.rect);
+        if (openSpot && rect) {
+          return {
+            key: 'interior.openDecorate:' + step.id,
+            rect,
+            run: openSpot.run,
+            tipKey: 'openDecorate',
+            tipParams: {},
+            avoid: undefined,
+          };
+        }
+        return null;
+      }
+      if (!modal && mode === 'paint' && step.kind === 'surface') {
+        const activePaint = ctrl.getActivePaintState?.();
+        if (!activePaint || activePaint.kind !== step.surfaceKind || activePaint.styleId !== step.styleId) {
+          return null;
+        }
+        if (!ctrl.hasPaintTargetSelected(step.targetId)) {
+          const spotKey = step.surfaceKind === 'door'
+            ? `house.paint.door:${step.targetId}`
+            : `house.paint.room:${step.targetId}`;
+          const targetSpot = ctrl.getCourseSpot(spotKey);
+          const rect = clampSpotRect(targetSpot?.rect);
+          if (targetSpot && rect) {
+            return {
+              key: `interior.paint.target:${step.id}`,
+              rect,
+              run: targetSpot.run,
+              tipKey: step.surfaceKind === 'door' ? 'tapDoor' : 'tapRoom',
+              tipParams: step.surfaceKind === 'door' ? {} : { room: t('house.rooms.' + step.targetId) },
+              avoid: undefined,
+            };
+          }
+          return null;
+        }
+        const confirmSpot = ctrl.getCourseSpot('house.paint.confirm');
+        const rect = clampSpotRect(confirmSpot?.rect);
+        if (confirmSpot && rect) {
+          return {
+            key: `interior.paint.confirm:${step.id}`,
+            rect,
+            run: confirmSpot.run,
+            tipKey: 'confirmSurface',
+            tipParams: {},
+            avoid: undefined,
+          };
+        }
+        return null;
+      }
+      if (!modal && mode === 'edit' && step.kind === 'furniture') {
+        const activeEdit = ctrl.getActiveEditState?.();
+        if (!activeEdit || activeEdit.furnitureId !== step.furnitureId || activeEdit.moveUid !== null) {
+          return null;
+        }
+        if (step.teachRotate && ctrl.getActiveEditTurn() !== step.turn) {
+          const rotateSpot = ctrl.getCourseSpot('house.edit.rotate');
+          const rect = clampSpotRect(rotateSpot?.rect);
+          if (rotateSpot && rect) {
+            return {
+              key: `interior.edit.rotate:${step.id}`,
+              rect,
+              secondary: houseCourseEditPreviewSecondary(ctrl, rect),
+              run: rotateSpot.run,
+              tipKey: 'rotateFurniture',
+              tipParams: {},
+              avoid: undefined,
+            };
+          }
+          return null;
+        }
+        const confirmSpot = ctrl.getCourseSpot('house.edit.confirm');
+        const rect = clampSpotRect(confirmSpot?.rect);
+        if (confirmSpot && rect) {
+          return {
+            key: `interior.edit.confirm:${step.id}`,
+            rect,
+            secondary: houseCourseEditPreviewSecondary(ctrl, rect),
+            run: confirmSpot.run,
+            tipKey: 'confirmFurniture',
+            tipParams: {},
+            avoid: undefined,
+          };
+        }
+        return null;
+      }
+    }
+    return null;
+  }
+
+  function houseCourseTap(at?) {
+    const spot = houseCourseSpot;
+    if (!spot || waiting) return;
+    if (at && (at.x < spot.rect.left || at.x > spot.rect.right || at.y < spot.rect.top || at.y > spot.rect.bottom)) return;
+    houseCourseSpot = undefined;
+    guideRunning = true;
+    try { spot.run(); }
+    finally { guideRunning = false; }
+    requestRender();
+  }
+
+  function drawHouseCourseSpotlight() {
+    houseCourseSpot = undefined;
+    if (!world || !isHouseCourseLockedNow() || intro || status?.busy || navigationMenu || centerModalActive()) return;
+    if (houseRoutePending() || (activeHouse && !activeHouse.controller.loadingFinished)) return;
+    if (waiting || activeHouse?.controller.isCommitting?.() || pendingModal || drawerMoving() || houseCoursePendingSpeech) {
+      onboardingMount = mountOnboardingOverlay(root, {
+        width: frame.width, height: frame.height,
+        insetTop: layout.inset.top + 50, insetLeft: layout.inset.left, insetRight: layout.inset.right,
+        insetBottom: layout.inset.bottom,
+        spotlight: undefined, dim: 0.55,
+        caption: managerCaption,
+        colors: { dim: palette.dark, card: palette.card, border: palette.border, ring: 0xfff0a9, arrow: palette.gold, arrowStroke: 0x76502a },
+        onTap: onboardingTap, markDirty,
+      });
+      controls = [];
+      focusIndex = -1;
+      return;
+    }
+    const spot = computeHouseCourseSpot(true);
+    if (!spot || !spot.rect) return;
+    houseCourseMissingSince = null;
+    const speaker = resolveHouseCourseSpeaker();
+    const tipCacheKey = `${spot.key}\u0001${spot.tipKey}\u0001${speaker?.role ?? ''}\u0001${speaker?.gender ?? ''}`;
+    if (speaker && houseCourseTip?.key !== tipCacheKey) {
+      const text = playGuideTip(spot.tipKey, speaker.role, speaker.gender, spot.tipParams ?? {}) ?? '';
+      houseCourseTip = { key: tipCacheKey, state: createGuideTip({ role: speaker.role, gender: speaker.gender, text }) };
+    }
+    houseCourseSpot = { rect: spot.rect, run: spot.run, key: spot.key, secondary: spot.secondary };
+    onboardingMount = mountOnboardingOverlay(root, {
+      width: frame.width, height: frame.height,
+      insetTop: layout.inset.top + 50, insetLeft: layout.inset.left, insetRight: layout.inset.right,
+      insetBottom: layout.inset.bottom,
+      spotlight: spot.rect, secondary: spot.secondary, dim: 0.55, avoid: spot.avoid,
+      tip: speaker && houseCourseTip ? guideTipOptions(speaker, houseCourseTip.state) : undefined,
+      caption: managerCaption,
+      colors: { dim: palette.dark, card: palette.card, border: palette.border, ring: 0xfff0a9, arrow: palette.gold, arrowStroke: 0x76502a },
+      onTap: onboardingTap, markDirty,
+    });
+    controls = [];
+    focusIndex = -1;
+  }
+
+  function syncHouseCourse(now: number) {
+    if (!world || status?.busy || openingBlocked() || centerModalActive() || rewardNotice.pending ||
+        waiting || activeHouse?.controller.isCommitting?.() || building || intro || navigation?.returning || mapActionAfterReturn) {
+      houseCourseMissingSince = null;
+      return;
+    }
+    if (houseCoursePraisePending) {
+      if (!taskTalk && !modal && !pendingModal && !drawerMoving()) startHouseCoursePraise();
+      return;
+    }
+    if (!isHouseCourseLockedNow()) {
+      houseCourseMissingSince = null;
+      if (houseCourseSpot) {
+        houseCourseSpot = undefined;
+        houseCourseTip = undefined;
+        requestRender();
+      }
+      return;
+    }
+    if (lesson) endLesson();
+    if (taskGuide) {
+      taskGuide = undefined;
+      taskGuideSpot = undefined;
+    }
+    const courseHouse = findCourseHouse(world);
+    if (!courseHouse) return;
+    if (current !== homePage) {
+      houseCourseMissingSince = null;
+      go(homePage);
+      return;
+    }
+    if (navigationMenu) {
+      houseCourseMissingSince = null;
+      closeNavigationMenu();
+      return;
+    }
+    if (modal && (!activeHouse || modal.flow !== 'house-decorate')) {
+      houseCourseMissingSince = null;
+      closeAllDrawers();
+      return;
+    }
+    if (!activeHouse && estateMap?.edit) {
+      houseCourseMissingSince = null;
+      estateMap.cancel();
+      return;
+    }
+    if (!activeHouse && houseRoofColorDraft) {
+      houseCourseMissingSince = null;
+      closeHouseRoofColor(true);
+      return;
+    }
+    if (taskTalk || pendingModal || drawerMoving() || leavingDrawers.length) {
+      houseCourseMissingSince = null;
+      return;
+    }
+    if (activeHouse && activeHouse.instanceId !== courseHouse.instanceId) {
+      houseCourseMissingSince = null;
+      exitHouse();
+      return;
+    }
+    if (houseRoutePending() || (activeHouse && !activeHouse.controller.loadingFinished)) {
+      houseCourseMissingSince = null;
+      return;
+    }
+    if (!activeHouse && (!estateMap || estateMap.suspendedForInterior)) {
+      houseCourseMissingSince = null;
+      return;
+    }
+    if (!activeHouse && houseCoursePendingSpeech === 'chapterEnter') {
+      houseCoursePendingSpeech = null;
+      houseCourseSpokenChapters.add('chapterEnter');
+      const speaker = resolveHouseCourseSpeaker();
+      const line = speaker ? playGuideTip('chapterEnter', speaker.role, speaker.gender) : null;
+      if (line && startHouseCourseSpeech([line])) {
+        houseCourseMissingSince = null;
+        return;
+      }
+    }
+    if (activeHouse && activeHouse.instanceId === courseHouse.instanceId) {
+      if (houseCoursePendingSpeech === 'chapterWashroom' || houseCoursePendingSpeech === 'chapterStudio') {
+        const speechKey = houseCoursePendingSpeech;
+        houseCoursePendingSpeech = null;
+        houseCourseSpokenChapters.add(speechKey);
+        const speaker = resolveHouseCourseSpeaker();
+        const line = speaker ? playGuideTip(speechKey, speaker.role, speaker.gender) : null;
+        if (line && startHouseCourseSpeech([line])) {
+          houseCourseMissingSince = null;
+          return;
+        }
+      }
+      if (!houseCourseSpokenChapters.has('welcome') && !modal && !activeHouse.controller.isInEditOrPaint()) {
+        houseCourseSpokenChapters.add('welcome');
+        const next = nextHouseCourseStep(world, courseHouse.instanceId);
+        const speaker = resolveHouseCourseSpeaker();
+        const line = speaker
+          ? (next && next.index === 0
+            ? playGuideTip('chapterWelcome', speaker.role, speaker.gender)
+            : playGuideTalk('houseInterior', speaker.role, speaker.gender)?.lead)
+          : null;
+        if (line && startHouseCourseSpeech([line])) {
+          houseCourseMissingSince = null;
+          return;
+        }
+      }
+    }
+    const probed = computeHouseCourseSpot(false);
+    if (!probed) {
+      houseCourseMissingSince ??= now;
+      if (now - houseCourseMissingSince >= 2500) {
+        console.warn('[house-course] fallback release');
+        houseCourseAborted = true;
+        houseCourseMissingSince = null;
+        houseCourseSpot = undefined;
+        houseCourseTip = undefined;
+        requestRender();
+      }
+      return;
+    }
+    houseCourseMissingSince = null;
+    if (probed.needsReveal) {
+      requestRender();
+      return;
+    }
+    const cur = houseCourseSpot;
+    const curSecondary = cur?.secondary ?? [];
+    const probedSecondary = probed.secondary ?? [];
+    const secondaryMoved = curSecondary.length !== probedSecondary.length ||
+      curSecondary.some((box, i) => {
+        const nextBox = probedSecondary[i];
+        return Math.abs(box.left - nextBox.left) > 1 || Math.abs(box.top - nextBox.top) > 1 ||
+          Math.abs(box.right - nextBox.right) > 1 || Math.abs(box.bottom - nextBox.bottom) > 1;
+      });
+    const moved = !cur || cur.key !== probed.key || !onboardingMount || onboardingMount.layer.destroyed ||
+      Math.abs(cur.rect.left - probed.rect.left) > 1 || Math.abs(cur.rect.top - probed.rect.top) > 1 ||
+      Math.abs(cur.rect.right - probed.rect.right) > 1 || Math.abs(cur.rect.bottom - probed.rect.bottom) > 1 ||
+      secondaryMoved;
+    if (moved) requestRender();
   }
 
   // Inside the wish talk's bubble, below the words: one 「送礼」 button per wished item, showing
@@ -7366,11 +7920,25 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       { flow: 'build', buildMenu: true, center: true, minHeight: 350, maxHeight: 510 });
   }
 
-  function canLaunchCommerceBuild(kind) {
+  function isCommerceBuildEligible(kind) {
     if (!kind || !isShopKind(kind) || !world) return false;
     if (world.decorations?.some((d) => d.kind === kind)) return false;
     const counts = countDecorations(world.decorations);
     return decorationUnlocked(kind, world.unlocked) && !decorationAtLimit(kind, counts);
+  }
+
+  function commerceBuildShortfall(kind): bigint {
+    if (!isCommerceBuildEligible(kind)) return 0n;
+    const counts = countDecorations(world.decorations);
+    const { cost } = decorationQuote(world, kind, null, counts);
+    const shells: bigint = world.decorationShells ?? 0n;
+    return cost > shells ? cost - shells : 0n;
+  }
+
+  function canLaunchCommerceBuild(kind) {
+    if (!isCommerceBuildEligible(kind)) return false;
+    const counts = countDecorations(world.decorations);
+    return (world.decorationShells ?? 0n) >= decorationQuote(world, kind, null, counts).cost;
   }
 
   function consumePendingPlacement() {
@@ -7385,6 +7953,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function openBuildCommerce(kind?) {
     if (waiting || navigation?.returning) return;
     if (!canLaunchCommerceBuild(kind)) {
+      const missing = commerceBuildShortfall(kind);
+      if (missing > 0n) {
+        float(t('commerce.reason.shellShort', { amount: compact(missing) }), { tone: 'danger' });
+        return;
+      }
       void replaceWithMapAction(() => openBuildMenu(null, 'commerceTab'));
       return;
     }
@@ -7400,6 +7973,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     void replaceWithMapAction(() => {
       if (!canLaunchCommerceBuild(kind)) {
         if (activeGuide && taskGuide === activeGuide) endTaskGuide();
+        const missing = commerceBuildShortfall(kind);
+        if (missing > 0n) {
+          float(t('commerce.reason.shellShort', { amount: compact(missing) }), { tone: 'danger' });
+          return;
+        }
         openBuildMenu(null, 'commerceTab');
         return;
       }
@@ -7522,6 +8100,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         if (cancellable) toast(t('house.renamed'));
         return;
       },
+      onDismiss: !cancellable ? () => {
+        if (world && !houseCourseAborted && houseCourseNeedsLock(world)) {
+          houseCoursePendingSpeech = 'chapterEnter';
+          requestRender();
+        }
+      } : undefined,
     });
   }
 
@@ -7575,8 +8159,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const ok = await action('setHouseRoofColor', draft.instanceId, draft.selectedColor);
     if (houseRoofColorDraft !== draft) return;
     if (ok === true) {
+      const at = estateMap?.projectDecorationCenter?.(draft.kind, draft.x, draft.z);
       closeHouseRoofColor();
-      toast(t('house.roofColorSaved'));
+      sceneFloat(t('house.roofColorSaved'), at);
       return;
     }
     if (world && getHouseInterior(world, draft.instanceId)) {
@@ -7615,7 +8200,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     activeHouse = undefined;
     backgroundedInHouse ||= document.hidden;
     closing.controller.setRobotTalking(false);
-    if (taskTalk?.houseRobot) taskTalk = undefined;
+    if (taskTalk?.houseRobot || (taskTalk?.houseCourse && !taskTalk.houseCoursePraise)) taskTalk = undefined;
     if (modal?.flow === 'house-decorate') activateDialog(undefined);
     if (pendingModal?.flow === 'house-decorate') pendingModal = undefined;
     closing.controller.dispose();
@@ -7789,11 +8374,15 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       action,
       toast,
       float,
+      sceneFloat,
       markDirty,
       onExit: exitHouse,
       onOpenDecorate: openHouseDecorate,
       onCloseDecorate: () => { if (modal?.flow === 'house-decorate') dismissDialog(); },
-      isDialogOpen: () => Boolean(modal || pendingModal || centerModalActive() || rewardNotice.active || taskTalk || onboardingShown()),
+      isDialogOpen: () => Boolean(modal || pendingModal || centerModalActive() || rewardNotice.active || taskTalk || (onboardingShown() && !isHouseCourseLockedNow())),
+      isHouseCourseLocked: () => isHouseCourseLockedNow(),
+      getHouseCourseStep: () => activeHouseCourseStep(),
+      onHouseCourseAction: (actionKind, stepId) => handleHouseCourseAction(actionKind, stepId),
       onRobotTap: (context) => startMapChat({ ...context, houseChat: true }),
       getRobotWishes: () => managerWishes('robot'),
       getItemIcon: managerWish.getIcon,
@@ -7816,6 +8405,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     });
     controllerRef = controller;
     activeHouse = { instanceId: ornament.instanceId, kind, layer, controller };
+    if (houseCoursePendingSpeech === 'chapterEnter') houseCoursePendingSpeech = null;
     controller.resize({ width: frame.width, height: frame.height, inset: layout.inset });
     if (!fromRoute) recordRoute();
     else rememberContext();
@@ -7866,17 +8456,15 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       ...(decor?[[t('harbor.retrieve'),map.retrieve,'harbor-retrieve']]:[]),
       ...(canChoose?[[t('harbor.chooseVariety'),openVarietyMenu,'harbor-variety']]:[]),
       [t('harbor.rotate'),map.rotatable?map.rotate:undefined,'harbor-rotate'],
-      // A line's or shop's 「确认放置」 carries the guide mark of the purchase/build chain (guided play §5.3).
-      [decor?t('common.confirm'):t('harbor.place'),()=>map.confirm(),'harbor-confirm','gold',!decor||isShopKind(kind)?'map.confirmPlace':undefined],
+      // A line's, shop's or house's 「确认放置」 carries the guide mark of the purchase/build chain (guided play §5.3).
+      [decor?t('common.confirm'):t('harbor.place'),()=>map.confirm(),'harbor-confirm','gold',!decor||isShopKind(kind)||isHouseKind(kind)?'map.confirmPlace':undefined],
     ];
     const gap=6, bw=(pw-gap*(actions.length+1))/actions.length;
     actions.forEach(([label,run,iconOnly,tone,guide],i)=>{
       const fixedEntrance=isRoadside(kind)&&iconOnly==='harbor-rotate'&&!run;
-      const fixedShopFacing=isShopKind(kind)&&iconOnly==='harbor-rotate'&&!run;
       buttonAt(root,px+gap+(bw+gap)*i,y+31,bw,buttonHeight,label,run,{
         iconOnly,iconOnlySize:34,tone,...(guide&&{guide}),
         ...(fixedEntrance&&{grayscaleIcon:true,reason:t('harbor.'+kind+'Facing')}),
-        ...(fixedShopFacing&&{grayscaleIcon:true,reason:t('harbor.shopSpaceBlocked')}),
       });
     });
   }
@@ -7974,7 +8562,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       parent.addChild(body, mask);
       body.mask = mask;
       retainedEstate.map = harborMountFn(body, {
-        getWorld: () => world, action, toast, refresh: requestRender, clock: progressClock,
+        getWorld: () => world, action, toast, sceneFloat, refresh: requestRender, clock: progressClock,
         resumeEdit, currentMap: () => estateMap, confirmGhost, confirmRetrieveHouse, openHouse,
         openShop: (ornament) => {
           if (!ornament || !isShopKind(ornament.kind)) return;
@@ -8000,7 +8588,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
             taskGuide.page = '商业';
             taskGuide.placing = false;
             taskGuide.tapped = undefined;
-            sceneVisit = { page: '商业', started: true, entryChecked: true, settledAt: undefined };
+            sceneVisit = { key: '商业', page: '商业', started: true, entryChecked: true, settledAt: undefined };
             go('商业');
           }
         },
@@ -8498,7 +9086,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (onboardingMount && !onboardingUnderModal) onboardingMount.layer.visible = !moving;
     if (!moving) {
       if (dialogDrawer) syncLinePreviews();
-      if (taskGuide && !taskGuideSpot) requestRender();
+      if ((taskGuide && !taskGuideSpot) || (isHouseCourseLockedNow() && !houseCourseSpot)) requestRender();
     }
   }
 
@@ -8601,9 +9189,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       drop(noticeNode);
       noticeNode = undefined;
     }
-    // Centered floats hold fully opaque for 1000 ms, then fade over 500 ms. Floats above the press
-    // fade while rising; touch ones stay a bit longer than mouse ones. Placement is fixed on the
-    // first frame, before which the float has not ended.
+    // Centered floats hold fully opaque for 1000 ms, then fade over 500 ms. In-scene spot floats
+    // and floats above the press fade while rising immediately; touch ones stay a bit longer than
+    // mouse ones. Placement is fixed on the first frame, before which the float has not ended.
     const floatHold = 1000;
     const floatFade = 500;
     const floatDuration = (source) => source.placement === 'middle' ? floatHold + floatFade :
@@ -8660,7 +9248,23 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         floatNode = { source: floating, layer, gradient, textHeight: floatNode.textHeight, padY };
       }
     }
-    if (floating.placement === 'press') {
+    if (floating.placement === 'spot') {
+      const safeLeft = (layout?.inset.left ?? 0) + 12;
+      const safeRight = Math.max(safeLeft + 1, frame.width - (layout?.inset.right ?? 0) - 12);
+      const safeTop = (layout?.inset.top ?? 0) + 60;
+      const safeBottom = Math.max(safeTop + 1, frame.height - (layout?.inset.bottom ?? 0) - 20);
+      const inSafe = Boolean(floating.at && floating.at.x >= safeLeft && floating.at.x <= safeRight &&
+        floating.at.y >= safeTop && floating.at.y <= safeBottom);
+      const anchor = inSafe ? floating.at : { x: (safeLeft + safeRight) / 2, y: (safeTop + safeBottom) / 2 };
+      const elapsed = Math.min(1, age / floatDuration(floating));
+      const minStartY = Math.min(safeTop + rise, Math.max(safeTop, safeBottom - floatNode.textHeight));
+      const maxStartY = Math.max(minStartY, safeBottom - floatNode.textHeight);
+      const startY = clamp(anchor.y - floatNode.textHeight / 2, minStartY, maxStartY);
+      const y = Math.max(safeTop - 8, startY - elapsed * rise);
+      const x = clamp(anchor.x - w / 2, 10, Math.max(10, frame.width - w - 10));
+      floatNode.layer.position.set(x + floatNode.shift, y);
+      floatNode.layer.alpha = 1 - elapsed;
+    } else if (floating.placement === 'press') {
       // A finger covers the pressed spot, so touch floats start well above it; mouse floats start
       // just above the cursor instead of on top of it.
       const elapsed = Math.min(1, age / floatDuration(floating));
@@ -8761,6 +9365,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       managerGenders: estateManagerGenders(world),
       roofColorOpen: Boolean(houseRoofColorDraft),
       roofColorValid: houseRoofColorDraft ? Boolean(getHouseInterior(world, houseRoofColorDraft.instanceId)) : false,
+      houseCourseLock: isHouseCourseLockedNow(),
+      houseCourseStep: activeHouseCourseStep(world)?.id ?? null,
     };
   }
 
@@ -8927,14 +9533,15 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       }
       const roofColorOpen = Boolean(houseRoofColorDraft && !estateMap.edit && !intro && !taskTalk &&
         !lesson && !onboardingShown() && !modal && !pendingModal && !navigationMenu);
-      if (!estateMap.edit && !roofColorOpen && !intro && !taskTalk && !lesson && !onboardingShown() && !modal && !pendingModal && !navigationMenu) {
+      const mapGuideNeedsBuild = Boolean(taskGuide && taskGuide.page === homePage && !taskGuide.placing);
+      if (!estateMap.edit && !roofColorOpen && !intro && !taskTalk && !lesson && (!onboardingShown() || mapGuideNeedsBuild) && !modal && !pendingModal && !navigationMenu) {
         const bw = Math.min(132, w);
         // 「产线」 above 「建造」 (same size, tone and gap as the build button's to the bottom edge):
         // opens the farming line page as the field building does.
         buttonAt(root, left + w - bw, bottom - 110, bw, 48, t('harbor.linesEntry'), () => openEstateSite('field'),
           { icon: 'harbor-lines', leadingIconSize: 34, tone: 'gold', compactLabel: true, labelSize: 17 });
         buttonAt(root, left + w - bw, bottom - 55, bw, 48, t('harbor.build'), () => openBuildMenu(),
-          { icon: 'harbor-build', leadingIconSize: 34, tone: 'gold', compactLabel: true, labelSize: 17, indicator: !!world.pendingLines?.length });
+          { icon: 'harbor-build', leadingIconSize: 34, tone: 'gold', compactLabel: true, labelSize: 17, indicator: !!world.pendingLines?.length, guide: 'map.build' });
       }
       if (estateMap.edit && !modal && !pendingModal && !navigationMenu) drawPlacementPanel(estateMap, left, w);
       else if (roofColorOpen) drawHouseRoofColorPanel(left, w);
@@ -9054,7 +9661,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     mountLeavingDrawers();
     if (!onboardingUnderModal) {
       onboardingMount = undefined;
-      if (hasWorld && (!activeHouse || taskTalk?.houseRobot)) drawOnboarding();
+      if (hasWorld && (!activeHouse || taskTalk?.houseRobot || taskTalk?.houseCourse || isHouseCourseLockedNow() || houseCoursePraisePending)) drawOnboarding();
     }
     positionDrawers(performance.now(), false);
     positionLeavingDrawers(performance.now(), Boolean(hasWorld && !document.hidden));
@@ -9239,6 +9846,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       return;
     }
     if (!centerConfirm.active) {
+      if (!rewardNotice.active && !openingBlocked() && onboardingShown() &&
+          (houseCourseSpot || taskTalk?.houseCourse || isHouseCourseLockedNow())) {
+        event.stopImmediatePropagation();
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        if (['Escape', 'Tab', 'Enter', ' '].includes(event.key)) event.preventDefault();
+        if (!event.repeat && (event.key === 'Enter' || event.key === ' ')) onboardingTap();
+        return;
+      }
       if (event.target !== app.canvas || openingBlocked() ||
           (!rewardNotice.active && event.key !== rewardDismissKey)) return;
       event.stopImmediatePropagation();
@@ -9408,6 +10023,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     releasePerformanceHud();
     centerConfirm.refresh();
     centerInput.refresh();
+    houseCourseTip = undefined;
     // A map chat line was picked in the old language; it closes instead of showing it.
     if (taskTalk?.mapChat) {
       taskTalk = undefined;
@@ -9513,6 +10129,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       if (taskGuide.lessonId) failedLessons.add(taskGuide.lessonId);
       endTaskGuide();
     }
+    // House purchase & decoration course lock sync & completion praise.
+    if (gameShown && !document.hidden) syncHouseCourse(now);
     // Guided play's trigger checkpoints (§4.2).
     if (gameShown && !document.hidden) syncLessonVisit(now);
     if (bannerFade !== bannerFadeTarget) {
@@ -9717,6 +10335,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     guideClosing = undefined;
     guideRunning = false;
     failedLessons.clear();
+    houseCourseAborted = false;
+    houseCourseMissingSince = null;
+    houseCourseSpokenChapters.clear();
+    houseCoursePendingSpeech = null;
+    houseCoursePraisePending = false;
+    houseCourseSpeaker = undefined;
+    houseCourseSpot = undefined;
+    houseCourseTip = undefined;
     managerConversations.clear();
     managerCandidates.clear();
     managerTapTimes.clear();

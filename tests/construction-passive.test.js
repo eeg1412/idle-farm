@@ -361,12 +361,13 @@ test('construction passive persists across sellFarm and is invariant to switchin
 
 test('house purchase scaling doubles per owned copy before applying construction passive discount', () => {
   const houseTiers = [
+    ['studioCabin', 1000n],
     ['villa', 50000n],
     ['villaLuxury', 100000n],
     ['villaPalace', 200000n],
   ];
 
-  // Verify scaled prices with construction discount across all 3 house kinds, owned counts 0..2, and affinity levels.
+  // Verify scaled prices with construction discount across all 4 house kinds, owned counts 0..2, and affinity levels.
   for (const [kind, base] of houseTiers) {
     for (const owned of [0n, 1n, 2n]) {
       const scaled = base * (1n << owned);

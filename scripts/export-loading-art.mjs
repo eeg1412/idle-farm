@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
 
 // Format conversion only. All visible artwork is independently drawn by imagegen.
@@ -11,14 +11,23 @@ const definitions = [
   // Approved close-up is already the intended art canvas: no historical padding.
   { name: 'managers', width: 1024, height: 1536, artWidth: 1024, artHeight: 1536, transparent: true },
   { name: 'logo', width: 1024, height: 400, artWidth: 940, artHeight: 376, transparent: true },
+  { name: 'logo-en-US', width: 1024, height: 400, artWidth: 940, artHeight: 376, transparent: true },
+  { name: 'logo-ja-JP', width: 1024, height: 400, artWidth: 940, artHeight: 376, transparent: true },
+  { name: 'logo-ko-KR', width: 1024, height: 400, artWidth: 940, artHeight: 376, transparent: true },
+  { name: 'logo-zh-TW', width: 1024, height: 400, artWidth: 940, artHeight: 376, transparent: true },
 ];
 await mkdir(outputRoot, { recursive: true });
 const records = [];
 const only = process.argv.find((value) => value.startsWith('--only='))?.slice(7);
+const onlySet = only ? new Set(only.split(',').map((value) => value.trim()).filter(Boolean)) : null;
 const previous = JSON.parse(await readFile(`${sourceRoot}/export-manifest.json`, 'utf8'));
 for (const definition of definitions) {
   const { name, width, height, artWidth, artHeight, transparent } = definition;
-  if (only && only !== name) { records.push(previous.layers.find((layer) => layer.name === name)); continue; }
+  if (onlySet && !onlySet.has(name)) {
+    const existing = previous.layers.find((layer) => layer.name === name);
+    if (existing) records.push(existing);
+    continue;
+  }
   const source = `${sourceRoot}/${name}.png`;
   const output = `${outputRoot}/${name}.webp`;
   const sourceBytes = await readFile(source);
@@ -43,6 +52,8 @@ for (const definition of definitions) {
   const { data, info } = await image.webp({ quality: 70, alphaQuality: 100, effort: 6 })
     .toBuffer({ resolveWithObject: true });
   await writeFile(output, data);
+  const promptPath = `${sourceRoot}/${name}.prompt.txt`;
+  const hasPrompt = await access(promptPath).then(() => true, () => false);
   records.push({
     name, source, output,
     sourceSize: [metadata.width, metadata.height], outputSize: [info.width, info.height],
@@ -53,7 +64,7 @@ for (const definition of definitions) {
     sourceSha256: createHash('sha256').update(sourceBytes).digest('hex'),
     outputSha256: createHash('sha256').update(data).digest('hex'),
     bytes: info.size,
-    prompt: `${sourceRoot}/${name}.prompt.txt`,
+    ...(hasPrompt ? { prompt: promptPath } : {}),
   });
 }
 await writeFile(`${sourceRoot}/export-manifest.json`, `${JSON.stringify({

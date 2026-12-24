@@ -27,6 +27,8 @@ import {
   furnitureById,
   houseLayouts,
   layoutDoorKeys,
+  roomContainsCell,
+  roomRects,
   type FurnitureDef,
   type HouseKind,
   type HouseLayoutDef,
@@ -199,6 +201,22 @@ function clamp(v: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, v))
 }
 
+function clampSpan(lo: number, hi: number, minSpan: number, maxBound: number): [number, number] {
+  const target = Math.min(minSpan, maxBound)
+  if (hi - lo >= target) return [lo, hi]
+  const mid = (lo + hi) / 2
+  let a = mid - target / 2
+  let b = mid + target / 2
+  if (a < 0) {
+    b = Math.min(maxBound, b - a)
+    a = 0
+  } else if (b > maxBound) {
+    a = Math.max(0, a - (b - maxBound))
+    b = maxBound
+  }
+  return [a, b]
+}
+
 function roomIndexAt(layout: HouseLayoutDef, x: number, z: number): number {
   const room = roomAtCell(
     layout,
@@ -369,11 +387,13 @@ function buildFloorGrid(layout: HouseLayoutDef): {
   // Map each cell to its room ID so interior room borders can stand out gently.
   const roomGrid: (string | null)[][] = Array.from({ length: D }, () => Array.from({ length: W }, () => null))
   for (const room of layout.rooms) {
-    for (let dz = 0; dz < room.d; dz++) {
-      for (let dx = 0; dx < room.w; dx++) {
-        const rx = room.x + dx
-        const rz = room.z + dz
-        if (rx >= 0 && rx < W && rz >= 0 && rz < D) roomGrid[rz][rx] = room.id
+    for (const rect of roomRects(room)) {
+      for (let dz = 0; dz < rect.d; dz++) {
+        for (let dx = 0; dx < rect.w; dx++) {
+          const rx = rect.x + dx
+          const rz = rect.z + dz
+          if (rx >= 0 && rx < W && rz >= 0 && rz < D) roomGrid[rz][rx] = room.id
+        }
       }
     }
   }
@@ -1069,6 +1089,7 @@ export class HouseInteriorScene {
   private robot: HouseRobotController | null = null
   private layoutEditMode = false
   private readonly robotHeadTmp = new T.Vector3()
+  private readonly projTmp = new T.Vector3()
   private readonly robotHeadScreen = { x: 0, y: 0, zoom: 1 }
   private readonly doorAngles = new Map<string, number>()
   private readonly doorShadowAngles = new Map<string, number>()
@@ -1915,6 +1936,185 @@ export class HouseInteriorScene {
     this.robotHeadScreen.y = y
     this.robotHeadScreen.zoom = this.zoom
     return this.robotHeadScreen
+  }
+
+  projectRoomBounds(
+    roomId: string,
+  ): { left: number; top: number; right: number; bottom: number } | null {
+    if (this.disposed || !this.prepared || this.w <= 0 || this.h <= 0) return null
+    const room = this.layout.rooms.find((r) => r.id === roomId)
+    if (!room) return null
+    this.camera.updateMatrixWorld()
+
+    const W = this.layout.width
+    const D = this.layout.depth
+    let minX = Infinity
+    let maxX = -Infinity
+    let minY = Infinity
+    let maxY = -Infinity
+
+    const include = (wx: number, wy: number, wz: number) => {
+      this.projTmp.set(wx, wy, wz).project(this.camera)
+      const sx = (this.projTmp.x * 0.5 + 0.5) * this.w
+      const sy = (-this.projTmp.y * 0.5 + 0.5) * this.h
+      if (!Number.isFinite(sx) || !Number.isFinite(sy)) return
+      if (sx < minX) minX = sx
+      if (sx > maxX) maxX = sx
+      if (sy < minY) minY = sy
+      if (sy > maxY) maxY = sy
+    }
+
+    for (const rect of roomRects(room)) {
+      const x0 = rect.x * cellSize - W
+      const x1 = (rect.x + rect.w) * cellSize - W
+      const z0 = rect.z * cellSize - D
+      const z1 = (rect.z + rect.d) * cellSize - D
+      include(x0, 0.05, z0)
+      include(x1, 0.05, z0)
+      include(x1, 0.05, z1)
+      include(x0, 0.05, z1)
+    }
+
+    if (!Number.isFinite(minX) || !Number.isFinite(minY)) return null
+    if (maxX <= 0 || minX >= this.w || maxY <= 0 || minY >= this.h) return null
+
+    let left = clamp(minX, 0, this.w)
+    let right = clamp(maxX, 0, this.w)
+    let top = clamp(minY, 0, this.h)
+    let bottom = clamp(maxY, 0, this.h)
+
+    const curW = right - left
+    const curH = bottom - top
+    const insetX = Math.max(0, Math.min(curW * 0.1, (curW - 64) / 2))
+    const insetY = Math.max(0, Math.min(curH * 0.1, (curH - 64) / 2))
+    left += insetX
+    right -= insetX
+    top += insetY
+    bottom -= insetY
+
+    ;[left, right] = clampSpan(left, right, 64, this.w)
+    ;[top, bottom] = clampSpan(top, bottom, 64, this.h)
+    return { left, top, right, bottom }
+  }
+
+  projectDoorBounds(
+    doorKey: string,
+  ): { left: number; top: number; right: number; bottom: number } | null {
+    if (this.disposed || !this.prepared || this.w <= 0 || this.h <= 0) return null
+    const door = this.layout.doors.find((d) => doorKeyOf(d) === doorKey)
+    if (!door) return null
+    this.camera.updateMatrixWorld()
+
+    const W = this.layout.width
+    const D = this.layout.depth
+    const uCenter =
+      door.axis === 'x' ? (door.x + 0.5) * cellSize - W : (door.z + 0.5) * cellSize - D
+    const wallCenter = door.axis === 'x' ? door.z * cellSize - D : door.x * cellSize - W
+    const halfSpan = cellSize * 0.5
+
+    let minX = Infinity
+    let maxX = -Infinity
+    let minY = Infinity
+    let maxY = -Infinity
+
+    const include = (wx: number, wy: number, wz: number) => {
+      this.projTmp.set(wx, wy, wz).project(this.camera)
+      const sx = (this.projTmp.x * 0.5 + 0.5) * this.w
+      const sy = (-this.projTmp.y * 0.5 + 0.5) * this.h
+      if (!Number.isFinite(sx) || !Number.isFinite(sy)) return
+      if (sx < minX) minX = sx
+      if (sx > maxX) maxX = sx
+      if (sy < minY) minY = sy
+      if (sy > maxY) maxY = sy
+    }
+
+    if (door.axis === 'x') {
+      include(uCenter, 1.8, wallCenter)
+      include(uCenter - halfSpan, 0.2, wallCenter)
+      include(uCenter + halfSpan, 0.2, wallCenter)
+      include(uCenter - halfSpan, 3.4, wallCenter)
+      include(uCenter + halfSpan, 3.4, wallCenter)
+    } else {
+      include(wallCenter, 1.8, uCenter)
+      include(wallCenter, 0.2, uCenter - halfSpan)
+      include(wallCenter, 0.2, uCenter + halfSpan)
+      include(wallCenter, 3.4, uCenter - halfSpan)
+      include(wallCenter, 3.4, uCenter + halfSpan)
+    }
+
+    if (!Number.isFinite(minX) || !Number.isFinite(minY)) return null
+    if (maxX <= 0 || minX >= this.w || maxY <= 0 || minY >= this.h) return null
+
+    let left = clamp(minX, 0, this.w)
+    let right = clamp(maxX, 0, this.w)
+    let top = clamp(minY, 0, this.h)
+    let bottom = clamp(maxY, 0, this.h)
+
+    ;[left, right] = clampSpan(left, right, 56, this.w)
+    ;[top, bottom] = clampSpan(top, bottom, 72, this.h)
+    return { left, top, right, bottom }
+  }
+
+  projectEditPreviewBounds(): { left: number; top: number; right: number; bottom: number } | null {
+    if (
+      this.disposed ||
+      !this.prepared ||
+      this.w <= 0 ||
+      this.h <= 0 ||
+      !this.editPreview ||
+      !this.previewModel
+    ) {
+      return null
+    }
+    const def = Object.hasOwn(furnitureById, this.editPreview.furnitureId)
+      ? furnitureById[this.editPreview.furnitureId]
+      : undefined
+    if (!def) return null
+
+    const root = this.previewModel.root
+    const prevY = root.position.y
+    root.position.y = def.layer === 'ceiling' ? 0 : 0.14
+    root.updateMatrixWorld(true)
+    const box = new T.Box3().setFromObject(root)
+    root.position.y = prevY
+    root.updateMatrixWorld(true)
+    if (box.isEmpty()) return null
+
+    this.camera.updateMatrixWorld()
+    let minX = Infinity
+    let maxX = -Infinity
+    let minY = Infinity
+    let maxY = -Infinity
+
+    const xs = [box.min.x, box.max.x]
+    const ys = [box.min.y, box.max.y]
+    const zs = [box.min.z, box.max.z]
+    for (const wx of xs) {
+      for (const wy of ys) {
+        for (const wz of zs) {
+          this.projTmp.set(wx, wy, wz).project(this.camera)
+          const sx = (this.projTmp.x * 0.5 + 0.5) * this.w
+          const sy = (-this.projTmp.y * 0.5 + 0.5) * this.h
+          if (!Number.isFinite(sx) || !Number.isFinite(sy)) continue
+          if (sx < minX) minX = sx
+          if (sx > maxX) maxX = sx
+          if (sy < minY) minY = sy
+          if (sy > maxY) maxY = sy
+        }
+      }
+    }
+
+    if (!Number.isFinite(minX) || !Number.isFinite(minY)) return null
+    if (maxX <= 0 || minX >= this.w || maxY <= 0 || minY >= this.h) return null
+
+    let left = clamp(minX - 6, 0, this.w)
+    let right = clamp(maxX + 6, 0, this.w)
+    let top = clamp(minY - 6, 0, this.h)
+    let bottom = clamp(maxY + 6, 0, this.h)
+
+    ;[left, right] = clampSpan(left, right, 56, this.w)
+    ;[top, bottom] = clampSpan(top, bottom, 56, this.h)
+    return { left, top, right, bottom }
   }
 
   setRobotTalking(active: boolean): void {
@@ -3014,38 +3214,62 @@ export class HouseInteriorScene {
     const W = this.layout.width
     const D = this.layout.depth
     const borderT = 0.14
+    const edgeInset = cellSize / 2 - borderT / 2
+    const hEdgeGeo = new T.PlaneGeometry(cellSize, borderT)
+    const vEdgeGeo = new T.PlaneGeometry(borderT, cellSize)
+    this.highlightGeos.push(hEdgeGeo, vEdgeGeo)
 
     for (const room of targetRooms) {
-      const rw = room.w * cellSize
-      const rd = room.d * cellSize
-      const cx = (room.x + room.w / 2) * cellSize - W
-      const cz = (room.z + room.d / 2) * cellSize - D
+      for (const rect of roomRects(room)) {
+        const rw = rect.w * cellSize
+        const rd = rect.d * cellSize
+        const rcx = (rect.x + rect.w / 2) * cellSize - W
+        const rcz = (rect.z + rect.d / 2) * cellSize - D
 
-      const fillGeo = new T.PlaneGeometry(Math.max(0.2, rw - borderT), Math.max(0.2, rd - borderT))
-      this.highlightGeos.push(fillGeo)
-      const fill = new T.Mesh(fillGeo, this.highlightFillMat)
-      fill.rotation.x = -HALF_PI
-      fill.position.set(cx, 0.025, cz)
-      fill.renderOrder = 7
-      this.highlightGroup.add(fill)
+        const fillGeo = new T.PlaneGeometry(rw, rd)
+        this.highlightGeos.push(fillGeo)
+        const fill = new T.Mesh(fillGeo, this.highlightFillMat)
+        fill.rotation.x = -HALF_PI
+        fill.position.set(rcx, 0.025, rcz)
+        fill.renderOrder = 7
+        this.highlightGroup.add(fill)
 
-      const hGeo = new T.PlaneGeometry(rw, borderT)
-      const vGeo = new T.PlaneGeometry(borderT, Math.max(0.1, rd - borderT * 2))
-      this.highlightGeos.push(hGeo, vGeo)
-
-      for (const sz of [-1, 1]) {
-        const bar = new T.Mesh(hGeo, this.highlightBorderMat)
-        bar.rotation.x = -HALF_PI
-        bar.position.set(cx, 0.031, cz + sz * (rd / 2 - borderT / 2))
-        bar.renderOrder = 8
-        this.highlightGroup.add(bar)
-      }
-      for (const sx of [-1, 1]) {
-        const bar = new T.Mesh(vGeo, this.highlightBorderMat)
-        bar.rotation.x = -HALF_PI
-        bar.position.set(cx + sx * (rw / 2 - borderT / 2), 0.031, cz)
-        bar.renderOrder = 8
-        this.highlightGroup.add(bar)
+        for (let dz = 0; dz < rect.d; dz++) {
+          const cz = rect.z + dz
+          const wz = (cz + 0.5) * cellSize - D
+          for (let dx = 0; dx < rect.w; dx++) {
+            const cx = rect.x + dx
+            const wx = (cx + 0.5) * cellSize - W
+            if (!roomContainsCell(room, cx, cz - 1)) {
+              const bar = new T.Mesh(hEdgeGeo, this.highlightBorderMat)
+              bar.rotation.x = -HALF_PI
+              bar.position.set(wx, 0.031, wz - edgeInset)
+              bar.renderOrder = 8
+              this.highlightGroup.add(bar)
+            }
+            if (!roomContainsCell(room, cx, cz + 1)) {
+              const bar = new T.Mesh(hEdgeGeo, this.highlightBorderMat)
+              bar.rotation.x = -HALF_PI
+              bar.position.set(wx, 0.031, wz + edgeInset)
+              bar.renderOrder = 8
+              this.highlightGroup.add(bar)
+            }
+            if (!roomContainsCell(room, cx - 1, cz)) {
+              const bar = new T.Mesh(vEdgeGeo, this.highlightBorderMat)
+              bar.rotation.x = -HALF_PI
+              bar.position.set(wx - edgeInset, 0.031, wz)
+              bar.renderOrder = 8
+              this.highlightGroup.add(bar)
+            }
+            if (!roomContainsCell(room, cx + 1, cz)) {
+              const bar = new T.Mesh(vEdgeGeo, this.highlightBorderMat)
+              bar.rotation.x = -HALF_PI
+              bar.position.set(wx + edgeInset, 0.031, wz)
+              bar.renderOrder = 8
+              this.highlightGroup.add(bar)
+            }
+          }
+        }
       }
     }
   }

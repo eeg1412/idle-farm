@@ -1,5 +1,5 @@
 import * as T from 'three'
-import type { HouseLayoutDef } from '../../game/house-catalog.ts'
+import { roomRects, type HouseLayoutDef } from '../../game/house-catalog.ts'
 import { RoomLightVolume, volumeFacings, volumeLevelHeight, volumeLevels } from './light-volume.ts'
 import { RoomShadows, shadowFar, shadowNear } from './room-shadows.ts'
 
@@ -84,9 +84,13 @@ export class RoomLighting {
     this.rowLength = width * channels
     this.data = new Float32Array(this.rowLength * height)
     rooms.forEach((room, index) => {
-      for (let z = room.z; z < room.z + room.d; z++) {
-        for (let x = room.x; x < room.x + room.w; x++) {
-          this.data[(rooms.length + z) * this.rowLength + x * channels] = index
+      for (const rect of roomRects(room)) {
+        for (let z = rect.z; z < rect.z + rect.d; z++) {
+          if (z < 0 || z >= layout.depth) continue
+          for (let x = rect.x; x < rect.x + rect.w; x++) {
+            if (x < 0 || x >= layout.width) continue
+            this.data[(rooms.length + z) * this.rowLength + x * channels] = index
+          }
         }
       }
     })
@@ -180,6 +184,7 @@ function lampDeclarations(layout: HouseLayoutDef, columns: number, rows: number)
 uniform highp sampler2D uRoomLamps;
 uniform highp sampler3D uRoomVolume;
 const vec2 roomHouseHalf = vec2( ${float(width)}, ${float(depth)} );
+const ivec2 roomGridMax = ivec2( ${width - 1}, ${depth - 1} );
 
 float interiorRectMask( vec4 bounds, vec2 worldXZ ) {
   float mx = smoothstep( bounds.x - 0.02, bounds.x + 0.06, worldXZ.x )
@@ -189,10 +194,30 @@ float interiorRectMask( vec4 bounds, vec2 worldXZ ) {
   return mx * mz;
 }
 
-int roomLampRow( vec2 worldXZ ) {
-  vec2 cell = floor( ( worldXZ + roomHouseHalf ) / ${float(cellSize)} );
-  cell = clamp( cell, vec2( 0.0 ), vec2( ${float(width - 1)}, ${float(depth - 1)} ) );
-  return int( texelFetch( uRoomLamps, ivec2( int( cell.x ), ${rooms.length} + int( cell.y ) ), 0 ).r + 0.5 );
+int roomLampRowAtCell( ivec2 cell ) {
+  return int( texelFetch( uRoomLamps, ivec2( cell.x, ${rooms.length} + cell.y ), 0 ).r + 0.5 );
+}
+
+vec4 roomCellWallBounds( ivec2 cell, int row ) {
+  vec2 cellMin = vec2( cell ) * ${float(cellSize)} - roomHouseHalf;
+  vec2 cellMax = cellMin + ${float(cellSize)};
+  float minX = cell.x == 0
+    ? cellMin.x - 0.1
+    : ( roomLampRowAtCell( cell + ivec2( -1, 0 ) ) != row ? cellMin.x : -1e4 );
+  float minZ = cell.y == 0
+    ? cellMin.y - 0.1
+    : ( roomLampRowAtCell( cell + ivec2( 0, -1 ) ) != row ? cellMin.y : -1e4 );
+  float maxX = cell.x == ${width - 1}
+    ? cellMax.x + 0.1
+    : ( roomLampRowAtCell( cell + ivec2( 1, 0 ) ) != row ? cellMax.x : 1e4 );
+  float maxZ = cell.y == ${depth - 1}
+    ? cellMax.y + 0.1
+    : ( roomLampRowAtCell( cell + ivec2( 0, 1 ) ) != row ? cellMax.y : 1e4 );
+  return vec4( minX, minZ, maxX, maxZ );
+}
+
+float interiorCellMask( ivec2 cell, int row, vec2 worldXZ ) {
+  return interiorRectMask( roomCellWallBounds( cell, row ), worldXZ );
 }
 
 vec3 roomBounceIrradiance( vec3 bounce, float worldNormalY ) {
@@ -234,10 +259,10 @@ export function roomLampChunk(clipped: boolean): string {
   return /* glsl */ `
 vec3 roomIrradiance = vec3( 0.0 );
 float roomPeak = 0.0;
-int roomRow = roomLampRow( vInteriorWorldPos.xz );
-vec4 roomRect = texelFetch( uRoomLamps, ivec2( 0, roomRow ), 0 );
+ivec2 roomCell = clamp( ivec2( floor( ( vInteriorWorldPos.xz + roomHouseHalf ) / ${float(cellSize)} ) ), ivec2( 0 ), roomGridMax );
+int roomRow = roomLampRowAtCell( roomCell );
 vec4 roomTone = texelFetch( uRoomLamps, ivec2( 1, roomRow ), 0 );
-float roomMask = ${clipped ? 'interiorRectMask( roomRect, vInteriorWorldPos.xz )' : '1.0'};
+float roomMask = ${clipped ? 'interiorCellMask( roomCell, roomRow, vInteriorWorldPos.xz )' : '1.0'};
 vec3 roomBounce = roomTone.rgb * roomMask;
 #if defined( RE_Direct )
 if ( roomMask > 0.0 ) {
@@ -269,7 +294,8 @@ if ( roomMask > 0.0 ) {
 
   if ( roomLampTile.w > 0.5 ) {
     // Filtering must not reach the voxels of the room behind the wall.
-    vec2 volumeXZ = clamp( vInteriorWorldPos.xz, roomRect.xy + 0.125, roomRect.zw - 0.125 );
+    vec4 roomWallBounds = roomCellWallBounds( roomCell, roomRow );
+    vec2 volumeXZ = clamp( vInteriorWorldPos.xz, roomWallBounds.xy + 0.125, roomWallBounds.zw - 0.125 );
     vec2 volumeUv = volumeXZ / ( 2.0 * roomHouseHalf ) + 0.5;
     float volumeLayer = clamp( vInteriorWorldPos.y / ${float(volumeLevelHeight)} + 0.5, 0.5, ${float(volumeLevels - 0.5)} );
     vec4 facingX = roomVolumeTexel( volumeUv, volumeLayer, roomNormal.x < 0.0 ? 1.0 : 0.0 );

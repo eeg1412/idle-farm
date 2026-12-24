@@ -13,6 +13,7 @@ import {
   shopUnitPrice,
   type ShopRestockStrategy,
 } from '../game/commerce.ts';
+import { countDecorations, decorationQuote } from '../game/decoration-economy.ts';
 import { marketRate } from '../game/market.ts';
 import {
   isShopKind,
@@ -161,6 +162,9 @@ function renderShopList(ui, placedSet: ReadonlySet<ShopKind>) {
     asideNoWrap: true,
   });
 
+  const placedCounts = countDecorations(ui.w.decorations ?? []);
+  const shells: bigint = ui.w.decorationShells ?? 0n;
+
   ui.scrollList(shopKinds, (cell, kind) => {
     const def = shopDefinitions[kind];
     const placed = placedSet.has(kind);
@@ -217,10 +221,17 @@ function renderShopList(ui, placedSet: ReadonlySet<ShopKind>) {
             { tone: 'plain', guide: `commerce:open:${kind}` },
           );
         } else {
+          const quote = decorationQuote(ui.w, kind, null, placedCounts);
+          const affordable = shells >= quote.cost;
           footer.button(
-            t('commerce.actions.goBuild'),
+            t(affordable ? 'commerce.actions.goBuild' : 'harbor.shellShort'),
             () => ui.openBuildCommerce?.(kind),
-            { tone: 'gold', guide: `commerce:build:${kind}` },
+            {
+              tone: 'gold',
+              disabled: !affordable,
+              reason: affordable ? undefined : shellShortfallReason(quote.cost, shells),
+              guide: `commerce:build:${kind}`,
+            },
           );
         }
       },

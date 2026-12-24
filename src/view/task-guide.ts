@@ -62,8 +62,12 @@ const researchTasks = new Set(['firstTech', 'delegationTech']);
 const orderTasks = { firstOrder: false, firstChallenge: true };
 const capsuleTasks = new Set(['firstCapsule']);
 const commerceTasks = new Set(['firstShopBuild', 'firstShopRestock', 'firstShopSale', 'firstShopUpgrade']);
+const houseTasks = new Set(['firstHouseBuild', 'firstHouseSurface', 'firstHouseFurnish', 'firstHouseComplete']);
 // §5.14: tasks whose 「前往」 only speaks, on any page.
-const spokenTasks = new Set(['orderPlan', 'firstGift', 'firstReturnGift', 'firstSurprise', 'newFarm']);
+const spokenTasks = new Set([
+  'orderPlan', 'firstGift', 'firstReturnGift', 'firstSurprise', 'newFarm',
+  'firstHouseSurface', 'firstHouseFurnish', 'firstHouseComplete',
+]);
 
 // Map site of each page that has a building on the estate map (canvas-ui.ts estateDestinations).
 const pageSites = {
@@ -76,7 +80,7 @@ const lessonRoles = {
   field: 'field', processing: 'processing', refining: 'refining', orders: 'orders', upgrade: 'field',
   livestock: 'livestock', fish: 'fish', mine: 'mine', capsule: 'tasks', expedition: 'merchant',
   merchantTrade: 'merchant', market: 'warehouse', tech: 'research', sellFarm: 'estate', research: 'research',
-  commerce: 'commerce',
+  commerce: 'commerce', house: 'construction',
 };
 // Destination page of each lesson; capsule follows its target kinds (lessonPage).
 const lessonPages = {
@@ -431,6 +435,15 @@ function commerceTaskChain(world, taskId) {
   return null;
 }
 
+export function houseBuyGuideChain() {
+  return [
+    step('map.confirmPlace', 'placeCabin'),
+    step('build.decor.studioCabin', 'pickCabin'),
+    step('build.tab.house', 'tabHouse', { gate: true }),
+    step('map.build', 'openBuild'),
+  ];
+}
+
 // The guide chain of `taskId` on `page` (the page the task's 「前往」 reached), `focus` being that
 // navigation's { tab, id, slot, source }. Null when the task has no deep-button guide there (§5.14).
 export function taskGuideChain(world, taskId, page, focus = {}) {
@@ -464,6 +477,7 @@ export function taskGuideChain(world, taskId, page, focus = {}) {
   if (taskId === 'firstExpedition') return expeditionChain(playGuideTarget(world, 'expedition'));
   if (taskId === 'merchantTrade') return playGuideTarget(world, 'merchantTrade') ? merchantSellChain() : null;
   if (commerceTasks.has(taskId)) return page === '商业' ? commerceTaskChain(world, taskId) : null;
+  if (taskId === 'firstHouseBuild') return page === '庄园' && placeable(world) ? houseBuyGuideChain() : null;
   if (researchTasks.has(taskId)) return techChain(world);
   return null;
 }
@@ -490,6 +504,7 @@ export function lessonGuideChain(world, lessonId, target, page) {
     case 'sellFarm': return farmSaleChain();
     case 'research': return researchChain();
     case 'commerce': return commerceLessonChain(target);
+    case 'house': return target.mode === 'buy' && placeable(world) ? houseBuyGuideChain() : null;
     default: return null;
   }
 }
@@ -516,6 +531,7 @@ export function lessonTalkKey(lessonId, target) {
   if (lessonId === 'orders') return target?.step === 'accept' ? 'ordersAccept' : 'ordersDeliver';
   if (lessonId === 'expedition') return target?.step === 'claim' ? 'expeditionClaim' : 'expeditionStart';
   if (lessonId === 'commerce') return target?.mode === 'build' ? 'commerceBuild' : 'commerceRestock';
+  if (lessonId === 'house') return target?.mode === 'decorate' ? 'houseEnter' : 'houseBuy';
   return lessonId;
 }
 
@@ -537,5 +553,6 @@ export function lessonTriggerPages(lessonId) {
 export function taskGuideRole(taskId, page) {
   if (capsuleTasks.has(taskId)) return 'tasks';
   if (commerceTasks.has(taskId) && page === '商业') return 'commerce';
+  if (houseTasks.has(taskId)) return 'construction';
   return managerPages[page];
 }

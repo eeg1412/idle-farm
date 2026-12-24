@@ -129,6 +129,30 @@ export default {
       // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
       condition: "Chạm mở {target} hòm gỗ treo bóng bay trên Bản đồ",
     },
+    firstHouseBuild: {
+      // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
+      title: "Mua nhà",
+      // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Xây và đặt {target} căn nhà",
+    },
+    firstHouseSurface: {
+      // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
+      title: "Đổi nội thất",
+      // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Mở khóa và áp dụng sàn, tường cùng cửa trong (đủ {target} loại)",
+    },
+    firstHouseFurnish: {
+      // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
+      title: "Sắm đồ nhà",
+      // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Bày đủ {target} món nội thất sinh hoạt thiết yếu trong nhà",
+    },
+    firstHouseComplete: {
+      // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
+      title: "Tổ ấm mới",
+      // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Hoàn thành toàn bộ {target} nhiệm vụ an cư",
+    },
     orders10: {
       // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
       title: "10 đơn hàng",
@@ -1117,5 +1141,7 @@ export default {
     orders: 'Đơn hàng',
     // 用途：研究页经营改良商业分组名称（约 56px，15px 字）｜上限：全角 3／半角 6
     commerce: 'Thương mại',
+    // 用途：任务卡房屋支线分组名（约 56px，15px 字）｜上限：全角 3／半角 6
+    '房屋': 'Nhà ở',
   },
 };

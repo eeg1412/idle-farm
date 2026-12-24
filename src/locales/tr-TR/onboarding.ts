@@ -54,9 +54,9 @@ export default {
     },
     firstChallenge: {
       // 用途：支线任务 firstChallenge「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Her mamulde ilk 「Meydan Okuma」 teslimine Zaman Kapsülü var!",
+      female: '「Meydan Okuma」 teslim edersen hem Araştırma Puanı hem platin sikke alırsın, çok kârlı!',
       // 用途：支线任务 firstChallenge「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Her mamulde ilk 「Meydan Okuma」 teslimi Zaman Kapsülü verir.",
+      male: '「Meydan Okuma」 teslim ettiğinde Altın yanında Araştırma Puanı ve platin sikke de kazanırsın.',
     },
     firstExpedition: {
       // 用途：支线任务 firstExpedition「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
@@ -99,6 +99,30 @@ export default {
       female: "Haritada balonlu sandığı aç, içinde ufak bir hediye var!",
       // 用途：支线任务 firstSurprise「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
       male: "Haritada süzülen balonlu sandığa dokunup hediyeni al.",
+    },
+    firstHouseBuild: {
+      // 用途：支线任务 firstHouseBuild「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "「İnşa et」 menüsünden 「Evler」 sekmesine geç, bir 「Stüdyo ev」 alıp haritaya koy!",
+      // 用途：支线任务 firstHouseBuild「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "「İnşa et」 altında 「Evler」 sekmesinden bir 「Stüdyo ev」 alıp haritaya yerleştir.",
+    },
+    firstHouseSurface: {
+      // 用途：支线任务 firstHouseSurface「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Eve girip 「Dekore et」 aç, yeni 「Zemin」, 「Duvar」 ve 「Kapılar」 uygula!",
+      // 用途：支线任务 firstHouseSurface「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Eve girip 「Dekore et」 üzerinden yeni 「Zemin」, 「Duvar」 ve 「Kapılar」 uygula.",
+    },
+    firstHouseFurnish: {
+      // 用途：支线任务 firstHouseFurnish「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "「Dekore et」 ile evin içine 8 temel yaşam mobilyasını yerleştir, evin hemen canlanır!",
+      // 用途：支线任务 firstHouseFurnish「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "「Dekore et」 açıp evin içine 8 temel yaşam mobilyasının tamamını yerleştir.",
+    },
+    firstHouseComplete: {
+      // 用途：支线任务 firstHouseComplete「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "3 yerleşme görevini de tamamla, 1.000 platin sikke ödülü kap!",
+      // 用途：支线任务 firstHouseComplete「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Tüm 3 yerleşme görevini tamamlayınca 1.000 platin sikke ödül kazanırsın.",
     },
     firstHarvest: {
       // 用途：任务 firstHarvest 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -336,9 +360,9 @@ export default {
     },
     firstShopUpgrade: {
       // 用途：商业支线任务 firstShopUpgrade「？」讲解（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
-      female: '「Dükkanı Gör」 de, süs kabuğuyla 「Stok Yükselt」 veya 「Pazarlama」 yükselt!',
+      female: '「Dükkanı Gör」 de, platin sikkeyle 「Stok Yükselt」 veya 「Pazarlama」 yükselt!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: '「Dükkanı Gör」 ile dükkanı aç, süs kabuğuyla 「Stok Yükselt」 ya da 「Pazarlama」 yükselt.',
+      male: '「Dükkanı Gör」 ile dükkanı aç, platin sikkeyle 「Stok Yükselt」 ya da 「Pazarlama」 yükselt.',
     },
   },
   // 畜牧／水产／矿业支线任务（livestockIntro、buildLivestock、collectLivestock 及鱼塘、矿洞同类任务）的「？」讲解，

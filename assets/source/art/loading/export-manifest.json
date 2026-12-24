@@ -1,6 +1,6 @@
 {
   "generator": "built-in image_gen.imagegen",
-  "command": "node scripts/export-loading-art.mjs --only=managers",
+  "command": "node scripts/export-loading-art.mjs --only=logo-en-US,logo-ja-JP,logo-ko-KR,logo-zh-TW",
   "generationRecord": "assets/source/art/loading/generation.json",
   "referenceRecord": "assets/source/art/loading/references.json",
   "layers": [
@@ -96,6 +96,126 @@
       "outputSha256": "feac002f24120b11b1071c2a9523b81e76aec511fb74cb3f944d49d35a60f488",
       "bytes": 43788,
       "prompt": "assets/source/art/loading/logo.prompt.txt"
+    },
+    {
+      "name": "logo-en-US",
+      "source": "assets/source/art/loading/logo-en-US.png",
+      "output": "public/art/loading/logo-en-US.webp",
+      "sourceSize": [
+        1983,
+        793
+      ],
+      "outputSize": [
+        1024,
+        400
+      ],
+      "sourceHasAlpha": true,
+      "alphaPreserved": true,
+      "artSize": [
+        940,
+        376
+      ],
+      "padding": [
+        42,
+        12
+      ],
+      "sampling": "nearest",
+      "fit": "contain",
+      "quality": 70,
+      "alphaQuality": 100,
+      "sourceSha256": "f96cfca0ab9a57600840f776afc47a9929b11f86dc76704f71f9b5d9ef2e3a3b",
+      "outputSha256": "c042536383ffb27244253d5a8b561b49877528a085cd1ccc20fe7e6b4398b5bd",
+      "bytes": 30192
+    },
+    {
+      "name": "logo-ja-JP",
+      "source": "assets/source/art/loading/logo-ja-JP.png",
+      "output": "public/art/loading/logo-ja-JP.webp",
+      "sourceSize": [
+        1983,
+        793
+      ],
+      "outputSize": [
+        1024,
+        400
+      ],
+      "sourceHasAlpha": true,
+      "alphaPreserved": true,
+      "artSize": [
+        940,
+        376
+      ],
+      "padding": [
+        42,
+        12
+      ],
+      "sampling": "nearest",
+      "fit": "contain",
+      "quality": 70,
+      "alphaQuality": 100,
+      "sourceSha256": "d810b29c6930a319ab2b267961a1784f8b37e60d403674526a788df78c5bd032",
+      "outputSha256": "39071d94ef129fa0d6deb3b0ee3cc504a7b99063d8d4649cf13f5dacbcf56b12",
+      "bytes": 37258
+    },
+    {
+      "name": "logo-ko-KR",
+      "source": "assets/source/art/loading/logo-ko-KR.png",
+      "output": "public/art/loading/logo-ko-KR.webp",
+      "sourceSize": [
+        1983,
+        793
+      ],
+      "outputSize": [
+        1024,
+        400
+      ],
+      "sourceHasAlpha": true,
+      "alphaPreserved": true,
+      "artSize": [
+        940,
+        376
+      ],
+      "padding": [
+        42,
+        12
+      ],
+      "sampling": "nearest",
+      "fit": "contain",
+      "quality": 70,
+      "alphaQuality": 100,
+      "sourceSha256": "5f227753dd2d1a1320f9ea106debab1f3f11ed825b777c4e0aea728a158e623b",
+      "outputSha256": "9c69a1caad90ea953aa0d3fdf445c05deec2368a534b86ba1b8fcd9e5d2b3be5",
+      "bytes": 36664
+    },
+    {
+      "name": "logo-zh-TW",
+      "source": "assets/source/art/loading/logo-zh-TW.png",
+      "output": "public/art/loading/logo-zh-TW.webp",
+      "sourceSize": [
+        1983,
+        793
+      ],
+      "outputSize": [
+        1024,
+        400
+      ],
+      "sourceHasAlpha": true,
+      "alphaPreserved": true,
+      "artSize": [
+        940,
+        376
+      ],
+      "padding": [
+        42,
+        12
+      ],
+      "sampling": "nearest",
+      "fit": "contain",
+      "quality": 70,
+      "alphaQuality": 100,
+      "sourceSha256": "0d2c7a7b265c18d133cf20ea0fe841e3488d373cc0811e401c4baa75c22519c6",
+      "outputSha256": "e12ca2163f9316227915eb6d20fc23125083034e60343e8787151459aef93eb3",
+      "bytes": 37460
     }
   ]
 }

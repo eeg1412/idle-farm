@@ -35,11 +35,13 @@ python3 scripts/export-item-icons.py --check
 
 建筑牌匾上的图标使用绘图技能制作。三维模型负责牌框、底板、支座与灯具，牌面图案使用绘制的透明贴图，随建筑转向。旅店的深蓝牌面使用[蓝床与金色弯月图标](../public/ui-icons/inn-sign.webp)，由 [2×2 透明原画](../assets/source/ui-icons/raw/inn-sign-moon.png) 的左上格裁切，见[绘图提示词与裁切参数](../assets/source/ui-icons/inn-sign-moon-prompt.txt)和[审图记录](art-reviews/inn-sign.md)。缺少停车场时另在屋顶上方显示 [needs-parking.webp](../public/ui-icons/needs-parking.webp)，显示尺寸随镜头缩放。
 
-装饰贝按用户指定的 64×64 像素使用独立[透明 PNG](../assets/source/ui-icons/raw/decoration-shell.png)，以 sharp 无损转换为 [WebP](../public/ui-icons/decoration-shell.webp)。订单、建造和交付反馈共用 `decoration-shell` 键。见[图标审阅](art-reviews/2026-12-19-decoration-shell.md)。
+铂金币（原装饰贝）参考 `public/ui-icons/coin.webp` 的像素画风绘制 1024×1024 独立[透明 PNG](../assets/source/ui-icons/raw/platinum-coin.png)（提示词见[platinum-coin-prompt.txt](../assets/source/ui-icons/platinum-coin-prompt.txt)），按 79px 视觉直径居中对齐并经 sharp 无损导出为 96×96 [WebP](../public/ui-icons/decoration-shell.webp)。订单、建造、商业升级、室内装修与交付反馈继续共用 `decoration-shell` 键。见[图标审阅](art-reviews/2026-12-24-platinum-coin.md)（历史装饰贝版本见[旧图标审阅](art-reviews/2026-12-19-decoration-shell.md)）。
 
 大地图「产线」按钮使用 [harbor-lines.webp](../public/ui-icons/harbor-lines.webp)，与「建造」共用 34 逻辑像素的前置图标尺寸。取[透明原画](../assets/source/ui-icons/raw/harbor-lines.png)左上格，单独导出用 `node scripts/export-harbor-icons.mjs lines`。见[绘图提示词](../assets/source/ui-icons/harbor-lines-prompt.txt)与[金色底图标对照记录](art-reviews/2026-12-19-harbor-lines.md)。
 
 房屋三维室内场景操作与装修按钮使用 11 张 96×96 透明 WebP 图标（`public/ui-icons/house-{exit,decorate,rotate-left,rotate-right,wall-full,wall-half,wall-low,reset-view,light-on,light-off,apply-all}.webp`，质量 70，Alpha 质量 100），分别由三张 1024×1024 透明 2×2 原图 [house-icons-1.png](../assets/source/ui-icons/raw/house-icons-1.png)、[house-icons-2.png](../assets/source/ui-icons/raw/house-icons-2.png)、[house-icons-3.png](../assets/source/ui-icons/raw/house-icons-3.png) 裁切导出（第三张右下格留空不导出）。大地图点击已摆放房屋弹出的操作气泡包含编辑与移动（`public/ui-icons/harbor-house-edit.webp`）、进入室内（`public/ui-icons/harbor-house-enter.webp`）、屋顶换色（`public/ui-icons/harbor-house-roof-color.webp`）等 96×96 透明 WebP 图标（质量 70，Alpha 质量 100）：前两张由 1024×1024 透明 2×2 原图 [house-map-actions.png](../assets/source/ui-icons/raw/house-map-actions.png) 的左上格与右上格裁切导出（下排两格留空不导出），单独导出命令为 `node scripts/export-harbor-icons.mjs house-map-actions`；屋顶换色图标由 1024×1024 透明 2×2 原图 [house-roof-color.png](../assets/source/ui-icons/raw/house-roof-color.png) 的左上格裁切导出（其余三格留空不导出），单独导出命令为 `node scripts/export-harbor-icons.mjs house-roof-color`；以上均归入整组导出命令 `node scripts/export-harbor-icons.mjs house`。提示词与归一化参数分别见[室内图标提示词](../assets/source/ui-icons/house-icons-prompt.txt)、[房屋气泡图标提示词](../assets/source/ui-icons/house-map-actions-prompt.txt)与[屋顶换色图标提示词](../assets/source/ui-icons/house-roof-color-prompt.txt)，审图记录见[室内界面图标审阅](art-reviews/2026-12-21-house-interior-icons.md)、[房屋气泡图标与加载背景审阅](art-reviews/2026-12-21-house-bubble-and-loading-art.md)与[房屋屋顶换色气泡图标审阅](art-reviews/2026-12-23-house-roof-color-icon.md)。
+
+房屋玩法入门任务使用 4 张 96×96 透明 WebP 像素风任务图标（质量 70，Alpha 质量 100）：`public/ui-icons/objectives/firstHouseBuild.webp`（左上格）、`public/ui-icons/objectives/firstHouseSurface.webp`（右上格）、`public/ui-icons/objectives/firstHouseFurnish.webp`（左下格）与 `public/ui-icons/objectives/firstHouseComplete.webp`（右下格），均由 1024×1024 原生透明 2×2 RGBA PNG 原图 [house-objectives.png](../assets/source/ui-icons/raw/house-objectives.png) 按各象限非透明包围盒（`alpha >= 16`）直接裁切并等比缩放至 84×84 内居中合成导出，不进行抠图、色键或通道改写。
 
 大地图选中产线虚影后，底栏删除按钮使用 `public/ui-icons/harbor-delete.webp`，与取消按钮同组加载。图标为 96×96 透明红色像素垃圾桶，桶盖带提手，桶身有三道竖槽。取自透明 2×2 原图 `assets/source/ui-icons/raw/harbor-delete.png` 的左上格，提示词见 `assets/source/ui-icons/harbor-delete-prompt.txt`。单独导出用 `node scripts/export-harbor-icons.mjs delete`，随操作图标整组导出用 `node scripts/export-harbor-icons.mjs actions`。见[原图、发布图与底栏尺寸对照](art-reviews/2026-12-17-harbor-delete.md)。
 
@@ -128,7 +130,7 @@ L02 仓库牛奶使用奶桶图：规范透明 96px PNG 持久保存在 `assets/
 
 ## 管理员场景 CG 开屏
 
-运行素材为 `public/art/loading/scenes/{role}-{gender}.webp` 共 26 张竖版完整人物场景 CG（1024×1536）、`public/art/loading/scenes-landscape/{role}-{gender}.webp` 共 26 张横版场景 CG（2048×1152，与竖版同角色同场景）与原 `public/art/loading/logo.webp`。建造管理员的两幅横版图由相应竖图扩画，其他横版图取自分支 `responsive-dev` 提交 dff06444，manifest 中每个场景的 `landscape` 字段登记其路径、尺寸与 faceBounds，faceBounds 状态为 `estimated`（估算值，未逐张实测）。人物与环境绘在同一张画中，按当前立绘和角色性格设计工作动作。各幅独立使用内置绘图生成，源文件位于 `assets/source/art/loading/solo/{role}/`。订单中心两张场景采用 nearest 采样，其余开屏图和 Logo 沿用 linear 采样。
+运行素材为 `public/art/loading/scenes/{role}-{gender}.webp` 共 26 张竖版完整人物场景 CG（1024×1536）、`public/art/loading/scenes-landscape/{role}-{gender}.webp` 共 26 张横版场景 CG（2048×1152，与竖版同角色同场景）与 5 张多语言 Logo（1024×400 透明 WebP：简体中文 `public/art/loading/logo.webp`、繁体中文 `public/art/loading/logo-zh-TW.webp`、英文 `public/art/loading/logo-en-US.webp`、日文 `public/art/loading/logo-ja-JP.webp`、韩文 `public/art/loading/logo-ko-KR.webp`；其余未匹配语言默认使用英文 Logo `public/art/loading/logo-en-US.webp`）。建造管理员的两幅横版图由相应竖图扩画，其他横版图取自分支 `responsive-dev` 提交 dff06444，manifest 中每个场景的 `landscape` 字段登记其路径、尺寸与 faceBounds，faceBounds 状态为 `estimated`（估算值，未逐张实测）。人物与环境绘在同一张画中，按当前立绘和角色性格设计工作动作。各幅独立使用内置绘图生成，源文件位于 `assets/source/art/loading/solo/{role}/`。订单中心两张场景采用 nearest 采样，其余开屏图和 Logo 沿用 linear 采样。
 
 每次启动等存档恢复或新档建立后，从 13 个岗位各自已选形象中均匀选一张并锁定。新档按 `managerDefaultGenders` 默认七女六男，订单中心选男性；旧档保留已有岗位选择，缺订单岗位时补男性，缺建造岗位时补女性。只加载抽中角色的 CG 和 Logo，与当前可见页面资源并行：视口宽不小于高时加载横版，否则加载竖版；只有首次请求的那一张计入开屏进度与失败重试。开屏期间旋转屏幕时另行加载另一方向的同角色 CG，到达前继续显示已加载的那一张，该次加载失败不影响开屏。真实加载任务全成功且完整开屏可见至少 1000ms 后，以 300ms 淡出。失败继续原重试／查看存档问题，后台页面持续准备；开屏期间原对白与输入阻断保持。
 
@@ -144,10 +146,12 @@ L02 仓库牛奶使用奶桶图：规范透明 96px PNG 持久保存在 `assets/
 
 ### 房屋室内进入加载背景
 
-进入三款房屋（`villa`、`villaLuxury`、`villaPalace`）三维室内场景时的加载画面使用 6 张独立场景插画，按视口方向区分竖版与横版：
+进入四款房屋（`studioCabin`、`villa`、`villaLuxury`、`villaPalace`）三维室内场景时的加载画面使用 8 张独立场景插画，按视口方向区分竖版与横版：
 
 | 房屋 ID | 方向 | 源图 PNG（原生分辨率） | 发布图 WebP（质量 82） | 发布尺寸 |
 | --- | --- | --- | --- | --- |
+| `studioCabin` | 竖版 | `assets/source/art/loading/houses/studioCabin-portrait.png`（832×1248） | `public/art/loading/houses/studioCabin-portrait.webp` | 1024×1536 |
+| `studioCabin` | 横版 | `assets/source/art/loading/houses/studioCabin-landscape.png`（1344×756） | `public/art/loading/houses/studioCabin-landscape.webp` | 2048×1152 |
 | `villa` | 竖版 | `assets/source/art/loading/houses/villa-portrait.png`（832×1248） | `public/art/loading/houses/villa-portrait.webp` | 1024×1536 |
 | `villa` | 横版 | `assets/source/art/loading/houses/villa-landscape.png`（1344×756） | `public/art/loading/houses/villa-landscape.webp` | 2048×1152 |
 | `villaLuxury` | 竖版 | `assets/source/art/loading/houses/villaLuxury-portrait.png`（832×1248） | `public/art/loading/houses/villaLuxury-portrait.webp` | 1024×1536 |
@@ -155,7 +159,7 @@ L02 仓库牛奶使用奶桶图：规范透明 96px PNG 持久保存在 `assets/
 | `villaPalace` | 竖版 | `assets/source/art/loading/houses/villaPalace-portrait.png`（832×1248） | `public/art/loading/houses/villaPalace-portrait.webp` | 1024×1536 |
 | `villaPalace` | 横版 | `assets/source/art/loading/houses/villaPalace-landscape.png`（1344×756） | `public/art/loading/houses/villaPalace-landscape.webp` | 2048×1152 |
 
-发布尺寸与管理员场景开屏一致（竖版 1024×1536、横版 2048×1152，源图纵横比严格为 2:3 与 16:9，缩放无裁切损失）。审图与哈希登记见[房屋气泡图标与加载背景审阅](art-reviews/2026-12-21-house-bubble-and-loading-art.md)。
+发布尺寸与管理员场景开屏一致（竖版 1024×1536、横版 2048×1152，源图纵横比严格为 2:3 与 16:9，缩放无裁切损失）。审图与哈希登记见[房屋气泡图标与加载背景审阅](art-reviews/2026-12-21-house-bubble-and-loading-art.md)与[独栋单间进入加载背景审阅](art-reviews/2026-12-24-studio-cabin-loading-art.md)。
 
 ### 二维地图素材（已停用）
 

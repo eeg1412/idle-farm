@@ -4,7 +4,7 @@ import loadingScenes from '../content/loading-scenes.json' with { type: 'json' }
 import houseLoadingScenes from '../content/house-loading-scenes.json' with { type: 'json' };
 import { managerDefaultGenders } from '../game/managers.ts';
 import { assetUrl } from './asset-url.ts';
-import { localeTypography, onLocaleChange, t } from '../i18n/index.ts';
+import { getLocale, localeTypography, onLocaleChange, t } from '../i18n/index.ts';
 
 const minimumFontRatio = 0.25;
 const reportedOverflow = new Set();
@@ -19,10 +19,22 @@ function fitSingleLine(text, baseSize, maxWidth) {
     console.warn('[i18n] text does not fit at 25% size:', text.text, 'container width:', maxWidth);
   }
 }
-const openingLogoPath = 'art/loading/logo.webp';
+const defaultOpeningLogoPath = 'art/loading/logo-en-US.webp';
+const openingLogoPathsByLocale: Record<string, string> = {
+  'zh-CN': 'art/loading/logo.webp',
+  'zh-TW': 'art/loading/logo-zh-TW.webp',
+  'en-US': 'art/loading/logo-en-US.webp',
+  'ja-JP': 'art/loading/logo-ja-JP.webp',
+  'ko-KR': 'art/loading/logo-ko-KR.webp',
+};
+export const openingLogoPathFor = (locale = getLocale()) =>
+  Object.hasOwn(openingLogoPathsByLocale, locale)
+    ? openingLogoPathsByLocale[locale]
+    : defaultOpeningLogoPath;
+const allOpeningLogoPaths = [...new Set([defaultOpeningLogoPath, ...Object.values(openingLogoPathsByLocale)])];
 const openingRoles = [...new Set(loadingScenes.scenes.map(({ role }) => role))];
 // Every opening image the overlay can request (build-time manifest check).
-export const openingAssetPaths = () => [openingLogoPath,
+export const openingAssetPaths = () => [...allOpeningLogoPaths,
   ...loadingScenes.scenes.flatMap((scene) => [scene.path, scene.landscape.path]),
   ...Object.values(houseLoadingScenes.houses).flatMap((house) => [house.portrait.path, house.landscape.path])];
 // Each scene has a portrait image and a landscape one; the viewport picks which to show.
@@ -38,16 +50,26 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
   const layer = app.stage.addChild(new Container({ label: 'opening-screen' }));
   layer.eventMode = 'static';
   const shade = layer.addChild(new Graphics());
+  let currentLogoPath = openingLogoPathFor();
+  let logoRequestId = 0;
+  let logoLoadingPath: string | undefined;
+  const preparedLogo = preparedArt && preparedArt.logoPath === currentLogoPath
+    ? preparedArt.textures?.logo
+    : undefined;
+  const initialLogo = preparedLogo && !preparedLogo.destroyed
+    ? preparedLogo
+    : (logoTexture && !logoTexture.destroyed ? logoTexture : undefined);
   const art = ['scene', 'logo'].map((name) => {
     const sprite = layer.addChild(new Sprite({ label: 'opening-' + name, roundPixels: true }));
     const texture = name === 'logo'
-      ? (preparedArt?.textures.logo ?? (logoTexture && !logoTexture.destroyed ? logoTexture : undefined))
-      : preparedArt?.textures.portrait ?? preparedArt?.textures.landscape;
+      ? initialLogo
+      : preparedArt?.textures?.portrait ?? preparedArt?.textures?.landscape;
     if (texture && !texture.destroyed) sprite.texture = texture;
     sprite.visible = Boolean(texture && !texture.destroyed);
     sprite.eventMode = 'none';
     return sprite;
   });
+  let displayedLogoPath = art[1].visible ? currentLogoPath : undefined;
   const mask = layer.addChild(new Graphics());
   for (const sprite of art) sprite.mask = mask;
   const houseTitleSurface = layer.addChild(new Graphics());
@@ -87,6 +109,14 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
     retryLabel.text = t('boot.loading.retry');
     problemLabel.text = t('boot.loading.showProblem');
     fitButtonLabels();
+    const nextLogoPath = openingLogoPathFor();
+    if (nextLogoPath !== currentLogoPath) {
+      currentLogoPath = nextLogoPath;
+      logoRequestId += 1;
+      logoLoadingPath = undefined;
+      logoFailed = false;
+      if (displayedLogoPath !== nextLogoPath) requestLogo();
+    }
     // The caption is rebuilt from the current language on the next update.
     lastCaption = undefined;
     arrange();
@@ -125,11 +155,17 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
   let retrying = false;
   let sceneFailed = false;
   let logoFailed = false;
-  // A resumed opening starts with the two textures already drawn during cold startup.
-  const preparedTasks = preparedArt && !tasks
-    ? { total: art.length, done: art.length, pending: false, failed: [] }
-    : undefined;
-  const snapshot = () => preparedTasks ?? tasks?.snapshot() ?? { total: 0, done: 0, pending: false, failed: [] };
+  // A resumed opening reuses the cached scene and, when the locale matches, the cached logo.
+  const preparedSnapshot = () => {
+    const sceneReady = art[0].visible || sceneFailed;
+    const logoMatches = art[1].visible && displayedLogoPath === currentLogoPath;
+    const logoReady = logoMatches || logoFailed;
+    const doneCount = (art[0].visible ? 1 : 0) + (logoMatches ? 1 : 0);
+    return { total: art.length, done: doneCount, pending: !sceneReady || !logoReady, failed: [] };
+  };
+  const snapshot = () => (preparedArt && !tasks
+    ? preparedSnapshot()
+    : tasks?.snapshot() ?? { total: 0, done: 0, pending: false, failed: [] });
   const stop = (event) => event.stopPropagation();
   for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointertap', 'wheel']) layer.on(type, stop);
   retryButton.eventMode = 'static';
@@ -260,19 +296,29 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
       arrange();
     });
   }
-  function loadArt() {
+  function requestLogo() {
     const logo = art[1];
-    if (!logo.visible && load) {
-      load(assetUrl(openingLogoPath), 'linear', true).then((texture) => {
-        if (!texture || texture.destroyed || done || logo.destroyed) {
-          if (!tasks && !done) { logoFailed = true; markDirty(); }
-          return;
-        }
-        logo.texture = texture;
-        logo.visible = true;
-        arrange();
-      });
-    }
+    if (!load || done || logo.destroyed) return;
+    const targetPath = currentLogoPath;
+    if ((displayedLogoPath === targetPath && logo.visible) || logoLoadingPath === targetPath) return;
+    const requestId = ++logoRequestId;
+    logoLoadingPath = targetPath;
+    logoFailed = false;
+    load(assetUrl(targetPath), 'linear', true).then((texture) => {
+      if (requestId === logoRequestId) logoLoadingPath = undefined;
+      if (done || logo.destroyed || requestId !== logoRequestId || targetPath !== currentLogoPath) return;
+      if (!texture || texture.destroyed) {
+        if (!tasks && !done) { logoFailed = true; markDirty(); }
+        return;
+      }
+      logo.texture = texture;
+      logo.visible = true;
+      displayedLogoPath = targetPath;
+      arrange();
+    });
+  }
+  function loadArt() {
+    requestLogo();
     if (!selectedScene || !viewport) return;
     requiredOrientation ??= orientationOf(viewport);
     // A retained opening can outlive an evicted texture. With no usable
@@ -289,7 +335,7 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
     layer.destroy({ children: true });
     markDirty();
   }
-  if (!preparedArt) loadArt();
+  if (!preparedArt || !art[1].visible) loadArt();
   return {
     get blocking() { return !done && !revealedProblem; },
     get complete() { return done; },
@@ -339,7 +385,8 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
     },
     afterRender() {
       if (!done && layer.visible && art[0].visible) sceneRendered = true;
-      const artReady = (art[0].visible || sceneFailed) && (art[1].visible || logoFailed);
+      const logoReady = (art[1].visible && displayedLogoPath === currentLogoPath) || logoFailed;
+      const artReady = (art[0].visible || sceneFailed) && logoReady;
       if (!done && !firstCompleteRendered && layer.visible && artReady) {
         firstCompleteRendered = true; shownMs = 0; lastTick = undefined;
       }
@@ -383,10 +430,11 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
       layer.alpha = Math.max(0, 1 - (now - fadeAt) / 300);
       markDirty();
       if (layer.alpha > 0) return;
-      if (!preparedArt && art[0].visible && art[1].visible) {
+      if (art[0].visible && art[1].visible && (!preparedArt || preparedArt.logoPath !== displayedLogoPath)) {
         completedArt = {
           scene: selectedScene,
           isHouse: Boolean(selectedScene?.isHouse),
+          logoPath: displayedLogoPath,
           textures: { ...sceneTextures, logo: art[1].texture },
         };
       }

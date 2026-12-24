@@ -216,9 +216,9 @@ export default {
     // 用途：商业溢价｜上限：全角 18／半角 32
     commerceMarkup: '商店售价额外倍率加成',
     // 用途：营销筹划｜上限：全角 18／半角 32
-    commerceMarketingDiscount: '商店营销升级装饰贝降幅',
+    commerceMarketingDiscount: '商店营销升级铂金币降幅',
     // 用途：仓储统筹｜上限：全角 18／半角 32
-    commerceStorageDiscount: '商店库存升级装饰贝降幅',
+    commerceStorageDiscount: '商店库存升级铂金币降幅',
   },
   finder: {
     // 用途：查找节点弹窗标题（18px，宽约 220px）｜上限：全角 12／半角 22

@@ -230,6 +230,99 @@ export function buildOutdoorGraph(layout: HouseLayoutDef): OutdoorGraph {
   const azN = -azS
   const zFenceLane = fz - 1.5
 
+  if (yard.kind === 'studioCabin') {
+    // 从入口花箱与前院花坛之间（x = ±4.5）折入绕屋散步道；南院横廊避开南门柱与花坛南沿。
+    const xPass = yard.entryX + 1.0
+    const zSouthLane = fz - 0.85
+
+    const nodes: RawNodeSpec[] = [
+      ['out_steps', entCenterX, D + 2.1],
+      ['out_path_mid', entCenterX, frontZ],
+      ['out_path_south', entCenterX, zSouthLane],
+      // 南院横廊与入口花箱外侧纵廊
+      ['out_sw_gate', -xPass, zSouthLane],
+      ['out_se_gate', xPass, zSouthLane],
+      ['out_sw_pass', -xPass, yard.entryZ],
+      ['out_se_pass', xPass, yard.entryZ],
+      // 南散步道与前角浆果灌木修剪点
+      ['out_s_w_in', -xPass, azS],
+      ['out_s_west_bed', -frontX, azS],
+      ['out_s_e_in', xPass, azS],
+      ['out_s_east_bed', frontX, azS],
+      ['out_sw_bush', -yard.frontBushX, azS],
+      ['out_se_bush', yard.frontBushX, azS],
+      // 四角
+      ['out_sw', -ax, azS],
+      ['out_se', ax, azS],
+      ['out_nw', -ax, azN],
+      ['out_ne', ax, azN],
+      // 西散步道
+      ['out_w_south', -ax, sideZ],
+      ['out_w_mid', -ax, 0],
+      ['out_w_north', -ax, -sideZ],
+      // 东散步道
+      ['out_e_south', ax, sideZ],
+      ['out_e_mid', ax, 0],
+      ['out_e_north', ax, -sideZ],
+      // 北散步道
+      ['out_n_west', -backX, azN],
+      ['out_n_mid', 0, azN],
+      ['out_n_east', backX, azN],
+    ]
+
+    const edges: RawEdgeSpec[] = [
+      ['out_steps', 'out_path_mid'],
+      ['out_path_mid', 'out_path_south'],
+      ['out_path_south', 'out_sw_gate'],
+      ['out_path_south', 'out_se_gate'],
+      ['out_sw_gate', 'out_sw_pass'],
+      ['out_sw_pass', 'out_s_w_in'],
+      ['out_se_gate', 'out_se_pass'],
+      ['out_se_pass', 'out_s_e_in'],
+      ['out_s_w_in', 'out_s_west_bed'],
+      ['out_s_west_bed', 'out_sw'],
+      ['out_sw', 'out_sw_bush'],
+      ['out_s_e_in', 'out_s_east_bed'],
+      ['out_s_east_bed', 'out_se'],
+      ['out_se', 'out_se_bush'],
+      ['out_sw', 'out_w_south'],
+      ['out_w_south', 'out_w_mid'],
+      ['out_w_mid', 'out_w_north'],
+      ['out_w_north', 'out_nw'],
+      ['out_nw', 'out_n_west'],
+      ['out_n_west', 'out_n_mid'],
+      ['out_n_mid', 'out_n_east'],
+      ['out_n_east', 'out_ne'],
+      ['out_ne', 'out_e_north'],
+      ['out_e_north', 'out_e_mid'],
+      ['out_e_mid', 'out_e_south'],
+      ['out_e_south', 'out_se'],
+    ]
+
+    const spots: OutdoorChoreSpot[] = [
+      spot('out:sweep:pathMid', 'out_path_mid', 'sweepOutdoor', entCenterX, fz),
+      spot('out:sweep:pathSouth', 'out_path_south', 'sweepOutdoor', entCenterX, D + STEP_BOTTOM_OFFSET),
+      spot('out:inspect:frontYard', 'out_path_mid', 'inspectGarden', entCenterX, fz),
+      spot('out:water:southWestBed', 'out_s_west_bed', 'waterOutdoor', -frontX, frontZ),
+      spot('out:water:southEastBed', 'out_s_east_bed', 'waterOutdoor', frontX, frontZ),
+      spot('out:trim:southWestBush', 'out_sw_bush', 'trimOutdoor', -yard.frontBushX, yard.frontBushZ),
+      spot('out:trim:southEastBush', 'out_se_bush', 'trimOutdoor', yard.frontBushX, yard.frontBushZ),
+      spot('out:water:westSouthBed', 'out_w_south', 'waterOutdoor', -sideX, sideZ),
+      spot('out:trim:westBush', 'out_w_mid', 'trimOutdoor', -sideX, 0),
+      spot('out:water:westNorthBed', 'out_w_north', 'waterOutdoor', -sideX, -sideZ),
+      spot('out:water:eastSouthBed', 'out_e_south', 'waterOutdoor', sideX, sideZ),
+      spot('out:trim:eastBush', 'out_e_mid', 'trimOutdoor', sideX, 0),
+      spot('out:water:eastNorthBed', 'out_e_north', 'waterOutdoor', sideX, -sideZ),
+      spot('out:water:northWestBed', 'out_n_west', 'waterOutdoor', -backX, backZ),
+      spot('out:trim:northBush', 'out_n_mid', 'trimOutdoor', 0, backZ),
+      spot('out:water:northEastBed', 'out_n_east', 'waterOutdoor', backX, backZ),
+      spot('out:sweep:northWest', 'out_nw', 'sweepOutdoor', 0, azN),
+      spot('out:sweep:northEast', 'out_ne', 'sweepOutdoor', 0, azN),
+    ]
+
+    return buildGraph(yard.kind, fx, fz, nodes, edges, spots)
+  }
+
   if (yard.kind === 'villa') {
     // 木花坛外沿向东、西各留一格到通道中心。
     const xGap = frontX + 2.5
@@ -416,148 +509,153 @@ export function buildOutdoorGraph(layout: HouseLayoutDef): OutdoorGraph {
     return buildGraph(yard.kind, fx, fz, nodes, edges, spots)
   }
 
-  // 宫殿南院分别从内花坛与喷泉、喷泉与外花坛之间穿过。
-  const { fountainX, outerX, sideBushX, sideBushZ, backBushX, backOuterX, backOuterBushX } = yard
-  const xLaneInner = (frontX + fountainX) / 2
-  const xLaneOuter = (fountainX + 1.5 + outerX - 2) / 2
+  if (yard.kind === 'villaPalace') {
+    // 宫殿南院分别从内花坛与喷泉、喷泉与外花坛之间穿过。
+    const { fountainX, outerX, sideBushX, sideBushZ, backBushX, backOuterX, backOuterBushX } = yard
+    const xLaneInner = (frontX + fountainX) / 2
+    const xLaneOuter = (fountainX + 1.5 + outerX - 2) / 2
 
-  const nodes: RawNodeSpec[] = [
-    ['out_steps', entCenterX, D + 2.1],
-    ['out_path_mid', entCenterX, frontZ],
-    ['out_path_south', entCenterX, zFenceLane],
-    // 南栏杆内侧横廊与两对花坛/喷泉纵廊
-    ['out_sw_gate1', -xLaneInner, zFenceLane],
-    ['out_se_gate1', xLaneInner, zFenceLane],
-    ['out_sw_lane1', -xLaneInner, frontZ],
-    ['out_se_lane1', xLaneInner, frontZ],
-    ['out_sw_gate2', -xLaneOuter, zFenceLane],
-    ['out_se_gate2', xLaneOuter, zFenceLane],
-    ['out_sw_lane2', -xLaneOuter, frontZ],
-    ['out_se_lane2', xLaneOuter, frontZ],
-    // 南散步道
-    ['out_s_w_in', -frontX, azS],
-    ['out_s_w_l1', -xLaneInner, azS],
-    ['out_s_w_fnt', -fountainX, azS],
-    ['out_s_w_l2', -xLaneOuter, azS],
-    ['out_s_w_out', -outerX, azS],
-    ['out_s_e_in', frontX, azS],
-    ['out_s_e_l1', xLaneInner, azS],
-    ['out_s_e_fnt', fountainX, azS],
-    ['out_s_e_l2', xLaneOuter, azS],
-    ['out_s_e_out', outerX, azS],
-    // 四角
-    ['out_sw', -ax, azS],
-    ['out_se', ax, azS],
-    ['out_nw', -ax, azN],
-    ['out_ne', ax, azN],
-    // 西散步道
-    ['out_w_south', -ax, sideZ],
-    ['out_w_ms', -ax, sideBushZ],
-    ['out_w_mid', -ax, 0],
-    ['out_w_mn', -ax, -sideBushZ],
-    ['out_w_north', -ax, -sideZ],
-    // 东散步道
-    ['out_e_south', ax, sideZ],
-    ['out_e_ms', ax, sideBushZ],
-    ['out_e_mid', ax, 0],
-    ['out_e_mn', ax, -sideBushZ],
-    ['out_e_north', ax, -sideZ],
-    // 北散步道
-    ['out_n_w2', -backOuterX, azN],
-    ['out_n_bw2', -backOuterBushX, azN],
-    ['out_n_w1', -backX, azN],
-    ['out_n_bw1', -backBushX, azN],
-    ['out_n_mid', 0, azN],
-    ['out_n_be1', backBushX, azN],
-    ['out_n_e1', backX, azN],
-    ['out_n_be2', backOuterBushX, azN],
-    ['out_n_e2', backOuterX, azN],
-  ]
+    const nodes: RawNodeSpec[] = [
+      ['out_steps', entCenterX, D + 2.1],
+      ['out_path_mid', entCenterX, frontZ],
+      ['out_path_south', entCenterX, zFenceLane],
+      // 南栏杆内侧横廊与两对花坛/喷泉纵廊
+      ['out_sw_gate1', -xLaneInner, zFenceLane],
+      ['out_se_gate1', xLaneInner, zFenceLane],
+      ['out_sw_lane1', -xLaneInner, frontZ],
+      ['out_se_lane1', xLaneInner, frontZ],
+      ['out_sw_gate2', -xLaneOuter, zFenceLane],
+      ['out_se_gate2', xLaneOuter, zFenceLane],
+      ['out_sw_lane2', -xLaneOuter, frontZ],
+      ['out_se_lane2', xLaneOuter, frontZ],
+      // 南散步道
+      ['out_s_w_in', -frontX, azS],
+      ['out_s_w_l1', -xLaneInner, azS],
+      ['out_s_w_fnt', -fountainX, azS],
+      ['out_s_w_l2', -xLaneOuter, azS],
+      ['out_s_w_out', -outerX, azS],
+      ['out_s_e_in', frontX, azS],
+      ['out_s_e_l1', xLaneInner, azS],
+      ['out_s_e_fnt', fountainX, azS],
+      ['out_s_e_l2', xLaneOuter, azS],
+      ['out_s_e_out', outerX, azS],
+      // 四角
+      ['out_sw', -ax, azS],
+      ['out_se', ax, azS],
+      ['out_nw', -ax, azN],
+      ['out_ne', ax, azN],
+      // 西散步道
+      ['out_w_south', -ax, sideZ],
+      ['out_w_ms', -ax, sideBushZ],
+      ['out_w_mid', -ax, 0],
+      ['out_w_mn', -ax, -sideBushZ],
+      ['out_w_north', -ax, -sideZ],
+      // 东散步道
+      ['out_e_south', ax, sideZ],
+      ['out_e_ms', ax, sideBushZ],
+      ['out_e_mid', ax, 0],
+      ['out_e_mn', ax, -sideBushZ],
+      ['out_e_north', ax, -sideZ],
+      // 北散步道
+      ['out_n_w2', -backOuterX, azN],
+      ['out_n_bw2', -backOuterBushX, azN],
+      ['out_n_w1', -backX, azN],
+      ['out_n_bw1', -backBushX, azN],
+      ['out_n_mid', 0, azN],
+      ['out_n_be1', backBushX, azN],
+      ['out_n_e1', backX, azN],
+      ['out_n_be2', backOuterBushX, azN],
+      ['out_n_e2', backOuterX, azN],
+    ]
 
-  const edges: RawEdgeSpec[] = [
-    ['out_steps', 'out_path_mid'],
-    ['out_path_mid', 'out_path_south'],
-    ['out_path_south', 'out_sw_gate1'],
-    ['out_path_south', 'out_se_gate1'],
-    ['out_sw_gate1', 'out_sw_lane1'],
-    ['out_sw_lane1', 'out_s_w_l1'],
-    ['out_sw_gate1', 'out_sw_gate2'],
-    ['out_sw_gate2', 'out_sw_lane2'],
-    ['out_sw_lane2', 'out_s_w_l2'],
-    ['out_se_gate1', 'out_se_lane1'],
-    ['out_se_lane1', 'out_s_e_l1'],
-    ['out_se_gate1', 'out_se_gate2'],
-    ['out_se_gate2', 'out_se_lane2'],
-    ['out_se_lane2', 'out_s_e_l2'],
-    ['out_s_w_in', 'out_s_w_l1'],
-    ['out_s_w_l1', 'out_s_w_fnt'],
-    ['out_s_w_fnt', 'out_s_w_l2'],
-    ['out_s_w_l2', 'out_s_w_out'],
-    ['out_s_w_out', 'out_sw'],
-    ['out_s_e_in', 'out_s_e_l1'],
-    ['out_s_e_l1', 'out_s_e_fnt'],
-    ['out_s_e_fnt', 'out_s_e_l2'],
-    ['out_s_e_l2', 'out_s_e_out'],
-    ['out_s_e_out', 'out_se'],
-    ['out_sw', 'out_w_south'],
-    ['out_w_south', 'out_w_ms'],
-    ['out_w_ms', 'out_w_mid'],
-    ['out_w_mid', 'out_w_mn'],
-    ['out_w_mn', 'out_w_north'],
-    ['out_w_north', 'out_nw'],
-    ['out_nw', 'out_n_w2'],
-    ['out_n_w2', 'out_n_bw2'],
-    ['out_n_bw2', 'out_n_w1'],
-    ['out_n_w1', 'out_n_bw1'],
-    ['out_n_bw1', 'out_n_mid'],
-    ['out_n_mid', 'out_n_be1'],
-    ['out_n_be1', 'out_n_e1'],
-    ['out_n_e1', 'out_n_be2'],
-    ['out_n_be2', 'out_n_e2'],
-    ['out_n_e2', 'out_ne'],
-    ['out_ne', 'out_e_north'],
-    ['out_e_north', 'out_e_mn'],
-    ['out_e_mn', 'out_e_mid'],
-    ['out_e_mid', 'out_e_ms'],
-    ['out_e_ms', 'out_e_south'],
-    ['out_e_south', 'out_se'],
-  ]
+    const edges: RawEdgeSpec[] = [
+      ['out_steps', 'out_path_mid'],
+      ['out_path_mid', 'out_path_south'],
+      ['out_path_south', 'out_sw_gate1'],
+      ['out_path_south', 'out_se_gate1'],
+      ['out_sw_gate1', 'out_sw_lane1'],
+      ['out_sw_lane1', 'out_s_w_l1'],
+      ['out_sw_gate1', 'out_sw_gate2'],
+      ['out_sw_gate2', 'out_sw_lane2'],
+      ['out_sw_lane2', 'out_s_w_l2'],
+      ['out_se_gate1', 'out_se_lane1'],
+      ['out_se_lane1', 'out_s_e_l1'],
+      ['out_se_gate1', 'out_se_gate2'],
+      ['out_se_gate2', 'out_se_lane2'],
+      ['out_se_lane2', 'out_s_e_l2'],
+      ['out_s_w_in', 'out_s_w_l1'],
+      ['out_s_w_l1', 'out_s_w_fnt'],
+      ['out_s_w_fnt', 'out_s_w_l2'],
+      ['out_s_w_l2', 'out_s_w_out'],
+      ['out_s_w_out', 'out_sw'],
+      ['out_s_e_in', 'out_s_e_l1'],
+      ['out_s_e_l1', 'out_s_e_fnt'],
+      ['out_s_e_fnt', 'out_s_e_l2'],
+      ['out_s_e_l2', 'out_s_e_out'],
+      ['out_s_e_out', 'out_se'],
+      ['out_sw', 'out_w_south'],
+      ['out_w_south', 'out_w_ms'],
+      ['out_w_ms', 'out_w_mid'],
+      ['out_w_mid', 'out_w_mn'],
+      ['out_w_mn', 'out_w_north'],
+      ['out_w_north', 'out_nw'],
+      ['out_nw', 'out_n_w2'],
+      ['out_n_w2', 'out_n_bw2'],
+      ['out_n_bw2', 'out_n_w1'],
+      ['out_n_w1', 'out_n_bw1'],
+      ['out_n_bw1', 'out_n_mid'],
+      ['out_n_mid', 'out_n_be1'],
+      ['out_n_be1', 'out_n_e1'],
+      ['out_n_e1', 'out_n_be2'],
+      ['out_n_be2', 'out_n_e2'],
+      ['out_n_e2', 'out_ne'],
+      ['out_ne', 'out_e_north'],
+      ['out_e_north', 'out_e_mn'],
+      ['out_e_mn', 'out_e_mid'],
+      ['out_e_mid', 'out_e_ms'],
+      ['out_e_ms', 'out_e_south'],
+      ['out_e_south', 'out_se'],
+    ]
 
-  const spots: OutdoorChoreSpot[] = [
-    spot('out:sweep:pathMid', 'out_path_mid', 'sweepOutdoor', entCenterX, fz),
-    spot('out:sweep:pathSouth', 'out_path_south', 'sweepOutdoor', entCenterX, D + STEP_BOTTOM_OFFSET),
-    spot('out:inspect:westFountainSide', 'out_sw_lane1', 'inspectGarden', -fountainX, frontZ),
-    spot('out:inspect:eastFountainSide', 'out_se_lane1', 'inspectGarden', fountainX, frontZ),
-    spot('out:inspect:westFountainNorth', 'out_s_w_fnt', 'inspectGarden', -fountainX, frontZ),
-    spot('out:inspect:eastFountainNorth', 'out_s_e_fnt', 'inspectGarden', fountainX, frontZ),
-    spot('out:water:southWestInnerBed', 'out_s_w_in', 'waterOutdoor', -frontX, frontZ),
-    spot('out:water:southEastInnerBed', 'out_s_e_in', 'waterOutdoor', frontX, frontZ),
-    spot('out:water:southWestOuterBed', 'out_s_w_out', 'waterOutdoor', -outerX, frontZ),
-    spot('out:water:southEastOuterBed', 'out_s_e_out', 'waterOutdoor', outerX, frontZ),
-    spot('out:water:westSouthBed', 'out_w_south', 'waterOutdoor', -sideX, sideZ),
-    spot('out:trim:westSouthBush', 'out_w_ms', 'trimOutdoor', -sideBushX, sideBushZ),
-    spot('out:water:westMidBed', 'out_w_mid', 'waterOutdoor', -sideX, 0),
-    spot('out:trim:westNorthBush', 'out_w_mn', 'trimOutdoor', -sideBushX, -sideBushZ),
-    spot('out:water:westNorthBed', 'out_w_north', 'waterOutdoor', -sideX, -sideZ),
-    spot('out:water:eastSouthBed', 'out_e_south', 'waterOutdoor', sideX, sideZ),
-    spot('out:trim:eastSouthBush', 'out_e_ms', 'trimOutdoor', sideBushX, sideBushZ),
-    spot('out:water:eastMidBed', 'out_e_mid', 'waterOutdoor', sideX, 0),
-    spot('out:trim:eastNorthBush', 'out_e_mn', 'trimOutdoor', sideBushX, -sideBushZ),
-    spot('out:water:eastNorthBed', 'out_e_north', 'waterOutdoor', sideX, -sideZ),
-    spot('out:water:northW2', 'out_n_w2', 'waterOutdoor', -backOuterX, backZ),
-    spot('out:trim:northBW2', 'out_n_bw2', 'trimOutdoor', -backOuterBushX, backZ),
-    spot('out:water:northW1', 'out_n_w1', 'waterOutdoor', -backX, backZ),
-    spot('out:trim:northBW1', 'out_n_bw1', 'trimOutdoor', -backBushX, backZ),
-    spot('out:water:northMid', 'out_n_mid', 'waterOutdoor', 0, backZ),
-    spot('out:trim:northBE1', 'out_n_be1', 'trimOutdoor', backBushX, backZ),
-    spot('out:water:northE1', 'out_n_e1', 'waterOutdoor', backX, backZ),
-    spot('out:trim:northBE2', 'out_n_be2', 'trimOutdoor', backOuterBushX, backZ),
-    spot('out:water:northE2', 'out_n_e2', 'waterOutdoor', backOuterX, backZ),
-    spot('out:sweep:northWest', 'out_nw', 'sweepOutdoor', 0, azN),
-    spot('out:sweep:northEast', 'out_ne', 'sweepOutdoor', 0, azN),
-  ]
+    const spots: OutdoorChoreSpot[] = [
+      spot('out:sweep:pathMid', 'out_path_mid', 'sweepOutdoor', entCenterX, fz),
+      spot('out:sweep:pathSouth', 'out_path_south', 'sweepOutdoor', entCenterX, D + STEP_BOTTOM_OFFSET),
+      spot('out:inspect:westFountainSide', 'out_sw_lane1', 'inspectGarden', -fountainX, frontZ),
+      spot('out:inspect:eastFountainSide', 'out_se_lane1', 'inspectGarden', fountainX, frontZ),
+      spot('out:inspect:westFountainNorth', 'out_s_w_fnt', 'inspectGarden', -fountainX, frontZ),
+      spot('out:inspect:eastFountainNorth', 'out_s_e_fnt', 'inspectGarden', fountainX, frontZ),
+      spot('out:water:southWestInnerBed', 'out_s_w_in', 'waterOutdoor', -frontX, frontZ),
+      spot('out:water:southEastInnerBed', 'out_s_e_in', 'waterOutdoor', frontX, frontZ),
+      spot('out:water:southWestOuterBed', 'out_s_w_out', 'waterOutdoor', -outerX, frontZ),
+      spot('out:water:southEastOuterBed', 'out_s_e_out', 'waterOutdoor', outerX, frontZ),
+      spot('out:water:westSouthBed', 'out_w_south', 'waterOutdoor', -sideX, sideZ),
+      spot('out:trim:westSouthBush', 'out_w_ms', 'trimOutdoor', -sideBushX, sideBushZ),
+      spot('out:water:westMidBed', 'out_w_mid', 'waterOutdoor', -sideX, 0),
+      spot('out:trim:westNorthBush', 'out_w_mn', 'trimOutdoor', -sideBushX, -sideBushZ),
+      spot('out:water:westNorthBed', 'out_w_north', 'waterOutdoor', -sideX, -sideZ),
+      spot('out:water:eastSouthBed', 'out_e_south', 'waterOutdoor', sideX, sideZ),
+      spot('out:trim:eastSouthBush', 'out_e_ms', 'trimOutdoor', sideBushX, sideBushZ),
+      spot('out:water:eastMidBed', 'out_e_mid', 'waterOutdoor', sideX, 0),
+      spot('out:trim:eastNorthBush', 'out_e_mn', 'trimOutdoor', sideBushX, -sideBushZ),
+      spot('out:water:eastNorthBed', 'out_e_north', 'waterOutdoor', sideX, -sideZ),
+      spot('out:water:northW2', 'out_n_w2', 'waterOutdoor', -backOuterX, backZ),
+      spot('out:trim:northBW2', 'out_n_bw2', 'trimOutdoor', -backOuterBushX, backZ),
+      spot('out:water:northW1', 'out_n_w1', 'waterOutdoor', -backX, backZ),
+      spot('out:trim:northBW1', 'out_n_bw1', 'trimOutdoor', -backBushX, backZ),
+      spot('out:water:northMid', 'out_n_mid', 'waterOutdoor', 0, backZ),
+      spot('out:trim:northBE1', 'out_n_be1', 'trimOutdoor', backBushX, backZ),
+      spot('out:water:northE1', 'out_n_e1', 'waterOutdoor', backX, backZ),
+      spot('out:trim:northBE2', 'out_n_be2', 'trimOutdoor', backOuterBushX, backZ),
+      spot('out:water:northE2', 'out_n_e2', 'waterOutdoor', backOuterX, backZ),
+      spot('out:sweep:northWest', 'out_nw', 'sweepOutdoor', 0, azN),
+      spot('out:sweep:northEast', 'out_ne', 'sweepOutdoor', 0, azN),
+    ]
 
-  return buildGraph(yard.kind, fx, fz, nodes, edges, spots)
+    return buildGraph(yard.kind, fx, fz, nodes, edges, spots)
+  }
+
+  const _exhaustive: never = yard
+  throw new Error(`Unhandled outdoor graph kind: ${String(_exhaustive)}`)
 }
 
 type DoorStateEntry = {

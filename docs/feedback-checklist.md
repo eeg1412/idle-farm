@@ -2,6 +2,12 @@
 
 按实际源码接入、构建和交付结果维护；未运行的验收不得记为通过。用户重新报告的问题应重新打开。
 
+## 2026-12-24 关闭建筑管理抽屉与退出房屋室内后触发新手课程
+
+- [ ] 用户反馈唯独关闭建筑管理的房子抽屉后不会触发新手课程，并要求排查其他遗漏后按最小高价值版（建筑抽屉 + 退出房屋 3D 室内）修复。T1 `Lesson Visit Fixer` 独立新上下文负责 `src/view/canvas-ui.ts` 与 `docs/ui/pages/estate.md`，已交还。
+- 在 `src/view/canvas-ui.ts` 新增 `lessonVisitKey()`：挂载 `activeHouse` 返回 `'house'`，`current === homePage` 且弹窗栈命中 `buildMenu`（未带 `guidedVisit`）返回 `'map-drawer:build'`，其余返回 `current`；`setDialog()` 在大地图课程引导期间（`taskGuide?.lessonId || lesson`）写入 `info.guidedVisit = true` 防止 `house` 购买课中途打开建造抽屉异常中断后连弹两课；`syncLessonVisit` 改按 `sceneVisit?.key !== visitKey` 判定新访问并先同步 `visitKey` 再拦截 `isHouseCourseLockedNow() || houseCoursePraisePending`；`lessonWatching`、`openLessonSite`、`onShopCreated` 与 `app.ticker` 同步适配。未改动其他弹窗、`worldCheckpoint` 与离线开屏逻辑。已同步更新 `docs/ui/pages/estate.md`。
+- PM 已逐行核对全部 diff，最终执行 `npm run build` 通过（退出码 0，不包含类型检查与实机运行）。待验收：关闭建筑管理大厅／右下「建造」／空地块打开的建造抽屉后 0.3 秒触发待学课程；完成房屋室内课程或日常进出房屋 3D 室内退出回大地图后触发待学课程；`house` 购买课中途不误连弹。未运行测试、类型检查或浏览器预览。
+
 ## 2026-12-23 商业抽屉顶部背景
 
 - [x] 商业大厅日间及五种时段与天气背景均已重绘并保留独立原画。导出脚本改为逐图缩放编码，移除通道乘色。已核对[六图构图和光照](art-reviews/2026-12-23-commerce-header.md)。

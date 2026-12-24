@@ -82,7 +82,21 @@ export function mountRoofBubbles(parent: Container, label: string, columns: numb
       return Math.max(0, Math.min(columns - 1, Math.floor((dx + halfWidth) / columnWidth)))
     }
 
-    return { node, setIcon, place, hitColumn }
+    function columnBounds(index: number): { left: number; top: number; right: number; bottom: number } | null {
+      if (layer.destroyed || !node.visible || index < 0 || index >= columns) return null
+      const scaleX = node.scale.x
+      const scaleY = node.scale.y
+      const colLeft = columns === 1 ? -hitHalfWidth : -halfWidth + index * columnWidth
+      const colRight = columns === 1 ? hitHalfWidth : colLeft + columnWidth
+      return {
+        left: node.x + colLeft * scaleX,
+        top: node.y - hitHalfHeight * scaleY,
+        right: node.x + colRight * scaleX,
+        bottom: node.y + hitHalfHeight * scaleY,
+      }
+    }
+
+    return { node, setIcon, place, hitColumn, columnBounds }
   }
 
   return { layer, create }

@@ -216,9 +216,9 @@ export default {
     // 用途：商业溢价｜上限：全角 18／半角 32
     commerceMarkup: "Extra shop sale price multiplier",
     // 用途：营销筹划｜上限：全角 18／半角 32
-    commerceMarketingDiscount: "Shop marketing Shell discount",
+    commerceMarketingDiscount: "Shop marketing Platinum discount",
     // 用途：仓储统筹｜上限：全角 18／半角 32
-    commerceStorageDiscount: "Shop storage Shell discount",
+    commerceStorageDiscount: "Shop storage Platinum discount",
   },
   finder: {
     // 用途：查找节点弹窗标题（18px，宽约 220px）｜上限：全角 12／半角 22

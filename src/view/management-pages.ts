@@ -782,7 +782,8 @@ const taskArt = {
 // Keep the original cards' art. Each new branch, achievement and daily card has its own asset.
 for (const id of [...achievementIds, ...Object.keys(dailyDestinations), 'bonus', 'orderPlan', 'firstChallenge',
   'firstExpedition', 'merchantTrade', 'marketSale', 'firstGift', 'firstReturnGift', 'firstCapsule', 'firstSurprise',
-  'firstShopBuild', 'firstShopRestock', 'firstShopSale', 'firstShopUpgrade']) {
+  'firstShopBuild', 'firstShopRestock', 'firstShopSale', 'firstShopUpgrade',
+  'firstHouseBuild', 'firstHouseSurface', 'firstHouseFurnish', 'firstHouseComplete']) {
   taskArt[id] ??= 'objectives/' + id;
 }
 export const objectiveIconKeys = Object.values(taskArt).filter((key) => key.startsWith('objectives/'));
@@ -900,7 +901,8 @@ function renderGoalCards(ui, goals, kind) {
     // A claimed full-technology card shows no reward amount (docs/ui/pages/tasks.md).
     if (goal.id !== 'techLevel1200' || !goal.rewarded) {
       const rewards = [['coin', goal.rewardCoins], ['research-point', goal.rewardResearchPoints],
-        ['research-point-basic', goal.rewardBasicResearchPoints], ['time-capsule', goal.rewardCapsules]]
+        ['research-point-basic', goal.rewardBasicResearchPoints], ['decoration-shell', goal.rewardShells ?? 0n],
+        ['time-capsule', goal.rewardCapsules]]
         .filter(([, value]) => value > 0n).map(([icon, value]): any => ({ icon, value }));
       if (goal.gate != null && !goal.gateMet) rewards.push({ text: t('management.tasks.gate', { value: compact(goal.gate) }) });
       card.rewards(rewards, { muted: !goal.rewarded });

@@ -1,6 +1,6 @@
 import {
   defaultDoorId, defaultFloorId, defaultHouseRoofColor, defaultWallId, doorById, floorById, furnitureById,
-  houseLayouts, isHouseKind, isHouseRoofColorId, layoutDoorKeys, wallById,
+  houseLayouts, isHouseKind, isHouseRoofColorId, layoutDoorKeys, roomContainsCell, roomContainsFootprint, wallById,
   type FurnitureDef, type HouseKind, type HouseLayoutDef, type HouseRoofColorId, type RoomDef,
 } from './house-catalog.ts';
 import { managerPassiveLevel } from './manager-affinity.ts';
@@ -158,9 +158,7 @@ export function defaultHouseInterior(kind: HouseKind): HouseInterior {
 
 export function roomAtCell(layout: HouseLayoutDef, x: number, z: number): RoomDef | undefined {
   if (!Number.isInteger(x) || !Number.isInteger(z)) return undefined;
-  return layout.rooms.find(
-    (room) => x >= room.x && x < room.x + room.w && z >= room.z && z < room.z + room.d,
-  );
+  return layout.rooms.find((room) => roomContainsCell(room, x, z));
 }
 
 export function doorClearanceCells(layout: HouseLayoutDef): Array<{ x: number, z: number }> {
@@ -217,38 +215,39 @@ export function isWallBackingValid(
   turn: number,
 ): boolean {
   if (!Number.isInteger(turn) || turn < 0 || turn > 3) return false;
-  if (x < room.x || z < room.z || x + w > room.x + room.w || z + d > room.z + room.d) return false;
+  if (!roomContainsFootprint(room, x, z, w, d)) return false;
   if (turn === 0) {
-    if (z !== room.z) return false;
-    return !layout.doors.some(
-      (door) => door.axis === 'x' && door.z === room.z && door.x >= x && door.x < x + w,
-    );
+    for (let cx = x; cx < x + w; cx++) {
+      if (roomContainsCell(room, cx, z - 1)) return false;
+      if (layout.doors.some((door) => door.axis === 'x' && door.z === z && door.x === cx)) return false;
+    }
+    return true;
   }
   if (turn === 1) {
-    if (x !== room.x) return false;
-    return !layout.doors.some(
-      (door) => door.axis === 'z' && door.x === room.x && door.z >= z && door.z < z + d,
-    );
+    for (let cz = z; cz < z + d; cz++) {
+      if (roomContainsCell(room, x - 1, cz)) return false;
+      if (layout.doors.some((door) => door.axis === 'z' && door.x === x && door.z === cz)) return false;
+    }
+    return true;
   }
   if (turn === 2) {
-    const southWallZ = room.z + room.d;
-    if (z + d !== southWallZ) return false;
-    if (layout.doors.some(
-      (door) => door.axis === 'x' && door.z === southWallZ && door.x >= x && door.x < x + w,
-    )) return false;
+    const southWallZ = z + d;
     const { entrance } = layout;
-    if (entrance.wall === 'south' && southWallZ === entrance.z + 1 &&
-        x < entrance.x + entrance.span && x + w > entrance.x) {
-      return false;
+    const isEntranceWall = entrance.wall === 'south' && southWallZ === entrance.z + 1;
+    for (let cx = x; cx < x + w; cx++) {
+      if (roomContainsCell(room, cx, southWallZ)) return false;
+      if (layout.doors.some((door) => door.axis === 'x' && door.z === southWallZ && door.x === cx)) return false;
+      if (isEntranceWall && cx >= entrance.x && cx < entrance.x + entrance.span) return false;
     }
     return true;
   }
   // turn === 3: east wall
-  const eastWallX = room.x + room.w;
-  if (x + w !== eastWallX) return false;
-  return !layout.doors.some(
-    (door) => door.axis === 'z' && door.x === eastWallX && door.z >= z && door.z < z + d,
-  );
+  const eastWallX = x + w;
+  for (let cz = z; cz < z + d; cz++) {
+    if (roomContainsCell(room, eastWallX, cz)) return false;
+    if (layout.doors.some((door) => door.axis === 'z' && door.x === eastWallX && door.z === cz)) return false;
+  }
+  return true;
 }
 
 export function canPlaceFurniture(
@@ -266,7 +265,7 @@ export function canPlaceFurniture(
   const { w, d } = furnitureSpan(def, turn);
   const room = roomAtCell(layout, x, z);
   if (!room) return false;
-  if (x < room.x || z < room.z || x + w > room.x + room.w || z + d > room.z + room.d) return false;
+  if (!roomContainsFootprint(room, x, z, w, d)) return false;
 
   if (def.layer === 'solid') {
     if (overlapsDoorClearance(layout, x, z, w, d)) return false;

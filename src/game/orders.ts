@@ -62,8 +62,28 @@ export function orderShellReward(order): bigint {
   return (fixed * hourMs + perHour * BigInt(order.rewardMs)) / (isUnlockChallenge(order) ? 4n * hourMs : hourMs);
 }
 
+export function orderDeliveryRewards(world, order): { research: bigint; shells: bigint } {
+  if (order.type === 'challenge') {
+    return { research: orderResearchReward(world, order), shells: orderShellReward(order) };
+  }
+  if (order.shellReward) {
+    return { research: 0n, shells: orderShellReward(order) };
+  }
+  return { research: orderResearchReward(world, order), shells: 0n };
+}
+
 export function orderSelectedReward(world, order): bigint {
   return order.shellReward ? orderShellReward(order) : orderResearchReward(world, order);
+}
+
+function matchesOrderReward(world, order, expectedReward, rewards?) {
+  if (expectedReward === undefined) return true;
+  if (typeof expectedReward === 'bigint') return orderSelectedReward(world, order) === expectedReward;
+  if (expectedReward && typeof expectedReward === 'object') {
+    const actual = rewards ?? orderDeliveryRewards(world, order);
+    return actual.research === expectedReward.research && actual.shells === expectedReward.shells;
+  }
+  return false;
 }
 
 // Base points of the formula before 2026-12-11 (type minimum or the convex reward-time function, a quarter
@@ -77,11 +97,9 @@ function legacyResearchPoints(type, origin, rewardMs) {
 }
 // A delivered challenge boosts the next three delivered high orders for its product by 2 times.
 const challengeBoostOrders = 3;
-// The first completed challenge (either origin) for each product grants these capsules once per account.
-export const challengeCapsules = 2000n;
-// Capsules a delivery would grant now: the first-completion grant of a challenge still open for its product.
-export const orderCapsuleReward = (world, order) => order.type === 'challenge' &&
-  !(world.challengeCapsuleItems ?? []).includes(order.item) ? challengeCapsules : 0n;
+// Challenge deliveries no longer grant time capsules; kept for export compatibility.
+export const challengeCapsules = 0n;
+export const orderCapsuleReward = (_world, _order) => 0n;
 // Challenge origins: 'unlock' follows a research draw unlocking the product; 'timed' comes from checkpoints.
 const challengeOrigins = new Set(['unlock', 'timed']);
 const isTimedChallenge = (order) => order.type === 'challenge' && order.origin !== 'unlock';
@@ -273,8 +291,9 @@ const offeredHigh = (orders, except = null) => orders.active.filter((order) =>
   order.type === 'high' && order.status === 'offered' && order !== except);
 
 // Draw once per new order ID on a stream independent of product and duration draws.
-function newOffer(world, sequence) {
-  const shells = accountRandom(world.accountSeed, 'order-reward', sequence)(100n) < shellRewardPercent;
+function newOffer(world, sequence, drawShellReward = true) {
+  const shells = drawShellReward &&
+    accountRandom(world.accountSeed, 'order-reward', sequence)(100n) < shellRewardPercent;
   return { id: sequence.toString(), status: 'offered', ...(shells && { shellReward: true }) };
 }
 
@@ -305,7 +324,7 @@ function makeOffer(world, item, sequence, type = 'high', replaced = null) {
 }
 
 // One level-1 station without technology, in hundredths per hour, rounded like forecastHourlyProduction.
-function baseHourlyOutput(id) {
+export function baseHourlyOutput(id) {
   const duration = BigInt(catalog.items[id].durationMs);
   return (BigInt(catalog.items[id].output) * 360_000_000n + duration / 2n) / duration;
 }
@@ -321,7 +340,7 @@ function makeChallenge(world, target, sequence, origin = 'timed') {
   const byCapacity = ceilDiv(hourly * hours, 100n);
   const count = orderCount(byValue, byCapacity);
   const rate = 130n + premiumLevel(world);
-  return { ...newOffer(world, sequence), type: 'challenge', origin, item: target, count,
+  return { ...newOffer(world, sequence, false), type: 'challenge', origin, item: target, count,
     reward: count * ((price * rate + 5n) / 10n), rewardRate: Number(rate * 10n), bonus: 0n,
     rewardMs: rewardTime(count, hourly, hours) };
 }
@@ -621,8 +640,8 @@ export function abandonOrder(world, id) {
 export function deliverOrder(world, id, expectedReward?) {
   const order = lookup(world, id);
   if (!deliverable(world, order)) return false;
-  const selectedReward = orderSelectedReward(world, order);
-  if (expectedReward !== undefined && selectedReward !== expectedReward) return false;
+  const rewards = orderDeliveryRewards(world, order);
+  if (!matchesOrderReward(world, order, expectedReward, rewards)) return false;
   const { item, count, reward } = order;
   world.inventory[item] -= count;
   world.coins += reward;
@@ -632,8 +651,8 @@ export function deliverOrder(world, id, expectedReward?) {
   world.stats.ordersCompleted += 1n;
   world.stats.orderRevenue = (world.stats.orderRevenue ?? 0n) + reward;
   world.stats.lifetimeOrderRevenue = (world.stats.lifetimeOrderRevenue ?? 0n) + reward;
-  if (order.shellReward) world.decorationShells += selectedReward;
-  else world.basicResearchPoints += selectedReward;
+  if (rewards.research > 0n) world.basicResearchPoints += rewards.research;
+  if (rewards.shells > 0n) world.decorationShells += rewards.shells;
   endOrder(world, order);
   const orders = world.orders;
   if (order.type === 'high') {
@@ -642,10 +661,9 @@ export function deliverOrder(world, id, expectedReward?) {
       ...(order.boosted && { boost: spendBoost(orders, item) }) };
   } else if (order.type === 'challenge') {
     world.orders = { ...orders, boost: { ...orders.boost, [item]: challengeBoostOrders } };
-    // The first completed challenge (either origin) for each product grants its time capsules once per account.
+    // Record each product's first completed challenge (either origin) for achievement counts and save compatibility.
     const claimed = world.challengeCapsuleItems ?? [];
     if (!claimed.includes(item)) {
-      world.capsules = (world.capsules ?? 0n) + challengeCapsules;
       world.challengeCapsuleItems = [...claimed, item];
     }
   }
@@ -664,9 +682,10 @@ export function canDeliverOffered(world, id) {
 
 export function deliverOfferedOrder(world, id, expectedReward?) {
   if (!canDeliverOffered(world, id)) return false;
-  if (expectedReward !== undefined && orderSelectedReward(world, lookup(world, id)) !== expectedReward) return false;
+  const order = lookup(world, id);
+  if (!matchesOrderReward(world, order, expectedReward)) return false;
   acceptOrder(world, id);
-  return deliverOrder(world, id);
+  return deliverOrder(world, id, expectedReward);
 }
 
 // Challenges (either origin) cannot be replaced; a high order needs at least one budget hour left to draw

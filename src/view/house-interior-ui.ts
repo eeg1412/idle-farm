@@ -18,11 +18,13 @@ import {
   furnitureSubcategories,
   houseLayouts,
   layoutDoorKeys,
+  roomRects,
   wallCatalog,
   type FurnitureCategory,
   type FurnitureDef,
   type HouseKind,
   type HouseLayoutDef,
+  type RoomDef,
 } from '../game/house-catalog.ts';
 import {
   canPlaceFurniture,
@@ -37,6 +39,7 @@ import {
   surfaceUnitPrice,
   type HouseInterior,
 } from '../game/house-interior.ts';
+import type { HouseCourseStep } from '../game/house-course.ts';
 import {
   HouseInteriorScene,
   type HouseRobotChatContext,
@@ -65,6 +68,7 @@ export type HouseInteriorMountOptions = {
   action: (name: string, ...args: any[]) => Promise<boolean>;
   toast: (message: string) => void;
   float?: (message: string, opts?: { tone?: string }) => void;
+  sceneFloat?: (message: string, at?: { x: number; y: number }) => void;
   markDirty: () => void;
   onExit: () => void;
   onOpenDecorate: () => void;
@@ -87,10 +91,14 @@ export type HouseInteriorMountOptions = {
   getRobotWishes?: () => readonly string[] | undefined;
   getItemIcon?: (itemId: string) => Texture | undefined;
   loadItemIcon?: (itemId: string) => Promise<Texture | undefined>;
+  isHouseCourseLocked?: () => boolean;
+  getHouseCourseStep?: () => HouseCourseStep | null;
+  onHouseCourseAction?: (kind: 'surface' | 'furniture', stepId: string) => void;
 };
 
 export type HouseInteriorController = {
   readonly openingReady: boolean;
+  readonly loadingFinished: boolean;
   resize(layout: {
     width: number;
     height: number;
@@ -103,6 +111,16 @@ export type HouseInteriorController = {
   onDialogStateChange(): void;
   onIconsLoaded?: () => void;
   setRobotTalking(active: boolean): void;
+  getCourseSpot(
+    key: string,
+  ): { rect: { left: number; top: number; right: number; bottom: number }; run: () => void } | null;
+  getEditPreviewBounds(): { left: number; top: number; right: number; bottom: number } | null;
+  isInEditOrPaint(): 'edit' | 'paint' | null;
+  isCommitting(): boolean;
+  getActivePaintState(): { kind: 'floor' | 'wall' | 'door'; styleId: string } | null;
+  getActiveEditState(): { furnitureId: string; moveUid: number | null; turn: number } | null;
+  getActiveEditTurn(): number | null;
+  hasPaintTargetSelected(targetId: string): boolean;
   releaseBackgroundResources(): void;
   dispose(): void;
 };
@@ -655,6 +673,86 @@ function surfaceNameKey(kind: SurfaceKind, styleId: string): string {
   return 'house.doors.' + styleId;
 }
 
+function roomSubRectAt(
+  room: RoomDef,
+  cx: number,
+  cz: number,
+): { readonly x: number; readonly z: number; readonly w: number; readonly d: number } {
+  return (
+    roomRects(room).find(
+      (r) => cx >= r.x && cx < r.x + r.w && cz >= r.z && cz < r.z + r.d,
+    ) ?? room
+  );
+}
+
+function spotCandidatesAtCell(
+  room: RoomDef,
+  cx: number,
+  cz: number,
+  spanW: number,
+  spanD: number,
+): Array<{ x: number; z: number }> {
+  const candidates: Array<{ x: number; z: number }> = [{ x: cx, z: cz }];
+  const pushUnique = (x: number, z: number) => {
+    if (!candidates.some((pos) => pos.x === x && pos.z === z)) {
+      candidates.push({ x, z });
+    }
+  };
+
+  const rects = roomRects(room);
+  const sub = roomSubRectAt(room, cx, cz);
+  if (sub.w >= spanW && sub.d >= spanD) {
+    pushUnique(
+      clamp(cx, sub.x, sub.x + sub.w - spanW),
+      clamp(cz, sub.z, sub.z + sub.d - spanD),
+    );
+    return candidates;
+  }
+
+  for (const r of rects) {
+    if (
+      r !== sub &&
+      cx >= r.x &&
+      cx < r.x + r.w &&
+      cz >= r.z &&
+      cz < r.z + r.d &&
+      r.w >= spanW &&
+      r.d >= spanD
+    ) {
+      pushUnique(
+        clamp(cx, r.x, r.x + r.w - spanW),
+        clamp(cz, r.z, r.z + r.d - spanD),
+      );
+    }
+  }
+
+  let minX = sub.x;
+  let minZ = sub.z;
+  let maxX = sub.x + sub.w;
+  let maxZ = sub.z + sub.d;
+  for (const r of rects) {
+    if (r.x < minX) minX = r.x;
+    if (r.z < minZ) minZ = r.z;
+    if (r.x + r.w > maxX) maxX = r.x + r.w;
+    if (r.z + r.d > maxZ) maxZ = r.z + r.d;
+  }
+  const boundW = maxX - minX;
+  const boundD = maxZ - minZ;
+  if (boundW >= spanW && boundD >= spanD) {
+    const clampedX =
+      sub.w >= spanW
+        ? clamp(cx, sub.x, sub.x + sub.w - spanW)
+        : clamp(cx, minX, maxX - spanW);
+    const clampedZ =
+      sub.d >= spanD
+        ? clamp(cz, sub.z, sub.z + sub.d - spanD)
+        : clamp(cz, minZ, maxZ - spanD);
+    pushUnique(clampedX, clampedZ);
+    pushUnique(clamp(cx, minX, maxX - spanW), clamp(cz, minZ, maxZ - spanD));
+  }
+  return candidates;
+}
+
 function findWallSpotAtCell(
   layout: HouseLayoutDef,
   interior: HouseInterior,
@@ -671,12 +769,7 @@ function findWallSpotAtCell(
 
   for (const turn of turns) {
     const span = furnitureSpan(def, turn);
-    const candidates: Array<{ x: number; z: number }> = [{ x: cx, z: cz }];
-    const clampedX = clamp(cx, room.x, room.x + room.w - span.w);
-    const clampedZ = clamp(cz, room.z, room.z + room.d - span.d);
-    if (clampedX !== cx || clampedZ !== cz) {
-      candidates.push({ x: clampedX, z: clampedZ });
-    }
+    const candidates = spotCandidatesAtCell(room, cx, cz, span.w, span.d);
     for (const pos of candidates) {
       if (canPlaceFurniture(layout, interior, def, pos.x, pos.z, turn, ignoreUid)) {
         return { x: pos.x, z: pos.z, turn };
@@ -696,14 +789,11 @@ function hasAnyWallBackingAtCell(
   if (!room) return false;
   for (let turn = 0; turn < 4; turn += 1) {
     const span = furnitureSpan(def, turn);
-    const clampedX = clamp(cx, room.x, room.x + room.w - span.w);
-    const clampedZ = clamp(cz, room.z, room.z + room.d - span.d);
-    if (isWallBackingValid(layout, room, cx, cz, span.w, span.d, turn)) return true;
-    if (
-      (clampedX !== cx || clampedZ !== cz) &&
-      isWallBackingValid(layout, room, clampedX, clampedZ, span.w, span.d, turn)
-    ) {
-      return true;
+    const candidates = spotCandidatesAtCell(room, cx, cz, span.w, span.d);
+    for (const pos of candidates) {
+      if (isWallBackingValid(layout, room, pos.x, pos.z, span.w, span.d, turn)) {
+        return true;
+      }
     }
   }
   return false;
@@ -724,13 +814,12 @@ function resolveNonWallSpotAtCell(
   const room = roomAtCell(layout, cx, cz);
   if (!room) return null;
   const span = furnitureSpan(def, turn);
-  const clampedX = clamp(cx, room.x, room.x + room.w - span.w);
-  const clampedZ = clamp(cz, room.z, room.z + room.d - span.d);
-  if (
-    (clampedX !== cx || clampedZ !== cz) &&
-    canPlaceFurniture(layout, interior, def, clampedX, clampedZ, turn, ignoreUid)
-  ) {
-    return { x: clampedX, z: clampedZ };
+  const candidates = spotCandidatesAtCell(room, cx, cz, span.w, span.d);
+  for (const pos of candidates) {
+    if (pos.x === cx && pos.z === cz) continue;
+    if (canPlaceFurniture(layout, interior, def, pos.x, pos.z, turn, ignoreUid)) {
+      return pos;
+    }
   }
   return null;
 }
@@ -799,6 +888,12 @@ export function mountHouseInterior(
   let lastHoverDoorKey: string | null = null;
   let activeSliderCleanup: (() => void) | null = null;
 
+  type CourseRect = { left: number; top: number; right: number; bottom: number };
+  let decorateBtnRect: CourseRect | null = null;
+  let paintConfirmBtnRect: CourseRect | null = null;
+  let editRotateBtnRect: CourseRect | null = null;
+  let editConfirmBtnRect: CourseRect | null = null;
+
   function stopActiveSliderDrag(): void {
     activeSliderCleanup?.();
     activeSliderCleanup = null;
@@ -850,6 +945,40 @@ export function mountHouseInterior(
     opts.instanceId,
   );
   const requestFurnitureThumb = obtainFurnitureCards(opts.host);
+
+  function emitSceneFloat(message: string, at?: { x: number; y: number }): void {
+    if (opts.sceneFloat) {
+      opts.sceneFloat(message, at);
+    } else {
+      opts.toast(message);
+    }
+  }
+
+  function editPreviewCenter(): { x: number; y: number } | undefined {
+    const b = scene.projectEditPreviewBounds();
+    if (!b) return undefined;
+    return { x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2 };
+  }
+
+  function surfaceTargetsCenter(
+    kind: SurfaceKind,
+    targetIds: readonly string[],
+  ): { x: number; y: number } | undefined {
+    let minLeft = Infinity;
+    let minTop = Infinity;
+    let maxRight = -Infinity;
+    let maxBottom = -Infinity;
+    for (const id of targetIds) {
+      const b = kind === 'door' ? scene.projectDoorBounds(id) : scene.projectRoomBounds(id);
+      if (!b) continue;
+      if (b.left < minLeft) minLeft = b.left;
+      if (b.top < minTop) minTop = b.top;
+      if (b.right > maxRight) maxRight = b.right;
+      if (b.bottom > maxBottom) maxBottom = b.bottom;
+    }
+    if (!Number.isFinite(minLeft)) return undefined;
+    return { x: (minLeft + maxRight) / 2, y: (minTop + maxBottom) / 2 };
+  }
 
   // Layer stack in gl-ui draw order (back -> front; no zIndex)
   const root = parent.addChild(new Container({ label: 'house-interior-root' }));
@@ -1192,6 +1321,16 @@ export function mountHouseInterior(
       return;
     }
 
+    const courseStepBefore = opts.getHouseCourseStep?.() ?? null;
+    const matchedCourseStepId =
+      courseStepBefore &&
+      courseStepBefore.kind === 'surface' &&
+      courseStepBefore.surfaceKind === kind &&
+      courseStepBefore.styleId === styleId &&
+      targetIds.includes(courseStepBefore.targetId)
+        ? courseStepBefore.id
+        : null;
+
     committing = true;
     try {
       const ok = await opts.action(
@@ -1209,11 +1348,24 @@ export function mountHouseInterior(
         scene.sync(currentHouseTurn, readInterior(latestWorld), readRobotGender(latestWorld));
         syncRobotLayoutMode();
         forceSceneFrame = true;
-        opts.toast(unlocked ? t('house.applied') : t('house.unlocked'));
+        const unlockedKey =
+          kind === 'floor'
+            ? 'house.unlockedFloor'
+            : kind === 'wall'
+              ? 'house.unlockedWall'
+              : 'house.unlockedDoor';
+        emitSceneFloat(
+          unlocked ? t('house.applied') : t(unlockedKey),
+          surfaceTargetsCenter(kind, targetIds),
+        );
         rebuildUi();
+        if (matchedCourseStepId) {
+          opts.onHouseCourseAction?.('surface', matchedCourseStepId);
+        }
       }
     } finally {
       committing = false;
+      if (!disposed) opts.markDirty();
     }
   }
 
@@ -1236,21 +1388,31 @@ export function mountHouseInterior(
     }
 
     const interior = readInterior(world);
-    const rawCenter: any = scene.pickCellAtCenter();
-    const centerCell =
-      extractCell(rawCenter) ?? {
-        x: Math.floor(houseLayout.width / 2),
-        z: Math.floor(houseLayout.depth / 2),
-      };
-    const preferredTurn = (((scene.viewQuarter ?? 0) % 4) + 4) % 4;
-    const spot = nearestValidFurnitureSpot(
-      houseLayout,
-      interior,
-      def,
-      centerCell.x,
-      centerCell.z,
-      preferredTurn,
-    );
+    const courseStep = opts.getHouseCourseStep?.() ?? null;
+    let spot: { x: number; z: number; turn: number } | null = null;
+    if (courseStep && courseStep.kind === 'furniture' && courseStep.furnitureId === def.id) {
+      const initTurn = (((courseStep.initialTurn ?? courseStep.turn) % 4) + 4) % 4;
+      if (canPlaceFurniture(houseLayout, interior, def, courseStep.x, courseStep.z, initTurn)) {
+        spot = { x: courseStep.x, z: courseStep.z, turn: initTurn };
+      }
+    }
+    if (!spot) {
+      const rawCenter: any = scene.pickCellAtCenter();
+      const centerCell =
+        extractCell(rawCenter) ?? {
+          x: Math.floor(houseLayout.width / 2),
+          z: Math.floor(houseLayout.depth / 2),
+        };
+      const preferredTurn = (((scene.viewQuarter ?? 0) % 4) + 4) % 4;
+      spot = nearestValidFurnitureSpot(
+        houseLayout,
+        interior,
+        def,
+        centerCell.x,
+        centerCell.z,
+        preferredTurn,
+      );
+    }
     if (!spot) {
       notifyDanger(t('house.noValidSpot'));
       return false;
@@ -1439,7 +1601,11 @@ export function mountHouseInterior(
         );
         if (disposed) return;
         if (ok) {
-          opts.toast(!posChanged && lightChanged ? t('house.lightUpdated') : t('house.moved'));
+          const at = editPreviewCenter();
+          emitSceneFloat(
+            !posChanged && lightChanged ? t('house.lightUpdated') : t('house.moved'),
+            at,
+          );
           stopActiveSliderDrag();
           editState = null;
           const latestWorld = opts.getWorld();
@@ -1450,6 +1616,7 @@ export function mountHouseInterior(
         }
       } finally {
         committing = false;
+        if (!disposed) opts.markDirty();
       }
       return;
     }
@@ -1485,6 +1652,13 @@ export function mountHouseInterior(
           lightBrightness: editState.lightBrightness ?? null,
         }
       : undefined;
+    const courseStepBefore = opts.getHouseCourseStep?.() ?? null;
+    const matchedCourseStepId =
+      courseStepBefore &&
+      courseStepBefore.kind === 'furniture' &&
+      courseStepBefore.furnitureId === editState.id
+        ? courseStepBefore.id
+        : null;
     committing = true;
     try {
       const ok = await opts.action(
@@ -1500,7 +1674,8 @@ export function mountHouseInterior(
       );
       if (disposed) return;
       if (ok) {
-        opts.toast(t('house.placed'));
+        const at = editPreviewCenter();
+        emitSceneFloat(t('house.placed'), at);
         stopActiveSliderDrag();
         editState = null;
         const latestWorld = opts.getWorld();
@@ -1508,9 +1683,13 @@ export function mountHouseInterior(
         pushEditPreviewToScene();
         syncRobotLayoutMode();
         rebuildUi();
+        if (matchedCourseStepId) {
+          opts.onHouseCourseAction?.('furniture', matchedCourseStepId);
+        }
       }
     } finally {
       committing = false;
+      if (!disposed) opts.markDirty();
     }
   }
 
@@ -1522,7 +1701,8 @@ export function mountHouseInterior(
       const ok = await opts.action('removeHouseFurniture', opts.instanceId, uid);
       if (disposed) return;
       if (ok) {
-        opts.toast(t('house.retrieved'));
+        const at = editPreviewCenter();
+        emitSceneFloat(t('house.retrieved'), at);
         stopActiveSliderDrag();
         editState = null;
         const latestWorld = opts.getWorld();
@@ -1536,29 +1716,57 @@ export function mountHouseInterior(
     }
   }
 
+  function toggleDoorPaintTarget(doorKey: string): void {
+    if (!paintState || paintState.kind !== 'door' || committing || disposed) return;
+    if (!layoutDoorKeys(houseLayout).includes(doorKey)) return;
+    const world = opts.getWorld();
+    const interior = readInterior(world);
+    const unlocked = isSurfaceUnlocked(world, 'door', paintState.styleId);
+    const actualStyle =
+      (interior.doors && Object.hasOwn(interior.doors, doorKey)
+        ? interior.doors[doorKey]
+        : undefined) ?? defaultDoorId;
+    if (paintState.targets.has(doorKey)) {
+      paintState.targets.delete(doorKey);
+    } else if (actualStyle !== paintState.styleId || !unlocked) {
+      paintState.targets.add(doorKey);
+    }
+    lastHoverDoorKey = doorKey;
+    scene.setDoorHighlight(doorKey);
+    pushSurfaceDraftToScene();
+    forceSceneFrame = true;
+    rebuildActionBar();
+    opts.markDirty();
+  }
+
+  function toggleRoomPaintTarget(roomId: string): void {
+    if (!paintState || paintState.kind === 'door' || committing || disposed) return;
+    if (!houseLayout.rooms.some((r) => r.id === roomId)) return;
+    const world = opts.getWorld();
+    const interior = readInterior(world);
+    const unlocked = isSurfaceUnlocked(world, paintState.kind, paintState.styleId);
+    const actualStyle =
+      interior.rooms[roomId]?.[paintState.kind] ??
+      (paintState.kind === 'floor' ? defaultFloorId : defaultWallId);
+    if (paintState.targets.has(roomId)) {
+      paintState.targets.delete(roomId);
+    } else if (actualStyle !== paintState.styleId || !unlocked) {
+      paintState.targets.add(roomId);
+    }
+    lastHoverRoomId = roomId;
+    scene.setSurfaceHighlight(roomId);
+    pushSurfaceDraftToScene();
+    forceSceneFrame = true;
+    rebuildActionBar();
+    opts.markDirty();
+  }
+
   function handleSceneTap(sx: number, sy: number): void {
     if (disposed || !isInteractive() || committing || opts.isDialogOpen()) return;
     if (paintState?.kind === 'door') {
       const hit: InteriorHit = scene.pick(sx, sy, true, true);
-      if (hit && hit.type === 'door' && layoutDoorKeys(houseLayout).includes(hit.doorKey)) {
-        const world = opts.getWorld();
-        const interior = readInterior(world);
-        const unlocked = isSurfaceUnlocked(world, 'door', paintState.styleId);
-        const actualStyle =
-          (interior.doors && Object.hasOwn(interior.doors, hit.doorKey)
-            ? interior.doors[hit.doorKey]
-            : undefined) ?? defaultDoorId;
-        if (paintState.targets.has(hit.doorKey)) {
-          paintState.targets.delete(hit.doorKey);
-        } else if (actualStyle !== paintState.styleId || !unlocked) {
-          paintState.targets.add(hit.doorKey);
-        }
-        lastHoverDoorKey = hit.doorKey;
-        scene.setDoorHighlight(hit.doorKey);
-        pushSurfaceDraftToScene();
-        forceSceneFrame = true;
-        rebuildActionBar();
-        opts.markDirty();
+      if (hit && hit.type === 'door') {
+        toggleDoorPaintTarget(hit.doorKey);
       }
       return;
     }
@@ -1566,24 +1774,9 @@ export function mountHouseInterior(
     if (paintState) {
       const hit: InteriorHit = scene.pick(sx, sy, true);
       const roomId = extractRoomId(hit, houseLayout);
-      if (!roomId || !houseLayout.rooms.some((r) => r.id === roomId)) return;
-      const world = opts.getWorld();
-      const interior = readInterior(world);
-      const unlocked = isSurfaceUnlocked(world, paintState.kind, paintState.styleId);
-      const actualStyle =
-        interior.rooms[roomId]?.[paintState.kind] ??
-        (paintState.kind === 'floor' ? defaultFloorId : defaultWallId);
-      if (paintState.targets.has(roomId)) {
-        paintState.targets.delete(roomId);
-      } else if (actualStyle !== paintState.styleId || !unlocked) {
-        paintState.targets.add(roomId);
+      if (roomId) {
+        toggleRoomPaintTarget(roomId);
       }
-      lastHoverRoomId = roomId;
-      scene.setSurfaceHighlight(roomId);
-      pushSurfaceDraftToScene();
-      forceSceneFrame = true;
-      rebuildActionBar();
-      opts.markDirty();
       return;
     }
 
@@ -1745,6 +1938,7 @@ export function mountHouseInterior(
 
   function rebuildHud(): void {
     clearContainer(hudLayer);
+    decorateBtnRect = null;
     opts.markDirty();
     const { width, height, inset } = viewport;
     const world = opts.getWorld();
@@ -1901,30 +2095,35 @@ export function mountHouseInterior(
     // Bottom-left circular icon-only "返回庄园" button & Bottom-right "装修" entry button
     const hideBottomActions = Boolean(editState || paintState || opts.isDialogOpen());
     if (!hideBottomActions) {
+      const courseLocked = Boolean(opts.isHouseCourseLocked?.());
       const exitD = 96;
       const decW = 114;
       const decH = 48;
       const bottom = height - inset.bottom - 12;
-      const stackActions = rightEdge - leftEdge < exitD + gap + decW;
-      const r = exitD / 2;
-      const exitBtn = hudLayer.addChild(new Container({ label: 'house-exit-btn' }));
-      exitBtn.position.set(leftEdge, bottom - exitD - (stackActions ? decH + gap : 0));
-      exitBtn.eventMode = 'static';
-      exitBtn.hitArea = new Rectangle(0, 0, exitD, exitD);
-      exitBtn.cursor = 'pointer';
-      stopPointerPropagation(exitBtn);
-      const exitBg = exitBtn.addChild(inkGraphics());
-      exitBg.circle(r, r + 2, r).fill(palette.goldShadow);
-      exitBg.circle(r, r, r).fill(palette.gold).stroke({ color: palette.goldBorder, width: 1.4 });
-      exitBg.circle(r, r, r - 1.5).stroke({ color: 0xfff6e0, width: 0.9 });
-      drawUiIcon(exitBtn, r, r, 64, 'house-exit', resolveIcon);
-      exitBtn.on('pointertap', (e: any) => {
-        if (e.isPrimary === false || (typeof e.button === 'number' && e.button !== 0)) return;
-        if (committing) return;
-        opts.onExit();
-      });
+      if (!courseLocked) {
+        const stackActions = rightEdge - leftEdge < exitD + gap + decW;
+        const r = exitD / 2;
+        const exitBtn = hudLayer.addChild(new Container({ label: 'house-exit-btn' }));
+        exitBtn.position.set(leftEdge, bottom - exitD - (stackActions ? decH + gap : 0));
+        exitBtn.eventMode = 'static';
+        exitBtn.hitArea = new Rectangle(0, 0, exitD, exitD);
+        exitBtn.cursor = 'pointer';
+        stopPointerPropagation(exitBtn);
+        const exitBg = exitBtn.addChild(inkGraphics());
+        exitBg.circle(r, r + 2, r).fill(palette.goldShadow);
+        exitBg.circle(r, r, r).fill(palette.gold).stroke({ color: palette.goldBorder, width: 1.4 });
+        exitBg.circle(r, r, r - 1.5).stroke({ color: 0xfff6e0, width: 0.9 });
+        drawUiIcon(exitBtn, r, r, 64, 'house-exit', resolveIcon);
+        exitBtn.on('pointertap', (e: any) => {
+          if (e.isPrimary === false || (typeof e.button === 'number' && e.button !== 0)) return;
+          if (committing) return;
+          opts.onExit();
+        });
+      }
 
-      createButton(hudLayer, rightEdge - decW, bottom - decH, decW, decH, {
+      const decX = rightEdge - decW;
+      const decY = bottom - decH;
+      createButton(hudLayer, decX, decY, decW, decH, {
         label: 'house-decorate-btn',
         text: t('house.decorate'),
         tone: 'gold',
@@ -1938,6 +2137,7 @@ export function mountHouseInterior(
           opts.onOpenDecorate();
         },
       });
+      decorateBtnRect = { left: decX, top: decY, right: decX + decW, bottom: decY + decH };
     }
   }
 
@@ -1959,7 +2159,13 @@ export function mountHouseInterior(
         dlg.local.indexKeyboard = 0;
         dlg.refresh();
       },
-      { style: 'filter', compact: true, sticky: true, size: 'touch' },
+      {
+        style: 'filter',
+        compact: true,
+        sticky: true,
+        size: 'touch',
+        guides: Object.fromEntries(DRAWER_TABS.map((k) => [k, 'house.tab.' + k])),
+      },
     );
 
     if (activeTab === 'floors' || activeTab === 'walls' || activeTab === 'doors') {
@@ -1972,6 +2178,7 @@ export function mountHouseInterior(
         const nameKey = surfaceNameKey(kind, entry.id);
         return {
           entry,
+          guide: 'house.surface.' + kind + '.' + entry.id,
           label: t(nameKey),
           preview: (receive: (texture: Texture) => void) =>
             disposed ? undefined : surfaceCard(kind, entry.id, receive),
@@ -2007,6 +2214,7 @@ export function mountHouseInterior(
         }
         return {
           def,
+          guide: 'house.furniture.' + def.id,
           label: t('house.furniture.' + def.id),
           preview: (receive: (texture: Texture) => void) =>
             disposed ? undefined : requestFurnitureThumb(def.id, receive),
@@ -2051,6 +2259,9 @@ export function mountHouseInterior(
   function rebuildActionBar(): void {
     stopActiveSliderDrag();
     clearContainer(actionBarLayer);
+    paintConfirmBtnRect = null;
+    editRotateBtnRect = null;
+    editConfirmBtnRect = null;
     opts.markDirty();
     const world = opts.getWorld();
     const shells: bigint = world?.decorationShells ?? 0n;
@@ -2137,7 +2348,8 @@ export function mountHouseInterior(
         onTap: previewApplyAll,
       });
 
-      createButton(bar, gap * 3 + btnW * 2, btnY, btnW, btnH, {
+      const confirmLocalX = gap * 3 + btnW * 2;
+      createButton(bar, confirmLocalX, btnY, btnW, btnH, {
         label: 'house-paint-confirm',
         text: t('common.confirm'),
         tone: 'gold',
@@ -2154,6 +2366,12 @@ export function mountHouseInterior(
           opts.toast(t('house.noSurfaceChanges'));
         },
       });
+      paintConfirmBtnRect = {
+        left: x + confirmLocalX,
+        top: y + btnY,
+        right: x + confirmLocalX + btnW,
+        bottom: y + btnY + btnH,
+      };
       return;
     }
 
@@ -2660,7 +2878,8 @@ export function mountHouseInterior(
       const btnH = 42;
       const btnW = (w - gap * (actions.length + 1)) / actions.length;
       actions.forEach((act, idx) => {
-        createButton(bar, gap + (btnW + gap) * idx, btnY, btnW, btnH, {
+        const bx = gap + (btnW + gap) * idx;
+        createButton(bar, bx, btnY, btnW, btnH, {
           label: act.id,
           text: act.text,
           tone: act.tone,
@@ -2671,6 +2890,14 @@ export function mountHouseInterior(
           resolveIcon,
           onTap: act.onTap,
         });
+        const rect: CourseRect = {
+          left: x + bx,
+          top: y + btnY,
+          right: x + bx + btnW,
+          bottom: y + btnY + btnH,
+        };
+        if (act.id === 'house-edit-rotate') editRotateBtnRect = rect;
+        else if (act.id === 'house-edit-confirm') editConfirmBtnRect = rect;
       });
     }
   }
@@ -2798,7 +3025,7 @@ export function mountHouseInterior(
       if (key === 'escape') {
         e.preventDefault();
         e.stopImmediatePropagation();
-        opts.onExit();
+        if (!opts.isHouseCourseLocked?.()) opts.onExit();
       }
       return;
     }
@@ -2806,7 +3033,7 @@ export function mountHouseInterior(
     if (key === 'escape') {
       e.preventDefault();
       e.stopImmediatePropagation();
-      if (!handleBack()) opts.onExit();
+      if (!handleBack() && !opts.isHouseCourseLocked?.()) opts.onExit();
       return;
     }
 
@@ -2889,7 +3116,8 @@ export function mountHouseInterior(
           .map(([k, v]) => `${k}:${v}`)
           .join(';')
       : '';
-    return `${houseName}|${shells}|${floors}|${walls}|${doorsUnlocked}|${owned}|${placed}|${rooms}|${doors}`;
+    const locked = opts.isHouseCourseLocked?.() ? '1' : '0';
+    return `${houseName}|${shells}|${floors}|${walls}|${doorsUnlocked}|${owned}|${placed}|${rooms}|${doors}|${locked}`;
   }
 
   function resize(nextLayout: LayoutBox): void {
@@ -3014,7 +3242,113 @@ export function mountHouseInterior(
       cancelPaint();
       return true;
     }
+    if (opts.isHouseCourseLocked?.()) {
+      return true;
+    }
     return false;
+  }
+
+  function getCourseSpot(
+    key: string,
+  ): { rect: { left: number; top: number; right: number; bottom: number }; run: () => void } | null {
+    if (disposed) return null;
+    if (key === 'house.openDecorate') {
+      if (!decorateBtnRect || editState || paintState || opts.isDialogOpen()) return null;
+      return {
+        rect: { ...decorateBtnRect },
+        run: () => {
+          if (committing || disposed) return;
+          opts.onOpenDecorate();
+        },
+      };
+    }
+    if (key.startsWith('house.paint.room:')) {
+      const roomId = key.slice('house.paint.room:'.length);
+      if (!paintState || paintState.kind === 'door' || paintState.targets.has(roomId)) return null;
+      if (!houseLayout.rooms.some((r) => r.id === roomId)) return null;
+      const rect = scene.projectRoomBounds(roomId);
+      if (!rect) return null;
+      return {
+        rect,
+        run: () => {
+          toggleRoomPaintTarget(roomId);
+        },
+      };
+    }
+    if (key.startsWith('house.paint.door:')) {
+      const doorKey = key.slice('house.paint.door:'.length);
+      if (paintState?.kind !== 'door' || paintState.targets.has(doorKey)) return null;
+      if (!layoutDoorKeys(houseLayout).includes(doorKey)) return null;
+      const rect = scene.projectDoorBounds(doorKey);
+      if (!rect) return null;
+      return {
+        rect,
+        run: () => {
+          toggleDoorPaintTarget(doorKey);
+        },
+      };
+    }
+    if (key === 'house.paint.confirm') {
+      if (!paintState || paintState.targets.size === 0 || !paintConfirmBtnRect) return null;
+      return {
+        rect: { ...paintConfirmBtnRect },
+        run: () => {
+          void confirmSurfacePaint();
+        },
+      };
+    }
+    if (key === 'house.edit.rotate') {
+      if (!editState || !editRotateBtnRect) return null;
+      return {
+        rect: { ...editRotateBtnRect },
+        run: () => {
+          rotateEditingFurniture();
+        },
+      };
+    }
+    if (key === 'house.edit.confirm') {
+      if (!editState || !editState.valid || !editConfirmBtnRect) return null;
+      return {
+        rect: { ...editConfirmBtnRect },
+        run: () => {
+          void confirmEditingFurniture();
+        },
+      };
+    }
+    return null;
+  }
+
+  function getEditPreviewBounds(): { left: number; top: number; right: number; bottom: number } | null {
+    if (disposed || !editState) return null;
+    return scene.projectEditPreviewBounds();
+  }
+
+  function isInEditOrPaint(): 'edit' | 'paint' | null {
+    if (editState) return 'edit';
+    if (paintState) return 'paint';
+    return null;
+  }
+
+  function isCommitting(): boolean {
+    return committing;
+  }
+
+  function getActivePaintState(): { kind: 'floor' | 'wall' | 'door'; styleId: string } | null {
+    return paintState ? { kind: paintState.kind, styleId: paintState.styleId } : null;
+  }
+
+  function getActiveEditState(): { furnitureId: string; moveUid: number | null; turn: number } | null {
+    return editState
+      ? { furnitureId: editState.id, moveUid: editState.moveUid, turn: editState.turn }
+      : null;
+  }
+
+  function getActiveEditTurn(): number | null {
+    return editState ? editState.turn : null;
+  }
+
+  function hasPaintTargetSelected(targetId: string): boolean {
+    return Boolean(paintState?.targets.has(targetId));
   }
 
   function onDialogStateChange(): void {
@@ -3047,6 +3381,10 @@ export function mountHouseInterior(
     stopActiveSliderDrag();
     editState = null;
     paintState = null;
+    decorateBtnRect = null;
+    paintConfirmBtnRect = null;
+    editRotateBtnRect = null;
+    editConfirmBtnRect = null;
     doorPaintPrevWallMode = null;
     lastHoverRoomId = null;
     lastHoverDoorKey = null;
@@ -3081,6 +3419,9 @@ export function mountHouseInterior(
     get openingReady() {
       return loadingPrepared && firstSceneRendered;
     },
+    get loadingFinished() {
+      return loadingDone;
+    },
     resize,
     sync,
     update,
@@ -3089,6 +3430,14 @@ export function mountHouseInterior(
     onDialogStateChange,
     onIconsLoaded,
     setRobotTalking,
+    getCourseSpot,
+    getEditPreviewBounds,
+    isInEditOrPaint,
+    isCommitting,
+    getActivePaintState,
+    getActiveEditState,
+    getActiveEditTurn,
+    hasPaintTargetSelected,
     releaseBackgroundResources: () => scene.releaseBackgroundResources(),
     dispose,
   };

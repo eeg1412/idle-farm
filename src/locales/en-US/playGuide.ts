@@ -58,6 +58,8 @@ export default {
     sellFarm: "Sell Manor",
     // 用途：课 commerce 课名｜上限：全角 6／半角 12
     commerce: "Commerce",
+    // 用途：课 house 课名｜上限：全角 6／半角 12
+    house: "First Home",
   },
   // 询问句（ask，以问句结尾）与引导句（lead，说去哪里），键为 talkKey；均显示在讲解者头顶气泡
   talk: {
@@ -326,6 +328,48 @@ export default {
       robot: { ask: "Built shop detected. Load restock guide?",
         // 用途：商业课补货引导句（夜班机器人）｜上限：全角 24
         lead: "Follow the guide to Commerce." },
+    },
+    houseBuy: {
+      // 用途：购屋安家课买房阶段询问句（建造女管理员妮娅）｜上限：全角 24；每行全角 17／半角 32，最多 4 行
+      female: { ask: "Enough Platinum Coins! Ready to build your first cabin with me?",
+        // 用途：购屋安家课买房阶段引导句（妮娅）｜上限：全角 24
+        lead: "Tap 「Build」 at bottom right—let’s raise a 「Tiny cabin」!" },
+      // 用途：购屋安家课买房阶段询问句（建造男管理员赫曼）｜上限：全角 24
+      male: { ask: "You’ve got enough Platinum Coins. Shall we build a 「Tiny cabin」?",
+        // 用途：购屋安家课买房阶段引导句（赫曼）｜上限：全角 24
+        lead: "Tap 「Build」 and let’s set down a warm little home together." },
+      // 用途：购屋安家课买房阶段询问句（夜班机器人）｜上限：全角 24
+      robot: { ask: "1,000 Platinum Coins reached. Load housing guide?",
+        // 用途：购屋安家课买房阶段引导句（夜班机器人）｜上限：全角 24
+        lead: "Target: Build. Follow guide to place a Tiny cabin." },
+    },
+    houseEnter: {
+      // 用途：购屋安家课大地图进屋阶段询问句（建造女管理员妮娅）｜上限：全角 24；每行全角 17／半角 32，最多 4 行
+      female: { ask: "Your cabin’s up! Ready to cast an interior spell inside?",
+        // 用途：购屋安家课大地图进屋阶段引导句（妮娅）｜上限：全角 24
+        lead: "Tap your new cabin—let’s make the inside shine!" },
+      // 用途：购屋安家课大地图进屋阶段询问句（建造男管理员赫曼）｜上限：全角 24
+      male: { ask: "The cabin’s all built! Shall we step inside and cozy it up?",
+        // 用途：购屋安家课大地图进屋阶段引导句（赫曼）｜上限：全角 24
+        lead: "Tap the new cabin to head in. We’ll fix it up step by step." },
+      // 用途：购屋安家课大地图进屋阶段询问句（夜班机器人）｜上限：全角 24
+      robot: { ask: "Tiny cabin detected. Resume interior decorating guide?",
+        // 用途：购屋安家课大地图进屋阶段引导句（夜班机器人）｜上限：全角 24
+        lead: "Target: Tiny cabin. Select the house to enter." },
+    },
+    houseInterior: {
+      // 用途：购屋安家课室内续接阶段询问句（建造女管理员妮娅）｜上限：全角 24；每行全角 17／半角 32，最多 4 行
+      female: { ask: "Your new home isn’t finished yet! Ready to wrap it up?",
+        // 用途：购屋安家课室内续接阶段引导句（妮娅）｜上限：全角 24
+        lead: "My blueprints are set—let’s finish the trim and furniture!" },
+      // 用途：购屋安家课室内续接阶段询问句（建造男管理员赫曼）｜上限：全角 24
+      male: { ask: "A few touches left inside. Want me to help finish up?",
+        // 用途：购屋安家课室内续接阶段引导句（赫曼）｜上限：全角 24
+        lead: "No rush. Let’s finish the trim and furniture one piece at a time." },
+      // 用途：购屋安家课室内续接阶段询问句（夜班机器人）｜上限：全角 24
+      robot: { ask: "Incomplete house guide detected. Continue?",
+        // 用途：购屋安家课室内续接阶段引导句（夜班机器人）｜上限：全角 24
+        lead: "Target: Decorate. Complete remaining finishes and furniture." },
     },
   },
   // 小气泡台词，键为岗位 ID → female／male → tipKey；robot 为夜班机器人一套，含全部 tipKey。
@@ -1006,6 +1050,96 @@ export default {
         doneCommerceUpgrade: "Upgrade complete. Your capacity or sales rate has risen.",
       },
     },
+    construction: {
+      female: {
+        // 用途：大地图右下「建造」入口一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        openBuild: "Tap 「Build」 down right!",
+        // 用途：建造菜单「房屋」页签一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        tabHouse: "Switch to 「Houses」.",
+        // 用途：建造菜单「独栋单间」卡片一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        pickCabin: "Pick 「Tiny cabin」!",
+        // 用途：大地图摆放房屋确认一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        placeCabin: "Pick a spot, tap 「Confirm」!",
+        // 用途：大地图点选新建小屋一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        tapCabin: "Tap your new cabin.",
+        // 用途：房屋屋顶气泡「进入」一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        enterCabin: "Tap 「Enter」 to head in!",
+        // 用途：房屋室内右下「装修」入口一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        openDecorate: "Tap 「Decorate」 down right!",
+        // 用途：室内装修抽屉分类页签一环（妮娅），{tab} 为页签名｜上限：固定部分全角 12，代入后最多 2 行
+        tabDecor: "Switch to 「{tab}」.",
+        // 用途：室内地板／墙面／门材质卡片一环（妮娅），{item} 为材质或门名称｜上限：固定部分全角 12，代入后最多 2 行
+        pickSurface: "Pick 「{item}」!",
+        // 用途：点选室内目标房间铺设材质一环（妮娅），{room} 为房间名｜上限：固定部分全角 12，代入后最多 2 行
+        tapRoom: "Tap 「{room}」 to apply!",
+        // 用途：点选室内卫浴内门预览一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        tapDoor: "Tap bath door to preview.",
+        // 用途：内饰材质或内门确认生效一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        confirmSurface: "Tap 「Confirm」 to apply!",
+        // 用途：装修抽屉目标家具卡片一环（妮娅），{item} 为家具名｜上限：固定部分全角 12，代入后最多 2 行
+        pickFurniture: "Select 「{item}」!",
+        // 用途：家具摆放旋转贴墙一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        rotateFurniture: "Tap 「Rotate」 to face wall.",
+        // 用途：家具摆放确认落位一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        confirmFurniture: "Tap 「Confirm」 to place!",
+        // 用途：小屋落成命名并收到 2,200 铂金币装修金后的转场句（妮娅，头顶气泡）｜上限：全角 30，每行全角 17／半角 32，最多 4 行
+        chapterEnter: "Ta-da! Your cabin’s up and 2,200 Platinum Coins are in! Let’s head inside!",
+        // 用途：首次进入独栋单间室内的欢迎转场句（妮娅，头顶气泡）｜上限：全角 30，每行全角 17／半角 32，最多 4 行
+        chapterWelcome: "2,200 Platinum Coins cover trim and all essentials! Start with floor, wall, and door.",
+        // 用途：完成 3 项内饰后的卫浴章节转场句（妮娅，头顶气泡）｜上限：全角 30，每行全角 17／半角 32，最多 4 行
+        chapterWashroom: "Clean layout and crisp colors—worthy of my star plans! Next up, the Washroom.",
+        // 用途：完成卫浴 4 件后的起居区章节转场句（妮娅，头顶气泡）｜上限：全角 30，每行全角 17／半角 32，最多 4 行
+        chapterStudio: "All four bath pieces set and spotless! Now let’s make the Studio feel cozy!",
+        // 用途：安家课程结课夸奖第 1 句（妮娅，头顶气泡）｜上限：全角 30，每行全角 17／半角 32，最多 4 行
+        doneHouse1: "Bed, stove, table, bath, and lights look amazing! H-hey, stop staring—I’m not bragging!",
+        // 用途：安家课程结课夸奖第 2 句（妮娅，头顶气泡）｜上限：全角 30，每行全角 17／半角 32，最多 4 行
+        doneHouse2: "1,000 Platinum Coins earned! Tweak lights, swap colors, or add a grand villa anytime!",
+      },
+      male: {
+        // 用途：大地图右下「建造」入口一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        openBuild: "Tap 「Build」 at bottom right.",
+        // 用途：建造菜单「房屋」页签一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        tabHouse: "Switch to 「Houses」.",
+        // 用途：建造菜单「独栋单间」卡片一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        pickCabin: "Choose 「Tiny cabin」.",
+        // 用途：大地图摆放房屋确认一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        placeCabin: "Pick a spot and 「Confirm」.",
+        // 用途：大地图点选新建小屋一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        tapCabin: "Tap your new cabin.",
+        // 用途：房屋屋顶气泡「进入」一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        enterCabin: "Tap 「Enter」 to step in.",
+        // 用途：房屋室内右下「装修」入口一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        openDecorate: "Tap 「Decorate」 down right.",
+        // 用途：室内装修抽屉分类页签一环（赫曼），{tab} 为页签名｜上限：固定部分全角 12，代入后最多 2 行
+        tabDecor: "Switch to 「{tab}」.",
+        // 用途：室内地板／墙面／门材质卡片一环（赫曼），{item} 为材质或门名称｜上限：固定部分全角 12，代入后最多 2 行
+        pickSurface: "Let’s pick 「{item}」.",
+        // 用途：点选室内目标房间铺设材质一环（赫曼），{room} 为房间名｜上限：固定部分全角 12，代入后最多 2 行
+        tapRoom: "Tap 「{room}」 to apply.",
+        // 用途：点选室内卫浴内门预览一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        tapDoor: "Tap the bath door to preview.",
+        // 用途：内饰材质或内门确认生效一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        confirmSurface: "Tap 「Confirm」 to set it.",
+        // 用途：装修抽屉目标家具卡片一环（赫曼），{item} 为家具名｜上限：固定部分全角 12，代入后最多 2 行
+        pickFurniture: "Choose 「{item}」.",
+        // 用途：家具摆放旋转贴墙一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        rotateFurniture: "Tap 「Rotate」 against wall.",
+        // 用途：家具摆放确认落位一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        confirmFurniture: "Tap 「Confirm」 to place.",
+        // 用途：小屋落成命名并收到 2,200 铂金币装修金后的转场句（赫曼，头顶气泡）｜上限：全角 30，每行全角 17／半角 32，最多 4 行
+        chapterEnter: "Sturdy little cabin! Your 2,200 Platinum Coins arrived too—let’s step inside.",
+        // 用途：首次进入独栋单间室内的欢迎转场句（赫曼，头顶气泡）｜上限：全角 30，每行全角 17／半角 32，最多 4 行
+        chapterWelcome: "2,200 Platinum Coins cover finishes and essentials. Let’s start with floor, wall, and door.",
+        // 用途：完成 3 项内饰后的卫浴章节转场句（赫曼，头顶气泡）｜上限：全角 30，每行全角 17／半角 32，最多 4 行
+        chapterWashroom: "Neat zoning and warm tones—looks right at home. Next, let’s furnish the Washroom.",
+        // 用途：完成卫浴 4 件后的起居区章节转场句（赫曼，头顶气泡）｜上限：全角 30，每行全角 17／半角 32，最多 4 行
+        chapterStudio: "All four bath fixtures are in and tidy. Now let’s make the Studio warm and cozy!",
+        // 用途：安家课程结课夸奖第 1 句（赫曼，头顶气泡）｜上限：全角 30，每行全角 17／半角 32，最多 4 行
+        doneHouse1: "Bed, stove, table, bath, and lights look so cozy—even my pocket bunny can’t look away.",
+        // 用途：安家课程结课夸奖第 2 句（赫曼，头顶气泡）｜上限：全角 30，每行全角 17／半角 32，最多 4 行
+        doneHouse2: "Congrats on your home and 1,000 Platinum Coins! Adjust lights, style, or build a villa anytime.",
+      },
+    },
     // 夜班机器人一套，全部岗位共用；merchant 与 warehouse 的 amount 同键同文
     robot: {
       // 用途：地图段目标建筑旁小气泡（夜班机器人），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -1139,6 +1273,48 @@ export default {
       doneCommerceRestock: "Restock complete. No action needed. Shop auto-sells top-priced goods every minute. Await Coins.",
       // 用途：商店升级成功后的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
       doneCommerceUpgrade: "Shop upgraded. Capacity or speed increased.",
+      // 用途：大地图右下「建造」入口一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      openBuild: "Tap 「Build」.",
+      // 用途：建造菜单「房屋」页签一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      tabHouse: "Switch to 「Houses」.",
+      // 用途：建造菜单「独栋单间」卡片一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      pickCabin: "Select 「Tiny cabin」.",
+      // 用途：大地图摆放房屋确认一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      placeCabin: "Pick plot, tap 「Confirm」.",
+      // 用途：大地图点选新建小屋一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      tapCabin: "Select new cabin.",
+      // 用途：房屋屋顶气泡「进入」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      enterCabin: "Tap 「Enter」.",
+      // 用途：房屋室内右下「装修」入口一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      openDecorate: "Tap 「Decorate」.",
+      // 用途：室内装修抽屉分类页签一环（夜班机器人），{tab} 为页签名｜上限：固定部分全角 12，代入后最多 2 行
+      tabDecor: "Switch to 「{tab}」.",
+      // 用途：室内地板／墙面／门材质卡片一环（夜班机器人），{item} 为材质或门名称｜上限：固定部分全角 12，代入后最多 2 行
+      pickSurface: "Select 「{item}」.",
+      // 用途：点选室内目标房间铺设材质一环（夜班机器人），{room} 为房间名｜上限：固定部分全角 12，代入后最多 2 行
+      tapRoom: "Tap 「{room}」 to apply.",
+      // 用途：点选室内卫浴内门预览一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      tapDoor: "Tap interior door to preview.",
+      // 用途：内饰材质或内门确认生效一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      confirmSurface: "Tap 「Confirm」.",
+      // 用途：装修抽屉目标家具卡片一环（夜班机器人），{item} 为家具名｜上限：固定部分全角 12，代入后最多 2 行
+      pickFurniture: "Select 「{item}」.",
+      // 用途：家具摆放旋转贴墙一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      rotateFurniture: "Tap 「Rotate」 to align.",
+      // 用途：家具摆放确认落位一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      confirmFurniture: "Tap 「Confirm」.",
+      // 用途：小屋落成命名并收到 2,200 铂金币装修金后的转场句（夜班机器人，头顶气泡）｜上限：全角 30，每行全角 17／半角 32，最多 4 行
+      chapterEnter: "Tiny cabin placed. 2,200 Platinum Coins credited. Next: enter interior.",
+      // 用途：首次进入独栋单间室内的欢迎转场句（夜班机器人，头顶气泡）｜上限：全角 30，每行全角 17／半角 32，最多 4 行
+      chapterWelcome: "Interior loaded. 2,200 Platinum Coins cover surfaces and essentials. Begin with surfaces.",
+      // 用途：完成 3 项内饰后的卫浴章节转场句（夜班机器人，头顶气泡）｜上限：全角 30，每行全角 17／半角 32，最多 4 行
+      chapterWashroom: "Three surface types applied. Dry/wet zoning verified. Next: furnish Washroom.",
+      // 用途：完成卫浴 4 件后的起居区章节转场句（夜班机器人，头顶气泡）｜上限：全角 30，每行全角 17／半角 32，最多 4 行
+      chapterStudio: "Four bath fixtures installed. Check passed. Next: furnish Studio area.",
+      // 用途：安家课程结课夸奖第 1 句（夜班机器人，头顶气泡）｜上限：全角 30，每行全角 17／半角 32，最多 4 行
+      doneHouse1: "All living essentials and dual ceiling lights installed. Comfort and style rating: Optimal.",
+      // 用途：安家课程结课夸奖第 2 句（夜班机器人，头顶气泡）｜上限：全角 30，每行全角 17／半角 32，最多 4 行
+      doneHouse2: "Guide complete. 1,000 Platinum Coins awarded. Customize lights, decor, or add villas anytime.",
     },
   },
 };

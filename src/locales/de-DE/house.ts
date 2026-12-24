@@ -86,8 +86,12 @@ export default {
   noSurfaceChanges: 'Erst einen Bereich auswählen',
   // 用途：材质卡片底部已解锁状态文字（卡片文字宽 84.67px，13px 字）｜上限：全角 6／半角 11
   owned: 'Im Besitz',
-  // 用途：解锁地板或墙面材质后的顶部提示（宽 260px，14px 字）｜上限：全角 18／半角 33
-  unlocked: 'Material freigeschaltet',
+  // 用途：首次解锁并应用地板时的场景原位飘字（飘字框宽 210px，17px 字，最多 2 行）｜上限：每行全角 12／半角 22，最多 2 行
+  unlockedFloor: 'Boden angewendet & freigeschaltet',
+  // 用途：首次解锁并应用墙面时的场景原位飘字（飘字框宽 210px，17px 字，最多 2 行）｜上限：每行全角 12／半角 22，最多 2 行
+  unlockedWall: 'Wand angewendet & freigeschaltet',
+  // 用途：首次解锁并应用内门时的场景原位飘字（飘字框宽 210px，17px 字，最多 2 行）｜上限：每行全角 12／半角 22，最多 2 行
+  unlockedDoor: 'Tür angewendet & freigeschaltet',
   // 用途：材质应用到房间后的顶部提示（宽 260px，14px 字）｜上限：全角 18／半角 33
   applied: 'Angewendet',
   // 用途：家具摆放完成后的顶部提示（宽 260px，14px 字）｜上限：全角 18／半角 33
@@ -102,8 +106,8 @@ export default {
   wallRequired: 'Muss an einer Wand stehen',
   // 用途：房间内无可用空位摆放家具时的顶部提示（宽 260px，14px 字）｜上限：全角 18／半角 33
   noValidSpot: 'Zu wenig Platz in diesem Raum',
-  // 用途：购买家具或解锁材质时装饰贝不足的顶部提示（宽 260px，14px 字）｜上限：全角 18／半角 33
-  shellShort: 'Zu wenig Dekomuscheln',
+  // 用途：购买家具或解锁材质时铂金币不足的顶部提示（宽 260px，14px 字）｜上限：全角 18／半角 33
+  shellShort: 'Zu wenig Platinmünzen',
   // 用途：家具卡片库存数量行，count 为已格式化的可用件数（卡片文字宽 84.67px，13px 字）｜上限：全角 6／半角 11（含数字）
   stock: 'Lager ×{count}',
   // 用途：家具卡片占地格数角标，w、d 为长宽格数（角标宽 52px，11px 字）｜上限：全角 4／半角 8
@@ -155,6 +159,10 @@ export default {
     study: 'Büro',
     // 用途：室内兴趣房房间名称标签与铺设目标提示（宽 84px，14px 字）｜上限：全角 6／半角 10
     hobby: 'Hobbyraum',
+    // 用途：室内单间房间名称标签与铺设目标提示（宽 84px，14px 字）｜上限：全角 6／半角 10
+    studioRoom: 'Studio',
+    // 用途：室内卫浴间房间名称标签与铺设目标提示（宽 84px，14px 字）｜上限：全角 6／半角 10
+    washroom: 'Bad & WC',
   },
   subs: {
     // 用途：装修抽屉厨房厨柜灶台二级页签（宽 84px，13px 字）｜上限：全角 6／半角 11

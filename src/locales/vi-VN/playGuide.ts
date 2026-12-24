@@ -58,6 +58,8 @@ export default {
     sellFarm: 'Bán trang trại',
     // 用途：课 commerce 课名｜上限：全角 6／半角 12
     commerce: 'Thương mại',
+    // 用途：课 house 课名｜上限：全角 6／半角 12
+    house: 'Nhà ở',
   },
   // 询问句（ask，以问句结尾）与引导句（lead，说去哪里），键为 talkKey；均显示在讲解者头顶气泡
   talk: {
@@ -305,7 +307,7 @@ export default {
         // 用途：商业课（建店）引导句（蜜可）｜上限：全角 24
         lead: 'Qua 「Thương mại」 với mình, ta khai trương tiệm đầu tiên!' },
       // 用途：商业课（建店）询问句（商业男管理员克洛）｜上限：全角 24
-      male: { ask: 'Đã đủ vỏ sò xây cửa hàng đầu tiên. Tôi hướng dẫn bạn nhé?',
+      male: { ask: 'Đã đủ xu bạch kim xây cửa hàng đầu tiên. Tôi hướng dẫn nhé?',
         // 用途：商业课（建店）引导句（克洛）｜上限：全角 24
         lead: 'Ta sang 「Thương mại」 chọn cửa hàng đầu tiên.' },
       // 用途：商业课（建店）询问句（夜班机器人）｜上限：全角 24
@@ -326,6 +328,48 @@ export default {
       robot: { ask: 'Có hàng phù hợp để nhập. Tải hướng dẫn thương mại?',
         // 用途：商业课（补货）引导句（夜班机器人）｜上限：全角 24
         lead: 'Đến Thương mại. Theo chỉ dẫn.' },
+    },
+    houseBuy: {
+      // 用途：房屋课购屋阶段询问句（建造女管理员妮娅）｜上限：全角 24
+      female: { ask: 'Hừ, muốn dựng căn nhà đầu tiên chưa? Để mình mở pháp trận nhé?',
+        // 用途：房屋课购屋阶段引导句（妮娅）｜上限：全角 24
+        lead: 'Mở 「Xây dựng」 vào mục 「Nhà ở」, chọn 「Nhà studio」 đi!' },
+      // 用途：房屋课购屋阶段询问句（建造男管理员赫曼）｜上限：全角 24
+      male: { ask: 'Đã đến lúc có tổ ấm riêng rồi. Tôi cùng bạn chọn căn nhà đầu tiên nhé?',
+        // 用途：房屋课购屋阶段引导句（赫曼）｜上限：全角 24
+        lead: 'Ta mở 「Xây dựng」 xem mục 「Nhà ở」, chọn 「Nhà studio」.' },
+      // 用途：房屋课购屋阶段询问句（夜班机器人）｜上限：全角 24
+      robot: { ask: 'Có thể mua nhà đầu tiên. Tải hướng dẫn xây nhà?',
+        // 用途：房屋课购屋阶段引导句（夜班机器人）｜上限：全角 24
+        lead: 'Mở Xây dựng. Theo chỉ dẫn.' },
+    },
+    houseEnter: {
+      // 用途：房屋课进屋阶段询问句（妮娅）｜上限：全角 24
+      female: { ask: 'Nhà mới dựng xong rồi đấy! Vào trong xem pháp trận nội thất không?',
+        // 用途：房屋课进屋阶段引导句（妮娅）｜上限：全角 24
+        lead: 'Chạm vào 「Nhà studio」 rồi bấm 「Vào」 ngay nào!' },
+      // 用途：房屋课进屋阶段询问句（赫曼）｜上限：全角 24
+      male: { ask: 'Căn nhà đứng vững rồi. Ta vào trong bắt đầu trang trí nhé?',
+        // 用途：房屋课进屋阶段引导句（赫曼）｜上限：全角 24
+        lead: 'Bạn chạm 「Nhà studio」 trên bản đồ rồi bấm 「Vào」.' },
+      // 用途：房屋课进屋阶段询问句（夜班机器人）｜上限：全角 24
+      robot: { ask: 'Nhà đã đặt xong. Tải hướng dẫn vào nhà?',
+        // 用途：房屋课进屋阶段引导句（夜班机器人）｜上限：全角 24
+        lead: 'Chạm Nhà studio và chọn Vào.' },
+    },
+    houseInterior: {
+      // 用途：房屋课室内装修阶段询问句（妮娅）｜上限：全角 24
+      female: { ask: 'Vào nhà rồi! Không phải mình lo đâu, để mình chỉ bạn trang trí nhé?',
+        // 用途：房屋课室内装修阶段引导句（妮娅）｜上限：全角 24
+        lead: 'Bấm 「Trang trí」 đi, ta đổi diện mạo căn nhà này!' },
+      // 用途：房屋课室内装修阶段询问句（赫曼）｜上限：全角 24
+      male: { ask: 'Không gian gọn gàng lắm. Tôi cùng bạn đổi nội thất và bày đồ nhé?',
+        // 用途：房屋课室内装修阶段引导句（赫曼）｜上限：全角 24
+        lead: 'Bạn mở 「Trang trí」, ta làm từng bước thật thong thả.' },
+      // 用途：房屋课室内装修阶段询问句（夜班机器人）｜上限：全角 24
+      robot: { ask: 'Đã vào trong nhà. Tải hướng dẫn trang trí nội thất?',
+        // 用途：房屋课室内装修阶段引导句（夜班机器人）｜上限：全角 24
+        lead: 'Mở Trang trí. Theo chỉ dẫn.' },
     },
   },
   // 小气泡台词，键为岗位 ID → female／male → tipKey；robot 为夜班机器人一套，含全部 tipKey。
@@ -1006,6 +1050,96 @@ export default {
         doneCommerceUpgrade: 'Cửa hàng đã nâng cấp. Sức chứa hoặc tốc độ bán đã tăng.',
       },
     },
+    construction: {
+      female: {
+        // 用途：大地图「建造」按钮一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        openBuild: 'Mở 「Xây dựng」 đi nào!',
+        // 用途：建造弹窗「房屋」页签一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        tabHouse: 'Chuyển qua 「Nhà ở」!',
+        // 用途：建造弹窗「独栋单间」卡片一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        pickCabin: 'Chọn 「Nhà studio」 này!',
+        // 用途：地图摆放房屋「确认放置」一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        placeCabin: 'Đẹp rồi, bấm 「Đặt」!',
+        // 用途：大地图点击已摆放房屋一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        tapCabin: 'Chạm vào 「Nhà studio」!',
+        // 用途：屋顶气泡「进入」一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        enterCabin: 'Bấm 「Vào」 xem nào!',
+        // 用途：室内「装修」按钮一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        openDecorate: 'Mở 「Trang trí」 đi!',
+        // 用途：室内装修分类页签一环（妮娅），{tab} 为页签名｜上限：固定部分全角 12，代入后最多 2 行
+        tabDecor: 'Qua mục 「{tab}」!',
+        // 用途：室内地板／墙面／门材质选择一环（妮娅），{item} 为材质名｜上限：固定部分全角 12，代入后最多 2 行
+        pickSurface: 'Chọn 「{item}」 nhé!',
+        // 用途：室内点击目标房间预览材质一环（妮娅），{room} 为房名｜上限：固定部分全角 12，代入后最多 2 行
+        tapRoom: 'Chạm vào 「{room}」!',
+        // 用途：室内点击内门预览门样式一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        tapDoor: 'Chạm cánh cửa bên trong!',
+        // 用途：室内材质与内门「确认」一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        confirmSurface: 'Ưng rồi, bấm 「Xác nhận」!',
+        // 用途：室内选择家具卡片一环（妮娅），{item} 为家具名｜上限：固定部分全角 12，代入后最多 2 行
+        pickFurniture: 'Lấy 「{item}」 này đi!',
+        // 用途：室内家具「旋转」一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        rotateFurniture: 'Bấm 「Xoay」 chỉnh hướng!',
+        // 用途：室内家具「确认」一环（妮娅）｜上限：固定部分全角 12，最多 2 行
+        confirmFurniture: 'Chuẩn rồi, bấm 「Xác nhận」!',
+        // 用途：购屋放好后告知 2,200 铂金币装修金到账并引导进屋（妮娅）｜上限：每行全角 17／半角 32，最多 4 行
+        chapterEnter: 'Hừm, chuẩn từng phân! 2.200 xu bạch kim trang trí đã về túi bạn rồi, chạm 「Nhà studio」 vào trong ngay đi!',
+        // 用途：首次进屋欢迎，说明 2,200 铂金币正好配齐硬装与刚需家具，先换内饰（妮娅）｜上限：每行全角 17／半角 32，最多 4 行
+        chapterWelcome: 'Chào mừng vào nhà mới! 2.200 xu bạch kim này vừa khéo đủ đổi nội thất và sắm đồ thiết yếu. Mình đổi sàn, tường với cửa trước nha!',
+        // 用途：硬装完成短赞，转场布置卫浴间（妮娅）｜上限：每行全角 17／半角 32，最多 4 行
+        chapterWashroom: 'Ồ, phối màu có mắt thẩm mỹ đấy! Giờ ta qua 「Tắm & WC」 bày đồ trước nào!',
+        // 用途：卫浴完成短赞，转场布置单间（妮娅）｜上限：每行全角 17／半角 32，最多 4 行
+        chapterStudio: '「Tắm & WC」 gọn gàng xịn xò luôn! Tiếp theo sang 「Phòng đơn」 đặt đồ sinh hoạt nhé!',
+        // 用途：结课夸奖第 1 句（妮娅）｜上限：每行全角 17／半角 32，最多 4 行
+        doneHouse1: 'Đẹp bất ngờ luôn đấy! Màu sắc hài hòa, chia khu gọn gàng, nội thất lại ấm áp dưới ánh đèn vàng—gu của bạn đỉnh thật!',
+        // 用途：结课夸奖第 2 句（妮娅）｜上限：每行全角 17／半角 32，最多 4 行
+        doneHouse2: 'Chúc mừng bạn rinh trọn 1.000 xu bạch kim thưởng! Sau này bạn tha hồ đổi đèn, kê lại đồ hay sắm thêm biệt thự lớn hơn nhé!',
+      },
+      male: {
+        // 用途：大地图「建造」按钮一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        openBuild: 'Mở 「Xây dựng」 nhé.',
+        // 用途：建造弹窗「房屋」页签一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        tabHouse: 'Ta sang mục 「Nhà ở」.',
+        // 用途：建造弹窗「独栋单间」卡片一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        pickCabin: 'Chọn 「Nhà studio」 nhé.',
+        // 用途：地图摆放房屋「确认放置」一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        placeCabin: 'Chỗ này đẹp, bấm 「Đặt」.',
+        // 用途：大地图点击已摆放房屋一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        tapCabin: 'Chạm vào 「Nhà studio」.',
+        // 用途：屋顶气泡「进入」一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        enterCabin: 'Bấm 「Vào」 ta vào trong.',
+        // 用途：室内「装修」按钮一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        openDecorate: 'Mở 「Trang trí」 nhé.',
+        // 用途：室内装修分类页签一环（赫曼），{tab} 为页签名｜上限：固定部分全角 12，代入后最多 2 行
+        tabDecor: 'Mở mục 「{tab}」.',
+        // 用途：室内地板／墙面／门材质选择一环（赫曼），{item} 为材质名｜上限：固定部分全角 12，代入后最多 2 行
+        pickSurface: 'Thử 「{item}」 nhé.',
+        // 用途：室内点击目标房间预览材质一环（赫曼），{room} 为房名｜上限：固定部分全角 12，代入后最多 2 行
+        tapRoom: 'Chạm phòng 「{room}」.',
+        // 用途：室内点击内门预览门样式一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        tapDoor: 'Chạm vào cửa trong phòng.',
+        // 用途：室内材质与内门「确认」一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        confirmSurface: 'Ưng ý thì bấm 「Xác nhận」.',
+        // 用途：室内选择家具卡片一环（赫曼），{item} 为家具名｜上限：固定部分全角 12，代入后最多 2 行
+        pickFurniture: 'Chọn 「{item}」 này nhé.',
+        // 用途：室内家具「旋转」一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        rotateFurniture: 'Bấm 「Xoay」 cho thuận chiều.',
+        // 用途：室内家具「确认」一环（赫曼）｜上限：固定部分全角 12，最多 2 行
+        confirmFurniture: 'Đặt yên rồi, bấm 「Xác nhận」.',
+        // 用途：购屋放好后告知 2,200 铂金币装修金到账并引导进屋（赫曼）｜上限：每行全角 17／半角 32，最多 4 行
+        chapterEnter: 'Căn nhà dựng thật ngay ngắn. 2.200 xu bạch kim trang trí đã về tay bạn rồi, ta vào nhà xem thử nhé.',
+        // 用途：首次进屋欢迎，说明 2,200 铂金币正好配齐硬装与刚需家具，先换内饰（赫曼）｜上限：每行全角 17／半角 32，最多 4 行
+        chapterWelcome: 'Mừng bạn vào tổ ấm mới. 2.200 xu bạch kim vừa đủ đổi sàn, tường, cửa và sắm đồ thiết yếu. Ta đổi nội thất trước nhé.',
+        // 用途：硬装完成短赞，转场布置卫浴间（赫曼）｜上限：每行全角 17／半角 32，最多 4 行
+        chapterWashroom: 'Sàn, tường và cửa ăn ý quá. Giờ ta sang 「Tắm & WC」 sắp xếp đồ dùng trước nhé.',
+        // 用途：卫浴完成短赞，转场布置单间（赫曼）｜上限：每行全角 17／半角 32，最多 4 行
+        chapterStudio: '「Tắm & WC」 nhìn thật ấm cúng và gọn gàng. Ta chuyển sang bày trí 「Phòng đơn」 thôi.',
+        // 用途：结课夸奖第 1 句（赫曼）｜上限：每行全角 17／半角 32，最多 4 行
+        doneHouse1: 'Căn nhà này ấm áp quá. Từ tông màu, phân khu, từng món đồ đến ánh đèn vàng đều rất có gu.',
+        // 用途：结课夸奖第 2 句（赫曼）｜上限：每行全角 17／半角 32，最多 4 行
+        doneHouse2: 'Chúc mừng bạn nhận đủ 1.000 xu bạch kim thưởng. Sau này bạn có thể đổi đèn, dời đồ bất cứ lúc nào hoặc sắm biệt thự lớn hơn.',
+      },
+    },
     // 夜班机器人一套，全部岗位共用；merchant 与 warehouse 的 amount 同键同文
     robot: {
       // 用途：地图段目标建筑旁小气泡（夜班机器人），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -1138,6 +1272,48 @@ export default {
       commerceUpgrade: 'Bấm 「Nâng cấp」.',
       // 用途：商店升级成功后的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
       doneCommerceUpgrade: 'Đã nâng cấp cửa hàng. Hiệu suất bán tăng.',
+      // 用途：大地图「建造」按钮一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      openBuild: 'Bấm 「Xây dựng」.',
+      // 用途：建造弹窗「房屋」页签一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      tabHouse: 'Bấm 「Nhà ở」.',
+      // 用途：建造弹窗「独栋单间」卡片一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      pickCabin: 'Chọn 「Nhà studio」.',
+      // 用途：地图摆放房屋「确认放置」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      placeCabin: 'Bấm 「Đặt」.',
+      // 用途：大地图点击已摆放房屋一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      tapCabin: 'Chạm 「Nhà studio」.',
+      // 用途：屋顶气泡「进入」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      enterCabin: 'Bấm 「Vào」.',
+      // 用途：室内「装修」按钮一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      openDecorate: 'Bấm 「Trang trí」.',
+      // 用途：室内装修分类页签一环（夜班机器人），{tab} 为页签名｜上限：固定部分全角 12，代入后最多 2 行
+      tabDecor: 'Mở 「{tab}」.',
+      // 用途：室内地板／墙面／门材质选择一环（夜班机器人），{item} 为材质名｜上限：固定部分全角 12，代入后最多 2 行
+      pickSurface: 'Chọn 「{item}」.',
+      // 用途：室内点击目标房间预览材质一环（夜班机器人），{room} 为房名｜上限：固定部分全角 12，代入后最多 2 行
+      tapRoom: 'Chạm 「{room}」.',
+      // 用途：室内点击内门预览门样式一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      tapDoor: 'Chạm cửa bên trong.',
+      // 用途：室内材质与内门「确认」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      confirmSurface: 'Bấm 「Xác nhận」.',
+      // 用途：室内选择家具卡片一环（夜班机器人），{item} 为家具名｜上限：固定部分全角 12，代入后最多 2 行
+      pickFurniture: 'Chọn 「{item}」.',
+      // 用途：室内家具「旋转」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      rotateFurniture: 'Bấm 「Xoay」.',
+      // 用途：室内家具「确认」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      confirmFurniture: 'Bấm 「Xác nhận」.',
+      // 用途：购屋放好后告知 2,200 铂金币装修金到账并引导进屋（夜班机器人）｜上限：每行全角 17／半角 32，最多 4 行
+      chapterEnter: 'Nhà đã đặt xong. Đã cộng 2.200 xu bạch kim trang trí. Chạm 「Nhà studio」 và bấm 「Vào」.',
+      // 用途：首次进屋欢迎，说明 2,200 铂金币正好配齐硬装与刚需家具，先换内饰（夜班机器人）｜上限：每行全角 17／半角 32，最多 4 行
+      chapterWelcome: 'Đã vào nhà. 2.200 xu bạch kim đủ trang bị nội thất cơ bản và vật dụng thiết yếu. Bắt đầu từ sàn, tường và cửa.',
+      // 用途：硬装完成短赞，转场布置卫浴间（夜班机器人）｜上限：每行全角 17／半角 32，最多 4 行
+      chapterWashroom: 'Sàn, tường và cửa đã hoàn tất. Bước tiếp: bố trí 「Tắm & WC」.',
+      // 用途：卫浴完成短赞，转场布置单间（夜班机器人）｜上限：每行全角 17／半角 32，最多 4 行
+      chapterStudio: '「Tắm & WC」 đã hoàn tất. Bước tiếp: bố trí 「Phòng đơn」.',
+      // 用途：结课夸奖第 1 句（夜班机器人）｜上限：每行全角 17／半角 32，最多 4 行
+      doneHouse1: 'Trang trí hoàn tất. Màu sắc, phân khu, nội thất và ánh sáng ấm áp đạt chuẩn tối ưu.',
+      // 用途：结课夸奖第 2 句（夜班机器人）｜上限：每行全角 17／半角 32，最多 4 行
+      doneHouse2: 'Đã nhận đủ 1.000 xu bạch kim thưởng. Có thể tùy chỉnh đèn, nội thất hoặc mua biệt thự lớn hơn bất cứ lúc nào.',
     },
   },
 };
