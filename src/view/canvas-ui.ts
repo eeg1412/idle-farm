@@ -8399,7 +8399,6 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     mahjongOpening = false;
     pendingMahjongRoute = false;
     estateMap?.suspendForInterior();
-    sharedHost?.hideCanvas();
     const layer = new Container({ label: 'mahjong-parlor' });
     let controllerRef: MahjongParlorController | undefined;
     const pendingMahjongAssets = new Set<string>();
@@ -8443,6 +8442,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       return undefined;
     };
     const controller = mountMahjongParlor(layer, {
+      host: ensureSharedHost(),
+      uiCanvas: app.canvas,
       getWorld: () => world,
       dispatchAction: (name, ...args) => quietAction(name, ...args),
       markDirty,
@@ -9760,7 +9761,6 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const stayInMahjong = Boolean(activeMahjong || (!harborReturn &&
       (directMahjong || settlingMahjongRoute || mahjongOpening)));
     if (hasWorld && activeMahjong) {
-      sharedHost?.hideCanvas();
       root.addChild(activeMahjong.layer);
       activeMahjong.controller.resize({ width: frame.width, height: frame.height, inset });
       activeMahjong.controller.sync(world);
@@ -10281,6 +10281,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     sceneResumePending = true;
     harborMountFn?.releaseBackgroundResources?.(true, Boolean(estateMap && !activeHouse && !activeMahjong));
     activeHouse?.controller.releaseBackgroundResources();
+    activeMahjong?.controller.releaseBackgroundResources?.();
   });
   // Input, focus, viewport and context events may change what is shown (hover, gestures in the
   // research tree, sliders, text entry); each marks the next frame dirty.

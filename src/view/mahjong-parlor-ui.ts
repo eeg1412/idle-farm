@@ -66,6 +66,13 @@ import {
   type OverlayHandle,
   type ScrollContainerHandle,
 } from './mahjong-overlays.ts';
+import type { SharedThreeHost } from '../harbor/shared-renderer.ts';
+import {
+  MahjongTable3DScene,
+  type MahjongTable3DAnchors,
+  type MahjongTable3DSeatSnapshot,
+  type MahjongTable3DState,
+} from '../harbor/mahjong-table-3d.ts';
 
 export type MahjongSfxKind = 'tile' | 'call' | 'riichi' | 'win' | 'draw';
 
@@ -76,6 +83,8 @@ export type MahjongParlorViewport = {
 };
 
 export type MahjongParlorOptions = {
+  host?: SharedThreeHost;
+  uiCanvas?: HTMLCanvasElement;
   getWorld: () => any;
   dispatchAction?: (name: string, ...args: any[]) => Promise<any>;
   markDirty: () => void;
@@ -94,6 +103,7 @@ export type MahjongParlorController = {
   sync(world: any): void;
   handleBack(): boolean;
   flushBeforeExit?(): void;
+  releaseBackgroundResources?(): void;
   onIconsLoaded(): void;
   dispose(): void;
 };
@@ -246,6 +256,10 @@ export function mountMahjongParlor(
   };
 
   const atlas: MahjongTileAtlas = createMahjongTileAtlas();
+  const table3d: MahjongTable3DScene | null =
+    opts.host && opts.uiCanvas ? new MahjongTable3DScene(opts.host, opts.uiCanvas) : null;
+  let lastTopReserved = 68;
+  let lastBottomReserved = 148;
 
   // Root layer stack (ordered back-to-front; gl-ui renders in child order)
   const root = new Container();
@@ -336,7 +350,7 @@ export function mountMahjongParlor(
 
   // Background textures (loaded lazily via cachedTexture / loadTexture)
   let parlorBgTex: Texture | undefined = opts.cachedTexture(PARLOR_BG_PATH);
-  let tableFeltTex: Texture | undefined = opts.cachedTexture(TABLE_FELT_PATH);
+  let tableFeltTex: Texture | undefined = table3d ? undefined : opts.cachedTexture(TABLE_FELT_PATH);
 
   const ensureBgTextures = () => {
     if (!parlorBgTex) {
@@ -352,7 +366,7 @@ export function mountMahjongParlor(
         });
       }
     }
-    if (!tableFeltTex) {
+    if (!table3d && !tableFeltTex) {
       tableFeltTex = opts.cachedTexture(TABLE_FELT_PATH);
       if (!tableFeltTex) {
         void opts.loadTexture(TABLE_FELT_PATH).then((tex) => {
@@ -1620,6 +1634,7 @@ export function mountMahjongParlor(
   // Screen A: Parlor Lobby
   // ==========================================================================
   function buildLobby(): void {
+    table3d?.setVisible(false);
     clearLobbyScroll();
     clearContainer(screenLayer);
     pulseNodes = [];
@@ -2810,6 +2825,438 @@ export function mountMahjongParlor(
     }
   }
 
+  function syncTable3D(now = performance.now()): void {
+    if (!table3d || screen !== 'table' || !match) return;
+    const seats: MahjongTable3DSeatSnapshot[] = match.seats.map((seat, idx) => ({
+      seat: idx,
+      seatWind: seat.seatWind,
+      score: seat.score,
+      concealedCount: seat.hand.length,
+      hasDrawnTile: seat.drawnTile !== null,
+      isRiichi: seat.isRiichi,
+      melds: seat.melds,
+      discards: seat.discards,
+      kita: seat.kita,
+    }));
+    const state: MahjongTable3DState = {
+      playerCount: match.playerCount === 3 ? 3 : 4,
+      roundWind: match.roundWind,
+      roundNumber: match.roundNumber,
+      roundText: roundLabel(match.roundWind, match.roundNumber),
+      wallText: t('mahjong.table.wallLeft', { n: match.liveWallRemaining }),
+      windLabels: [windLabel(0), windLabel(1), windLabel(2), windLabel(3)],
+      turnSeat: match.turnSeat,
+      riichiSticks: match.riichiSticks,
+      seats,
+      lastDiscard: lastDiscardRef,
+      highlightType: getHighlightedTileType(),
+    };
+    table3d.syncState(state, now);
+  }
+
+  function build3DOpponentPlate(
+    seat: SeatState,
+    seatIdx: number,
+    variant: 'landscapeSide' | 'landscapeTop' | 'portraitSide' | 'portraitTop',
+    isTurn: boolean,
+    fieldW: number,
+  ): { container: Container; width: number; height: number } {
+    const root = new Container();
+    root.eventMode = 'none';
+    const profile = seat.profile;
+    const expr: MahjongExpression = seatExpressions.get(seatIdx) ?? 'smile';
+    const nameStr = seatDisplayName(seat);
+    const hasBadges = seat.isRiichi || seat.kita.length > 0;
+    const borderCol = isTurn
+      ? MJ_PALETTE.goldBright
+      : seat.isRiichi
+        ? MJ_PALETTE.crimson
+        : profile
+          ? STYLE_COLORS[profile.style]
+          : MJ_PALETTE.goldMuted;
+
+    if (variant === 'portraitSide') {
+      // Compact vertical side nameplate (62–70px × 78–86px) flush to screen edge
+      const plateW = Math.max(62, Math.min(70, Math.round(fieldW * 0.185)));
+      const plateH = hasBadges ? 86 : 78;
+      const pSize = 36;
+
+      const bg = new Graphics();
+      bg.roundRect(0, 0, plateW, plateH, 9)
+        .fill({ color: MJ_PALETTE.panelBg, alpha: 0.86 })
+        .stroke({
+          color: isTurn ? MJ_PALETTE.goldBright : seat.isRiichi ? MJ_PALETTE.crimson : MJ_PALETTE.goldMuted,
+          width: isTurn ? 2 : 1.15,
+        });
+      root.addChild(bg);
+
+      if (isTurn) {
+        const turnPulse = new Graphics();
+        turnPulse
+          .roundRect(-2, -2, plateW + 4, plateH + 4, 11)
+          .stroke({ color: MJ_PALETTE.goldBright, width: 2, alpha: 0.78 });
+        root.addChild(turnPulse);
+        pulseNodes.push(turnPulse);
+      }
+
+      if (profile) {
+        const portrait = createPortraitFrame({
+          size: pSize,
+          role: profile.role,
+          gender: profile.gender,
+          expression: expr,
+          portraitTexture: opts.portraitTexture,
+          shape: 'rounded',
+          borderColor: borderCol,
+          borderWidth: 1.8,
+        });
+        portrait.position.set(Math.round((plateW - pSize) * 0.5), 4);
+        root.addChild(portrait);
+      }
+
+      const wPill = createPill(
+        windLabel(seat.seatWind),
+        seat.seatWind === 0 ? MJ_PALETTE.crimsonDark : MJ_PALETTE.goldDark,
+        MJ_PALETTE.goldBright,
+        { borderColor: MJ_PALETTE.gold, fontSize: 8.5, height: 14, padX: 3.5 },
+      );
+      const nameNode = makeText(nameStr, 9.5, MJ_PALETTE.ivory, { bold: true });
+      const maxNameW = Math.max(20, plateW - wPill.width - 9);
+      if (nameNode.width > maxNameW) nameNode.scale.set(maxNameW / nameNode.width);
+      const row1W = wPill.width + 2 + nameNode.width;
+      const row1X = Math.max(3, Math.round((plateW - row1W) * 0.5));
+      wPill.container.position.set(row1X, 43);
+      nameNode.position.set(row1X + wPill.width + 2, 43 + Math.round((14 - nameNode.height) * 0.5));
+      root.addChild(wPill.container);
+      root.addChild(nameNode);
+
+      const scoreNode = makeText(formatPoints(seat.score), 10, MJ_PALETTE.goldBright, {
+        bold: true,
+        anchorX: 0.5,
+      });
+      if (scoreNode.width > plateW - 6) scoreNode.scale.set((plateW - 6) / scoreNode.width);
+      scoreNode.position.set(plateW * 0.5, 59);
+      root.addChild(scoreNode);
+
+      if (hasBadges) {
+        const pills: Array<{ container: Container; width: number }> = [];
+        if (seat.isRiichi) {
+          pills.push(
+            createPill(t('mahjong.table.riichiBadge'), MJ_PALETTE.crimson, MJ_PALETTE.goldBright, {
+              fontSize: 8,
+              height: 12,
+              padX: 3,
+              maxWidth: seat.kita.length > 0 ? Math.floor((plateW - 8) * 0.54) : plateW - 6,
+            }),
+          );
+        }
+        if (seat.kita.length > 0) {
+          pills.push(
+            createPill(
+              `${t('mahjong.table.kita')}×${seat.kita.length}`,
+              MJ_PALETTE.cyan,
+              MJ_PALETTE.ivory,
+              { fontSize: 8, height: 12, padX: 3, maxWidth: Math.floor((plateW - 8) * 0.5) },
+            ),
+          );
+        }
+        const totalPW = pills.reduce((acc, p) => acc + p.width, 0) + Math.max(0, pills.length - 1) * 2;
+        let px = Math.max(3, Math.round((plateW - totalPW) * 0.5));
+        for (const p of pills) {
+          p.container.position.set(px, 72);
+          root.addChild(p.container);
+          px += p.width + 2;
+        }
+      }
+
+      return { container: root, width: plateW, height: plateH };
+    }
+
+    if (variant === 'portraitTop') {
+      // Sleek horizontal top strip for 4P portrait
+      const plateW = Math.min(182, Math.max(144, Math.round(fieldW * 0.48)));
+      const plateH = 38;
+      const pSize = 30;
+
+      const bg = new Graphics();
+      bg.roundRect(0, 0, plateW, plateH, 9)
+        .fill({ color: MJ_PALETTE.panelBg, alpha: 0.86 })
+        .stroke({
+          color: isTurn ? MJ_PALETTE.goldBright : seat.isRiichi ? MJ_PALETTE.crimson : MJ_PALETTE.goldMuted,
+          width: isTurn ? 1.8 : 1.1,
+        });
+      root.addChild(bg);
+
+      if (isTurn) {
+        const turnPulse = new Graphics();
+        turnPulse
+          .roundRect(-2, -2, plateW + 4, plateH + 4, 11)
+          .stroke({ color: MJ_PALETTE.goldBright, width: 1.8, alpha: 0.78 });
+        root.addChild(turnPulse);
+        pulseNodes.push(turnPulse);
+      }
+
+      if (profile) {
+        const portrait = createPortraitFrame({
+          size: pSize,
+          role: profile.role,
+          gender: profile.gender,
+          expression: expr,
+          portraitTexture: opts.portraitTexture,
+          shape: 'rounded',
+          borderColor: borderCol,
+          borderWidth: 1.6,
+        });
+        portrait.position.set(4, 4);
+        root.addChild(portrait);
+      }
+
+      const infoX = pSize + 9;
+      const infoW = Math.max(48, plateW - infoX - 5);
+      const wPill = createPill(
+        windLabel(seat.seatWind),
+        seat.seatWind === 0 ? MJ_PALETTE.crimsonDark : MJ_PALETTE.goldDark,
+        MJ_PALETTE.goldBright,
+        { borderColor: MJ_PALETTE.gold, fontSize: 8.5, height: 14, padX: 3.5 },
+      );
+      wPill.container.position.set(infoX, 4);
+      root.addChild(wPill.container);
+
+      const nameNode = makeText(nameStr, 10.5, MJ_PALETTE.ivory, { bold: true });
+      const maxNameW = Math.max(24, infoW - wPill.width - 4);
+      if (nameNode.width > maxNameW) nameNode.scale.set(maxNameW / nameNode.width);
+      nameNode.position.set(infoX + wPill.width + 4, 4 + Math.round((14 - nameNode.height) * 0.5));
+      root.addChild(nameNode);
+
+      const scoreNode = makeText(formatPoints(seat.score), 10.5, MJ_PALETTE.goldBright, { bold: true });
+      const maxScoreW = hasBadges ? Math.max(36, infoW - 36) : infoW;
+      if (scoreNode.width > maxScoreW) scoreNode.scale.set(maxScoreW / scoreNode.width);
+      scoreNode.position.set(infoX, 20);
+      root.addChild(scoreNode);
+
+      if (hasBadges) {
+        let bx = infoX + Math.ceil(scoreNode.width) + 4;
+        if (seat.isRiichi && bx + 22 <= plateW - 4) {
+          const rPill = createPill(t('mahjong.table.riichiBadge'), MJ_PALETTE.crimson, MJ_PALETTE.goldBright, {
+            fontSize: 8,
+            height: 13,
+            padX: 3.5,
+            maxWidth: Math.max(22, plateW - bx - 4),
+          });
+          rPill.container.position.set(bx, 21);
+          root.addChild(rPill.container);
+          bx += rPill.width + 2;
+        }
+        if (seat.kita.length > 0 && bx + 20 <= plateW - 4) {
+          const kPill = createPill(
+            `${t('mahjong.table.kita')}×${seat.kita.length}`,
+            MJ_PALETTE.cyan,
+            MJ_PALETTE.ivory,
+            { fontSize: 8, height: 13, padX: 3, maxWidth: Math.max(20, plateW - bx - 4) },
+          );
+          kPill.container.position.set(bx, 21);
+          root.addChild(kPill.container);
+        }
+      }
+
+      return { container: root, width: plateW, height: plateH };
+    }
+
+    if (variant === 'landscapeTop') {
+      // Mahjong Soul style upper-right horizontal nameplate (52–56px avatar + compact dark tag)
+      const compactTop = viewport.width < 920;
+      const pSize = compactTop ? 52 : 56;
+      const plateW = compactTop ? 170 : 188;
+      const plateH = pSize + 8;
+
+      const bg = new Graphics();
+      bg.roundRect(0, 0, plateW, plateH, 10)
+        .fill({ color: MJ_PALETTE.panelBg, alpha: 0.84 })
+        .stroke({
+          color: isTurn ? MJ_PALETTE.goldBright : seat.isRiichi ? MJ_PALETTE.crimson : MJ_PALETTE.goldMuted,
+          width: isTurn ? 2 : 1.2,
+        });
+      root.addChild(bg);
+
+      if (isTurn) {
+        const turnPulse = new Graphics();
+        turnPulse
+          .roundRect(-2.5, -2.5, plateW + 5, plateH + 5, 12)
+          .stroke({ color: MJ_PALETTE.goldBright, width: 2.2, alpha: 0.8 });
+        root.addChild(turnPulse);
+        pulseNodes.push(turnPulse);
+      }
+
+      if (profile) {
+        const portrait = createPortraitFrame({
+          size: pSize,
+          role: profile.role,
+          gender: profile.gender,
+          expression: expr,
+          portraitTexture: opts.portraitTexture,
+          shape: 'rounded',
+          borderColor: borderCol,
+          borderWidth: 2.2,
+        });
+        portrait.position.set(4, 4);
+        root.addChild(portrait);
+      }
+
+      const infoX = pSize + 10;
+      const infoW = Math.max(56, plateW - infoX - 6);
+      const wPill = createPill(
+        windLabel(seat.seatWind),
+        seat.seatWind === 0 ? MJ_PALETTE.crimsonDark : MJ_PALETTE.goldDark,
+        MJ_PALETTE.goldBright,
+        { borderColor: MJ_PALETTE.gold, fontSize: 10, height: 17, padX: 4.5 },
+      );
+      wPill.container.position.set(infoX, 6);
+      root.addChild(wPill.container);
+
+      const nameNode = makeText(nameStr, 12, MJ_PALETTE.ivory, { bold: true });
+      const maxNameW = Math.max(30, infoW - wPill.width - 5);
+      if (nameNode.width > maxNameW) nameNode.scale.set(maxNameW / nameNode.width);
+      nameNode.position.set(infoX + wPill.width + 5, 6 + Math.round((17 - nameNode.height) * 0.5));
+      root.addChild(nameNode);
+
+      const scoreNode = makeText(formatPoints(seat.score), 12.5, MJ_PALETTE.goldBright, { bold: true });
+      if (scoreNode.width > infoW) scoreNode.scale.set(infoW / scoreNode.width);
+      scoreNode.position.set(infoX, hasBadges ? 25 : 29);
+      root.addChild(scoreNode);
+
+      if (hasBadges) {
+        let bx = infoX;
+        const by = plateH - 18;
+        if (seat.isRiichi) {
+          const rPill = createPill(t('mahjong.table.riichiBadge'), MJ_PALETTE.crimson, MJ_PALETTE.goldBright, {
+            fontSize: 9,
+            height: 15,
+            padX: 4.5,
+          });
+          rPill.container.position.set(bx, by);
+          root.addChild(rPill.container);
+          bx += rPill.width + 4;
+        }
+        if (seat.kita.length > 0 && bx + 24 <= plateW - 4) {
+          const kPill = createPill(
+            `${t('mahjong.table.kita')}×${seat.kita.length}`,
+            MJ_PALETTE.cyan,
+            MJ_PALETTE.ivory,
+            { fontSize: 9, height: 15, padX: 4, maxWidth: Math.max(24, plateW - bx - 4) },
+          );
+          kPill.container.position.set(bx, by);
+          root.addChild(kPill.container);
+        }
+      }
+
+      return { container: root, width: plateW, height: plateH };
+    }
+
+    // 'landscapeSide': Mahjong Soul style clean avatar (56px) + compact translucent dark tag below
+    const pSize = viewport.width < 920 ? 52 : 56;
+    const plateW = viewport.width < 920 ? 96 : 104;
+    const avatarX = Math.round((plateW - pSize) * 0.5);
+    const avatarY = 3;
+
+    if (isTurn) {
+      const turnPulse = new Graphics();
+      turnPulse
+        .roundRect(avatarX - 3.5, avatarY - 3.5, pSize + 7, pSize + 7, 13)
+        .stroke({ color: MJ_PALETTE.goldBright, width: 2.4, alpha: 0.85 });
+      root.addChild(turnPulse);
+      pulseNodes.push(turnPulse);
+    }
+
+    if (profile) {
+      const avatarShadow = new Graphics();
+      avatarShadow
+        .roundRect(avatarX - 1, avatarY - 1, pSize + 2, pSize + 2, 11)
+        .fill({ color: MJ_PALETTE.bgDark, alpha: 0.58 });
+      root.addChild(avatarShadow);
+
+      const portrait = createPortraitFrame({
+        size: pSize,
+        role: profile.role,
+        gender: profile.gender,
+        expression: expr,
+        portraitTexture: opts.portraitTexture,
+        shape: 'rounded',
+        borderColor: borderCol,
+        borderWidth: 2.4,
+      });
+      portrait.position.set(avatarX, avatarY);
+      root.addChild(portrait);
+    }
+
+    const tagY = avatarY + pSize + 4;
+    const tagH = hasBadges ? 53 : 37;
+    const tagBg = new Graphics();
+    tagBg
+      .roundRect(0, tagY, plateW, tagH, 8)
+      .fill({ color: MJ_PALETTE.panelBg, alpha: 0.84 })
+      .stroke({
+        color: isTurn ? MJ_PALETTE.goldBright : seat.isRiichi ? MJ_PALETTE.crimson : MJ_PALETTE.goldMuted,
+        width: isTurn ? 1.8 : 1.15,
+      });
+    root.addChild(tagBg);
+
+    const wPill = createPill(
+      windLabel(seat.seatWind),
+      seat.seatWind === 0 ? MJ_PALETTE.crimsonDark : MJ_PALETTE.goldDark,
+      MJ_PALETTE.goldBright,
+      { borderColor: MJ_PALETTE.gold, fontSize: 9.5, height: 15, padX: 4 },
+    );
+    const nameNode = makeText(nameStr, 11, MJ_PALETTE.ivory, { bold: true });
+    const maxNameW = Math.max(28, plateW - wPill.width - 11);
+    if (nameNode.width > maxNameW) nameNode.scale.set(maxNameW / nameNode.width);
+    const row1W = wPill.width + 3 + nameNode.width;
+    const row1X = Math.max(4, Math.round((plateW - row1W) * 0.5));
+    wPill.container.position.set(row1X, tagY + 3);
+    nameNode.position.set(row1X + wPill.width + 3, tagY + 3 + Math.round((15 - nameNode.height) * 0.5));
+    root.addChild(wPill.container);
+    root.addChild(nameNode);
+
+    const scoreNode = makeText(formatPoints(seat.score), 11.5, MJ_PALETTE.goldBright, {
+      bold: true,
+      anchorX: 0.5,
+    });
+    if (scoreNode.width > plateW - 8) scoreNode.scale.set((plateW - 8) / scoreNode.width);
+    scoreNode.position.set(plateW * 0.5, tagY + 20);
+    root.addChild(scoreNode);
+
+    if (hasBadges) {
+      const pills: Array<{ container: Container; width: number }> = [];
+      if (seat.isRiichi) {
+        pills.push(
+          createPill(t('mahjong.table.riichiBadge'), MJ_PALETTE.crimson, MJ_PALETTE.goldBright, {
+            fontSize: 8.5,
+            height: 14,
+            padX: 4,
+          }),
+        );
+      }
+      if (seat.kita.length > 0) {
+        pills.push(
+          createPill(
+            `${t('mahjong.table.kita')}×${seat.kita.length}`,
+            MJ_PALETTE.cyan,
+            MJ_PALETTE.ivory,
+            { fontSize: 8.5, height: 14, padX: 4 },
+          ),
+        );
+      }
+      const totalPW = pills.reduce((acc, p) => acc + p.width, 0) + Math.max(0, pills.length - 1) * 3;
+      let bx = Math.max(4, Math.round((plateW - totalPW) * 0.5));
+      for (const p of pills) {
+        p.container.position.set(bx, tagY + 36);
+        root.addChild(p.container);
+        bx += p.width + 3;
+      }
+    }
+
+    return { container: root, width: plateW, height: tagY + tagH };
+  }
+
   function buildTable(): void {
     clearLobbyScroll();
     clearContainer(screenLayer);
@@ -2826,34 +3273,50 @@ export function mountMahjongParlor(
     const highlightType = getHighlightedTileType();
     const seat0 = match.seats[0];
 
-    // 1. Felt Background + Wood Border Vignette (tapping empty felt deselects tile & closes tenpai panel)
-    const feltBase = new Graphics();
-    feltBase.rect(0, 0, W, H).fill({ color: MJ_PALETTE.jadeFelt });
-    feltBase.eventMode = 'static';
-    feltBase.hitArea = new Rectangle(0, 0, W, H);
-    feltBase.on('pointertap', () => {
-      if (selectedTileId !== null || comboPicker !== null || tenpaiPanelOpen) {
-        selectedTileId = null;
-        comboPicker = null;
-        tenpaiPanelOpen = false;
-        rebuildScreen();
-        opts.markDirty();
+    // 1. Transparent Hit Backdrop (3D mode) OR 2D Felt Background Fallback
+    if (table3d) {
+      const hitBackdrop = new Container();
+      hitBackdrop.eventMode = 'static';
+      hitBackdrop.hitArea = new Rectangle(0, 0, W, H);
+      hitBackdrop.on('pointertap', () => {
+        if (selectedTileId !== null || comboPicker !== null || tenpaiPanelOpen) {
+          selectedTileId = null;
+          comboPicker = null;
+          tenpaiPanelOpen = false;
+          rebuildScreen();
+          opts.markDirty();
+        }
+      });
+      screenLayer.addChild(hitBackdrop);
+    } else {
+      const feltBase = new Graphics();
+      feltBase.rect(0, 0, W, H).fill({ color: MJ_PALETTE.jadeFelt });
+      feltBase.eventMode = 'static';
+      feltBase.hitArea = new Rectangle(0, 0, W, H);
+      feltBase.on('pointertap', () => {
+        if (selectedTileId !== null || comboPicker !== null || tenpaiPanelOpen) {
+          selectedTileId = null;
+          comboPicker = null;
+          tenpaiPanelOpen = false;
+          rebuildScreen();
+          opts.markDirty();
+        }
+      });
+      screenLayer.addChild(feltBase);
+
+      if (tableFeltTex && !tableFeltTex.destroyed) {
+        const feltSpr = new Sprite({ texture: tableFeltTex, roundPixels: true });
+        feltSpr.eventMode = 'none';
+        coverSprite(feltSpr, tableFeltTex, W, H);
+        screenLayer.addChild(feltSpr);
       }
-    });
-    screenLayer.addChild(feltBase);
 
-    if (tableFeltTex && !tableFeltTex.destroyed) {
-      const feltSpr = new Sprite({ texture: tableFeltTex, roundPixels: true });
-      feltSpr.eventMode = 'none';
-      coverSprite(feltSpr, tableFeltTex, W, H);
-      screenLayer.addChild(feltSpr);
+      const vignette = new Graphics();
+      vignette.eventMode = 'none';
+      vignette.rect(0, 0, W, H).stroke({ color: 0x26160b, width: 10, alpha: 0.78 });
+      vignette.rect(6, 6, W - 12, H - 12).stroke({ color: MJ_PALETTE.gold, width: 1.2, alpha: 0.28 });
+      screenLayer.addChild(vignette);
     }
-
-    const vignette = new Graphics();
-    vignette.eventMode = 'none';
-    vignette.rect(0, 0, W, H).stroke({ color: 0x26160b, width: 10, alpha: 0.78 });
-    vignette.rect(6, 6, W - 12, H - 12).stroke({ color: MJ_PALETTE.gold, width: 1.2, alpha: 0.28 });
-    screenLayer.addChild(vignette);
 
     // 2. Top HUD Bar (Top-Left Dora + Status, Top-Right 3-Button Toolbar)
     const topY = inset.top + 6;
@@ -3023,243 +3486,354 @@ export function mountMahjongParlor(
     const statusBarH = 26;
     const statusBarY = handY - liftPx - statusBarH - 8;
 
-    // 4. Playfield Bounds (Center Compass + Discard Rivers + Opponent Plates)
-    const playTopY = (canInlineStatus ? topY + hudH : statusPillY + statusPillH) + 6;
+    // Pre-measure human open melds & kita so 3D viewport bottomReserved accounts for shelf height
+    const meldTileW = Math.max(18, Math.round(handTileW * (inlineMelds ? 0.82 : 0.72)));
+    const builtMelds = seat0.melds.map((m) => buildMeldStrip(atlas, m, meldTileW, highlightType));
+    const kitaTileW = Math.max(16, Math.round(meldTileW * 0.92));
+    const meldsTotalW =
+      builtMelds.reduce((acc, m) => acc + m.width + 6, 0) +
+      (seat0.kita.length > 0 ? seat0.kita.length * (kitaTileW + 1) + 6 : 0);
+
+    // 4. Playfield Bounds (3D Perspective Table + 2D Nameplates OR 2D Fallback)
+    const topReserved = topY + hudH + (canInlineStatus ? 6 : statusPillH + 10);
+    const bottomReserved =
+      H - (statusBarY - (inlineMelds || meldsTotalW === 0 ? 6 : Math.round(meldTileW / MAHJONG_TILE_RATIO) + 12));
+    const playTopY = topReserved;
     const playBottomY = statusBarY - 6;
     const fieldX = inset.left + 8;
     const fieldW = W - inset.left - inset.right - 16;
     const fieldH = Math.max(180, playBottomY - playTopY);
     const cx = Math.round(fieldX + fieldW * 0.5);
-
-    // Pre-build Top Opponent (4P only) so midTop / midCy use its exact measured height
-    const topPlate =
-      match.playerCount === 4
-        ? buildOpponentPlate(match.seats[2], 2, isPortrait, false, highlightType, match.turnSeat === 2)
-        : null;
-
-    const midTop = topPlate ? playTopY + topPlate.height + 6 : playTopY + 4;
-    const midBottom = playBottomY;
-    const midH = Math.max(140, midBottom - midTop);
-    const midCy = Math.round((midTop + midBottom) * 0.5);
-
-    // Portrait horizontal zero-overlap budget: [LeftPlate | LeftRiver | Compass | RightRiver | RightPlate]
-    const portraitSideW = isPortrait ? Math.max(70, Math.min(78, Math.round(fieldW * 0.21))) : 124;
-    const innerW = Math.max(136, fieldW - portraitSideW * 2 - 8);
-
-    // --- Center Table Compass (场况盘) ---
-    const compassW = isPortrait
-      ? innerW < 180
-        ? Math.max(76, Math.round(innerW * 0.44))
-        : Math.max(86, Math.min(108, Math.round(innerW * 0.46)))
-      : Math.max(146, Math.min(188, Math.round(Math.min(fieldW * 0.23, fieldH * 0.46))));
-    const compassH = isPortrait
-      ? Math.max(76, Math.min(92, Math.round(midH * 0.23)))
-      : Math.max(106, Math.min(134, Math.round(midH * 0.34)));
-    const compX = Math.round(cx - compassW * 0.5);
-    const compY = Math.round(midCy - compassH * 0.5);
-
-    const compass = new Container();
-    compass.position.set(compX, compY);
-    compass.eventMode = 'none';
-    screenLayer.addChild(compass);
-
-    const compBg = new Graphics();
-    compBg
-      .roundRect(0, 0, compassW, compassH, 12)
-      .fill({ color: MJ_PALETTE.jadeDark, alpha: 0.94 })
-      .stroke({ color: MJ_PALETTE.gold, width: 2 });
-    compBg
-      .roundRect(4, 4, compassW - 8, compassH - 8, 9)
-      .stroke({ color: MJ_PALETTE.goldMuted, width: 1, alpha: 0.5 });
-    compass.addChild(compBg);
-
-    // Center info inside compass
-    const centerRound = makeText(
-      roundLabel(match.roundWind, match.roundNumber),
-      isPortrait ? (compassW < 92 ? 11.5 : 12.5) : 15,
-      MJ_PALETTE.goldBright,
-      { bold: true, anchorX: 0.5, anchorY: 0.5 },
-    );
-    if (centerRound.width > compassW - 26) {
-      centerRound.scale.set((compassW - 26) / centerRound.width);
-    }
-    centerRound.position.set(compassW * 0.5, compassH * 0.5 - 8);
-    compass.addChild(centerRound);
-
-    const centerWall = makeText(
-      t('mahjong.table.wallLeft', { n: match.liveWallRemaining }),
-      isPortrait ? 9.5 : 11,
-      MJ_PALETTE.ivorySoft,
-      { bold: true, anchorX: 0.5, anchorY: 0.5 },
-    );
-    if (centerWall.width > compassW - 26) {
-      centerWall.scale.set((compassW - 26) / centerWall.width);
-    }
-    centerWall.position.set(compassW * 0.5, compassH * 0.5 + 8);
-    compass.addChild(centerWall);
-
-    // Directional wind + score edges inside compass
-    const drawCompassEdge = (seatIdx: number, edge: 'bottom' | 'right' | 'top' | 'left') => {
-      const seat = match!.seats[seatIdx];
-      if (!seat) return;
-      const isActive = match!.turnSeat === seatIdx;
-      const labelStr = `${windLabel(seat.seatWind)} ${formatPoints(seat.score)}`;
-      const edgeText = makeText(labelStr, isPortrait ? 8.5 : 10, isActive ? MJ_PALETTE.goldBright : MJ_PALETTE.ivorySoft, {
-        bold: isActive,
-        anchorX: 0.5,
-        anchorY: 0.5,
-      });
-
-      const bar = new Graphics();
-      if (edge === 'bottom') {
-        if (edgeText.width > compassW - 14) edgeText.scale.set((compassW - 14) / edgeText.width);
-        edgeText.position.set(compassW * 0.5, compassH - 10);
-        if (isActive) {
-          bar.roundRect(14, compassH - 4, compassW - 28, 3, 2).fill({ color: MJ_PALETTE.goldBright });
-          pulseNodes.push(bar);
-        }
-      } else if (edge === 'top') {
-        if (edgeText.width > compassW - 14) edgeText.scale.set((compassW - 14) / edgeText.width);
-        edgeText.position.set(compassW * 0.5, 10);
-        if (isActive) {
-          bar.roundRect(14, 1, compassW - 28, 3, 2).fill({ color: MJ_PALETTE.goldBright });
-          pulseNodes.push(bar);
-        }
-      } else if (edge === 'right') {
-        edgeText.text = windLabel(seat.seatWind);
-        edgeText.position.set(compassW - 10, compassH * 0.5);
-        if (isActive) {
-          bar.roundRect(compassW - 4, 14, 3, compassH - 28, 2).fill({ color: MJ_PALETTE.goldBright });
-          pulseNodes.push(bar);
-        }
-      } else {
-        edgeText.text = windLabel(seat.seatWind);
-        edgeText.position.set(10, compassH * 0.5);
-        if (isActive) {
-          bar.roundRect(1, 14, 3, compassH - 28, 2).fill({ color: MJ_PALETTE.goldBright });
-          pulseNodes.push(bar);
-        }
-      }
-      compass.addChild(bar);
-      compass.addChild(edgeText);
-    };
-
-    drawCompassEdge(0, 'bottom');
-    drawCompassEdge(1, 'right');
-    if (match.playerCount === 4) {
-      drawCompassEdge(2, 'top');
-      drawCompassEdge(3, 'left');
-    } else {
-      drawCompassEdge(2, 'left');
-    }
-
-    // --- Discard Rivers around the Center Compass ---
-    const discCols = 6;
-    const portraitSideRoom = Math.max(32, Math.floor((innerW - compassW - 8) * 0.5));
-    const sideAvailW = isPortrait ? portraitSideRoom : Math.max(40, compX - fieldX - portraitSideW - 10);
-    const discW = isPortrait
-      ? Math.max(12, Math.min(18, Math.floor((innerW - 8) / 6.6)))
-      : Math.max(17, Math.min(26, Math.floor(Math.min(sideAvailW / 6.6, midH / 12))));
-    const sideCols = isPortrait ? (portraitSideRoom >= 58 ? 4 : 3) : 6;
-    const sideDiscW = isPortrait
-      ? Math.max(10, Math.min(16, Math.floor((portraitSideRoom - 3) / (sideCols + 0.35))))
-      : discW;
-
-    // Seat 0 (Bottom) river — directly below compass, bounded above status bar
-    const r0 = buildDiscardRiver(seat0, 0, discW, discCols, highlightType, 'down');
-    const r0MaxH = Math.max(24, midBottom - (compY + compassH + 6));
-    const r0Scale = r0.height > r0MaxH ? r0MaxH / r0.height : 1;
-    if (r0Scale < 1) r0.container.scale.set(r0Scale);
-    r0.container.position.set(Math.round(cx - r0.width * r0Scale * 0.5), compY + compassH + 6);
-    screenLayer.addChild(r0.container);
-
-    // Seat 2 in 4P (Top) river — directly above compass, bounded below top opponent
-    if (match.playerCount === 4) {
-      const rTop = buildDiscardRiver(match.seats[2], 2, discW, discCols, highlightType, 'up');
-      const rTopMaxH = Math.max(24, compY - 6 - (midTop + 2));
-      const rTopScale = rTop.height > rTopMaxH ? rTopMaxH / rTop.height : 1;
-      if (rTopScale < 1) rTop.container.scale.set(rTopScale);
-      rTop.container.position.set(
-        Math.round(cx - rTop.width * rTopScale * 0.5),
-        Math.max(midTop + 2, Math.round(compY - rTop.height * rTopScale - 6)),
-      );
-      screenLayer.addChild(rTop.container);
-    }
-
-    // Seat 1 (Right) river — right of compass, vertically centered on midCy
-    const sideGap = isPortrait ? 4 : 6;
-    const rRight = buildDiscardRiver(match.seats[1], 1, sideDiscW, sideCols, highlightType, 'down');
-    const rRightScale =
-      isPortrait && rRight.width > portraitSideRoom ? portraitSideRoom / rRight.width : 1;
-    if (rRightScale < 1) rRight.container.scale.set(rRightScale);
-    const rRightH = rRight.height * rRightScale;
-    const rRightY = Math.max(midTop + 2, Math.min(midBottom - rRightH - 2, Math.round(midCy - rRightH * 0.5)));
-    rRight.container.position.set(compX + compassW + sideGap, rRightY);
-    screenLayer.addChild(rRight.container);
-
-    // Left Seat (Seat 3 in 4P, Seat 2 in 3P) river — left of compass, vertically centered on midCy
     const leftSeatIdx = match.playerCount === 4 ? 3 : 2;
-    const rLeft = buildDiscardRiver(match.seats[leftSeatIdx], leftSeatIdx, sideDiscW, sideCols, highlightType, 'down');
-    const rLeftScale =
-      isPortrait && rLeft.width > portraitSideRoom ? portraitSideRoom / rLeft.width : 1;
-    if (rLeftScale < 1) rLeft.container.scale.set(rLeftScale);
-    const rLeftW = rLeft.width * rLeftScale;
-    const rLeftH = rLeft.height * rLeftScale;
-    const rLeftY = Math.max(midTop + 2, Math.min(midBottom - rLeftH - 2, Math.round(midCy - rLeftH * 0.5)));
-    rLeft.container.position.set(
-      Math.max(fieldX + portraitSideW + 4, Math.round(compX - rLeftW - sideGap)),
-      rLeftY,
-    );
-    screenLayer.addChild(rLeft.container);
-
-    // --- Opponent Seat Plates & Speech Bubbles ---
     const bubbleAnchors = new Map<number, { x: number; y: number; align: 'left' | 'right' | 'center' }>();
 
-    // Top Opponent (4P only)
-    if (topPlate) {
-      const px = Math.round(cx - topPlate.width * 0.5);
-      const py = playTopY;
-      topPlate.container.position.set(px, py);
-      screenLayer.addChild(topPlate.container);
-      bubbleAnchors.set(2, { x: px + topPlate.width * 0.5, y: py + topPlate.height + 2, align: 'center' });
-    }
+    if (table3d) {
+      // Sync 3D perspective table viewport & state first so projected seat anchors match this frame
+      table3d.setVisible(true);
+      lastTopReserved = topReserved;
+      lastBottomReserved = bottomReserved;
+      table3d.resize({
+        width: W,
+        height: H,
+        topReserved,
+        bottomReserved,
+        leftInset: inset.left,
+        rightInset: inset.right,
+      });
+      syncTable3D(performance.now());
+      const anchors: MahjongTable3DAnchors = table3d.getSeatAnchors();
 
-    // Left Opponent (Seat 3 in 4P / Seat 2 in 3P) — strictly vertically centered on midCy
-    {
-      const lSeat = match.seats[leftSeatIdx];
-      const plate = buildOpponentPlate(
-        lSeat,
-        leftSeatIdx,
-        isPortrait,
-        true,
-        highlightType,
-        match.turnSeat === leftSeatIdx,
-        portraitSideW,
-      );
-      const px = fieldX;
-      const py = Math.max(midTop, Math.min(midBottom - plate.height, Math.round(midCy - plate.height * 0.5)));
-      plate.container.position.set(px, py);
-      screenLayer.addChild(plate.container);
-      bubbleAnchors.set(leftSeatIdx, { x: px + plate.width + 6, y: py + 4, align: 'left' });
-    }
+      let topPlateBounds: { x: number; y: number; w: number; h: number } | null = null;
 
-    // Right Opponent (Seat 1) — strictly vertically centered on midCy
-    {
-      const rSeat = match.seats[1];
-      const plate = buildOpponentPlate(
-        rSeat,
-        1,
-        isPortrait,
-        true,
-        highlightType,
-        match.turnSeat === 1,
-        portraitSideW,
+      // Top Opponent (4P only)
+      if (match.playerCount === 4) {
+        const topPlate = build3DOpponentPlate(
+          match.seats[2],
+          2,
+          isPortrait ? 'portraitTop' : 'landscapeTop',
+          match.turnSeat === 2,
+          fieldW,
+        );
+        let px: number;
+        let py: number;
+        if (isPortrait) {
+          if (anchors.top?.visible && anchors.top.y - topPlate.height - 6 >= topReserved + 2) {
+            px = Math.round(cx - topPlate.width * 0.5);
+            py = Math.max(topReserved + 2, Math.round(anchors.top.y - topPlate.height - 6));
+          } else {
+            px = fieldX + fieldW - topPlate.width;
+            py = topReserved + 2;
+          }
+        } else {
+          // Mahjong Soul landscape: upper-right outer side of table, clear of Dora, toolbar & across 3D hand
+          const anchorTopX = anchors.top?.visible ? anchors.top.x : cx;
+          const desiredX = Math.round(anchorTopX + Math.min(230, Math.max(120, fieldW * 0.19)));
+          px = Math.max(fieldX, Math.min(fieldX + fieldW - topPlate.width, desiredX));
+          py = topReserved + 2;
+        }
+        topPlate.container.position.set(px, py);
+        screenLayer.addChild(topPlate.container);
+        topPlateBounds = { x: px, y: py, w: topPlate.width, h: topPlate.height };
+        bubbleAnchors.set(2, { x: px + topPlate.width * 0.5, y: py + topPlate.height + 4, align: 'center' });
+      }
+
+      // Left Opponent (Seat 3 in 4P / Seat 2 in 3P)
+      {
+        const lSeat = match.seats[leftSeatIdx];
+        const plate = build3DOpponentPlate(
+          lSeat,
+          leftSeatIdx,
+          isPortrait ? 'portraitSide' : 'landscapeSide',
+          match.turnSeat === leftSeatIdx,
+          fieldW,
+        );
+        const px = isPortrait ? inset.left + 4 : fieldX;
+        const targetCenterY = isPortrait
+          ? anchors.center.visible
+            ? anchors.center.y
+            : (topReserved + statusBarY) * 0.5
+          : anchors.left.visible
+            ? anchors.left.y
+            : anchors.center.visible
+              ? anchors.center.y
+              : (topReserved + statusBarY) * 0.5;
+        const minY = topReserved + 4;
+        const maxY = Math.max(minY, statusBarY - plate.height - 6);
+        const py = Math.max(minY, Math.min(maxY, Math.round(targetCenterY - plate.height * 0.5)));
+        plate.container.position.set(px, py);
+        screenLayer.addChild(plate.container);
+        bubbleAnchors.set(leftSeatIdx, { x: px + plate.width + 6, y: py + 4, align: 'left' });
+      }
+
+      // Right Opponent (Seat 1)
+      {
+        const rSeat = match.seats[1];
+        const plate = build3DOpponentPlate(
+          rSeat,
+          1,
+          isPortrait ? 'portraitSide' : 'landscapeSide',
+          match.turnSeat === 1,
+          fieldW,
+        );
+        const px = isPortrait ? W - inset.right - 4 - plate.width : fieldX + fieldW - plate.width;
+        const targetCenterY = isPortrait
+          ? anchors.center.visible
+            ? anchors.center.y
+            : (topReserved + statusBarY) * 0.5
+          : anchors.right.visible
+            ? anchors.right.y
+            : anchors.center.visible
+              ? anchors.center.y
+              : (topReserved + statusBarY) * 0.5;
+        const overlapsTopX =
+          topPlateBounds !== null &&
+          px < topPlateBounds.x + topPlateBounds.w + 4 &&
+          px + plate.width > topPlateBounds.x - 4;
+        const minY = overlapsTopX
+          ? Math.max(topReserved + 4, topPlateBounds!.y + topPlateBounds!.h + 6)
+          : topReserved + 4;
+        const maxY = Math.max(minY, statusBarY - plate.height - 6);
+        const py = Math.max(minY, Math.min(maxY, Math.round(targetCenterY - plate.height * 0.5)));
+        plate.container.position.set(px, py);
+        screenLayer.addChild(plate.container);
+        bubbleAnchors.set(1, { x: px - 6, y: py + 4, align: 'right' });
+      }
+    } else {
+      // 2D Fallback Mode (when host / uiCanvas is unavailable)
+      const topPlate =
+        match.playerCount === 4
+          ? buildOpponentPlate(match.seats[2], 2, isPortrait, false, highlightType, match.turnSeat === 2)
+          : null;
+
+      const midTop = topPlate ? playTopY + topPlate.height + 6 : playTopY + 4;
+      const midBottom = playBottomY;
+      const midH = Math.max(140, midBottom - midTop);
+      const midCy = Math.round((midTop + midBottom) * 0.5);
+
+      const portraitSideW = isPortrait ? Math.max(70, Math.min(78, Math.round(fieldW * 0.21))) : 124;
+      const innerW = Math.max(136, fieldW - portraitSideW * 2 - 8);
+
+      const compassW = isPortrait
+        ? innerW < 180
+          ? Math.max(76, Math.round(innerW * 0.44))
+          : Math.max(86, Math.min(108, Math.round(innerW * 0.46)))
+        : Math.max(146, Math.min(188, Math.round(Math.min(fieldW * 0.23, fieldH * 0.46))));
+      const compassH = isPortrait
+        ? Math.max(76, Math.min(92, Math.round(midH * 0.23)))
+        : Math.max(106, Math.min(134, Math.round(midH * 0.34)));
+      const compX = Math.round(cx - compassW * 0.5);
+      const compY = Math.round(midCy - compassH * 0.5);
+
+      const compass = new Container();
+      compass.position.set(compX, compY);
+      compass.eventMode = 'none';
+      screenLayer.addChild(compass);
+
+      const compBg = new Graphics();
+      compBg
+        .roundRect(0, 0, compassW, compassH, 12)
+        .fill({ color: MJ_PALETTE.jadeDark, alpha: 0.94 })
+        .stroke({ color: MJ_PALETTE.gold, width: 2 });
+      compBg
+        .roundRect(4, 4, compassW - 8, compassH - 8, 9)
+        .stroke({ color: MJ_PALETTE.goldMuted, width: 1, alpha: 0.5 });
+      compass.addChild(compBg);
+
+      const centerRound = makeText(
+        roundLabel(match.roundWind, match.roundNumber),
+        isPortrait ? (compassW < 92 ? 11.5 : 12.5) : 15,
+        MJ_PALETTE.goldBright,
+        { bold: true, anchorX: 0.5, anchorY: 0.5 },
       );
-      const px = fieldX + fieldW - plate.width;
-      const py = Math.max(midTop, Math.min(midBottom - plate.height, Math.round(midCy - plate.height * 0.5)));
-      plate.container.position.set(px, py);
-      screenLayer.addChild(plate.container);
-      bubbleAnchors.set(1, { x: px - 6, y: py + 4, align: 'right' });
+      if (centerRound.width > compassW - 26) {
+        centerRound.scale.set((compassW - 26) / centerRound.width);
+      }
+      centerRound.position.set(compassW * 0.5, compassH * 0.5 - 8);
+      compass.addChild(centerRound);
+
+      const centerWall = makeText(
+        t('mahjong.table.wallLeft', { n: match.liveWallRemaining }),
+        isPortrait ? 9.5 : 11,
+        MJ_PALETTE.ivorySoft,
+        { bold: true, anchorX: 0.5, anchorY: 0.5 },
+      );
+      if (centerWall.width > compassW - 26) {
+        centerWall.scale.set((compassW - 26) / centerWall.width);
+      }
+      centerWall.position.set(compassW * 0.5, compassH * 0.5 + 8);
+      compass.addChild(centerWall);
+
+      const drawCompassEdge = (seatIdx: number, edge: 'bottom' | 'right' | 'top' | 'left') => {
+        const seat = match!.seats[seatIdx];
+        if (!seat) return;
+        const isActive = match!.turnSeat === seatIdx;
+        const labelStr = `${windLabel(seat.seatWind)} ${formatPoints(seat.score)}`;
+        const edgeText = makeText(
+          labelStr,
+          isPortrait ? 8.5 : 10,
+          isActive ? MJ_PALETTE.goldBright : MJ_PALETTE.ivorySoft,
+          { bold: isActive, anchorX: 0.5, anchorY: 0.5 },
+        );
+
+        const bar = new Graphics();
+        if (edge === 'bottom') {
+          if (edgeText.width > compassW - 14) edgeText.scale.set((compassW - 14) / edgeText.width);
+          edgeText.position.set(compassW * 0.5, compassH - 10);
+          if (isActive) {
+            bar.roundRect(14, compassH - 4, compassW - 28, 3, 2).fill({ color: MJ_PALETTE.goldBright });
+            pulseNodes.push(bar);
+          }
+        } else if (edge === 'top') {
+          if (edgeText.width > compassW - 14) edgeText.scale.set((compassW - 14) / edgeText.width);
+          edgeText.position.set(compassW * 0.5, 10);
+          if (isActive) {
+            bar.roundRect(14, 1, compassW - 28, 3, 2).fill({ color: MJ_PALETTE.goldBright });
+            pulseNodes.push(bar);
+          }
+        } else if (edge === 'right') {
+          edgeText.text = windLabel(seat.seatWind);
+          edgeText.position.set(compassW - 10, compassH * 0.5);
+          if (isActive) {
+            bar.roundRect(compassW - 4, 14, 3, compassH - 28, 2).fill({ color: MJ_PALETTE.goldBright });
+            pulseNodes.push(bar);
+          }
+        } else {
+          edgeText.text = windLabel(seat.seatWind);
+          edgeText.position.set(10, compassH * 0.5);
+          if (isActive) {
+            bar.roundRect(1, 14, 3, compassH - 28, 2).fill({ color: MJ_PALETTE.goldBright });
+            pulseNodes.push(bar);
+          }
+        }
+        compass.addChild(bar);
+        compass.addChild(edgeText);
+      };
+
+      drawCompassEdge(0, 'bottom');
+      drawCompassEdge(1, 'right');
+      if (match.playerCount === 4) {
+        drawCompassEdge(2, 'top');
+        drawCompassEdge(3, 'left');
+      } else {
+        drawCompassEdge(2, 'left');
+      }
+
+      const discCols = 6;
+      const portraitSideRoom = Math.max(32, Math.floor((innerW - compassW - 8) * 0.5));
+      const sideAvailW = isPortrait ? portraitSideRoom : Math.max(40, compX - fieldX - portraitSideW - 10);
+      const discW = isPortrait
+        ? Math.max(12, Math.min(18, Math.floor((innerW - 8) / 6.6)))
+        : Math.max(17, Math.min(26, Math.floor(Math.min(sideAvailW / 6.6, midH / 12))));
+      const sideCols = isPortrait ? (portraitSideRoom >= 58 ? 4 : 3) : 6;
+      const sideDiscW = isPortrait
+        ? Math.max(10, Math.min(16, Math.floor((portraitSideRoom - 3) / (sideCols + 0.35))))
+        : discW;
+
+      const r0 = buildDiscardRiver(seat0, 0, discW, discCols, highlightType, 'down');
+      const r0MaxH = Math.max(24, midBottom - (compY + compassH + 6));
+      const r0Scale = r0.height > r0MaxH ? r0MaxH / r0.height : 1;
+      if (r0Scale < 1) r0.container.scale.set(r0Scale);
+      r0.container.position.set(Math.round(cx - r0.width * r0Scale * 0.5), compY + compassH + 6);
+      screenLayer.addChild(r0.container);
+
+      if (match.playerCount === 4) {
+        const rTop = buildDiscardRiver(match.seats[2], 2, discW, discCols, highlightType, 'up');
+        const rTopMaxH = Math.max(24, compY - 6 - (midTop + 2));
+        const rTopScale = rTop.height > rTopMaxH ? rTopMaxH / rTop.height : 1;
+        if (rTopScale < 1) rTop.container.scale.set(rTopScale);
+        rTop.container.position.set(
+          Math.round(cx - rTop.width * rTopScale * 0.5),
+          Math.max(midTop + 2, Math.round(compY - rTop.height * rTopScale - 6)),
+        );
+        screenLayer.addChild(rTop.container);
+      }
+
+      const sideGap = isPortrait ? 4 : 6;
+      const rRight = buildDiscardRiver(match.seats[1], 1, sideDiscW, sideCols, highlightType, 'down');
+      const rRightScale =
+        isPortrait && rRight.width > portraitSideRoom ? portraitSideRoom / rRight.width : 1;
+      if (rRightScale < 1) rRight.container.scale.set(rRightScale);
+      const rRightH = rRight.height * rRightScale;
+      const rRightY = Math.max(midTop + 2, Math.min(midBottom - rRightH - 2, Math.round(midCy - rRightH * 0.5)));
+      rRight.container.position.set(compX + compassW + sideGap, rRightY);
+      screenLayer.addChild(rRight.container);
+
+      const rLeft = buildDiscardRiver(match.seats[leftSeatIdx], leftSeatIdx, sideDiscW, sideCols, highlightType, 'down');
+      const rLeftScale =
+        isPortrait && rLeft.width > portraitSideRoom ? portraitSideRoom / rLeft.width : 1;
+      if (rLeftScale < 1) rLeft.container.scale.set(rLeftScale);
+      const rLeftW = rLeft.width * rLeftScale;
+      const rLeftH = rLeft.height * rLeftScale;
+      const rLeftY = Math.max(midTop + 2, Math.min(midBottom - rLeftH - 2, Math.round(midCy - rLeftH * 0.5)));
+      rLeft.container.position.set(
+        Math.max(fieldX + portraitSideW + 4, Math.round(compX - rLeftW - sideGap)),
+        rLeftY,
+      );
+      screenLayer.addChild(rLeft.container);
+
+      if (topPlate) {
+        const px = Math.round(cx - topPlate.width * 0.5);
+        const py = playTopY;
+        topPlate.container.position.set(px, py);
+        screenLayer.addChild(topPlate.container);
+        bubbleAnchors.set(2, { x: px + topPlate.width * 0.5, y: py + topPlate.height + 2, align: 'center' });
+      }
+
+      {
+        const lSeat = match.seats[leftSeatIdx];
+        const plate = buildOpponentPlate(
+          lSeat,
+          leftSeatIdx,
+          isPortrait,
+          true,
+          highlightType,
+          match.turnSeat === leftSeatIdx,
+          portraitSideW,
+        );
+        const px = fieldX;
+        const py = Math.max(midTop, Math.min(midBottom - plate.height, Math.round(midCy - plate.height * 0.5)));
+        plate.container.position.set(px, py);
+        screenLayer.addChild(plate.container);
+        bubbleAnchors.set(leftSeatIdx, { x: px + plate.width + 6, y: py + 4, align: 'left' });
+      }
+
+      {
+        const rSeat = match.seats[1];
+        const plate = buildOpponentPlate(
+          rSeat,
+          1,
+          isPortrait,
+          true,
+          highlightType,
+          match.turnSeat === 1,
+          portraitSideW,
+        );
+        const px = fieldX + fieldW - plate.width;
+        const py = Math.max(midTop, Math.min(midBottom - plate.height, Math.round(midCy - plate.height * 0.5)));
+        plate.container.position.set(px, py);
+        screenLayer.addChild(plate.container);
+        bubbleAnchors.set(1, { x: px - 6, y: py + 4, align: 'right' });
+      }
     }
 
     // Render active speech bubbles above plates
@@ -3434,13 +4008,6 @@ export function mountMahjongParlor(
         ? closedHand.length * handTileW + (closedHand.length - 1) * tileGap
         : 0;
     const closedTotalW = closedRowW + drawnGap + handTileW;
-
-    const meldTileW = Math.max(18, Math.round(handTileW * (inlineMelds ? 0.82 : 0.72)));
-    const builtMelds = seat0.melds.map((m) => buildMeldStrip(atlas, m, meldTileW, highlightType));
-    const kitaTileW = Math.max(16, Math.round(meldTileW * 0.92));
-    const meldsTotalW =
-      builtMelds.reduce((acc, m) => acc + m.width + 6, 0) +
-      (seat0.kita.length > 0 ? seat0.kita.length * (kitaTileW + 1) + 6 : 0);
 
     const totalBottomW = inlineMelds ? closedTotalW + (meldsTotalW > 0 ? 10 + meldsTotalW : 0) : closedTotalW;
     const handBaseX = Math.round(fieldX + (fieldW - totalBottomW) * 0.5);
@@ -4325,103 +4892,127 @@ export function mountMahjongParlor(
       };
       resetHandAnimations(true);
       lastHandTileX.clear();
+      if (table3d && screen === 'lobby') {
+        table3d.resize({
+          width: viewport.width,
+          height: viewport.height,
+          topReserved: lastTopReserved,
+          bottomReserved: lastBottomReserved,
+          leftInset: viewport.inset.left,
+          rightInset: viewport.inset.right,
+        });
+      }
       rebuildAll();
       opts.markDirty();
     },
 
     update(now: number, active: boolean): boolean {
-      if (disposed || !active) return false;
+      if (disposed) return false;
+      if (!active) {
+        if (screen === 'table') table3d?.update(now, false);
+        return false;
+      }
       let dirty = false;
 
       if (screen === 'table' && match) {
+        let stepped = false;
+
         // 1. Step AI turn when timer elapses (pause while Yaku/Quit modal or Cut-In is active)
         if (overlay === null && !cutIn && match.phase === 'playing' && now >= aiNextStepAt) {
           const ev = match.stepAi();
           handleMatchEvent(ev, now);
-          return true;
+          dirty = true;
+          stepped = true;
         }
 
         // 2. Execute QoL auto-actions (autoWin / autoNoCall / autoTsumogiri)
-        if (overlay === null && !cutIn && autoActionAt > 0 && now >= autoActionAt) {
+        if (!stepped && overlay === null && !cutIn && autoActionAt > 0 && now >= autoActionAt) {
           autoActionAt = 0;
           if (match.phase === 'awaiting_player_turn') {
             const turnActs = match.getPlayerTurnActions();
             if (autoWin && turnActs.canTsumo) {
               handleMatchEvent(match.playerTsumo(), now);
-              return true;
-            }
-            if (autoTsumogiri && !riichiSelectMode && !turnActs.canTsumo && match.seats[0].drawnTile) {
+              dirty = true;
+              stepped = true;
+            } else if (autoTsumogiri && !riichiSelectMode && !turnActs.canTsumo && match.seats[0].drawnTile) {
               handleMatchEvent(match.playerDiscard(match.seats[0].drawnTile.id), now);
-              return true;
+              dirty = true;
+              stepped = true;
             }
           } else if (match.phase === 'awaiting_player_reaction') {
             const react = match.getPlayerReactionActions();
             if (react) {
               if (autoWin && react.canRon) {
                 handleMatchEvent(match.playerRon(), now);
-                return true;
-              }
-              if (autoNoCall && !react.canRon) {
+                dirty = true;
+                stepped = true;
+              } else if (autoNoCall && !react.canRon) {
                 handleMatchEvent(match.playerPassReaction(), now);
-                return true;
+                dirty = true;
+                stepped = true;
               }
             }
           }
         }
 
-        // 3. Animate & expire speech bubbles
-        let bubblesExpired = false;
-        for (const [seatIdx, sb] of speechBubbles.entries()) {
-          const remaining = sb.expiresAt - now;
-          if (remaining <= 0) {
-            speechBubbles.delete(seatIdx);
-            const node = speechBubbleNodes.get(seatIdx);
-            if (node && !node.destroyed) {
-              node.visible = false;
+        if (!stepped) {
+          // 3. Animate & expire speech bubbles
+          let bubblesExpired = false;
+          for (const [seatIdx, sb] of speechBubbles.entries()) {
+            const remaining = sb.expiresAt - now;
+            if (remaining <= 0) {
+              speechBubbles.delete(seatIdx);
+              const node = speechBubbleNodes.get(seatIdx);
+              if (node && !node.destroyed) {
+                node.visible = false;
+              }
+              speechBubbleNodes.delete(seatIdx);
+              bubblesExpired = true;
+            } else if (remaining < 420) {
+              const node = speechBubbleNodes.get(seatIdx);
+              if (node && !node.destroyed) {
+                node.alpha = Math.max(0, remaining / 420);
+                dirty = true;
+              }
             }
-            speechBubbleNodes.delete(seatIdx);
-            bubblesExpired = true;
-          } else if (remaining < 420) {
-            const node = speechBubbleNodes.get(seatIdx);
-            if (node && !node.destroyed) {
-              node.alpha = Math.max(0, remaining / 420);
+          }
+          if (bubblesExpired) dirty = true;
+
+          // 4. Animate & expire dynamic cut-in VFX
+          if (cutIn) {
+            if (animateCutIn(now)) {
               dirty = true;
             }
           }
-        }
-        if (bubblesExpired) dirty = true;
 
-        // 4. Animate & expire dynamic cut-in VFX
-        if (cutIn) {
-          if (animateCutIn(now)) {
-            dirty = true;
-          }
-        }
-
-        // 4b. Animate player hand draw-entry & tedashi auto-sort insertion
-        if (drawAnim || sortAnim) {
-          if (applyHandAnimations(now)) {
-            dirty = true;
-          }
-        }
-
-        // 5. Subtle turn & last-discard pulse
-        if (
-          pulseNodes.length > 0 &&
-          overlay === null &&
-          (match.phase === 'playing' ||
-            match.phase === 'awaiting_player_turn' ||
-            match.phase === 'awaiting_player_reaction')
-        ) {
-          const pulseAlpha = 0.55 + 0.45 * Math.sin(now * 0.006);
-          for (let i = 0; i < pulseNodes.length; i++) {
-            const node = pulseNodes[i];
-            if (!node.destroyed) {
-              node.alpha = pulseAlpha;
+          // 4b. Animate player hand draw-entry & tedashi auto-sort insertion
+          if (drawAnim || sortAnim) {
+            if (applyHandAnimations(now)) {
+              dirty = true;
             }
           }
-          dirty = true;
+
+          // 5. Subtle turn & last-discard pulse
+          if (
+            pulseNodes.length > 0 &&
+            overlay === null &&
+            (match.phase === 'playing' ||
+              match.phase === 'awaiting_player_turn' ||
+              match.phase === 'awaiting_player_reaction')
+          ) {
+            const pulseAlpha = 0.55 + 0.45 * Math.sin(now * 0.006);
+            for (let i = 0; i < pulseNodes.length; i++) {
+              const node = pulseNodes[i];
+              if (!node.destroyed) {
+                node.alpha = pulseAlpha;
+              }
+            }
+            dirty = true;
+          }
         }
+
+        // Render 3D scene independently without forcing 2D gl-ui full-screen markDirty()
+        table3d?.update(now, active);
       }
 
       return dirty;
@@ -4524,6 +5115,11 @@ export function mountMahjongParlor(
       flushBeforeExit();
     },
 
+    releaseBackgroundResources() {
+      if (disposed) return;
+      table3d?.releaseBackgroundResources();
+    },
+
     onIconsLoaded() {
       if (disposed) return;
       ensureBgTextures();
@@ -4538,6 +5134,7 @@ export function mountMahjongParlor(
       if (typeof window !== 'undefined') {
         window.removeEventListener('keydown', onKeyDown);
       }
+      table3d?.dispose();
       clearLobbyScroll();
       clearOverlay();
       clearContainer(cutInLayer);

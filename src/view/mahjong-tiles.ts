@@ -13,6 +13,18 @@ const INDEX_RED_5S = 36;
 const INDEX_BACK = 37;
 
 export const MAHJONG_TILE_RATIO = TILE_W / TILE_H;
+export const MAHJONG_ATLAS_COLS = ATLAS_COLS;
+export const MAHJONG_ATLAS_ROWS = ATLAS_ROWS;
+
+export function mahjongAtlasCellIndex(type: TileType | -1, red?: boolean): number {
+  if (type < 0 || type >= 34) return INDEX_BACK;
+  if (red) {
+    if (type === 4) return INDEX_RED_5M;
+    if (type === 13) return INDEX_RED_5P;
+    if (type === 22) return INDEX_RED_5S;
+  }
+  return type;
+}
 
 export type MahjongTileAtlas = {
   readonly tileWidth: number;
@@ -922,6 +934,31 @@ function createCellTexture(source: CanvasSource, cellIndex: number, label: strin
   });
 }
 
+function paintMahjongAtlas(ctx: CanvasRenderingContext2D): void {
+  const width = ATLAS_COLS * TILE_W * ATLAS_SCALE;
+  const height = ATLAS_ROWS * TILE_H * ATLAS_SCALE;
+  ctx.clearRect(0, 0, width, height);
+
+  for (let type = 0; type < 34; type++) {
+    drawCell(ctx, type, (cellCtx) => drawTileFace(cellCtx, type, false));
+  }
+  drawCell(ctx, INDEX_RED_5M, (cellCtx) => drawTileFace(cellCtx, 4, true));
+  drawCell(ctx, INDEX_RED_5P, (cellCtx) => drawTileFace(cellCtx, 13, true));
+  drawCell(ctx, INDEX_RED_5S, (cellCtx) => drawTileFace(cellCtx, 22, true));
+  drawCell(ctx, INDEX_BACK, (cellCtx) => drawTileBack(cellCtx));
+}
+
+export function renderMahjongAtlasCanvas(): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.width = ATLAS_COLS * TILE_W * ATLAS_SCALE;
+  canvas.height = ATLAS_ROWS * TILE_H * ATLAS_SCALE;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    paintMahjongAtlas(ctx);
+  }
+  return canvas;
+}
+
 export function createMahjongTileAtlas(): MahjongTileAtlas {
   const source = new CanvasSource({
     width: ATLAS_COLS * TILE_W,
@@ -933,16 +970,7 @@ export function createMahjongTileAtlas(): MahjongTileAtlas {
     label: 'mahjong-tile-atlas',
   });
 
-  const ctx = source.context2D;
-  ctx.clearRect(0, 0, source.pixelWidth, source.pixelHeight);
-
-  for (let type = 0; type < 34; type++) {
-    drawCell(ctx, type, (cellCtx) => drawTileFace(cellCtx, type, false));
-  }
-  drawCell(ctx, INDEX_RED_5M, (cellCtx) => drawTileFace(cellCtx, 4, true));
-  drawCell(ctx, INDEX_RED_5P, (cellCtx) => drawTileFace(cellCtx, 13, true));
-  drawCell(ctx, INDEX_RED_5S, (cellCtx) => drawTileFace(cellCtx, 22, true));
-  drawCell(ctx, INDEX_BACK, (cellCtx) => drawTileBack(cellCtx));
+  paintMahjongAtlas(source.context2D);
 
   source.update();
 
