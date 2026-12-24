@@ -1,8 +1,11 @@
 import catalog from '../content/game-data.json' with { type: 'json' };
 import { cropDecorationKinds, cropDecorations } from './crop-decorations.ts';
+import { entertainmentKinds, isEntertainmentKind } from './entertainment-catalog.ts';
 import { houseKinds, isHouseKind } from './house-catalog.ts';
 import { decorationFootprint } from './parking.ts';
 import { isShopKind, shopKinds } from './shop-catalog.ts';
+
+export { entertainmentKinds, isEntertainmentKind };
 
 export const lineTechKeys = Object.freeze({
   C: 'cropLines', L: 'livestockLines', F: 'fishLines', M: 'miningLines',
@@ -40,22 +43,27 @@ export function isCommerceKind(kind: string): boolean {
   return typeof kind === 'string' && commerceKindSet.has(kind);
 }
 
+export function isEnterableDecoration(kind: string): boolean {
+  return isShopKind(kind) || isEntertainmentKind(kind);
+}
+
 export function isNonSightDecoration(kind: string): boolean {
-  return isCommerceKind(kind) || isHouseKind(kind);
+  return isCommerceKind(kind) || isHouseKind(kind) || isEntertainmentKind(kind);
 }
 
 export function needsDecorationInstanceId(kind: string): boolean {
-  return isCommerceKind(kind) || isHouseKind(kind);
+  return isCommerceKind(kind) || isHouseKind(kind) || isEntertainmentKind(kind);
 }
 
 export function isProtectedDecoration(kind: string): boolean {
-  return isHouseKind(kind) || isShopKind(kind);
+  return isHouseKind(kind) || isShopKind(kind) || isEntertainmentKind(kind);
 }
 
 export const decorationKinds = Object.freeze([
   ...Object.values(decorationGroups).flat(),
   ...commerceKinds,
   ...houseKinds,
+  ...entertainmentKinds,
 ]);
 
 export function farmDecorKind(kind): 'C' | 'F' | 'L' | undefined {

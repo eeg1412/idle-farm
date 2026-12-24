@@ -7,6 +7,7 @@ import { farmDecorKind } from '../game/harbor.ts';
 import { decorationUnlocked } from '../game/crop-decorations.ts';
 import { countDecorations, decorationAtLimit, decorationQuote } from '../game/decoration-economy.ts';
 import { defaultHouseRoofColor, isHouseKind, resolveHouseRoofColor, type HouseKind, type HouseRoofColorId } from '../game/house-catalog.ts';
+import { isEntertainmentKind } from '../game/entertainment-catalog.ts';
 import { isShopKind, shopDefinitions, shopKinds } from '../game/shop-catalog.ts';
 import { getHouseInterior, HOUSE_NAME_MAX_WEIGHT, houseNameWeight, normalizeHouseName, truncateByWeight } from '../game/house-interior.ts';
 import { isRoadside } from '../game/parking.ts';
@@ -63,6 +64,7 @@ import {
   renderWarehouse, renderCatalog, renderTasks, renderAchievements, renderSettings, renderSaveActions, renderFarmSale, renderManagement,
 } from './management-pages.ts';
 import type { HouseInteriorController } from './house-interior-ui.ts';
+import type { MahjongParlorController } from './mahjong-parlor-ui.ts';
 import { drawHouseRoofColorSwatches, HOUSE_ROOF_COLOR_PANEL_HEIGHT, mountMapBottomPanel } from './house-roof-color-panel.ts';
 
 declare const __DEV_TEST_MODE__: boolean;
@@ -119,6 +121,7 @@ const uiIconKeys = new Set([...Object.keys(drawnIcons), ...techIconPaths.keys(),
   'house-exit', 'house-decorate', 'house-rotate-left', 'house-rotate-right',
   'house-wall-full', 'house-wall-half', 'house-wall-low', 'house-reset-view',
   'house-light-on', 'house-light-off', 'house-apply-all',
+  'mahjong-sign', 'mahjong-rules', 'mahjong-shuffle', 'mahjong-riichi', 'mahjong-trophy',
   ...Object.values(menuIcons), ...shopKinds.map((kind) => shopDefinitions[kind].icon), ...objectiveIconKeys, 'menu-language', 'menu-save', 'task-surprise',
   'nav-catalog', 'facility-field', 'facility-empty-field',
   'mining-tab', 'facility-empty-mine',
@@ -209,6 +212,8 @@ export function runtimeAssetPaths() {
   for (const name of managerActionIcons) add(imageAssetPath('manager-art:icons/' + name));
   for (const path of estateSurpriseAssetPaths()) add(path);
   for (const path of openingAssetPaths()) add(path);
+  add('art/mahjong/parlor-bg.webp');
+  add('art/mahjong/table-felt.webp');
   return paths;
 }
 const marketLabelGap = 4;
@@ -627,6 +632,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let pendingDecorationEdit: string | undefined;
   let retainedEstate;
   let activeHouse: { instanceId: number; kind: string; layer: Container; controller: HouseInteriorController } | undefined;
+  let activeMahjong: { instanceId?: number; layer: Container; controller: MahjongParlorController } | undefined;
+  let mahjongOpenRequest = 0;
+  let mahjongOpening = false;
+  let pendingMahjongRoute = false;
+  const mahjongRoutePending = () => pendingMahjongRoute || mahjongOpening;
   let releaseIdleHousePreviews: (() => void) | undefined;
   let sceneResumePending = false;
   const sceneReady = () => !document.hidden && !sceneResumePending;
@@ -1172,6 +1182,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (!silent) {
       flushDeferredOffline();
       consumePendingHouseRoute();
+      consumePendingMahjongRoute();
       syncLinePreviews();
     }
     markDirty();
@@ -1190,7 +1201,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   // The map's share of the opening: download, build, then the shaders of its first frame.
   function harborStage() {
-    if ((!harborLoader && !harborMountFn) || activeHouse || houseRoutePending()) return undefined;
+    if ((!harborLoader && !harborMountFn) || activeHouse || activeMahjong || houseRoutePending() || mahjongRoutePending()) return undefined;
     const downloaded = harborMountFn || harborBuildProgress !== undefined ? 1 : 0;
     const built = harborMountFn ? 1 : harborBuildProgress ?? 0;
     return 0.1 * downloaded + 0.45 * built + 0.45 * (estateMap?.openingProgress ?? 0);
@@ -1353,18 +1364,20 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (!silent) {
       flushDeferredOffline();
       consumePendingHouseRoute();
+      consumePendingMahjongRoute();
       syncLinePreviews();
     }
     markDirty();
   }
 
   // Startup, before offline settlement and the first commit: lock the opening art and start its
-  // download together with the map's. A direct house link loads no map. Repeated calls do nothing.
+  // download together with the map's. A direct house or mahjong link loads no map. Repeated calls do nothing.
   function prepareOpening(nextWorld) {
     if (openingScreen.complete || !nextWorld) return;
     const house = routedHouse(nextWorld);
+    const directMahjong = !house && Boolean(routedMahjong(nextWorld));
     openingScreen.setWorld(nextWorld, house);
-    if (!house) void ensureHarborLoaded();
+    if (!house && !directMahjong) void ensureHarborLoaded();
   }
 
   function requestHarborLoad() {
@@ -2013,7 +2026,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // placement it returns to. Recheck the report ID after editing / line detail ends.
   function flushDeferredOffline() {
     if (!deferredOffline || centerModalActive() || confirmEntry || navigation?.returning || openingBlocked() ||
-        waiting || building || status?.busy || estateMap?.edit || houseRoofColorDraft || activeHouse || houseRoutePending() ||
+        waiting || building || status?.busy || estateMap?.edit || houseRoofColorDraft || activeHouse || activeMahjong || houseRoutePending() || mahjongRoutePending() ||
         modal || pendingModal || navigationMenu) return;
     const { title, draw, options } = deferredOffline;
     deferredOffline = undefined;
@@ -2021,7 +2034,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   function setDialog(title, draw, options: any = false) {
-    if (options?.flow === 'offline-report' && (centerModalActive() || confirmEntry || deferredOffline || activeHouse || houseRoutePending())) {
+    if (options?.flow === 'offline-report' && (centerModalActive() || confirmEntry || deferredOffline || activeHouse || activeMahjong || houseRoutePending() || mahjongRoutePending())) {
       deferredOffline = { title, draw, options };
       return;
     }
@@ -2062,7 +2075,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function showGameUpdate({ accept, isAvailable, onDismiss }) {
     if (!openingScreen.complete || offlineOpening || harborOpening || !world || status?.busy || document.hidden || waiting || modal || pendingModal ||
         navigationMenu || navigation?.returning || building || pendingRender || drag || sliderDrag || treeGesture ||
-        centerModalActive() || deferredOffline || estateMap?.edit || houseRoofColorDraft || activeHouse || houseRoutePending() ||
+        centerModalActive() || deferredOffline || estateMap?.edit || houseRoofColorDraft || activeHouse || activeMahjong || houseRoutePending() || mahjongRoutePending() ||
         pendingPlacement || pendingDecorationEdit || mapActionAfterReturn || drawerMoving() ||
         onboardingShown() || intro || taskTalk || estateDevelopmentPanel?.isOpen || developmentPanelRequest ||
         pressedPointer !== null || !isAvailable()) return false;
@@ -2522,8 +2535,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
     pendingHouseRoute = undefined;
     houseOpeningTarget = undefined;
+    pendingMahjongRoute = false;
+    mahjongOpening = false;
     closeHouseRoofColor(false);
     closeHouse();
+    closeMahjong(page !== homePage, true);
     // Only this navigation carries its starter task; history, reloads and other routes never do.
     pendingPageGuide = options.fromTask !== undefined && !intro ? { taskId: options.fromTask, page,
       focus: { tab: options.tab, id: options.id, slot: options.slot, source: options.source } } : undefined;
@@ -2592,7 +2608,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   function back() {
-    if (waiting || navigation?.returning) return;
+    if ((waiting && !(activeMahjong && quietWaiting)) || navigation?.returning) return;
     if (developmentToolsEnabled) settingsTitleClicks = 0;
     coast = null;
     if (navigationMenu) { closeNavigationMenu(); return; }
@@ -2600,6 +2616,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (activeHouse) {
       if (activeHouse.controller.handleBack()) { markDirty(); return; }
       exitHouse();
+      return;
+    }
+    if (activeMahjong) {
+      if (activeMahjong.controller.handleBack()) { markDirty(); return; }
+      exitMahjong();
       return;
     }
     applyingRoute = true;
@@ -2617,6 +2638,15 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   function routeSnapshot() {
+    if (activeMahjong || mahjongRoutePending()) {
+      return {
+        ...routeForPage(homePage, undefined),
+        id: undefined,
+        house: undefined,
+        mahjong: true,
+        dialog: undefined,
+      };
+    }
     const house = activeHouse?.instanceId ?? houseOpeningTarget ?? pendingHouseRoute;
     if (house != null) {
       return {
@@ -2680,6 +2710,18 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
     const entry = navigation.read();
     const targetHouse = Number.isSafeInteger(entry.route.house) && entry.route.house > 0 ? entry.route.house : undefined;
+    const targetMahjong = Boolean(entry.route.mahjong);
+    if (!initial && activeMahjong && targetMahjong) {
+      pendingMahjongRoute = false;
+      redraw();
+      return;
+    }
+    let leftMahjong = false;
+    if (!initial && activeMahjong && !targetMahjong) {
+      closeMahjong(Boolean(targetHouse), true);
+      leftMahjong = true;
+    }
+    pendingMahjongRoute = targetMahjong && !activeMahjong;
     // Staying inside the same house while opening/closing a dialog (e.g. Back from #/house?house=3&dialog=1).
     if (!initial && activeHouse && targetHouse === activeHouse.instanceId) {
       pendingHouseRoute = undefined;
@@ -2715,7 +2757,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     coast = null;
     const restoringTab = !modal && !entry.modal && page === current &&
       page === '研究' && routeSnapshot().tab !== routeTab;
-    if (entry.backward && !leftHouse && !targetHouse && !restoringTab && (modal || current !== homePage)) {
+    if (entry.backward && !leftHouse && !leftMahjong && !targetHouse && !targetMahjong && !restoringTab && (modal || current !== homePage)) {
       try {
         if (modal) restoreDialogParent(modal);
         else restorePageParent();
@@ -2770,6 +2812,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     } else if (!entry.key || (entry.modal && !modal)) recordRoute(true);
     else rememberContext();
     if (!initial && pendingHouseRoute != null) consumePendingHouseRoute();
+    if (!initial && pendingMahjongRoute) consumePendingMahjongRoute();
   }
 
   function refresh() {
@@ -6125,11 +6168,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (introChecked || !world || status?.busy) return;
     introChecked = true;
     if (world.introPending !== true) return;
-    const hadHouseRoute = houseRoutePending() || Boolean(activeHouse);
+    const hadHouseRoute = houseRoutePending() || Boolean(activeHouse) || mahjongRoutePending() || Boolean(activeMahjong);
     pendingHouseRoute = undefined;
     houseOpeningTarget = undefined;
+    pendingMahjongRoute = false;
+    mahjongOpening = false;
     closeHouseRoofColor(false);
     if (activeHouse) closeHouse(true);
+    if (activeMahjong) closeMahjong(true, false);
     const role = onDutyRole('tasks');
     const gender = dutyAppearance(role) ?? 'female';
     const lines = role === 'robot' ? robotIntroLines(gender) : introLines(gender);
@@ -7023,7 +7069,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // undefined elsewhere (a drawer, dialog, confirmation, map chat or placement is open).
   function lessonScene() {
     if (!world || status?.busy || openingBlocked() || centerModalActive() || navigationMenu || modal || pendingModal ||
-        activeHouse || houseRoutePending() || navigation?.returning || mapActionAfterReturn) return undefined;
+        activeHouse || houseRoutePending() || activeMahjong || mahjongRoutePending() || navigation?.returning || mapActionAfterReturn) return undefined;
     if (current === homePage) return estateMap && !estateMap.edit && !houseRoofColorDraft && !pendingPlacement && !pendingDecorationEdit ? homePage : undefined;
     return current;
   }
@@ -7471,7 +7517,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (!world || !isHouseCourseLockedNow()) return null;
     const courseHouse = findCourseHouse(world);
     if (!courseHouse) return null;
-    if (current === homePage && !activeHouse && !houseRoutePending()) {
+    if (current === homePage && !activeHouse && !houseRoutePending() && !activeMahjong && !mahjongRoutePending()) {
       if (!estateMap || estateMap.suspendedForInterior || modal || pendingModal || navigationMenu) return null;
       const enterRect = clampSpotRect(estateMap.houseActionBounds?.(courseHouse.instanceId, 'enter'));
       if (enterRect) {
@@ -7650,7 +7696,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function drawHouseCourseSpotlight() {
     houseCourseSpot = undefined;
     if (!world || !isHouseCourseLockedNow() || intro || status?.busy || navigationMenu || centerModalActive()) return;
-    if (houseRoutePending() || (activeHouse && !activeHouse.controller.loadingFinished)) return;
+    if (houseRoutePending() || mahjongRoutePending() || activeMahjong || (activeHouse && !activeHouse.controller.loadingFinished)) return;
     if (waiting || activeHouse?.controller.isCommitting?.() || pendingModal || drawerMoving() || houseCoursePendingSpeech) {
       onboardingMount = mountOnboardingOverlay(root, {
         width: frame.width, height: frame.height,
@@ -7749,7 +7795,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       exitHouse();
       return;
     }
-    if (houseRoutePending() || (activeHouse && !activeHouse.controller.loadingFinished)) {
+    if (houseRoutePending() || mahjongRoutePending() || activeMahjong || (activeHouse && !activeHouse.controller.loadingFinished)) {
       houseCourseMissingSince = null;
       return;
     }
@@ -8229,6 +8275,201 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     returnToRecordedParent();
   }
 
+  function closeMahjong(skipResume = false, flush = true) {
+    mahjongOpenRequest += 1;
+    mahjongOpening = false;
+    if (!activeMahjong) return;
+    const closing = activeMahjong;
+    activeMahjong = undefined;
+    if (flush) closing.controller.flushBeforeExit?.();
+    backgroundedInHouse ||= document.hidden;
+    closing.controller.dispose();
+    closing.layer.removeFromParent();
+    if (!closing.layer.destroyed) closing.layer.destroy({ children: true });
+    if (!skipResume) {
+      if (estateMap) {
+        beginHarborReturn(estateMap);
+        if (!harborReturn && sceneReady()) estateMap.resumeFromInterior();
+      } else {
+        backgroundedInHouse = false;
+        requestHarborLoad();
+      }
+      requestRender();
+    }
+  }
+
+  function exitMahjong() {
+    if (!activeMahjong || (waiting && !quietWaiting) || openingBlocked() || navigation?.returning) return;
+    coast = null;
+    pendingMahjongRoute = false;
+    pendingModal = undefined;
+    if (modal) activateDialog(undefined);
+    closeMahjong(false, true);
+    focusIndex = -1;
+    returnToRecordedParent();
+  }
+
+  function routedMahjong(w) {
+    if (!pendingMahjongRoute || !w || w.introPending === true || intro ||
+        current !== homePage || modal || pendingModal || navigationMenu || centerModalActive()) return null;
+    return w.decorations?.find((d) => d.kind === 'mahjongParlor') ?? null;
+  }
+
+  const directMahjongTarget = (w) => (status?.busy ? null : routedMahjong(w));
+
+  function consumePendingMahjongRoute() {
+    if (!pendingMahjongRoute || mahjongOpening || building || applyingRoute || harborReturn || !world || status?.busy ||
+        world.introPending === true || intro || offlineOpening || harborOpening || waiting ||
+        centerModalActive() || estateMap?.edit || navigation?.returning || !bareEstatePage()) return;
+    pendingMahjongRoute = false;
+    const found = world.decorations?.find((d) => d.kind === 'mahjongParlor');
+    if (found) {
+      void openMahjongParlor(found, { fromRoute: true });
+    } else {
+      recordRoute(true);
+      requestRender();
+    }
+  }
+
+  async function openMahjongParlor(ornament, { fromRoute = false } = {}) {
+    if (!world || status?.busy || !ornament || ornament.kind !== 'mahjongParlor' ||
+        (!fromRoute && (navigation?.returning || mahjongOpening))) {
+      if (fromRoute) {
+        recordRoute(true);
+        requestRender();
+      }
+      return;
+    }
+    const initialBuilding = world.decorations?.find((d) => d.kind === 'mahjongParlor');
+    if (!initialBuilding) {
+      if (fromRoute) {
+        recordRoute(true);
+        requestRender();
+      }
+      return;
+    }
+    const map = estateMap;
+    const request = ++mahjongOpenRequest;
+    mahjongOpening = true;
+    let mountMahjongParlor;
+    try {
+      ({ mountMahjongParlor } = await import('./mahjong-parlor-ui.ts'));
+    } catch (error) {
+      console.error('[mahjong-parlor] load failed:', error);
+      if (request === mahjongOpenRequest) {
+        mahjongOpening = false;
+        if (fromRoute && !activeMahjong && !root.destroyed) {
+          pendingMahjongRoute = false;
+          recordRoute(true);
+          requestHarborLoad();
+          requestRender();
+        }
+      }
+      return;
+    }
+    const blockedByOverlay = fromRoute ? Boolean(offlineOpening || harborOpening) : openingBlocked();
+    if (request !== mahjongOpenRequest || root.destroyed || !layout || !world || status?.busy ||
+        world.introPending === true || intro || (map && estateMap !== map) || !bareEstatePage() ||
+        waiting || blockedByOverlay || centerModalActive() || estateMap?.edit ||
+        (!fromRoute && navigation?.returning)) {
+      if (request === mahjongOpenRequest) {
+        mahjongOpening = false;
+        if (fromRoute && !activeMahjong && !root.destroyed) {
+          recordRoute(true);
+          requestRender();
+        }
+      }
+      return;
+    }
+    const placed = world.decorations?.find((d) => d.kind === 'mahjongParlor');
+    if (!placed) {
+      if (request === mahjongOpenRequest) {
+        mahjongOpening = false;
+        if (fromRoute && !activeMahjong) {
+          recordRoute(true);
+          requestRender();
+        }
+      }
+      return;
+    }
+    if (developmentToolsEnabled) closeEstateDevelopmentPanel();
+    closeHouseRoofColor(false);
+    if (activeHouse) closeHouse(true);
+    if (activeMahjong) closeMahjong(true, false);
+    mahjongOpening = false;
+    pendingMahjongRoute = false;
+    estateMap?.suspendForInterior();
+    sharedHost?.hideCanvas();
+    const layer = new Container({ label: 'mahjong-parlor' });
+    let controllerRef: MahjongParlorController | undefined;
+    const pendingMahjongAssets = new Set<string>();
+    const uiIcon = (id: string) => {
+      const path = imageAssetPath(id);
+      if (!path) return undefined;
+      const url = assetUrl(path);
+      const tex = textures.get(url);
+      if (tex && !tex.destroyed) { touchImage(url, 'icon'); return tex; }
+      if (!failedImages.has(url)) {
+        touchImage(url, 'icon');
+        if (!pendingMahjongAssets.has(url)) {
+          pendingMahjongAssets.add(url);
+          void loadImage(url, false).then((asset) => {
+            pendingMahjongAssets.delete(url);
+            if (asset && activeMahjong?.controller === controllerRef && !root.destroyed) {
+              controllerRef?.onIconsLoaded?.();
+            }
+          });
+        }
+      }
+      return undefined;
+    };
+    const portraitTexture = (role: string, gender: string, expression: string) => {
+      const path = managerPortraitPath(role, gender, expression);
+      const url = assetUrl(path);
+      const tex = textures.get(url);
+      if (tex && !tex.destroyed) { touchImage(url, 'icon'); return tex; }
+      if (!failedImages.has(url)) {
+        touchImage(url, 'icon');
+        if (!pendingMahjongAssets.has(url)) {
+          pendingMahjongAssets.add(url);
+          void loadImage(url, false).then((asset) => {
+            pendingMahjongAssets.delete(url);
+            if (asset && activeMahjong?.controller === controllerRef && !root.destroyed) {
+              controllerRef?.onIconsLoaded?.();
+            }
+          });
+        }
+      }
+      return undefined;
+    };
+    const controller = mountMahjongParlor(layer, {
+      getWorld: () => world,
+      dispatchAction: (name, ...args) => quietAction(name, ...args),
+      markDirty,
+      onExit: exitMahjong,
+      playSfx: (kind) => audio.playMahjong?.(kind),
+      uiIcon,
+      cachedTexture: (path) => {
+        const url = assetUrl(path);
+        const tex = textures.get(url);
+        return tex && !tex.destroyed ? tex : undefined;
+      },
+      loadTexture: (path) => {
+        const url = assetUrl(path);
+        smoothImages.add(url);
+        return loadImage(url, false);
+      },
+      portraitTexture,
+      initialViewport: { width: frame.width, height: frame.height, inset: layout.inset },
+    });
+    controllerRef = controller;
+    activeMahjong = { instanceId: placed.instanceId, layer, controller };
+    controller.resize({ width: frame.width, height: frame.height, inset: layout.inset });
+    if (!fromRoute) recordRoute();
+    else rememberContext();
+    requestRender();
+  }
+
   function openHouseDecorate() {
     if (!activeHouse || modal || pendingModal || waiting || navigation?.returning ||
         centerModalActive() || openingBlocked()) return;
@@ -8564,6 +8805,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       retainedEstate.map = harborMountFn(body, {
         getWorld: () => world, action, toast, sceneFloat, refresh: requestRender, clock: progressClock,
         resumeEdit, currentMap: () => estateMap, confirmGhost, confirmRetrieveHouse, openHouse,
+        openEntertainment: (ornament) => {
+          if (ornament && isEntertainmentKind(ornament.kind) && ornament.kind === 'mahjongParlor') {
+            void openMahjongParlor(ornament);
+          }
+        },
         openShop: (ornament) => {
           if (!ornament || !isShopKind(ornament.kind)) return;
           openShopDetail({
@@ -9327,6 +9573,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (!leavingDrawers.length) trimImages();
     flushDeferredOffline();
     consumePendingHouseRoute();
+    consumePendingMahjongRoute();
   }
 
   function cachedResearchReadyTabs(world) {
@@ -9348,6 +9595,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function homeViewKey(world) {
     return {
       activeHouseId: activeHouse?.instanceId ?? null,
+      activeMahjong: Boolean(activeMahjong),
       estateMounted: Boolean(estateMap),
       pendingLines: world.pendingLines?.length ?? 0,
       waiting: Boolean(waiting),
@@ -9440,11 +9688,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (!hasWorld) {
       closeHouseRoofColor(false);
       closeHouse(true);
+      closeMahjong(true, false);
       sharedHost?.hideCanvas();
     }
     if (activeHouse) activeHouse.layer.removeFromParent();
+    if (activeMahjong) activeMahjong.layer.removeFromParent();
     // A page drawer stays while a page is shown; a dialog stays unless it closes or returns to its parent.
-    retireDrawer(pageDrawer, Boolean(hasWorld && !isHome && !activeHouse));
+    retireDrawer(pageDrawer, Boolean(hasWorld && !isHome && !activeHouse && !activeMahjong));
     retireDrawer(dialogDrawer, Boolean(modal && hasWorld && dialogDrawer?.key.parentDialog !== modal));
     for (const leaving of leavingDrawers) leaving.layer.removeFromParent();
     rewardNotice.layer.removeFromParent();
@@ -9461,6 +9711,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         : null;
       if (!placedHouse) {
         closeHouse(!hasWorld);
+        if (hasWorld) recordRoute(true);
+      }
+    }
+    if (activeMahjong) {
+      const placedParlor = hasWorld ? world.decorations?.find((d) => d.kind === 'mahjongParlor') : null;
+      if (!placedParlor) {
+        closeMahjong(!hasWorld, false);
         if (hasWorld) recordRoute(true);
       }
     }
@@ -9485,12 +9742,29 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       pendingHouseRoute = undefined;
       recordRoute(true);
     }
+    const pendingMahjongExists = pendingMahjongRoute && hasWorld && !status?.busy &&
+      world.introPending !== true && !intro &&
+      Boolean(world.decorations?.some((d) => d.kind === 'mahjongParlor'));
+    if (pendingMahjongRoute && hasWorld && !status?.busy && world.introPending !== true &&
+        !intro && current === homePage && !activeMahjong && !pendingMahjongExists) {
+      pendingMahjongRoute = false;
+      recordRoute(true);
+    }
     const directHouse = hasWorld && !activeHouse ? directHouseTarget(world) : null;
     // House routes received during an opening are consumed after it closes.
     const settlingHouseRoute = status?.busy && pendingHouseRoute != null && estateMap?.suspendedForInterior;
     const stayInHouse = Boolean(activeHouse || (!harborReturn &&
       (directHouse || settlingHouseRoute || houseOpeningTarget != null)));
-    if (hasWorld && activeHouse) {
+    const directMahjong = hasWorld && !activeMahjong ? directMahjongTarget(world) : null;
+    const settlingMahjongRoute = status?.busy && pendingMahjongRoute && estateMap?.suspendedForInterior;
+    const stayInMahjong = Boolean(activeMahjong || (!harborReturn &&
+      (directMahjong || settlingMahjongRoute || mahjongOpening)));
+    if (hasWorld && activeMahjong) {
+      sharedHost?.hideCanvas();
+      root.addChild(activeMahjong.layer);
+      activeMahjong.controller.resize({ width: frame.width, height: frame.height, inset });
+      activeMahjong.controller.sync(world);
+    } else if (hasWorld && activeHouse) {
       for (const id of managerWishes('robot') ?? []) {
         const url = wishIconUrl(id);
         if (textures.has(url)) touchImage(url, 'icon');
@@ -9502,7 +9776,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       activeHouse.controller.resize({ width: frame.width, height: frame.height, inset });
       activeHouse.controller.sync(world, placedHouse.turn);
     } else if (hasWorld) {
-      if (stayInHouse) {
+      if (stayInMahjong) {
+        sharedHost?.hideCanvas();
+        panel(root, 0, 0, frame.width, frame.height, 0x160f09, null, 0);
+      } else if (stayInHouse) {
         const host = ensureSharedHost();
         host.mountCanvas(app.canvas);
         host.placeCanvas(layout);
@@ -9527,7 +9804,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const performanceLayer = syncPerformanceHud(menu, left, inset.bottom);
     // Keep the settings switch readable even when the drawer uses the full width.
     if (performanceLayer && current === '设置') root.addChild(performanceLayer);
-    if (hasWorld && isHome && !activeHouse && estateMap) {
+    if (hasWorld && isHome && !activeHouse && !activeMahjong && estateMap) {
       if (houseRoofColorDraft && !getHouseInterior(world, houseRoofColorDraft.instanceId)) {
         closeHouseRoofColor(false);
       }
@@ -9546,7 +9823,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       if (estateMap.edit && !modal && !pendingModal && !navigationMenu) drawPlacementPanel(estateMap, left, w);
       else if (roofColorOpen) drawHouseRoofColorPanel(left, w);
     }
-    if (hasWorld && !isHome && !activeHouse) {
+    if (hasWorld && !isHome && !activeHouse && !activeMahjong) {
       pageDrawer = createDrawer(pageDrawer, current, menu.y);
       if (modal) pageDrawer.layer.eventMode = 'none';
       topBar(pageDrawer);
@@ -9661,7 +9938,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     mountLeavingDrawers();
     if (!onboardingUnderModal) {
       onboardingMount = undefined;
-      if (hasWorld && (!activeHouse || taskTalk?.houseRobot || taskTalk?.houseCourse || isHouseCourseLockedNow() || houseCoursePraisePending)) drawOnboarding();
+      if (hasWorld && !activeMahjong && (!activeHouse || taskTalk?.houseRobot || taskTalk?.houseCourse || isHouseCourseLockedNow() || houseCoursePraisePending)) drawOnboarding();
     }
     positionDrawers(performance.now(), false);
     positionLeavingDrawers(performance.now(), Boolean(hasWorld && !document.hidden));
@@ -9674,7 +9951,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       if (!drawnIcons[icon]) touchImage(assetUrl(imageAssetPath(icon)), 'icon');
     }
     drawFeedback();
-    if (navigationMenu && menu && !activeHouse) drawNavigationMenu(root, menu, hasClaimableReturn);
+    if (navigationMenu && menu && !activeHouse && !activeMahjong) drawNavigationMenu(root, menu, hasClaimableReturn);
     root.addChild(rewardNotice.layer);
   }
 
@@ -9970,7 +10247,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   });
   if (document.hidden) app.stop?.();
   function pauseHouseReturn() {
-    if (activeHouse || (!harborReturn && estateMap?.suspendedForInterior)) backgroundedInHouse = true;
+    if (activeHouse || activeMahjong || (!harborReturn && estateMap?.suspendedForInterior)) backgroundedInHouse = true;
     interruptHarborCover();
   }
   document.addEventListener?.('visibilitychange', () => {
@@ -9986,14 +10263,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (document.hidden) {
       pauseHouseReturn();
       app.stop?.();
-      harborMountFn?.releaseBackgroundResources?.(false, Boolean(estateMap && !activeHouse));
+      harborMountFn?.releaseBackgroundResources?.(false, Boolean(estateMap && !activeHouse && !activeMahjong));
       releaseIdleHousePreviews?.();
       app.renderer?.releaseIdleTextures?.();
     } else {
       app.start?.();
       // A replacement world may have mounted a still-suspended scene while
       // hidden, without a freeze event (and thus without a resumeScene gate).
-      if (sceneReady() && !activeHouse && !harborReturn && estateMap?.suspendedForInterior) requestRender();
+      if (sceneReady() && !activeHouse && !activeMahjong && !harborReturn && estateMap?.suspendedForInterior) requestRender();
     }
   });
   document.addEventListener?.('freeze', () => {
@@ -10002,7 +10279,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     // A browser resume can leave the document hidden. Only the next visible
     // settlement may let the current scene rebuild its render targets.
     sceneResumePending = true;
-    harborMountFn?.releaseBackgroundResources?.(true, Boolean(estateMap && !activeHouse));
+    harborMountFn?.releaseBackgroundResources?.(true, Boolean(estateMap && !activeHouse && !activeMahjong));
     activeHouse?.controller.releaseBackgroundResources();
   });
   // Input, focus, viewport and context events may change what is shown (hover, gestures in the
@@ -10055,13 +10332,18 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       const expectingDirectHouse = Boolean(
         world && !status?.busy && !harborReturn && (activeHouse || houseOpeningTarget != null || directHouseTarget(world)),
       );
+      const expectingDirectMahjong = Boolean(
+        world && !status?.busy && !harborReturn && (activeMahjong || mahjongOpening || directMahjongTarget(world)),
+      );
       const sceneSettled = !world || status?.busy
         ? true
-        : expectingDirectHouse
-          ? Boolean(activeHouse?.controller.openingReady)
-          : !harborLoader && !harborMountFn
-            ? true
-            : Boolean(estateMap?.openingReady);
+        : expectingDirectMahjong
+          ? Boolean(activeMahjong)
+          : expectingDirectHouse
+            ? Boolean(activeHouse?.controller.openingReady)
+            : !harborLoader && !harborMountFn
+              ? true
+              : Boolean(estateMap?.openingReady);
       openingScreen.update(now, sceneSettled && !needsRender && !pendingRender && !building);
     }
     offlineOpening?.update(now, !needsRender && !pendingRender && !building);
@@ -10190,7 +10472,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       }
     }
     if (sceneReady()) {
-      if (activeHouse) {
+      if (activeMahjong) {
+        if (activeMahjong.controller.update(now, !status?.busy && !offlineOpening && !harborOpening)) markDirty();
+      } else if (activeHouse) {
         if (activeHouse.controller.update(now, !status?.busy && !offlineOpening && !harborOpening)) markDirty();
       } else if (estateMap && !coveringHarbor() && !estateMap.suspendedForInterior) {
         // Keep the map running behind open pages and dialogs.
@@ -10267,7 +10551,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     openingScreen.resize(nextLayout);
     offlineOpening?.resize(nextLayout);
     harborOpening?.resize(nextLayout);
-    if (world && !status?.busy && (activeHouse || estateMap || harborOpening || houseOpeningTarget != null)) {
+    if (world && !status?.busy && !activeMahjong && !mahjongRoutePending() && (activeHouse || estateMap || harborOpening || houseOpeningTarget != null)) {
       sharedHost?.placeCanvas(nextLayout);
     }
     markDirty();
@@ -10290,8 +10574,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     pendingDecorationEdit = undefined;
     pendingHouseRoute = undefined;
     houseOpeningTarget = undefined;
+    pendingMahjongRoute = false;
+    mahjongOpening = false;
     cancelHarborOpening(true);
     closeHouse(true);
+    closeMahjong(true, false);
     destroyEstateArea();
     resetHarborReturn();
     pageDrawer = undefined;
@@ -10396,7 +10683,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     resumeScene() {
       if (!sceneResumePending || document.hidden) return;
       sceneResumePending = false;
-      if (!activeHouse && !harborReturn && estateMap?.suspendedForInterior) requestRender();
+      if (!activeHouse && !activeMahjong && !harborReturn && estateMap?.suspendedForInterior) requestRender();
       syncLinePreviews();
       markDirty();
     },
@@ -10502,12 +10789,21 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           recordRoute(true);
         }
       }
+      if (activeMahjong && world && !status?.busy) {
+        const placedParlor = world.decorations?.find((d) => d.kind === 'mahjongParlor');
+        if (placedParlor) activeMahjong.controller.sync(world);
+        else {
+          closeMahjong(false, false);
+          recordRoute(true);
+        }
+      }
       openingScreen.pageState(Boolean(world && !status?.busy), !world && status && !status.busy ? status : undefined);
       offlineOpening?.pageState(Boolean(world && !status?.busy));
       syncHarborOpeningState();
       // The restored page stays mounted during settlement; rebuild for viewport changes or the committed result.
       if (structural && (!offlineOpening || !status?.busy || nextLayout !== drawn?.layout)) resize(nextLayout);
       if (pendingHouseRoute != null) consumePendingHouseRoute();
+      if (pendingMahjongRoute) consumePendingMahjongRoute();
       if (world && !status?.busy && !document.hidden) updateBatchDisplays(performance.now());
     },
   };

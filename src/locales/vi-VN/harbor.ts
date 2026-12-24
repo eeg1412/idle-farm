@@ -11,6 +11,8 @@ export default {
       decor: 'Mình tính rồi, đặt đồ có sẵn khỏi tốn xu bạch kim!',
       // 用途：妮娅的商业横幅提示｜上限：全角 30／半角 60
       commerceTab: 'Chọn cửa hàng hay điểm du lịch đi, xây xong khách kéo tới nườm nượp!',
+      // 用途：妮娅的娱乐横幅提示｜上限：全角 30／半角 60
+      entertainmentTab: 'Chọn quán giải trí đi, xây xong là mời mọi người vào chơi!',
       // 用途：点击旅店或帐篷缺停车场气泡时妮娅的说明｜上限：全角 30／半角 60
       needsParking: 'Bạn triệu hồi bãi đỗ xe ven đường gần đây để khách ở lại!',
     },
@@ -25,6 +27,8 @@ export default {
       decor: 'Đồ trang trí đã cất, bạn muốn đặt lại lúc nào cũng được.',
       // 用途：赫曼的商业横幅提示｜上限：全角 30／半角 60
       commerceTab: 'Bạn chọn cửa hàng hay điểm du lịch đi, ta tìm khu phố đẹp dựng lên.',
+      // 用途：赫曼的娱乐横幅提示｜上限：全角 30／半角 60
+      entertainmentTab: 'Bạn chọn quán giải trí đi, xây xong hàng xóm lẫn du khách đều vui.',
       // 用途：点击旅店或帐篷缺停车场气泡时赫曼的说明｜上限：全角 30／半角 60
       needsParking: 'Ta xây bãi đỗ xe ven đường gần đây để khách ở lại nhé.',
     },
@@ -39,6 +43,8 @@ export default {
       decor: 'Ưu tiên dùng đồ trang trí có sẵn trong kho.',
       // 用途：夜班机器人商业横幅提示｜上限：全角 30／半角 60
       commerceTab: 'Vui lòng chọn cửa hàng hoặc cơ sở du lịch, sau đó chỉ định ô đất phù hợp.',
+      // 用途：夜班机器人娱乐横幅提示｜上限：全角 30／半角 60
+      entertainmentTab: 'Vui lòng chọn công trình giải trí và ô đất. Xây xong có thể vào trải nghiệm.',
       // 用途：点击旅店或帐篷缺停车场气泡时夜班机器人的说明｜上限：全角 30／半角 60
       needsParking: 'Cần có bãi đỗ xe ven đường gần đây để khách lưu trú.',
     },
@@ -413,4 +419,10 @@ export default {
   houseActionEdit: 'Sửa',
   // 用途：大地图点击别墅后屋顶右侧「进入」气泡标签（气泡文字宽 52px，12px 字）｜上限：全角 4／半角 8
   houseActionEnter: 'Vào',
+  // 用途：港口建造弹窗娱乐页签（宽 88px，15px 字）｜上限：全角 5／半角 10
+  entertainmentTab: 'Giải trí',
+  // 用途：港口建造弹窗娱乐麻将馆卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  mahjongParlor: 'Mạt chược',
+  // 用途：港口地块被娱乐建筑占用时的顶部提示（宽 260px，14px 字）｜上限：全角 18／半角 33
+  entertainmentBlocked: 'Không thể đè lên công trình giải trí',
 }

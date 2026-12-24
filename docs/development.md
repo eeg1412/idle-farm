@@ -124,9 +124,16 @@
 
 #### 建筑屋顶气泡
 
-别墅操作和旅店、帐篷缺停车场提示共用 `src/harbor/roof-bubble.ts`。气泡尾尖始终对准屋顶投影，横坐标取投影的像素取整值，纵向间距和气泡大小随镜头缩放。平移、旋转、缩放及窗口变窄时，画布直接裁切越界部分，禁止按气泡宽度夹取坐标、吸附边缘或强制居中。投影失效或气泡上沿进入顶部状态栏时，同帧撤下显示和命中。点击与长按排除共用绘制节点的逆变换，操作列按局部坐标判定。
+别墅操作、娱乐建筑操作与旅店、帐篷缺停车场提示共用 `src/harbor/roof-bubble.ts`。娱乐建筑（由 `isEntertainmentKind` 判定，当前包含 `mahjongParlor`）经 `src/harbor/house-actions.ts` 接入该组件，呈现 2 列操作气泡（`edit` 移动与编辑、`enter` 进入）。气泡尾尖始终对准屋顶投影，横坐标取投影的像素取整值，纵向间距和气泡大小随镜头缩放。平移、旋转、缩放及窗口变窄时，画布直接裁切越界部分，禁止按气泡宽度夹取坐标、吸附边缘或强制居中。投影失效或气泡上沿进入顶部状态栏时，同帧撤下显示和命中。点击与长按排除共用绘制节点的逆变换，操作列按局部坐标判定。
 
-修改这两类气泡时，覆盖左右边缘、气泡宽于视口、缩放中移动、屋顶出屏及顶部遮挡。逐项核对尾尖、可见图标和热区。
+修改上述各类气泡时，覆盖左右边缘、气泡宽于视口、缩放中移动、屋顶出屏及顶部遮挡。逐项核对尾尖、可见图标和热区。
+
+#### 娱乐建筑与麻将馆接入
+
+- 建造分类与游客交互：娱乐建筑归属建造菜单「娱乐」分类（`entertainmentTab`），位于房屋分类（`houseTab`）之后；游客进出逻辑经 `isEnterableDecoration` 接入。
+- 新增角色麻将登记：后续新增任何管理员或角色岗位时，必须同步在 `src/game/mahjong/characters.ts` 登记 `female` 与 `male` 两项 `MahjongCharacterProfile`，并在全部已支持语言包的 `src/locales/<code>/mahjong.ts` 补齐 `lines.<role>.{female,male}.{greet,riichi,call,win,dealIn,matchWin}`。详见[麻将馆牌风、难度与新增角色检查项](npc-personalities.md#麻将馆牌风难度与新增角色检查项)。
+- 存档校验与序列化：`src/platform/world-save.ts` 校验娱乐建筑放置上限（`entertainmentDefinitions[kind].maxCount`），以及可选字段 `world.mahjong`（麻将馆欠账与进行中牌局快照；无欠账且无进行中牌局的默认态在序列化中省略）。
+- 售庄重置：出售庄园时调用 `resetMahjongRun` 作废进行中牌局并保留麻将馆欠账。
 
 #### 角色头顶心愿气泡
 

@@ -1,6 +1,8 @@
 export const managerIds = Object.freeze(['tasks', 'estate', 'livestock', 'field', 'mine', 'fish',
-  'processing', 'refining', 'warehouse', 'research', 'merchant', 'orders', 'construction', 'commerce', 'robot']);
-export const managerDefaultGenders = Object.freeze({
+  'processing', 'refining', 'warehouse', 'research', 'merchant', 'orders', 'construction', 'commerce', 'robot'] as const);
+export type ManagerRoleId = (typeof managerIds)[number];
+export type ManagerGender = 'female' | 'male';
+export const managerDefaultGenders: Readonly<Record<ManagerRoleId, ManagerGender>> = Object.freeze({
   tasks: 'female',
   estate: 'male',
   livestock: 'female',

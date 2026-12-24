@@ -148,3 +148,21 @@
 收到普通礼物，她一时接不上话，先找个干净地方妥帖收好，再叫住要走的人道谢。心愿礼会让她眼睛一亮、脸颊泛红，想忍住笑又忍不住；愿意当面说出「我盼了很久」。准备回礼时，她把绳头留在外面方便对方拆，还想知道对方喜不喜欢。
 
 订单中心首次由奥林当值。两种形象共用订单岗位的好感、心愿和回礼记录，资料、管理列表和横幅读取当前形象的姓名与对白。
+
+## 麻将馆牌风、难度与新增角色检查项
+
+麻将馆牌桌的对手池由全部 `managerIds` 对应岗位的当前已选角色构成，各岗位性别读取 `world.managers.roles[role].gender`（未记录时取 `managerDefaultGenders[role]`）。
+
+牌桌角色配置使用 6 种牌风与 4 档难度：
+
+- **6 种牌风（`MahjongStyleId`）**：`riichiAttack`、`openSpeed`、`ironDefense`、`bigHand`、`balanced`、`scientific`。
+- **4 档难度（`MahjongDifficulty`）**：`1`、`2`、`3`、`4`。
+
+当前全部 15 个岗位 × 2 种性别（共 30 名角色，含商业管理 `commerce` 蜜可／克洛与机器人 `robot` 穗序／衡尺）的牌风与难度已穷举登记于 `src/game/mahjong/characters.ts` 的 `MAHJONG_CHARACTER_PROFILES`。
+
+### 新增角色岗位必检项
+
+后续新增任何管理员或角色岗位时，必须同步完成以下两项登记：
+
+1. 在 `src/game/mahjong/characters.ts` 的 `MAHJONG_CHARACTER_PROFILES` 中同时登记该岗位的 `female` 与 `male` 两项 `MahjongCharacterProfile`（类型按 `ManagerRoleId` 强校验）。
+2. 在全部已支持语言包的 `src/locales/<code>/mahjong.ts` 中补齐 `lines.<role>.{female,male}.{greet,riichi,call,win,dealIn,matchWin}`。人类角色台词遵守 [farm-character-dialogue](../.agents/skills/farm-character-dialogue/SKILL.md)，机器人角色保持机械口吻。

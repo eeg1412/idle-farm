@@ -19,6 +19,7 @@ import onboarding from './onboarding.ts';
 import playGuide from './playGuide.ts';
 import harbor from './harbor.ts';
 import house from './house.ts';
+import mahjong from './mahjong.ts';
 import game from './game.ts';
 import items from './items.ts';
 import subjects from './subjects.ts';
@@ -32,6 +33,7 @@ export default {
   messages: {
     harbor,
     house,
+    mahjong,
     common, boot, save, nav, hud, language, estate, management, production, research,
     managers, dialogue, help, orders, merchant, commerce, onboarding, playGuide, game, items, subjects,
   },

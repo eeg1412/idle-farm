@@ -11,6 +11,8 @@ export default {
       decor: 'I did the math! Stored decor costs no Platinum Coins!',
       // 用途：妮娅的商业横幅提示｜上限：全角 30／半角 60
       commerceTab: 'Pick a shop or attraction to draw crowds and great sales!',
+      // 用途：妮娅的娱乐横幅提示｜上限：全角 30／半角 60
+      entertainmentTab: 'Pick a lounge to build so everyone can drop in and unwind!',
       // 用途：点击旅店或帐篷缺停车场气泡时妮娅的说明｜上限：全角 30／半角 60
       needsParking: 'Summon roadside Parking nearby so guests can stay!',
     },
@@ -25,6 +27,8 @@ export default {
       decor: 'Your decor’s tucked away. Put it back out anytime.',
       // 用途：赫曼的商业横幅提示｜上限：全角 30／半角 60
       commerceTab: 'Pick a shop or attraction and we’ll set it on a fine block.',
+      // 用途：赫曼的娱乐横幅提示｜上限：全角 30／半角 60
+      entertainmentTab: 'Pick a fun venue so neighbors and guests can relax inside.',
       // 用途：点击旅店或帐篷缺停车场气泡时赫曼的说明｜上限：全角 30／半角 60
       needsParking: 'Folks can stay if we add roadside Parking nearby.',
     },
@@ -39,6 +43,8 @@ export default {
       decor: 'Decor placement uses existing stock first.',
       // 用途：夜班机器人商业横幅提示｜上限：全角 30／半角 60
       commerceTab: 'Select a shop or attraction, then specify a valid plot.',
+      // 用途：夜班机器人娱乐横幅提示｜上限：全角 30／半角 60
+      entertainmentTab: 'Select an entertainment venue and plot. Enter once built.',
       // 用途：点击旅店或帐篷缺停车场气泡时夜班机器人的说明｜上限：全角 30／半角 60
       needsParking: 'Overnight guests require nearby roadside Parking.',
     },
@@ -405,4 +411,10 @@ export default {
   houseActionEdit: 'Edit',
   // 用途：大地图点击别墅后屋顶右侧「进入」气泡标签（气泡文字宽 52px，12px 字）｜上限：全角 4／半角 8
   houseActionEnter: 'Enter',
+  // 用途：港口建造弹窗娱乐页签（宽 88px，15px 字）｜上限：全角 5／半角 10
+  entertainmentTab: 'Fun',
+  // 用途：港口建造弹窗娱乐麻将馆卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  mahjongParlor: 'Mahjong',
+  // 用途：港口地块被娱乐建筑占用时的顶部提示（宽 260px，14px 字）｜上限：全角 18／半角 33
+  entertainmentBlocked: 'Can’t place over a venue',
 }

@@ -1,7 +1,6 @@
 import { sections } from '../game/harbor-land.ts'
 import { withinTourismRange } from '../game/parking.ts'
-import { isNonSightDecoration } from '../game/production-lines.ts'
-import { isShopKind } from '../game/shop-catalog.ts'
+import { isEnterableDecoration, isNonSightDecoration } from '../game/production-lines.ts'
 import { inspectionAccess, inspectionArm, inspectionPath, inspectionStop, type Stop } from './inspection-paths.ts'
 import { safeStop } from './inspection-traffic.ts'
 import { apron, boardingOffset, boardingZ, type ParkingLot as Plot } from './parking-apron.ts'
@@ -562,7 +561,7 @@ function planWalk(lot:Plot, bay:0|1, decorations:readonly Decoration[], initialS
       options[i] = options[options.length-1]
       options.pop()
       const target = !walk && 'kind' in plot ? plot : undefined
-      const shop = !!target && isShopKind(target.kind)
+      const shop = !!target && isEnterableDecoration(target.kind)
       if (target && !isVisitorSight(target) && !shop) continue
       if (timed && target && excluded.has(site(target))) continue
       if (shop) {
@@ -734,7 +733,7 @@ function planWalk(lot:Plot, bay:0|1, decorations:readonly Decoration[], initialS
   const nearby = (p:Decoration) =>
     isVisitorSight(p) && (!checkout || span(p,checkout)>0) &&
       (withinTourismRange(p,lot) || !!checkout && withinTourismRange(p,checkout)) ||
-    isShopKind(p.kind) && withinTourismRange(p,lot)
+    isEnterableDecoration(p.kind) && withinTourismRange(p,lot)
   function sights(options:Decoration[],count:number,first=0,blocked?:Decoration[]) {
     const avoid = plan?.avoid
     if (!avoid?.size) return visit(options,count,first,undefined,blocked)
@@ -769,7 +768,7 @@ function planWalk(lot:Plot, bay:0|1, decorations:readonly Decoration[], initialS
       const added = sights(options,Infinity,first,blocked)
       visited += added
       first += added
-      const minNeed = blocked.some(p => isShopKind(p.kind)) ? 12 : 60
+      const minNeed = blocked.some(p => isEnterableDecoration(p.kind)) ? 12 : 60
       if (!blocked.length || point.at+minNeed+span(point,start)/speed>deadline) break
       if (!progress && !added) {
         if (delayed || !freeWalk('short',blocked)) break
@@ -1063,7 +1062,7 @@ function planWalk(lot:Plot, bay:0|1, decorations:readonly Decoration[], initialS
       // An empty neighbourhood can gain a sight or shop during the promenade.
       // This diversion is optional: keep the existing booking unless a
       // new visit actually fits. Never turn a returning passenger around.
-      const hasShop = [...live.values()].some(p => isShopKind(p.kind) && nearby(p))
+      const hasShop = [...live.values()].some(p => isEnterableDecoration(p.kind) && nearby(p))
       if (!emptyStroll || now<emptyStroll.from || now>=emptyStroll.to || deadline-now<(hasShop ? 20 : 60) ||
           ![...live.values()].some(nearby)) return
       const walk = continuation(now,live,0,false)

@@ -6,6 +6,8 @@ import { validAutoPlanSettings } from '../game/auto-plan.ts';
 import { achievementStatKeys, dailyTaskPool } from '../game/daily-task-pool.ts';
 import { decorationUnlocked } from '../game/crop-decorations.ts';
 import { countDecorations } from '../game/decoration-economy.ts';
+import { entertainmentDefinitions, isEntertainmentKind } from '../game/entertainment-catalog.ts';
+import { mahjongBuyIn, validateMahjongSnapshot } from '../game/mahjong/save.ts';
 import {
   defaultDoorId, defaultHouseRoofColor, doorById, floorById, furnitureById, houseLayouts, isHouseKind,
   isHouseRoofColorId, layoutDoorKeys, wallById,
@@ -845,6 +847,8 @@ function amounts(world, convert, convertSigned) {
     ? 0n : convert(world.decorationShells, 'decorationShells');
   result.decorationOwned = decorationOwnershipRecord(world, result.decorations, convert, addedDecorations);
   result.commerce = commerceRecord(world, result.decorations, convert);
+  const mahjong = mahjongRecord(world, convert);
+  if (mahjong !== undefined) result.mahjong = mahjong;
   result.houseFloorsUnlocked = houseSurfaceUnlockedRecord(world, 'houseFloorsUnlocked', floorById);
   result.houseWallsUnlocked = houseSurfaceUnlockedRecord(world, 'houseWallsUnlocked', wallById);
   result.houseDoorsUnlocked = houseSurfaceUnlockedRecord(world, 'houseDoorsUnlocked', doorById);
@@ -929,6 +933,7 @@ function decorationRecords(world, gridVersion, lineOccupied = new Set()) {
   valid(Array.isArray(entries) && entries.length <= plots.length, 'decorations');
   const occupied = new Set();
   const instances = new Set<number>();
+  const entertainmentCounts = new Map<string, bigint>();
   let ids: Set<string> | undefined;
   const isUnlocked = id => (ids ??= new Set<string>(unlocked)).has(id);
   const decorations = Array.from(entries, (entry, i) => {
@@ -937,6 +942,11 @@ function decorationRecords(world, gridVersion, lineOccupied = new Set()) {
     // Preserve placements made while the leisure slot still held the reading nook.
     const kind = savedKind === 'bookNook' ? 'bikeRack' : savedKind;
     valid(decorationKinds.includes(kind), field);
+    if (isEntertainmentKind(kind)) {
+      const nextCount = (entertainmentCounts.get(kind) ?? 0n) + 1n;
+      valid(nextCount <= entertainmentDefinitions[kind].maxCount, field);
+      entertainmentCounts.set(kind, nextCount);
+    }
     if (isShopKind(kind)) {
       valid(validDecorationPlacement(kind, x, z, turn), field);
       for (const cell of decorationFootprint(kind, x, z, turn)) {
@@ -1003,6 +1013,26 @@ function commerceRecord(world, decorations, convert) {
     return [kind, { storageLevel, marketingLevel, restockStrategy, salesFractionBp, stock }];
   }));
   return { clockRemainderMs, shops };
+}
+
+function mahjongRecord(world, convert) {
+  if (!Object.hasOwn(world, 'mahjong') || world.mahjong === undefined) return undefined;
+  const source = object(world.mahjong, 'mahjong');
+  const debt = convert(source.debt, 'mahjong.debt', 0n);
+  const hasActive = Object.hasOwn(source, 'activeMatch') && source.activeMatch !== undefined;
+  let activeMatch;
+  if (hasActive) {
+    const am = object(source.activeMatch, 'mahjong.activeMatch');
+    const buyIn = convert(am.buyIn, 'mahjong.activeMatch.buyIn', 1n);
+    const snapshot = validateMahjongSnapshot(am.snapshot);
+    valid(BigInt(buyIn) === mahjongBuyIn(snapshot.mode), 'mahjong.activeMatch.buyIn');
+    activeMatch = { buyIn, snapshot };
+  }
+  if (BigInt(debt) === 0n && !activeMatch) return undefined;
+  return {
+    debt,
+    ...(activeMatch && { activeMatch }),
+  };
 }
 
 function decorationOwnershipRecord(world, decorations, convert, addedDecorations = []) {

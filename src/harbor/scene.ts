@@ -18,7 +18,7 @@ import {applyNaturalLighting,renderSunDirection,skylight} from './daylight'
 import {Atmosphere} from './atmosphere'
 import {DeferredPrograms,OpeningPrograms,type GpuProgram} from './program-warmup.ts'
 import {shopTotalStock} from '../game/commerce.ts'
-import {validPlacement} from '../game/production-lines.ts'
+import {isEnterableDecoration,validPlacement} from '../game/production-lines.ts'
 import {isHouseKind,type HouseRoofColorId} from '../game/house-catalog.ts'
 import {isShopKind,shopStorageCapacity,type ShopKind} from '../game/shop-catalog.ts'
 import {buildTown,type Town} from './town'
@@ -747,7 +747,7 @@ export class Harbor {
    for(const d of destinations){
     if(d.turn%2!==1)continue
     // A tent or shop can face another plot. Only a street-facing door needs a gap.
-    if(d.kind==='tavern'||(d.kind==='tent'||isShopKind(d.kind))&&parkingTurns(d.x,d.z).includes(d.turn))approaches.push(d)
+    if(d.kind==='tavern'||(d.kind==='tent'||isEnterableDecoration(d.kind))&&parkingTurns(d.x,d.z).includes(d.turn))approaches.push(d)
    }
    this.land.parking(approaches)
    this.prewarming=true
@@ -904,7 +904,7 @@ export class Harbor {
   }
   for(const [key,m] of this.visibleOrnaments){
    if(m.animate||m.setDoorOpen){
-    m.root.visible=this.inOrnamentView(m.root,m.kind==='tavern'||isHouseKind(m.kind)||isShopKind(m.kind))
+    m.root.visible=this.inOrnamentView(m.root,m.kind==='tavern'||isHouseKind(m.kind)||isEnterableDecoration(m.kind))
     if(!m.root.visible)continue
     this.activeOrnaments.push(m)
    }else if(m.kind!=='tent')continue

@@ -11,6 +11,8 @@ export default {
       decor: 'Pose tes décos en stock sans payer une pièce de platine !',
       // 用途：妮娅的商业横幅提示｜上限：全角 30／半角 60
       commerceTab: 'Choisis une boutique ou un site touristique pour attirer les clients !',
+      // 用途：妮娅的娱乐横幅提示｜上限：全角 30／半角 60
+      entertainmentTab: 'Choisis un lieu de loisirs pour inviter tout le monde !',
       // 用途：点击旅店或帐篷缺停车场气泡时妮娅的说明｜上限：全角 30／半角 60
       needsParking: 'Invoque un parking tout près pour loger nos visiteurs !',
     },
@@ -25,6 +27,8 @@ export default {
       decor: 'Tes décos sont bien rangées. Replace-les quand tu veux.',
       // 用途：赫曼的商业横幅提示｜上限：全角 30／半角 60
       commerceTab: 'Choisis une boutique ou un bâtiment touristique, on trouvera un bel emplacement.',
+      // 用途：赫曼的娱乐横幅提示｜上限：全角 30／半角 60
+      entertainmentTab: 'Choisis un lieu de loisirs pour les voisins et visiteurs.',
       // 用途：点击旅店或帐篷缺停车场气泡时赫曼的说明｜上限：全角 30／半角 60
       needsParking: 'Pour loger nos visiteurs, il nous faut un parking tout près.',
     },
@@ -39,6 +43,8 @@ export default {
       decor: 'Placement des décorations : stock utilisé en priorité.',
       // 用途：夜班机器人商业横幅提示｜上限：全角 30／半角 60
       commerceTab: 'Sélectionnez une boutique ou un site touristique, puis une parcelle adaptée.',
+      // 用途：夜班机器人娱乐横幅提示｜上限：全角 30／半角 60
+      entertainmentTab: 'Sélectionnez un bâtiment de loisirs et une parcelle.',
       // 用途：点击旅店或帐篷缺停车场气泡时夜班机器人的说明｜上限：全角 30／半角 60
       needsParking: 'Nuitée des visiteurs impossible sans parking à proximité.',
     },
@@ -413,4 +419,10 @@ export default {
   houseActionEdit: 'Modifier',
   // 用途：大地图点击别墅后屋顶右侧「进入」气泡标签（气泡文字宽 52px，12px 字）｜上限：全角 4／半角 8
   houseActionEnter: 'Entrer',
+  // 用途：港口建造弹窗娱乐页签（宽 88px，15px 字）｜上限：全角 5／半角 10
+  entertainmentTab: 'Loisirs',
+  // 用途：港口建造弹窗娱乐麻将馆卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  mahjongParlor: 'Salon Mahjong',
+  // 用途：港口地块被娱乐建筑占用时的顶部提示（宽 260px，14px 字）｜上限：全角 18／半角 33
+  entertainmentBlocked: 'Lieu de loisirs non recouvrable',
 }

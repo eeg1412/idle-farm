@@ -11,6 +11,8 @@ export default {
       decor: 'Hesapladım! Stoktaki süslere tek platin sikke harcamazsın!',
       // 用途：妮娅的商业横幅提示｜上限：全角 30／半角 60
       commerceTab: 'Dükkan veya turizm tesisi seç, turistler ve satışlar gelsin!',
+      // 用途：妮娅的娱乐横幅提示｜上限：全角 30／半角 60
+      entertainmentTab: 'Bir eğlence salonu seç, bitince herkesi içeri çağıralım!',
       // 用途：点击旅店或帐篷缺停车场气泡时妮娅的说明｜上限：全角 30／半角 60
       needsParking: 'Yakınlarda yol kenarına otopark çağır ki turistler kalsın!',
     },
@@ -25,6 +27,8 @@ export default {
       decor: 'Kaldırdığın süsleri sakladım. İstediğin an geri koyabilirsin.',
       // 用途：赫曼的商业横幅提示｜上限：全角 30／半角 60
       commerceTab: 'Dükkan veya turizm tesisi seç, güzel bir cadde bulalım.',
+      // 用途：赫曼的娱乐横幅提示｜上限：全角 30／半角 60
+      entertainmentTab: 'Bir eğlence salonu seç, komşular da turistler de eğlensin.',
       // 用途：点击旅店或帐篷缺停车场气泡时赫曼的说明｜上限：全角 30／半角 60
       needsParking: 'Yakınlarda yol kenarına otopark kuralım, turistler kalsın.',
     },
@@ -39,6 +43,8 @@ export default {
       decor: 'Süs yerleştirirken öncelikle stok kullanılır.',
       // 用途：夜班机器人商业横幅提示｜上限：全角 30／半角 60
       commerceTab: 'Dükkan veya turizm tesisi seçin, ardından uygun alanı belirleyin.',
+      // 用途：夜班机器人娱乐横幅提示｜上限：全角 30／半角 60
+      entertainmentTab: 'Eğlence yapısı ve alan seçin. Bitince giriş açılır.',
       // 用途：点击旅店或帐篷缺停车场气泡时夜班机器人的说明｜上限：全角 30／半角 60
       needsParking: 'Yakınlarda yol kenarında otopark yoksa turist kalamaz.',
     },
@@ -413,4 +419,10 @@ export default {
   houseActionEdit: 'Düzenle',
   // 用途：大地图点击别墅后屋顶右侧「进入」气泡标签（气泡文字宽 52px，12px 字）｜上限：全角 4／半角 8
   houseActionEnter: 'Gir',
+  // 用途：港口建造弹窗娱乐页签（宽 88px，15px 字）｜上限：全角 5／半角 10
+  entertainmentTab: 'Eğlence',
+  // 用途：港口建造弹窗娱乐麻将馆卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  mahjongParlor: 'Mahjong Evi',
+  // 用途：港口地块被娱乐建筑占用时的顶部提示（宽 260px，14px 字）｜上限：全角 18／半角 33
+  entertainmentBlocked: 'Mevcut eğlence yapısı kaplanamaz',
 }

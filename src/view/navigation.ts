@@ -33,6 +33,9 @@ export function routeForPage(page, tab) {
 }
 
 export function gameHash(route) {
+  if (route.mahjong) {
+    return '#/mahjong';
+  }
   if (Number.isSafeInteger(route.house) && route.house > 0) {
     const params = new URLSearchParams();
     params.set('house', String(route.house));
@@ -53,6 +56,9 @@ export function gameHash(route) {
 export function parseGameHash(hash) {
   const [slug, query] = hash.replace(/^#\/?/, '').split('?');
   const params = new URLSearchParams(query);
+  if (slug === 'mahjong') {
+    return { page: '庄园', tab: undefined, id: undefined, mahjong: true };
+  }
   if (slug === 'house') {
     const raw = params.get('house') ?? '';
     const parsed = /^[1-9]\d*$/.test(raw) ? Number(raw) : NaN;
@@ -101,9 +107,9 @@ export function gameHistory(browser) {
     },
     write(route, modal, replace = false, scroll = 0, context) {
       const hash = gameHash(route);
-      // Switching tabs replaces the page entry. Keep dialog and house entries layered.
+      // Switching tabs replaces the page entry. Keep dialog, house and mahjong entries layered.
       if (!modal && !active?.modal && !route.dialog && !active?.route.dialog &&
-          !route.house && !active?.route.house &&
+          !route.house && !active?.route.house && !route.mahjong && !active?.route.mahjong &&
           (route.page === '研究' || route.page === '行脚商' || route.page === '任务' || route.page === '成就') &&
           active?.route.page === route.page &&
           route.tab !== active.route.tab) replace = true;

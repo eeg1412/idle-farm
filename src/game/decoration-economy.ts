@@ -1,4 +1,5 @@
 import { cropDecorationKinds } from './crop-decorations.ts';
+import { entertainmentDefinitions, entertainmentKinds, isEntertainmentKind } from './entertainment-catalog.ts';
 import { isHouseKind } from './house-catalog.ts';
 import { managerPassiveLevel } from './manager-affinity.ts';
 import { isShopKind, shopBuildPrice, shopKinds } from './shop-catalog.ts';
@@ -37,6 +38,7 @@ export const decorationPrices: Readonly<Record<string, bigint>> = Object.freeze(
   farmField: 1000n, farmPond: 1000n, farmRanch: 1000n,
 
   studioCabin: 1000n, villa: 50000n, villaLuxury: 100000n, villaPalace: 200000n,
+  ...Object.fromEntries(entertainmentKinds.map((kind) => [kind, entertainmentDefinitions[kind].buildCost])),
 });
 
 // Count placements on the map independently of permanent ownership and stock.
@@ -52,6 +54,7 @@ export function decorationAtLimit(kind: string, placed: Record<string, bigint>):
   if (kind === 'tavern' || kind === 'tent') return count >= 12n;
   if (isHouseKind(kind)) return count >= 3n;
   if (isShopKind(kind)) return count >= 1n;
+  if (isEntertainmentKind(kind)) return count >= entertainmentDefinitions[kind].maxCount;
   return false;
 }
 

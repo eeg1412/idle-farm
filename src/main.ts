@@ -19,6 +19,9 @@ import {
   depositToShop, withdrawFromShop, restockShop, restockAllShops,
   setShopRestockStrategy, upgradeShopStorage, upgradeShopMarketing,
 } from './game/commerce.ts';
+import {
+  startMahjongMatch, saveMahjongMatch, completeMahjongMatch, abandonMahjongMatch,
+} from './game/mahjong/save.ts';
 import { applyOrderLines } from './game/order-plan.ts';
 import { applyAutoLines, validAutoPlanSettings } from './game/auto-plan.ts';
 import {
@@ -157,6 +160,10 @@ const actions: any = {
   setShopRestockStrategy,
   upgradeShopStorage,
   upgradeShopMarketing,
+  startMahjongMatch,
+  saveMahjongMatch,
+  completeMahjongMatch,
+  abandonMahjongMatch,
   giftManager, giftAllManagers, claimManagerGift, claimAllManagerGifts, switchManagerAppearance,
   useCapsules, claimTaskCapsules, rushOrder, rushChallengeCooldown, applyOrderLines, applyAutoLines, completeIntro,
   claimEstateSurprise,

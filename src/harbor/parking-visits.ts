@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { withinTourismRange } from '../game/parking'
-import { isShopKind } from '../game/shop-catalog.ts'
+import { isEnterableDecoration } from '../game/production-lines.ts'
 import { detailLevel, release } from './bricks'
 import { illuminate } from './line-light'
 import { parkingBeam } from './parking-beam'
@@ -323,7 +323,7 @@ export class ParkingVisits {
       this.revision++
       this.history = undefined
       this.taverns = this.decorations.filter(d => d.kind==='tavern' || d.kind==='tent')
-      this.shops = this.decorations.filter(d => isShopKind(d.kind))
+      this.shops = this.decorations.filter(d => isEnterableDecoration(d.kind))
       for (const stop of stops.values()) {
         stop.taverns = undefined
         stop.allowCoach = undefined
@@ -1022,7 +1022,7 @@ export class ParkingVisits {
     const lodging = guests[0].stay!.tavern
     const targets = tour ? this.decorations.filter(d =>
       isVisitorSight(d) && (withinTourismRange(v.stop.lot,d) || withinTourismRange(lodging,d)) ||
-      isShopKind(d.kind) && withinTourismRange(v.stop.lot,d)) : []
+      isEnterableDecoration(d.kind) && withinTourismRange(v.stop.lot,d)) : []
     // A blocked threshold is common to every route. Check it before
     // probing alternate strolls, unless the original entrance is gone.
     if (!guests[0].stay!.removed) {

@@ -50,6 +50,7 @@ export function createFarmAudio() {
   let rainAmount = 0;
   let rainBuffer;
   let rainVoice;
+  let mahjongNoiseBuffer;
   const productionAmbience = createProductionSoundscape({
     getContext: () => audio,
     getBus: () => effectsBus,
@@ -227,6 +228,123 @@ export function createFarmAudio() {
     if (!effectsAudible()) return;
     tone('sine', 310, 185, 0.17, 0.34, 0.004);
     tone('triangle', 1250, 940, 0.055, 0.05, 0.002);
+  }
+
+  function mahjongTone(
+    type: OscillatorType,
+    from: number,
+    to: number,
+    start: number,
+    duration: number,
+    level: number,
+    attack = 0.003,
+    lowpassFreq?: number,
+  ) {
+    const oscillator = audio.createOscillator();
+    const gain = audio.createGain();
+    const rise = Math.min(attack, duration * 0.5);
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(from, start);
+    if (to !== from) oscillator.frequency.exponentialRampToValueAtTime(to, start + duration);
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(level, start + rise);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    let filter;
+    if (lowpassFreq) {
+      filter = audio.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = lowpassFreq;
+      filter.Q.value = 0.6;
+      oscillator.connect(filter).connect(gain).connect(effectsBus);
+    } else {
+      oscillator.connect(gain).connect(effectsBus);
+    }
+    oscillator.onended = () => {
+      oscillator.disconnect();
+      if (filter) filter.disconnect();
+      gain.disconnect();
+    };
+    oscillator.start(start);
+    oscillator.stop(start + duration + 0.01);
+  }
+
+  function mahjongNoise(start: number, duration: number, level: number, freq: number, q: number) {
+    if (!mahjongNoiseBuffer) {
+      const length = Math.max(1, Math.ceil(audio.sampleRate * 0.06));
+      mahjongNoiseBuffer = audio.createBuffer(1, length, audio.sampleRate);
+      const samples = mahjongNoiseBuffer.getChannelData(0);
+      for (let i = 0; i < samples.length; i += 1) samples[i] = Math.random() * 2 - 1;
+    }
+    const source = audio.createBufferSource();
+    const filter = audio.createBiquadFilter();
+    const gain = audio.createGain();
+    source.buffer = mahjongNoiseBuffer;
+    filter.type = 'bandpass';
+    filter.frequency.value = freq;
+    filter.Q.value = q;
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(level, start + 0.002);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    source.connect(filter).connect(gain).connect(effectsBus);
+    source.onended = () => {
+      source.disconnect();
+      filter.disconnect();
+      gain.disconnect();
+    };
+    source.start(start);
+    source.stop(start + Math.min(duration + 0.01, mahjongNoiseBuffer.duration));
+  }
+
+  function playMahjong(kind: 'tile' | 'call' | 'riichi' | 'win' | 'draw') {
+    if (!effectsAudible()) return;
+    const now = audio.currentTime;
+    if (kind === 'tile') {
+      // Crisp ivory-on-felt tile clack (~45ms): high-mid noise burst + woody 900Hz->380Hz pop.
+      mahjongNoise(now, 0.028, 0.22, 2400, 1.8);
+      mahjongTone('triangle', 900, 380, now, 0.045, 0.26, 0.002);
+      mahjongTone('sine', 2100, 1400, now, 0.022, 0.07, 0.001);
+      return;
+    }
+    if (kind === 'call') {
+      // Assertive two-tone wooden/bamboo snap for pon/chi/kan/kita (~90ms).
+      mahjongNoise(now, 0.022, 0.2, 2800, 2.0);
+      mahjongTone('triangle', 760, 440, now, 0.042, 0.26, 0.002);
+      mahjongNoise(now + 0.042, 0.024, 0.22, 3200, 2.2);
+      mahjongTone('triangle', 1120, 680, now + 0.042, 0.048, 0.3, 0.002);
+      return;
+    }
+    if (kind === 'riichi') {
+      // Dramatic crisp clink + rising fifth chime E5 -> B5 (~260ms).
+      mahjongNoise(now, 0.022, 0.18, 3600, 2.5);
+      mahjongTone('sine', 2800, 2200, now, 0.035, 0.1, 0.001);
+      const e5 = hz(76);
+      const b5 = hz(83);
+      mahjongTone('sine', e5, e5, now + 0.015, 0.14, 0.24, 0.003);
+      mahjongTone('triangle', e5 * 2, e5 * 2, now + 0.015, 0.09, 0.06, 0.002);
+      mahjongTone('sine', b5, b5, now + 0.08, 0.18, 0.28, 0.003);
+      mahjongTone('triangle', b5 * 2, b5 * 2, now + 0.08, 0.12, 0.07, 0.002);
+      return;
+    }
+    if (kind === 'win') {
+      // Warm pentatonic celebratory chord arpeggio C5 -> E5 -> G5 -> C6 (~420ms).
+      const notes = [
+        { midi: 72, delay: 0, duration: 0.26, level: 0.22 },
+        { midi: 76, delay: 0.07, duration: 0.25, level: 0.22 },
+        { midi: 79, delay: 0.14, duration: 0.24, level: 0.24 },
+        { midi: 84, delay: 0.21, duration: 0.21, level: 0.28 },
+      ];
+      for (const item of notes) {
+        const pitch = hz(item.midi);
+        mahjongTone('sine', pitch, pitch, now + item.delay, item.duration, item.level, 0.004);
+        mahjongTone('triangle', pitch * 2, pitch * 2, now + item.delay, item.duration * 0.55, item.level * 0.2, 0.003, 3600);
+      }
+      return;
+    }
+    // 'draw': soft descending muted two-note chime G4 -> D4 (~220ms).
+    const g4 = hz(67);
+    const d4 = hz(62);
+    mahjongTone('triangle', g4, g4, now, 0.11, 0.18, 0.005, 1100);
+    mahjongTone('triangle', d4, d4, now + 0.08, 0.14, 0.16, 0.005, 900);
   }
 
   // Dialogue typing: a rounded "du" per beat. A low triangle tone, softened by a
@@ -416,6 +534,7 @@ export function createFarmAudio() {
       productionAmbience.sync();
     },
     play() { knock(); },
+    playMahjong,
     rewardCue,
     stopReward,
     typeDialogue() {

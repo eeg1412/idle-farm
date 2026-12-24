@@ -15,6 +15,7 @@ import {decorationFootprint,decorationKinds,farmDecorKind,nearestLineGhost,sameD
 import {decorationUnlocked} from '../game/crop-decorations.ts'
 import {countDecorations,decorationAtLimit,decorationQuote} from '../game/decoration-economy.ts'
 import {isRoadside,parkingTurns} from '../game/parking.ts'
+import {isEntertainmentKind} from '../game/entertainment-catalog.ts'
 import {isHouseKind,type HouseRoofColorId} from '../game/house-catalog.ts'
 import {isShopKind} from '../game/shop-catalog.ts'
 import {houseHasFurniture} from '../game/house-interior.ts'
@@ -32,6 +33,7 @@ const sameGhost=(a,b)=>!!a&&!!b&&a.kind===b.kind&&a.x===b.x&&a.z===b.z&&a.turn==
 const decorChoice=({variety,stage})=>variety===undefined?{}:stage===undefined?{variety}:{variety,stage}
 const sameQuote=(a,b)=>a.cost===b.cost&&a.stock===b.stock&&(a.target===b.target||sameDecoration(a.target,b.target))
 const sameHouse=(a,b)=>!!a&&!!b&&a.kind===b.kind&&a.x===b.x&&a.z===b.z&&a.turn===b.turn&&a.instanceId===b.instanceId
+const hasRoofActionBubble=(kind:string)=>isHouseKind(kind)||isEntertainmentKind(kind)
 // Called only for a free plot. Keep the entrance on the same side when possible.
 function plotTurn({kind,turn},{x,z}){
  if(!isRoadside(kind))return turn
@@ -187,7 +189,7 @@ export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProg
    return scene.ornamentRoofPoint(house.x,house.z)??(allowFallback?projectedHouseRoof(house):null)
   }
   function liveHouse(target,world=getWorld()){
-   if(!target||!isHouseKind(target.kind)||!world?.decorations)return undefined
+   if(!target||!hasRoofActionBubble(target.kind)||!world?.decorations)return undefined
    return world.decorations.find(d=>sameHouse(d,target))
   }
   function dismissHouseActions(){
@@ -370,6 +372,9 @@ export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProg
    if(target&&isShopKind(target.kind)&&!sameOriginTarget){
     return t('harbor.shopBlocked')
    }
+   if(target&&isEntertainmentKind(target.kind)&&!sameOriginTarget){
+    return t('harbor.entertainmentBlocked')
+   }
    if(!plot||!edit?.decor)return t('harbor.busy')
    if(edit.origin&&target&&!scene.parcels.some(p=>p.x===plot.x&&p.z===plot.z))return t('harbor.decorBusy')
    return t('harbor.occupied')
@@ -470,13 +475,14 @@ export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProg
      if(action==='edit')takeOver(()=>startMove(live.kind,-1,{x:live.x,z:live.z},0n,{...live}))
      else if(action==='roofColor')takeOver(()=>opts.openHouseRoofColor?.(live))
      else if(action==='rename')takeOver(()=>opts.renameHouse?.(live))
+     else if(isEntertainmentKind(live.kind))takeOver(()=>opts.openEntertainment?.(live))
      else takeOver(()=>opts.openHouse?.(live))
      return
     }
     if(y<hudBottom){dismissHouseActions();return}
     const pick:any=scene.pick(x,y)
     const ornament=pick.type==='empty'?scene.ornamentAt(pick.plot):undefined
-    if(!held&&ornament&&isHouseKind(ornament.kind)){
+    if(!held&&ornament&&hasRoofActionBubble(ornament.kind)){
      if(sameHouse(ornament,houseActions.selected))dismissHouseActions()
      else showHouseActions(ornament)
      return
@@ -521,7 +527,7 @@ export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProg
    else if(pick.type==='empty'){
     const ornament=scene.ornamentAt(pick.plot)
     if(!ornament){takeOver(()=>opts.openPlot(pick.plot));return}
-    if(isHouseKind(ornament.kind)){
+    if(hasRoofActionBubble(ornament.kind)){
      if(!held)takeOver(()=>showHouseActions(ornament))
      return
     }

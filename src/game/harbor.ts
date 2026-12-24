@@ -9,8 +9,9 @@ import { isShopKind, type ShopKind } from './shop-catalog.ts';
 import { assignProductionBatch, buyFacility, buyStation, facilityOffer, stationOffer } from './world.ts';
 
 export {
-  commerceKinds, decorationGroups, decorationKinds, farmDecorKind, isCommerceKind, isNonSightDecoration,
-  isProtectedDecoration, layoutOf, nearestLineGhost, needsDecorationInstanceId, plots, validDecorationPlacement,
+  commerceKinds, decorationGroups, decorationKinds, entertainmentKinds, farmDecorKind, isCommerceKind,
+  isEnterableDecoration, isEntertainmentKind, isNonSightDecoration, isProtectedDecoration, layoutOf,
+  nearestLineGhost, needsDecorationInstanceId, plots, validDecorationPlacement,
 } from './production-lines.ts';
 export { decorationFootprint } from './parking.ts';
 
