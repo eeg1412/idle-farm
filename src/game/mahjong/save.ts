@@ -4,6 +4,7 @@ import type { Meld, MeldKind } from './hand.ts';
 import type { LimitTier, ScoreResult, YakuEntry, YakuId } from './yaku.ts';
 import { MAHJONG_CHARACTER_PROFILES } from './characters.ts';
 import type { MahjongCharacterProfile, MahjongDifficulty, MahjongStyleId } from './characters.ts';
+import type { ManagerRoleId } from '../manager-roster.ts';
 import type { AiReactionDecision } from './ai.ts';
 import { MahjongMatch } from './engine.ts';
 import type {
@@ -239,7 +240,7 @@ function asProfile(value: unknown, field: string): MahjongCharacterProfile {
     `${field}.difficulty`,
   );
   return {
-    role: obj.role,
+    role: obj.role as ManagerRoleId,
     gender: obj.gender,
     style: obj.style as MahjongStyleId,
     difficulty: obj.difficulty as MahjongDifficulty,

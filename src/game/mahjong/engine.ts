@@ -63,12 +63,12 @@ export type SeatState = {
 export type PlayerTurnActions = {
   readonly canTsumo: boolean;
   readonly tsumoScore?: ScoreResult;
-  readonly riichiDiscards: TileType[];
-  readonly ankanTypes: TileType[];
-  readonly kakanTiles: TileInstance[];
+  readonly riichiDiscards: readonly TileType[];
+  readonly ankanTypes: readonly TileType[];
+  readonly kakanTiles: readonly TileInstance[];
   readonly canKita: boolean;
   readonly canKyuushu: boolean;
-  readonly kuikaeDisallowed: TileType[];
+  readonly kuikaeDisallowed: readonly TileType[];
 };
 
 export type PlayerReactionActions = {
@@ -1861,15 +1861,19 @@ export class MahjongMatch implements AiEngineView {
     if (!addedTile) {
       throw new Error(`Invalid Kakan tile ${tileId} for seat ${seatIdx}`);
     }
-    const meld = seat.melds.find((m) => m.kind === 'pon' && m.tiles[0].type === addedTile.type);
-    if (!meld) {
+    const meldIdx = seat.melds.findIndex((m) => m.kind === 'pon' && m.tiles[0].type === addedTile.type);
+    if (meldIdx < 0) {
       throw new Error(`No matching Pon meld for Kakan tile ${tileId}`);
     }
 
+    const meld = seat.melds[meldIdx];
     seat.hand = sortTiles(full.filter((t) => t.id !== tileId));
     seat.drawnTile = null;
-    meld.kind = 'kakan';
-    meld.tiles.push(addedTile);
+    seat.melds[meldIdx] = {
+      ...meld,
+      kind: 'kakan',
+      tiles: [...meld.tiles, addedTile],
+    };
     this.totalKans++;
     this.kanOwners.add(seatIdx);
     this.breakIppatsuAndFirstGoAround();
