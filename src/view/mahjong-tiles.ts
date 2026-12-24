@@ -47,8 +47,6 @@ const PALETTE = {
   green: '#147a42',
   greenDark: '#0a4a26',
   greenLight: '#3db36e',
-  hakuBlue: '#2c5a7a',
-  hakuInner: '#5688a8',
 } as const;
 
 const KANJI_FONT_STACK =
@@ -853,66 +851,16 @@ function drawSouzu(ctx: CanvasRenderingContext2D, rank: number, red: boolean): v
 }
 
 function drawHaku(ctx: CanvasRenderingContext2D): void {
-  const x = 14.5;
-  const y = 24;
-  const w = 51;
-  const h = 71;
-
+  // Pure smooth white Haku (白板无框): no border, frame, or corner marks —
+  // just a soft luminous porcelain sheen centered on the ivory front face.
   ctx.save();
-
-  // Soft recessed center tint.
-  roundedRectPath(ctx, x, y, w, h, 4.5);
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.36)';
+  const sheen = ctx.createRadialGradient(40, 56, 4, 40, 60, 34);
+  sheen.addColorStop(0, 'rgba(255, 255, 255, 0.52)');
+  sheen.addColorStop(0.65, 'rgba(255, 255, 255, 0.22)');
+  sheen.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  roundedRectPath(ctx, 4.5, 13, 71, 94.5, 6);
+  ctx.fillStyle = sheen;
   ctx.fill();
-
-  // Primary jade-blue outer frame.
-  ctx.strokeStyle = PALETTE.hakuBlue;
-  ctx.lineWidth = 2.8;
-  ctx.stroke();
-
-  // Secondary inner hairline frame.
-  roundedRectPath(ctx, x + 4.5, y + 4.5, w - 9, h - 9, 2.5);
-  ctx.strokeStyle = PALETTE.hakuInner;
-  ctx.lineWidth = 1.35;
-  ctx.stroke();
-
-  // Traditional stepped corner ticks inside all 4 corners.
-  const tick = 8.5;
-  const inX0 = x + 4.5;
-  const inY0 = y + 4.5;
-  const inX1 = x + w - 4.5;
-  const inY1 = y + h - 4.5;
-
-  ctx.strokeStyle = PALETTE.hakuBlue;
-  ctx.lineWidth = 2.1;
-  ctx.lineCap = 'square';
-  ctx.beginPath();
-  // Top-left double bracket.
-  ctx.moveTo(inX0 + tick, inY0);
-  ctx.lineTo(inX0 + tick, inY0 + 4.2);
-  ctx.lineTo(inX0 + 4.2, inY0 + 4.2);
-  ctx.lineTo(inX0 + 4.2, inY0 + tick);
-  ctx.lineTo(inX0, inY0 + tick);
-  // Top-right double bracket.
-  ctx.moveTo(inX1 - tick, inY0);
-  ctx.lineTo(inX1 - tick, inY0 + 4.2);
-  ctx.lineTo(inX1 - 4.2, inY0 + 4.2);
-  ctx.lineTo(inX1 - 4.2, inY0 + tick);
-  ctx.lineTo(inX1, inY0 + tick);
-  // Bottom-left double bracket.
-  ctx.moveTo(inX0 + tick, inY1);
-  ctx.lineTo(inX0 + tick, inY1 - 4.2);
-  ctx.lineTo(inX0 + 4.2, inY1 - 4.2);
-  ctx.lineTo(inX0 + 4.2, inY1 - tick);
-  ctx.lineTo(inX0, inY1 - tick);
-  // Bottom-right double bracket.
-  ctx.moveTo(inX1 - tick, inY1);
-  ctx.lineTo(inX1 - tick, inY1 - 4.2);
-  ctx.lineTo(inX1 - 4.2, inY1 - 4.2);
-  ctx.lineTo(inX1 - 4.2, inY1 - tick);
-  ctx.lineTo(inX1, inY1 - tick);
-  ctx.stroke();
-
   ctx.restore();
 }
 

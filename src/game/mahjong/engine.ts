@@ -17,8 +17,8 @@ import {
   toCounts,
 } from './hand.ts';
 import type { Meld } from './hand.ts';
-import { evaluateHand, hasAnyYaku } from './yaku.ts';
-import type { ScoreResult, WinContext, YakuEntry } from './yaku.ts';
+import { evaluateHand } from './yaku.ts';
+import type { LimitTier, ScoreResult, WinContext, YakuEntry } from './yaku.ts';
 import type { MahjongCharacterProfile } from './characters.ts';
 import { chooseAiReaction, chooseAiTurnAction } from './ai.ts';
 import type {
@@ -87,6 +87,9 @@ export type WaitHint = {
   readonly remaining: number;
   readonly hasYaku: boolean;
   readonly furiten: boolean;
+  readonly han: number;
+  readonly limitTier: LimitTier;
+  readonly yakumanCount: number;
 };
 
 export type MahjongEventKind =
@@ -798,16 +801,20 @@ export class MahjongMatch implements AiEngineView {
       includeRiichiSticks?: boolean;
       includeHonba?: boolean;
       overrideIsRiichi?: boolean;
+      assumeRiichi?: boolean;
+      includeUraDora?: boolean;
     },
   ): WinContext {
     const seat = this.seats[seatIdx];
-    const useRiichi = opts?.overrideIsRiichi ?? seat.isRiichi;
-    const isDoubleRiichi = useRiichi && seat.isDoubleRiichi;
+    const isFirstUninterrupted = this.isFirstGoAround[seatIdx] && !this.anyCallMade;
+    const useRiichi = opts?.assumeRiichi === true || (opts?.overrideIsRiichi ?? seat.isRiichi);
+    const isDoubleRiichi = opts?.assumeRiichi === true
+      ? (seat.isRiichi ? seat.isDoubleRiichi : isFirstUninterrupted)
+      : (useRiichi && seat.isDoubleRiichi);
     const isIppatsu = useRiichi && seat.ippatsuEligible;
     const isRinshan = opts?.isRinshan ?? (isTsumo && this.isRinshanTurn);
     const isChankan = opts?.isChankan ?? false;
     const isLastTile = opts?.isLastTile ?? (this.liveWallRemaining === 0 && !isChankan && !isRinshan);
-    const isFirstUninterrupted = this.isFirstGoAround[seatIdx] && !this.anyCallMade;
     return {
       mode: this.mode,
       hand: closedWithoutWin,
@@ -828,7 +835,7 @@ export class MahjongMatch implements AiEngineView {
       isTenhou: isTsumo && seat.seatWind === 0 && isFirstUninterrupted,
       isChiihou: isTsumo && seat.seatWind !== 0 && isFirstUninterrupted,
       doraIndicators: this.doraIndicators,
-      uraDoraIndicators: this.uraDoraIndicators,
+      uraDoraIndicators: opts?.includeUraDora === false ? [] : this.uraDoraIndicators,
       honba: opts?.includeHonba === false ? 0 : this.honba,
       riichiSticks: opts?.includeRiichiSticks === false ? 0 : this.riichiSticks,
     };
@@ -1053,6 +1060,7 @@ export class MahjongMatch implements AiEngineView {
     seatIdx: number,
     closedTiles: readonly TileInstance[],
     extraVisibleTile?: TileInstance,
+    assumeRiichi = false,
   ): WaitHint[] {
     const seat = this.seats[seatIdx];
     const counts = toCounts(closedTiles);
@@ -1083,18 +1091,28 @@ export class MahjongMatch implements AiEngineView {
         isLastTile: false,
         isChankan: false,
         isRinshan: false,
+        assumeRiichi,
+        includeUraDora: false,
       });
+      const res = evaluateHand(ctx);
       hints.push({
         tile: w,
         remaining: Math.max(0, 4 - visibleCounts[w]),
-        hasYaku: hasAnyYaku(ctx),
+        hasYaku: res.valid,
         furiten: isHandFuriten,
+        han: res.valid ? res.han : 0,
+        limitTier: res.valid ? res.limitTier : 'none',
+        yakumanCount: res.valid ? res.yakumanCount : 0,
       });
     }
     return hints;
   }
 
-  public getWaitHintsForDiscard(seatIdx: number, discardTileId: number): WaitHint[] {
+  public getWaitHintsForDiscard(
+    seatIdx: number,
+    discardTileId: number,
+    assumeRiichi = false,
+  ): WaitHint[] {
     const seat = this.seats[seatIdx];
     const fullHand: TileInstance[] = seat.drawnTile
       ? seat.hand.concat(seat.drawnTile)
@@ -1102,7 +1120,31 @@ export class MahjongMatch implements AiEngineView {
     const discardTile = fullHand.find((t) => t.id === discardTileId);
     if (!discardTile) return [];
     const remaining = fullHand.filter((t) => t.id !== discardTileId);
-    return this.computeWaitHints(seatIdx, remaining, discardTile);
+    return this.computeWaitHints(seatIdx, remaining, discardTile, assumeRiichi);
+  }
+
+  public getDiscardTenpaiHints(
+    seatIdx: number,
+    assumeRiichi = false,
+  ): Map<TileType, WaitHint[]> {
+    const seat = this.seats[seatIdx];
+    const fullHand: TileInstance[] = seat.drawnTile
+      ? seat.hand.concat(seat.drawnTile)
+      : seat.hand.slice();
+    const tenpaiMap = getDiscardTenpaiMap(fullHand, seat.melds.length, this.mode);
+    const result = new Map<TileType, WaitHint[]>();
+    for (const discardType of tenpaiMap.keys()) {
+      const chosenDiscard =
+        fullHand.find((t) => t.type === discardType && !t.red) ??
+        fullHand.find((t) => t.type === discardType);
+      if (!chosenDiscard) continue;
+      const remaining = fullHand.filter((t) => t.id !== chosenDiscard.id);
+      const hints = this.computeWaitHints(seatIdx, remaining, chosenDiscard, assumeRiichi);
+      if (hints.length > 0) {
+        result.set(discardType, hints);
+      }
+    }
+    return result;
   }
 
   public getCurrentWaitHints(seatIdx: number): WaitHint[] {

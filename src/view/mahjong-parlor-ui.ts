@@ -58,6 +58,7 @@ import {
   difficultyStars,
   formatCoins,
   formatPoints,
+  limitTierLabel,
   makeText,
   roundLabel,
   windLabel,
@@ -173,6 +174,42 @@ type CutInAnimRefs = {
   skipNode?: Container;
 };
 
+type DrawAnimState = {
+  tileId: number;
+  startAt: number;
+  durationMs: number;
+};
+
+type SortAnimMove = {
+  fromX: number;
+  toX: number;
+  arc: boolean;
+};
+
+type SortAnimState = {
+  startAt: number;
+  durationMs: number;
+  moves: Map<number, SortAnimMove>;
+};
+
+type PendingTedashiSort = {
+  prevXMap: Map<number, number>;
+  insertedId: number;
+  startAt: number;
+};
+
+type HandTileNodeRef = {
+  container: Container;
+  baseX: number;
+  baseY: number;
+  isDrawn: boolean;
+};
+
+function easeOutCubic(t: number): number {
+  const inv = 1 - t;
+  return 1 - inv * inv * inv;
+}
+
 const PARLOR_BG_PATH = 'art/mahjong/parlor-bg.webp';
 const TABLE_FELT_PATH = 'art/mahjong/table-felt.webp';
 
@@ -269,6 +306,17 @@ export function mountMahjongParlor(
   let riichiSelectMode = false;
   let comboPicker: ComboPickerState = null;
   let winnerTabIndex = 0;
+  let tenpaiPanelOpen = false;
+
+  // Hand animation state (persists across rebuildScreen() until completion or reset)
+  let drawAnim: DrawAnimState | null = null;
+  let sortAnim: SortAnimState | null = null;
+  let pendingTedashiSort: PendingTedashiSort | null = null;
+  let lastObservedDrawnTileId: number | null = null;
+  const handTileNodes = new Map<number, HandTileNodeRef>();
+  const lastHandTileX = new Map<number, number>();
+  let lastHandTileH = 56;
+  let lastLiftPx = 12;
 
   // QoL auto toggles
   let autoWin = false;
@@ -352,6 +400,73 @@ export function mountMahjongParlor(
       lobbyScrollHandle.dispose();
       lobbyScrollHandle = null;
     }
+  }
+
+  function resetHandAnimations(syncObservedDrawn = true): void {
+    drawAnim = null;
+    sortAnim = null;
+    pendingTedashiSort = null;
+    if (syncObservedDrawn) {
+      lastObservedDrawnTileId = match?.seats[0]?.drawnTile?.id ?? null;
+    }
+  }
+
+  function applyHandAnimations(now: number): boolean {
+    let dirty = false;
+
+    if (drawAnim) {
+      const ref = handTileNodes.get(drawAnim.tileId);
+      const elapsed = Math.max(0, now - drawAnim.startAt);
+      if (!ref || ref.container.destroyed || elapsed >= drawAnim.durationMs) {
+        if (ref && !ref.container.destroyed) {
+          ref.container.position.set(ref.baseX, ref.baseY);
+          ref.container.alpha = 1;
+        }
+        drawAnim = null;
+        dirty = true;
+      } else {
+        const t = elapsed / drawAnim.durationMs;
+        const e = easeOutCubic(t);
+        const dropOffset = Math.round(lastHandTileH * 0.42) * (1 - e);
+        ref.container.position.set(ref.baseX, ref.baseY - dropOffset);
+        ref.container.alpha = 0.35 + 0.65 * e;
+        dirty = true;
+      }
+    }
+
+    if (sortAnim) {
+      const elapsed = Math.max(0, now - sortAnim.startAt);
+      if (elapsed >= sortAnim.durationMs) {
+        for (const [tileId] of sortAnim.moves.entries()) {
+          const ref = handTileNodes.get(tileId);
+          if (ref && !ref.container.destroyed) {
+            ref.container.position.set(ref.baseX, ref.baseY);
+          }
+        }
+        sortAnim = null;
+        dirty = true;
+      } else {
+        const t = elapsed / sortAnim.durationMs;
+        const e = easeOutCubic(t);
+        const arcHeight = Math.min(lastHandTileH * 0.34, lastLiftPx + 10);
+        let anyMoved = false;
+        for (const [tileId, mv] of sortAnim.moves.entries()) {
+          const ref = handTileNodes.get(tileId);
+          if (!ref || ref.container.destroyed) continue;
+          const curX = mv.fromX + (mv.toX - mv.fromX) * e;
+          const arcOffset = mv.arc ? -Math.sin(t * Math.PI) * arcHeight : 0;
+          ref.container.position.set(curX, ref.baseY + arcOffset);
+          anyMoved = true;
+        }
+        if (anyMoved) {
+          dirty = true;
+        } else {
+          sortAnim = null;
+        }
+      }
+    }
+
+    return dirty;
   }
 
   function seatDisplayName(seat: SeatState): string {
@@ -563,7 +678,11 @@ export function mountMahjongParlor(
           speechBubbles.clear();
           lastDiscardRef = null;
           winnerTabIndex = 0;
+          tenpaiPanelOpen = false;
           pendingRoundOverlayAfterCutIn = false;
+          resetHandAnimations(false);
+          lastObservedDrawnTileId = null;
+          lastHandTileX.clear();
           for (let s = 1; s < match.playerCount; s++) {
             seatExpressions.set(s, 'smile');
           }
@@ -710,6 +829,23 @@ export function mountMahjongParlor(
       queueSave(match.serialize());
     }
 
+    // Track player drawn-tile entry animation & converge animations on round/match end
+    if (match.phase === 'round_end' || match.phase === 'match_end') {
+      resetHandAnimations(true);
+    } else {
+      const currentDrawnId = match.seats[0]?.drawnTile?.id ?? null;
+      if (currentDrawnId !== null && currentDrawnId !== lastObservedDrawnTileId) {
+        drawAnim = {
+          tileId: currentDrawnId,
+          startAt: now,
+          durationMs: 220,
+        };
+      } else if (currentDrawnId === null) {
+        drawAnim = null;
+      }
+      lastObservedDrawnTileId = currentDrawnId;
+    }
+
     scheduleNextStepFromState(now, slowBeat);
     rebuildScreen();
     rebuildOverlay();
@@ -723,9 +859,13 @@ export function mountMahjongParlor(
     autoWin = false;
     autoNoCall = false;
     autoTsumogiri = false;
+    tenpaiPanelOpen = false;
     lastSettlement = null;
     settledMatchRef = null;
     pendingRoundOverlayAfterCutIn = false;
+    resetHandAnimations(false);
+    lastObservedDrawnTileId = null;
+    lastHandTileX.clear();
     cutIn = null;
     cutInRefs = null;
     cutInLayer.eventMode = 'none';
@@ -818,11 +958,16 @@ export function mountMahjongParlor(
     hoveredTileId = null;
     riichiSelectMode = false;
     comboPicker = null;
+    tenpaiPanelOpen = false;
     cutIn = null;
     cutInRefs = null;
     pendingRoundOverlayAfterCutIn = false;
     lastSettlement = null;
     settledMatchRef = null;
+    resetHandAnimations(false);
+    lastObservedDrawnTileId = null;
+    handTileNodes.clear();
+    lastHandTileX.clear();
     speechBubbles.clear();
     seatExpressions.clear();
     cutInLayer.eventMode = 'none';
@@ -1479,6 +1624,7 @@ export function mountMahjongParlor(
     clearContainer(screenLayer);
     pulseNodes = [];
     speechBubbleNodes.clear();
+    handTileNodes.clear();
 
     const W = viewport.width;
     const H = viewport.height;
@@ -2159,7 +2305,7 @@ export function mountMahjongParlor(
   // ==========================================================================
   function getHighlightedTileType(): TileType | null {
     if (!match) return null;
-    const activeId = hoveredTileId ?? selectedTileId;
+    const activeId = selectedTileId ?? hoveredTileId;
     if (activeId === null) return null;
     const seat0 = match.seats[0];
     const found =
@@ -2643,8 +2789,23 @@ export function mountMahjongParlor(
   function executePlayerDiscard(tileId: number): void {
     if (!match || match.phase !== 'awaiting_player_turn' || match.turnSeat !== 0) return;
     const now = performance.now();
+    const seat0 = match.seats[0];
+    const isTedashiWithDrawn = seat0.drawnTile !== null && seat0.drawnTile.id !== tileId;
+    let tedashiSnapshot: PendingTedashiSort | null = null;
+    if (isTedashiWithDrawn && seat0.drawnTile) {
+      const prevXMap = new Map<number, number>();
+      for (const [id, x] of lastHandTileX.entries()) {
+        prevXMap.set(id, x);
+      }
+      tedashiSnapshot = {
+        prevXMap,
+        insertedId: seat0.drawnTile.id,
+        startAt: now,
+      };
+    }
     const ev = riichiSelectMode ? match.playerRiichi(tileId) : match.playerDiscard(tileId);
     if (ev) {
+      pendingTedashiSort = tedashiSnapshot;
       handleMatchEvent(ev, now);
     }
   }
@@ -2654,6 +2815,7 @@ export function mountMahjongParlor(
     clearContainer(screenLayer);
     pulseNodes = [];
     speechBubbleNodes.clear();
+    handTileNodes.clear();
 
     if (!match) return;
 
@@ -2664,15 +2826,16 @@ export function mountMahjongParlor(
     const highlightType = getHighlightedTileType();
     const seat0 = match.seats[0];
 
-    // 1. Felt Background + Wood Border Vignette (tapping empty felt deselects tile)
+    // 1. Felt Background + Wood Border Vignette (tapping empty felt deselects tile & closes tenpai panel)
     const feltBase = new Graphics();
     feltBase.rect(0, 0, W, H).fill({ color: MJ_PALETTE.jadeFelt });
     feltBase.eventMode = 'static';
     feltBase.hitArea = new Rectangle(0, 0, W, H);
     feltBase.on('pointertap', () => {
-      if (selectedTileId !== null || comboPicker !== null) {
+      if (selectedTileId !== null || comboPicker !== null || tenpaiPanelOpen) {
         selectedTileId = null;
         comboPicker = null;
+        tenpaiPanelOpen = false;
         rebuildScreen();
         opts.markDirty();
       }
@@ -2841,8 +3004,8 @@ export function mountMahjongParlor(
     const handAvailW = Math.max(296, W - inset.left - inset.right - 16);
 
     const closedHand = sortTiles(seat0.hand);
-    const hasDrawn = seat0.drawnTile !== null;
-    const closedSlots = closedHand.length + (hasDrawn ? 1.38 : 0);
+    // Always reserve the right-side drawn-tile slot so the hand never jumps horizontally on draw/discard
+    const closedSlots = closedHand.length + 1.38;
 
     // Decide whether open melds sit inline to the right of hand or on a clean compact shelf above-right
     const meldUnits = seat0.melds.reduce((acc, m) => acc + m.tiles.length + 0.5, 0) + seat0.kita.length * 0.9;
@@ -2852,11 +3015,13 @@ export function mountMahjongParlor(
     const handTileW = Math.max(20, Math.min(52, Math.floor((handAvailW - 14) / effectiveSlots)));
     const handTileH = Math.round(handTileW / MAHJONG_TILE_RATIO);
     const liftPx = Math.max(9, Math.round(handTileH * 0.21));
+    lastHandTileH = handTileH;
+    lastLiftPx = liftPx;
     const handY = safeBottom - handTileH;
 
-    // Player status bar directly above lifted hand space
+    // Player status bar directly above lifted hand + tenpai indicator arrow space
     const statusBarH = 26;
-    const statusBarY = handY - liftPx - statusBarH - 2;
+    const statusBarY = handY - liftPx - statusBarH - 8;
 
     // 4. Playfield Bounds (Center Compass + Discard Rivers + Opponent Plates)
     const playTopY = (canInlineStatus ? topY + hudH : statusPillY + statusPillH) + 6;
@@ -3248,7 +3413,7 @@ export function mountMahjongParlor(
     const kuikaeSet = new Set<TileType>(turnActions.kuikaeDisallowed);
 
     const tileGap = handTileW >= 34 ? 2 : 1;
-    const drawnGap = Math.round(handTileW * 0.35);
+    const drawnGap = Math.max(8, Math.round(handTileW * 0.36));
 
     const isTileDiscardable = (tile: TileInstance, isDrawn: boolean): boolean => {
       if (!isHumanTurn) return false;
@@ -3257,11 +3422,18 @@ export function mountMahjongParlor(
       return !kuikaeSet.has(tile.type);
     };
 
-    // Measure total hand + optional inline melds width for clean centering
-    const closedTotalW =
-      closedHand.length * (handTileW + tileGap) -
-      (closedHand.length > 0 ? tileGap : 0) +
-      (hasDrawn ? drawnGap + handTileW : 0);
+    // Tenpai indicator arrows above legal hand tiles that reach tenpai on discard
+    const discardTenpaiMap: Map<TileType, WaitHint[]> | null =
+      isHumanTurn && (!seat0.isRiichi || riichiSelectMode)
+        ? match.getDiscardTenpaiHints(0, riichiSelectMode)
+        : null;
+
+    // Measure total hand (always reserving fixed right-side drawn slot) + optional inline melds width
+    const closedRowW =
+      closedHand.length > 0
+        ? closedHand.length * handTileW + (closedHand.length - 1) * tileGap
+        : 0;
+    const closedTotalW = closedRowW + drawnGap + handTileW;
 
     const meldTileW = Math.max(18, Math.round(handTileW * (inlineMelds ? 0.82 : 0.72)));
     const builtMelds = seat0.melds.map((m) => buildMeldStrip(atlas, m, meldTileW, highlightType));
@@ -3271,49 +3443,127 @@ export function mountMahjongParlor(
       (seat0.kita.length > 0 ? seat0.kita.length * (kitaTileW + 1) + 6 : 0);
 
     const totalBottomW = inlineMelds ? closedTotalW + (meldsTotalW > 0 ? 10 + meldsTotalW : 0) : closedTotalW;
-    let curTileX = Math.round(fieldX + (fieldW - totalBottomW) * 0.5);
+    const handBaseX = Math.round(fieldX + (fieldW - totalBottomW) * 0.5);
+
+    // Build tedashi auto-sort animation moves if a tedashi discard just completed
+    if (pendingTedashiSort !== null) {
+      const pending = pendingTedashiSort;
+      pendingTedashiSort = null;
+      const moves = new Map<number, SortAnimMove>();
+      for (let i = 0; i < closedHand.length; i++) {
+        const tile = closedHand[i];
+        const toX = handBaseX + i * (handTileW + tileGap);
+        const fromX = pending.prevXMap.get(tile.id);
+        if (fromX !== undefined && Math.abs(fromX - toX) > 0.5) {
+          moves.set(tile.id, {
+            fromX,
+            toX,
+            arc: tile.id === pending.insertedId,
+          });
+        }
+      }
+      if (moves.size > 0) {
+        sortAnim = {
+          startAt: pending.startAt,
+          durationMs: 300,
+          moves,
+        };
+        if (match.phase === 'playing') {
+          aiNextStepAt = Math.max(aiNextStepAt, pending.startAt + 440);
+        }
+      } else {
+        sortAnim = null;
+      }
+    }
+
+    // Identify any arcing tile in active sortAnim so it renders above sibling hand tiles
+    let activeArcTileId: number | null = null;
+    if (sortAnim) {
+      for (const [tid, mv] of sortAnim.moves.entries()) {
+        if (mv.arc) {
+          activeArcTileId = tid;
+          break;
+        }
+      }
+    }
+
+    const handLayer = new Container();
+    screenLayer.addChild(handLayer);
+    const arcHolders: Container[] = [];
 
     const renderHandTile = (tile: TileInstance, x: number, isDrawn: boolean) => {
       const legal = isTileDiscardable(tile, isDrawn);
-      const lifted = (selectedTileId === tile.id || hoveredTileId === tile.id) && legal;
-      const y = handY - (lifted ? liftPx : 0);
+      const isSelected = selectedTileId === tile.id && legal;
+      const isHovered = hoveredTileId === tile.id && legal && !isSelected;
+      const tileLift = isSelected ? liftPx : isHovered ? Math.round(liftPx * 0.28) : 0;
+      const y = handY - tileLift;
 
       const holder = new Container();
       holder.position.set(x, y);
-      screenLayer.addChild(holder);
+      if (tile.id === activeArcTileId) {
+        arcHolders.push(holder);
+      } else {
+        handLayer.addChild(holder);
+      }
+
+      handTileNodes.set(tile.id, {
+        container: holder,
+        baseX: x,
+        baseY: y,
+        isDrawn,
+      });
+
+      // Soft bottom drop shadow under a fully selected (floating) tile — no gold outline box
+      if (isSelected) {
+        const dropShadow = new Graphics();
+        const shadowY = handTileH + Math.max(1, Math.round(liftPx * 0.22));
+        dropShadow
+          .roundRect(1, shadowY, handTileW - 2, 7, 4)
+          .fill({ color: 0x050907, alpha: 0.16 });
+        dropShadow
+          .roundRect(3, shadowY + 1, handTileW - 6, 5, 3)
+          .fill({ color: 0x050907, alpha: 0.28 });
+        holder.addChild(dropShadow);
+      }
 
       const { node } = createTileSprite(atlas, tile.type, tile.red, handTileW);
       holder.addChild(node);
 
-      // Visual affordances for Riichi mode / Kuikae / Locked Riichi / Lifted
+      // Dim illegal tiles (e.g. non-Riichi discards in riichiSelectMode, kuikae, or locked Riichi hand)
       if (isHumanTurn && !legal) {
         const dim = new Graphics();
         dim.roundRect(0, 0, handTileW, handTileH, 4).fill({ color: 0x0b0a08, alpha: 0.56 });
         holder.addChild(dim);
-      } else if (riichiSelectMode && legal) {
-        const glow = new Graphics();
-        glow
-          .roundRect(-1.5, -1.5, handTileW + 3, handTileH + 3, 5)
-          .stroke({ color: MJ_PALETTE.goldBright, width: 2.2 });
-        holder.addChild(glow);
-      } else if (lifted) {
-        const glow = new Graphics();
-        glow
-          .roundRect(-1.5, -1.5, handTileW + 3, handTileH + 3, 5)
-          .stroke({ color: MJ_PALETTE.goldBright, width: 2 });
-        holder.addChild(glow);
-      } else if (isHumanTurn && seat0.isRiichi && isDrawn) {
-        const glow = new Graphics();
-        glow
-          .roundRect(-1.5, -1.5, handTileW + 3, handTileH + 3, 5)
-          .stroke({ color: MJ_PALETTE.gold, width: 1.8 });
-        holder.addChild(glow);
+      }
+
+      // Mahjong Soul style downward tenpai indicator arrow above legal discardable tenpai tiles
+      if (legal && discardTenpaiMap) {
+        const tileWaits = discardTenpaiMap.get(tile.type);
+        if (tileWaits && tileWaits.length > 0) {
+          const hasAnyYakuWait = tileWaits.some((w) => w.hasYaku);
+          const arrow = new Graphics();
+          const ax = handTileW * 0.5;
+          const tipY = -3;
+          const topArrowY = -8;
+          const halfW = 4.5;
+          arrow.poly([ax - halfW, topArrowY, ax + halfW, topArrowY, ax, tipY], true);
+          if (hasAnyYakuWait) {
+            arrow
+              .fill({ color: 0x52e09b, alpha: 0.96 })
+              .stroke({ color: 0x0b4a2c, width: 1.2 });
+          } else {
+            arrow
+              .fill({ color: 0x261a0c, alpha: 0.65 })
+              .stroke({ color: 0xf0a842, width: 1.5 });
+          }
+          holder.addChild(arrow);
+        }
       }
 
       if (legal) {
         holder.eventMode = 'static';
         holder.cursor = 'pointer';
-        // Generous hitArea extending downward when lifted so pointer stays inside cleanly!
+        // Generous hitArea extending downward when lifted so pointer stays inside cleanly
         holder.hitArea = new Rectangle(-1, -4, handTileW + 2, handTileH + liftPx + 6);
         holder.on('pointerover', (ev: FederatedPointerEvent) => {
           if (ev.pointerType !== 'mouse') return;
@@ -3333,10 +3583,6 @@ export function mountMahjongParlor(
         });
         holder.on('pointertap', (ev: FederatedPointerEvent) => {
           ev.stopPropagation();
-          if (ev.pointerType === 'mouse' && (hoveredTileId === tile.id || selectedTileId === tile.id)) {
-            executePlayerDiscard(tile.id);
-            return;
-          }
           if (selectedTileId === tile.id) {
             executePlayerDiscard(tile.id);
           } else {
@@ -3349,18 +3595,30 @@ export function mountMahjongParlor(
     };
 
     for (let i = 0; i < closedHand.length; i++) {
-      renderHandTile(closedHand[i], curTileX, false);
-      curTileX += handTileW + tileGap;
+      renderHandTile(closedHand[i], handBaseX + i * (handTileW + tileGap), false);
     }
     if (seat0.drawnTile) {
-      curTileX += drawnGap - tileGap;
-      renderHandTile(seat0.drawnTile, curTileX, true);
-      curTileX += handTileW;
+      const drawnX = handBaseX + closedRowW + drawnGap;
+      renderHandTile(seat0.drawnTile, drawnX, true);
+    }
+    for (let i = 0; i < arcHolders.length; i++) {
+      handLayer.addChild(arcHolders[i]);
+    }
+
+    // Snapshot resting X positions for subsequent tedashi sort animations
+    lastHandTileX.clear();
+    for (const [id, ref] of handTileNodes.entries()) {
+      lastHandTileX.set(id, ref.baseX);
+    }
+
+    // Immediately apply active draw/sort animation offsets so rebuildScreen() never flickers
+    if (drawAnim || sortAnim) {
+      applyHandAnimations(performance.now());
     }
 
     // Render Human Open Melds & Kita
     if (meldsTotalW > 0) {
-      let mx = inlineMelds ? curTileX + 10 : fieldX + fieldW - meldsTotalW;
+      let mx = inlineMelds ? handBaseX + closedTotalW + 10 : fieldX + fieldW - meldsTotalW;
       const myBase = inlineMelds ? handY + handTileH : statusBarY - 6;
       for (const m of builtMelds) {
         m.container.position.set(mx, myBase - m.height);
@@ -3375,13 +3633,24 @@ export function mountMahjongParlor(
       }
     }
 
-    // 7. Floating Wait Hint Bar (above status bar)
-    const activePreviewId = hoveredTileId ?? selectedTileId;
+    // 7. Mahjong Soul Style Tenpai UI: Floating "听 · 共N枚" Toggle Button + Multi-Row Wait Panel
+    const canShowCurrentTenpai =
+      (!isHumanTurn || seat0.isRiichi) &&
+      match.phase !== 'round_end' &&
+      match.phase !== 'match_end';
+    const currentWaitHints: WaitHint[] = canShowCurrentTenpai
+      ? match.getCurrentWaitHints(0)
+      : [];
+    if (currentWaitHints.length === 0 && tenpaiPanelOpen) {
+      tenpaiPanelOpen = false;
+    }
+
+    const activePreviewId = selectedTileId ?? hoveredTileId;
     let waitHints: WaitHint[] = [];
     if (isHumanTurn && activePreviewId !== null) {
-      waitHints = match.getWaitHintsForDiscard(0, activePreviewId);
-    } else if (!isHumanTurn || seat0.isRiichi) {
-      waitHints = match.getCurrentWaitHints(0);
+      waitHints = match.getWaitHintsForDiscard(0, activePreviewId, riichiSelectMode);
+    } else if (canShowCurrentTenpai && tenpaiPanelOpen && currentWaitHints.length > 0) {
+      waitHints = currentWaitHints;
     }
 
     let floatBarBottomY = statusBarY - 8;
@@ -3389,59 +3658,226 @@ export function mountMahjongParlor(
       floatBarBottomY -= Math.round(meldTileW / MAHJONG_TILE_RATIO) + 6;
     }
 
+    // Persistent floating "听 · 共N枚" badge button above-right of status bar (never crowds status bar)
+    let tenpaiBtnBounds: { x: number; y: number; w: number; h: number } | null = null;
+    if (canShowCurrentTenpai && currentWaitHints.length > 0) {
+      const totalCurRem = currentWaitHints.reduce((acc, h) => acc + h.remaining, 0);
+      const curAnyFuriten = currentWaitHints.some((h) => h.furiten);
+      const badgeLabel = `${t('mahjong.table.tenpaiBadge')} · ${t('mahjong.table.waitTotal', { n: totalCurRem })}`;
+      const tbFont = isPortrait ? 10 : 11;
+      const probe = makeText(badgeLabel, tbFont, MJ_PALETTE.goldBright, { bold: true });
+      const tbW = Math.min(Math.max(88, Math.floor(fieldW * 0.48)), Math.ceil(probe.width + 18));
+      probe.destroy();
+      const tbH = 24;
+      const tbX = fieldX + fieldW - tbW;
+      const tbY = floatBarBottomY - tbH;
+
+      const tenpaiBtn = createButton({
+        width: tbW,
+        height: tbH,
+        label: badgeLabel,
+        bgColor: curAnyFuriten
+          ? tenpaiPanelOpen
+            ? MJ_PALETTE.crimson
+            : MJ_PALETTE.crimsonDark
+          : tenpaiPanelOpen
+            ? 0x1f784a
+            : MJ_PALETTE.emeraldDark,
+        bgHoverColor: curAnyFuriten ? MJ_PALETTE.crimson : 0x268c58,
+        borderColor: tenpaiPanelOpen
+          ? MJ_PALETTE.goldBright
+          : curAnyFuriten
+            ? MJ_PALETTE.crimson
+            : MJ_PALETTE.gold,
+        textColor: curAnyFuriten ? MJ_PALETTE.ivory : MJ_PALETTE.goldBright,
+        fontSize: tbFont,
+        radius: 12,
+        bold: true,
+        highlightTop: tenpaiPanelOpen,
+        onTap: () => {
+          tenpaiPanelOpen = !tenpaiPanelOpen;
+          rebuildScreen();
+          opts.markDirty();
+        },
+        markDirty: opts.markDirty,
+      });
+      tenpaiBtn.position.set(tbX, tbY);
+      screenLayer.addChild(tenpaiBtn);
+      tenpaiBtnBounds = { x: tbX, y: tbY, w: tbW, h: tbH };
+    }
+
     if (waitHints.length > 0 && comboPicker === null) {
-      const wtW = isPortrait ? 22 : 26;
+      const totalRemaining = waitHints.reduce((acc, h) => acc + h.remaining, 0);
+      const anyFuriten = waitHints.some((h) => h.furiten);
+
+      const wtW = isPortrait ? 20 : 24;
       const wtH = Math.round(wtW / MAHJONG_TILE_RATIO);
-      const itemW = wtW + (isPortrait ? 46 : 54);
-      const maxVisible = Math.min(waitHints.length, Math.max(2, Math.floor((fieldW - 20) / (itemW + 6))));
-      const barW = Math.min(fieldW, maxVisible * (itemW + 6) + 14);
-      const barH = Math.max(wtH + 12, 46);
-      const barX = Math.round(fieldX + (fieldW - barW) * 0.5);
-      const barY = floatBarBottomY - barH;
+      const cellW = isPortrait ? 58 : 68;
+      const cellH = Math.max(wtH + 8, isPortrait ? 38 : 42);
+      const gapX = isPortrait ? 5 : 6;
+      const gapY = isPortrait ? 5 : 6;
+      const padX = 10;
+      const padTop = 4;
+      const padBottom = 8;
+      const headerH = 22;
+      const headerGap = 6;
+
+      const tenpaiTitle = makeText(t('mahjong.table.tenpai'), isPortrait ? 11 : 12, MJ_PALETTE.goldBright, {
+        bold: true,
+      });
+      const totalText = makeText(
+        t('mahjong.table.waitTotal', { n: totalRemaining }),
+        isPortrait ? 11 : 12,
+        totalRemaining > 0 ? MJ_PALETTE.ivory : MJ_PALETTE.muted,
+        { bold: true },
+      );
+      const furitenPill = anyFuriten
+        ? createPill(t('mahjong.table.furiten'), MJ_PALETTE.crimson, MJ_PALETTE.ivory, {
+            borderColor: MJ_PALETTE.goldBright,
+            fontSize: 9.5,
+            height: 17,
+            padX: 5,
+          })
+        : null;
+
+      const headerContentW =
+        Math.ceil(tenpaiTitle.width) +
+        8 +
+        Math.ceil(totalText.width) +
+        (furitenPill ? 10 + furitenPill.width : 0);
+
+      const maxPanelW = Math.min(fieldW, isPortrait ? fieldW : Math.min(fieldW, 560));
+      const maxCols = Math.max(2, Math.floor((maxPanelW - padX * 2 + gapX) / (cellW + gapX)));
+      const cols = Math.min(waitHints.length, maxCols);
+      const rows = Math.ceil(waitHints.length / cols);
+      const gridW = cols * cellW + (cols - 1) * gapX;
+
+      const panelW = Math.min(fieldW, Math.max(gridW + padX * 2, headerContentW + padX * 2));
+      const panelH = padTop + headerH + headerGap + rows * cellH + (rows - 1) * gapY + padBottom;
+      const panelX = Math.round(fieldX + (fieldW - panelW) * 0.5);
+      const panelBottomY = tenpaiBtnBounds
+        ? Math.min(floatBarBottomY, tenpaiBtnBounds.y - 6)
+        : floatBarBottomY;
+      const panelY = Math.max(playTopY + 4, panelBottomY - panelH);
 
       const wBg = new Graphics();
       wBg
-        .roundRect(barX, barY, barW, barH, 12)
-        .fill({ color: MJ_PALETTE.panelBg, alpha: 0.94 })
-        .stroke({ color: MJ_PALETTE.gold, width: 1.6 });
+        .roundRect(panelX, panelY, panelW, panelH, 11)
+        .fill({ color: MJ_PALETTE.panelBg, alpha: 0.95 })
+        .stroke({ color: MJ_PALETTE.goldMuted, width: 1.4 });
+      wBg
+        .rect(panelX + padX, panelY + padTop + headerH + 2, panelW - padX * 2, 1)
+        .fill({ color: MJ_PALETTE.goldDark, alpha: 0.55 });
+      wBg.eventMode = 'static';
+      wBg.hitArea = new Rectangle(panelX, panelY, panelW, panelH);
+      wBg.on('pointertap', (ev: FederatedPointerEvent) => {
+        ev.stopPropagation();
+      });
       screenLayer.addChild(wBg);
 
-      let wx = barX + 10;
-      for (let i = 0; i < maxVisible; i++) {
-        const h = waitHints[i];
-        const spr = createTileSprite(atlas, h.tile, false, wtW);
-        spr.node.position.set(wx, barY + Math.round((barH - wtH) * 0.5));
-        screenLayer.addChild(spr.node);
+      // Compact header row (22px)
+      const headerTopY = panelY + padTop;
+      tenpaiTitle.position.set(panelX + padX, headerTopY + Math.round((headerH - tenpaiTitle.height) * 0.5));
+      screenLayer.addChild(tenpaiTitle);
 
-        const remText = makeText(t('mahjong.table.waitRemain', { n: h.remaining }), 10, MJ_PALETTE.ivorySoft, {
-          bold: true,
-        });
-        remText.position.set(wx + wtW + 6, barY + 6);
-        screenLayer.addChild(remText);
+      const maxTotalW = Math.max(
+        36,
+        panelW - padX * 2 - Math.ceil(tenpaiTitle.width) - 8 - (furitenPill ? furitenPill.width + 6 : 0),
+      );
+      if (totalText.width > maxTotalW) {
+        totalText.scale.set(maxTotalW / totalText.width);
+      }
+      totalText.position.set(
+        panelX + padX + Math.ceil(tenpaiTitle.width) + 8,
+        headerTopY + Math.round((headerH - totalText.height) * 0.5),
+      );
+      screenLayer.addChild(totalText);
 
-        const badgeColor = h.furiten
-          ? MJ_PALETTE.crimson
-          : h.hasYaku
-            ? MJ_PALETTE.emeraldDark
-            : MJ_PALETTE.amber;
-        const badgeLabel = h.furiten
-          ? t('mahjong.table.furiten')
-          : h.hasYaku
-            ? t('mahjong.table.waitHasYaku')
-            : t('mahjong.table.waitNoYaku');
-        const badge = createPill(badgeLabel, badgeColor, MJ_PALETTE.ivory, {
-          fontSize: 9,
-          height: 16,
-          padX: 4,
-          maxWidth: itemW - wtW - 6,
-        });
-        badge.container.position.set(wx + wtW + 5, barY + barH - 21);
-        screenLayer.addChild(badge.container);
-
-        wx += itemW + 6;
+      if (furitenPill) {
+        furitenPill.container.position.set(
+          panelX + panelW - padX - furitenPill.width,
+          headerTopY + Math.round((headerH - furitenPill.height) * 0.5),
+        );
+        screenLayer.addChild(furitenPill.container);
       }
 
-      floatBarBottomY = barY - 8;
+      // Multi-row wait tile grid (shows all waits without truncation)
+      const gridStartX = panelX + Math.round((panelW - gridW) * 0.5);
+      const gridStartY = panelY + padTop + headerH + headerGap;
+
+      for (let i = 0; i < waitHints.length; i++) {
+        const h = waitHints[i];
+        const rowIdx = Math.floor(i / cols);
+        const colIdx = i % cols;
+        const cxCell = gridStartX + colIdx * (cellW + gapX);
+        const cyCell = gridStartY + rowIdx * (cellH + gapY);
+
+        const cellBg = new Graphics();
+        cellBg
+          .roundRect(cxCell, cyCell, cellW, cellH, 6)
+          .fill({ color: MJ_PALETTE.panelCard, alpha: h.remaining === 0 ? 0.5 : 0.86 })
+          .stroke({ color: MJ_PALETTE.goldDark, width: 0.8, alpha: 0.65 });
+        screenLayer.addChild(cellBg);
+
+        const spr = createTileSprite(atlas, h.tile, false, wtW);
+        spr.node.position.set(cxCell + 4, cyCell + Math.round((cellH - wtH) * 0.5));
+        if (h.remaining === 0) {
+          spr.node.alpha = 0.45;
+        }
+        screenLayer.addChild(spr.node);
+
+        const infoX = cxCell + 4 + wtW + 4;
+        const infoW = Math.max(22, cellW - wtW - 10);
+
+        const remText = makeText(
+          t('mahjong.table.waitRemain', { n: h.remaining }),
+          isPortrait ? 9.5 : 10.5,
+          h.remaining === 0 ? 0xd9756c : MJ_PALETTE.ivorySoft,
+          { bold: true },
+        );
+        if (remText.width > infoW) {
+          remText.scale.set(infoW / remText.width);
+        }
+        remText.position.set(infoX, cyCell + 3);
+        screenLayer.addChild(remText);
+
+        let badgeLabel: string;
+        let badgeBg: number;
+        let badgeTextColor: number = MJ_PALETTE.ivory;
+        let badgeBorder: number | undefined;
+        if (!h.hasYaku) {
+          badgeLabel = t('mahjong.table.waitNoYaku');
+          badgeBg = MJ_PALETTE.amber;
+        } else if (h.yakumanCount >= 1) {
+          badgeLabel = limitTierLabel(h.limitTier) ?? t('mahjong.result.yakumanTag');
+          badgeBg = MJ_PALETTE.crimson;
+          badgeTextColor = MJ_PALETTE.goldBright;
+          badgeBorder = MJ_PALETTE.goldBright;
+        } else if (h.limitTier !== 'none') {
+          badgeLabel = limitTierLabel(h.limitTier) ?? t('mahjong.table.waitHan', { n: h.han });
+          badgeBg = 0x9c6512;
+          badgeTextColor = MJ_PALETTE.goldBright;
+          badgeBorder = MJ_PALETTE.gold;
+        } else if (h.han > 0) {
+          badgeLabel = t('mahjong.table.waitHan', { n: h.han });
+          badgeBg = MJ_PALETTE.emeraldDark;
+        } else {
+          badgeLabel = t('mahjong.table.waitHasYaku');
+          badgeBg = MJ_PALETTE.emeraldDark;
+        }
+
+        const badge = createPill(badgeLabel, badgeBg, badgeTextColor, {
+          borderColor: badgeBorder,
+          fontSize: isPortrait ? 8.5 : 9.5,
+          height: isPortrait ? 15 : 16,
+          padX: 3,
+          maxWidth: Math.max(24, infoW + 2),
+        });
+        badge.container.position.set(infoX - 1, cyCell + cellH - badge.height - 3);
+        screenLayer.addChild(badge.container);
+      }
+
+      floatBarBottomY = panelY - 8;
     }
 
     // 8. Riichi Selection Banner OR Contextual Action Call Bar
@@ -3643,7 +4079,12 @@ export function mountMahjongParlor(
         const btnW = Math.min(maxBtnW, Math.floor((fieldW - btnGap * (actions.length - 1)) / actions.length));
         const totalRowW = actions.length * btnW + (actions.length - 1) * btnGap;
         const startX = Math.round(fieldX + (fieldW - totalRowW) * 0.5);
-        const barY = floatBarBottomY - btnH;
+        const collidesTenpaiBtn =
+          tenpaiBtnBounds !== null &&
+          floatBarBottomY > tenpaiBtnBounds.y - 6 &&
+          startX + totalRowW > tenpaiBtnBounds.x - 6;
+        const barBottomY = collidesTenpaiBtn ? tenpaiBtnBounds!.y - 6 : floatBarBottomY;
+        const barY = barBottomY - btnH;
 
         actions.forEach((act, idx) => {
           const btn = createButton({
@@ -3683,7 +4124,11 @@ export function mountMahjongParlor(
       const panelW = Math.min(fieldW, count * (choiceW + choiceGap) + cancelW + 24);
       const panelH = choiceH + 34;
       const px = Math.round(fieldX + (fieldW - panelW) * 0.5);
-      const py = floatBarBottomY - panelH;
+      const collidesTenpaiBtn =
+        tenpaiBtnBounds !== null &&
+        floatBarBottomY > tenpaiBtnBounds.y - 6 &&
+        px + panelW > tenpaiBtnBounds.x - 6;
+      const py = (collidesTenpaiBtn ? tenpaiBtnBounds!.y - 6 : floatBarBottomY) - panelH;
 
       const pBg = new Graphics();
       pBg
@@ -3857,6 +4302,8 @@ export function mountMahjongParlor(
           lastDiscardRef = { seat: restored.lastEvent.seat, discardIndex: dSeat.discards.length - 1 };
         }
       }
+      // Static restore from saved match should not trigger draw-entry animation
+      lastObservedDrawnTileId = restored.seats[0]?.drawnTile?.id ?? null;
       scheduleNextStepFromState(performance.now(), false);
     } catch (err) {
       console.error('[mahjong-parlor] failed to restore active match:', err);
@@ -3876,6 +4323,8 @@ export function mountMahjongParlor(
         height: nextViewport.height,
         inset: { ...nextViewport.inset },
       };
+      resetHandAnimations(true);
+      lastHandTileX.clear();
       rebuildAll();
       opts.markDirty();
     },
@@ -3945,6 +4394,13 @@ export function mountMahjongParlor(
         // 4. Animate & expire dynamic cut-in VFX
         if (cutIn) {
           if (animateCutIn(now)) {
+            dirty = true;
+          }
+        }
+
+        // 4b. Animate player hand draw-entry & tedashi auto-sort insertion
+        if (drawAnim || sortAnim) {
+          if (applyHandAnimations(now)) {
             dirty = true;
           }
         }
@@ -4047,6 +4503,12 @@ export function mountMahjongParlor(
         if (riichiSelectMode) {
           riichiSelectMode = false;
           selectedTileId = null;
+          rebuildScreen();
+          opts.markDirty();
+          return true;
+        }
+        if (tenpaiPanelOpen) {
+          tenpaiPanelOpen = false;
           rebuildScreen();
           opts.markDirty();
           return true;

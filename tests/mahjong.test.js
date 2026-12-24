@@ -685,6 +685,147 @@ test('tsumogiri, riichi, discard/riichi furiten, calls (chi/pon/ankan/daiminkan)
   }
 });
 
+test('WaitHint exposes han/limitTier/yakumanCount, honors assumeRiichi preview, and getDiscardTenpaiHints maps tenpai discards', () => {
+  const base4 = createMahjongMatch({ mode: '4p', length: 'east', opponents: opponents4p, seed: 11 }).serialize();
+
+  // 1. Closed yaku-less tenpai: assumeRiichi=false -> hasYaku:false/han:0; assumeRiichi=true -> riichi (1 han) or doubleRiichi (2 han), without leaking ura-dora
+  {
+    const snap = structuredClone(base4);
+    snap.doraIndicators = [31]; // dora = Hatsu(32), not in hand/waits
+    snap.uraDoraIndicators = [26]; // ura-dora = 1s(18), must NOT leak into preview han
+    snap.isFirstGoAround = [false, false, false, false];
+    snap.seats[0].hand = tilesOf([0, 1, 2, 12, 13, 14, 24, 25, 26, 19, 20, 27, 27], [], 0);
+    snap.seats[0].drawnTile = { id: 13, type: 33 };
+    const match = deserializeMahjongMatch(validateMahjongSnapshot(snap));
+
+    const noRiichi = match.getWaitHintsForDiscard(0, 13, false);
+    assert.deepEqual(noRiichi.map((h) => h.tile), [18, 21]);
+    for (const h of noRiichi) {
+      assert.equal(h.hasYaku, false);
+      assert.equal(h.han, 0);
+      assert.equal(h.limitTier, 'none');
+      assert.equal(h.yakumanCount, 0);
+    }
+
+    const withRiichi = match.getWaitHintsForDiscard(0, 13, true);
+    assert.deepEqual(withRiichi.map((h) => h.tile), [18, 21]);
+    for (const h of withRiichi) {
+      assert.equal(h.hasYaku, true);
+      assert.equal(h.han, 1);
+      assert.equal(h.limitTier, 'none');
+      assert.equal(h.yakumanCount, 0);
+    }
+
+    // First uninterrupted go-around previews double riichi (2 han)
+    const doubleSnap = structuredClone(snap);
+    doubleSnap.isFirstGoAround = [true, true, true, true];
+    doubleSnap.anyCallMade = false;
+    const doubleMatch = deserializeMahjongMatch(validateMahjongSnapshot(doubleSnap));
+    const withDoubleRiichi = doubleMatch.getWaitHintsForDiscard(0, 13, true);
+    assert.deepEqual(withDoubleRiichi.map((h) => h.tile), [18, 21]);
+    for (const h of withDoubleRiichi) {
+      assert.equal(h.hasYaku, true);
+      assert.equal(h.han, 2);
+      assert.equal(h.limitTier, 'none');
+      assert.equal(h.yakumanCount, 0);
+    }
+  }
+
+  // 2. Limit tiers (haneman / baiman) and yakuman / doubleYakuman accuracy
+  {
+    // 111m 444m 777m 99m EE (dealer East round): 9m wait = 7 han (haneman), E wait = 9 han (baiman)
+    const highSnap = structuredClone(base4);
+    highSnap.doraIndicators = [31]; // dora = Hatsu(32)
+    highSnap.seats[0].hand = tilesOf([0, 0, 0, 3, 3, 3, 6, 6, 6, 8, 8, 27, 27], [], 0);
+    highSnap.seats[0].drawnTile = null;
+    const highMatch = deserializeMahjongMatch(validateMahjongSnapshot(highSnap));
+    const hints = highMatch.getCurrentWaitHints(0);
+    assert.deepEqual(hints.map((h) => h.tile), [8, 27]);
+    assert.equal(hints[0].hasYaku, true);
+    assert.equal(hints[0].han, 7);
+    assert.equal(hints[0].limitTier, 'haneman');
+    assert.equal(hints[0].yakumanCount, 0);
+    assert.equal(hints[1].hasYaku, true);
+    assert.equal(hints[1].han, 9);
+    assert.equal(hints[1].limitTier, 'baiman');
+    assert.equal(hints[1].yakumanCount, 0);
+
+    // Kokushi single-wait (1x yakuman) & 13-wait (2x doubleYakuman)
+    const kokushi1Snap = structuredClone(base4);
+    kokushi1Snap.seats[0].hand = tilesOf([0, 0, 8, 9, 17, 18, 26, 27, 28, 29, 30, 31, 32], [], 0);
+    kokushi1Snap.seats[0].drawnTile = null;
+    const k1Hints = deserializeMahjongMatch(validateMahjongSnapshot(kokushi1Snap)).getCurrentWaitHints(0);
+    assert.equal(k1Hints.length, 1);
+    assert.equal(k1Hints[0].tile, 33);
+    assert.equal(k1Hints[0].hasYaku, true);
+    assert.equal(k1Hints[0].han, 13);
+    assert.equal(k1Hints[0].limitTier, 'yakuman');
+    assert.equal(k1Hints[0].yakumanCount, 1);
+
+    const kokushi13Snap = structuredClone(base4);
+    kokushi13Snap.seats[0].hand = tilesOf([0, 8, 9, 17, 18, 26, 27, 28, 29, 30, 31, 32, 33], [], 0);
+    kokushi13Snap.seats[0].drawnTile = null;
+    const k13Hints = deserializeMahjongMatch(validateMahjongSnapshot(kokushi13Snap)).getCurrentWaitHints(0);
+    assert.equal(k13Hints.length, 13);
+    for (const h of k13Hints) {
+      assert.equal(h.hasYaku, true);
+      assert.equal(h.han, 26);
+      assert.equal(h.limitTier, 'doubleYakuman');
+      assert.equal(h.yakumanCount, 2);
+    }
+  }
+
+  // 3. getDiscardTenpaiHints maps all tenpai discard types, prefers discarding non-red over red 5, and honors assumeRiichi
+  {
+    const snap = structuredClone(base4);
+    snap.doraIndicators = [32]; // dora = Chun(33), not in hand/waits
+    snap.uraDoraIndicators = [30]; // ura-dora = East(27)
+    snap.isFirstGoAround = [false, false, false, false];
+    // 123m 123p 123s 0p(id:9,red) 5p(id:10) 6p 7p + drawn Haku(id:13)
+    snap.seats[0].hand = tilesOf([0, 1, 2, 9, 10, 11, 18, 19, 20, 13, 13, 14, 15], [9], 0);
+    snap.seats[0].drawnTile = { id: 13, type: 31 };
+    const match = deserializeMahjongMatch(validateMahjongSnapshot(snap));
+
+    const tenpaiMap = match.getDiscardTenpaiHints(0);
+    assert.deepEqual([...tenpaiMap.keys()].sort((a, b) => a - b), [13, 31]);
+
+    // Discarding 5p prefers non-red (id:10) -> keeps red 5p -> Sanshoku(2) + Aka(1) = 3 han
+    const hintsCut5p = tenpaiMap.get(13);
+    assert.ok(hintsCut5p);
+    assert.deepEqual(hintsCut5p.map((h) => h.tile), [31]);
+    assert.equal(hintsCut5p[0].hasYaku, true);
+    assert.equal(hintsCut5p[0].han, 3);
+    assert.equal(hintsCut5p[0].limitTier, 'none');
+    assert.equal(hintsCut5p[0].yakumanCount, 0);
+
+    // Explicitly querying red 5p discard (id:9) drops akaDora -> Sanshoku(2) = 2 han
+    const hintsCutRed5p = match.getWaitHintsForDiscard(0, 9);
+    assert.deepEqual(hintsCutRed5p.map((h) => h.tile), [31]);
+    assert.equal(hintsCutRed5p[0].han, 2);
+
+    // Discarding Haku(31) -> waits 5p(13) & 8p(16), both Sanshoku(2) + Pinfu(1) + Aka(1) = 4 han
+    const hintsCutHaku = tenpaiMap.get(31);
+    assert.ok(hintsCutHaku);
+    assert.deepEqual(hintsCutHaku.map((h) => h.tile), [13, 16]);
+    for (const h of hintsCutHaku) {
+      assert.equal(h.hasYaku, true);
+      assert.equal(h.han, 4);
+      assert.equal(h.limitTier, 'none');
+      assert.equal(h.yakumanCount, 0);
+    }
+
+    // With assumeRiichi=true: cut 5p becomes 4 han 40 fu (mangan), cut Haku becomes 5 han (mangan)
+    const riichiMap = match.getDiscardTenpaiHints(0, true);
+    assert.deepEqual([...riichiMap.keys()].sort((a, b) => a - b), [13, 31]);
+    assert.equal(riichiMap.get(13)[0].han, 4);
+    assert.equal(riichiMap.get(13)[0].limitTier, 'mangan');
+    for (const h of riichiMap.get(31)) {
+      assert.equal(h.han, 5);
+      assert.equal(h.limitTier, 'mangan');
+    }
+  }
+});
+
 // ---------------------------------------------------------------------------
 // 4. Character Pool (15 Manager Roles & Gender Response)
 // ---------------------------------------------------------------------------
