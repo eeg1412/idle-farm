@@ -105,7 +105,8 @@ const MELD_START_RIGHT_X = 7.42;
 const MELD_BOTTOM_Z = 7.62;
 const MELD_TILE_GAP = 0.024;
 const MELD_GROUP_GAP = 0.20;
-const KITA_CENTER_Z = 6.25;
+const KITA_CENTER_Z = 6.95; // outer corner when no melds (z: 6.51..7.39), well clear of 45° corner avatars
+const KITA_WITH_MELD_CENTER_Z = 6.26; // sits cleanly inside meld row (6.70 < meld inner edge 6.74)
 
 // Drop animation & latest discard glow timing
 const DROP_ANIM_MS = 150;
@@ -1836,7 +1837,7 @@ export class MahjongTable3DScene {
         const meldLeftEdge = this.buildSeatMelds(seatGroup, seat.melds, state.highlightType);
         this.buildSeatStandingHand(seatGroup, seat.concealedCount, seat.hasDrawnTile, meldLeftEdge);
         if (seat.kita.length > 0) {
-          this.buildSeatKita(seatGroup, seat.kita, state.highlightType);
+          this.buildSeatKita(seatGroup, seat.kita, state.highlightType, seat.melds.length > 0);
         }
       }
 
@@ -2035,14 +2036,16 @@ export class MahjongTable3DScene {
     seatGroup: T.Group,
     kita: readonly TileInstance[],
     highlightType: TileType | null,
+    hasMelds: boolean,
   ): void {
+    const kitaZ = hasMelds ? KITA_WITH_MELD_CENTER_Z : KITA_CENTER_Z;
     let cursorRightX = MELD_START_RIGHT_X;
     for (let i = 0; i < kita.length; i++) {
       const tile = kita[i];
       const highlighted = highlightType !== null && tile.type === highlightType;
       const tileGroup = this.createFlatTileGroup(tile.type, tile.red, false, highlighted);
       const cx = cursorRightX - TILE_W * 0.5;
-      tileGroup.position.set(cx, 0, KITA_CENTER_Z);
+      tileGroup.position.set(cx, 0, kitaZ);
       seatGroup.add(tileGroup);
       cursorRightX -= TILE_W + MELD_TILE_GAP;
     }
@@ -2080,11 +2083,11 @@ export class MahjongTable3DScene {
       fitPoints = PORTRAIT_FIT_POINTS;
     } else {
       // Landscape (aspect >= 1.0 && width >= 680): Majsoul 16:9 close steep-pitch full-bleed framing
-      // Allows near felt edge to extend naturally behind self hand while keeping self 3rd river above hand
+      // Allows near felt edge to extend naturally behind self hand while keeping self 4th river above raised hand
       pitchDeg = 51.5;
       fovDeg = 35.0;
       const baseTop = topReserved * 0.45;
-      const baseBottom = height - Math.round(bottomReserved * 0.62);
+      const baseBottom = height - Math.round(bottomReserved * 0.78);
       const effAvailH = Math.max(1, baseBottom - baseTop);
       const marginX = Math.max(8, effAvailW * 0.03);
       const marginY = Math.max(4, effAvailH * 0.015);
