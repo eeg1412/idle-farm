@@ -2763,38 +2763,114 @@ export function mountMahjongParlor(
     return { container: root, width: plateW, height: plateH + 4 + Math.ceil(topTileH * rScale) };
   }
 
+  type SpeechBubbleLayout = {
+    x: number;
+    y: number;
+    align: 'left' | 'right' | 'center';
+    tailDir?: 'up' | 'left' | 'right';
+    tailTargetX?: number;
+    tailTargetY?: number;
+    maxW?: number;
+  };
+
   function buildSpeechBubble(
     seatIdx: number,
     text: string,
-    anchorX: number,
-    anchorY: number,
-    align: 'left' | 'right' | 'center',
-    maxW: number,
+    layout: SpeechBubbleLayout,
+    isPortrait: boolean,
+    clampMinY: number,
+    clampMaxY: number,
   ): Container {
     const bubble = new Container();
     bubble.eventMode = 'none';
 
-    const txt = makeText(text, 12, MJ_PALETTE.bubbleInk, {
-      wordWrapWidth: maxW - 20,
+    const fontSize = isPortrait ? 11 : 12;
+    const padX = isPortrait ? 9 : 10;
+    const padY = isPortrait ? 5 : 6;
+    const maxW = Math.max(76, layout.maxW ?? (isPortrait ? 180 : 200));
+
+    const txt = makeText(text, fontSize, MJ_PALETTE.bubbleInk, {
+      wordWrapWidth: Math.max(48, maxW - padX * 2),
       bold: false,
     });
-    const bw = Math.min(maxW, Math.ceil(txt.width + 20));
-    const bh = Math.ceil(txt.height + 14);
+    const bw = Math.max(36, Math.min(maxW, Math.ceil(txt.width + padX * 2)));
+    const bh = Math.max(24, Math.ceil(txt.height + padY * 2));
 
-    let bx = align === 'left' ? anchorX : align === 'right' ? anchorX - bw : Math.round(anchorX - bw * 0.5);
-    let by = anchorY;
-    bx = Math.max(viewport.inset.left + 8, Math.min(viewport.width - viewport.inset.right - bw - 8, bx));
-    by = Math.max(viewport.inset.top + 48, Math.min(viewport.height - viewport.inset.bottom - bh - 120, by));
+    const rawBx =
+      layout.align === 'left'
+        ? layout.x
+        : layout.align === 'right'
+          ? layout.x - bw
+          : Math.round(layout.x - bw * 0.5);
+    const minX = viewport.inset.left + 8;
+    const maxX = Math.max(minX, viewport.width - viewport.inset.right - bw - 8);
+    const bx = Math.max(minX, Math.min(maxX, rawBx));
+
+    const minY = clampMinY;
+    const maxY = Math.max(minY, clampMaxY - bh);
+    const by = Math.max(minY, Math.min(maxY, layout.y));
 
     bubble.position.set(bx, by);
 
+    const radius = 9;
     const bg = new Graphics();
-    bg.roundRect(0, 0, bw, bh, 10)
-      .fill({ color: MJ_PALETTE.bubbleBg, alpha: 0.96 })
-      .stroke({ color: MJ_PALETTE.bubbleBorder, width: 1.6 });
+    // Subtle grounding shadow
+    bg.roundRect(0, 1.5, bw, bh, radius).fill({ color: 0x0d0804, alpha: 0.18 });
+    // Soft ivory body + warm pale-gold border
+    bg.roundRect(0, 0, bw, bh, radius)
+      .fill({ color: MJ_PALETTE.bubbleBg, alpha: 0.94 })
+      .stroke({ color: MJ_PALETTE.bubbleBorder, width: 1.4, alpha: 0.92 });
+
+    // Delicate triangular pointer aimed at the speaker's avatar
+    const tailLen = 6;
+    const tailHalf = 4.5;
+    if (layout.tailDir === 'up') {
+      const minTx = Math.min(bw * 0.5, radius + tailHalf);
+      const maxTx = Math.max(bw * 0.5, bw - radius - tailHalf);
+      const rawTx =
+        layout.tailTargetX !== undefined ? Math.round(layout.tailTargetX - bx) : Math.round(bw * 0.5);
+      const tx = Math.max(minTx, Math.min(maxTx, rawTx));
+      bg.poly([tx - tailHalf, 1.4, tx + tailHalf, 1.4, tx, -tailLen], true).fill({
+        color: MJ_PALETTE.bubbleBg,
+        alpha: 0.94,
+      });
+      bg.moveTo(tx - tailHalf, 0)
+        .lineTo(tx, -tailLen)
+        .lineTo(tx + tailHalf, 0)
+        .stroke({ color: MJ_PALETTE.bubbleBorder, width: 1.4, alpha: 0.92 });
+    } else if (layout.tailDir === 'left') {
+      const minTy = Math.min(bh * 0.5, radius + tailHalf);
+      const maxTy = Math.max(bh * 0.5, bh - radius - tailHalf);
+      const rawTy =
+        layout.tailTargetY !== undefined ? Math.round(layout.tailTargetY - by) : Math.round(bh * 0.5);
+      const ty = Math.max(minTy, Math.min(maxTy, rawTy));
+      bg.poly([1.4, ty - tailHalf, 1.4, ty + tailHalf, -tailLen, ty], true).fill({
+        color: MJ_PALETTE.bubbleBg,
+        alpha: 0.94,
+      });
+      bg.moveTo(0, ty - tailHalf)
+        .lineTo(-tailLen, ty)
+        .lineTo(0, ty + tailHalf)
+        .stroke({ color: MJ_PALETTE.bubbleBorder, width: 1.4, alpha: 0.92 });
+    } else if (layout.tailDir === 'right') {
+      const minTy = Math.min(bh * 0.5, radius + tailHalf);
+      const maxTy = Math.max(bh * 0.5, bh - radius - tailHalf);
+      const rawTy =
+        layout.tailTargetY !== undefined ? Math.round(layout.tailTargetY - by) : Math.round(bh * 0.5);
+      const ty = Math.max(minTy, Math.min(maxTy, rawTy));
+      bg.poly([bw - 1.4, ty - tailHalf, bw - 1.4, ty + tailHalf, bw + tailLen, ty], true).fill({
+        color: MJ_PALETTE.bubbleBg,
+        alpha: 0.94,
+      });
+      bg.moveTo(bw, ty - tailHalf)
+        .lineTo(bw + tailLen, ty)
+        .lineTo(bw, ty + tailHalf)
+        .stroke({ color: MJ_PALETTE.bubbleBorder, width: 1.4, alpha: 0.92 });
+    }
+
     bubble.addChild(bg);
 
-    txt.position.set(10, 7);
+    txt.position.set(padX, padY);
     bubble.addChild(txt);
 
     speechBubbleNodes.set(seatIdx, bubble);
@@ -2857,312 +2933,58 @@ export function mountMahjongParlor(
   function build3DOpponentPlate(
     seat: SeatState,
     seatIdx: number,
-    variant: 'landscapeSide' | 'landscapeTop' | 'portraitSide' | 'portraitTop',
+    isPortrait: boolean,
     isTurn: boolean,
-    fieldW: number,
-  ): { container: Container; width: number; height: number } {
+  ): {
+    container: Container;
+    width: number;
+    height: number;
+    avatarX: number;
+    avatarY: number;
+    avatarSize: number;
+    avatarCenterX: number;
+    avatarCenterY: number;
+  } {
     const root = new Container();
     root.eventMode = 'none';
     const profile = seat.profile;
     const expr: MahjongExpression = seatExpressions.get(seatIdx) ?? 'smile';
     const nameStr = seatDisplayName(seat);
-    const hasBadges = seat.isRiichi || seat.kita.length > 0;
-    const borderCol = isTurn
-      ? MJ_PALETTE.goldBright
-      : seat.isRiichi
-        ? MJ_PALETTE.crimson
-        : profile
-          ? STYLE_COLORS[profile.style]
-          : MJ_PALETTE.goldMuted;
 
-    if (variant === 'portraitSide') {
-      // Compact vertical side nameplate (62–70px × 78–86px) flush to screen edge
-      const plateW = Math.max(62, Math.min(70, Math.round(fieldW * 0.185)));
-      const plateH = hasBadges ? 86 : 78;
-      const pSize = 36;
-
-      const bg = new Graphics();
-      bg.roundRect(0, 0, plateW, plateH, 9)
-        .fill({ color: MJ_PALETTE.panelBg, alpha: 0.86 })
-        .stroke({
-          color: isTurn ? MJ_PALETTE.goldBright : seat.isRiichi ? MJ_PALETTE.crimson : MJ_PALETTE.goldMuted,
-          width: isTurn ? 2 : 1.15,
-        });
-      root.addChild(bg);
-
-      if (isTurn) {
-        const turnPulse = new Graphics();
-        turnPulse
-          .roundRect(-2, -2, plateW + 4, plateH + 4, 11)
-          .stroke({ color: MJ_PALETTE.goldBright, width: 2, alpha: 0.78 });
-        root.addChild(turnPulse);
-        pulseNodes.push(turnPulse);
-      }
-
-      if (profile) {
-        const portrait = createPortraitFrame({
-          size: pSize,
-          role: profile.role,
-          gender: profile.gender,
-          expression: expr,
-          portraitTexture: opts.portraitTexture,
-          shape: 'rounded',
-          borderColor: borderCol,
-          borderWidth: 1.8,
-        });
-        portrait.position.set(Math.round((plateW - pSize) * 0.5), 4);
-        root.addChild(portrait);
-      }
-
-      const wPill = createPill(
-        windLabel(seat.seatWind),
-        seat.seatWind === 0 ? MJ_PALETTE.crimsonDark : MJ_PALETTE.goldDark,
-        MJ_PALETTE.goldBright,
-        { borderColor: MJ_PALETTE.gold, fontSize: 8.5, height: 14, padX: 3.5 },
-      );
-      const nameNode = makeText(nameStr, 9.5, MJ_PALETTE.ivory, { bold: true });
-      const maxNameW = Math.max(20, plateW - wPill.width - 9);
-      if (nameNode.width > maxNameW) nameNode.scale.set(maxNameW / nameNode.width);
-      const row1W = wPill.width + 2 + nameNode.width;
-      const row1X = Math.max(3, Math.round((plateW - row1W) * 0.5));
-      wPill.container.position.set(row1X, 43);
-      nameNode.position.set(row1X + wPill.width + 2, 43 + Math.round((14 - nameNode.height) * 0.5));
-      root.addChild(wPill.container);
-      root.addChild(nameNode);
-
-      const scoreNode = makeText(formatPoints(seat.score), 10, MJ_PALETTE.goldBright, {
-        bold: true,
-        anchorX: 0.5,
-      });
-      if (scoreNode.width > plateW - 6) scoreNode.scale.set((plateW - 6) / scoreNode.width);
-      scoreNode.position.set(plateW * 0.5, 59);
-      root.addChild(scoreNode);
-
-      if (hasBadges) {
-        const pills: Array<{ container: Container; width: number }> = [];
-        if (seat.isRiichi) {
-          pills.push(
-            createPill(t('mahjong.table.riichiBadge'), MJ_PALETTE.crimson, MJ_PALETTE.goldBright, {
-              fontSize: 8,
-              height: 12,
-              padX: 3,
-              maxWidth: seat.kita.length > 0 ? Math.floor((plateW - 8) * 0.54) : plateW - 6,
-            }),
-          );
-        }
-        if (seat.kita.length > 0) {
-          pills.push(
-            createPill(
-              `${t('mahjong.table.kita')}×${seat.kita.length}`,
-              MJ_PALETTE.cyan,
-              MJ_PALETTE.ivory,
-              { fontSize: 8, height: 12, padX: 3, maxWidth: Math.floor((plateW - 8) * 0.5) },
-            ),
-          );
-        }
-        const totalPW = pills.reduce((acc, p) => acc + p.width, 0) + Math.max(0, pills.length - 1) * 2;
-        let px = Math.max(3, Math.round((plateW - totalPW) * 0.5));
-        for (const p of pills) {
-          p.container.position.set(px, 72);
-          root.addChild(p.container);
-          px += p.width + 2;
-        }
-      }
-
-      return { container: root, width: plateW, height: plateH };
-    }
-
-    if (variant === 'portraitTop') {
-      // Sleek horizontal top strip for 4P portrait
-      const plateW = Math.min(182, Math.max(144, Math.round(fieldW * 0.48)));
-      const plateH = 38;
-      const pSize = 30;
-
-      const bg = new Graphics();
-      bg.roundRect(0, 0, plateW, plateH, 9)
-        .fill({ color: MJ_PALETTE.panelBg, alpha: 0.86 })
-        .stroke({
-          color: isTurn ? MJ_PALETTE.goldBright : seat.isRiichi ? MJ_PALETTE.crimson : MJ_PALETTE.goldMuted,
-          width: isTurn ? 1.8 : 1.1,
-        });
-      root.addChild(bg);
-
-      if (isTurn) {
-        const turnPulse = new Graphics();
-        turnPulse
-          .roundRect(-2, -2, plateW + 4, plateH + 4, 11)
-          .stroke({ color: MJ_PALETTE.goldBright, width: 1.8, alpha: 0.78 });
-        root.addChild(turnPulse);
-        pulseNodes.push(turnPulse);
-      }
-
-      if (profile) {
-        const portrait = createPortraitFrame({
-          size: pSize,
-          role: profile.role,
-          gender: profile.gender,
-          expression: expr,
-          portraitTexture: opts.portraitTexture,
-          shape: 'rounded',
-          borderColor: borderCol,
-          borderWidth: 1.6,
-        });
-        portrait.position.set(4, 4);
-        root.addChild(portrait);
-      }
-
-      const infoX = pSize + 9;
-      const infoW = Math.max(48, plateW - infoX - 5);
-      const wPill = createPill(
-        windLabel(seat.seatWind),
-        seat.seatWind === 0 ? MJ_PALETTE.crimsonDark : MJ_PALETTE.goldDark,
-        MJ_PALETTE.goldBright,
-        { borderColor: MJ_PALETTE.gold, fontSize: 8.5, height: 14, padX: 3.5 },
-      );
-      wPill.container.position.set(infoX, 4);
-      root.addChild(wPill.container);
-
-      const nameNode = makeText(nameStr, 10.5, MJ_PALETTE.ivory, { bold: true });
-      const maxNameW = Math.max(24, infoW - wPill.width - 4);
-      if (nameNode.width > maxNameW) nameNode.scale.set(maxNameW / nameNode.width);
-      nameNode.position.set(infoX + wPill.width + 4, 4 + Math.round((14 - nameNode.height) * 0.5));
-      root.addChild(nameNode);
-
-      const scoreNode = makeText(formatPoints(seat.score), 10.5, MJ_PALETTE.goldBright, { bold: true });
-      const maxScoreW = hasBadges ? Math.max(36, infoW - 36) : infoW;
-      if (scoreNode.width > maxScoreW) scoreNode.scale.set(maxScoreW / scoreNode.width);
-      scoreNode.position.set(infoX, 20);
-      root.addChild(scoreNode);
-
-      if (hasBadges) {
-        let bx = infoX + Math.ceil(scoreNode.width) + 4;
-        if (seat.isRiichi && bx + 22 <= plateW - 4) {
-          const rPill = createPill(t('mahjong.table.riichiBadge'), MJ_PALETTE.crimson, MJ_PALETTE.goldBright, {
-            fontSize: 8,
-            height: 13,
-            padX: 3.5,
-            maxWidth: Math.max(22, plateW - bx - 4),
-          });
-          rPill.container.position.set(bx, 21);
-          root.addChild(rPill.container);
-          bx += rPill.width + 2;
-        }
-        if (seat.kita.length > 0 && bx + 20 <= plateW - 4) {
-          const kPill = createPill(
-            `${t('mahjong.table.kita')}×${seat.kita.length}`,
-            MJ_PALETTE.cyan,
-            MJ_PALETTE.ivory,
-            { fontSize: 8, height: 13, padX: 3, maxWidth: Math.max(20, plateW - bx - 4) },
-          );
-          kPill.container.position.set(bx, 21);
-          root.addChild(kPill.container);
-        }
-      }
-
-      return { container: root, width: plateW, height: plateH };
-    }
-
-    if (variant === 'landscapeTop') {
-      // Mahjong Soul style upper-right horizontal nameplate (52–56px avatar + compact dark tag)
-      const compactTop = viewport.width < 920;
-      const pSize = compactTop ? 52 : 56;
-      const plateW = compactTop ? 170 : 188;
-      const plateH = pSize + 8;
-
-      const bg = new Graphics();
-      bg.roundRect(0, 0, plateW, plateH, 10)
-        .fill({ color: MJ_PALETTE.panelBg, alpha: 0.84 })
-        .stroke({
-          color: isTurn ? MJ_PALETTE.goldBright : seat.isRiichi ? MJ_PALETTE.crimson : MJ_PALETTE.goldMuted,
-          width: isTurn ? 2 : 1.2,
-        });
-      root.addChild(bg);
-
-      if (isTurn) {
-        const turnPulse = new Graphics();
-        turnPulse
-          .roundRect(-2.5, -2.5, plateW + 5, plateH + 5, 12)
-          .stroke({ color: MJ_PALETTE.goldBright, width: 2.2, alpha: 0.8 });
-        root.addChild(turnPulse);
-        pulseNodes.push(turnPulse);
-      }
-
-      if (profile) {
-        const portrait = createPortraitFrame({
-          size: pSize,
-          role: profile.role,
-          gender: profile.gender,
-          expression: expr,
-          portraitTexture: opts.portraitTexture,
-          shape: 'rounded',
-          borderColor: borderCol,
-          borderWidth: 2.2,
-        });
-        portrait.position.set(4, 4);
-        root.addChild(portrait);
-      }
-
-      const infoX = pSize + 10;
-      const infoW = Math.max(56, plateW - infoX - 6);
-      const wPill = createPill(
-        windLabel(seat.seatWind),
-        seat.seatWind === 0 ? MJ_PALETTE.crimsonDark : MJ_PALETTE.goldDark,
-        MJ_PALETTE.goldBright,
-        { borderColor: MJ_PALETTE.gold, fontSize: 10, height: 17, padX: 4.5 },
-      );
-      wPill.container.position.set(infoX, 6);
-      root.addChild(wPill.container);
-
-      const nameNode = makeText(nameStr, 12, MJ_PALETTE.ivory, { bold: true });
-      const maxNameW = Math.max(30, infoW - wPill.width - 5);
-      if (nameNode.width > maxNameW) nameNode.scale.set(maxNameW / nameNode.width);
-      nameNode.position.set(infoX + wPill.width + 5, 6 + Math.round((17 - nameNode.height) * 0.5));
-      root.addChild(nameNode);
-
-      const scoreNode = makeText(formatPoints(seat.score), 12.5, MJ_PALETTE.goldBright, { bold: true });
-      if (scoreNode.width > infoW) scoreNode.scale.set(infoW / scoreNode.width);
-      scoreNode.position.set(infoX, hasBadges ? 25 : 29);
-      root.addChild(scoreNode);
-
-      if (hasBadges) {
-        let bx = infoX;
-        const by = plateH - 18;
-        if (seat.isRiichi) {
-          const rPill = createPill(t('mahjong.table.riichiBadge'), MJ_PALETTE.crimson, MJ_PALETTE.goldBright, {
-            fontSize: 9,
-            height: 15,
-            padX: 4.5,
-          });
-          rPill.container.position.set(bx, by);
-          root.addChild(rPill.container);
-          bx += rPill.width + 4;
-        }
-        if (seat.kita.length > 0 && bx + 24 <= plateW - 4) {
-          const kPill = createPill(
-            `${t('mahjong.table.kita')}×${seat.kita.length}`,
-            MJ_PALETTE.cyan,
-            MJ_PALETTE.ivory,
-            { fontSize: 9, height: 15, padX: 4, maxWidth: Math.max(24, plateW - bx - 4) },
-          );
-          kPill.container.position.set(bx, by);
-          root.addChild(kPill.container);
-        }
-      }
-
-      return { container: root, width: plateW, height: plateH };
-    }
-
-    // 'landscapeSide': Mahjong Soul style clean avatar (56px) + compact translucent dark tag below
-    const pSize = viewport.width < 920 ? 52 : 56;
-    const plateW = viewport.width < 920 ? 96 : 104;
+    // Minimalist frameless 3D opponent badge (no heavy dark box, no redundant score/wind/riichi pills):
+    // - Default: refined thin gold portrait border
+    // - isTurn: warm-gold breathing glow ring around avatar frame
+    // - seat.isRiichi: soft crimson thin border on avatar frame
+    const pSize = isPortrait ? 42 : 52;
+    const plateW = isPortrait ? 60 : 72;
     const avatarX = Math.round((plateW - pSize) * 0.5);
-    const avatarY = 3;
+    const avatarY = 2;
+    const nameGap = isPortrait ? 2 : 3;
+    const nameFont = isPortrait ? 11 : 12;
+
+    const softCrimson = 0xe04a42;
+    const avatarBorderCol = seat.isRiichi
+      ? softCrimson
+      : isTurn
+        ? MJ_PALETTE.goldBright
+        : MJ_PALETTE.gold;
+    const avatarBorderW = isTurn
+      ? isPortrait
+        ? 2.2
+        : 2.4
+      : seat.isRiichi
+        ? isPortrait
+          ? 2.0
+          : 2.2
+        : isPortrait
+          ? 1.8
+          : 2.0;
 
     if (isTurn) {
       const turnPulse = new Graphics();
       turnPulse
-        .roundRect(avatarX - 3.5, avatarY - 3.5, pSize + 7, pSize + 7, 13)
-        .stroke({ color: MJ_PALETTE.goldBright, width: 2.4, alpha: 0.85 });
+        .roundRect(avatarX - 3, avatarY - 3, pSize + 6, pSize + 6, isPortrait ? 10.5 : 12.5)
+        .stroke({ color: MJ_PALETTE.goldBright, width: isPortrait ? 2.2 : 2.5, alpha: 0.9 });
       root.addChild(turnPulse);
       pulseNodes.push(turnPulse);
     }
@@ -3170,8 +2992,8 @@ export function mountMahjongParlor(
     if (profile) {
       const avatarShadow = new Graphics();
       avatarShadow
-        .roundRect(avatarX - 1, avatarY - 1, pSize + 2, pSize + 2, 11)
-        .fill({ color: MJ_PALETTE.bgDark, alpha: 0.58 });
+        .roundRect(avatarX - 1, avatarY + 1, pSize + 2, pSize + 2, isPortrait ? 9 : 11)
+        .fill({ color: 0x060b08, alpha: 0.36 });
       root.addChild(avatarShadow);
 
       const portrait = createPortraitFrame({
@@ -3181,80 +3003,39 @@ export function mountMahjongParlor(
         expression: expr,
         portraitTexture: opts.portraitTexture,
         shape: 'rounded',
-        borderColor: borderCol,
-        borderWidth: 2.4,
+        borderColor: avatarBorderCol,
+        borderWidth: avatarBorderW,
       });
       portrait.position.set(avatarX, avatarY);
       root.addChild(portrait);
     }
 
-    const tagY = avatarY + pSize + 4;
-    const tagH = hasBadges ? 53 : 37;
-    const tagBg = new Graphics();
-    tagBg
-      .roundRect(0, tagY, plateW, tagH, 8)
-      .fill({ color: MJ_PALETTE.panelBg, alpha: 0.84 })
-      .stroke({
-        color: isTurn ? MJ_PALETTE.goldBright : seat.isRiichi ? MJ_PALETTE.crimson : MJ_PALETTE.goldMuted,
-        width: isTurn ? 1.8 : 1.15,
-      });
-    root.addChild(tagBg);
-
-    const wPill = createPill(
-      windLabel(seat.seatWind),
-      seat.seatWind === 0 ? MJ_PALETTE.crimsonDark : MJ_PALETTE.goldDark,
-      MJ_PALETTE.goldBright,
-      { borderColor: MJ_PALETTE.gold, fontSize: 9.5, height: 15, padX: 4 },
-    );
-    const nameNode = makeText(nameStr, 11, MJ_PALETTE.ivory, { bold: true });
-    const maxNameW = Math.max(28, plateW - wPill.width - 11);
-    if (nameNode.width > maxNameW) nameNode.scale.set(maxNameW / nameNode.width);
-    const row1W = wPill.width + 3 + nameNode.width;
-    const row1X = Math.max(4, Math.round((plateW - row1W) * 0.5));
-    wPill.container.position.set(row1X, tagY + 3);
-    nameNode.position.set(row1X + wPill.width + 3, tagY + 3 + Math.round((15 - nameNode.height) * 0.5));
-    root.addChild(wPill.container);
-    root.addChild(nameNode);
-
-    const scoreNode = makeText(formatPoints(seat.score), 11.5, MJ_PALETTE.goldBright, {
+    const nameNode = makeText(nameStr, nameFont, MJ_PALETTE.ivory, {
       bold: true,
       anchorX: 0.5,
+      strokeColor: 0x120b05,
+      strokeWidth: 3,
     });
-    if (scoreNode.width > plateW - 8) scoreNode.scale.set((plateW - 8) / scoreNode.width);
-    scoreNode.position.set(plateW * 0.5, tagY + 20);
-    root.addChild(scoreNode);
-
-    if (hasBadges) {
-      const pills: Array<{ container: Container; width: number }> = [];
-      if (seat.isRiichi) {
-        pills.push(
-          createPill(t('mahjong.table.riichiBadge'), MJ_PALETTE.crimson, MJ_PALETTE.goldBright, {
-            fontSize: 8.5,
-            height: 14,
-            padX: 4,
-          }),
-        );
-      }
-      if (seat.kita.length > 0) {
-        pills.push(
-          createPill(
-            `${t('mahjong.table.kita')}×${seat.kita.length}`,
-            MJ_PALETTE.cyan,
-            MJ_PALETTE.ivory,
-            { fontSize: 8.5, height: 14, padX: 4 },
-          ),
-        );
-      }
-      const totalPW = pills.reduce((acc, p) => acc + p.width, 0) + Math.max(0, pills.length - 1) * 3;
-      let bx = Math.max(4, Math.round((plateW - totalPW) * 0.5));
-      for (const p of pills) {
-        p.container.position.set(bx, tagY + 36);
-        root.addChild(p.container);
-        bx += p.width + 3;
-      }
+    const maxNameW = isPortrait ? 64 : 78;
+    if (nameNode.width > maxNameW) {
+      nameNode.scale.set(maxNameW / nameNode.width);
     }
+    const nameY = avatarY + pSize + nameGap;
+    nameNode.position.set(plateW * 0.5, nameY);
+    root.addChild(nameNode);
 
-    return { container: root, width: plateW, height: tagY + tagH };
+    const plateH = Math.ceil(nameY + nameNode.height);
+
+    return {
+      container: root,
+      width: plateW,
+      height: plateH,
+      avatarX,
+      avatarY,
+      avatarSize: pSize,
+      avatarCenterX: Math.round(avatarX + pSize * 0.5),
+      avatarCenterY: Math.round(avatarY + pSize * 0.5),
+    };
   }
 
   function buildTable(): void {
@@ -3318,43 +3099,20 @@ export function mountMahjongParlor(
       screenLayer.addChild(vignette);
     }
 
-    // 2. Top HUD Bar (Top-Left Dora + Status, Top-Right 3-Button Toolbar)
+    // 2. Top HUD Bar (Unified single-row layout for portrait & landscape)
+    // - Top-left: Dora box (label + 5 dora indicator tiles)
+    // - Top-right: 3 compact toolbar buttons (Yaku / Abandon / Exit) on the same row
+    // - 3D mode pot strip: only shown when honba > 0 or riichiSticks > 0 (inline right of Dora box,
+    //   or tucked directly underneath on the left if space is tight)
+    // - 2D fallback: retains full status pill (round, honba, wallLeft, riichiSticks)
+    const riichiIconTex = opts.uiIcon('mahjong-riichi');
     const topY = inset.top + 6;
+    const compactToolbar = W < 620;
     const doraTileW = W < 360 ? 16 : isPortrait ? 18 : 22;
     const doraTileH = Math.round(doraTileW / MAHJONG_TILE_RATIO);
-    const hudH = Math.max(34, doraTileH + 10);
-
-    const doraLabel = makeText(t('mahjong.table.dora'), isPortrait ? 10 : 11, MJ_PALETTE.goldBright, { bold: true });
-    const doraBoxW = Math.ceil(doraLabel.width) + 14 + 5 * (doraTileW + 2) + 8;
-    const doraBox = new Graphics();
-    doraBox
-      .roundRect(inset.left + 8, topY, doraBoxW, hudH, 9)
-      .fill({ color: MJ_PALETTE.panelBg, alpha: 0.88 })
-      .stroke({ color: MJ_PALETTE.goldMuted, width: 1.2 });
-    screenLayer.addChild(doraBox);
-
-    doraLabel.position.set(inset.left + 15, topY + Math.round((hudH - doraLabel.height) * 0.5));
-    screenLayer.addChild(doraLabel);
-
-    let doraX = inset.left + 15 + Math.ceil(doraLabel.width) + 7;
-    for (let i = 0; i < 5; i++) {
-      const indType = i < match.doraIndicators.length ? match.doraIndicators[i] : -1;
-      const spr = createTileSprite(atlas, indType, false, doraTileW);
-      spr.node.position.set(doraX, topY + Math.round((hudH - doraTileH) * 0.5));
-      screenLayer.addChild(spr.node);
-      if (indType >= 0 && highlightType !== null && indType === highlightType) {
-        const g = new Graphics();
-        g.roundRect(doraX, topY + Math.round((hudH - doraTileH) * 0.5), doraTileW, doraTileH, 2)
-          .fill({ color: MJ_PALETTE.cyanGlow, alpha: 0.25 })
-          .stroke({ color: MJ_PALETTE.cyanGlow, width: 1.4 });
-        screenLayer.addChild(g);
-      }
-      doraX += doraTileW + 2;
-    }
-
-    // Top-Right Toolbar: 1) Yaku Guide  2) Abandon  3) Return to Manor
-    const compactToolbar = W < 620;
+    const hudH = Math.max(34, doraTileH + 8);
     const toolBtnH = 34;
+    const toolBtnY = topY + Math.round((hudH - toolBtnH) * 0.5);
     const toolGap = compactToolbar ? 5 : 6;
     const exitBtnW = compactToolbar ? 36 : 92;
     const abandonBtnW = compactToolbar ? 48 : 66;
@@ -3376,7 +3134,7 @@ export function mountMahjongParlor(
       },
       markDirty: opts.markDirty,
     });
-    exitBtn.position.set(W - inset.right - exitBtnW - 8, topY);
+    exitBtn.position.set(W - inset.right - exitBtnW - 8, toolBtnY);
     screenLayer.addChild(exitBtn);
 
     const abandonBtn = createButton({
@@ -3398,7 +3156,7 @@ export function mountMahjongParlor(
       },
       markDirty: opts.markDirty,
     });
-    abandonBtn.position.set(exitBtn.x - abandonBtnW - toolGap, topY);
+    abandonBtn.position.set(exitBtn.x - abandonBtnW - toolGap, toolBtnY);
     screenLayer.addChild(abandonBtn);
 
     const rulesBtn = createButton({
@@ -3418,49 +3176,168 @@ export function mountMahjongParlor(
       },
       markDirty: opts.markDirty,
     });
-    rulesBtn.position.set(abandonBtn.x - rulesBtnW - toolGap, topY);
+    rulesBtn.position.set(abandonBtn.x - rulesBtnW - toolGap, toolBtnY);
     screenLayer.addChild(rulesBtn);
 
-    // Compact Round / Honba / Riichi / Wall Pill (inline next to Dora if room, else directly below Dora)
-    const statusParts = [
-      roundLabel(match.roundWind, match.roundNumber),
-      t('mahjong.table.honba', { n: match.honba }),
-      t('mahjong.table.wallLeft', { n: match.liveWallRemaining }),
-    ];
-    if (match.riichiSticks > 0) {
-      statusParts.push(t('mahjong.table.riichiSticks', { n: match.riichiSticks }));
+    // Top-left Dora Box
+    const doraLabel = makeText(t('mahjong.table.dora'), isPortrait ? 10 : 11, MJ_PALETTE.goldBright, { bold: true });
+    const doraTilesSpan = 5 * doraTileW + 4 * 2;
+    const maxDoraLabelW = Math.max(24, rulesBtn.x - (inset.left + 8) - 6 - doraTilesSpan - 22);
+    if (doraLabel.width > maxDoraLabelW) {
+      doraLabel.scale.set(maxDoraLabelW / doraLabel.width);
     }
-    const statusPillText = makeText(statusParts.join(' · '), isPortrait ? 10 : 11, MJ_PALETTE.ivorySoft, {
-      bold: true,
-    });
-    const riichiIconTex = opts.uiIcon('mahjong-riichi');
-    const hasRiichiIcon = match.riichiSticks > 0 && riichiIconTex && !riichiIconTex.destroyed;
-    const statusPillW = Math.ceil(statusPillText.width) + 18 + (hasRiichiIcon ? 18 : 0);
-    const statusPillH = 24;
-    const inlineStatusX = inset.left + 8 + doraBoxW + 8;
-    const canInlineStatus = inlineStatusX + statusPillW < rulesBtn.x - 8;
-    const statusPillX = canInlineStatus ? inlineStatusX : inset.left + 8;
-    const statusPillY = canInlineStatus ? topY + Math.round((hudH - statusPillH) * 0.5) : topY + hudH + 4;
+    const doraBoxW = Math.ceil(doraLabel.width) + 14 + doraTilesSpan + 8;
+    const doraBox = new Graphics();
+    doraBox
+      .roundRect(inset.left + 8, topY, doraBoxW, hudH, 9)
+      .fill({ color: MJ_PALETTE.panelBg, alpha: 0.88 })
+      .stroke({ color: MJ_PALETTE.goldMuted, width: 1.2 });
+    screenLayer.addChild(doraBox);
 
-    const statusPillBg = new Graphics();
-    statusPillBg
-      .roundRect(statusPillX, statusPillY, statusPillW, statusPillH, 8)
-      .fill({ color: MJ_PALETTE.panelBg, alpha: 0.84 })
-      .stroke({ color: MJ_PALETTE.goldDark, width: 1 });
-    screenLayer.addChild(statusPillBg);
+    doraLabel.position.set(inset.left + 15, topY + Math.round((hudH - doraLabel.height) * 0.5));
+    screenLayer.addChild(doraLabel);
 
-    let stTextX = statusPillX + 9;
-    if (hasRiichiIcon && riichiIconTex) {
-      const rSpr = new Sprite({ texture: riichiIconTex, roundPixels: true });
-      rSpr.width = 14;
-      rSpr.height = 14;
-      rSpr.position.set(stTextX, statusPillY + 5);
-      rSpr.eventMode = 'none';
-      screenLayer.addChild(rSpr);
-      stTextX += 18;
+    let doraX = inset.left + 15 + Math.ceil(doraLabel.width) + 7;
+    const doraTileY = topY + Math.round((hudH - doraTileH) * 0.5);
+    for (let i = 0; i < 5; i++) {
+      const indType = i < match.doraIndicators.length ? match.doraIndicators[i] : -1;
+      const spr = createTileSprite(atlas, indType, false, doraTileW);
+      spr.node.position.set(doraX, doraTileY);
+      screenLayer.addChild(spr.node);
+      if (indType >= 0 && highlightType !== null && indType === highlightType) {
+        const g = new Graphics();
+        g.roundRect(doraX, doraTileY, doraTileW, doraTileH, 2)
+          .fill({ color: MJ_PALETTE.cyanGlow, alpha: 0.25 })
+          .stroke({ color: MJ_PALETTE.cyanGlow, width: 1.4 });
+        screenLayer.addChild(g);
+      }
+      doraX += doraTileW + 2;
     }
-    statusPillText.position.set(stTextX, statusPillY + Math.round((statusPillH - statusPillText.height) * 0.5));
-    screenLayer.addChild(statusPillText);
+
+    const toolbarBottom = topY + Math.max(hudH, toolBtnH);
+    let topHudBottom = toolbarBottom;
+
+    if (table3d) {
+      if (match.honba > 0 || match.riichiSticks > 0) {
+        const potFont = isPortrait ? 10 : 11;
+        const hasRiichiIcon = match.riichiSticks > 0 && Boolean(riichiIconTex && !riichiIconTex.destroyed);
+        const riichiCountNode =
+          match.riichiSticks > 0
+            ? makeText(
+                hasRiichiIcon
+                  ? `×${match.riichiSticks}`
+                  : t('mahjong.table.riichiSticks', { n: match.riichiSticks }),
+                potFont,
+                MJ_PALETTE.goldBright,
+                { bold: true },
+              )
+            : null;
+        const sepNode =
+          match.riichiSticks > 0 && match.honba > 0
+            ? makeText('·', potFont, MJ_PALETTE.goldMuted, { bold: true })
+            : null;
+        const honbaNode =
+          match.honba > 0
+            ? makeText(t('mahjong.table.honba', { n: match.honba }), potFont, MJ_PALETTE.ivorySoft, {
+                bold: true,
+              })
+            : null;
+
+        let potContentW = 0;
+        if (hasRiichiIcon) potContentW += 14 + 3;
+        if (riichiCountNode) potContentW += Math.ceil(riichiCountNode.width);
+        if (sepNode) potContentW += 5 + Math.ceil(sepNode.width) + 5;
+        if (honbaNode) potContentW += Math.ceil(honbaNode.width);
+
+        const potPillW = potContentW + 14;
+        const inlinePotX = inset.left + 8 + doraBoxW + 6;
+        const canInlinePot = inlinePotX + potPillW <= rulesBtn.x - 6;
+        const potPillH = canInlinePot ? 24 : 20;
+        const potPillX = canInlinePot ? inlinePotX : inset.left + 8;
+        const potPillY = canInlinePot ? topY + Math.round((hudH - potPillH) * 0.5) : topY + hudH + 4;
+
+        const potBg = new Graphics();
+        potBg
+          .roundRect(potPillX, potPillY, potPillW, potPillH, 7)
+          .fill({ color: MJ_PALETTE.panelBg, alpha: 0.84 })
+          .stroke({ color: MJ_PALETTE.goldDark, width: 1, alpha: 0.88 });
+        screenLayer.addChild(potBg);
+
+        let px = potPillX + 7;
+        if (hasRiichiIcon && riichiIconTex) {
+          const rSpr = new Sprite({ texture: riichiIconTex, roundPixels: true });
+          rSpr.width = 14;
+          rSpr.height = 14;
+          rSpr.position.set(px, potPillY + Math.round((potPillH - 14) * 0.5));
+          rSpr.eventMode = 'none';
+          screenLayer.addChild(rSpr);
+          px += 17;
+        }
+        if (riichiCountNode) {
+          riichiCountNode.position.set(
+            px,
+            potPillY + Math.round((potPillH - riichiCountNode.height) * 0.5),
+          );
+          screenLayer.addChild(riichiCountNode);
+          px += Math.ceil(riichiCountNode.width);
+        }
+        if (sepNode) {
+          px += 5;
+          sepNode.position.set(px, potPillY + Math.round((potPillH - sepNode.height) * 0.5));
+          screenLayer.addChild(sepNode);
+          px += Math.ceil(sepNode.width) + 5;
+        }
+        if (honbaNode) {
+          honbaNode.position.set(px, potPillY + Math.round((potPillH - honbaNode.height) * 0.5));
+          screenLayer.addChild(honbaNode);
+        }
+
+        if (!canInlinePot) {
+          topHudBottom = potPillY + potPillH;
+        }
+      }
+    } else {
+      const statusParts = [
+        roundLabel(match.roundWind, match.roundNumber),
+        t('mahjong.table.honba', { n: match.honba }),
+        t('mahjong.table.wallLeft', { n: match.liveWallRemaining }),
+      ];
+      if (match.riichiSticks > 0) {
+        statusParts.push(t('mahjong.table.riichiSticks', { n: match.riichiSticks }));
+      }
+      const statusPillText = makeText(statusParts.join(' · '), isPortrait ? 10 : 11, MJ_PALETTE.ivorySoft, {
+        bold: true,
+      });
+      const hasRiichiIcon = match.riichiSticks > 0 && riichiIconTex && !riichiIconTex.destroyed;
+      const statusPillW = Math.ceil(statusPillText.width) + 18 + (hasRiichiIcon ? 18 : 0);
+      const statusPillH = 24;
+      const inlineStatusX = inset.left + 8 + doraBoxW + 8;
+      const canInlineStatus = inlineStatusX + statusPillW < rulesBtn.x - 8;
+      const statusPillX = canInlineStatus ? inlineStatusX : inset.left + 8;
+      const statusPillY = canInlineStatus ? topY + Math.round((hudH - statusPillH) * 0.5) : topY + hudH + 4;
+
+      const statusPillBg = new Graphics();
+      statusPillBg
+        .roundRect(statusPillX, statusPillY, statusPillW, statusPillH, 8)
+        .fill({ color: MJ_PALETTE.panelBg, alpha: 0.84 })
+        .stroke({ color: MJ_PALETTE.goldDark, width: 1 });
+      screenLayer.addChild(statusPillBg);
+
+      let stTextX = statusPillX + 9;
+      if (hasRiichiIcon && riichiIconTex) {
+        const rSpr = new Sprite({ texture: riichiIconTex, roundPixels: true });
+        rSpr.width = 14;
+        rSpr.height = 14;
+        rSpr.position.set(stTextX, statusPillY + 5);
+        rSpr.eventMode = 'none';
+        screenLayer.addChild(rSpr);
+        stTextX += 18;
+      }
+      statusPillText.position.set(stTextX, statusPillY + Math.round((statusPillH - statusPillText.height) * 0.5));
+      screenLayer.addChild(statusPillText);
+
+      topHudBottom = canInlineStatus ? toolbarBottom : statusPillY + statusPillH;
+    }
 
     // 3. Bottom Human Player Area (Hand, Melds, Status Bar, Auto Toggles)
     const safeBottom = H - inset.bottom - 8;
@@ -3483,7 +3360,7 @@ export function mountMahjongParlor(
     const handY = safeBottom - handTileH;
 
     // Player status bar directly above lifted hand + tenpai indicator arrow space
-    const statusBarH = 26;
+    const statusBarH = table3d ? 24 : 26;
     const statusBarY = handY - liftPx - statusBarH - 8;
 
     // Pre-measure human open melds & kita so 3D viewport bottomReserved accounts for shelf height
@@ -3494,8 +3371,8 @@ export function mountMahjongParlor(
       builtMelds.reduce((acc, m) => acc + m.width + 6, 0) +
       (seat0.kita.length > 0 ? seat0.kita.length * (kitaTileW + 1) + 6 : 0);
 
-    // 4. Playfield Bounds (3D Perspective Table + 2D Nameplates OR 2D Fallback)
-    const topReserved = topY + hudH + (canInlineStatus ? 6 : statusPillH + 10);
+    // 4. Playfield Bounds (3D Perspective Table + 2D Minimalist Avatars OR 2D Fallback)
+    const topReserved = topHudBottom + 6;
     const bottomReserved =
       H - (statusBarY - (inlineMelds || meldsTotalW === 0 ? 6 : Math.round(meldTileW / MAHJONG_TILE_RATIO) + 12));
     const playTopY = topReserved;
@@ -3505,7 +3382,7 @@ export function mountMahjongParlor(
     const fieldH = Math.max(180, playBottomY - playTopY);
     const cx = Math.round(fieldX + fieldW * 0.5);
     const leftSeatIdx = match.playerCount === 4 ? 3 : 2;
-    const bubbleAnchors = new Map<number, { x: number; y: number; align: 'left' | 'right' | 'center' }>();
+    const bubbleAnchors = new Map<number, SpeechBubbleLayout>();
 
     if (table3d) {
       // Sync 3D perspective table viewport & state first so projected seat anchors match this frame
@@ -3523,100 +3400,201 @@ export function mountMahjongParlor(
       syncTable3D(performance.now());
       const anchors: MahjongTable3DAnchors = table3d.getSeatAnchors();
 
-      let topPlateBounds: { x: number; y: number; w: number; h: number } | null = null;
+      if (isPortrait) {
+        // Portrait 45° pinwheel empty-corner anchors directly from table3d.getSeatAnchors():
+        // Left (上家) → upper-left corner, Across (4P 对家) → upper-right corner, Right (下家) → lower-right corner
+        const minX = inset.left + 4;
+        const minY = topReserved + 2;
+        const cornerBubbleMaxW = Math.min(168, Math.floor(fieldW * 0.44));
 
-      // Top Opponent (4P only)
-      if (match.playerCount === 4) {
-        const topPlate = build3DOpponentPlate(
-          match.seats[2],
-          2,
-          isPortrait ? 'portraitTop' : 'landscapeTop',
-          match.turnSeat === 2,
-          fieldW,
-        );
-        let px: number;
-        let py: number;
-        if (isPortrait) {
-          if (anchors.top?.visible && anchors.top.y - topPlate.height - 6 >= topReserved + 2) {
-            px = Math.round(cx - topPlate.width * 0.5);
-            py = Math.max(topReserved + 2, Math.round(anchors.top.y - topPlate.height - 6));
-          } else {
-            px = fieldX + fieldW - topPlate.width;
-            py = topReserved + 2;
-          }
-        } else {
-          // Mahjong Soul landscape: upper-right outer side of table, clear of Dora, toolbar & across 3D hand
-          const anchorTopX = anchors.top?.visible ? anchors.top.x : cx;
-          const desiredX = Math.round(anchorTopX + Math.min(230, Math.max(120, fieldW * 0.19)));
-          px = Math.max(fieldX, Math.min(fieldX + fieldW - topPlate.width, desiredX));
-          py = topReserved + 2;
+        // Left Opponent (上家): upper-left 45° empty felt pocket
+        {
+          const plate = build3DOpponentPlate(
+            match.seats[leftSeatIdx],
+            leftSeatIdx,
+            true,
+            match.turnSeat === leftSeatIdx,
+          );
+          const maxX = Math.max(minX, W - inset.right - 4 - plate.width);
+          const maxY = Math.max(minY, H - bottomReserved - plate.height - 2);
+          const ax = anchors.left.visible ? anchors.left.x : inset.left + 32;
+          const ay = anchors.left.visible ? anchors.left.y : topReserved + 34;
+          const px = Math.max(minX, Math.min(maxX, Math.round(ax - plate.avatarCenterX)));
+          const py = Math.max(minY, Math.min(maxY, Math.round(ay - plate.height * 0.5)));
+          plate.container.position.set(px, py);
+          screenLayer.addChild(plate.container);
+          bubbleAnchors.set(leftSeatIdx, {
+            x: px + plate.avatarX + plate.avatarSize + 8,
+            y: py + 2,
+            align: 'left',
+            tailDir: 'left',
+            tailTargetY: py + plate.avatarCenterY,
+            maxW: cornerBubbleMaxW,
+          });
         }
-        topPlate.container.position.set(px, py);
-        screenLayer.addChild(topPlate.container);
-        topPlateBounds = { x: px, y: py, w: topPlate.width, h: topPlate.height };
-        bubbleAnchors.set(2, { x: px + topPlate.width * 0.5, y: py + topPlate.height + 4, align: 'center' });
-      }
 
-      // Left Opponent (Seat 3 in 4P / Seat 2 in 3P)
-      {
-        const lSeat = match.seats[leftSeatIdx];
-        const plate = build3DOpponentPlate(
-          lSeat,
-          leftSeatIdx,
-          isPortrait ? 'portraitSide' : 'landscapeSide',
-          match.turnSeat === leftSeatIdx,
-          fieldW,
-        );
-        const px = isPortrait ? inset.left + 4 : fieldX;
-        const targetCenterY = isPortrait
-          ? anchors.center.visible
-            ? anchors.center.y
-            : (topReserved + statusBarY) * 0.5
-          : anchors.left.visible
+        // Across Opponent (对家, 4P only): upper-right 45° empty felt pocket
+        if (match.playerCount === 4) {
+          const plate = build3DOpponentPlate(
+            match.seats[2],
+            2,
+            true,
+            match.turnSeat === 2,
+          );
+          const maxX = Math.max(minX, W - inset.right - 4 - plate.width);
+          const maxY = Math.max(minY, H - bottomReserved - plate.height - 2);
+          const ax = anchors.top?.visible ? anchors.top.x : W - inset.right - 32;
+          const ay = anchors.top?.visible ? anchors.top.y : topReserved + 34;
+          const px = Math.max(minX, Math.min(maxX, Math.round(ax - plate.avatarCenterX)));
+          const py = Math.max(minY, Math.min(maxY, Math.round(ay - plate.height * 0.5)));
+          plate.container.position.set(px, py);
+          screenLayer.addChild(plate.container);
+          bubbleAnchors.set(2, {
+            x: px + plate.avatarX - 8,
+            y: py + 2,
+            align: 'right',
+            tailDir: 'right',
+            tailTargetY: py + plate.avatarCenterY,
+            maxW: cornerBubbleMaxW,
+          });
+        }
+
+        // Right Opponent (下家): lower-right 45° empty felt pocket
+        {
+          const plate = build3DOpponentPlate(
+            match.seats[1],
+            1,
+            true,
+            match.turnSeat === 1,
+          );
+          const maxX = Math.max(minX, W - inset.right - 4 - plate.width);
+          const maxY = Math.max(minY, H - bottomReserved - plate.height - 2);
+          const ax = anchors.right.visible ? anchors.right.x : W - inset.right - 32;
+          const ay = anchors.right.visible ? anchors.right.y : H - bottomReserved - 36;
+          const px = Math.max(minX, Math.min(maxX, Math.round(ax - plate.avatarCenterX)));
+          const py = Math.max(minY, Math.min(maxY, Math.round(ay - plate.height * 0.5)));
+          plate.container.position.set(px, py);
+          screenLayer.addChild(plate.container);
+          bubbleAnchors.set(1, {
+            x: px + plate.avatarX - 8,
+            y: py + 2,
+            align: 'right',
+            tailDir: 'right',
+            tailTargetY: py + plate.avatarCenterY,
+            maxW: cornerBubbleMaxW,
+          });
+        }
+      } else {
+        // Landscape minimalist layout centered directly on 3D seat anchors (clamped to safe viewport bounds)
+        const safeMinX = fieldX;
+        const safeRightMaxX = fieldX + fieldW;
+        const safeTopClearY = toolbarBottom + 6;
+        let topPlateBounds: { x: number; y: number; w: number; h: number } | null = null;
+
+        // Top Opponent (4P only): upper-right felt pocket beside across standing hand
+        if (match.playerCount === 4) {
+          const topPlate = build3DOpponentPlate(
+            match.seats[2],
+            2,
+            false,
+            match.turnSeat === 2,
+          );
+          const ax = anchors.top?.visible ? anchors.top.x : safeRightMaxX - 110;
+          const ay = anchors.top?.visible ? anchors.top.y : safeTopClearY + topPlate.avatarCenterY + 6;
+          const px = Math.max(
+            safeMinX,
+            Math.min(safeRightMaxX - topPlate.width, Math.round(ax - topPlate.avatarCenterX)),
+          );
+          const minY =
+            px + topPlate.width > rulesBtn.x - 6
+              ? safeTopClearY
+              : Math.max(topReserved + 2, safeTopClearY);
+          const maxY = Math.max(minY, statusBarY - topPlate.height - 6);
+          const py = Math.max(minY, Math.min(maxY, Math.round(ay - topPlate.avatarCenterY)));
+          topPlate.container.position.set(px, py);
+          screenLayer.addChild(topPlate.container);
+          topPlateBounds = { x: px, y: py, w: topPlate.width, h: topPlate.height };
+          bubbleAnchors.set(2, {
+            x: px + topPlate.avatarCenterX,
+            y: py + topPlate.height + 7,
+            align: 'center',
+            tailDir: 'up',
+            tailTargetX: px + topPlate.avatarCenterX,
+            maxW: 200,
+          });
+        }
+
+        // Left Opponent (Seat 3 in 4P / Seat 2 in 3P): directly centered on anchors.left
+        {
+          const plate = build3DOpponentPlate(
+            match.seats[leftSeatIdx],
+            leftSeatIdx,
+            false,
+            match.turnSeat === leftSeatIdx,
+          );
+          const ax = anchors.left.visible ? anchors.left.x : safeMinX + plate.avatarCenterX;
+          const ay = anchors.left.visible
             ? anchors.left.y
             : anchors.center.visible
               ? anchors.center.y
               : (topReserved + statusBarY) * 0.5;
-        const minY = topReserved + 4;
-        const maxY = Math.max(minY, statusBarY - plate.height - 6);
-        const py = Math.max(minY, Math.min(maxY, Math.round(targetCenterY - plate.height * 0.5)));
-        plate.container.position.set(px, py);
-        screenLayer.addChild(plate.container);
-        bubbleAnchors.set(leftSeatIdx, { x: px + plate.width + 6, y: py + 4, align: 'left' });
-      }
+          const px = Math.max(
+            safeMinX,
+            Math.min(safeRightMaxX - plate.width, Math.round(ax - plate.avatarCenterX)),
+          );
+          const minY = topReserved + 4;
+          const maxY = Math.max(minY, statusBarY - plate.height - 6);
+          const py = Math.max(minY, Math.min(maxY, Math.round(ay - plate.avatarCenterY)));
+          plate.container.position.set(px, py);
+          screenLayer.addChild(plate.container);
+          bubbleAnchors.set(leftSeatIdx, {
+            x: px + plate.avatarX + plate.avatarSize + 8,
+            y: py + plate.avatarY + 4,
+            align: 'left',
+            tailDir: 'left',
+            tailTargetY: py + plate.avatarCenterY,
+            maxW: 200,
+          });
+        }
 
-      // Right Opponent (Seat 1)
-      {
-        const rSeat = match.seats[1];
-        const plate = build3DOpponentPlate(
-          rSeat,
-          1,
-          isPortrait ? 'portraitSide' : 'landscapeSide',
-          match.turnSeat === 1,
-          fieldW,
-        );
-        const px = isPortrait ? W - inset.right - 4 - plate.width : fieldX + fieldW - plate.width;
-        const targetCenterY = isPortrait
-          ? anchors.center.visible
-            ? anchors.center.y
-            : (topReserved + statusBarY) * 0.5
-          : anchors.right.visible
+        // Right Opponent (Seat 1): directly centered on anchors.right
+        {
+          const plate = build3DOpponentPlate(
+            match.seats[1],
+            1,
+            false,
+            match.turnSeat === 1,
+          );
+          const ax = anchors.right.visible ? anchors.right.x : safeRightMaxX - plate.avatarCenterX;
+          const ay = anchors.right.visible
             ? anchors.right.y
             : anchors.center.visible
               ? anchors.center.y
               : (topReserved + statusBarY) * 0.5;
-        const overlapsTopX =
-          topPlateBounds !== null &&
-          px < topPlateBounds.x + topPlateBounds.w + 4 &&
-          px + plate.width > topPlateBounds.x - 4;
-        const minY = overlapsTopX
-          ? Math.max(topReserved + 4, topPlateBounds!.y + topPlateBounds!.h + 6)
-          : topReserved + 4;
-        const maxY = Math.max(minY, statusBarY - plate.height - 6);
-        const py = Math.max(minY, Math.min(maxY, Math.round(targetCenterY - plate.height * 0.5)));
-        plate.container.position.set(px, py);
-        screenLayer.addChild(plate.container);
-        bubbleAnchors.set(1, { x: px - 6, y: py + 4, align: 'right' });
+          const px = Math.max(
+            safeMinX,
+            Math.min(safeRightMaxX - plate.width, Math.round(ax - plate.avatarCenterX)),
+          );
+          const overlapsTopX =
+            topPlateBounds !== null &&
+            px < topPlateBounds.x + topPlateBounds.w + 4 &&
+            px + plate.width > topPlateBounds.x - 4;
+          const minY = overlapsTopX
+            ? Math.max(safeTopClearY, topPlateBounds!.y + topPlateBounds!.h + 6)
+            : safeTopClearY;
+          const maxY = Math.max(minY, statusBarY - plate.height - 6);
+          const py = Math.max(minY, Math.min(maxY, Math.round(ay - plate.avatarCenterY)));
+          plate.container.position.set(px, py);
+          screenLayer.addChild(plate.container);
+          bubbleAnchors.set(1, {
+            x: px + plate.avatarX - 8,
+            y: py + plate.avatarY + 4,
+            align: 'right',
+            tailDir: 'right',
+            tailTargetY: py + plate.avatarCenterY,
+            maxW: 200,
+          });
+        }
       }
     } else {
       // 2D Fallback Mode (when host / uiCanvas is unavailable)
@@ -3796,7 +3774,14 @@ export function mountMahjongParlor(
         const py = playTopY;
         topPlate.container.position.set(px, py);
         screenLayer.addChild(topPlate.container);
-        bubbleAnchors.set(2, { x: px + topPlate.width * 0.5, y: py + topPlate.height + 2, align: 'center' });
+        bubbleAnchors.set(2, {
+          x: px + topPlate.width * 0.5,
+          y: py + topPlate.height + 6,
+          align: 'center',
+          tailDir: 'up',
+          tailTargetX: px + topPlate.width * 0.5,
+          maxW: isPortrait ? 168 : 200,
+        });
       }
 
       {
@@ -3814,7 +3799,14 @@ export function mountMahjongParlor(
         const py = Math.max(midTop, Math.min(midBottom - plate.height, Math.round(midCy - plate.height * 0.5)));
         plate.container.position.set(px, py);
         screenLayer.addChild(plate.container);
-        bubbleAnchors.set(leftSeatIdx, { x: px + plate.width + 6, y: py + 4, align: 'left' });
+        bubbleAnchors.set(leftSeatIdx, {
+          x: px + plate.width + 8,
+          y: py + 4,
+          align: 'left',
+          tailDir: 'left',
+          tailTargetY: py + 24,
+          maxW: isPortrait ? 156 : 200,
+        });
       }
 
       {
@@ -3832,81 +3824,116 @@ export function mountMahjongParlor(
         const py = Math.max(midTop, Math.min(midBottom - plate.height, Math.round(midCy - plate.height * 0.5)));
         plate.container.position.set(px, py);
         screenLayer.addChild(plate.container);
-        bubbleAnchors.set(1, { x: px - 6, y: py + 4, align: 'right' });
+        bubbleAnchors.set(1, {
+          x: px - 8,
+          y: py + 4,
+          align: 'right',
+          tailDir: 'right',
+          tailTargetY: py + 24,
+          maxW: isPortrait ? 156 : 200,
+        });
       }
     }
 
-    // Render active speech bubbles above plates
+    // Render active speech bubbles above plates (clamped inside safe visible area)
+    const bubbleClampMinY = topHudBottom + 4;
+    const bubbleClampMaxY = statusBarY - 10;
     for (const [sIdx, sb] of speechBubbles.entries()) {
       const anchor = bubbleAnchors.get(sIdx);
       if (!anchor) continue;
-      const bubble = buildSpeechBubble(sIdx, sb.text, anchor.x, anchor.y, anchor.align, isPortrait ? 156 : 210);
+      const bubble = buildSpeechBubble(
+        sIdx,
+        sb.text,
+        anchor,
+        isPortrait,
+        bubbleClampMinY,
+        bubbleClampMaxY,
+      );
       screenLayer.addChild(bubble);
     }
 
     // 5. Human Player Status Bar + QoL Toggle Pills
-    const stBg = new Graphics();
-    stBg
-      .roundRect(fieldX, statusBarY, fieldW, statusBarH, 8)
-      .fill({ color: MJ_PALETTE.panelBg, alpha: 0.88 })
-      .stroke({
-        color: match.turnSeat === 0 ? MJ_PALETTE.goldBright : MJ_PALETTE.goldDark,
-        width: match.turnSeat === 0 ? 1.6 : 1,
-      });
-    screenLayer.addChild(stBg);
+    // - 3D mode (portrait & landscape): no full-width stBg box; completely open over the 3D felt!
+    //   Shows prominent red furiten badge on bottom-left (only when furiten) + 3 sleek semi-transparent
+    //   rounded toggle capsules on bottom-right.
+    // - 2D fallback: keeps full self wind / name / score / riichi / furiten / kita + 3 QoL toggles
+    let sx = fieldX + 4;
+    if (table3d) {
+      if (seat0.furiten) {
+        const fp = createPill(t('mahjong.table.furiten'), MJ_PALETTE.crimson, MJ_PALETTE.ivory, {
+          borderColor: MJ_PALETTE.goldBright,
+          fontSize: 10,
+          height: 20,
+          padX: 8,
+        });
+        fp.container.position.set(sx, statusBarY + Math.round((statusBarH - fp.height) * 0.5));
+        screenLayer.addChild(fp.container);
+        sx += fp.width + 6;
+      }
+    } else {
+      const stBg = new Graphics();
+      stBg
+        .roundRect(fieldX, statusBarY, fieldW, statusBarH, 8)
+        .fill({ color: MJ_PALETTE.panelBg, alpha: 0.88 })
+        .stroke({
+          color: match.turnSeat === 0 ? MJ_PALETTE.goldBright : MJ_PALETTE.goldDark,
+          width: match.turnSeat === 0 ? 1.6 : 1,
+        });
+      screenLayer.addChild(stBg);
 
-    let sx = fieldX + 6;
-    const p0Wind = createPill(
-      windLabel(seat0.seatWind),
-      seat0.seatWind === 0 ? MJ_PALETTE.crimsonDark : MJ_PALETTE.goldDark,
-      MJ_PALETTE.goldBright,
-      { borderColor: MJ_PALETTE.gold, fontSize: 11, height: 20, padX: 6 },
-    );
-    p0Wind.container.position.set(sx, statusBarY + 3);
-    screenLayer.addChild(p0Wind.container);
-    sx += p0Wind.width + 6;
-
-    const youName = makeText(t('mahjong.lobby.youLabel'), 12, MJ_PALETTE.ivory, { bold: true });
-    youName.position.set(sx, statusBarY + Math.round((statusBarH - youName.height) * 0.5));
-    screenLayer.addChild(youName);
-    sx += youName.width + 6;
-
-    const p0Score = makeText(formatPoints(seat0.score), 12, MJ_PALETTE.goldBright, { bold: true });
-    p0Score.position.set(sx, statusBarY + Math.round((statusBarH - p0Score.height) * 0.5));
-    screenLayer.addChild(p0Score);
-    sx += p0Score.width + 6;
-
-    if (seat0.isRiichi) {
-      const rp = createPill(t('mahjong.table.riichiBadge'), MJ_PALETTE.crimson, MJ_PALETTE.goldBright, {
-        fontSize: 10,
-        height: 19,
-        padX: 6,
-      });
-      rp.container.position.set(sx, statusBarY + 3);
-      screenLayer.addChild(rp.container);
-      sx += rp.width + 4;
-    }
-    if (seat0.furiten) {
-      const fp = createPill(t('mahjong.table.furiten'), MJ_PALETTE.crimson, MJ_PALETTE.ivory, {
-        borderColor: MJ_PALETTE.goldBright,
-        fontSize: 10,
-        height: 19,
-        padX: 6,
-      });
-      fp.container.position.set(sx, statusBarY + 3);
-      screenLayer.addChild(fp.container);
-      sx += fp.width + 4;
-    }
-    if (seat0.kita.length > 0) {
-      const kp = createPill(
-        `${t('mahjong.table.kita')}×${seat0.kita.length}`,
-        MJ_PALETTE.cyan,
-        MJ_PALETTE.ivory,
-        { fontSize: 10, height: 19, padX: 5 },
+      sx = fieldX + 6;
+      const p0Wind = createPill(
+        windLabel(seat0.seatWind),
+        seat0.seatWind === 0 ? MJ_PALETTE.crimsonDark : MJ_PALETTE.goldDark,
+        MJ_PALETTE.goldBright,
+        { borderColor: MJ_PALETTE.gold, fontSize: 11, height: 20, padX: 6 },
       );
-      kp.container.position.set(sx, statusBarY + 3);
-      screenLayer.addChild(kp.container);
-      sx += kp.width + 4;
+      p0Wind.container.position.set(sx, statusBarY + 3);
+      screenLayer.addChild(p0Wind.container);
+      sx += p0Wind.width + 6;
+
+      const youName = makeText(t('mahjong.lobby.youLabel'), 12, MJ_PALETTE.ivory, { bold: true });
+      youName.position.set(sx, statusBarY + Math.round((statusBarH - youName.height) * 0.5));
+      screenLayer.addChild(youName);
+      sx += youName.width + 6;
+
+      const p0Score = makeText(formatPoints(seat0.score), 12, MJ_PALETTE.goldBright, { bold: true });
+      p0Score.position.set(sx, statusBarY + Math.round((statusBarH - p0Score.height) * 0.5));
+      screenLayer.addChild(p0Score);
+      sx += p0Score.width + 6;
+
+      if (seat0.isRiichi) {
+        const rp = createPill(t('mahjong.table.riichiBadge'), MJ_PALETTE.crimson, MJ_PALETTE.goldBright, {
+          fontSize: 10,
+          height: 19,
+          padX: 6,
+        });
+        rp.container.position.set(sx, statusBarY + 3);
+        screenLayer.addChild(rp.container);
+        sx += rp.width + 4;
+      }
+      if (seat0.furiten) {
+        const fp = createPill(t('mahjong.table.furiten'), MJ_PALETTE.crimson, MJ_PALETTE.ivory, {
+          borderColor: MJ_PALETTE.goldBright,
+          fontSize: 10,
+          height: 19,
+          padX: 6,
+        });
+        fp.container.position.set(sx, statusBarY + 3);
+        screenLayer.addChild(fp.container);
+        sx += fp.width + 4;
+      }
+      if (seat0.kita.length > 0) {
+        const kp = createPill(
+          `${t('mahjong.table.kita')}×${seat0.kita.length}`,
+          MJ_PALETTE.cyan,
+          MJ_PALETTE.ivory,
+          { fontSize: 10, height: 19, padX: 5 },
+        );
+        kp.container.position.set(sx, statusBarY + 3);
+        screenLayer.addChild(kp.container);
+        sx += kp.width + 4;
+      }
     }
 
     // 3 Compact QoL Toggle Pills on right side of status bar
@@ -3944,30 +3971,111 @@ export function mountMahjongParlor(
     ];
 
     let tx = fieldX + fieldW - 4;
-    const toggleFont = isPortrait ? 9 : 10;
-    const toggleBtnH = 20;
+    const toggleFont = isPortrait ? 9.5 : table3d ? 10.5 : 10;
+    const toggleBtnH = table3d ? 22 : 20;
+    const toggleBtnY = statusBarY + Math.round((statusBarH - toggleBtnH) * 0.5);
+    const maxToggleW = table3d ? (isPortrait ? 70 : 86) : isPortrait ? 58 : 78;
+    const toggleGap = table3d ? 5 : 4;
     for (let i = toggles.length - 1; i >= 0; i--) {
       const item = toggles[i];
       const probe = makeText(item.label, toggleFont, MJ_PALETTE.ivory, { bold: true });
-      const tw = Math.min(isPortrait ? 58 : 78, Math.ceil(probe.width + 12));
+      const tw = Math.min(maxToggleW, Math.ceil(probe.width + (table3d ? 16 : 12)));
       probe.destroy();
       if (tx - tw < sx + 4) break;
       tx -= tw;
-      const btn = createButton({
-        width: tw,
-        height: toggleBtnH,
-        label: item.label,
-        bgColor: item.active ? MJ_PALETTE.emeraldDark : MJ_PALETTE.panelCard,
-        borderColor: item.active ? MJ_PALETTE.goldBright : MJ_PALETTE.goldDark,
-        textColor: item.active ? MJ_PALETTE.goldBright : MJ_PALETTE.ivorySoft,
-        fontSize: toggleFont,
-        radius: 6,
-        onTap: item.toggle,
-        markDirty: opts.markDirty,
-      });
-      btn.position.set(tx, statusBarY + 3);
-      screenLayer.addChild(btn);
-      tx -= 4;
+      if (table3d) {
+        const cap = new Container();
+        cap.position.set(tx, toggleBtnY);
+        cap.eventMode = 'static';
+        cap.cursor = 'pointer';
+        cap.hitArea = new Rectangle(0, 0, tw, toggleBtnH);
+        const capRadius = Math.round(toggleBtnH * 0.5);
+        const capBg = new Graphics();
+        let capHover = false;
+        let capPressed = false;
+        const drawCap = () => {
+          capBg.clear();
+          const fillCol = item.active
+            ? capPressed
+              ? 0x104429
+              : capHover
+                ? 0x1e7447
+                : MJ_PALETTE.emeraldDark
+            : capPressed
+              ? 0x0e0a07
+              : capHover
+                ? 0x2a2018
+                : MJ_PALETTE.bgDark;
+          const fillAlpha = item.active ? 0.9 : capHover ? 0.82 : 0.72;
+          const strokeCol = item.active ? MJ_PALETTE.goldBright : MJ_PALETTE.goldMuted;
+          const strokeAlpha = item.active ? 0.95 : capHover ? 0.85 : 0.65;
+          capBg
+            .roundRect(0, 0, tw, toggleBtnH, capRadius)
+            .fill({ color: fillCol, alpha: fillAlpha })
+            .stroke({ color: strokeCol, width: item.active ? 1.3 : 1.0, alpha: strokeAlpha });
+        };
+        drawCap();
+        cap.addChild(capBg);
+
+        const capLabel = makeText(
+          item.label,
+          toggleFont,
+          item.active ? MJ_PALETTE.goldBright : MJ_PALETTE.ivorySoft,
+          { bold: true },
+        );
+        const maxLblW = Math.max(18, tw - 12);
+        if (capLabel.width > maxLblW) {
+          capLabel.scale.set(maxLblW / capLabel.width);
+        }
+        capLabel.position.set(
+          Math.round((tw - capLabel.width) * 0.5),
+          Math.round((toggleBtnH - capLabel.height) * 0.5),
+        );
+        cap.addChild(capLabel);
+
+        cap.on('pointerover', () => {
+          capHover = true;
+          drawCap();
+          opts.markDirty();
+        });
+        cap.on('pointerout', () => {
+          capHover = false;
+          capPressed = false;
+          drawCap();
+          opts.markDirty();
+        });
+        cap.on('pointerdown', () => {
+          capPressed = true;
+          drawCap();
+          opts.markDirty();
+        });
+        cap.on('pointerup', () => {
+          capPressed = false;
+          drawCap();
+          opts.markDirty();
+        });
+        cap.on('pointertap', (ev: FederatedPointerEvent) => {
+          ev.stopPropagation();
+          item.toggle();
+        });
+        screenLayer.addChild(cap);
+      } else {
+        const btn = createButton({
+          width: tw,
+          height: toggleBtnH,
+          label: item.label,
+          bgColor: item.active ? MJ_PALETTE.emeraldDark : MJ_PALETTE.panelCard,
+          borderColor: item.active ? MJ_PALETTE.goldBright : MJ_PALETTE.goldDark,
+          textColor: item.active ? MJ_PALETTE.goldBright : MJ_PALETTE.ivorySoft,
+          fontSize: toggleFont,
+          radius: 6,
+          onTap: item.toggle,
+          markDirty: opts.markDirty,
+        });
+        btn.position.set(tx, toggleBtnY);
+        screenLayer.addChild(btn);
+      }
+      tx -= toggleGap;
     }
 
     // 6. Human Player Hand Row (+ Open Melds & Kita)
@@ -4448,11 +4556,19 @@ export function mountMahjongParlor(
     }
 
     // 8. Riichi Selection Banner OR Contextual Action Call Bar
+    // In landscape 3D, align action controls to the bottom-right above the hand so the center 3D river stays clear.
+    const landscape3D = Boolean(table3d && !isPortrait);
     if (riichiSelectMode && isHumanTurn) {
       const banH = 42;
       const banW = Math.min(340, fieldW);
-      const banX = Math.round(fieldX + (fieldW - banW) * 0.5);
-      const banY = floatBarBottomY - banH;
+      const banX = landscape3D
+        ? Math.max(fieldX, fieldX + fieldW - banW - 8)
+        : Math.round(fieldX + (fieldW - banW) * 0.5);
+      const collidesTenpaiBtn =
+        tenpaiBtnBounds !== null &&
+        floatBarBottomY > tenpaiBtnBounds.y - 6 &&
+        banX + banW > tenpaiBtnBounds.x - 6;
+      const banY = (collidesTenpaiBtn ? tenpaiBtnBounds!.y - 6 : floatBarBottomY) - banH;
 
       const bg = new Graphics();
       bg.roundRect(banX, banY, banW, banH, 12)
@@ -4645,7 +4761,9 @@ export function mountMahjongParlor(
         const maxBtnW = isPortrait ? 72 : 88;
         const btnW = Math.min(maxBtnW, Math.floor((fieldW - btnGap * (actions.length - 1)) / actions.length));
         const totalRowW = actions.length * btnW + (actions.length - 1) * btnGap;
-        const startX = Math.round(fieldX + (fieldW - totalRowW) * 0.5);
+        const startX = landscape3D
+          ? Math.max(fieldX, fieldX + fieldW - totalRowW - 8)
+          : Math.round(fieldX + (fieldW - totalRowW) * 0.5);
         const collidesTenpaiBtn =
           tenpaiBtnBounds !== null &&
           floatBarBottomY > tenpaiBtnBounds.y - 6 &&
@@ -4690,7 +4808,9 @@ export function mountMahjongParlor(
       const cancelW = 68;
       const panelW = Math.min(fieldW, count * (choiceW + choiceGap) + cancelW + 24);
       const panelH = choiceH + 34;
-      const px = Math.round(fieldX + (fieldW - panelW) * 0.5);
+      const px = landscape3D
+        ? Math.max(fieldX, fieldX + fieldW - panelW - 8)
+        : Math.round(fieldX + (fieldW - panelW) * 0.5);
       const collidesTenpaiBtn =
         tenpaiBtnBounds !== null &&
         floatBarBottomY > tenpaiBtnBounds.y - 6 &&
