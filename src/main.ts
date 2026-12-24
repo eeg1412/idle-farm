@@ -28,7 +28,7 @@ import { drawQuality } from './game/quality.ts';
 import { activeGuideTask, claimTaskCapsules, hasUnsettledTaskRewards, settleTaskRewards } from './game/objectives.ts';
 import { acceptPlayGuide, declinePlayGuide, finishPlayGuide } from './game/play-guides.ts';
 import { hasUnsettledDailyTasks, settleDailyTasks, synchronizeDailyTasks } from './game/daily-tasks.ts';
-import { useCapsules } from './game/capsules.ts';
+import { accelerateOrder, useCapsules } from './game/capsules.ts';
 import { claimEstateSurprise, clampEstateSurpriseReady, syncEstateSurpriseDay } from './game/estate-surprise.ts';
 import { viewportLayout } from './platform/layout.ts';
 import { graphicsProfile, onGraphicsChange } from './platform/graphics.ts';
@@ -138,7 +138,8 @@ function updateSettings(draft, partial) {
 
 const productionBatchActions = { assignProductionBatch, clearProductionBatch, upgradeProductionBatch };
 const orderActions = {
-  acceptOrder, deliverOrder: deliverLockedOrder, deliverOfferedOrder, abandonOrder: abandonLockedOrder, replaceOrder,
+  acceptOrder, deliverOrder: deliverLockedOrder, deliverOfferedOrder, accelerateOrder,
+  abandonOrder: abandonLockedOrder, replaceOrder,
 };
 const actions: any = {
   placeBrick, placeDecoration, removeLineGhost,
@@ -686,9 +687,9 @@ function feedback(name, args, revenueBefore, after, actionResult, researchBefore
   if (name === 'sell' || name === 'sellBatch') {
     return { float: t('boot.toast.coinsGained', { amount: compact(after.stats.revenue - revenueBefore) }), sound: 'sell' };
   }
-  if (name === 'deliverOrder' || name === 'deliverOfferedOrder') {
+  if (name === 'deliverOrder' || name === 'deliverOfferedOrder' || name === 'accelerateOrder') {
     const rewards = orderRewards(args[0], after.stats.revenue - revenueBefore, after.basicResearchPoints - researchBefore,
-      after.decorationShells - shellsBefore, (after.capsules ?? 0n) - capsulesBefore);
+      after.decorationShells - shellsBefore, 0n);
     return { toast: rewards.items.length ? { rewards } : t('boot.toast.delivered'), sound: 'sell' };
   }
   if (name === 'placeBrick' || name === 'placeDecoration' || name === 'placeHouseFurniture') return { sound: 'success' };
@@ -725,11 +726,11 @@ function applyAction(name, draft, args, wallAt) {
     return claimEstateSurprise(draft);
   }
   if (Object.hasOwn(orderActions, name)) {
-    const [shown, expectedReward] = args;
+    const [shown, ...rest] = args;
     const order = draft.orders.active.find((entry) => entry.id === shown?.id);
     if (!order || order.status !== shown.status || order.item !== shown.item ||
         order.count !== shown.count || order.reward !== shown.reward || order.shellReward !== shown.shellReward) return false;
-    return orderActions[name](draft, order.id, expectedReward);
+    return orderActions[name](draft, order.id, ...rest);
   }
   return name === 'sellFarm' ? actions[name](draft, ...args, wallAt) : actions[name](draft, ...args);
 }
@@ -769,7 +770,7 @@ function dispatch(name, ...args) {
         if (name === 'giftManager') return { ok: false, toast, staleManagerGift: true };
         if (name === 'claimManagerGift') return { ok: false, toast };
         if (name === 'completeIntro' || name === 'claimEstateSurprise' || playGuideActions.has(name)) return { ok: false, toast };
-        if (name === 'useCapsules' || name === 'applyOrderLines' || name === 'applyAutoLines' ||
+        if (name === 'useCapsules' || name === 'accelerateOrder' || name === 'applyOrderLines' || name === 'applyAutoLines' ||
             name === 'startExpedition' || name === 'loadExpeditionCargo') {
           return { ok: false, toast };
         }

@@ -51,9 +51,9 @@ export default {
     },
     firstChallenge: {
       // 用途：支线任务 firstChallenge「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Giao 「Đơn thử thách」 lần đầu mỗi món có viên nang thời không!",
+      female: 'Bạn giao 「Đơn thử thách」 sẽ nhận cùng lúc điểm NC thường và xu bạch kim, lời lắm đấy!',
       // 用途：支线任务 firstChallenge「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Mỗi món có viên nang thời không khi giao 「Đơn thử thách」 lần đầu.",
+      male: 'Khi bạn giao 「Đơn thử thách」, ngoài vàng ra bạn còn nhận thêm điểm NC thường và xu bạch kim.',
     },
     firstExpedition: {
       // 用途：支线任务 firstExpedition「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行

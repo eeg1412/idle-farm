@@ -2035,6 +2035,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     info.ownerPage = current;
     info.navigationEpoch = navigationEpoch;
     if (current === '行脚商') info.merchantDialogEpoch = merchantDialogEpoch;
+    if (current === homePage && (taskGuide?.lessonId || lesson)) info.guidedVisit = true;
     info.pageContext = { ...captureContext(modal), linkedEntryParent: undefined };
     if (info.onImportText || info.onImportFile) app.canvas.focus?.({ preventScroll: true });
     if (!modal && current === '研究' && linkedEntryParent) {
@@ -2818,6 +2819,15 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function float(message, { tone }: any = {}) {
     floating = { message, tone, at: point ? { x: point.x, y: point.y } : undefined, started: performance.now(),
       touch: lastPressTouch };
+    drawFeedback();
+  }
+
+  // In-scene feedback shown directly above a placed or edited object on the estate map or inside a
+  // house: rises and fades immediately without a dark band. Falls back to the visible safe area's
+  // center when `at` is missing or outside it.
+  function sceneFloat(message, at?: { x: number; y: number }) {
+    const anchor = at && Number.isFinite(at.x) && Number.isFinite(at.y) ? { x: at.x, y: at.y } : undefined;
+    floating = { message, placement: 'spot', at: anchor, started: performance.now(), touch: lastPressTouch };
     drawFeedback();
   }
 
@@ -7026,11 +7036,21 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       !lesson && !guideClosing && !offlineOpening && !harborOpening && !waiting && !building && !document.hidden && !onboardingShown());
   }
 
+  function lessonVisitKey() {
+    if (activeHouse) return 'house';
+    if (current === homePage) {
+      for (let dialog = modal ?? pendingModal; dialog; dialog = dialog.parentDialog) {
+        if (dialog.buildMenu) return dialog.guidedVisit ? homePage : 'map-drawer:build';
+      }
+    }
+    return current;
+  }
+
   // Whether render() compares the drawn worlds for checkpoint 2 (§4.2): only while the shown scene's
   // visit had its entry check and has no lesson yet; other states clear the checkpoint anyway.
   function lessonWatching() {
-    return Boolean(sceneVisit && sceneVisit.page === current && sceneVisit.entryChecked && !sceneVisit.started &&
-      !worldCheckpoint);
+    return Boolean(sceneVisit && sceneVisit.key === lessonVisitKey() && sceneVisit.entryChecked && !sceneVisit.started &&
+      !worldCheckpoint && !isHouseCourseLockedNow() && !houseCoursePraisePending);
   }
 
   // Called every frame: tracks the visit of the current scene and runs its checkpoints (§4.2):
@@ -7039,12 +7059,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // scene stays shown. At most one lesson per visit (§4.4).
   function syncLessonVisit(now) {
     if (!world || status?.busy) return;
-    // A visit is one stay on a page or on the map; dialogs and chats opened there do not start another.
-    if (sceneVisit?.page !== current) {
-      sceneVisit = { page: current, started: false, entryChecked: false, settledAt: undefined };
+    const visitKey = lessonVisitKey();
+    // A visit is one stay on a page, the map, the map's build drawer or a house interior; other dialogs and chats opened there do not start another.
+    if (sceneVisit?.key !== visitKey) {
+      sceneVisit = { key: visitKey, page: current, started: false, entryChecked: false, settledAt: undefined };
       worldCheckpoint = false;
     }
-    if (sceneVisit.started) {
+    if (sceneVisit.started || isHouseCourseLockedNow() || houseCoursePraisePending) {
+      sceneVisit.settledAt = undefined;
       worldCheckpoint = false;
       return;
     }
@@ -7331,7 +7353,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     // Without a chain the page segment ends before it starts: not offered again this session.
     if (!taskGuide) failedLessons.add(told.id);
     // The lesson goes on into this page: the visit it opens has its lesson already (§4.4).
-    sceneVisit = { page, started: true, entryChecked: true, settledAt: undefined };
+    sceneVisit = { key: page, page, started: true, entryChecked: true, settledAt: undefined };
     showAllLessonSources(told.id, page);
     openEstateSite(step.site);
     requestRender();
@@ -7477,7 +7499,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
     if (activeHouse && activeHouse.instanceId === courseHouse.instanceId) {
       const ctrl = activeHouse.controller;
-      if (!ctrl.loadingFinished) return null;
+      if (!ctrl.loadingFinished || ctrl.isCommitting?.()) return null;
       const next = nextHouseCourseStep(world, courseHouse.instanceId);
       if (!next) return null;
       const { step } = next;
@@ -7538,6 +7560,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         return null;
       }
       if (!modal && mode === 'paint' && step.kind === 'surface') {
+        const activePaint = ctrl.getActivePaintState?.();
+        if (!activePaint || activePaint.kind !== step.surfaceKind || activePaint.styleId !== step.styleId) {
+          return null;
+        }
         if (!ctrl.hasPaintTargetSelected(step.targetId)) {
           const spotKey = step.surfaceKind === 'door'
             ? `house.paint.door:${step.targetId}`
@@ -7571,6 +7597,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         return null;
       }
       if (!modal && mode === 'edit' && step.kind === 'furniture') {
+        const activeEdit = ctrl.getActiveEditState?.();
+        if (!activeEdit || activeEdit.furnitureId !== step.furnitureId || activeEdit.moveUid !== null) {
+          return null;
+        }
         if (step.teachRotate && ctrl.getActiveEditTurn() !== step.turn) {
           const rotateSpot = ctrl.getCourseSpot('house.edit.rotate');
           const rect = clampSpotRect(rotateSpot?.rect);
@@ -7621,7 +7651,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     houseCourseSpot = undefined;
     if (!world || !isHouseCourseLockedNow() || intro || status?.busy || navigationMenu || centerModalActive()) return;
     if (houseRoutePending() || (activeHouse && !activeHouse.controller.loadingFinished)) return;
-    if (waiting || pendingModal || drawerMoving() || houseCoursePendingSpeech) {
+    if (waiting || activeHouse?.controller.isCommitting?.() || pendingModal || drawerMoving() || houseCoursePendingSpeech) {
       onboardingMount = mountOnboardingOverlay(root, {
         width: frame.width, height: frame.height,
         insetTop: layout.inset.top + 50, insetLeft: layout.inset.left, insetRight: layout.inset.right,
@@ -7661,7 +7691,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   function syncHouseCourse(now: number) {
     if (!world || status?.busy || openingBlocked() || centerModalActive() || rewardNotice.pending ||
-        waiting || building || intro || navigation?.returning || mapActionAfterReturn) {
+        waiting || activeHouse?.controller.isCommitting?.() || building || intro || navigation?.returning || mapActionAfterReturn) {
       houseCourseMissingSince = null;
       return;
     }
@@ -8129,8 +8159,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const ok = await action('setHouseRoofColor', draft.instanceId, draft.selectedColor);
     if (houseRoofColorDraft !== draft) return;
     if (ok === true) {
+      const at = estateMap?.projectDecorationCenter?.(draft.kind, draft.x, draft.z);
       closeHouseRoofColor();
-      toast(t('house.roofColorSaved'));
+      sceneFloat(t('house.roofColorSaved'), at);
       return;
     }
     if (world && getHouseInterior(world, draft.instanceId)) {
@@ -8343,6 +8374,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       action,
       toast,
       float,
+      sceneFloat,
       markDirty,
       onExit: exitHouse,
       onOpenDecorate: openHouseDecorate,
@@ -8530,7 +8562,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       parent.addChild(body, mask);
       body.mask = mask;
       retainedEstate.map = harborMountFn(body, {
-        getWorld: () => world, action, toast, refresh: requestRender, clock: progressClock,
+        getWorld: () => world, action, toast, sceneFloat, refresh: requestRender, clock: progressClock,
         resumeEdit, currentMap: () => estateMap, confirmGhost, confirmRetrieveHouse, openHouse,
         openShop: (ornament) => {
           if (!ornament || !isShopKind(ornament.kind)) return;
@@ -8556,7 +8588,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
             taskGuide.page = '商业';
             taskGuide.placing = false;
             taskGuide.tapped = undefined;
-            sceneVisit = { page: '商业', started: true, entryChecked: true, settledAt: undefined };
+            sceneVisit = { key: '商业', page: '商业', started: true, entryChecked: true, settledAt: undefined };
             go('商业');
           }
         },
@@ -9157,9 +9189,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       drop(noticeNode);
       noticeNode = undefined;
     }
-    // Centered floats hold fully opaque for 1000 ms, then fade over 500 ms. Floats above the press
-    // fade while rising; touch ones stay a bit longer than mouse ones. Placement is fixed on the
-    // first frame, before which the float has not ended.
+    // Centered floats hold fully opaque for 1000 ms, then fade over 500 ms. In-scene spot floats
+    // and floats above the press fade while rising immediately; touch ones stay a bit longer than
+    // mouse ones. Placement is fixed on the first frame, before which the float has not ended.
     const floatHold = 1000;
     const floatFade = 500;
     const floatDuration = (source) => source.placement === 'middle' ? floatHold + floatFade :
@@ -9216,7 +9248,23 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         floatNode = { source: floating, layer, gradient, textHeight: floatNode.textHeight, padY };
       }
     }
-    if (floating.placement === 'press') {
+    if (floating.placement === 'spot') {
+      const safeLeft = (layout?.inset.left ?? 0) + 12;
+      const safeRight = Math.max(safeLeft + 1, frame.width - (layout?.inset.right ?? 0) - 12);
+      const safeTop = (layout?.inset.top ?? 0) + 60;
+      const safeBottom = Math.max(safeTop + 1, frame.height - (layout?.inset.bottom ?? 0) - 20);
+      const inSafe = Boolean(floating.at && floating.at.x >= safeLeft && floating.at.x <= safeRight &&
+        floating.at.y >= safeTop && floating.at.y <= safeBottom);
+      const anchor = inSafe ? floating.at : { x: (safeLeft + safeRight) / 2, y: (safeTop + safeBottom) / 2 };
+      const elapsed = Math.min(1, age / floatDuration(floating));
+      const minStartY = Math.min(safeTop + rise, Math.max(safeTop, safeBottom - floatNode.textHeight));
+      const maxStartY = Math.max(minStartY, safeBottom - floatNode.textHeight);
+      const startY = clamp(anchor.y - floatNode.textHeight / 2, minStartY, maxStartY);
+      const y = Math.max(safeTop - 8, startY - elapsed * rise);
+      const x = clamp(anchor.x - w / 2, 10, Math.max(10, frame.width - w - 10));
+      floatNode.layer.position.set(x + floatNode.shift, y);
+      floatNode.layer.alpha = 1 - elapsed;
+    } else if (floating.placement === 'press') {
       // A finger covers the pressed spot, so touch floats start well above it; mouse floats start
       // just above the cursor instead of on top of it.
       const elapsed = Math.min(1, age / floatDuration(floating));
@@ -10084,7 +10132,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     // House purchase & decoration course lock sync & completion praise.
     if (gameShown && !document.hidden) syncHouseCourse(now);
     // Guided play's trigger checkpoints (§4.2).
-    if (gameShown && !document.hidden && !isHouseCourseLockedNow() && !houseCoursePraisePending) syncLessonVisit(now);
+    if (gameShown && !document.hidden) syncLessonVisit(now);
     if (bannerFade !== bannerFadeTarget) {
       const step = lastBannerFadeAt === undefined ? 0 : Math.max(0, now - lastBannerFadeAt) / 200;
       lastBannerFadeAt = now;

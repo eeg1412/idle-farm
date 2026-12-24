@@ -231,6 +231,27 @@ export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProg
    return changed
   }
 
+  function projectPlotCenter(x:number,z:number,height=2.2){
+   return scene.project(x+boardOffset,height,z+boardOffset)
+  }
+  function projectDecorationCenter(kind:string,x:number,z:number,turn=0):{x:number;y:number}{
+   const cells=decorationFootprint(kind,x,z,turn)
+   const count=cells.length||1
+   let sumX=0,sumZ=0
+   for(const cell of cells){sumX+=cell.x;sumZ+=cell.z}
+   const cx=(cells.length?sumX/count:x)+boardOffset
+   const cz=(cells.length?sumZ/count:z)+boardOffset
+   const base=scene.project(cx,0,cz)
+   const roof=scene.ornamentRoofPoint(x,z)
+   if(roof&&Number.isFinite(roof.x)&&Number.isFinite(roof.y)){
+    return {x:(base.x+roof.x)/2,y:(base.y+roof.y)/2}
+   }
+   return scene.project(cx,2.2,cz)
+  }
+  const emitSceneFloat=(message:string,at?:{x:number;y:number})=>{
+   if(opts.sceneFloat)opts.sceneFloat(message,at)
+   else opts.toast(message)
+  }
   function canPlaceAt(plot,request){
    return !!plot&&scene.free(plot,request)
   }
@@ -329,8 +350,9 @@ export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProg
     return
    }
    const doRetrieve=async()=>{
+    const at=projectDecorationCenter(origin.kind,origin.x,origin.z,origin.turn)
     if(!await submit('placeDecoration',null,origin.x,origin.z,origin.turn,origin,null))return
-    opts.toast(t('harbor.removed'))
+    emitSceneFloat(t('harbor.removed'),at)
    }
    if(isHouseKind(origin.kind)&&houseHasFurniture(getWorld(),origin.instanceId)&&opts.confirmRetrieveHouse){
     opts.confirmRetrieveHouse(origin,doRetrieve)
@@ -410,7 +432,10 @@ export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProg
     const creatingHouse=isHouseKind(kind)&&!edit.origin&&current?.kind!==kind
     const creatingShop=isShopKind(kind)&&!edit.origin
     if(!await submit('placeDecoration',kind,x,z,turn,edit.origin,approvedGhost,decorChoice(edit),edit.decorQuote))return false
-    opts.toast(t('harbor.placed'))
+    if(!creatingHouse){
+     const at=projectDecorationCenter(kind,x,z,turn)
+     emitSceneFloat(t('harbor.placed'),at)
+    }
     if(creatingHouse){
      const placed=getWorld()?.decorations?.find(d=>d.x===x&&d.z===z&&d.kind===kind&&Number.isSafeInteger(d.instanceId))
      if(placed)opts.onHouseCreated?.(placed)
@@ -425,7 +450,10 @@ export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProg
    const id=index<0?(getWorld().facilities[kind]??getWorld().stations[kind]).length:index
    if(!await submit('placeBrick',kind,index,x,z,turn,null,cost,approvedGhost))return false
    if(index<0)opts.openLine(kind,id)
-   else opts.toast(t(pending?'harbor.placed':'harbor.moved'))
+   else{
+    const at=projectPlotCenter(x,z,2.0)
+    emitSceneFloat(t(pending?'harbor.placed':'harbor.moved'),at)
+   }
    return true
   }
   function tap(x:number,y:number,held:boolean){
@@ -794,7 +822,8 @@ export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProg
     const roof=houseRoofFor(live,true)
     if(houseActions.update(roof,scene.zoom)){markDirty();syncCursor()}
     return houseActions.actionBounds(actionId)
-   }
+   },
+   projectDecorationCenter
   }
  }
  // The factory retains both caches across UI unmounts. Never create either to trim it.

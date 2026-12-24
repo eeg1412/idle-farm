@@ -54,9 +54,9 @@ export default {
     },
     firstChallenge: {
       // 用途：支线任务 firstChallenge「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Liefer pro Ware erstmals eine 「Herausforderung」 und hol dir Zeitkapseln!",
+      female: 'Lieferst du eine 「Herausforderung」, gibt’s Forschungspunkte und Platinmünzen!',
       // 用途：支线任务 firstChallenge「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Für jede Ware bringt die erste Lieferung einer 「Herausforderung」 auch Zeitkapseln.",
+      male: 'Lieferst du eine 「Herausforderung」, bekommst du neben Gold Forschungspunkte und Platinmünzen.',
     },
     firstExpedition: {
       // 用途：支线任务 firstExpedition「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行

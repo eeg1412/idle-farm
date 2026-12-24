@@ -86,8 +86,12 @@ export default {
   noSurfaceChanges: 'Pick an area to change first',
   // 用途：材质卡片底部已解锁状态文字（卡片文字宽 84.67px，13px 字）｜上限：全角 6／半角 11
   owned: 'Unlocked',
-  // 用途：解锁地板或墙面材质后的顶部提示（宽 260px，14px 字）｜上限：全角 18／半角 33
-  unlocked: 'Material unlocked',
+  // 用途：首次解锁并应用地板时的场景原位飘字（飘字框宽 210px，17px 字，最多 2 行）｜上限：每行全角 12／半角 22，最多 2 行
+  unlockedFloor: 'Floor applied & unlocked',
+  // 用途：首次解锁并应用墙面时的场景原位飘字（飘字框宽 210px，17px 字，最多 2 行）｜上限：每行全角 12／半角 22，最多 2 行
+  unlockedWall: 'Wall applied & unlocked',
+  // 用途：首次解锁并应用内门时的场景原位飘字（飘字框宽 210px，17px 字，最多 2 行）｜上限：每行全角 12／半角 22，最多 2 行
+  unlockedDoor: 'Door applied & unlocked',
   // 用途：材质应用到房间后的顶部提示（宽 260px，14px 字）｜上限：全角 18／半角 33
   applied: 'Applied',
   // 用途：家具摆放完成后的顶部提示（宽 260px，14px 字）｜上限：全角 18／半角 33

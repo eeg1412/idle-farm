@@ -54,9 +54,9 @@ export default {
     },
     firstChallenge: {
       // 用途：支线任务 firstChallenge「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "A 1ª entrega de 「Pedido desafio」 por produto dá cápsulas!",
+      female: 'Entregando um 「Pedido desafio」, você ganha pontos de pesquisa básicos e moedas de platina!',
       // 用途：支线任务 firstChallenge「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Por produto, o 1º 「Pedido desafio」 entregue dá cápsulas.",
+      male: 'Ao entregar um 「Pedido desafio」, além do pagamento você recebe pontos de pesquisa básicos e moedas de platina.',
     },
     firstExpedition: {
       // 用途：支线任务 firstExpedition「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行

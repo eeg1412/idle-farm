@@ -4,7 +4,8 @@ import { showItemDetail } from './item-chain.ts';
 import { hourlyRateLabel, hoursLabel } from './management-pages.ts';
 import { planOrderLines } from '../game/order-plan.ts';
 import { computeOrderPlan } from '../platform/plan-compute.ts';
-import { activeMerchantHoldQuantity, canDeliverOffered, canDeliverOrder, capsuleRushCostAt, challengeCooldownRushCost, canReplaceOrder, highBudgetHours, orderCapsuleReward, orderItemTags, orderPlaceholders, orderReplacementLimit, orderRushCost, orderSelectedReward } from '../game/orders.ts';
+import { orderCapsuleQuote } from '../game/capsules.ts';
+import { activeMerchantHoldQuantity, canDeliverOffered, canDeliverOrder, capsuleRushCostAt, challengeCooldownRushCost, canReplaceOrder, highBudgetHours, orderDeliveryRewards, orderItemTags, orderPlaceholders, orderReplacementLimit, orderRushCost } from '../game/orders.ts';
 import { t } from '../i18n/index.ts';
 import { itemName, sourceLabel } from '../i18n/game-text.ts';
 
@@ -108,7 +109,13 @@ function standardTime(ui, order) {
   else ui.row(t('orders.row.standardTime'), t('orders.rate.notArranged'), { compact: true, tone: 'danger', help });
 }
 
-function quantities(ui, order, rates) {
+// Quote the capsule cost when the order cannot be delivered as-is; null when delivery is already ready.
+function orderAccelerateQuote(world, order) {
+  const ready = order.status === 'locked' ? canDeliverOrder(world, order.id) : canDeliverOffered(world, order.id);
+  return ready ? null : orderCapsuleQuote(world, order);
+}
+
+function quantities(ui, order, rates, accelQuote = null) {
   const accepted = order.status === 'locked';
   ui.row(t('orders.row.required'), pieces(order.count), { compact: true });
   const quota = offeredQuota(order);
@@ -118,16 +125,30 @@ function quantities(ui, order, rates) {
   if (accepted) expectedCompletion(ui, order);
   else standardTime(ui, order);
   ui.rewards(rewardEntries(ui.w, order), { label: t('orders.row.reward') });
+  if (accelQuote?.status === 'ok') {
+    ui.row(t('orders.row.accelerateCost'), compact(accelQuote.capsules), {
+      compact: true,
+      icon: 'time-capsule',
+      valueIcon: true,
+      iconBeforeValue: true,
+      tone: !accelQuote.affordable ? 'danger' : undefined,
+    });
+  } else if (accelQuote?.status === 'blocked') {
+    ui.row(t('orders.row.accelerateCost'), accelerateBlockedReason(accelQuote), {
+      compact: true,
+      tone: 'danger',
+    });
+  }
 }
 
-// Coins, the reward type assigned at generation, then capsules when there are any.
+// Coins plus the basic research points and decoration shells granted on delivery.
 function rewardEntries(world, order) {
   // Multiplier over the unit price fixed at generation, drawn like a market rate; older orders have none.
   const rate = typeof order.rewardRate === 'number' ? order.rewardRate - 100 : 0;
-  const entries = [{ icon: 'coin', value: order.reward, marketRate: rate || undefined },
-    { icon: order.shellReward ? 'decoration-shell' : 'research-point-basic', value: orderSelectedReward(world, order) }];
-  const capsules = orderCapsuleReward(world, order);
-  if (capsules > 0n) entries.push({ icon: 'time-capsule', value: capsules });
+  const { research, shells } = orderDeliveryRewards(world, order);
+  const entries: any[] = [{ icon: 'coin', value: order.reward, marketRate: rate || undefined }];
+  if (research > 0n) entries.push({ icon: 'research-point-basic', value: research });
+  if (shells > 0n) entries.push({ icon: 'decoration-shell', value: shells });
   return entries;
 }
 
@@ -420,11 +441,81 @@ function planButton(ui, order, inDetail) {
     blockCardTap: !inDetail, onClick: () => showPlan(ui, order) };
 }
 
-function orderActions(ui, order, inDetail = false) {
-  const selectedReward = orderSelectedReward(ui.w, order);
+function accelerateBlockedReason(quote) {
+  const place = placeName(quote.kind);
+  if (quote.reason === 'missingFacility' && place) return t('orders.blocked.missingFacility', { place });
+  if (quote.reason === 'locked' && quote.item && catalog.items[quote.item]) {
+    return t('orders.blocked.locked', { item: itemName(quote.item) });
+  }
+  if (quote.reason === 'budget') return t('orders.accelerate.noBudget');
+  return t('orders.ended');
+}
+
+function confirmOrderAccelerate(ui, order, inDetail) {
+  ui.dialog(() => t('orders.accelerate.title'), (panel) => {
+    const current = isCurrentOrder(panel.w, order);
+    if (!current) {
+      panel.text(t('orders.ended'), { muted: true });
+      panel.buttons([{ label: t('common.close'), onClick: panel.close }]);
+      return;
+    }
+    const quote = orderCapsuleQuote(panel.w, current);
+    if (quote.status === 'blocked') {
+      panel.text(accelerateBlockedReason(quote), { muted: true });
+      panel.buttons([{ label: t('common.close'), onClick: panel.close }]);
+      return;
+    }
+    const submit = async (confirmedCapsules) => {
+      if (!panel.isActive()) return;
+      const ok = await panel.action('accelerateOrder', current, confirmedCapsules, orderDeliveryRewards(panel.w, current));
+      if (!panel.isActive()) return;
+      if (!ok) {
+        panel.refresh();
+        return;
+      }
+      await panel.close();
+      if (inDetail && ui.isActive()) ui.close();
+    };
+    if (quote.status === 'ready') {
+      panel.text(t('orders.accelerate.readyQuestion', { item: itemName(current.item), count: compact(current.count) }));
+      panel.buttons([
+        { label: t('orders.keep'), onClick: panel.close },
+        { label: t('common.confirm'), tone: 'gold', onClick: () => submit(0n) },
+      ]);
+      return;
+    }
+    const cost = quote.capsules;
+    const short = !quote.affordable;
+    panel.text(t('orders.accelerate.question', {
+      capsules: compact(cost), item: itemName(current.item), count: compact(current.count),
+    }));
+    if (short) panel.text(t('orders.rush.short'), { muted: true, fontSize: 14 });
+    panel.buttons([
+      { label: t('orders.keep'), onClick: panel.close },
+      { label: t('common.confirm'), tone: 'gold', disabled: short, reason: t('orders.rush.short'),
+        onClick: () => submit(cost) },
+    ]);
+  }, { center: true, maxHeight: 240 });
+}
+
+function accelerateButton(ui, order, inDetail, quote = orderCapsuleQuote(ui.w, order)) {
+  const blocked = quote.status === 'blocked';
+  const short = quote.status === 'ok' && !quote.affordable;
+  return {
+    label: t('orders.action.accelerate'),
+    tone: 'plain',
+    disabled: blocked || short,
+    reason: blocked ? accelerateBlockedReason(quote) : t('orders.rush.short'),
+    blockCardTap: !inDetail,
+    onClick: () => confirmOrderAccelerate(ui, order, inDetail),
+  };
+}
+
+function orderActions(ui, order, inDetail = false, accelQuote = null) {
+  const expectedReward = orderDeliveryRewards(ui.w, order);
   const submit = async (action) => {
     if (!ui.isActive()) return;
-    const args = action === 'deliverOrder' || action === 'deliverOfferedOrder' ? [order, selectedReward] : [order];
+    const args = action === 'deliverOrder' || action === 'deliverOfferedOrder' ? [order, expectedReward] : [order];
     if (!await ui.action(action, ...args)) return;
     if (successFloat[action]) ui.float(successFloat[action](order));
     if (inDetail && action !== 'acceptOrder' && ui.isActive()) ui.close();
@@ -434,17 +525,22 @@ function orderActions(ui, order, inDetail = false) {
   if (order.status === 'locked') {
     const deliverable = canDeliverOrder(ui.w, order.id);
     return [
-      { label: t('orders.action.deliver'), tone: 'green', disabled: !deliverable,
-        reason: t('orders.action.deliverShort'), blockCardTap: !inDetail,
-        onClick: () => submit('deliverOrder'), ...(deliverable && { guide: mark + '.deliver' }) },
+      deliverable
+        ? { label: t('orders.action.deliver'), tone: 'green', blockCardTap: !inDetail,
+            onClick: () => submit('deliverOrder'), guide: mark + '.deliver' }
+        : accelerateButton(ui, order, inDetail, accelQuote ?? orderCapsuleQuote(ui.w, order)),
       planButton(ui, order, inDetail),
       { label: t('orders.action.abandon'), onClick: () => confirmAbandon(ui, order, inDetail) },
     ];
   }
   // Enough free stock turns 接受 into a one-step accept-and-deliver in the same slot.
-  const buttons: any[] = [canDeliverOffered(ui.w, order.id)
-    ? { label: t('orders.action.deliverNow'), tone: 'green', onClick: () => submit('deliverOfferedOrder'), guide: mark + '.deliverNow' }
-    : { label: t('orders.action.accept'), tone: 'gold', onClick: () => submit('acceptOrder'), guide: mark + '.accept' }];
+  const deliverNow = canDeliverOffered(ui.w, order.id);
+  const buttons: any[] = deliverNow
+    ? [{ label: t('orders.action.deliverNow'), tone: 'green', onClick: () => submit('deliverOfferedOrder'), guide: mark + '.deliverNow' }]
+    : [
+        { label: t('orders.action.accept'), tone: 'gold', onClick: () => submit('acceptOrder'), guide: mark + '.accept' },
+        accelerateButton(ui, order, inDetail, accelQuote ?? orderCapsuleQuote(ui.w, order)),
+      ];
   // Challenge orders cannot be replaced and show no replace button. For the other types replace stays
   // visible; when unavailable it is grey and a tap shows the reason in red.
   if (orderType(order) === 'challenge') return buttons;
@@ -507,7 +603,8 @@ function showOrder(ui, order) {
       return;
     }
     orderProduct(dlg, current, true);
-    quantities(dlg, current, hourlyRates(dlg.w));
+    const accelQuote = orderAccelerateQuote(dlg.w, current);
+    quantities(dlg, current, hourlyRates(dlg.w), accelQuote);
     // The recipe atlas previews unlocked recipes only, so the detail shows the production chain alone.
     dlg.heading(t('orders.detail.chain'), { size: 17 });
     const view = dlg.local.productionTree ??= {};
@@ -515,8 +612,10 @@ function showOrder(ui, order) {
       nodes: productionNodes(current.item, needs, new Set(dlg.w.unlocked)), production: true, view,
       onSelect: (id) => showItemDetail(dlg, id, { needs, isCurrent: (world) => Boolean(isCurrentOrder(world, order)) }),
     });
-    dlg.footer((footer) => footer.buttons(orderActions(dlg, current, true),
-      { uniformLabel: current.status === 'locked' }));
+    dlg.footer((footer) => {
+      const actions = orderActions(dlg, current, true, accelQuote);
+      footer.buttons(actions, { uniformLabel: actions.length >= 3 });
+    });
   });
 }
 
@@ -673,8 +772,10 @@ export function renderOrders(ui) {
         if (quota !== null) card.text(t('orders.compactCard.quota', { count: quota }), { fontSize: 13 });
         card.rewards([{ text: t('orders.compactCard.reward'), tight: true }, ...rewardEntries(ui.w, order)], { fontSize: 13 });
       } else {
-        quantities(card, order, rates);
-        card.buttons(orderActions(ui, order), { uniformLabel: order.status === 'locked' });
+        const accelQuote = orderAccelerateQuote(ui.w, order);
+        quantities(card, order, rates, accelQuote);
+        const actions = orderActions(ui, order, false, accelQuote);
+        card.buttons(actions, { uniformLabel: actions.length >= 3 });
       }
     }, { style: 'production', showArrow: false, onClick: () => showOrder(ui, order), guide: 'order.' + order.id + '.open',
       ...acceptedCardLook(ui.w, order, rates) });

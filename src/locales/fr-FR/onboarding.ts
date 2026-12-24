@@ -54,9 +54,9 @@ export default {
     },
     firstChallenge: {
       // 用途：支线任务 firstChallenge「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Le premier 「Défi」 livré par produit te vaut des capsules !",
+      female: "En livrant un 「Défi」, tu gagnes des points de recherche ordinaires et des pièces de platine !",
       // 用途：支线任务 firstChallenge「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Le premier 「Défi」 livré par produit rapporte des capsules.",
+      male: "En plus de l’or, livrer un 「Défi」 te donne des points de recherche ordinaires et des pièces de platine.",
     },
     firstExpedition: {
       // 用途：支线任务 firstExpedition「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行

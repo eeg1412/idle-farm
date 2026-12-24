@@ -18,7 +18,7 @@
 | --- | --- |
 | 换算 | 每 100 个推进该建筑类别全体 `60 + 3L` 秒，`L` 为任务管理员有效好感等级（0–10） |
 | 使用单位 | 建筑类别：田地、畜牧、鱼塘、矿洞、料坊、工房，各自独立使用 |
-| 单次上限 | 12,000 个（按有效好感等级对应 2–3 小时） |
+| 单次上限 | 建筑类别快进为 12,000 个（按有效好感等级对应 2–3 小时）；订单加速不设 12,000 单次上限（见 §10.5f） |
 | 步进 | 100 个 |
 | 使用次数 | 不限次数，可连续使用 |
 
@@ -72,7 +72,7 @@
 
 ## 10.5a 挑战订单
 
-每种商品首次完成挑战订单（定时挑战或新配方挑战）时发放 2,000 个，账号内每种商品只发一次，交付时直接入账。是否发放按账户已领记录 `challengeCapsuleItems` 判定，订单记录不保存胶囊数；订单不按奖励时长发放胶囊。规则见[订单平衡](../tasks/2026-11-25-order-balance.md)、[研究抽取解锁与挑战改版](../tasks/2026-12-07-research-draw-unlock.md)与[订单时长与奖励](../tasks/2026-12-07-order-time-reward.md)。
+挑战订单（定时挑战与新配方挑战）交付时不再发放时空胶囊（`challengeCapsules = 0n`，`orderCapsuleReward` 恒返回 `0n`），改为同时发放普通研发点与铂金币双奖励（见[订单奖励](../tasks/2026-12-19-decoration-shells.md#订单奖励)）。交付挑战订单时仍将对应商品 ID 去重记入账号字段 `challengeCapsuleItems`，用于驱动 `firstChallenge`、`challenge5 / 20 / 50` 成就计数并保持旧档兼容。
 
 定时挑战订单放弃冷却期间且没有定时挑战订单时，订单中心可用胶囊结束冷却：剩余冷却每开始的 1 分钟 100 个（与订单检查点加速同价）。扣胶囊、清除冷却与「满足条件时立即生成一张定时挑战订单」在同一事务提交；世界时钟、生产、换日与下一个定时检查点不动。规则见[挑战冷却加速](../tasks/2026-11-28-challenge-cooldown-rush.md)。
 
@@ -91,6 +91,24 @@
 ## 10.5e 每日任务
 
 入门主线完成后每日抽取 3 项[每日任务](../game-design.md#每日任务)，每项达标自动发放 200 个，三项全清另发 600 个。每个当地自然日合计上限 1,200 个，无任务管理员加成时等于单类快进 12 分钟。每日奖励随达标操作在同一事务入账，换日前先结算已达标未到账的奖励。单项和全清的到账状态保存在 `dailyTasks`，出售庄园保留。不计入下表的一次性奖励总额或旧档待领上限。
+
+## 10.5f 订单加速
+
+订单中心内任意未接受或已接受且当前不可直接交付的订单，均可通过时空胶囊补齐目标商品缺口并一次性完成交付（界面交互见[订单中心](../ui/pages/orders.md)）。
+
+1. **缺口与报价（`orderCapsuleQuote`）**：
+   - 目标商品缺口 `gap` 只扣除该商品自身可交库存 `max(0, inventory[item] − activeMerchantHoldQuantity)`，不扣除仓库中已有的上游原料或中间产物库存。
+   - `gap = 0` 时返回 `status: 'ready'`、`capsules = 0`、`affordable = true`。
+   - 订单不存在返回 `status: 'blocked'`、`reason: 'notFound'`；未接受高额订单占用点数超过当日剩余接单额度时返回 `reason: 'budget'`。
+   - `gap > 0` 时沿配方链累加每项净需生产量，校验链上每项均已解锁（否则返回 `reason: 'locked'`）且对应建筑类别至少拥有 1 条产线（否则返回 `reason: 'missingFacility'`）。
+   - 每项时长按全类别所有现有产线当前等级与当前科技满速计算（不计机器人夜班波动，不触发随机被动）：`⌈need × durationMs / totalBatchOutput⌉` 毫秒。
+   - 合并全链条各项时长得 `totalMs`，统一向上取整为 100 胶囊步进：`⌈totalMs / capsuleStepDurationMs(world)⌉ × 100`，其中 `capsuleStepDurationMs(world) = 60,000 + 3,000 × L`（`L` 为任务管理员有效好感等级 0–10）。不设 12,000 单次上限，向上取整产生的余量不予补偿。
+2. **执行与结算（`accelerateOrder`）**：
+   - 校验订单有效、奖励匹配、`status !== 'blocked'` 与持有胶囊不低于当前实际费用 `cost`；传入 `confirmedCapsules` 时要求 `cost ≤ confirmedCapsules`（`cost = 0` 或 `cost < confirmedCapsules` 均按实际 `cost` 执行；`cost > confirmedCapsules` 时返回 `false` 且不修改任何状态）。
+   - `gap > 0` 时自底向上按真实生产扣除新产上游投入并调用 `deposit` 入账，上游库存净变化为 0；`stats.produced`、`productionValue`、活动权益与 `merchant.produced` 正常累计。不改动现有产线批次，不推进世界时钟，不触发换日。
+   - 扣除 `cost` 个时空胶囊并调用 `recordCapsulesSpent` 计入成就与每日任务；若目标商品尚无本周目记录产能，按 `baseHourlyOutput(item)` 补记 `orders.capacity`。
+   - 未接受订单依次调用 `acceptOrder`（高额单同步扣减当日额度并撤回放不下的未接受高额单）与 `deliverOrder`；已接受订单调用 `deliverLockedOrder`（解除排产绑定）。若 `orders.nextAttemptMs === null`，调用 `recordOrderProduction` 启动首单计时。
+   - 成功返回 `{ capsulesUsed: cost, gap }`，失败返回 `false`。
 
 ## 10.6 任务奖励
 

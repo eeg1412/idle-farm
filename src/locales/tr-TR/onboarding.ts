@@ -54,9 +54,9 @@ export default {
     },
     firstChallenge: {
       // 用途：支线任务 firstChallenge「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Her mamulde ilk 「Meydan Okuma」 teslimine Zaman Kapsülü var!",
+      female: '「Meydan Okuma」 teslim edersen hem Araştırma Puanı hem platin sikke alırsın, çok kârlı!',
       // 用途：支线任务 firstChallenge「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Her mamulde ilk 「Meydan Okuma」 teslimi Zaman Kapsülü verir.",
+      male: '「Meydan Okuma」 teslim ettiğinde Altın yanında Araştırma Puanı ve platin sikke de kazanırsın.',
     },
     firstExpedition: {
       // 用途：支线任务 firstExpedition「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行

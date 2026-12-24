@@ -68,6 +68,7 @@ export type HouseInteriorMountOptions = {
   action: (name: string, ...args: any[]) => Promise<boolean>;
   toast: (message: string) => void;
   float?: (message: string, opts?: { tone?: string }) => void;
+  sceneFloat?: (message: string, at?: { x: number; y: number }) => void;
   markDirty: () => void;
   onExit: () => void;
   onOpenDecorate: () => void;
@@ -115,6 +116,9 @@ export type HouseInteriorController = {
   ): { rect: { left: number; top: number; right: number; bottom: number }; run: () => void } | null;
   getEditPreviewBounds(): { left: number; top: number; right: number; bottom: number } | null;
   isInEditOrPaint(): 'edit' | 'paint' | null;
+  isCommitting(): boolean;
+  getActivePaintState(): { kind: 'floor' | 'wall' | 'door'; styleId: string } | null;
+  getActiveEditState(): { furnitureId: string; moveUid: number | null; turn: number } | null;
   getActiveEditTurn(): number | null;
   hasPaintTargetSelected(targetId: string): boolean;
   releaseBackgroundResources(): void;
@@ -942,6 +946,40 @@ export function mountHouseInterior(
   );
   const requestFurnitureThumb = obtainFurnitureCards(opts.host);
 
+  function emitSceneFloat(message: string, at?: { x: number; y: number }): void {
+    if (opts.sceneFloat) {
+      opts.sceneFloat(message, at);
+    } else {
+      opts.toast(message);
+    }
+  }
+
+  function editPreviewCenter(): { x: number; y: number } | undefined {
+    const b = scene.projectEditPreviewBounds();
+    if (!b) return undefined;
+    return { x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2 };
+  }
+
+  function surfaceTargetsCenter(
+    kind: SurfaceKind,
+    targetIds: readonly string[],
+  ): { x: number; y: number } | undefined {
+    let minLeft = Infinity;
+    let minTop = Infinity;
+    let maxRight = -Infinity;
+    let maxBottom = -Infinity;
+    for (const id of targetIds) {
+      const b = kind === 'door' ? scene.projectDoorBounds(id) : scene.projectRoomBounds(id);
+      if (!b) continue;
+      if (b.left < minLeft) minLeft = b.left;
+      if (b.top < minTop) minTop = b.top;
+      if (b.right > maxRight) maxRight = b.right;
+      if (b.bottom > maxBottom) maxBottom = b.bottom;
+    }
+    if (!Number.isFinite(minLeft)) return undefined;
+    return { x: (minLeft + maxRight) / 2, y: (minTop + maxBottom) / 2 };
+  }
+
   // Layer stack in gl-ui draw order (back -> front; no zIndex)
   const root = parent.addChild(new Container({ label: 'house-interior-root' }));
   const surface = root.addChild(new Container({ label: 'house-interior-surface' }));
@@ -1310,7 +1348,16 @@ export function mountHouseInterior(
         scene.sync(currentHouseTurn, readInterior(latestWorld), readRobotGender(latestWorld));
         syncRobotLayoutMode();
         forceSceneFrame = true;
-        opts.toast(unlocked ? t('house.applied') : t('house.unlocked'));
+        const unlockedKey =
+          kind === 'floor'
+            ? 'house.unlockedFloor'
+            : kind === 'wall'
+              ? 'house.unlockedWall'
+              : 'house.unlockedDoor';
+        emitSceneFloat(
+          unlocked ? t('house.applied') : t(unlockedKey),
+          surfaceTargetsCenter(kind, targetIds),
+        );
         rebuildUi();
         if (matchedCourseStepId) {
           opts.onHouseCourseAction?.('surface', matchedCourseStepId);
@@ -1318,6 +1365,7 @@ export function mountHouseInterior(
       }
     } finally {
       committing = false;
+      if (!disposed) opts.markDirty();
     }
   }
 
@@ -1553,7 +1601,11 @@ export function mountHouseInterior(
         );
         if (disposed) return;
         if (ok) {
-          opts.toast(!posChanged && lightChanged ? t('house.lightUpdated') : t('house.moved'));
+          const at = editPreviewCenter();
+          emitSceneFloat(
+            !posChanged && lightChanged ? t('house.lightUpdated') : t('house.moved'),
+            at,
+          );
           stopActiveSliderDrag();
           editState = null;
           const latestWorld = opts.getWorld();
@@ -1564,6 +1616,7 @@ export function mountHouseInterior(
         }
       } finally {
         committing = false;
+        if (!disposed) opts.markDirty();
       }
       return;
     }
@@ -1621,7 +1674,8 @@ export function mountHouseInterior(
       );
       if (disposed) return;
       if (ok) {
-        opts.toast(t('house.placed'));
+        const at = editPreviewCenter();
+        emitSceneFloat(t('house.placed'), at);
         stopActiveSliderDrag();
         editState = null;
         const latestWorld = opts.getWorld();
@@ -1635,6 +1689,7 @@ export function mountHouseInterior(
       }
     } finally {
       committing = false;
+      if (!disposed) opts.markDirty();
     }
   }
 
@@ -1646,7 +1701,8 @@ export function mountHouseInterior(
       const ok = await opts.action('removeHouseFurniture', opts.instanceId, uid);
       if (disposed) return;
       if (ok) {
-        opts.toast(t('house.retrieved'));
+        const at = editPreviewCenter();
+        emitSceneFloat(t('house.retrieved'), at);
         stopActiveSliderDrag();
         editState = null;
         const latestWorld = opts.getWorld();
@@ -3273,6 +3329,20 @@ export function mountHouseInterior(
     return null;
   }
 
+  function isCommitting(): boolean {
+    return committing;
+  }
+
+  function getActivePaintState(): { kind: 'floor' | 'wall' | 'door'; styleId: string } | null {
+    return paintState ? { kind: paintState.kind, styleId: paintState.styleId } : null;
+  }
+
+  function getActiveEditState(): { furnitureId: string; moveUid: number | null; turn: number } | null {
+    return editState
+      ? { furnitureId: editState.id, moveUid: editState.moveUid, turn: editState.turn }
+      : null;
+  }
+
   function getActiveEditTurn(): number | null {
     return editState ? editState.turn : null;
   }
@@ -3363,6 +3433,9 @@ export function mountHouseInterior(
     getCourseSpot,
     getEditPreviewBounds,
     isInEditOrPaint,
+    isCommitting,
+    getActivePaintState,
+    getActiveEditState,
     getActiveEditTurn,
     hasPaintTargetSelected,
     releaseBackgroundResources: () => scene.releaseBackgroundResources(),

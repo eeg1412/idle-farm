@@ -54,9 +54,9 @@ export default {
     },
     firstChallenge: {
       // 用途：支线任务 firstChallenge「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "You earn Time Capsules the first time you deliver a 「Challenge Order」 for each product!",
+      female: "You earn Research Points and Platinum Coins from a 「Challenge Order」—such a great deal!",
       // 用途：支线任务 firstChallenge「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "For each product, your first 「Challenge Order」 delivery also earns Time Capsules.",
+      male: "Along with Coins, you earn Research Points and Platinum Coins for a 「Challenge Order」.",
     },
     firstExpedition: {
       // 用途：支线任务 firstExpedition「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行

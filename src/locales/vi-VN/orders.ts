@@ -55,6 +55,8 @@ export default {
     reward: 'Tiền thưởng',
     // 用途：排产弹窗产线数行标题（弹窗行标题区约 142px，16px 字）｜上限：全角 8／半角 16
     lines: 'Dây chuyền',
+    // 用途：普通视图订单卡与订单详情「加速所需」数据行标题（卡内行标题区约 140px，16px 字）｜上限：全角 8／半角 15
+    accelerateCost: 'Phí tăng tốc',
   },
   eta: {
     // 用途：「预计完成时间」行的绿色值（行值区约 140px，16px 字）｜上限：全角 8／半角 15
@@ -169,6 +171,8 @@ export default {
     replaceUsedUp: 'Hôm nay đã hết lượt đổi đơn',
     // 用途：同上（高额、普通订单；挑战订单不显示替换按钮）｜上限：全角 18／半角 34
     replaceNoCandidate: 'Sản xuất thêm các mặt hàng khác để đổi đơn',
+    // 用途：未接受／已接受订单卡三键之一「加速」，按钮内上行显示（三键并排，每键文字区约 76px，15px 字）｜上限：全角 5／半角 9
+    accelerate: 'Tăng tốc',
   },
   chain: {
     // 用途：订单详情生产链节点状态，count 为所需件数（节点文字区约 88px，11px 字）｜上限：全角 8／半角 14
@@ -231,6 +235,16 @@ export default {
     buttonCount: '{count})',
     // 用途：加速按钮灰显时点按的红色原因浮字（宽约 284px，15px 字）｜上限：全角 18／半角 34
     short: 'Thiếu viên nang thời không',
+  },
+  accelerate: {
+    // 用途：订单时空胶囊加速确认弹窗标题（标题区 192px，26px 字）｜上限：全角 7／半角 13
+    title: 'Tăng tốc giao đơn',
+    // 用途：订单时空胶囊加速确认弹窗正文，capsules 为所需胶囊数、item 为商品名、count 为件数（弹窗内容 284px，16px 字）｜上限：每行全角 17／半角 32，最多 3 行
+    question: 'Dùng {capsules} viên nang thời không để hoàn thành và giao ngay 「{item}」×{count}?',
+    // 用途：订单加速确认窗打开期间库存已够时的正文，item 为商品名、count 为件数（弹窗内容 284px，16px 字）｜上限：每行全角 17／半角 32，最多 3 行
+    readyQuestion: 'Kho đã đủ hàng, không cần dùng viên nang thời không. Giao ngay 「{item}」×{count}?',
+    // 用途：未接受高额订单额度不足时点击灰显加速按钮的红色原因浮字（宽约 284px，15px 字）｜上限：全角 18／半角 34
+    noBudget: 'Hạn mức hôm nay không đủ',
   },
   summary: {
     // 用途：订单页顶部数据行标题（行标题区约 152px，15px 字）｜上限：全角 10／半角 18
