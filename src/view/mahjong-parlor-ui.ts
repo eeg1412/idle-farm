@@ -37,7 +37,17 @@ import {
   type WaitHint,
 } from '../game/mahjong/index.ts';
 import { onLocaleChange, t } from '../i18n/index.ts';
+import {
+  sanitizeManorAppearance,
+  type ManorExpressionId,
+  type ManorOwnerAppearance,
+} from '../game/manor-profile.ts';
 import { graphicsProfile, mahjongPulseSlot, onGraphicsChange } from '../platform/graphics.ts';
+import {
+  createManorOwnerAvatarTexture,
+  createManorOwnerFullTexture,
+  manorAppearanceKey,
+} from './manor-owner-2d.ts';
 import {
   MAHJONG_TILE_RATIO,
   createMahjongTileAtlas,
@@ -100,12 +110,16 @@ export type MahjongParlorOptions = {
   dispatchAction?: (name: string, ...args: any[]) => Promise<any>;
   markDirty: () => void;
   onExit: () => void;
+  onOverlayChange?: (open: boolean) => void;
   playSfx?: (kind: MahjongSfxKind) => void;
   uiIcon: (id: string) => Texture | undefined;
   cachedTexture: (path: string) => Texture | undefined;
   loadTexture: (path: string) => Promise<Texture | undefined>;
   portraitTexture: (role: string, gender: string, expression: string) => Texture | undefined;
   fullPortraitTexture?: (role: string, gender: string) => Texture | undefined;
+  fullPortraitFailed?: (role: string, gender: string) => boolean;
+  /** Loads the smile/happy/sad avatars and full portraits of a match's opponents without a rebuild. */
+  prewarmPortraits?: (opponents: readonly MahjongCharacterProfile[]) => void;
   initialViewport: MahjongParlorViewport;
 };
 
@@ -114,6 +128,9 @@ export type MahjongParlorController = {
   update(now: number, active: boolean): boolean;
   sync(world: any): void;
   handleBack(): boolean;
+  hasOverlay?(): boolean;
+  isOverlayBusy?(): boolean;
+  closeOverlayFromBack?(): void;
   flushBeforeExit?(): void;
   releaseBackgroundResources?(): void;
   onIconsLoaded(): void;
@@ -306,8 +323,6 @@ type DealInStrikeRefs = {
 const PARLOR_BG_PATH = 'art/mahjong/parlor-bg.webp';
 const TABLE_FELT_PATH = 'art/mahjong/table-felt.webp';
 const MAHJONG_ART_PATHS = [
-  'art/mahjong/player-emblem.webp',
-  'art/mahjong/player-victory-art.webp',
   'art/mahjong/settlement-board.webp',
   'art/mahjong/brush-splash-red.webp',
   'art/mahjong/han-medallion.webp',
@@ -321,6 +336,10 @@ const MAHJONG_ART_PATHS = [
   'art/mahjong/table-btn-active.webp',
   'art/mahjong/table-btn-forfeit.webp',
 ] as const;
+
+function mahjongToManorExpression(expr: MahjongExpression): ManorExpressionId {
+  return expr === 'sad' ? 'unhappy' : expr;
+}
 
 function coverSprite(sprite: Sprite, tex: Texture, w: number, h: number): void {
   const tw = Math.max(1, tex.width || 1);
@@ -426,6 +445,9 @@ export function mountMahjongParlor(
   let roundResultStage: 'detail' | 'scoreFlow' = 'detail';
   let scoreFlowAnimStartAt = 0;
   let scoreFlowAnimSkipped = false;
+  // Portrait state of the result screens; outlives overlay rebuilds (see MahjongOverlayContext).
+  const winPortraitFades = new Map<number, number | null>();
+  const scoreFlowExpressions = new Map<number, MahjongExpression>();
   let finalAnimRef: MatchResult | null = null;
   let finalAnimStartAt = 0;
   let finalAnimSkipped = false;
@@ -442,6 +464,167 @@ export function mountMahjongParlor(
   let lastKnownCoins: bigint = typeof initialWorld?.coins === 'bigint' ? initialWorld.coins : 0n;
   let lastKnownDebt: bigint =
     typeof initialWorld?.mahjong?.debt === 'bigint' ? initialWorld.mahjong.debt : 0n;
+
+  type CachedManorTex = { texture: Texture; destroy: () => void };
+  const playerAvatarCache = new Map<string, CachedManorTex>();
+  const playerFullCache = new Map<string, CachedManorTex>();
+  const playerTexturePending = new Set<string>();
+  // Full portraits that could not be made: not requested again until the next match or appearance.
+  const playerFullFailed = new Set<string>();
+
+  function getPlayerAppearance(world: any = opts.getWorld()): ManorOwnerAppearance {
+    return sanitizeManorAppearance(world?.manorProfile?.appearance);
+  }
+
+  function getPlayerAppearanceSig(world: any = opts.getWorld()): string {
+    return manorAppearanceKey(getPlayerAppearance(world), 'smile');
+  }
+
+  function rawPlayerOwnerName(world: any = opts.getWorld()): string {
+    const raw = world?.manorProfile?.ownerName;
+    return typeof raw === 'string' ? raw.trim() : '';
+  }
+
+  function playerDisplayName(): string {
+    const raw = rawPlayerOwnerName();
+    const base = raw || t('manorProfile.defaultOwnerName');
+    return `${base}(${t('mahjong.lobby.youLabel')})`;
+  }
+
+  let lastPlayerAppearanceSig: string = getPlayerAppearanceSig(initialWorld);
+  let lastPlayerOwnerName: string = rawPlayerOwnerName(initialWorld);
+
+  function clearPlayerTextureCaches(): void {
+    for (const entry of playerAvatarCache.values()) {
+      entry.destroy();
+    }
+    playerAvatarCache.clear();
+    for (const entry of playerFullCache.values()) {
+      entry.destroy();
+    }
+    playerFullCache.clear();
+    playerTexturePending.clear();
+    playerFullFailed.clear();
+  }
+
+  function playerAvatarReady(expr: MahjongExpression): boolean {
+    const cached = playerAvatarCache.get(
+      manorAppearanceKey(getPlayerAppearance(), mahjongToManorExpression(expr)),
+    );
+    return Boolean(cached && !cached.texture.destroyed);
+  }
+
+  function playerFullPortraitFailed(): boolean {
+    return playerFullFailed.has(
+      manorAppearanceKey(getPlayerAppearance(), mahjongToManorExpression('happy')),
+    );
+  }
+
+  function prewarmPlayerPortraits(): void {
+    playerAvatarTexture('smile');
+    playerFullPortraitTexture('happy');
+    playerAvatarTexture('happy');
+    playerAvatarTexture('sad');
+  }
+
+  // Loads every portrait the win and score flow screens of this match can show.
+  function prewarmMatchPortraits(): void {
+    if (!match) return;
+    playerFullFailed.clear();
+    const opponents: MahjongCharacterProfile[] = [];
+    for (const seat of match.seats) {
+      if (!seat.isHuman && seat.profile) opponents.push(seat.profile);
+    }
+    opts.prewarmPortraits?.(opponents);
+    prewarmPlayerPortraits();
+  }
+
+  function playerAvatarTexture(expr: MahjongExpression): Texture | undefined {
+    const appearance = getPlayerAppearance();
+    const manorExpr = mahjongToManorExpression(expr);
+    const key = manorAppearanceKey(appearance, manorExpr);
+    const cached = playerAvatarCache.get(key);
+    if (cached && !cached.texture.destroyed) return cached.texture;
+
+    const pendingKey = `avatar:${key}`;
+    if (!playerTexturePending.has(pendingKey)) {
+      playerTexturePending.add(pendingKey);
+      const expectedSig = manorAppearanceKey(appearance, 'smile');
+      void createManorOwnerAvatarTexture(appearance, manorExpr, 128).then(
+        (created) => {
+          playerTexturePending.delete(pendingKey);
+          if (disposed || getPlayerAppearanceSig() !== expectedSig) {
+            created.destroy();
+            return;
+          }
+          const existing = playerAvatarCache.get(key);
+          if (existing && existing !== created) {
+            existing.destroy();
+          }
+          playerAvatarCache.set(key, created);
+          rebuildAll();
+          opts.markDirty();
+        },
+        () => {
+          playerTexturePending.delete(pendingKey);
+        },
+      );
+    }
+
+    if (manorExpr !== 'smile') {
+      const smileKey = manorAppearanceKey(appearance, 'smile');
+      const smileCached = playerAvatarCache.get(smileKey);
+      if (smileCached && !smileCached.texture.destroyed) return smileCached.texture;
+    }
+    return undefined;
+  }
+
+  function playerFullPortraitTexture(expr: MahjongExpression = 'happy'): Texture | undefined {
+    const appearance = getPlayerAppearance();
+    const manorExpr = mahjongToManorExpression(expr);
+    const key = manorAppearanceKey(appearance, manorExpr);
+    const cached = playerFullCache.get(key);
+    if (cached && !cached.texture.destroyed) return cached.texture;
+
+    const pendingKey = `full:${key}`;
+    if (!playerTexturePending.has(pendingKey) && !playerFullFailed.has(key)) {
+      playerTexturePending.add(pendingKey);
+      const expectedSig = manorAppearanceKey(appearance, 'smile');
+      void createManorOwnerFullTexture(appearance, manorExpr).then(
+        (created) => {
+          playerTexturePending.delete(pendingKey);
+          if (disposed || getPlayerAppearanceSig() !== expectedSig) {
+            created.destroy();
+            return;
+          }
+          const existing = playerFullCache.get(key);
+          if (existing && existing !== created) {
+            existing.destroy();
+          }
+          playerFullCache.set(key, created);
+          rebuildAll();
+          opts.markDirty();
+        },
+        () => {
+          playerTexturePending.delete(pendingKey);
+          if (disposed || getPlayerAppearanceSig() !== expectedSig) return;
+          // Marked before the rebuild, which then draws the avatar instead of requesting again.
+          playerFullFailed.add(key);
+          if (screen === 'table') {
+            rebuildOverlay();
+            opts.markDirty();
+          }
+        },
+      );
+    }
+
+    if (manorExpr !== 'smile') {
+      const smileKey = manorAppearanceKey(appearance, 'smile');
+      const smileCached = playerFullCache.get(smileKey);
+      if (smileCached && !smileCached.texture.destroyed) return smileCached.texture;
+    }
+    return undefined;
+  }
 
   // Persistent scroll positions during icon/resize refreshes
   let lobbyScrollY = 0;
@@ -580,6 +763,14 @@ export function mountMahjongParlor(
       uiIcon: opts.uiIcon,
       portraitTexture: opts.portraitTexture,
       fullPortraitTexture: opts.fullPortraitTexture,
+      playerAvatarTexture,
+      playerFullPortraitTexture,
+      fullPortraitFailed: opts.fullPortraitFailed,
+      playerFullPortraitFailed,
+      playerAvatarReady,
+      winPortraitFades,
+      scoreFlowExpressions,
+      playerName: playerDisplayName,
       artTexture: getArtTexture,
       markDirty: opts.markDirty,
     };
@@ -598,6 +789,22 @@ export function mountMahjongParlor(
       activeOverlayHandle = null;
     }
     clearContainer(overlayLayer);
+  }
+
+  function openOverlay(next: Exclude<OverlayState, null>): void {
+    const wasOpen = overlay !== null;
+    overlay = next;
+    rebuildOverlay();
+    opts.markDirty();
+    if (!wasOpen) opts.onOverlayChange?.(true);
+  }
+
+  function dismissOverlay(fromRoute = false): void {
+    if (overlay === null) return;
+    overlay = null;
+    rebuildOverlay();
+    opts.markDirty();
+    if (!fromRoute) opts.onOverlayChange?.(false);
   }
 
   function clearLobbyScroll(): void {
@@ -675,7 +882,7 @@ export function mountMahjongParlor(
   }
 
   function seatDisplayName(seat: SeatState): string {
-    if (seat.isHuman) return t('mahjong.lobby.youLabel');
+    if (seat.isHuman) return playerDisplayName();
     if (seat.profile) return characterName(seat.profile.role, seat.profile.gender);
     return windLabel(seat.seatWind);
   }
@@ -1734,7 +1941,7 @@ export function mountMahjongParlor(
           resetHandAnimations(false);
           lastObservedDrawnTileId = null;
           lastHandTileX.clear();
-          for (let s = 1; s < match.playerCount; s++) {
+          for (let s = 0; s < match.playerCount; s++) {
             seatExpressions.set(s, 'smile');
           }
           // Have an opponent greet at round start (dealer if AI, else seat 1)
@@ -1760,8 +1967,8 @@ export function mountMahjongParlor(
           if (rSeat && rSeat.discards.length > 0) {
             lastDiscardRef = { seat: ev.seat, discardIndex: rSeat.discards.length - 1 };
           }
+          seatExpressions.set(ev.seat, 'smile');
           if (ev.seat > 0) {
-            seatExpressions.set(ev.seat, 'smile');
             triggerSpeech(ev.seat, 'riichi', now);
           }
           triggerCutIn(ev.seat, 'riichi', MJ_PALETTE.crimson, extractCutInTiles(match, ev), now, false, 'smile');
@@ -1775,8 +1982,8 @@ export function mountMahjongParlor(
           opts.playSfx?.('call');
           lastDiscardRef = null;
           const expr: MahjongExpression = ev.expression ?? (ev.kind === 'kan' ? 'angry' : 'smile');
+          seatExpressions.set(ev.seat, expr);
           if (ev.seat > 0) {
-            seatExpressions.set(ev.seat, expr);
             triggerSpeech(ev.seat, 'call', now);
           }
           const color =
@@ -1794,8 +2001,8 @@ export function mountMahjongParlor(
         case 'tsumo': {
           opts.playSfx?.('win');
           winnerTabIndex = 0;
+          seatExpressions.set(ev.seat, 'happy');
           if (ev.seat > 0) {
-            seatExpressions.set(ev.seat, 'happy');
             triggerSpeech(ev.seat, 'win', now);
           }
           const blocks = match.phase === 'round_end';
@@ -1806,13 +2013,13 @@ export function mountMahjongParlor(
         }
         case 'ron': {
           winnerTabIndex = 0;
+          seatExpressions.set(ev.seat, 'happy');
           if (ev.seat > 0) {
-            seatExpressions.set(ev.seat, 'happy');
             triggerSpeech(ev.seat, 'win', now);
           }
-          if (ev.fromSeat !== undefined && ev.fromSeat > 0 && ev.fromSeat !== ev.seat) {
+          if (ev.fromSeat !== undefined && ev.fromSeat !== ev.seat) {
             seatExpressions.set(ev.fromSeat, 'sad');
-            if (ev.seat === 0) {
+            if (ev.fromSeat > 0 && ev.seat === 0) {
               triggerSpeech(ev.fromSeat, 'dealIn', now);
             }
           }
@@ -1923,7 +2130,9 @@ export function mountMahjongParlor(
     clearContainer(screenLayer);
     clearLobbyDynamicTextures();
     screen = 'table';
+    const hadOverlay = overlay !== null;
     overlay = null;
+    if (hadOverlay) opts.onOverlayChange?.(false);
     autoWin = false;
     autoNoCall = false;
     autoTsumogiri = false;
@@ -1949,6 +2158,7 @@ export function mountMahjongParlor(
     roundBannerRefs = null;
     roundBannerLayer.eventMode = 'none';
     clearContainer(roundBannerLayer);
+    prewarmMatchPortraits();
     const now = performance.now();
     handleMatchEvent(match.lastEvent, now, { skipAutoSave: true });
   }
@@ -2032,7 +2242,9 @@ export function mountMahjongParlor(
   function returnToLobby(): void {
     match = null;
     screen = 'lobby';
+    const hadOverlay = overlay !== null;
     overlay = null;
+    if (hadOverlay) opts.onOverlayChange?.(false);
     selectedTileId = null;
     hoveredTileId = null;
     riichiSelectMode = false;
@@ -2082,6 +2294,7 @@ export function mountMahjongParlor(
     if (roundResultStage === 'detail' && hasScoreDelta) {
       roundResultStage = 'scoreFlow';
       scoreFlowAnimStartAt = performance.now();
+      scoreFlowExpressions.clear();
       scoreFlowAnimSkipped = false;
       rebuildOverlay();
       opts.markDirty();
@@ -2334,48 +2547,25 @@ export function mountMahjongParlor(
       portrait.position.set(-pSize * 0.5, -pSize * 0.5);
       leftNode.addChild(portrait);
     } else {
-      // Human Player: Clean rounded-square Manor house avatar matching opponent Cut-In frames
-      const sealSize = Math.min(leftSlotW - sc(6), sc(isPortrait ? 84 : 112));
-      const frameR = Math.round(sealSize * 0.24);
-
+      const pSize = Math.min(leftSlotW - sc(6), sc(isPortrait ? (isWin ? 92 : 84) : isWin ? 132 : 116));
       haloNode = new Graphics();
       haloNode
-        .roundRect(-sealSize * 0.5 - 6, -sealSize * 0.5 - 6, sealSize + 12, sealSize + 12, frameR)
+        .roundRect(-pSize * 0.5 - 6, -pSize * 0.5 - 6, pSize + 12, pSize + 12, Math.round(pSize * 0.25))
         .fill({ color: cutIn.accentColor, alpha: 0.45 })
         .stroke({ color: MJ_PALETTE.goldBright, width: 2.4, alpha: 0.9 });
       leftNode.addChild(haloNode);
 
       const playerAvatar = createPlayerAvatarFrame({
-        size: sealSize,
-        uiIcon: opts.uiIcon,
-        artTexture: getArtTexture,
+        size: pSize,
+        playerAvatarTexture,
+        expression: cutIn.expression,
+        playerName: playerDisplayName(),
         shape: 'rounded',
         borderColor: isWin ? MJ_PALETTE.goldBright : cutIn.accentColor,
         borderWidth: 3,
       });
-      playerAvatar.position.set(-sealSize * 0.5, -sealSize * 0.5);
+      playerAvatar.position.set(-pSize * 0.5, -pSize * 0.5);
       leftNode.addChild(playerAvatar);
-
-      const windPill = createPill(
-        windLabel(cutIn.seatWind),
-        cutIn.seatWind === 0 ? MJ_PALETTE.crimsonDark : MJ_PALETTE.goldDark,
-        MJ_PALETTE.goldBright,
-        { borderColor: MJ_PALETTE.goldBright, fontSize: fs(isPortrait ? 10 : 11), height: sc(isPortrait ? 18 : 20), padX: sc(6) },
-      );
-      windPill.container.position.set(
-        -Math.round(sealSize * 0.48),
-        -Math.round(sealSize * 0.48),
-      );
-      leftNode.addChild(windPill.container);
-
-      const youPill = createPill(t('mahjong.lobby.youLabel'), MJ_PALETTE.gold, MJ_PALETTE.inkDark, {
-        fontSize: fs(isPortrait ? 10 : 11),
-        height: sc(isPortrait ? 17 : 19),
-        padX: sc(7),
-        bold: true,
-      });
-      youPill.container.position.set(-Math.round(youPill.width * 0.5), Math.round(sealSize * 0.5 - youPill.height * 0.6));
-      leftNode.addChild(youPill.container);
     }
 
     // Center: Double-Stroked Calligraphy Action Text + Speaker Subtitle Pill
@@ -2614,15 +2804,11 @@ export function mountMahjongParlor(
         },
         onSelect: (profile) => {
           selectedOpponents[slotIdx] = profile;
-          overlay = null;
           rebuildScreen();
-          rebuildOverlay();
-          opts.markDirty();
+          dismissOverlay(false);
         },
         onClose: () => {
-          overlay = null;
-          rebuildOverlay();
-          opts.markDirty();
+          dismissOverlay(false);
         },
       });
       return;
@@ -2635,9 +2821,7 @@ export function mountMahjongParlor(
           yakuScrollY = y;
         },
         onClose: () => {
-          overlay = null;
-          rebuildOverlay();
-          opts.markDirty();
+          dismissOverlay(false);
         },
       });
       return;
@@ -2650,9 +2834,7 @@ export function mountMahjongParlor(
         busy: pendingMatchAction,
         onCancel: () => {
           if (pendingMatchAction) return;
-          overlay = null;
-          rebuildOverlay();
-          opts.markDirty();
+          dismissOverlay(false);
         },
         onConfirm: () => {
           abandonCurrentMatch();
@@ -2667,6 +2849,7 @@ export function mountMahjongParlor(
         if (roundAnimRef !== match.roundResult) {
           roundAnimRef = match.roundResult;
           roundAnimStartAt = performance.now();
+          winPortraitFades.clear();
           roundAnimSkipped = false;
           roundResultStage = 'detail';
           scoreFlowAnimSkipped = false;
@@ -2698,6 +2881,10 @@ export function mountMahjongParlor(
           },
           playSfx: opts.playSfx,
           onSelectWinnerTab: (idx) => {
+            // A portrait that arrives while another winner is shown needs no fade on return.
+            for (const [seat, fadeAt] of winPortraitFades) {
+              if (fadeAt === null) winPortraitFades.delete(seat);
+            }
             winnerTabIndex = idx;
             roundAnimSkipped = true;
             rebuildOverlay();
@@ -3630,9 +3817,7 @@ export function mountMahjongParlor(
       fontSize: lfs(narrowHeader ? 13 : 15),
       textColor: 0xf7ebd6,
       onTap: () => {
-        overlay = { kind: 'yaku' };
-        rebuildOverlay();
-        opts.markDirty();
+        openOverlay({ kind: 'yaku' });
       },
     });
     rulesBtn.position.set(
@@ -4217,9 +4402,7 @@ export function mountMahjongParlor(
           textColor: 0xf7ebd6,
           onTap: () => {
             pickerScrollY = 0;
-            overlay = { kind: 'pickOpponent', slotIndex: idx };
-            rebuildOverlay();
-            opts.markDirty();
+            openOverlay({ kind: 'pickOpponent', slotIndex: idx });
           },
         });
         changeBtn.position.set(cx + lsc(13), cy + oppBodyH - changeBtnH - lsc(9));
@@ -4348,9 +4531,7 @@ export function mountMahjongParlor(
           textColor: 0xf7ebd6,
           onTap: () => {
             pickerScrollY = 0;
-            overlay = { kind: 'pickOpponent', slotIndex: idx };
-            rebuildOverlay();
-            opts.markDirty();
+            openOverlay({ kind: 'pickOpponent', slotIndex: idx });
           },
         });
         changeBtn.position.set(rx + rw - btnW - lsc(10), ry + Math.round((rowH - btnH) * 0.5));
@@ -5340,9 +5521,7 @@ export function mountMahjongParlor(
       disabled: match.phase === 'match_end' || pendingMatchAction,
       radius: toolRadius,
       onTap: () => {
-        overlay = { kind: 'quitConfirm' };
-        rebuildOverlay();
-        opts.markDirty();
+        openOverlay({ kind: 'quitConfirm' });
       },
       markDirty: opts.markDirty,
     });
@@ -5365,9 +5544,7 @@ export function mountMahjongParlor(
       fontSize: fs(12),
       radius: toolRadius,
       onTap: () => {
-        overlay = { kind: 'yaku' };
-        rebuildOverlay();
-        opts.markDirty();
+        openOverlay({ kind: 'yaku' });
       },
       markDirty: opts.markDirty,
     });
@@ -6098,8 +6275,9 @@ export function mountMahjongParlor(
       const p0AvatarSize = Math.max(sc(20), statusBarH - sc(4));
       const p0Avatar = createPlayerAvatarFrame({
         size: p0AvatarSize,
-        uiIcon: opts.uiIcon,
-        artTexture: getArtTexture,
+        playerAvatarTexture,
+        expression: seatExpressions.get(0) ?? 'smile',
+        playerName: playerDisplayName(),
         shape: 'rounded',
         borderColor: match.turnSeat === 0 ? MJ_PALETTE.goldBright : MJ_PALETTE.gold,
         borderWidth: 1.6,
@@ -6118,10 +6296,12 @@ export function mountMahjongParlor(
       screenLayer.addChild(p0Wind.container);
       sx += p0Wind.width + sc(6);
 
-      const youName = makeText(t('mahjong.lobby.youLabel'), fs(12), MJ_PALETTE.ivory, { bold: true });
+      const youName = makeText(playerDisplayName(), fs(12), MJ_PALETTE.ivory, { bold: true });
+      const maxYouNameW = Math.max(sc(40), Math.min(sc(130), Math.floor(fieldW * 0.28)));
+      if (youName.width > maxYouNameW) youName.scale.set(maxYouNameW / youName.width);
       youName.position.set(sx, statusBarY + Math.round((statusBarH - youName.height) * 0.5));
       screenLayer.addChild(youName);
-      sx += youName.width + sc(6);
+      sx += Math.ceil(youName.width) + sc(6);
 
       const p0Score = makeText(formatPoints(seat0.score), fs(12), MJ_PALETTE.goldBright, { bold: true });
       p0Score.position.set(sx, statusBarY + Math.round((statusBarH - p0Score.height) * 0.5));
@@ -6420,7 +6600,7 @@ export function mountMahjongParlor(
       if (leftPocketW >= sc(56)) {
         // Minimalist circular manor emblem + clean single-line name anchored bottom-left beside hand
         const avatarSize = Math.min(sc(50), leftPocketW - sc(6), Math.max(sc(34), Math.round(handTileH * 0.78)));
-        const yName = makeText(t('mahjong.lobby.youLabel'), fs(isPortrait ? 11 : 12), MJ_PALETTE.ivory, {
+        const yName = makeText(playerDisplayName(), fs(isPortrait ? 11 : 12), MJ_PALETTE.ivory, {
           bold: true,
           anchorX: 0.5,
           strokeColor: 0x120b05,
@@ -6454,8 +6634,9 @@ export function mountMahjongParlor(
 
         const pAvatar = createPlayerAvatarFrame({
           size: avatarSize,
-          uiIcon: opts.uiIcon,
-          artTexture: getArtTexture,
+          playerAvatarTexture,
+          expression: seatExpressions.get(0) ?? 'smile',
+          playerName: playerDisplayName(),
           shape: 'rounded',
           borderColor: isPlayerTurn ? MJ_PALETTE.goldBright : MJ_PALETTE.warmBorder,
           borderWidth: 2,
@@ -6490,8 +6671,9 @@ export function mountMahjongParlor(
 
         const pAvatar = createPlayerAvatarFrame({
           size: pAvatarSize,
-          uiIcon: opts.uiIcon,
-          artTexture: getArtTexture,
+          playerAvatarTexture,
+          expression: seatExpressions.get(0) ?? 'smile',
+          playerName: playerDisplayName(),
           shape: 'rounded',
           borderColor: isPlayerTurn ? MJ_PALETTE.goldBright : MJ_PALETTE.warmBorder,
           borderWidth: 1.8,
@@ -6499,7 +6681,7 @@ export function mountMahjongParlor(
         pAvatar.position.set(ax, ay);
         screenLayer.addChild(pAvatar);
 
-        const yName = makeText(t('mahjong.lobby.youLabel'), fs(11), MJ_PALETTE.ivory, {
+        const yName = makeText(playerDisplayName(), fs(11), MJ_PALETTE.ivory, {
           bold: true,
           strokeColor: 0x120b05,
           strokeWidth: 2.5,
@@ -7485,7 +7667,7 @@ export function mountMahjongParlor(
         selectedOpponents = restoredOpps.slice();
       }
       seatExpressions.clear();
-      for (let s = 1; s < restored.playerCount; s++) {
+      for (let s = 0; s < restored.playerCount; s++) {
         seatExpressions.set(s, 'smile');
       }
       if (
@@ -7505,6 +7687,12 @@ export function mountMahjongParlor(
       match = null;
       screen = 'lobby';
     }
+  }
+
+  // Prewarm manor owner 2D avatar (and all result portraits if resuming directly onto a table)
+  playerAvatarTexture('smile');
+  if (screen === 'table') {
+    prewarmMatchPortraits();
   }
 
   // Initial mount render
@@ -7542,7 +7730,11 @@ export function mountMahjongParlor(
       }
       let dirty = false;
 
-      if (screen === 'table' && match) {
+      if (screen === 'lobby') {
+        if (lobbyScrollHandle?.update(now)) {
+          dirty = true;
+        }
+      } else if (screen === 'table' && match) {
         let stepped = false;
 
         // 1. Step AI turn when timer elapses (pause while Yaku/Quit modal, Round Banner, Deal-In Strike, or Cut-In is active)
@@ -7681,15 +7873,13 @@ export function mountMahjongParlor(
           }
         }
 
-        // 6. Animate active settlement overlay (round_end / match_end) independently of turn stepping
-        if (activeOverlayHandle?.update) {
-          if (activeOverlayHandle.update(now)) {
-            dirty = true;
-          }
-        }
-
         // Render 3D scene independently without forcing 2D gl-ui full-screen markDirty()
         table3d?.update(now, active);
+      }
+
+      // 6. Animate active overlay (opponent picker / yaku / round_end / match_end) in both lobby & table
+      if (activeOverlayHandle?.update(now)) {
+        dirty = true;
       }
 
       return dirty;
@@ -7723,6 +7913,19 @@ export function mountMahjongParlor(
       lastKnownCoins = nextCoins;
       lastKnownDebt = nextDebt;
 
+      const nextAppearanceSig = getPlayerAppearanceSig(world);
+      const nextOwnerName = rawPlayerOwnerName(world);
+      const appearanceChanged = nextAppearanceSig !== lastPlayerAppearanceSig;
+      const ownerNameChanged = nextOwnerName !== lastPlayerOwnerName;
+      lastPlayerAppearanceSig = nextAppearanceSig;
+      lastPlayerOwnerName = nextOwnerName;
+
+      if (appearanceChanged) {
+        clearPlayerTextureCaches();
+        scoreFlowExpressions.delete(0);
+        playerAvatarTexture('smile');
+      }
+
       // If activeMatch was externally cleared (e.g. farm sale) while sitting on an active table, return to lobby
       if (
         screen === 'table' &&
@@ -7733,6 +7936,16 @@ export function mountMahjongParlor(
         !mahjongActiveMatch(world)
       ) {
         returnToLobby();
+        return;
+      }
+
+      if (appearanceChanged && screen === 'table') {
+        prewarmPlayerPortraits();
+      }
+
+      if (appearanceChanged || ownerNameChanged) {
+        rebuildAll();
+        opts.markDirty();
         return;
       }
 
@@ -7752,9 +7965,7 @@ export function mountMahjongParlor(
       if (disposed) return false;
       if (overlay !== null) {
         if (pendingMatchAction) return true;
-        overlay = null;
-        rebuildOverlay();
-        opts.markDirty();
+        dismissOverlay(false);
         return true;
       }
       if (screen === 'table') {
@@ -7796,6 +8007,19 @@ export function mountMahjongParlor(
       return false;
     },
 
+    hasOverlay(): boolean {
+      return !disposed && overlay !== null;
+    },
+
+    isOverlayBusy(): boolean {
+      return !disposed && pendingMatchAction;
+    },
+
+    closeOverlayFromBack(): void {
+      if (disposed || overlay === null || pendingMatchAction) return;
+      dismissOverlay(true);
+    },
+
     flushBeforeExit() {
       flushBeforeExit();
     },
@@ -7828,6 +8052,7 @@ export function mountMahjongParlor(
       clearContainer(cutInLayer);
       clearContainer(screenLayer);
       clearLobbyDynamicTextures();
+      clearPlayerTextureCaches();
       atlas.dispose();
       if (root.parent) {
         root.parent.removeChild(root);

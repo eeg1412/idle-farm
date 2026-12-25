@@ -6,9 +6,7 @@ import sharp from 'sharp';
 const ARTIFACT_DIR = process.argv[2]
   ?? 'C:/Users/eeg14/.gemini/antigravity/brain/a5ed923d-03fc-4123-a550-355b8e8f05ea';
 
-const CREST_SRC = path.join(ARTIFACT_DIR, 'player_manor_avatar_icon_1798117247556.jpg');
 const ABANDON_SRC = path.join(ARTIFACT_DIR, 'forfeit_flag_icon_1798117247193.jpg');
-const VICTORY_SRC = path.join(ARTIFACT_DIR, 'riichi_victory_fan_centerpiece_1798123549057.png');
 const TABLE_BTN_ACTIVE_SRC = path.join(ARTIFACT_DIR, 'table_btn_jade_active_1798123662372.png');
 const SCORE_CARD_SRC = path.join(ARTIFACT_DIR, 'mahjong_score_plaque_wide_1798119521359.jpg');
 const LOBBY_KIT_SRC = path.join(ARTIFACT_DIR, 'japanese_manor_ui_2x2_spritesheet_1798119041874.jpg');
@@ -212,32 +210,6 @@ await mkdir('public/art/mahjong/full-portraits', { recursive: true });
 
 const exported = [];
 
-// 1. Player estate crest avatar & emblem
-{
-  const { data, info } = await sharp(CREST_SRC).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  const cleanBuf = floodFillRemoveWhite(data, info.width, info.height, info.channels);
-  await sharp(cleanBuf, { raw: { width: info.width, height: info.height, channels: info.channels } })
-    .png()
-    .toFile('assets/source/ui-icons/raw/mahjong-player-avatar.png');
-
-  const bounds = findAlphaBounds(cleanBuf, info.width, info.height, info.channels, 16);
-  if (!bounds) throw new Error('Empty bounds for player crest');
-
-  await exportCenteredSquare(
-    cleanBuf, info.width, info.height, info.channels, bounds,
-    'public/ui-icons/mahjong-player-avatar.webp',
-    96, 90, 78,
-  );
-  exported.push('public/ui-icons/mahjong-player-avatar.webp');
-
-  await exportCenteredSquare(
-    cleanBuf, info.width, info.height, info.channels, bounds,
-    'public/art/mahjong/player-emblem.webp',
-    384, 360, 84,
-  );
-  exported.push('public/art/mahjong/player-emblem.webp');
-}
-
 // 1b. Forfeit white flag icon (mahjong-abandon)
 {
   const { data, info } = await sharp(ABANDON_SRC).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
@@ -255,23 +227,6 @@ const exported = [];
     96, 84, 78,
   );
   exported.push('public/ui-icons/mahjong-abandon.webp');
-}
-
-// 1c. Player Victory Centerpiece vertical art (player-victory-art.webp, native RGBA transparent PNG)
-{
-  const srcArchive = 'assets/source/art/mahjong/player-victory-art.png';
-  await copyFile(VICTORY_SRC, srcArchive);
-
-  const { data, info } = await sharp(srcArchive).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  const bounds = findAlphaBounds(data, info.width, info.height, info.channels, 8);
-  if (!bounds) throw new Error('Empty bounds for player victory art');
-
-  await sharp(data, { raw: { width: info.width, height: info.height, channels: info.channels } })
-    .extract(bounds)
-    .resize({ height: 760, kernel: 'lanczos3', withoutEnlargement: true })
-    .webp({ quality: 86, alphaQuality: 100 })
-    .toFile('public/art/mahjong/player-victory-art.webp');
-  exported.push('public/art/mahjong/player-victory-art.webp');
 }
 
 // 1d. Table active jade pill button (table-btn-active.webp, native RGBA transparent PNG)

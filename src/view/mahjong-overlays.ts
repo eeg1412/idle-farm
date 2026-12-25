@@ -121,6 +121,18 @@ export type MahjongOverlayContext = {
   uiIcon: (id: string) => Texture | undefined;
   portraitTexture: (role: string, gender: string, expression: string) => Texture | undefined;
   fullPortraitTexture?: (role: string, gender: string) => Texture | undefined;
+  playerAvatarTexture: (expression: MahjongExpression) => Texture | undefined;
+  playerFullPortraitTexture: (expression?: MahjongExpression) => Texture | undefined;
+  /** True once an image can no longer arrive; until then a missing full portrait is still loading. */
+  fullPortraitFailed?: (role: string, gender: string) => boolean;
+  playerFullPortraitFailed: () => boolean;
+  /** Whether this very expression is loaded; playerAvatarTexture may answer with the smile instead. */
+  playerAvatarReady: (expression: MahjongExpression) => boolean;
+  /** Current round result, by winner seat: null while its full portrait loads, then its fade-in start. */
+  winPortraitFades: Map<number, number | null>;
+  /** Current score flow, by seat: the expression first drawn, kept until the screen ends. */
+  scoreFlowExpressions: Map<number, MahjongExpression>;
+  playerName: () => string;
   artTexture?: (path: string) => Texture | undefined;
   markDirty: () => void;
 };
@@ -918,8 +930,9 @@ export function createHalfBodyPortrait(opts: {
 
 export type PlayerAvatarFrameOptions = {
   size: number;
-  uiIcon: (id: string) => Texture | undefined;
-  artTexture?: (path: string) => Texture | undefined;
+  playerAvatarTexture: (expression: MahjongExpression) => Texture | undefined;
+  expression?: MahjongExpression;
+  playerName?: string;
   shape?: 'circle' | 'rounded';
   borderColor?: number;
   borderWidth?: number;
@@ -935,15 +948,8 @@ export function createPlayerAvatarFrame(opts: PlayerAvatarFrameOptions): Contain
   const root = new Container();
   root.eventMode = 'none';
 
-  // Prefer the clean rounded-square manor house icon (`mahjong-player-avatar`); fall back to hiRes only if unavailable
-  const iconTex = opts.uiIcon('mahjong-player-avatar');
-  const hiRes = opts.artTexture?.('art/mahjong/player-emblem.webp');
-  const tex =
-    iconTex && !iconTex.destroyed
-      ? iconTex
-      : hiRes && !hiRes.destroyed
-        ? hiRes
-        : undefined;
+  const rawTex = opts.playerAvatarTexture(opts.expression ?? 'smile');
+  const tex = rawTex && !rawTex.destroyed ? rawTex : undefined;
 
   const bg = new Graphics();
   if (shape === 'circle') {
@@ -985,7 +991,8 @@ export function createPlayerAvatarFrame(opts: PlayerAvatarFrameOptions): Contain
     spr.position.set(0, 0);
     clipped.addChild(spr);
   } else {
-    const fallback = makeText(t('mahjong.lobby.youLabel').slice(0, 1), Math.max(12, Math.round(size * 0.44)), MJ_PALETTE.goldBright, {
+    const initial = (opts.playerName || t('mahjong.lobby.youLabel')).slice(0, 1);
+    const fallback = makeText(initial, Math.max(12, Math.round(size * 0.44)), MJ_PALETTE.goldBright, {
       bold: true,
       anchorX: 0.5,
       anchorY: 0.5,
@@ -1212,6 +1219,7 @@ export type ScrollContainerHandle = {
   setContentHeight(height: number): void;
   setScroll(y: number): void;
   getScroll(): number;
+  update(now: number): boolean;
   dispose(): void;
 };
 
@@ -1239,90 +1247,186 @@ export function createScrollContainer(opts: {
   const content = new Container();
   clipped.addChild(content);
 
-  const scrollbar = new Graphics();
-  scrollbar.eventMode = 'none';
-  root.addChild(scrollbar);
+  const thumb = new Graphics();
+  thumb.visible = false;
+  thumb.eventMode = 'none';
+  thumb.cursor = 'ns-resize';
+  root.addChild(thumb);
 
   let contentHeight = height;
   let scrollY = Math.max(0, opts.initialScroll ?? 0);
-  let dragging = false;
+  let thumbH = 22;
+  let thumbRange = 1;
+  let thumbHover = false;
+  let scrollActivity = performance.now();
+  let drag: {
+    pointerId: number;
+    startY: number;
+    at: number;
+    thumb: boolean;
+    lastScroll: number;
+    lastTime: number;
+    velocity: number;
+  } | null = null;
   let didDrag = false;
   let lastWasDrag = false;
-  let dragStartY = 0;
-  let dragStartScroll = 0;
-  let activePointerId = -1;
+  let coast: { velocity: number; lastTime: number } | null = null;
 
   const clampScroll = (next: number): number => {
     const maxScroll = Math.max(0, contentHeight - height);
     return Math.max(0, Math.min(maxScroll, next));
   };
 
-  const renderScrollbar = () => {
-    scrollbar.clear();
-    const maxScroll = contentHeight - height;
-    if (maxScroll <= 2) return;
-    const trackH = Math.max(20, height - 10);
-    const thumbH = Math.max(28, Math.round((height / contentHeight) * trackH));
-    const ratio = scrollY / maxScroll;
-    const thumbY = 5 + Math.round(ratio * (trackH - thumbH));
-    scrollbar.roundRect(width - 6, 5, 4, trackH, 2).fill({ color: 0x000000, alpha: 0.22 });
-    scrollbar.roundRect(width - 6, thumbY, 4, thumbH, 2).fill({ color: MJ_PALETTE.gold, alpha: 0.72 });
+  const updateThumbAlpha = (now: number): boolean => {
+    if (!thumb.visible) return false;
+    const idle = clamp01((now - scrollActivity - 550) / 520);
+    const alpha = (drag?.thumb || thumbHover) ? 0.72 : 0.56 - 0.32 * idle;
+    if (thumb.alpha !== alpha) {
+      thumb.alpha = alpha;
+      return true;
+    }
+    return false;
   };
 
-  const applyScroll = (next: number) => {
+  const renderScrollbar = () => {
+    const maxScroll = Math.max(0, contentHeight - height);
+    if (maxScroll <= 0) {
+      thumb.visible = false;
+      thumb.eventMode = 'none';
+      thumb.clear();
+      return;
+    }
+    thumbH = Math.max(22, Math.round((height * height) / contentHeight));
+    thumbRange = Math.max(1, height - thumbH);
+    thumb.clear();
+    thumb.roundRect(width - 5, 0, 5, thumbH, 2.5).fill({ color: MJ_PALETTE.gold });
+    thumb.hitArea = new Rectangle(width - 14, 0, 14, thumbH);
+    thumb.visible = true;
+    thumb.eventMode = 'static';
+    thumb.y = thumbRange * (scrollY / maxScroll);
+    updateThumbAlpha(performance.now());
+  };
+
+  const applyScroll = (next: number, active = true) => {
     const clamped = clampScroll(next);
     const changed = Math.abs(clamped - scrollY) > 0.25;
     scrollY = clamped;
     content.y = -Math.round(scrollY);
-    renderScrollbar();
+    const maxScroll = Math.max(0, contentHeight - height);
+    if (maxScroll > 0 && thumb.visible) {
+      thumb.y = thumbRange * (scrollY / maxScroll);
+    }
+    const now = performance.now();
+    if (active) scrollActivity = now;
+    const alphaChanged = updateThumbAlpha(now);
     if (changed) {
       opts.onScrollChange?.(scrollY);
       opts.markDirty();
+    } else if (alphaChanged) {
+      opts.markDirty();
     }
+  };
+
+  const beginDrag = (ev: FederatedPointerEvent, isThumb: boolean) => {
+    const maxScroll = Math.max(0, contentHeight - height);
+    if (maxScroll <= 0 || !ev.isPrimary || ev.button !== 0) return;
+    coast = null;
+    didDrag = false;
+    lastWasDrag = false;
+    content.interactiveChildren = true;
+    const now = performance.now();
+    drag = {
+      pointerId: ev.pointerId,
+      startY: root.toLocal(ev.global).y,
+      at: scrollY,
+      thumb: isThumb,
+      lastScroll: scrollY,
+      lastTime: now,
+      velocity: 0,
+    };
+    scrollActivity = now;
+    if (updateThumbAlpha(now)) opts.markDirty();
+  };
+
+  const onThumbDown = (ev: FederatedPointerEvent) => {
+    if (!ev.isPrimary || ev.button !== 0) return;
+    ev.stopPropagation();
+    beginDrag(ev, true);
+  };
+
+  const onThumbOver = () => {
+    thumbHover = true;
+    if (updateThumbAlpha(performance.now())) opts.markDirty();
+  };
+
+  const onThumbOut = () => {
+    thumbHover = false;
+    if (updateThumbAlpha(performance.now())) opts.markDirty();
+  };
+
+  const onThumbTap = (ev: FederatedPointerEvent) => {
+    ev.stopPropagation();
   };
 
   const onWheel = (ev: FederatedWheelEvent) => {
     if (contentHeight <= height) return;
     ev.stopPropagation();
-    const mult = ev.deltaMode === 1 ? 26 : ev.deltaMode === 2 ? height * 0.8 : 1;
-    applyScroll(scrollY + ev.deltaY * mult);
+    coast = null;
+    const unit = ev.deltaMode === 1 ? 18 : ev.deltaMode === 2 ? height : 1;
+    applyScroll(scrollY + ev.deltaY * unit, true);
   };
 
   const onPointerDown = (ev: FederatedPointerEvent) => {
-    lastWasDrag = false;
-    if (contentHeight <= height) return;
-    dragging = true;
-    didDrag = false;
-    content.interactiveChildren = true;
-    activePointerId = ev.pointerId;
-    dragStartY = ev.global.y;
-    dragStartScroll = scrollY;
+    coast = null;
+    beginDrag(ev, false);
   };
 
   const onGlobalMove = (ev: FederatedPointerEvent) => {
-    if (!dragging || ev.pointerId !== activePointerId) return;
-    const dy = ev.global.y - dragStartY;
-    if (!didDrag && Math.abs(dy) >= 7) {
+    if (!drag || ev.pointerId !== drag.pointerId) return;
+    const maxScroll = Math.max(0, contentHeight - height);
+    if (maxScroll <= 0) return;
+    const distance = root.toLocal(ev.global).y - drag.startY;
+    if (!didDrag && Math.abs(distance) > (drag.thumb ? 0 : 7)) {
       didDrag = true;
       content.interactiveChildren = false;
     }
-    if (didDrag) {
-      applyScroll(dragStartScroll - dy);
-    }
+    if (!didDrag) return;
+    const ratio = drag.thumb ? maxScroll / thumbRange : -1;
+    applyScroll(drag.at + distance * ratio, true);
+    const now = performance.now();
+    const instantaneous = (scrollY - drag.lastScroll) / Math.max(10, now - drag.lastTime);
+    drag.velocity = Math.max(-2.6, Math.min(2.6, drag.velocity * 0.28 + instantaneous * 0.72));
+    drag.lastScroll = scrollY;
+    drag.lastTime = now;
   };
 
-  const onPointerUp = (ev: FederatedPointerEvent) => {
-    if (!dragging || ev.pointerId !== activePointerId) return;
+  const endDrag = (ev: FederatedPointerEvent, cancelled: boolean) => {
+    if (!drag || ev.pointerId !== drag.pointerId) return;
     const wasDragging = didDrag;
+    const wasThumb = drag.thumb;
+    const now = performance.now();
+    if (
+      wasDragging &&
+      !wasThumb &&
+      !cancelled &&
+      now - drag.lastTime < 95 &&
+      Math.abs(drag.velocity) > 0.06
+    ) {
+      coast = { velocity: drag.velocity, lastTime: now };
+    }
     lastWasDrag = wasDragging;
-    dragging = false;
-    activePointerId = -1;
+    drag = null;
+    didDrag = false;
+    if (updateThumbAlpha(now)) opts.markDirty();
     if (wasDragging) {
       queueMicrotask(() => {
         if (!content.destroyed) content.interactiveChildren = true;
       });
     }
   };
+
+  const onPointerUp = (ev: FederatedPointerEvent) => endDrag(ev, false);
+  const onPointerCancel = (ev: FederatedPointerEvent) => endDrag(ev, true);
 
   const onPointerTap = (ev: FederatedPointerEvent) => {
     if (lastWasDrag) {
@@ -1336,12 +1440,17 @@ export function createScrollContainer(opts: {
     }
   };
 
+  thumb.on('pointerdown', onThumbDown);
+  thumb.on('pointerover', onThumbOver);
+  thumb.on('pointerout', onThumbOut);
+  thumb.on('pointertap', onThumbTap);
+
   root.on('wheel', onWheel);
   root.on('pointerdown', onPointerDown);
   root.on('globalpointermove', onGlobalMove);
   root.on('pointerup', onPointerUp);
   root.on('pointerupoutside', onPointerUp);
-  root.on('pointercancel', onPointerUp);
+  root.on('pointercancel', onPointerCancel);
   root.on('pointertap', onPointerTap);
 
   return {
@@ -1349,21 +1458,52 @@ export function createScrollContainer(opts: {
     content,
     setContentHeight(h: number) {
       contentHeight = Math.max(height, h);
-      applyScroll(scrollY);
+      renderScrollbar();
+      applyScroll(scrollY, false);
     },
     setScroll(y: number) {
-      applyScroll(y);
+      coast = null;
+      applyScroll(y, true);
     },
     getScroll() {
       return scrollY;
     },
+    update(now: number): boolean {
+      let dirty = false;
+      if (coast) {
+        const maxScroll = Math.max(0, contentHeight - height);
+        if (maxScroll <= 0) {
+          coast = null;
+        } else {
+          const elapsed = Math.min(40, Math.max(0, now - coast.lastTime));
+          coast.lastTime = now;
+          const next = scrollY + coast.velocity * elapsed;
+          applyScroll(next, true);
+          coast.velocity *= Math.exp(-elapsed / 165);
+          if (next <= 0 || next >= maxScroll || Math.abs(coast.velocity) < 0.03) {
+            coast = null;
+          }
+          dirty = true;
+        }
+      }
+      if (updateThumbAlpha(now)) {
+        dirty = true;
+      }
+      return dirty;
+    },
     dispose() {
+      drag = null;
+      coast = null;
+      thumb.off('pointerdown', onThumbDown);
+      thumb.off('pointerover', onThumbOver);
+      thumb.off('pointerout', onThumbOut);
+      thumb.off('pointertap', onThumbTap);
       root.off('wheel', onWheel);
       root.off('pointerdown', onPointerDown);
       root.off('globalpointermove', onGlobalMove);
       root.off('pointerup', onPointerUp);
       root.off('pointerupoutside', onPointerUp);
-      root.off('pointercancel', onPointerUp);
+      root.off('pointercancel', onPointerCancel);
       root.off('pointertap', onPointerTap);
     },
   };
@@ -1397,7 +1537,7 @@ function createModalFrame(
   cardH: number;
 } {
   const scrim = new Graphics();
-  scrim.rect(0, 0, ctx.width, ctx.height).fill({ color: 0x0c0805, alpha: 0.64 });
+  scrim.rect(0, 0, ctx.width, ctx.height).fill({ color: 0x090604, alpha: 0.70 });
   scrim.eventMode = 'static';
   scrim.hitArea = new Rectangle(0, 0, ctx.width, ctx.height);
   scrim.on('pointertap', (ev: FederatedPointerEvent) => {
@@ -1429,17 +1569,32 @@ function createModalFrame(
 
   const headerH = 52;
   const bg = new Graphics();
-  // Soft layered drop shadow
-  bg.roundRect(-2, 6, cardW + 4, cardH + 2, 18).fill({ color: 0x120a04, alpha: 0.36 });
-  // Warm parchment main panel + clean warm-wood outer border
+  // Deep layered drop shadow
+  bg.roundRect(-2, 6, cardW + 4, cardH + 2, 18).fill({ color: 0x050302, alpha: 0.56 });
+  // Dark walnut main panel + bronze-gold outer border
   bg.roundRect(0, 0, cardW, cardH, 16)
-    .fill({ color: MJ_PALETTE.paper, alpha: 1 })
-    .stroke({ color: MJ_PALETTE.warmBorder, width: 1.6, alpha: 1 });
-  // Solid estate-green header band (matching decorate/main UI modals)
-  bg.roundRect(1, 1, cardW - 2, headerH, 15).fill({ color: 0x297b34, alpha: 1 });
-  bg.rect(1, headerH - 14, cardW - 2, 14).fill({ color: 0x297b34, alpha: 1 });
-  // Crisp green divider under header
-  bg.rect(1, headerH, cardW - 2, 1.5).fill({ color: 0x205e28, alpha: 1 });
+    .fill({ color: 0x221711, alpha: 1 })
+    .stroke({ color: 0xa8854c, width: 2, alpha: 1 });
+  // Darker walnut lacquer header band (rounded top, flat bottom)
+  bg.roundRect(2, 2, cardW - 4, headerH - 2, 14).fill({ color: 0x180f0a, alpha: 1 });
+  bg.rect(2, headerH - 14, cardW - 4, 14).fill({ color: 0x180f0a, alpha: 1 });
+  // Bronze divider under header
+  bg.rect(2, headerH, cardW - 4, 1.4).fill({ color: 0x9c7b43, alpha: 0.80 });
+  // 4px inset thin bronze inner frame
+  bg.roundRect(4, 4, cardW - 8, cardH - 8, 12)
+    .stroke({ color: 0xcdaa72, width: 1, alpha: 0.25 });
+  // Four corner bronze rivets matching lobby panels
+  const rivetInset = 8;
+  const rivetPts: Array<[number, number]> = [
+    [rivetInset, rivetInset],
+    [cardW - rivetInset, rivetInset],
+    [rivetInset, cardH - rivetInset],
+    [cardW - rivetInset, cardH - rivetInset],
+  ];
+  for (let i = 0; i < rivetPts.length; i++) {
+    const [rx, ry] = rivetPts[i];
+    bg.circle(rx, ry, 2.0).fill({ color: 0xcdaa72, alpha: 0.72 });
+  }
   card.addChild(bg);
 
   let titleX = 16;
@@ -1456,8 +1611,12 @@ function createModalFrame(
     titleX += 28;
   }
 
-  const titleNode = makeText(opts.title, cardW < 360 ? 16 : 18, 0xfffdf7, { bold: true });
-  const closeReserve = opts.onClose ? 54 : 16;
+  const titleNode = makeText(opts.title, cardW < 360 ? 16 : 18, MJ_PALETTE.goldBright, {
+    bold: true,
+    strokeColor: 0x140c06,
+    strokeWidth: 2,
+  });
+  const closeReserve = opts.onClose ? 56 : 16;
   const maxTitleW = Math.max(80, cardW - titleX - closeReserve);
   if (titleNode.width > maxTitleW) {
     titleNode.scale.set(maxTitleW / titleNode.width);
@@ -1466,7 +1625,8 @@ function createModalFrame(
   card.addChild(titleNode);
 
   if (opts.subtitlePill) {
-    const pill = createPill(opts.subtitlePill, 0x205e28, 0xfff5db, {
+    const pill = createPill(opts.subtitlePill, 0x15422e, 0xf5e2a6, {
+      borderColor: 0x3f7a5c,
       fontSize: 11,
       height: 22,
     });
@@ -1485,13 +1645,17 @@ function createModalFrame(
       icon: closeTex && !closeTex.destroyed ? closeTex : undefined,
       iconSize: 18,
       label: closeTex && !closeTex.destroyed ? undefined : '×',
-      tone: 'plain',
+      bgColor: 0x453528,
+      bgHoverColor: 0x584434,
+      lipColor: 0x1a110b,
+      borderColor: 0x9e7d4b,
+      textColor: 0xfff5e4,
       fontSize: 20,
       radius: 10,
       onTap: opts.onClose,
       markDirty: ctx.markDirty,
     });
-    closeBtn.position.set(cardW - 46, Math.round((headerH - 34) * 0.5));
+    closeBtn.position.set(cardW - 48, Math.round((headerH - 34) * 0.5));
     card.addChild(closeBtn);
   }
 
@@ -1538,25 +1702,27 @@ export function buildOpponentPickerOverlay(
   });
 
   const scroll = createScrollContainer({
-    width: modal.bodyW,
+    width: modal.cardW - 12,
     height: modal.bodyH,
     initialScroll: opts.initialScroll,
     onScrollChange: opts.onScrollChange,
     markDirty: ctx.markDirty,
   });
-  scroll.root.position.set(modal.bodyX, modal.bodyY);
+  scroll.root.position.set(6, modal.bodyY);
   modal.card.addChild(scroll.root);
 
   const cols = modal.bodyW >= 620 ? 3 : modal.bodyW >= 400 ? 2 : 1;
   const gap = 10;
-  const rightPad = 10;
-  const itemW = Math.floor((modal.bodyW - rightPad - gap * (cols - 1)) / cols);
+  const padX = 6;
+  const itemW = Math.floor((modal.bodyW - gap * (cols - 1)) / cols);
+  const gridW = cols * itemW + (cols - 1) * gap;
+  const startX = padX + Math.floor((modal.bodyW - gridW) * 0.5);
   const itemH = cols === 1 ? 76 : 92;
 
   opts.characters.forEach((profile, index) => {
     const col = index % cols;
     const row = Math.floor(index / cols);
-    const x = col * (itemW + gap);
+    const x = startX + col * (itemW + gap);
     const y = row * (itemH + gap);
 
     const isCurrent = profile.role === opts.currentRole;
@@ -1571,25 +1737,29 @@ export function buildOpponentPickerOverlay(
     const drawCard = () => {
       cardBg.clear();
       const fill = isCurrent
-        ? MJ_PALETTE.softChampBg
+        ? 0x3a2a19
         : isSeatedOther
-          ? 0xeee4d2
+          ? 0x1b130e
           : hovered
-            ? 0xfff8ea
-            : MJ_PALETTE.card;
+            ? 0x38281d
+            : 0x2b1e16;
       // Soft grounded card shadow
       if (!isSeatedOther) {
         cardBg
           .roundRect(0, 2.5, itemW, itemH, 12)
-          .fill({ color: 0x3a2614, alpha: hovered ? 0.14 : 0.09 });
+          .fill({ color: 0x050302, alpha: hovered ? 0.36 : 0.24 });
       }
       cardBg
         .roundRect(0, 0, itemW, itemH, 12)
-        .fill({ color: fill, alpha: isSeatedOther ? 0.72 : 0.99 });
+        .fill({ color: fill, alpha: isSeatedOther ? 0.82 : 0.98 });
       if (isCurrent) {
-        cardBg.stroke({ color: MJ_PALETTE.goldBtn, width: 2, alpha: 0.96 });
-      } else if (hovered && !isSeatedOther) {
-        cardBg.stroke({ color: MJ_PALETTE.warmBorder, width: 1.4, alpha: 0.9 });
+        cardBg.stroke({ color: MJ_PALETTE.goldBright, width: 2, alpha: 0.96 });
+      } else if (isSeatedOther) {
+        cardBg.stroke({ color: 0x463626, width: 1, alpha: 0.9 });
+      } else if (hovered) {
+        cardBg.stroke({ color: 0xc49c5a, width: 1.5, alpha: 0.96 });
+      } else {
+        cardBg.stroke({ color: 0x6e5432, width: 1.2, alpha: 0.92 });
       }
     };
     drawCard();
@@ -1603,9 +1773,9 @@ export function buildOpponentPickerOverlay(
       expression: 'smile',
       portraitTexture: ctx.portraitTexture,
       shape: 'rounded',
-      borderColor: isCurrent ? MJ_PALETTE.goldBtn : STYLE_COLORS[profile.style],
+      borderColor: isCurrent ? MJ_PALETTE.goldBright : brightenColor(STYLE_COLORS[profile.style], 0.22),
       borderWidth: 2,
-      bgColor: MJ_PALETTE.sand,
+      bgColor: 0x2b221a,
     });
     portrait.position.set(8, 8);
     if (isSeatedOther) portrait.alpha = 0.58;
@@ -1617,34 +1787,40 @@ export function buildOpponentPickerOverlay(
     const nameNode = makeText(
       characterName(profile.role, profile.gender),
       15,
-      isSeatedOther ? 0x8a8174 : MJ_PALETTE.ink,
+      isSeatedOther ? 0x8a7b69 : 0xfff8ec,
       { bold: true },
     );
     if (nameNode.width > textW) nameNode.scale.set(textW / nameNode.width);
     nameNode.position.set(textX, 9);
     item.addChild(nameNode);
 
-    const roleNode = makeText(characterTitle(profile.role), 11, MJ_PALETTE.inkMuted);
+    const roleNode = makeText(
+      characterTitle(profile.role),
+      11,
+      isSeatedOther ? 0x6a5e50 : 0xbba98f,
+    );
     if (roleNode.width > textW) roleNode.scale.set(textW / roleNode.width);
     roleNode.position.set(textX, 29);
     item.addChild(roleNode);
 
+    const styleFill = darkenColor(STYLE_COLORS[profile.style], 0.55);
     const stylePill = createPill(
       t(`mahjong.styles.${profile.style}`),
-      STYLE_COLORS[profile.style],
-      0xffffff,
-      { fontSize: 10, height: 20, padX: 7 },
+      styleFill,
+      0xefe6d5,
+      { borderColor: brightenColor(styleFill, 0.15), fontSize: 10, height: 20, padX: 7 },
     );
     stylePill.container.position.set(textX, itemH - 28);
     if (isSeatedOther) stylePill.container.alpha = 0.55;
     item.addChild(stylePill.container);
 
     const diffLabel = `${t(`mahjong.difficulty.d${profile.difficulty}`)} ${difficultyStars(profile.difficulty)}`;
+    const diffFill = darkenColor(DIFFICULTY_COLORS[profile.difficulty], 0.55);
     const diffPill = createPill(
       diffLabel,
-      DIFFICULTY_COLORS[profile.difficulty],
-      0xfff8e2,
-      { fontSize: 10, height: 20, padX: 7 },
+      diffFill,
+      0xefe6d5,
+      { borderColor: brightenColor(diffFill, 0.15), fontSize: 10, height: 20, padX: 7 },
     );
     const diffX = textX + stylePill.width + 5;
     if (diffX + diffPill.width <= itemW - 6) {
@@ -1656,9 +1832,14 @@ export function buildOpponentPickerOverlay(
     if (isSeatedOther || isCurrent) {
       const seatTag = createPill(
         t('mahjong.lobby.inSeat'),
-        isCurrent ? MJ_PALETTE.goldBtn : 0xd9cebc,
-        isCurrent ? MJ_PALETTE.inkDark : 0x5c5346,
-        { fontSize: 10, height: 19, padX: 7 },
+        isCurrent ? MJ_PALETTE.gold : 0x3a2e24,
+        isCurrent ? MJ_PALETTE.inkDark : 0xbba98f,
+        {
+          borderColor: isCurrent ? undefined : 0x5c4a38,
+          fontSize: 10,
+          height: 19,
+          padX: 7,
+        },
       );
       seatTag.container.position.set(itemW - seatTag.width - 8, 8);
       item.addChild(seatTag.container);
@@ -1689,6 +1870,9 @@ export function buildOpponentPickerOverlay(
   scroll.setContentHeight(totalRows * (itemH + gap) + 6);
 
   return {
+    update(now: number): boolean {
+      return scroll.update(now);
+    },
     dispose() {
       scroll.dispose();
     },
@@ -1717,16 +1901,17 @@ export function buildYakuReferenceOverlay(
   });
 
   const scroll = createScrollContainer({
-    width: modal.bodyW,
+    width: modal.cardW - 12,
     height: modal.bodyH,
     initialScroll: opts.initialScroll,
     onScrollChange: opts.onScrollChange,
     markDirty: ctx.markDirty,
   });
-  scroll.root.position.set(modal.bodyX, modal.bodyY);
+  scroll.root.position.set(6, modal.bodyY);
   modal.card.addChild(scroll.root);
 
-  const usableW = modal.bodyW - 10;
+  const contentX = 6;
+  const usableW = modal.bodyW;
   const cardGap = 8;
   const cardW = usableW;
   const padX = cardW >= 420 ? 12 : 8;
@@ -1743,37 +1928,39 @@ export function buildYakuReferenceOverlay(
     const entries = YAKU_CATALOG.filter((e) => e.group === group);
     if (entries.length === 0) continue;
 
-    // Group Header Bar (solid rich emerald or crimson-gold band, no wireframe)
+    // Group Header Bar (deep jade or smoked crimson matching walnut-gold palette)
     const headerH = 28;
     const isYakumanGroup = group === 'gy' || group === 'g2y';
     const hBg = new Graphics();
-    hBg.roundRect(0, curY, usableW, headerH, 8)
-      .fill({ color: isYakumanGroup ? 0x9c2b23 : 0x1e6b43, alpha: 0.96 });
+    hBg.roundRect(contentX, curY, usableW, headerH, 8)
+      .fill({ color: isYakumanGroup ? 0x7d1e1b : 0x164a32, alpha: 0.96 })
+      .stroke({ color: isYakumanGroup ? 0xc86452 : 0x3b7a58, width: 1.1, alpha: 0.92 });
     scroll.content.addChild(hBg);
 
     const hText = makeText(
       t(`mahjong.yakuGroups.${group}`),
       13,
-      isYakumanGroup ? 0xffe89e : 0xffffff,
+      isYakumanGroup ? 0xffe89e : 0xf5e2a6,
       { bold: true },
     );
-    hText.position.set(12, curY + Math.round((headerH - hText.height) * 0.5));
+    hText.position.set(contentX + 12, curY + Math.round((headerH - hText.height) * 0.5));
     scroll.content.addChild(hText);
 
     curY += headerH + 8;
 
     entries.forEach((entry, idx) => {
-      const x = 0;
+      const x = contentX;
       const y = curY + idx * (cardH + cardGap);
 
       const card = new Graphics();
       card.roundRect(x, y + 2, cardW, cardH, 10)
-        .fill({ color: 0x3a2614, alpha: 0.08 });
+        .fill({ color: 0x050302, alpha: 0.24 });
       card.roundRect(x, y, cardW, cardH, 10)
-        .fill({ color: MJ_PALETTE.card, alpha: 0.99 });
+        .fill({ color: 0x2b1e16, alpha: 0.98 })
+        .stroke({ color: 0x6e5432, width: 1.1, alpha: 0.9 });
       scroll.content.addChild(card);
 
-      const yakuName = makeText(t(`mahjong.yaku.${entry.id}`), nameFontSize, MJ_PALETTE.ink, { bold: true });
+      const yakuName = makeText(t(`mahjong.yaku.${entry.id}`), nameFontSize, 0xfff5e2, { bold: true });
       const badgeLabel = entry.closedOnly
         ? t('mahjong.yakuGroups.closedOnly')
         : entry.openDrop
@@ -1784,8 +1971,8 @@ export function buildYakuReferenceOverlay(
       if (badgeLabel) {
         const pill = createPill(
           badgeLabel,
-          entry.closedOnly ? 0xb8322a : 0xd99b26,
-          entry.closedOnly ? 0xffffff : MJ_PALETTE.inkDark,
+          entry.closedOnly ? 0x8c231e : 0x9e6a1c,
+          entry.closedOnly ? 0xffe8e0 : 0xfff5d6,
           { fontSize: 10.5, height: 20, padX: 8 },
         );
         badgeW = pill.width + 8;
@@ -1820,6 +2007,9 @@ export function buildYakuReferenceOverlay(
   scroll.setContentHeight(curY + 8);
 
   return {
+    update(now: number): boolean {
+      return scroll.update(now);
+    },
     dispose() {
       scroll.dispose();
     },
@@ -1838,6 +2028,8 @@ function fitCoverSprite(sprite: Sprite, tex: Texture, w: number, h: number): voi
   sprite.x = Math.round((w - sprite.width) * 0.5);
   sprite.y = Math.round((h - sprite.height) * 0.5);
 }
+
+const WIN_PORTRAIT_FADE_MS = 220;
 
 function buildWinRoundResultOverlay(
   parent: Container,
@@ -1859,7 +2051,7 @@ function buildWinRoundResultOverlay(
   const winner: RoundWinnerEntry = result.winners[safeIdx];
   const winSeat = match.seats[winner.seat];
   const winnerName = winSeat.isHuman
-    ? t('mahjong.lobby.youLabel')
+    ? ctx.playerName()
     : winSeat.profile
       ? characterName(winSeat.profile.role, winSeat.profile.gender)
       : windLabel(winSeat.seatWind);
@@ -2051,6 +2243,41 @@ function buildWinRoundResultOverlay(
   }> = [];
 
   const disposables: Array<() => void> = [];
+  const scrollHandles: ScrollContainerHandle[] = [];
+
+  // Full portrait: blank while it loads, faded in if it arrives late, instant if ready on opening.
+  // Runs apart from applyFrame, which stops once the animation settles or is skipped.
+  let fadingPortrait: Sprite | null = null;
+  let portraitFadeAt = 0;
+  const animatePortraitFade = (now: number): boolean => {
+    if (!fadingPortrait) return false;
+    const p = clamp01((now - portraitFadeAt) / WIN_PORTRAIT_FADE_MS);
+    fadingPortrait.alpha = easeOutCubic(p);
+    if (p >= 1) fadingPortrait = null;
+    return true;
+  };
+  const showWinPortrait = (spr: Sprite): void => {
+    let fadeAt = ctx.winPortraitFades.get(winner.seat);
+    if (fadeAt === undefined) return;
+    const now = performance.now();
+    if (fadeAt === null) {
+      fadeAt = now;
+      ctx.winPortraitFades.set(winner.seat, fadeAt);
+    }
+    fadingPortrait = spr;
+    portraitFadeAt = fadeAt;
+    animatePortraitFade(now);
+  };
+  // Call after requesting the texture: true while it may still arrive.
+  const awaitWinPortrait = (): boolean => {
+    const loading =
+      !winSeat.isHuman && winSeat.profile
+        ? Boolean(ctx.fullPortraitTexture) &&
+          ctx.fullPortraitFailed?.(winSeat.profile.role, winSeat.profile.gender) === false
+        : !ctx.playerFullPortraitFailed();
+    if (loading) ctx.winPortraitFades.set(winner.seat, null);
+    return loading;
+  };
 
   // Helper: build the winner's dora predicate
   const roundDoraTypes = new Set<TileType>();
@@ -2606,7 +2833,8 @@ function buildWinRoundResultOverlay(
         spr.height = targetH;
         spr.position.set(Math.round(leftW * 0.5), stageH + 2);
         charHolder.addChild(spr);
-      } else {
+        showWinPortrait(spr);
+      } else if (!awaitWinPortrait()) {
         const pSize = Math.min(leftW - 36, Math.round(stageH * 0.5));
         const portrait = createPortraitFrame({
           size: pSize,
@@ -2622,19 +2850,18 @@ function buildWinRoundResultOverlay(
         charHolder.addChild(portrait);
       }
     } else {
-      // Human Winner: Hi-res vertical celebration art on left stage, fallback to avatar frame while loading
-      const victoryTex = ctx.artTexture?.('art/mahjong/player-victory-art.webp');
-      if (victoryTex && !victoryTex.destroyed) {
-        const spr = new Sprite({ texture: victoryTex, roundPixels: true });
+      const fullTex = ctx.playerFullPortraitTexture('happy');
+      if (fullTex && !fullTex.destroyed) {
+        const spr = new Sprite({ texture: fullTex, roundPixels: true });
         spr.eventMode = 'none';
-        const tw = Math.max(1, victoryTex.width || 1);
-        const th = Math.max(1, victoryTex.height || 1);
+        const tw = Math.max(1, fullTex.width || 1);
+        const th = Math.max(1, fullTex.height || 1);
         let targetH = Math.round(stageH * 0.96);
         let targetW = Math.round(tw * (targetH / th));
-        const maxArtW = Math.round(leftW * 1.14);
-        if (targetW > maxArtW) {
-          const k = maxArtW / targetW;
-          targetW = maxArtW;
+        const maxPortraitW = Math.round(leftW * 1.14);
+        if (targetW > maxPortraitW) {
+          const k = maxPortraitW / targetW;
+          targetW = maxPortraitW;
           targetH = Math.round(targetH * k);
         }
         spr.anchor.set(0.5, 1);
@@ -2642,12 +2869,14 @@ function buildWinRoundResultOverlay(
         spr.height = targetH;
         spr.position.set(Math.round(leftW * 0.5), stageH + 2);
         charHolder.addChild(spr);
-      } else {
+        showWinPortrait(spr);
+      } else if (!awaitWinPortrait()) {
         const emblemSize = Math.min(Math.round(leftW * 0.72), Math.round(stageH * 0.52));
         const avatar = createPlayerAvatarFrame({
           size: emblemSize,
-          uiIcon: ctx.uiIcon,
-          artTexture: ctx.artTexture,
+          playerAvatarTexture: ctx.playerAvatarTexture,
+          expression: 'happy',
+          playerName: ctx.playerName(),
           shape: 'rounded',
           borderColor: MJ_PALETTE.goldBright,
           borderWidth: 3,
@@ -2714,7 +2943,7 @@ function buildWinRoundResultOverlay(
       result.winners.forEach((w, idx) => {
         const seat = match.seats[w.seat];
         const wName = seat.isHuman
-          ? t('mahjong.lobby.youLabel')
+          ? ctx.playerName()
           : seat.profile
             ? characterName(seat.profile.role, seat.profile.gender)
             : windLabel(seat.seatWind);
@@ -2769,6 +2998,7 @@ function buildWinRoundResultOverlay(
     });
     yakuScroll.root.position.set(rightX, ry);
     stage.addChild(yakuScroll.root);
+    scrollHandles.push(yakuScroll);
     disposables.push(() => yakuScroll.dispose());
 
     const yakuContentH = buildYakuRowsInto(yakuScroll.content, yakuW - 8, yakuW >= 340 ? 2 : 1);
@@ -2847,7 +3077,7 @@ function buildWinRoundResultOverlay(
       sGroup.addChild(sBg);
 
       const sName = seat.isHuman
-        ? t('mahjong.lobby.youLabel')
+        ? ctx.playerName()
         : seat.profile
           ? characterName(seat.profile.role, seat.profile.gender)
           : windLabel(seat.seatWind);
@@ -2939,7 +3169,8 @@ function buildWinRoundResultOverlay(
         spr.height = targetH;
         spr.position.set(Math.round(leftW * 0.5), -10);
         charHolder.addChild(spr);
-      } else {
+        showWinPortrait(spr);
+      } else if (!awaitWinPortrait()) {
         const pSize = Math.min(leftW - 18, heroH - 36);
         const portrait = createPortraitFrame({
           size: pSize,
@@ -2955,31 +3186,27 @@ function buildWinRoundResultOverlay(
         charHolder.addChild(portrait);
       }
     } else {
-      const victoryTex = ctx.artTexture?.('art/mahjong/player-victory-art.webp');
-      if (victoryTex && !victoryTex.destroyed) {
-        const spr = new Sprite({ texture: victoryTex, roundPixels: true });
+      const fullTex = ctx.playerFullPortraitTexture('happy');
+      if (fullTex && !fullTex.destroyed) {
+        const spr = new Sprite({ texture: fullTex, roundPixels: true });
         spr.eventMode = 'none';
-        const tw = Math.max(1, victoryTex.width || 1);
-        const th = Math.max(1, victoryTex.height || 1);
-        let targetH = Math.round(heroH * 1.04);
-        let targetW = Math.round(tw * (targetH / th));
-        const maxArtW = Math.round(leftW * 1.08);
-        if (targetW > maxArtW) {
-          const k = maxArtW / targetW;
-          targetW = maxArtW;
-          targetH = Math.round(targetH * k);
-        }
-        spr.anchor.set(0.5, 1);
+        const tw = Math.max(1, fullTex.width || 1);
+        const th = Math.max(1, fullTex.height || 1);
+        const targetH = Math.round(heroH * 1.55);
+        const targetW = Math.round(tw * (targetH / th));
+        spr.anchor.set(0.5, 0);
         spr.width = targetW;
         spr.height = targetH;
-        spr.position.set(Math.round(leftW * 0.5), heroH - 2);
+        spr.position.set(Math.round(leftW * 0.5), 2);
         charHolder.addChild(spr);
-      } else {
+        showWinPortrait(spr);
+      } else if (!awaitWinPortrait()) {
         const eSize = Math.min(leftW - 22, heroH - 42);
         const avatar = createPlayerAvatarFrame({
           size: eSize,
-          uiIcon: ctx.uiIcon,
-          artTexture: ctx.artTexture,
+          playerAvatarTexture: ctx.playerAvatarTexture,
+          expression: 'happy',
+          playerName: ctx.playerName(),
           shape: 'rounded',
           borderColor: MJ_PALETTE.goldBright,
           borderWidth: 2.5,
@@ -3065,6 +3292,7 @@ function buildWinRoundResultOverlay(
     });
     bodyScroll.root.position.set(10, scrollTop);
     stage.addChild(bodyScroll.root);
+    scrollHandles.push(bodyScroll);
     disposables.push(() => bodyScroll.dispose());
 
     const usableW = bodyW - 8;
@@ -3075,7 +3303,7 @@ function buildWinRoundResultOverlay(
       result.winners.forEach((w, idx) => {
         const seat = match.seats[w.seat];
         const wName = seat.isHuman
-          ? t('mahjong.lobby.youLabel')
+          ? ctx.playerName()
           : seat.profile
             ? characterName(seat.profile.role, seat.profile.gender)
             : windLabel(seat.seatWind);
@@ -3129,13 +3357,10 @@ function buildWinRoundResultOverlay(
       rGroup.addChild(rBg);
 
       const sName = seat.isHuman
-        ? t('mahjong.lobby.youLabel')
+        ? ctx.playerName()
         : seat.profile
           ? characterName(seat.profile.role, seat.profile.gender)
           : windLabel(seat.seatWind);
-      const nameLbl = makeText(`${windLabel(seat.seatWind)} · ${sName}`, 13, MJ_PALETTE.ivory, { bold: true });
-      nameLbl.position.set(10, Math.round((rowH - nameLbl.height) * 0.5));
-      rGroup.addChild(nameLbl);
 
       const deltaColor = delta > 0 ? 0x62f0a0 : delta < 0 ? 0xff7b73 : MJ_PALETTE.muted;
       const deltaNode = makeText(formatSignedPoints(delta), 13.5, deltaColor, {
@@ -3152,6 +3377,12 @@ function buildWinRoundResultOverlay(
       });
       scoreNode.position.set(usableW - 10 - deltaNode.width - 12, Math.round(rowH * 0.5));
       rGroup.addChild(scoreNode);
+
+      const nameLbl = makeText(`${windLabel(seat.seatWind)} · ${sName}`, 13, MJ_PALETTE.ivory, { bold: true });
+      const maxNameW = Math.max(60, usableW - 10 - deltaNode.width - 12 - scoreNode.width - 20);
+      if (nameLbl.width > maxNameW) nameLbl.scale.set(maxNameW / nameLbl.width);
+      nameLbl.position.set(10, Math.round((rowH - nameLbl.height) * 0.5));
+      rGroup.addChild(nameLbl);
 
       seatAnims.push({
         group: rGroup,
@@ -3459,12 +3690,16 @@ function buildWinRoundResultOverlay(
   return {
     update(now: number): boolean {
       let dirty = false;
+      for (let i = 0; i < scrollHandles.length; i++) {
+        if (scrollHandles[i].update(now)) dirty = true;
+      }
       if (overlayDoraShimmers.length > 0) {
         for (let i = 0; i < overlayDoraShimmers.length; i++) {
           overlayDoraShimmers[i].update(now);
         }
         dirty = true;
       }
+      if (animatePortraitFade(now)) dirty = true;
       if (settledFinalFrame) return dirty;
       const elapsed = skipped ? Infinity : Math.max(0, now - startAt);
       applyFrame(elapsed, false);
@@ -3732,8 +3967,8 @@ function buildDrawRoundResultOverlay(
     const avatarSize = isWide ? 44 : 40;
     const avatarX = 14;
     const avatarY = Math.round((headerRowH - avatarSize) * 0.5) + 4;
+    const expr: MahjongExpression = isNagashi ? 'happy' : isTenpai ? 'smile' : isDrawExhaustive ? 'sad' : 'smile';
     if (!seat.isHuman && seat.profile) {
-      const expr: MahjongExpression = isNagashi ? 'happy' : isTenpai ? 'smile' : isDrawExhaustive ? 'sad' : 'smile';
       const portrait = createPortraitFrame({
         size: avatarSize,
         role: seat.profile.role,
@@ -3749,8 +3984,9 @@ function buildDrawRoundResultOverlay(
     } else {
       const playerAvatar = createPlayerAvatarFrame({
         size: avatarSize,
-        uiIcon: ctx.uiIcon,
-        artTexture: ctx.artTexture,
+        playerAvatarTexture: ctx.playerAvatarTexture,
+        expression: expr,
+        playerName: ctx.playerName(),
         shape: 'rounded',
         borderColor: isTenpai || isNagashi ? accentBar : MJ_PALETTE.gold,
         borderWidth: 2,
@@ -3770,7 +4006,7 @@ function buildDrawRoundResultOverlay(
     rowGroup.addChild(wPill.container);
 
     const sName = seat.isHuman
-      ? t('mahjong.lobby.youLabel')
+      ? ctx.playerName()
       : seat.profile
         ? characterName(seat.profile.role, seat.profile.gender)
         : windLabel(seat.seatWind);
@@ -4063,7 +4299,7 @@ function buildDrawRoundResultOverlay(
 
   return {
     update(now: number): boolean {
-      let dirty = false;
+      let dirty = scroll.update(now);
       if (overlayDoraShimmers.length > 0) {
         for (let i = 0; i < overlayDoraShimmers.length; i++) {
           overlayDoraShimmers[i].update(now);
@@ -4376,8 +4612,21 @@ export function buildScoreFlowOverlay(
     // Top-right large protruding rounded-square avatar
     const avatarX = Math.round(halfW - avatarSize - (isWide ? 16 : 9));
     const avatarY = Math.round(-halfH - avatarProtrude);
+    const target: MahjongExpression = delta > 0 ? 'happy' : delta < 0 ? 'sad' : 'smile';
+    // The first expression that can be drawn stays until this screen ends: no swap on a late load.
+    let expr = ctx.scoreFlowExpressions.get(s);
+    if (!expr) {
+      const { profile } = seat;
+      const ready = (e: MahjongExpression): boolean => {
+        if (seat.isHuman || !profile) return ctx.playerAvatarReady(e);
+        const tex = ctx.portraitTexture(profile.role, profile.gender, e);
+        return Boolean(tex && !tex.destroyed);
+      };
+      expr = ready(target) ? target : ready('smile') ? 'smile' : undefined;
+      if (expr) ctx.scoreFlowExpressions.set(s, expr);
+      else expr = target;
+    }
     if (!seat.isHuman && seat.profile) {
-      const expr: MahjongExpression = delta > 0 ? 'happy' : delta < 0 ? 'sad' : 'smile';
       const portrait = createPortraitFrame({
         size: avatarSize,
         role: seat.profile.role,
@@ -4393,8 +4642,9 @@ export function buildScoreFlowOverlay(
     } else {
       const pAvatar = createPlayerAvatarFrame({
         size: avatarSize,
-        uiIcon: ctx.uiIcon,
-        artTexture: ctx.artTexture,
+        playerAvatarTexture: ctx.playerAvatarTexture,
+        expression: expr,
+        playerName: ctx.playerName(),
         shape: 'rounded',
         borderColor: isFirst ? MJ_PALETTE.goldBright : MJ_PALETTE.gold,
         borderWidth: isWide ? 2.5 : 2,
@@ -4405,7 +4655,7 @@ export function buildScoreFlowOverlay(
 
     // Top dark indigo header band (~26% height): bright white bold character name
     const sName = seat.isHuman
-      ? t('mahjong.lobby.youLabel')
+      ? ctx.playerName()
       : seat.profile
         ? characterName(seat.profile.role, seat.profile.gender)
         : windLabel(seat.seatWind);
@@ -5133,6 +5383,7 @@ export function buildFinalResultOverlay(
 
   // Animation refs
   const disposables: Array<() => void> = [];
+  const scrollHandles: ScrollContainerHandle[] = [];
   let champStageGroup: Container | null = null;
   let titleSplashGroup: Container | null = null;
 
@@ -5274,9 +5525,9 @@ export function buildFinalResultOverlay(
 
       const avatarX = 12 + rankPill.width + 10;
       const avatarSize = rowH - 12;
+      const expr: MahjongExpression =
+        entry.rank === 1 ? 'happy' : entry.rank === result.rankings.length ? 'sad' : 'smile';
       if (!entry.isHuman && entry.profile) {
-        const expr: MahjongExpression =
-          entry.rank === 1 ? 'happy' : entry.rank === result.rankings.length ? 'sad' : 'smile';
         const portrait = createPortraitFrame({
           size: avatarSize,
           role: entry.profile.role,
@@ -5292,8 +5543,9 @@ export function buildFinalResultOverlay(
       } else {
         const playerAvatar = createPlayerAvatarFrame({
           size: avatarSize,
-          uiIcon: ctx.uiIcon,
-          artTexture: ctx.artTexture,
+          playerAvatarTexture: ctx.playerAvatarTexture,
+          expression: expr,
+          playerName: ctx.playerName(),
           shape: 'rounded',
           borderColor: accent,
           borderWidth: 2,
@@ -5319,7 +5571,7 @@ export function buildFinalResultOverlay(
 
       const nameX = avatarX + avatarSize + 10;
       const nameStr = entry.isHuman
-        ? t('mahjong.lobby.youLabel')
+        ? ctx.playerName()
         : entry.profile
           ? characterName(entry.profile.role, entry.profile.gender)
           : t('mahjong.result.rankLabel', { n: entry.rank });
@@ -5481,7 +5733,7 @@ export function buildFinalResultOverlay(
   const canAgain = opts.canPlayAgain !== false;
   const champName = champ
     ? champ.isHuman
-      ? t('mahjong.lobby.youLabel')
+      ? ctx.playerName()
       : champ.profile
         ? characterName(champ.profile.role, champ.profile.gender)
         : t('mahjong.result.rankLabel', { n: 1 })
@@ -5550,18 +5802,18 @@ export function buildFinalResultOverlay(
         charHolder.addChild(portrait);
       }
     } else {
-      const victoryTex = ctx.artTexture?.('art/mahjong/player-victory-art.webp');
-      if (victoryTex && !victoryTex.destroyed) {
-        const spr = new Sprite({ texture: victoryTex, roundPixels: true });
+      const fullTex = ctx.playerFullPortraitTexture('happy');
+      if (fullTex && !fullTex.destroyed) {
+        const spr = new Sprite({ texture: fullTex, roundPixels: true });
         spr.eventMode = 'none';
-        const tw = Math.max(1, victoryTex.width || 1);
-        const th = Math.max(1, victoryTex.height || 1);
+        const tw = Math.max(1, fullTex.width || 1);
+        const th = Math.max(1, fullTex.height || 1);
         let targetH = Math.round(stageH * 0.96);
         let targetW = Math.round(tw * (targetH / th));
-        const maxArtW = Math.round(leftW * 1.14);
-        if (targetW > maxArtW) {
-          const k = maxArtW / targetW;
-          targetW = maxArtW;
+        const maxPortraitW = Math.round(leftW * 1.14);
+        if (targetW > maxPortraitW) {
+          const k = maxPortraitW / targetW;
+          targetW = maxPortraitW;
           targetH = Math.round(targetH * k);
         }
         spr.anchor.set(0.5, 1);
@@ -5573,8 +5825,9 @@ export function buildFinalResultOverlay(
         const emblemSize = Math.min(Math.round(leftW * 0.72), Math.round(stageH * 0.52));
         const avatar = createPlayerAvatarFrame({
           size: emblemSize,
-          uiIcon: ctx.uiIcon,
-          artTexture: ctx.artTexture,
+          playerAvatarTexture: ctx.playerAvatarTexture,
+          expression: 'happy',
+          playerName: ctx.playerName(),
           shape: 'rounded',
           borderColor: MJ_PALETTE.goldBright,
           borderWidth: 3,
@@ -5638,6 +5891,7 @@ export function buildFinalResultOverlay(
     });
     bodyScroll.root.position.set(rightX, bodyTop);
     stage.addChild(bodyScroll.root);
+    scrollHandles.push(bodyScroll);
     disposables.push(() => bodyScroll.dispose());
 
     const contentH = buildRankingsAndCoinsInto(bodyScroll.content, rightW - 8, false);
@@ -5744,31 +5998,26 @@ export function buildFinalResultOverlay(
         charHolder.addChild(portrait);
       }
     } else {
-      const victoryTex = ctx.artTexture?.('art/mahjong/player-victory-art.webp');
-      if (victoryTex && !victoryTex.destroyed) {
-        const spr = new Sprite({ texture: victoryTex, roundPixels: true });
+      const fullTex = ctx.playerFullPortraitTexture('happy');
+      if (fullTex && !fullTex.destroyed) {
+        const spr = new Sprite({ texture: fullTex, roundPixels: true });
         spr.eventMode = 'none';
-        const tw = Math.max(1, victoryTex.width || 1);
-        const th = Math.max(1, victoryTex.height || 1);
-        let targetH = Math.round(heroH * 1.04);
-        let targetW = Math.round(tw * (targetH / th));
-        const maxArtW = Math.round(leftW * 1.08);
-        if (targetW > maxArtW) {
-          const k = maxArtW / targetW;
-          targetW = maxArtW;
-          targetH = Math.round(targetH * k);
-        }
-        spr.anchor.set(0.5, 1);
+        const tw = Math.max(1, fullTex.width || 1);
+        const th = Math.max(1, fullTex.height || 1);
+        const targetH = Math.round(heroH * 1.55);
+        const targetW = Math.round(tw * (targetH / th));
+        spr.anchor.set(0.5, 0);
         spr.width = targetW;
         spr.height = targetH;
-        spr.position.set(Math.round(leftW * 0.5), heroH - 2);
+        spr.position.set(Math.round(leftW * 0.5), 2);
         charHolder.addChild(spr);
       } else {
         const eSize = Math.min(leftW - 18, heroH - 34);
         const avatar = createPlayerAvatarFrame({
           size: eSize,
-          uiIcon: ctx.uiIcon,
-          artTexture: ctx.artTexture,
+          playerAvatarTexture: ctx.playerAvatarTexture,
+          expression: 'happy',
+          playerName: ctx.playerName(),
           shape: 'rounded',
           borderColor: MJ_PALETTE.goldBright,
           borderWidth: 2.5,
@@ -5825,6 +6074,7 @@ export function buildFinalResultOverlay(
     });
     bodyScroll.root.position.set(10, scrollTop);
     stage.addChild(bodyScroll.root);
+    scrollHandles.push(bodyScroll);
     disposables.push(() => bodyScroll.dispose());
 
     const contentH = buildRankingsAndCoinsInto(bodyScroll.content, bodyW - 8, true);
@@ -6118,7 +6368,11 @@ export function buildFinalResultOverlay(
 
   return {
     update(now: number): boolean {
-      if (settledFinalFrame) return false;
+      let dirty = false;
+      for (let i = 0; i < scrollHandles.length; i++) {
+        if (scrollHandles[i].update(now)) dirty = true;
+      }
+      if (settledFinalFrame) return dirty;
       const elapsed = skipped ? Infinity : Math.max(0, now - startAt);
       applyFrame(elapsed, false);
       if (skipped || elapsed >= totalActiveEndMs) {
@@ -6170,7 +6424,7 @@ export function buildQuitConfirmOverlay(
     closeOnScrim: !opts.busy,
   });
 
-  const body = makeText(bodyStr, 14, MJ_PALETTE.ink, {
+  const body = makeText(bodyStr, 14, 0xf5ebd8, {
     wordWrapWidth: modal.bodyW - 12,
     align: 'center',
     anchorX: 0.5,
@@ -6191,7 +6445,11 @@ export function buildQuitConfirmOverlay(
     width: btnW,
     height: 40,
     label: t('common.cancel'),
-    tone: 'plain',
+    bgColor: 0x453528,
+    bgHoverColor: 0x584434,
+    lipColor: 0x1a110b,
+    borderColor: 0x9e7d4b,
+    textColor: 0xfff5e4,
     fontSize: 14,
     radius: 11,
     disabled: opts.busy,

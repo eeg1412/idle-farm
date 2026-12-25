@@ -433,8 +433,9 @@ export function createManorProfileModal({
     const s = ensureStage3D();
     if (!s) return undefined;
     const dpr = typeof window !== 'undefined' ? Math.min(2, Math.max(1, window.devicePixelRatio || 1)) : 1;
-    let targetW = Math.max(64, Math.round(boxW * dpr));
-    let targetH = Math.max(64, Math.round(boxH * dpr));
+    const supersample = Math.max(dpr, 96 / Math.max(1, Math.min(boxW, boxH)));
+    let targetW = Math.max(1, Math.round(boxW * supersample));
+    let targetH = Math.max(1, Math.round(boxH * supersample));
     const maxDim = 512;
     if (targetW > maxDim || targetH > maxDim) {
       const k = maxDim / Math.max(targetW, targetH);
@@ -737,11 +738,23 @@ export function createManorProfileModal({
     });
     card.addChild(stage2DHit);
 
-    // 2. Compact 3D LEGO minifigure rendered directly in the bottom-right foreground of the 2D portrait (no toggle)
-    const miniH = Math.max(76, Math.min(landscape ? 190 : 112, Math.round(sh * (landscape ? 0.48 : 0.54))));
-    const miniW = Math.max(60, Math.round(miniH * 0.80));
-    const miniX = sx + sw - miniW - 6;
-    const miniY = sy + sh - miniH - 4;
+    // 2. Compact 3D LEGO minifigure anchored to the bottom-right of the 2D portrait (no toggle)
+    const baseScale2D = Math.min(
+      box.width / manorOwnerCatalog.canvas.width,
+      box.height / manorOwnerCatalog.canvas.height,
+    );
+    const portraitW = manorOwnerCatalog.canvas.width * baseScale2D;
+    const portraitH = manorOwnerCatalog.canvas.height * baseScale2D;
+    const portraitCx = box.x + box.width * 0.5;
+    const portraitBottom = box.y + box.height;
+
+    const miniH = landscape
+      ? Math.max(48, Math.min(100, Math.round(portraitH * 0.24)))
+      : Math.max(44, Math.min(62, Math.round(portraitH * 0.27)));
+    const miniW = Math.max(36, Math.round(miniH * 0.80));
+    const desiredMiniX = Math.round(portraitCx + portraitW * 0.26);
+    const miniX = clamp(desiredMiniX, sx + 6, sx + sw - miniW - 6);
+    const miniY = clamp(Math.round(portraitBottom - miniH + 2), sy + 6, sy + sh - miniH - 4);
 
     const stageInst = syncStage3D(miniW, miniH);
     if (stageInst) {
@@ -753,12 +766,22 @@ export function createManorProfileModal({
         miniH / Math.max(1, stageInst.texture.height),
       );
 
-      // Direct drag-to-rotate 360° hit region over the bottom-right 3D figure
+      // Direct drag-to-rotate 360° hit region over the bottom-right 3D figure (with 6px touch comfort pad clamped to stage)
+      const hitPad = 6;
+      const hitLeft = clamp(miniX - hitPad, sx, sx + sw);
+      const hitTop = clamp(miniY - hitPad, sy, sy + sh);
+      const hitRight = clamp(miniX + miniW + hitPad, sx, sx + sw);
+      const hitBottom = clamp(miniY + miniH + hitPad, sy, sy + sh);
       const dragArea = new Graphics();
       dragArea.label = 'manor-preview-3d-drag';
       dragArea.eventMode = 'static';
       dragArea.cursor = 'ew-resize';
-      dragArea.hitArea = new Rectangle(miniX, miniY, miniW, miniH);
+      dragArea.hitArea = new Rectangle(
+        hitLeft,
+        hitTop,
+        Math.max(0, hitRight - hitLeft),
+        Math.max(0, hitBottom - hitTop),
+      );
       dragArea.on('pointerdown', (event: FederatedPointerEvent) => {
         event.stopPropagation();
         if (!active || submitting || !canInteract() || !event.isPrimary || event.button !== 0) return;
@@ -1442,28 +1465,24 @@ export function createManorProfileModal({
         title: t('manorProfile.stats.catalog'),
         current: metrics.unlockedCatalog,
         total: metrics.totalCatalog,
-        barColor: COLORS.progressGreenFill,
       },
       {
         icon: 'ui-icons/nav-research.webp',
         title: t('manorProfile.stats.tech'),
         current: metrics.techCur,
         total: metrics.techTotal,
-        barColor: COLORS.progressGoldFill,
       },
       {
         icon: 'ui-icons/menu-achievements.webp',
         title: t('manorProfile.stats.achievements'),
         current: metrics.doneAch,
         total: metrics.totalAch,
-        barColor: COLORS.progressGreenFill,
       },
       {
         icon: 'ui-icons/harbor-lines.webp',
         title: t('manorProfile.stats.lines'),
         current: metrics.activeLines,
         total: metrics.totalLines,
-        barColor: COLORS.progressGreenFill,
       },
     ];
 
@@ -1503,9 +1522,11 @@ export function createManorProfileModal({
         .fill(COLORS.progressTrackFill)
         .stroke({ color: COLORS.progressTrackBorder, width: 0.8 });
       const ratio = item.total > 0 ? clamp(item.current / item.total, 0, 1) : 0;
+      const isComplete = item.total > 0 && item.current >= item.total;
+      const barColor = isComplete ? COLORS.progressGoldFill : COLORS.progressGreenFill;
       if (item.current > 0 && ratio > 0) {
         const fillW = Math.max(barH, Math.min(barW, barW * ratio));
-        barTrack.roundRect(barX, barY, fillW, barH, barR).fill(item.barColor);
+        barTrack.roundRect(barX, barY, fillW, barH, barR).fill(barColor);
       }
       card.addChild(barTrack);
 

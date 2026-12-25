@@ -143,7 +143,7 @@ const uiIconKeys = new Set([...Object.keys(drawnIcons), ...techIconPaths.keys(),
   'house-exit', 'house-decorate', 'house-rotate-left', 'house-rotate-right',
   'house-wall-full', 'house-wall-half', 'house-wall-low', 'house-reset-view',
   'house-light-on', 'house-light-off', 'house-apply-all',
-  'mahjong-sign', 'mahjong-rules', 'mahjong-shuffle', 'mahjong-riichi', 'mahjong-trophy', 'mahjong-player-avatar', 'mahjong-abandon',
+  'mahjong-sign', 'mahjong-rules', 'mahjong-shuffle', 'mahjong-riichi', 'mahjong-trophy', 'mahjong-abandon',
   'owner-edit', 'owner-random', 'owner-none', 'owner-estate', 'owner-person', 'hud-medallion', 'hud-plaque', 'hud-flourish',
   ...Object.values(menuIcons), ...shopKinds.map((kind) => shopDefinitions[kind].icon), ...objectiveIconKeys, 'menu-language', 'menu-save', 'task-surprise',
   'nav-catalog', 'facility-field', 'facility-empty-field',
@@ -238,8 +238,6 @@ export function runtimeAssetPaths() {
   for (const path of openingAssetPaths()) add(path);
   add('art/mahjong/parlor-bg.webp');
   add('art/mahjong/table-felt.webp');
-  add('art/mahjong/player-emblem.webp');
-  add('art/mahjong/player-victory-art.webp');
   add('art/mahjong/score-flow-card.webp');
   add('art/mahjong/settlement-board.webp');
   add('art/mahjong/lobby-signboard.webp');
@@ -1115,6 +1113,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   const imageUse = new Map();
   // Urls used by any animation loader: never evicted, even if a page also draws them as icons.
   const pinnedImages = new Set();
+  // Prewarmed opponent portraits of the current mahjong match: kept until the next match or leaving the parlor.
+  const mahjongPortraits = new Set<string>();
   // Urls drawn since the current page build started; these may be on screen and are never evicted.
   let imagesInUse = new Set();
   const unloadingImages = new Map();
@@ -1649,13 +1649,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // Evicts least recently drawn icons and scenes beyond their limits. Only loaded textures that
   // no animation uses and the current page has not drawn are candidates.
   function trimImages() {
+    const kept = (url) => pinnedImages.has(url) || mahjongPortraits.has(url);
     for (const [category, limit] of [['icon', iconCacheLimit], ['scene', sceneCacheLimit]] as [string, number][]) {
       let count = 0;
-      for (const [url, kind] of imageUse) if (kind === category && textures.has(url) && !pinnedImages.has(url)) count += 1;
+      for (const [url, kind] of imageUse) if (kind === category && textures.has(url) && !kept(url)) count += 1;
       if (count <= limit) continue;
       for (const [url, kind] of imageUse) {
         if (count <= limit) break;
-        if (kind !== category || !textures.has(url) || pinnedImages.has(url) || imagesInUse.has(url) ||
+        if (kind !== category || !textures.has(url) || kept(url) || imagesInUse.has(url) ||
             loadingImages.has(url)) continue;
         textures.delete(url);
         imageUse.delete(url);
@@ -8677,9 +8678,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (!activeMahjong) return;
     const closing = activeMahjong;
     activeMahjong = undefined;
+    if (!centerModalActive() && confirmEntry) {
+      if (!applyingRoute && navigation?.active === confirmEntry) releaseConfirmEntry();
+      else confirmEntry = undefined;
+    }
     if (flush) closing.controller.flushBeforeExit?.();
     backgroundedInHouse ||= document.hidden;
     closing.controller.dispose();
+    mahjongPortraits.clear();
     closing.layer.removeFromParent();
     if (!closing.layer.destroyed) closing.layer.destroy({ children: true });
     if (!skipResume) {
@@ -8846,15 +8852,34 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         touchImage(url, 'icon');
         if (!pendingMahjongAssets.has(url)) {
           pendingMahjongAssets.add(url);
-          void loadImage(url, false).then((asset) => {
+          // Also notifies a failure (never requested again), so the blank space gets its avatar.
+          void loadImage(url, false).then(() => {
             pendingMahjongAssets.delete(url);
-            if (asset && activeMahjong?.controller === controllerRef && !root.destroyed) {
+            if (activeMahjong?.controller === controllerRef && !root.destroyed) {
               controllerRef?.onIconsLoaded?.();
             }
           });
         }
       }
       return undefined;
+    };
+    const fullPortraitFailed = (role: string, gender: string) =>
+      failedImages.has(assetUrl(mahjongFullPortraitPath(role, gender)));
+    // Loads a match's opponent portraits ahead of the result screens, without rebuilding the parlor.
+    const prewarmPortraits = (opponents: readonly { role: string; gender: string }[]) => {
+      mahjongPortraits.clear();
+      const paths = [
+        ...opponents.map(({ role, gender }) => managerPortraitPath(role, gender, 'smile')),
+        ...opponents.map(({ role, gender }) => mahjongFullPortraitPath(role, gender)),
+        ...opponents.flatMap(({ role, gender }) =>
+          ['happy', 'sad'].map((expression) => managerPortraitPath(role, gender, expression))),
+      ];
+      for (const path of paths) {
+        const url = assetUrl(path);
+        mahjongPortraits.add(url);
+        touchImage(url, 'icon');
+        void loadImage(url, false);
+      }
     };
     const controller = mountMahjongParlor(layer, {
       host: ensureSharedHost(),
@@ -8863,6 +8888,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       dispatchAction: (name, ...args) => quietAction(name, ...args),
       markDirty,
       onExit: exitMahjong,
+      onOverlayChange: (open: boolean) => {
+        if (!controllerRef || activeMahjong?.controller !== controllerRef || root.destroyed) return;
+        if (open) ensureConfirmEntry();
+        else if (!centerModalActive()) releaseConfirmEntry();
+      },
       playSfx: (kind) => audio.playMahjong?.(kind),
       uiIcon,
       cachedTexture: (path) => {
@@ -8877,6 +8907,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       },
       portraitTexture,
       fullPortraitTexture,
+      fullPortraitFailed,
+      prewarmPortraits,
       initialViewport: { width: frame.width, height: frame.height, inset: layout.inset },
     });
     controllerRef = controller;
@@ -10851,7 +10883,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   });
   // The gl-ui EventSystem handles wheel in a passive capture listener; cancel only the event it consumed.
   function preventScrollWheel(event) {
-    if (event !== scrollWheelEvent && !centerModalActive() && !rewardNotice.active) return;
+    if (event !== scrollWheelEvent && !centerModalActive() && !rewardNotice.active && !activeMahjong) return;
     scrollWheelEvent = undefined;
     event.preventDefault();
   }
@@ -11348,6 +11380,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       if (changed && confirmEntry && navigation.active === confirmEntry) {
         // Consume only the confirmation's Back step. A pending commit must keep a
         // fresh step, so a second Back cannot escape the submission either.
+        const programmatic = navigation.returning;
         const prior = confirmEntry.previous;
         confirmEntry = undefined;
         const entry = navigation.read();
@@ -11371,6 +11404,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
             manorProfileModal.key(new KeyboardEvent('keydown', { key: 'Escape' }));
             reserveConfirmEntry();
           } else manorProfileModal.close();
+        } else if (activeMahjong?.controller.hasOverlay?.()) {
+          if (programmatic || activeMahjong.controller.isOverlayBusy?.()) {
+            reserveConfirmEntry();
+          } else {
+            activeMahjong.controller.closeOverlayFromBack?.();
+          }
         }
         if (!world || status?.retry) requestRender();
         flushDeferredOffline();
