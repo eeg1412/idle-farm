@@ -124,6 +124,7 @@ async function seedSave() {
   game.synchronizeWorldCalendar(world, world.wallAnchorMs)
   objectives.settleTaskRewards(world)
   game.completeIntro(world)
+  if (world.manorProfile) world.manorProfile.completed = true
   for (const id of guides.playGuideLessonIds) guides.declinePlayGuide(world, id)
   const db = await save.openWorldSave({ development: true })
   await save.writeWorldSave(db, world)

@@ -7,7 +7,7 @@ import {
   buyFacility, upgradeFacility, assignFacility, clearFacility, buyStation, upgradeStation, arrangeStation, clearStation,
   assignProductionBatch, clearProductionBatch, upgradeProductionBatch,
   setStationPriority, reserve, sell, sellBatch, sellFarm, synchronizeWorldCalendar, recordOrderCapacity, completeIntro,
-  deliverLockedOrder, abandonLockedOrder,
+  updateManorProfile, deliverLockedOrder, abandonLockedOrder,
 } from './game/world.ts';
 import { upgradeTech } from './game/advancement.ts';
 import { trackProduction } from './game/production-notices.ts';
@@ -166,7 +166,7 @@ const actions: any = {
   abandonMahjongMatch,
   giftManager, giftAllManagers, claimManagerGift, claimAllManagerGifts, switchManagerAppearance,
   useCapsules, claimTaskCapsules, rushOrder, rushChallengeCooldown, applyOrderLines, applyAutoLines, completeIntro,
-  claimEstateSurprise,
+  updateManorProfile, claimEstateSurprise,
   acceptPlayGuide, declinePlayGuide, finishPlayGuide,
 };
 // Play guide records (docs/tasks/2026-12-17-guided-play.md §6.1, §8): a refusal ends the show quietly.
@@ -776,7 +776,7 @@ function dispatch(name, ...args) {
         if (name === 'buyMerchant' || name === 'sellMerchant') return { ok: false, toast };
         if (name === 'giftManager') return { ok: false, toast, staleManagerGift: true };
         if (name === 'claimManagerGift') return { ok: false, toast };
-        if (name === 'completeIntro' || name === 'claimEstateSurprise' || playGuideActions.has(name)) return { ok: false, toast };
+        if (name === 'completeIntro' || name === 'updateManorProfile' || name === 'claimEstateSurprise' || playGuideActions.has(name)) return { ok: false, toast };
         if (name === 'useCapsules' || name === 'accelerateOrder' || name === 'applyOrderLines' || name === 'applyAutoLines' ||
             name === 'startExpedition' || name === 'loadExpeditionCargo') {
           return { ok: false, toast };

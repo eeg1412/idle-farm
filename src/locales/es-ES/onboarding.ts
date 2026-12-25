@@ -1,15 +1,39 @@
 // Español de España para todas las variantes de español (es).
 export default {
+  profileWelcome: {
+    // 用途：首次打开庄园资料设定弹窗顶层叠放的欢迎语，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
+    female: [
+      '¡Te doy la bienvenida a Idle Manor! Soy Lufei, la responsable de tareas. ¡Vamos a cuidar de esta finca!',
+      'Antes de empezar, pon tus nombres y elige tu aspecto en el 「Perfil de la finca」 que tienes delante.',
+    ],
+    // 用途：同上（男声）｜上限：每句每行全角 17／半角 32，最多 4 行
+    male: [
+      'Te doy la bienvenida a Idle Manor. Soy Vino, el responsable de tareas. Podemos decidir juntos por dónde empezar.',
+      'Antes de comenzar, completa los nombres y el aspecto en el 「Perfil de la finca」 que tienes delante.',
+    ],
+  },
+  robotProfileWelcome: {
+    greeting: {
+      // 用途：夜班代工机首次打开庄园资料弹窗的欢迎语第一句（外观为女性时，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Robot nocturno Espiga en línea. Acceso a Idle Manor concedido.',
+      // 用途：同上（外观为男性时）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Robot nocturno Compás en línea. Acceso a Idle Manor concedido.',
+    },
+    // 用途：夜班代工机首次打开庄园资料弹窗的欢迎语第二句，接在 greeting 之后（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
+    lines: [
+      'Se requiere registrar el 「Perfil de la finca」 antes de iniciar. Define primero los nombres y el aspecto.',
+    ],
+  },
   intro: {
     // 用途：新庄园开场白，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
     female: [
-      '¡Qué bien verte! Soy Lufei, la responsable de tareas. ¡Vamos a cuidar de esta finca!',
+      '¡Genial, ya quedó guardado el Perfil de la finca! ¡Pues manos a la obra!',
       'Primero cultivamos trigo, lo molemos y hacemos pan. ¡Con las ventas y los pedidos podremos comprar campos y mejorarlos!',
       'Lo he puesto todo en el tablón. ¿Ves el cartel de 「Tareas」? ¡Vamos a echar un vistazo!',
     ],
     // 用途：同上（男声）｜上限：每句每行全角 17／半角 32，最多 4 行
     male: [
-      'Te doy la bienvenida a la finca. Soy Vino, el responsable de tareas. Podemos decidir juntos por dónde empezar.',
+      'El Perfil de la finca ya está registrado. Entremos en materia y pongamos la finca en marcha.',
       'Sembramos trigo, lo molemos en Procesado y hacemos pan en Fabricación. Ventas y pedidos pagan las mejoras y ampliaciones.',
       'He ordenado las tareas. Vamos a ver el tablón de 「Tareas」.',
     ],
@@ -27,6 +51,11 @@ export default {
       'Tablón de 「Tareas」 localizado. Acude allí para leer la primera tarea.',
     ],
   },
+  // 用途：夜班代工机完成庄园资料录入后的承接开场白，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
+  robotPostProfile: [
+    'Perfil de la finca archivado. Proceso cargado: cultiva, procesa, fabrica y vende o entrega pedidos para ampliar y mejorar.',
+    'Tablón de 「Tareas」 localizado. Acude allí para leer la primera tarea.',
+  ],
   taskPage: {
     // 用途：首次进入任务页的介绍，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
     female: [

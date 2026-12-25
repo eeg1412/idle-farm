@@ -1,0 +1,1636 @@
+{
+  "note": "证据图仅本地保存",
+  "tag": "2026-12-25-manor-profile-v4",
+  "command": "node scripts/render-ui.mjs scripts/ui-scenes/manor-profile.mjs --tag 2026-12-25-manor-profile-v4 --locales zh-CN,de-DE",
+  "source": {
+    "head": "8d6c40ece1291409a21bd3afffd74369434c55fe",
+    "dirty": true
+  },
+  "backend": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "deviceScaleFactor": 2,
+  "graphics": "low",
+  "limits": "本机无头 Chrome 实际运行画面。overflow 为文字越界线索，不作判定；settled 为 false 时画面仍在变化，为 null 时未等待稳定。",
+  "images": [
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/320x693-zh-CN-01-welcome.png",
+      "sha256": "6a760d8dcd0cbe2fe4f3d5b0c3d3c1b6ccf668bcbbfeffb955d15d4b7542d8bd",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "01-welcome",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:09:42.739Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/320x693-zh-CN-02-first-setup.png",
+      "sha256": "3bf78b4538986f9fd12308900642c7d6f836758e3434d9d284aab9edb838e0cf",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "02-first-setup",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:09:46.983Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/320x693-zh-CN-03-setup-3d-headwear.png",
+      "sha256": "11e5c79bb9c75282aab73838e36931749a421d1af6c940d326b5a090c637e006",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "03-setup-3d-headwear",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:09:52.988Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/320x693-zh-CN-04-edit-name.png",
+      "sha256": "f8703ebdd3fee09540fcf6f888b3e5a36dbf514112f9e53e1702795b474747a3",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "04-edit-name",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:09:58.084Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/320x693-zh-CN-05-setup-rotated.png",
+      "sha256": "c6b98ff789286616275243da508a882ae9e55064c68b3379ea5d8ef5d5b26e44",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 693,
+        "height": 320
+      },
+      "name": "05-setup-rotated",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:10:05.268Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/320x693-zh-CN-06-post-setup-intro.png",
+      "sha256": "63212ef662eaece3e99ae056bb4c7e419286997a85c5669ac600cd548e2bc86a",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "06-post-setup-intro",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:10:10.549Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/320x693-zh-CN-07-hud-map.png",
+      "sha256": "a7659d98782b54cf449ac36d88d6353fb2e98389c7377b87a79451bd7f3d52a7",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "07-hud-map",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:10:23.746Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/320x693-zh-CN-08-reopen-edit.png",
+      "sha256": "3f3e29d7d189c2af593b9710544c338a937d98f9dd8cacf6a3fc7f1c2eed3e55",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "08-reopen-edit",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:10:25.715Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/320x693-zh-CN-09-drawer-hud.png",
+      "sha256": "c6f3c438f325b8587c2f3c8680a2439b32008a42ed6c2c5992a241cdb2a80655",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "09-drawer-hud",
+      "hash": "#/warehouse",
+      "capturedAt": "2026-12-25T04:10:29.185Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/390x844-zh-CN-01-welcome.png",
+      "sha256": "b3958913f8d90258cb0eca09d0ec3720f1314f5a15f0320cac64d8848e775bed",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "01-welcome",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:10:43.131Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/390x844-zh-CN-02-first-setup.png",
+      "sha256": "6f20d274db99377d32efd8bf6e40ce52667013ab0f2d8d9f82fb16ef40b73473",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "02-first-setup",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:10:48.498Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/390x844-zh-CN-03-setup-3d-headwear.png",
+      "sha256": "844e20e5d0abe5d65b0ff4865f960c7d03b70a80ffbcfaeb2da4e2d73ed67a8b",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "03-setup-3d-headwear",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:10:57.697Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/390x844-zh-CN-04-edit-name.png",
+      "sha256": "1876410b8cdc9e715e19d31333cc9471ab5e3c4889470693bf14fd091d179602",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "04-edit-name",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:11:03.890Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/390x844-zh-CN-05-setup-rotated.png",
+      "sha256": "8af4a10896aa922d3f324aee523581767f1dd431ca10d3d10c3dedbbb24fc498",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "05-setup-rotated",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:11:10.849Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/390x844-zh-CN-06-post-setup-intro.png",
+      "sha256": "688b78ac2bfe3fa520e8364278fc31c66a28bc3a3a65595ee6cc984b533a4bb1",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "06-post-setup-intro",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:11:17.554Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/390x844-zh-CN-07-hud-map.png",
+      "sha256": "90fbd3aa851fca887a8e3804aa0ae416452584a9c54c87073dae72a4c96b451d",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "07-hud-map",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:11:35.469Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/390x844-zh-CN-08-reopen-edit.png",
+      "sha256": "90e4a2a55035f09b9a14bd20417d47fc2903f3ed2e973f6f23b1bb26efd3438b",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "08-reopen-edit",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:11:37.347Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/390x844-zh-CN-09-drawer-hud.png",
+      "sha256": "133e69e7754e272b76df99923931e39ea45ceef61cafbb98a191cb2bd69579aa",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "09-drawer-hud",
+      "hash": "#/warehouse",
+      "capturedAt": "2026-12-25T04:11:41.024Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/480x1040-zh-CN-01-welcome.png",
+      "sha256": "e9f588b4af1fb48151280dc41e0dbb590cd582112859f464fb60c902dcfeedaf",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "01-welcome",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:11:56.692Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/480x1040-zh-CN-02-first-setup.png",
+      "sha256": "b94729f0a8fbc6c1de6cd5fd3ff493790b1fbf004f304afc108b03ad743cce69",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "02-first-setup",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:12:03.786Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/480x1040-zh-CN-03-setup-3d-headwear.png",
+      "sha256": "331f40e13b754976a3f1dad0f861237ff1462a72939506ab695c92b2ab4e9443",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "03-setup-3d-headwear",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:12:11.967Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/480x1040-zh-CN-04-edit-name.png",
+      "sha256": "7fb348c729b388c0cf6f8d678a9b49928db2240933b57d914eef2c8f5a640997",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "04-edit-name",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:12:17.293Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/480x1040-zh-CN-05-setup-rotated.png",
+      "sha256": "ec4095606af8f8753d23f41a3cf5a4a9d69716752d0a12a0ad51166d22c7c4a8",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1040,
+        "height": 480
+      },
+      "name": "05-setup-rotated",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:12:25.165Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/480x1040-zh-CN-06-post-setup-intro.png",
+      "sha256": "06e69cf338ab336eba4396b300673f57b7a0ba8a01ee8e83449e1e89920dc8a8",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "06-post-setup-intro",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:12:34.233Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/480x1040-zh-CN-07-hud-map.png",
+      "sha256": "1e6e7b637c814093ea58f5304796b88378f9510313645e4547699b9a0fd63dec",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "07-hud-map",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:12:51.054Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/480x1040-zh-CN-08-reopen-edit.png",
+      "sha256": "9ed47d046c2b7d5cf83ca6cd8985cbbf27aa24e7cb6c315738a473d696f2de41",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "08-reopen-edit",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:12:53.265Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/480x1040-zh-CN-09-drawer-hud.png",
+      "sha256": "14df5c8f74d4949026e7f3bbafcf5cb45183410ccabce0c0d69f68187f37e416",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "09-drawer-hud",
+      "hash": "#/warehouse",
+      "capturedAt": "2026-12-25T04:12:57.956Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/667x375-zh-CN-01-welcome.png",
+      "sha256": "f0143717d03938cbc0dae3bd66538083aea56fe7afd9f3307c344ecd674022f0",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "01-welcome",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:13:09.851Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/667x375-zh-CN-02-first-setup.png",
+      "sha256": "c31a6b5bdeb1487dbbf81c206c419dd38636d8596f4dd742b6a5b7c58d144a9f",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "02-first-setup",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:13:14.379Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/667x375-zh-CN-03-setup-3d-headwear.png",
+      "sha256": "07d27a5f7a17d4848f0640db0fdc693cb340427d5cbd38b248d33070b08866ac",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "03-setup-3d-headwear",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:13:20.959Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/667x375-zh-CN-04-edit-name.png",
+      "sha256": "19c3ec1195371b70635f220a6a2fab4e34d4da7004c519eab24747b8ed4dff95",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "04-edit-name",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:13:25.825Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/667x375-zh-CN-05-setup-rotated.png",
+      "sha256": "5bcf83d18817e23fa0e19140c25bb9cbeb3b2805f24c43816318c5fd21fce131",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 375,
+        "height": 667
+      },
+      "name": "05-setup-rotated",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:13:33.053Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/667x375-zh-CN-06-post-setup-intro.png",
+      "sha256": "9220ed8969890a1e79608df3f1e3f6892bc7f37fd1bc6a9fd0b3ac8dee17be6c",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "06-post-setup-intro",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:13:39.705Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/667x375-zh-CN-07-hud-map.png",
+      "sha256": "49b2093147491aad8b8019886d512a97a63de6649c8a5984088dfc7f7f4bf84d",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "07-hud-map",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:13:55.477Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/667x375-zh-CN-08-reopen-edit.png",
+      "sha256": "17ae22c1aa4043f5d6bb64688e3d400dc5afb40dc7412ed3f0814b2c00207646",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "08-reopen-edit",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:13:57.343Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/667x375-zh-CN-09-drawer-hud.png",
+      "sha256": "73e41b2062cd4263b2b65da282d6fa1110e8d4d95cbdfbd4e02d377997ee7bb6",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "09-drawer-hud",
+      "hash": "#/warehouse",
+      "capturedAt": "2026-12-25T04:14:01.172Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/844x390-zh-CN-01-welcome.png",
+      "sha256": "7366b400bd29013c92b503480dac6bf144b3ee854f0444f917a1be2387be817a",
+      "view": "844x390",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "01-welcome",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:14:14.804Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/844x390-zh-CN-02-first-setup.png",
+      "sha256": "708541e2280bcdf8a70d89ed4029975a3a0ef018525d69ca1c812fd368fc2fb3",
+      "view": "844x390",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "02-first-setup",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:14:21.155Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/844x390-zh-CN-03-setup-3d-headwear.png",
+      "sha256": "b85447fef2b7d863c366fad08eb330768029926b0f695bba34d2b76648dad518",
+      "view": "844x390",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "03-setup-3d-headwear",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:14:27.213Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/844x390-zh-CN-04-edit-name.png",
+      "sha256": "505bab846369690aaf6b3d6c63af44e96728d9a5ee5455c6cf13c1b5c66c18d1",
+      "view": "844x390",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "04-edit-name",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:14:30.825Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/844x390-zh-CN-05-setup-rotated.png",
+      "sha256": "d3607f723b49899217a2208a576cd7d761dbf0b09157157508b4741185caa06e",
+      "view": "844x390",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "05-setup-rotated",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:14:37.836Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/844x390-zh-CN-06-post-setup-intro.png",
+      "sha256": "bd31689150808157326fb28b433df20a6439144663ed4df7b9937d9667fabcf4",
+      "view": "844x390",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "06-post-setup-intro",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:14:44.420Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/844x390-zh-CN-07-hud-map.png",
+      "sha256": "2c32df2b67ddf6ccf8c981cb6cb9300aafc958be8793154f15405eec22b2790d",
+      "view": "844x390",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "07-hud-map",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:14:58.686Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/844x390-zh-CN-08-reopen-edit.png",
+      "sha256": "c168c960d62b089ed344d15a27d77414c88139f76da61048d0a7494c278e3c84",
+      "view": "844x390",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "08-reopen-edit",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:15:00.698Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/844x390-zh-CN-09-drawer-hud.png",
+      "sha256": "944b60b4b1b4379b86dcadbccbe4544613c451dea41c3aa5206e47dd5d717522",
+      "view": "844x390",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "09-drawer-hud",
+      "hash": "#/warehouse",
+      "capturedAt": "2026-12-25T04:15:04.197Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/1280x720-zh-CN-01-welcome.png",
+      "sha256": "e3e8e6611f6d610f0d09c68f78aae7c82d6227aa240eab2edb2c10a540556f3d",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "01-welcome",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:15:23.841Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/1280x720-zh-CN-02-first-setup.png",
+      "sha256": "85e8a61b6f726a291e433d0448375b7bec5a5a4be41d00f1f94d8d9cf3a485c3",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "02-first-setup",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:15:33.565Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/1280x720-zh-CN-03-setup-3d-headwear.png",
+      "sha256": "28ad849b1f05d6dd9675b70e0d75e4c183c5987dac14fa804d5502efa312d584",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "03-setup-3d-headwear",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:15:44.484Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/1280x720-zh-CN-04-edit-name.png",
+      "sha256": "051eaa6548b958a7fa99f97097694c28a9fd82bade95e0ad8ecceec6fe92f7db",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "04-edit-name",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:15:51.319Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/1280x720-zh-CN-05-setup-rotated.png",
+      "sha256": "3640bfa24a404ff192f77003749bfeb877b82845dc6c3fc1a9daa6ec7d2fa5fe",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 720,
+        "height": 1280
+      },
+      "name": "05-setup-rotated",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:16:00.092Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/1280x720-zh-CN-06-post-setup-intro.png",
+      "sha256": "bdc257df88ad34e5a484042601eb863dd44f675bea7d74a5dc3cea6b476510a5",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "06-post-setup-intro",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:16:07.034Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/1280x720-zh-CN-07-hud-map.png",
+      "sha256": "c93a4d234fe73f7a3060f72d03becb80a5083e85a2132f4c76e979f2dd32b2b9",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "07-hud-map",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:16:24.861Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/1280x720-zh-CN-08-reopen-edit.png",
+      "sha256": "365718c00b80383f6aefba1b225fa8d05788e73ec2e0abd882dbe3ed2e3e3342",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "08-reopen-edit",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:16:27.642Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/1280x720-zh-CN-09-drawer-hud.png",
+      "sha256": "88ba4e2be3d362d80ba711315f58e05f876f3f15ccdcbfc3710bfb220414da02",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "09-drawer-hud",
+      "hash": "#/warehouse",
+      "capturedAt": "2026-12-25T04:16:32.095Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/320x693-de-DE-01-welcome.png",
+      "sha256": "ce9fc1c52bc9f0989e0487ccc5cac7dbaa8bd459a4c8dcec8deda72556000c8c",
+      "view": "320x693",
+      "locale": "de-DE",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "01-welcome",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:16:48.797Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/320x693-de-DE-02-first-setup.png",
+      "sha256": "10cd6352faaf00042649e72119a2881bae40e99622c0ff980d2cb77592fdc709",
+      "view": "320x693",
+      "locale": "de-DE",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "02-first-setup",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:16:52.857Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/320x693-de-DE-03-setup-3d-headwear.png",
+      "sha256": "66e48aa2d855e45afe298fa7423722a291ee33fdae44671a69ef81fe172a3b9c",
+      "view": "320x693",
+      "locale": "de-DE",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "03-setup-3d-headwear",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:16:58.617Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/320x693-de-DE-04-edit-name.png",
+      "sha256": "d335b67cac2f815324b02d53e06ede8c984632b1e0c7a78ec05eff1d76bb89e9",
+      "view": "320x693",
+      "locale": "de-DE",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "04-edit-name",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:17:02.077Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/320x693-de-DE-05-setup-rotated.png",
+      "sha256": "f142f1dbeb455cad04988e4dbc1d5623b4d5caecf6acd4ed54f1cf3c96571783",
+      "view": "320x693",
+      "locale": "de-DE",
+      "screen": {
+        "width": 693,
+        "height": 320
+      },
+      "name": "05-setup-rotated",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:17:08.660Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/320x693-de-DE-06-post-setup-intro.png",
+      "sha256": "c0d6c4efbef3c1f2b9d1c97e136f1b20a4ff20af990be2c0289af489e1aeee74",
+      "view": "320x693",
+      "locale": "de-DE",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "06-post-setup-intro",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:17:16.832Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/320x693-de-DE-07-hud-map.png",
+      "sha256": "bdc51daa5415bf38ff0efd0f974bec3d2dc8e7395d39ef616eb5eaf0d4d056b4",
+      "view": "320x693",
+      "locale": "de-DE",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "07-hud-map",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:17:35.785Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/320x693-de-DE-08-reopen-edit.png",
+      "sha256": "9d21e258dc264dd1c5cf3569c3ea0a30997071de549fa036bc7777fb2b9fb4fe",
+      "view": "320x693",
+      "locale": "de-DE",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "08-reopen-edit",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:17:37.535Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/320x693-de-DE-09-drawer-hud.png",
+      "sha256": "b6284d9401af93e36c200e72e85625c7c9d28f695e9a4fc3665a635421f9468b",
+      "view": "320x693",
+      "locale": "de-DE",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "09-drawer-hud",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:17:40.033Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/390x844-de-DE-01-welcome.png",
+      "sha256": "437dd8a124b5291e1b302558f71ab111eb9ed2b2210b39cfd9c6fd3fdc01a64c",
+      "view": "390x844",
+      "locale": "de-DE",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "01-welcome",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:17:57.013Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/390x844-de-DE-02-first-setup.png",
+      "sha256": "28f8501723037e5e9184cc6a97b4e2d07e5a9f769ae7bb542bb0f865b3f15494",
+      "view": "390x844",
+      "locale": "de-DE",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "02-first-setup",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:18:02.053Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/390x844-de-DE-03-setup-3d-headwear.png",
+      "sha256": "c26630e1fc027bba3118c02a70c97de167b9915214e8f65e57328f56e5d13b8a",
+      "view": "390x844",
+      "locale": "de-DE",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "03-setup-3d-headwear",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:18:10.373Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/390x844-de-DE-04-edit-name.png",
+      "sha256": "bce25740a744e4321cf825e14a5d5ee3d934b1019a81bde958ae986b9273f315",
+      "view": "390x844",
+      "locale": "de-DE",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "04-edit-name",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:18:14.029Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/390x844-de-DE-05-setup-rotated.png",
+      "sha256": "258c772c7342a9f189f5558b5b29e3ca33ccaf98655b9afb40671e113ae0e6ab",
+      "view": "390x844",
+      "locale": "de-DE",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "05-setup-rotated",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:18:21.843Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/390x844-de-DE-06-post-setup-intro.png",
+      "sha256": "2929b89091a56acf296cdc7c97c25f5e999f2c78599c471c8016b1bed7049711",
+      "view": "390x844",
+      "locale": "de-DE",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "06-post-setup-intro",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:18:30.779Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/390x844-de-DE-07-hud-map.png",
+      "sha256": "48e05ff0cfa5f558f54385fbb57eb828664fd7b3ea152597d8f12f847b6af09f",
+      "view": "390x844",
+      "locale": "de-DE",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "07-hud-map",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:18:47.288Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/390x844-de-DE-08-reopen-edit.png",
+      "sha256": "57bfc9d4d0d3e2d083e413c437df84d7e8c710c9adafde0c6cb10ce7b8492c36",
+      "view": "390x844",
+      "locale": "de-DE",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "08-reopen-edit",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:18:49.141Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/390x844-de-DE-09-drawer-hud.png",
+      "sha256": "59fe529373bff70052d1625a6b8c08df3f12f952542dd08a731276ffcdea3177",
+      "view": "390x844",
+      "locale": "de-DE",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "09-drawer-hud",
+      "hash": "#/warehouse",
+      "capturedAt": "2026-12-25T04:18:53.694Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/480x1040-de-DE-01-welcome.png",
+      "sha256": "5c591e908247110dda6c4fef9c6fa88f0147617c7c6d50ff2fdf44c9b35199fc",
+      "view": "480x1040",
+      "locale": "de-DE",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "01-welcome",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:19:13.903Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/480x1040-de-DE-02-first-setup.png",
+      "sha256": "1d8a1bad5b4a26e5816f2bb35d1e8a67ebe815e0a3ef4d8e88b114cdbc6e5dcc",
+      "view": "480x1040",
+      "locale": "de-DE",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "02-first-setup",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:19:18.764Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/480x1040-de-DE-03-setup-3d-headwear.png",
+      "sha256": "ecc4c90e56a52cd7bc1269f596925425237de131a3b5d5959db69967039ad2f6",
+      "view": "480x1040",
+      "locale": "de-DE",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "03-setup-3d-headwear",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:19:27.406Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/480x1040-de-DE-04-edit-name.png",
+      "sha256": "aed46d0272fffad64f8f66334eabf1f3a93456bba155d242dffbff90e5538783",
+      "view": "480x1040",
+      "locale": "de-DE",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "04-edit-name",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:19:31.592Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/480x1040-de-DE-05-setup-rotated.png",
+      "sha256": "366a5909ee667ef76b01d11224784f59b5790d78ab2d3ec60c0ecbc6dd269604",
+      "view": "480x1040",
+      "locale": "de-DE",
+      "screen": {
+        "width": 1040,
+        "height": 480
+      },
+      "name": "05-setup-rotated",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:19:40.028Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/480x1040-de-DE-06-post-setup-intro.png",
+      "sha256": "64f323903298d8951ccd10c68f792ac1e0f9b6c394ed87a95bf3f378a2710ff4",
+      "view": "480x1040",
+      "locale": "de-DE",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "06-post-setup-intro",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:19:48.551Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/480x1040-de-DE-07-hud-map.png",
+      "sha256": "1fd9139b740abf91769b4af9d191aa924519c2139847156772f9e23e5670a995",
+      "view": "480x1040",
+      "locale": "de-DE",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "07-hud-map",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:20:04.934Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/480x1040-de-DE-08-reopen-edit.png",
+      "sha256": "959a12f3c8919b405ea7838a61ec1b18ddfece3aed03c79d5dd378b2da4b87ed",
+      "view": "480x1040",
+      "locale": "de-DE",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "08-reopen-edit",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:20:07.465Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/480x1040-de-DE-09-drawer-hud.png",
+      "sha256": "be51565f381484b02947b02e848bc1965a92c8c3d14cc5946376f5690b5144f7",
+      "view": "480x1040",
+      "locale": "de-DE",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "09-drawer-hud",
+      "hash": "#/warehouse",
+      "capturedAt": "2026-12-25T04:20:12.570Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/667x375-de-DE-01-welcome.png",
+      "sha256": "a92a36d7764e4bf844390fdd4ec6934008566909099d0d5dea0d95bbdcb1fc6f",
+      "view": "667x375",
+      "locale": "de-DE",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "01-welcome",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:20:27.633Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/667x375-de-DE-02-first-setup.png",
+      "sha256": "268f636fe52eb76c869e9afb657318c96b4bf20b02bd7095e118b9ab85a09b03",
+      "view": "667x375",
+      "locale": "de-DE",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "02-first-setup",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:20:31.263Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/667x375-de-DE-03-setup-3d-headwear.png",
+      "sha256": "325bfc545ebed474b6e5dfe220583f90e2c9948fc0c8686e49dbf81fa5e28abd",
+      "view": "667x375",
+      "locale": "de-DE",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "03-setup-3d-headwear",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:20:38.572Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/667x375-de-DE-04-edit-name.png",
+      "sha256": "c7de2c344b9ce80162d8a52535022a6dbfb16055a89f7a13c392e033ecc19fa0",
+      "view": "667x375",
+      "locale": "de-DE",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "04-edit-name",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:20:43.129Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/667x375-de-DE-05-setup-rotated.png",
+      "sha256": "6d3b2028595e01dcd4c5e65c72b61fa0f3d4d3c9f7c2a97018e0dfc1c016937a",
+      "view": "667x375",
+      "locale": "de-DE",
+      "screen": {
+        "width": 375,
+        "height": 667
+      },
+      "name": "05-setup-rotated",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:20:49.182Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/667x375-de-DE-06-post-setup-intro.png",
+      "sha256": "2416443bb6bb20ba44e3d99413e4ccbf1dba2125d81efecdb7da73e3f33e72a2",
+      "view": "667x375",
+      "locale": "de-DE",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "06-post-setup-intro",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:20:57.560Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/667x375-de-DE-07-hud-map.png",
+      "sha256": "114efab4234f1c2d6c51053e9579d09fd77b0a77f80f1920a5b7e682a9152042",
+      "view": "667x375",
+      "locale": "de-DE",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "07-hud-map",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:21:21.667Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/667x375-de-DE-08-reopen-edit.png",
+      "sha256": "ae630926592d4c26aa62b93ff147440baf3c20d4c6cc8097b87bf1e3ea9b713d",
+      "view": "667x375",
+      "locale": "de-DE",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "08-reopen-edit",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:21:23.279Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/667x375-de-DE-09-drawer-hud.png",
+      "sha256": "d231280804590c9e4eba2b62255d11dd09b89f582c5af8ec470fa44664455ce4",
+      "view": "667x375",
+      "locale": "de-DE",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "09-drawer-hud",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:21:25.590Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/844x390-de-DE-01-welcome.png",
+      "sha256": "b0c3d55893f0c1da5ff387e7db71c55bf7e83a165dadfaf0d16d9a6abfd6d381",
+      "view": "844x390",
+      "locale": "de-DE",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "01-welcome",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:21:41.927Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/844x390-de-DE-02-first-setup.png",
+      "sha256": "4f84d2091745d87bcd90c6b135f39991fbc89dbad021f8d08404ec1a4b2aada4",
+      "view": "844x390",
+      "locale": "de-DE",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "02-first-setup",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:21:47.885Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/844x390-de-DE-03-setup-3d-headwear.png",
+      "sha256": "9ba3e13a641e3dfeddf2007d3d03af2d887f4b1abafce1408b7a38babfda2b78",
+      "view": "844x390",
+      "locale": "de-DE",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "03-setup-3d-headwear",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:21:57.286Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/844x390-de-DE-04-edit-name.png",
+      "sha256": "62a74ea242e48e7c8bd2aca26c17f2c30833872efe38de7a6393b6780a5b4acd",
+      "view": "844x390",
+      "locale": "de-DE",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "04-edit-name",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:22:02.366Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/844x390-de-DE-05-setup-rotated.png",
+      "sha256": "871114cf9b09bd807710a8f07155b9b8bc2581e0719c1f3099ce3af352c834d5",
+      "view": "844x390",
+      "locale": "de-DE",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "05-setup-rotated",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:22:10.742Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/844x390-de-DE-06-post-setup-intro.png",
+      "sha256": "081bb8b1246711c762882db889b04b5f0f974738458f76cd709db2c060f62b18",
+      "view": "844x390",
+      "locale": "de-DE",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "06-post-setup-intro",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:22:20.204Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/844x390-de-DE-07-hud-map.png",
+      "sha256": "dc717f5bdce0e54a7907eecc25f6045923313bb017a29e5c484f16d5bd5e5223",
+      "view": "844x390",
+      "locale": "de-DE",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "07-hud-map",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:22:35.967Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/844x390-de-DE-08-reopen-edit.png",
+      "sha256": "9072149a0ef63fe57b90cc37d0fcec0ceb038519c13ddc390f2591b4dd0867cf",
+      "view": "844x390",
+      "locale": "de-DE",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "08-reopen-edit",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:22:38.069Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/844x390-de-DE-09-drawer-hud.png",
+      "sha256": "c47a386a86b406164108f7c8c50121fc67438b3a0c4fe63fde8ea8f9eaefa474",
+      "view": "844x390",
+      "locale": "de-DE",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "09-drawer-hud",
+      "hash": "#/warehouse",
+      "capturedAt": "2026-12-25T04:22:42.987Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/1280x720-de-DE-01-welcome.png",
+      "sha256": "918c6feb8766d4b9c0d6e3ce1dfd0395869267b18dc523cfecc72e4088596fa0",
+      "view": "1280x720",
+      "locale": "de-DE",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "01-welcome",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:23:06.105Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/1280x720-de-DE-02-first-setup.png",
+      "sha256": "c69d236c923be32425504031cced2c835c1641f194b0024234f02d08f8cb75f9",
+      "view": "1280x720",
+      "locale": "de-DE",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "02-first-setup",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:23:15.045Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/1280x720-de-DE-03-setup-3d-headwear.png",
+      "sha256": "ed0a92c6d1294a0361c15f15ba2612d1fb8def43b0e6ecb00472256dd0447cba",
+      "view": "1280x720",
+      "locale": "de-DE",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "03-setup-3d-headwear",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:23:23.398Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/1280x720-de-DE-04-edit-name.png",
+      "sha256": "3b1ce067acbb21127854d23d465c30dc316a86af8745abf56c966079e24852d8",
+      "view": "1280x720",
+      "locale": "de-DE",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "04-edit-name",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:23:28.428Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/1280x720-de-DE-05-setup-rotated.png",
+      "sha256": "4025963ec315462e23d269854be34b927e25bd5182a4e76d7bebd00f8804fd10",
+      "view": "1280x720",
+      "locale": "de-DE",
+      "screen": {
+        "width": 720,
+        "height": 1280
+      },
+      "name": "05-setup-rotated",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:23:39.734Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/1280x720-de-DE-06-post-setup-intro.png",
+      "sha256": "749877ce98b7fac08d0485df8b31f61b19cf89b6bcc3c64235611789afd67aa5",
+      "view": "1280x720",
+      "locale": "de-DE",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "06-post-setup-intro",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:23:46.951Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/1280x720-de-DE-07-hud-map.png",
+      "sha256": "cec3aa14e556cbecd5c74e41df3cc7aee13b2f018ca65f8b1d318f9e48883639",
+      "view": "1280x720",
+      "locale": "de-DE",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "07-hud-map",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:24:06.113Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/1280x720-de-DE-08-reopen-edit.png",
+      "sha256": "2f39cd1155f0da99a0d3567b876c8afe43f2970f72c6818b0052ac041e6db551",
+      "view": "1280x720",
+      "locale": "de-DE",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "08-reopen-edit",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:24:09.009Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-profile-v4/1280x720-de-DE-09-drawer-hud.png",
+      "sha256": "0cdb23aba0e17b0684cc5c656e97f03399f9d94eb0f6334af676075caf72c374",
+      "view": "1280x720",
+      "locale": "de-DE",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "09-drawer-hud",
+      "hash": "#/warehouse",
+      "capturedAt": "2026-12-25T04:24:15.457Z",
+      "settled": true,
+      "overflow": []
+    }
+  ],
+  "errors": []
+}

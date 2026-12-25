@@ -1,0 +1,98 @@
+---
+name: idle-farm-manor-owner-parts
+description: Generate, align, composite, and QA new modular 2D paper-doll portrait parts (outfits, shoes, hairstyles, eyes, headwear, skin tones, and expression variants) for the Manor Owner (庄园主) portrait selector in Idle Farm (放置庄园). Use whenever the user asks to add new clothes, hats, hair, shoes, eyes, expressions, or seasonal costumes for the Idle Farm manor owner avatar, or asks to verify paper-doll layer alignment and compositing.
+---
+
+# idle-farm-manor-owner-parts
+
+Create pixel-aligned, native-transparent 2D paper-doll components for the Idle Farm (放置庄园) Manor Owner dual-body avatar system, verify alignment programmatically, and pass visual QA before delivery.
+
+## When to Use
+
+- Adding new outfits (服装), shoes (鞋子), hairstyles (发型), eyes (眼睛), headwear (头饰), or seasonal costumes to the Idle Farm Manor Owner portrait selector.
+- Creating new expression variants (表情差分: happy, surprised, angry, blush, wink) on the blank-face neutral base bodies.
+- Adding new skin tones or verifying layer fusion for existing or newly drawn modular parts.
+
+## Architecture & Asset Rules
+
+All parts share an `832 x 1248 px` native transparent `RGBA` PNG canvas (`aspect_ratio="2:3"`), facing gentle 3/4 front-right (~5.5-head cozy anime farm RPG proportions, crisp dark-brown linework, warm cel-shading).
+
+- **Dual-Body Shared-Head Layout**:
+  - `body_a` (upright relaxed stance) and `body_b` (softer poised stance) share the exact same head coordinates (`head_top = 225`, `head_cx = 404`, `head_offset_px = [0, 0]`).
+  - **Shared layers (generate 1 PNG total)**: `eyes`, `hair`, `headwear`, and `expression` variants work across BOTH `body_a` and `body_b` at `(0, 0)` offset.
+  - **Body-bound layers (generate 2 PNGs: A-cut and B-cut)**: `body` (skin tones), `outfit`, and `shoes` must be generated separately for `body_a` and `body_b` because shoulder slope, waist taper, arm spacing, and foot stance differ.
+- **Optional Dual-Layer Depth (`back` + `front`) for Headwear & Long Hair**:
+  - Wide-brimmed hats, bonnets, rear visors, or ribboned headwear that wrap behind the head/hair use two `832 x 1248` transparent PNGs: `<id>_back.png` (`headwear_back`, rear brim underside / back ribbons) and `<id>.png` (`headwear_front`, crown / front brim / front ornaments). Simple surface headwear (clips, goggles, brimless caps) stays single-layer (`headwear_front` only).
+  - Long flowing hairstyles that drape behind the shoulders/torso use two `832 x 1248` transparent PNGs: `<id>_back.png` (`hair_back`, full continuous back hair behind the body/outfit with no body cutout hole) and `<id>.png` (`hair_front`, bangs, crown, and cheek/chest-framing front strands). Short hair or front-draped braids stay single-layer (`hair_front` only).
+- **Bundled Anchor Files**: Load `assets/anchors/body_a_porcelain.png` and `assets/anchors/body_b_porcelain.png` via `get_skill_resources` (or reference them from the workspace) before generating any part. Never use NPC reference sheets (such as `01-tasks.png`) as image references when generating clothing, hair, or headwear, because the image model will copy the NPC's uniform and accessories instead of creating original designs.
+
+## Workflow
+
+### Step 1: Load Bundled Anchors & Spec
+
+Fetch the anchor files and reference spec using `get_skill_resources`:
+
+- `assets/anchors/body_a_porcelain.png` (Master anchor for `body_a` and all `shared` head layers)
+- `assets/anchors/body_b_porcelain.png` (Master anchor for `body_b` outfits, shoes, and skin tones)
+- `references/compositing_spec.md` (Full Z-order, safe crop boxes, and TypeScript Canvas 2D compositor)
+- `scripts/verify_and_composite.mjs` (Automated RGBA audit and compositing QA script using Node.js + `sharp`)
+
+### Step 2: Generate Components with Nano Banana (`image_gen:generate_image`)
+
+Always set `aspect_ratio="2:3"` and request an isolated modular paper-doll layer on a completely transparent background (`native transparent PNG, alpha=0 everywhere else`) with the mannequin completely removed.
+
+1. **Shared Head Layers (`eyes`, `hair`, `headwear`, `expression`)**:
+   - Pass ONLY `body_a_porcelain.png` in `image_references` (when splitting an existing single-layer hat or long hair into `_back` and front PNGs, pass `[body_a_porcelain.png, original_part.png]` to preserve the exact design, palette, and pixel position).
+   - **Eyes (default set)**: Keep a unified default expression (fully open eyes, relaxed neutral eyebrows, small calm closed-mouth gentle smile line) so future expression variants swap cleanly. Never draw glasses unless explicitly requested.
+   - **Hair (single-layer vs. `hair_back` + `hair_front`)**:
+     - **Hat-Safe Upper-Skull Envelope (CRITICAL)**: For ALL hairstyles (short or long), keep the **upper-back-of-head silhouette above ear level (`y < 295`) snugly within the skull envelope (`x >= 338` on the left-back)**—never draw stray tufts or spikes shooting horizontally backward/outward past the back of the skull above the ear. Put tousled volume, curls, and spiky texture on the bangs, crown top, and below ear level (`y >= 295`, nape/ear-side) so tight closed-crown hats (newsboy, deerstalker, bucket hat) cover the upper skull cleanly with zero pokethrough and zero flat guillotine cuts.
+     - Short hair / front-only braids: generate 1 PNG (`hair_front`).
+     - Long flowing hair behind the shoulders: generate `<id>_back.png` (continuous full back hair sheet behind the neck/shoulders/torso—do NOT cut a body-shaped hole in it) and `<id>.png` (`hair_front`: crown, bangs, and cheek/front-shoulder strands only).
+   - **Headwear (single-layer vs. `headwear_back` + `headwear_front`)**:
+     - Forehead accessories (such as goggles) and hair clips: place cleanly above the eyebrows; 1 PNG (`headwear_front`).
+     - **Closed-Crown Back-Skull Coverage (CRITICAL)**: Fitted closed-crown caps (newsboy, beret, beanie, baseball cap, helmet) MUST wrap deep enough down and back around the occiput (extending left to `x <= 332` and curving down behind the top-back of the ear to `y ≈ 315..323`) so the cap sits naturally on the skull instead of perching shallowly on top.
+     - Hats with rear brims, rear visors, or rear ribbons: generate `<id>_back.png` (ONLY the rear brim underside / rear visor / back ribbons that sit behind the head and hair) and `<id>.png` (`headwear_front`: ONLY the crown, front brim, and front ornaments that sit in front of the hair). Both layers must align seamlessly at the head/temple contour with zero overlapping double-edges.
+   - **Expression variants**: Draw only eyes, eyebrows, mouth, and optional cheek blush aligned to the blank face (nose dot is already on the base body).
+
+2. **Body-Bound Outfits (`outfit_a` and `outfit_b`)**:
+   - First generate the `body_a` outfit referencing ONLY `body_a_porcelain.png`.
+   - Then generate the matching `body_b` outfit passing BOTH `[body_b_porcelain.png, outfit_a.png]` in `image_references` and instructing the model to tailor the exact design from the second image onto the Body B silhouette in the first image. Dual-reference tailoring keeps every button, fold, and pattern consistent across Body A and Body B.
+
+3. **Body-Bound Shoes (`shoes_a` and `shoes_b`)**:
+   - **CRITICAL SINGLE-REFERENCE RULE**: Generate `shoes_a` referencing ONLY `body_a_porcelain.png`, and generate `shoes_b` referencing ONLY `body_b_porcelain.png` (describe the matching shoe design in text). Do NOT pass `shoes_a.png` as a second image reference when generating `shoes_b`, because dual-reference shoe generation copies `shoes_a`'s wider foot spacing and misses `body_b`'s closer feet.
+   - Always specify that shoes must fully wrap toes, heels, and soles so zero bare foot skin pokes out.
+
+### Step 3: Programmatic Audit & Compositing Verification
+
+Run `scripts/verify_and_composite.mjs` with Node.js (`node scripts/verify_and_composite.mjs ...`) to verify every newly generated PNG:
+
+- Confirm `mode == "RGBA"`, `size == (832, 1248)`, and transparent background (`alpha < 10` exceeds 50%).
+- Composite each new part onto its target anchor(s) in exact 7-layer Z-order (optional `--headwear-back` and `--hair-back` omitted when unused):
+  - Default: `headwear_back -> hair_back -> body -> shoes -> outfit -> eyes -> hair_front -> headwear_front`
+  - Tall knee-high boots (e.g. `shoes_m2_riding_boots`): `headwear_back -> hair_back -> body -> outfit -> shoes -> eyes -> hair_front -> headwear_front`
+- Apply the closed-crown hat hair-tucking rule when testing hats that cover the top skull (`verify_and_composite.mjs` / `composite.ts`): if a headwear entry defines an optional `clip_poly`, apply polygon `destination-out`; otherwise clear hair strictly above `headwear_front`'s top contour (`+4 px`) and inside concave crown-to-visor/bow pockets (`y < 292`) within the hat's own columns—never horizontally slicing hair outside the hat—applied to both `hair_front` and `hair_back` (if present).
+- **Mandatory Closed-Crown Hat Stress Test**: Every newly added closed-crown hat MUST be verified against `hair_m5_mahogany_spiky` and `hair_m1_flax_curly`, and every newly added hairstyle MUST be verified bare-head AND under `headwear_m5_deerstalker` and `headwear_m3_bucket_hat` to confirm zero pokethrough and zero flat cut edges before delivery.
+- Generate full-body and close-up (head or feet) QA contact sheets cropped to the character safe zone (`x: 185..655, y: 165..1185`).
+
+### Step 4: Visual QA Gate (Subagent Review)
+
+Inspect the generated QA sheets with `view_file` and launch a strict QA subagent (`invoke_subagent`) to review:
+
+- Orientation (gentle 3/4 front-right) and art style consistency (crisp dark-brown linework, warm cel-shading).
+- Originality (zero copying of NPC uniforms or hairstyles).
+- Seam fusion (necklines, shoulders, wrists, trouser hems, zero bare toes/heels poking out, zero hat-crown hair clipping, zero floating specks).
+
+If any component FAILS, regenerate only the failed component, re-run `scripts/verify_and_composite.mjs`, and re-verify until PASS.
+
+### Step 5: Package & Deliver
+
+- Update `manifest.json` with the new component IDs, Chinese display names, style tags (`neutral`, `feminine`, `masculine`), `path` (and optional `back_path` for dual-layer headwear/hair, plus optional `clip_poly` for irregular closed-crown hats), and any `shoes_over_outfit_ids` or `closed_crown_hat_ids` flags.
+- Embed each approved component PNG directly in chat using exact `![label](watermarked_img_*.png)` syntax alongside the verified composited preview.
+
+## Gotchas
+
+- **Never pass `shoes_a` as a 2nd reference for `shoes_b`**: Always single-reference `body_b_porcelain.png` for Body B shoes to prevent foot-spacing drift.
+- **Never copy NPC reference clothes**: Anchor all new designs to the blank base body PNGs, not `01-tasks.png`.
+- **Keep default eyes neutral**: Save closed-eye laughs, wide grins, or frowns strictly for dedicated expression variant layers, not base eye options.
+- **Skin tone balance**: Keep light tones warm and natural (around `#FDE2C9` porcelain) rather than paper-white (`#FDEEE8`), which blends into white base layers and clashes with the warm farm palette.
+- **Closed-crown hat clipping**: When adding a new full-coverage hat, add its ID to `closed_crown_hat_ids` in `manifest.json` so the compositor automatically tucks tall hairstyles cleanly beneath the crown.

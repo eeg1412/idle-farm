@@ -11,6 +11,17 @@ import { isEntertainmentKind } from '../game/entertainment-catalog.ts';
 import { mahjongActiveMatch } from '../game/mahjong/index.ts';
 import { isShopKind, shopDefinitions, shopKinds } from '../game/shop-catalog.ts';
 import { getHouseInterior, HOUSE_NAME_MAX_WEIGHT, houseNameWeight, normalizeHouseName, truncateByWeight } from '../game/house-interior.ts';
+import {
+  defaultManorAppearance,
+  MANOR_NAME_MAX_WEIGHT,
+  manorNameWeight,
+  manorOwnerCatalog,
+  normalizeManorName,
+  sanitizeManorAppearance,
+  truncateManorName,
+  type ManorOwnerAppearance,
+  type ManorProfileInput,
+} from '../game/manor-profile.ts';
 import { isRoadside } from '../game/parking.ts';
 import { managerDailyAffinityCap, managerIds, managerStatus } from '../game/managers.ts';
 import { stagedCargo } from '../game/expedition.ts';
@@ -27,6 +38,8 @@ import { homeLabel, pageLabel } from '../i18n/nav-text.ts';
 import { drawLanguagePicker, languagePickerRows } from './language-picker.ts';
 import { createCenterConfirm } from './center-confirm.ts';
 import { createCenterInput } from './center-input.ts';
+import { createManorOwnerAvatarTexture, manorAppearanceKey } from './manor-owner-2d.ts';
+import { createManorProfileModal } from './manor-profile-modal.ts';
 import { createRewardNotice } from './reward-notice.ts';
 import { gameHistory, pageForRoute, routeForPage } from './navigation.ts';
 import { createEstateClock } from '../harbor/day-cycle.ts';
@@ -57,7 +70,15 @@ import { renderStatistics, renderFarmSaleHistory } from './management-records.ts
 import { createManagerSpeechQueue, fitManagerSpeech, managerSpeechReadMs, managerSpeechTypingMs } from './manager-speech.ts';
 import { createGuideTip, createOnboardingSpeech, mountOnboardingOverlay } from './onboarding-overlay.ts';
 import { estateManagerChatLine, estateManagerWishLine, houseRobotChatLine } from './estate-manager-chat.ts';
-import { robotIntroLines, introLines, pageExplanation, taskExplanation, taskPageLines } from './onboarding-text.ts';
+import {
+  introLines,
+  pageExplanation,
+  profileWelcomeLines,
+  robotPostProfileLines,
+  robotProfileWelcomeLines,
+  taskExplanation,
+  taskPageLines,
+} from './onboarding-text.ts';
 import { managerTaskGuide } from './manager-help.ts';
 import { roboticLine, robotTaskPageLines } from './manager-dialogue.ts';
 import {
@@ -123,6 +144,7 @@ const uiIconKeys = new Set([...Object.keys(drawnIcons), ...techIconPaths.keys(),
   'house-wall-full', 'house-wall-half', 'house-wall-low', 'house-reset-view',
   'house-light-on', 'house-light-off', 'house-apply-all',
   'mahjong-sign', 'mahjong-rules', 'mahjong-shuffle', 'mahjong-riichi', 'mahjong-trophy', 'mahjong-player-avatar', 'mahjong-abandon',
+  'owner-edit', 'owner-random', 'owner-none', 'owner-estate', 'owner-person', 'hud-medallion', 'hud-plaque', 'hud-flourish',
   ...Object.values(menuIcons), ...shopKinds.map((kind) => shopDefinitions[kind].icon), ...objectiveIconKeys, 'menu-language', 'menu-save', 'task-surprise',
   'nav-catalog', 'facility-field', 'facility-empty-field',
   'mining-tab', 'facility-empty-mine',
@@ -235,6 +257,39 @@ export function runtimeAssetPaths() {
   add('art/mahjong/action-seal.webp');
   for (const role of managerIds) {
     for (const gender of managerGenders) add(mahjongFullPortraitPath(role, gender));
+  }
+  add('art/manor-owner-stage.webp');
+  addSceneVariants(add, 'art/manor-owner-stage.webp');
+  add('art/manor-hud-sky.webp');
+  addSceneVariants(add, 'art/manor-hud-sky.webp');
+  for (const skin of manorOwnerCatalog.skins) {
+    add(skin.body_a);
+    add(skin.body_b);
+    add(skin.thumb);
+  }
+  for (const eye of manorOwnerCatalog.eyes) {
+    for (const path of Object.values(eye.expressions)) add(path);
+    add(eye.thumb);
+  }
+  for (const hair of manorOwnerCatalog.hair) {
+    add(hair.path);
+    if ('back_path' in hair) add(hair.back_path);
+    add(hair.thumb);
+  }
+  for (const headwear of manorOwnerCatalog.headwear) {
+    add(headwear.path);
+    if ('back_path' in headwear) add(headwear.back_path);
+    add(headwear.thumb);
+  }
+  for (const outfit of manorOwnerCatalog.outfits) {
+    add(outfit.body_a);
+    add(outfit.body_b);
+    add(outfit.thumb);
+  }
+  for (const shoe of manorOwnerCatalog.shoes) {
+    add(shoe.body_a);
+    add(shoe.body_b);
+    add(shoe.thumb);
   }
   return paths;
 }
@@ -435,12 +490,15 @@ function setFontSize(label, size) {
   label.style.lineHeight = Math.ceil(size * 1.36);
 }
 
-// Single line: shrinks the font in proportion to the overflow, no smaller than 25% of `base`.
-function fitTextWidth(label, width, base = label.style.fontSize) {
+// Single line: shrinks the font in proportion to the overflow, no smaller than 25% of `base`
+// (or down to 4px when `strictFit` is true so oversized numbers never overflow narrow containers).
+function fitTextWidth(label, width, base = label.style.fontSize, strictFit = false) {
   if (!(width > 0) || label.width <= width) return label;
-  const minimum = base * minimumTextScale;
-  for (let step = 0; step < 4 && label.width > width && label.style.fontSize > minimum; step += 1) {
-    setFontSize(label, Math.max(minimum, label.style.fontSize * width / label.width));
+  const minimum = strictFit ? Math.min(base * minimumTextScale, 4) : base * minimumTextScale;
+  for (let step = 0; step < 8 && label.width > width && label.style.fontSize > minimum; step += 1) {
+    const scaled = label.style.fontSize * width / label.width;
+    const next = step > 0 && strictFit ? Math.min(scaled, label.style.fontSize * 0.96) : scaled;
+    setFontSize(label, Math.max(minimum, next));
   }
   if (label.width > width) warnUnfitText(label.text, width);
   return label;
@@ -559,13 +617,13 @@ function managerCaption(layer, speech, x, y, width, height, preferredSize, maxLi
   };
 }
 
-function compactLabel(parent, value, x, y, width, options) {
+function compactLabel(parent, value, x, y, width, options: any = {}) {
   const label = textNode(parent, compact(value), x, y, width, { ...options, wrap: false, fit: false });
   for (let places = 1; label.width > width && places >= 0; places -= 1) {
     label.text = compact(value, places);
   }
   // Fewer decimal places first, then a smaller font (single-line rule).
-  fitTextWidth(label, width);
+  fitTextWidth(label, width, label.style.fontSize, Boolean(options.strictFit));
   if (options.align === 'right') label.x = x + Math.max(0, width - label.width);
   return label;
 }
@@ -622,6 +680,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let dialogDrawer;
   // Closed drawers still sliding out: { layer, side, distance, from, started, above }.
   const leavingDrawers = [];
+  // Top-left HUD staggered fade left/right cross-fade between manor info block and balance pills.
+  const HUD_SWAP_MS = 260;
+  let hudDisplayMode: 'manor' | 'balances' | undefined;
+  let hudBalancesShowShells = false;
+  let hudSwap: { from: 'manor' | 'balances'; to: 'manor' | 'balances'; startedAt: number } | undefined;
+  let hudSwapNodes: { outWrap: Container; inWrap: Container; from: 'manor' | 'balances'; slidePx: number } | undefined;
   // A map action waiting for the history return that closes the open page or dialog.
   let mapActionAfterReturn;
   // The opaque sheet of the drawn dialog in frame coordinates.
@@ -817,10 +881,52 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function reserveConfirmEntry() {
     confirmEntry = navigation?.write(routeSnapshot(), undefined, false, locals[current].scroll, captureContext());
   }
+  function ensureConfirmEntry() {
+    if (!confirmEntry || navigation?.active !== confirmEntry) reserveConfirmEntry();
+  }
   function releaseConfirmEntry() {
     if (confirmEntry && navigation?.active === confirmEntry) {
       if (!navigation.backTo(routeSnapshot(), undefined, captureContext())) confirmEntry = undefined;
     }
+  }
+  const manorProfileModal = createManorProfileModal({
+    stage: app.stage,
+    panel,
+    textNode,
+    getAssetTexture(relPath) {
+      const url = assetUrl(relPath);
+      touchImage(url, 'icon');
+      const cached = textures.get(url);
+      return cached && !cached.destroyed ? cached : undefined;
+    },
+    loadAssetTexture(relPath) {
+      const url = assetUrl(relPath);
+      touchImage(url, 'icon');
+      return loadImage(url, false);
+    },
+    getSceneVariant: () => sceneVariant,
+    getRainAmount: () => estateWeatherSession.rain,
+    palette,
+    markDirty,
+    canInteract: () => !!world && !document.hidden && !openingBlocked() && !status?.busy && !waiting &&
+      !centerInput.active && !centerConfirm.active && intro?.stage !== 'profileWelcome',
+    onOpen() {
+      if (closeHouseRoofColor(false)) requestRender();
+      coast = null;
+      root.eventMode = 'none';
+      ensureConfirmEntry();
+    },
+    onClosed() {
+      if (!centerConfirm.active && !centerInput.active) releaseConfirmEntry();
+      root.eventMode = offlineOpening || harborOpening || centerModalActive() ? 'none' : 'static';
+      flushDeferredOffline();
+    },
+  });
+  const onboardingTopLayer = app.stage.addChild(new Container({ label: 'onboarding-top-layer' }));
+  onboardingTopLayer.eventMode = 'passive';
+  function clearOnboardingTopLayer() {
+    if (onboardingTopLayer.destroyed) return;
+    for (const child of onboardingTopLayer.removeChildren()) child.destroy({ children: true });
   }
   const centerConfirm = createCenterConfirm({
     stage: app.stage, panel, textNode, palette, markDirty,
@@ -829,12 +935,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       if (closeHouseRoofColor(false)) requestRender();
       coast = null;
       root.eventMode = 'none';
-      reserveConfirmEntry();
+      ensureConfirmEntry();
       app.canvas.focus?.({ preventScroll: true });
     },
-    onClosing: releaseConfirmEntry,
+    onClosing() {
+      if (!centerInput.active && !manorProfileModal.active) releaseConfirmEntry();
+    },
     onClosed() {
-      root.eventMode = offlineOpening || harborOpening || centerInput.active ? 'none' : 'static';
+      root.eventMode = offlineOpening || harborOpening || centerModalActive() ? 'none' : 'static';
       if (pendingHouseName && !centerInput.active) {
         const next = pendingHouseName;
         pendingHouseName = undefined;
@@ -850,15 +958,120 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       if (closeHouseRoofColor(false)) requestRender();
       coast = null;
       root.eventMode = 'none';
-      reserveConfirmEntry();
+      ensureConfirmEntry();
     },
-    onClosing: releaseConfirmEntry,
+    onClosing() {
+      if (!centerConfirm.active && !manorProfileModal.active) releaseConfirmEntry();
+    },
     onClosed() {
-      root.eventMode = offlineOpening || harborOpening || centerConfirm.active ? 'none' : 'static';
+      root.eventMode = offlineOpening || harborOpening || centerModalActive() ? 'none' : 'static';
       flushDeferredOffline();
     },
   });
-  const centerModalActive = () => centerConfirm.active || centerInput.active;
+  const centerModalActive = () => centerConfirm.active || centerInput.active || manorProfileModal.active;
+  const needsProfileSetup = () => Boolean(world && world.manorProfile?.completed !== true);
+  let manorAvatarCache: {
+    key?: string;
+    texture?: Texture;
+    destroy?: () => void;
+    loadingKey?: string;
+    requestId: number;
+  } = { requestId: 0 };
+  function clearManorAvatarCache() {
+    manorAvatarCache.requestId += 1;
+    manorAvatarCache.destroy?.();
+    manorAvatarCache.key = undefined;
+    manorAvatarCache.texture = undefined;
+    manorAvatarCache.destroy = undefined;
+    manorAvatarCache.loadingKey = undefined;
+  }
+  function ensureManorAvatarTexture(appearance: ManorOwnerAppearance): Texture | undefined {
+    const safe = sanitizeManorAppearance(appearance);
+    const key = manorAppearanceKey(safe, 'smile');
+    if (manorAvatarCache.key === key && manorAvatarCache.texture && !manorAvatarCache.texture.destroyed) {
+      return manorAvatarCache.texture;
+    }
+    if (manorAvatarCache.loadingKey !== key) {
+      const reqId = ++manorAvatarCache.requestId;
+      manorAvatarCache.loadingKey = key;
+      void createManorOwnerAvatarTexture(safe, 'smile', 128).then((created) => {
+        if (manorAvatarCache.requestId !== reqId || root.destroyed) {
+          created.destroy();
+          return;
+        }
+        manorAvatarCache.destroy?.();
+        manorAvatarCache.key = key;
+        manorAvatarCache.texture = created.texture;
+        manorAvatarCache.destroy = created.destroy;
+        manorAvatarCache.loadingKey = undefined;
+        requestRender();
+      }).catch(() => {
+        if (manorAvatarCache.loadingKey === key) manorAvatarCache.loadingKey = undefined;
+      });
+    }
+    return manorAvatarCache.texture && !manorAvatarCache.texture.destroyed ? manorAvatarCache.texture : undefined;
+  }
+  function openManorNameInput(
+    field: 'owner' | 'estate',
+    currentDisplayName: string,
+    onDone: (nextName: string) => void,
+  ) {
+    if (!world || status?.busy || openingBlocked() || centerInput.active || centerConfirm.active) return;
+    const isOwner = field === 'owner';
+    centerInput.show({
+      title: () => t(isOwner ? 'manorProfile.editOwnerTitle' : 'manorProfile.editEstateTitle'),
+      placeholder: () => t(isOwner ? 'manorProfile.ownerNamePlaceholder' : 'manorProfile.estateNamePlaceholder'),
+      defaultValue: currentDisplayName,
+      maxWeight: MANOR_NAME_MAX_WEIGHT,
+      measureWeight: manorNameWeight,
+      truncate: truncateManorName,
+      cancellable: true,
+      cancel: () => t('common.cancel'),
+      confirm: () => t('common.confirm'),
+      tone: 'green',
+      validate: (v) => normalizeManorName(v) === null ? t('manorProfile.nameEmpty') : null,
+      async onConfirm(rawValue) {
+        const normalized = normalizeManorName(rawValue);
+        if (normalized === null) return 'retry';
+        onDone(normalized);
+      },
+    });
+  }
+  function openManorProfileModal(firstTimeSetup: boolean) {
+    if (!world || status?.busy || openingBlocked() || centerConfirm.active || centerInput.active) return;
+    if (manorProfileModal.active) return;
+    manorProfileModal.open({
+      world,
+      firstTime: firstTimeSetup,
+      initialMode: firstTimeSetup ? 'edit' : 'detail',
+      getWorld: () => world,
+      getStageFactory: () => harborMountFn?.createManorOwnerStage,
+      onEditName: openManorNameInput,
+      async onSubmit(payload: ManorProfileInput) {
+        const ok = await action('updateManorProfile', payload);
+        if (!ok) return false;
+        if (firstTimeSetup) {
+          manorProfileModal.close();
+          estateWeatherSession.setSunnyLock(true);
+          const role = onDutyRole('tasks');
+          const gender = dutyAppearance(role) ?? 'female';
+          const lines = role === 'robot' ? robotPostProfileLines() : introLines(gender);
+          intro = {
+            stage: 'speech',
+            role,
+            gender,
+            afterRewards: false,
+            session: createOnboardingSpeech({ role, gender, lines }),
+          };
+          requestRender();
+        } else {
+          toast(t('manorProfile.savedToast'));
+          requestRender();
+        }
+        return true;
+      },
+    });
+  }
   let progressTiming;
   let progressEpoch;
   let lastProgressClock;
@@ -1624,6 +1837,86 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       return;
     }
     mountImage(parent, shown(texture), x, y, w, h, crop, scene);
+  }
+
+  const nineSliceTextures = new WeakMap<Texture['source'], Map<number, Texture[]>>();
+
+  function drawNineSlice(parent, id, x, y, w, h, sliceSrc, borderDraw) {
+    if (!id || w < 1 || h < 1 || !hasIcon(id)) return;
+    const url = assetUrl(imageAssetPath(id));
+    touchImage(url, 'icon');
+    const texture = textures.get(url);
+    if (!texture || texture.destroyed || texture.source.destroyed) {
+      if (!loadingImages.has(url) && !failedImages.has(url)) {
+        loadImage(url).then((asset) => { if (asset) requestRender(); });
+      }
+      return;
+    }
+    const baseX = texture.frame.x;
+    const baseY = texture.frame.y;
+    const srcW = texture.frame.width;
+    const srcH = texture.frame.height;
+    if (srcW < 3 || srcH < 3) return;
+    const s = Math.max(1, Math.min(Math.round(sliceSrc), Math.floor((srcW - 1) / 2), Math.floor((srcH - 1) / 2)));
+    let bySlice = nineSliceTextures.get(texture.source);
+    if (!bySlice) {
+      bySlice = new Map();
+      nineSliceTextures.set(texture.source, bySlice);
+    }
+    let slices = bySlice.get(s);
+    if (!slices || slices.length !== 9 || slices.some((slice) => slice.destroyed)) {
+      slices = [];
+      const sx = [baseX, baseX + s, baseX + srcW - s];
+      const sw = [s, srcW - s * 2, s];
+      const sy = [baseY, baseY + s, baseY + srcH - s];
+      const sh = [s, srcH - s * 2, s];
+      for (let row = 0; row < 3; row += 1) {
+        for (let col = 0; col < 3; col += 1) {
+          slices.push(new Texture({
+            source: texture.source,
+            frame: new Rectangle(sx[col], sy[row], sw[col], sh[row]),
+          }));
+        }
+      }
+      bySlice.set(s, slices);
+    }
+    const x0 = Math.round(x);
+    const y0 = Math.round(y);
+    const x3 = Math.round(x + w);
+    const y3 = Math.round(y + h);
+    const drawW = x3 - x0;
+    const drawH = y3 - y0;
+    if (drawW < 1 || drawH < 1) return;
+    const b = Math.max(0, Math.round(Math.min(borderDraw, Math.floor(drawW / 2), Math.floor(drawH / 2))));
+    const x1 = x0 + b;
+    const x2 = x3 - b;
+    const y1 = y0 + b;
+    const y2 = y3 - b;
+    const dx = [x0, x1, x2];
+    const dw = [x1 - x0, x2 - x1, x3 - x2];
+    const dy = [y0, y1, y2];
+    const dh = [y1 - y0, y2 - y1, y3 - y2];
+    const group = new Container({ label: `nine-slice:${id}` });
+    group.eventMode = 'none';
+    for (let row = 0; row < 3; row += 1) {
+      const cellH = dh[row];
+      if (cellH < 1) continue;
+      for (let col = 0; col < 3; col += 1) {
+        const cellW = dw[col];
+        if (cellW < 1) continue;
+        const sprite = new Sprite({
+          texture: slices[row * 3 + col],
+          roundPixels: true,
+          width: cellW,
+          height: cellH,
+        });
+        sprite.eventMode = 'none';
+        sprite.position.set(dx[col], dy[row]);
+        group.addChild(sprite);
+      }
+    }
+    parent.addChild(group);
+    markDirty();
   }
 
   function mountImage(parent, texture, x, y, w, h, crop, scene) {
@@ -2550,6 +2843,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   function go(destination, options: any = {}, sourceDialog?) {
     const page = pageForRoute(destination, options.tab);
+    if (needsProfileSetup() && page !== homePage) return;
     if (options.menu && page === homePage && current === homePage && !modal && !pendingModal) estateMap?.home();
     const tab = page === destination ? options.tab : undefined;
     if (!Object.hasOwn(pages, page) || navigation?.returning) return;
@@ -2733,6 +3027,35 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       closeEstateDevelopmentPanel();
     }
     const entry = navigation.read();
+    if (needsProfileSetup()) {
+      pendingHouseRoute = undefined;
+      houseOpeningTarget = undefined;
+      pendingMahjongRoute = false;
+      mahjongOpening = false;
+      if (activeHouse) closeHouse(true);
+      if (activeMahjong) closeMahjong(true, false);
+      coast = null;
+      applyingRoute = true;
+      try {
+        if (current !== homePage) {
+          resetManagerSpeech();
+          current = homePage;
+          delete locals[homePage].managerSpeechKeys;
+          delete locals[homePage].managerReplyRoles;
+          onNavigate?.(current);
+        }
+        pageParent = undefined;
+        linkedEntryParent = undefined;
+        pendingModal = undefined;
+        activateDialog(undefined);
+        focusIndex = -1;
+      } finally {
+        applyingRoute = false;
+      }
+      recordRoute(true);
+      if (!initial) redraw();
+      return;
+    }
     const targetHouse = Number.isSafeInteger(entry.route.house) && entry.route.house > 0 ? entry.route.house : undefined;
     const targetMahjong = Boolean(entry.route.mahjong);
     if (!initial && activeMahjong && targetMahjong) {
@@ -6208,7 +6531,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function syncIntro() {
     if (introChecked || !world || status?.busy) return;
     introChecked = true;
-    if (world.introPending !== true) return;
+    const needsProfile = needsProfileSetup();
+    if (!needsProfile && world.introPending !== true) return;
     const hadHouseRoute = houseRoutePending() || Boolean(activeHouse) || mahjongRoutePending() || Boolean(activeMahjong);
     pendingHouseRoute = undefined;
     houseOpeningTarget = undefined;
@@ -6219,11 +6543,27 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (activeMahjong) closeMahjong(true, false);
     const role = onDutyRole('tasks');
     const gender = dutyAppearance(role) ?? 'female';
-    const lines = role === 'robot' ? robotIntroLines(gender) : introLines(gender);
-    estateWeatherSession.setSunnyLock(true);
     endTaskGuide();
-    intro = { stage: 'speech', role, gender, afterRewards: rewardNotice.pending,
-      session: createOnboardingSpeech({ role, gender, lines }) };
+    if (needsProfile) {
+      const lines = role === 'robot' ? robotProfileWelcomeLines(gender) : profileWelcomeLines(gender);
+      intro = {
+        stage: 'profileWelcome',
+        role,
+        gender,
+        afterRewards: false,
+        session: createOnboardingSpeech({ role, gender, lines }),
+      };
+    } else {
+      estateWeatherSession.setSunnyLock(true);
+      const lines = role === 'robot' ? robotPostProfileLines() : introLines(gender);
+      intro = {
+        stage: 'speech',
+        role,
+        gender,
+        afterRewards: rewardNotice.pending,
+        session: createOnboardingSpeech({ role, gender, lines }),
+      };
+    }
     locals[homePage].scroll = 0;
     const changedRoute = hadHouseRoute || current !== homePage || Boolean(modal || pendingModal || navigationMenu);
     if (changedRoute) {
@@ -6901,7 +7241,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   function onboardingFinished() {
-    if (intro?.stage === 'speech' && current === homePage) {
+    if (intro?.stage === 'profileWelcome' && current === homePage) {
+      intro.stage = 'profileSetup';
+      intro.session = undefined;
+      clearOnboardingTopLayer();
+      onboardingMount = undefined;
+      if (!manorProfileModal.active) openManorProfileModal(true);
+      requestRender();
+    } else if (intro?.stage === 'speech' && current === homePage) {
       intro.stage = 'spotlight';
       intro.session = undefined;
       requestRender();
@@ -6911,7 +7258,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   // The session the visible overlay is telling, if any.
   function overlaySession() {
-    if (intro?.stage === 'speech' && current === homePage) return intro.session;
+    if ((intro?.stage === 'profileWelcome' || intro?.stage === 'speech') && current === homePage) return intro.session;
     if (intro?.stage === 'taskPage' && current === '任务') return intro.session;
     return taskTalk && current === taskTalk.page ? taskTalk.session : undefined;
   }
@@ -6954,8 +7301,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   function drawOnboarding() {
+    clearOnboardingTopLayer();
     extraControls = [];
-    if (intro && current === '任务') enterIntroTaskPage();
+    if (intro && intro.stage !== 'profileWelcome' && intro.stage !== 'profileSetup' && current === '任务') {
+      enterIntroTaskPage();
+    }
+    if (intro?.stage === 'profileSetup') return;
     // Leaving a telling's page by any route drops it without fading; banners draw as usual.
     if (taskTalk && current !== taskTalk.page) taskTalk = undefined;
     if (taskTalk?.afterRewards && 'helpOwner' in taskTalk && taskTalk.helpOwner !== modal) taskTalk = undefined;
@@ -7069,7 +7420,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const wishExtra = !introShown && taskTalk?.wish && session === taskTalk.session ? mapWishExtra(taskTalk.wish) : undefined;
     const asking = !introShown && taskTalk?.lesson && session === taskTalk.session && taskTalk.lesson === lesson &&
       lesson.stage === 'ask' ? lesson : undefined;
-    onboardingMount = mountOnboardingOverlay(root, {
+    const mountParent = intro?.stage === 'profileWelcome' && current === homePage ? onboardingTopLayer : root;
+    onboardingMount = mountOnboardingOverlay(mountParent, {
       width: frame.width, height: frame.height,
       // Keep the arrow and bubble clear of the coin display / top bar.
       insetTop: layout.inset.top + 50, insetLeft: layout.inset.left, insetRight: layout.inset.right,
@@ -7085,6 +7437,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       onTap: onboardingTap, markDirty,
       extra: wishExtra ?? (asking ? lessonAskExtra(asking, session) : undefined),
     });
+    if (intro?.stage === 'profileWelcome' && !manorProfileModal.active) {
+      onboardingMount.layer.visible = false;
+    }
     // The overlay owns every tap; keyboard input reaches it through the keydown handler.
     controls = [...extraControls];
     focusIndex = -1;
@@ -7118,7 +7473,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // §4.3: nothing else is telling or guiding, the introduction is done and no action is running.
   function lessonIdle() {
     // A closing line waiting for its dialogs (§6.5) still belongs to the play that ended.
-    return Boolean(world && world.introPending === false && !intro && !taskTalk && !taskGuide && !pendingPageGuide &&
+    return Boolean(world && !needsProfileSetup() && world.introPending === false && !intro && !taskTalk && !taskGuide && !pendingPageGuide &&
       !pendingHelp && !saveManagement.rewardSettlementPending?.() &&
       !lesson && !guideClosing && !offlineOpening && !harborOpening && !waiting && !building && !document.hidden && !onboardingShown());
   }
@@ -8351,7 +8706,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   function routedMahjong(w) {
-    if (!pendingMahjongRoute || !w || w.introPending === true || intro ||
+    if (!pendingMahjongRoute || !w || w.manorProfile?.completed !== true || w.introPending === true || intro ||
         current !== homePage || modal || pendingModal || navigationMenu || centerModalActive()) return null;
     return w.decorations?.find((d) => d.kind === 'mahjongParlor') ?? null;
   }
@@ -8360,7 +8715,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   function consumePendingMahjongRoute() {
     if (!pendingMahjongRoute || mahjongOpening || building || applyingRoute || harborReturn || !world || status?.busy ||
-        world.introPending === true || intro || offlineOpening || harborOpening || waiting ||
+        needsProfileSetup() || world.introPending === true || intro || offlineOpening || harborOpening || waiting ||
         centerModalActive() || estateMap?.edit || navigation?.returning || !bareEstatePage()) return;
     pendingMahjongRoute = false;
     const found = world.decorations?.find((d) => d.kind === 'mahjongParlor');
@@ -8410,7 +8765,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
     const blockedByOverlay = fromRoute ? Boolean(offlineOpening || harborOpening) : openingBlocked();
     if (request !== mahjongOpenRequest || root.destroyed || !layout || !world || status?.busy ||
-        world.introPending === true || intro || (map && estateMap !== map) || !bareEstatePage() ||
+        needsProfileSetup() || world.introPending === true || intro || (map && estateMap !== map) || !bareEstatePage() ||
         waiting || blockedByOverlay || centerModalActive() || estateMap?.edit ||
         (!fromRoute && navigation?.returning)) {
       if (request === mahjongOpenRequest) {
@@ -8550,7 +8905,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   // The placed house a direct link opens in `w`, which may not be committed yet.
   function routedHouse(w) {
-    if (pendingHouseRoute == null || !w || w.introPending === true || intro ||
+    if (pendingHouseRoute == null || !w || w.manorProfile?.completed !== true || w.introPending === true || intro ||
         current !== homePage || modal || pendingModal || navigationMenu || centerModalActive()) return null;
     return w.decorations?.find((d) => d.instanceId === pendingHouseRoute && isHouseKind(d.kind)) ?? null;
   }
@@ -8559,7 +8914,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   function consumePendingHouseRoute() {
     if (pendingHouseRoute == null || building || applyingRoute || harborReturn || !world || status?.busy ||
-        world.introPending === true || intro || offlineOpening || harborOpening || waiting ||
+        needsProfileSetup() || world.introPending === true || intro || offlineOpening || harborOpening || waiting ||
         centerModalActive() || estateMap?.edit || navigation?.returning || !bareEstatePage()) return;
     const targetId = pendingHouseRoute;
     pendingHouseRoute = undefined;
@@ -8611,7 +8966,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
     const blockedByOverlay = fromRoute ? Boolean(offlineOpening || harborOpening) : openingBlocked();
     if (request !== houseOpenRequest || root.destroyed || !layout || !world || status?.busy ||
-        world.introPending === true || intro || (map && estateMap !== map) || !bareEstatePage() ||
+        needsProfileSetup() || world.introPending === true || intro || (map && estateMap !== map) || !bareEstatePage() ||
         waiting || blockedByOverlay || centerModalActive() || estateMap?.edit ||
         (!fromRoute && navigation?.returning)) {
       if (request === houseOpenRequest) {
@@ -9054,7 +9409,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   function canUseEstateDevelopmentPanel() {
     return current === homePage && estateMap && !activeHouse && world && !status?.busy && !waiting &&
-      !openingBlocked() && !onboardingShown() && !modal && !pendingModal && !navigationMenu;
+      !openingBlocked() && !onboardingShown() && !centerModalActive() && !intro && !modal && !pendingModal && !navigationMenu;
   }
 
   function closeEstateDevelopmentPanel() {
@@ -9256,9 +9611,279 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     return { ...menu, balanceTop, showDevelopment };
   }
 
+  const manorHudSkyFallbackColors: Record<string, number> = {
+    day: 0x8ecdf2,
+    dawn: 0xf4c7b8,
+    sunset: 0xe69f78,
+    night: 0x263566,
+    'rain-day': 0x9ab5cc,
+    'rain-night': 0x2b3957,
+  };
+
+  function drawManorInfoBlock(parent, content, coinX, insetTop, { right: menuRight, showDevelopment }, interactive = true) {
+    const isPortrait = frame.width <= frame.height;
+    const x = coinX;
+    const y = insetTop + 4;
+
+    const drawCurrencyPill = (px: number, py: number, pw: number, ph: number, icon: string, value: bigint, iconScale: number, fontSize: number) => {
+      parent.addChild(
+        inkGraphics()
+          .roundRect(px, py, pw, ph, Math.round(ph * 0.42))
+          .fill(0xf9e8c2)
+          .stroke({ color: 0xdec08a, width: 1.0 }),
+      );
+      const baseIconSize = Math.max(11, Math.round(ph * 0.66));
+      const pillPadX = ph <= 19 ? 2.5 : 3.5;
+      const pillGap = ph <= 19 ? 2 : 2.5;
+      const visIconW = Math.round(baseIconSize);
+      const drawIconSize = Math.round(baseIconSize * iconScale);
+      const maxTextW = Math.max(14, pw - pillPadX * 2 - visIconW - pillGap);
+      const label = compactLabel(parent, value, px + pillPadX + visIconW + pillGap, py, maxTextW, {
+        size: fontSize, weight: '850', color: 0x4a2f1b, strictFit: true,
+      });
+      const actualFontSize = Number(label.style.fontSize) || fontSize;
+      const groupW = visIconW + pillGap + label.width;
+      const startX = px + Math.max(pillPadX, (pw - groupW) / 2);
+      const iconCenterX = startX + visIconW / 2;
+      const pillCenterY = py + ph / 2;
+      drawImage(parent, icon, iconCenterX - drawIconSize / 2, pillCenterY - drawIconSize / 2, drawIconSize, drawIconSize);
+      label.x = startX + visIconW + pillGap;
+      label.y = pillCenterY - label.height / 2 - Math.max(0.7, actualFontSize * 0.09);
+    };
+
+    const drawRivet = (cx: number, cy: number, r: number) => {
+      parent.addChild(
+        inkGraphics()
+          .circle(cx, cy + 0.5, r + 0.5)
+          .fill({ color: 0x5c3a14, alpha: 0.45 })
+          .circle(cx, cy, r)
+          .fill(0xd9a23b)
+          .stroke({ color: 0x7c4e18, width: 0.75 })
+          .circle(cx - r * 0.3, cy - r * 0.3, Math.max(0.5, r * 0.34))
+          .fill({ color: 0xfff3c4, alpha: 0.9 }),
+      );
+    };
+
+    const drawMedallion = (medW: number, medH: number) => {
+      const holeCx = x + medW * 0.5026;
+      const holeCy = y + medH * 0.5083;
+      const holeR = medW * 0.382;
+      const diameter = holeR * 2.04;
+      const skyFallback = inkGraphics()
+        .circle(holeCx, holeCy, holeR)
+        .fill(manorHudSkyFallbackColors[sceneVariant] ?? manorHudSkyFallbackColors.day);
+      parent.addChild(skyFallback);
+
+      const medallionWrap = new Container({ label: 'manor-hud-medallion' });
+      medallionWrap.eventMode = 'none';
+      const medallionMask = inkGraphics().circle(holeCx, holeCy, holeR).fill(0xffffff);
+      parent.addChild(medallionWrap, medallionMask);
+      medallionWrap.mask = medallionMask;
+
+      const skySprite = medallionWrap.addChild(new Sprite({ texture: Texture.EMPTY, roundPixels: false, label: 'manor-hud-sky' }));
+      skySprite.eventMode = 'none';
+      skySprite.visible = false;
+      let requestedSkyVariant: string | undefined;
+      const applyHudSky = (tex: Texture | undefined) => {
+        if (!tex || tex.destroyed || skySprite.destroyed) return;
+        const tw = Math.max(1, tex.width);
+        const th = Math.max(1, tex.height);
+        const factor = Math.max(diameter / tw, diameter / th);
+        skySprite.texture = tex;
+        skySprite.scale.set(factor);
+        skySprite.position.set(holeCx - (tw * factor) / 2, holeCy - (th * factor) / 2);
+        skySprite.visible = true;
+      };
+      const updateHudSky = () => {
+        if (skySprite.destroyed) {
+          visibleWeatherImages.delete(updateHudSky);
+          return;
+        }
+        if (requestedSkyVariant === sceneVariant) return;
+        const variant = requestedSkyVariant = sceneVariant;
+        const url = assetUrl(sceneVariantPath('art/manor-hud-sky.webp', variant));
+        touchImage(url, 'scene');
+        const cached = textures.get(url);
+        if (cached && !cached.destroyed) {
+          applyHudSky(cached);
+          markDirty();
+          return;
+        }
+        if (!skySprite.visible && !skyFallback.destroyed) {
+          skyFallback.clear()
+            .circle(holeCx, holeCy, holeR)
+            .fill(manorHudSkyFallbackColors[variant] ?? manorHudSkyFallbackColors.day);
+          markDirty();
+        }
+        void loadImage(url).then((tex) => {
+          if (!tex || tex.destroyed || skySprite.destroyed || variant !== requestedSkyVariant) return;
+          touchImage(url, 'scene');
+          applyHudSky(tex);
+          markDirty();
+        });
+      };
+      visibleWeatherImages.add(updateHudSky);
+      updateHudSky();
+
+      const avatarTex = ensureManorAvatarTexture(content.manorProfile?.appearance ?? defaultManorAppearance());
+      if (avatarTex && !avatarTex.destroyed) {
+        const sprite = new Sprite({ texture: avatarTex, roundPixels: false });
+        sprite.eventMode = 'none';
+        const factor = Math.max(diameter / Math.max(1, avatarTex.width), diameter / Math.max(1, avatarTex.height));
+        sprite.scale.set(factor);
+        sprite.position.set(
+          holeCx - (avatarTex.width * factor) / 2,
+          holeCy - (avatarTex.height * factor) / 2 + holeR * 0.04,
+        );
+        medallionWrap.addChild(sprite);
+      }
+
+      drawImage(parent, 'hud-medallion', x, y, medW, medH);
+    };
+
+    let totalW: number;
+    let totalH: number;
+    let hitSurface: Graphics | undefined;
+
+    if (isPortrait) {
+      const room = Math.max(150, menuRight - coinX - 46 - (showDevelopment ? 49 : 0));
+      const w = Math.max(162, Math.min(200, room - 4));
+      const medW = 58;
+      const medH = Math.round(medW * 260 / 256);
+      const plaqueX = x + Math.round(medW * 0.56);
+      const plaqueH = 50;
+      const plaqueY = y + Math.round((medH - plaqueH) / 2);
+      const plaqueW = Math.max(96, w - (plaqueX - x));
+      totalW = Math.max(w, (plaqueX - x) + plaqueW);
+      totalH = medH;
+
+      hitSurface = interactive
+        ? inkGraphics().roundRect(x, y, totalW, totalH, 14).fill({ color: 0x000000, alpha: 0.001 })
+        : undefined;
+      if (hitSurface) {
+        hitSurface.label = 'estate-manor-info';
+        parent.addChild(hitSurface);
+      }
+
+      drawNineSlice(parent, 'hud-plaque', plaqueX, plaqueY, plaqueW, plaqueH, 28, 9);
+
+      const innerX = x + medW + 2;
+      const innerRight = plaqueX + plaqueW - 8;
+      const innerW = Math.max(76, innerRight - innerX);
+      const innerY = plaqueY + 6;
+      const innerH = plaqueH - 12;
+      const rowGap = 2;
+      const rowH = Math.floor((innerH - rowGap) / 2);
+
+      drawCurrencyPill(innerX, innerY, innerW - 3, rowH, 'coin', content.coins, 1.0, 11.5);
+
+      const row2W = Math.max(66, innerW - 7);
+      const colGap = 3;
+      const capW = Math.floor((row2W - colGap) / 2);
+      const shellW = row2W - colGap - capW;
+      const row2Y = innerY + rowH + rowGap;
+      drawCurrencyPill(innerX, row2Y, capW, rowH, 'time-capsule', content.capsules ?? 0n, 1.20, 11);
+      drawCurrencyPill(innerX + capW + colGap, row2Y, shellW, rowH, 'decoration-shell', content.decorationShells ?? 0n, 1.0, 11);
+
+      drawRivet(plaqueX + plaqueW - 8.5, plaqueY + 8.5, 1.6);
+
+      drawMedallion(medW, medH);
+
+      const fw = 15;
+      const fh = Math.round(fw * 147 / 128);
+      drawImage(parent, 'hud-flourish', plaqueX + plaqueW - fw - 3, plaqueY + plaqueH - fh - 3, fw, fh);
+    } else {
+      const room = Math.max(196, menuRight - coinX - 46 - (showDevelopment ? 49 : 0));
+      const w = Math.max(210, Math.min(244, room - 4));
+      const medW = 64;
+      const medH = Math.round(medW * 260 / 256);
+      const upperPlaqueX = x + Math.round(medW * 0.52);
+      const upperPlaqueY = y + 5;
+      const upperPlaqueH = 58;
+      const upperPlaqueW = Math.max(118, w - (upperPlaqueX - x));
+      const lowerPlaqueX = x + 3;
+      const lowerPlaqueY = upperPlaqueY + upperPlaqueH - 4;
+      const lowerPlaqueW = w - 3;
+      const lowerPlaqueH = 36;
+      totalW = Math.max(w, (upperPlaqueX - x) + upperPlaqueW, (lowerPlaqueX - x) + lowerPlaqueW);
+      totalH = (lowerPlaqueY - y) + lowerPlaqueH;
+
+      hitSurface = interactive
+        ? inkGraphics().roundRect(x, y, totalW, totalH, 14).fill({ color: 0x000000, alpha: 0.001 })
+        : undefined;
+      if (hitSurface) {
+        hitSurface.label = 'estate-manor-info';
+        parent.addChild(hitSurface);
+      }
+
+      drawNineSlice(parent, 'hud-plaque', lowerPlaqueX, lowerPlaqueY, lowerPlaqueW, lowerPlaqueH, 28, 9);
+      drawNineSlice(parent, 'hud-plaque', upperPlaqueX, upperPlaqueY, upperPlaqueW, upperPlaqueH, 28, 10);
+
+      const idX = x + medW + 4;
+      const idW = Math.max(66, upperPlaqueX + upperPlaqueW - idX - 10);
+      const estateRowY = upperPlaqueY + 10;
+      const estateRowH = 19;
+      const estateIconSize = 16;
+      const idTextX = idX + estateIconSize + 4;
+      const idTextW = Math.max(32, idW - estateIconSize - 4);
+      const estateName = content.manorProfile?.estateName || t('manorProfile.defaultEstateName');
+      drawImage(parent, 'owner-estate', idX, estateRowY + (estateRowH - estateIconSize) / 2 - 0.5, estateIconSize, estateIconSize);
+      const estateNode = textNode(parent, estateName, idTextX, estateRowY, idTextW, {
+        size: 13.5, weight: '850', color: 0x3a2410, wrap: false,
+      });
+      estateNode.y = estateRowY + (estateRowH - estateNode.height) / 2 - 0.5;
+
+      const ownerRowY = upperPlaqueY + 31;
+      const ownerRowH = 18;
+      const ownerIconSize = 15;
+      const ownerName = content.manorProfile?.ownerName || t('manorProfile.defaultOwnerName');
+      drawImage(parent, 'owner-person', idX + (estateIconSize - ownerIconSize) / 2, ownerRowY + (ownerRowH - ownerIconSize) / 2, ownerIconSize, ownerIconSize);
+      const ownerNode = textNode(parent, ownerName, idTextX, ownerRowY, idTextW, {
+        size: 12, weight: '750', color: 0x6f5338, wrap: false,
+      });
+      ownerNode.y = ownerRowY + (ownerRowH - ownerNode.height) / 2 - 0.5;
+
+      drawRivet(upperPlaqueX + upperPlaqueW - 10, upperPlaqueY + 10, 2.0);
+
+      const trayX = lowerPlaqueX + 8;
+      const trayW = lowerPlaqueW - 26;
+      const trayY = lowerPlaqueY + 7;
+      const trayH = lowerPlaqueH - 13;
+      const gap = 3;
+      const availPillW = trayW - gap * 2;
+      const coinPillW = Math.round(availPillW * 0.38);
+      const capPillW = Math.round(availPillW * 0.31);
+      const shellPillW = Math.max(30, availPillW - coinPillW - capPillW);
+      drawCurrencyPill(trayX, trayY, coinPillW, trayH, 'coin', content.coins, 1.0, 12.5);
+      drawCurrencyPill(trayX + coinPillW + gap, trayY, capPillW, trayH, 'time-capsule', content.capsules ?? 0n, 1.20, 12.5);
+      drawCurrencyPill(trayX + coinPillW + gap + capPillW + gap, trayY, shellPillW, trayH, 'decoration-shell', content.decorationShells ?? 0n, 1.0, 12.5);
+
+      drawMedallion(medW, medH);
+
+      const fw = 19;
+      const fh = Math.round(fw * 147 / 128);
+      drawImage(parent, 'hud-flourish', lowerPlaqueX + lowerPlaqueW - fw - 3.5, lowerPlaqueY + lowerPlaqueH - fh - 3.5, fw, fh);
+    }
+
+    if (interactive && hitSurface && !waiting && !intro && !navigationMenu && !isHouseCourseLockedNow()) {
+      hitAt(hitSurface, parent, x, y, totalW, totalH, () => {
+        if (intro || navigationMenu || waiting || openingBlocked() || centerModalActive() || isHouseCourseLockedNow()) return;
+        openManorProfileModal(false);
+      });
+    }
+  }
+
+  function balancesShowShells() {
+    const dialog = pendingModal ?? modal;
+    const buildingOnMap = current === homePage && (dialog
+      ? dialog.flow === 'build' || managerBannerDialog(dialog)?.buildMenu
+      : estateMap?.edit && !estateMap.edit.ghostSelection);
+    return Boolean(buildingOnMap || current === '商业' || dialog?.shopKind || managerBannerDialog(dialog)?.shopKind);
+  }
+
   // The menu keeps its keyboard position before the map. Read balances after the map has
   // launched (or rejected) any pending placement and restored any draft on a resized viewport.
-  function homeBalances(parent, content, coinX, { right: menuRight, balanceTop, showDevelopment }) {
+  function homeBalances(parent, content, coinX, { right: menuRight, balanceTop, showDevelopment }, forceShowShells?: boolean) {
     const balanceHeight = 36;
     const room = menuRight - coinX - 43 - (showDevelopment ? 49 : 0);
     const gap = 6;
@@ -9273,15 +9898,64 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     };
     if (coinWidth >= 48) balance(coinX, coinWidth, 'coin', content.coins, 'estate-coin-balance');
     if (coinWidth >= 48 && resourceWidth >= 48) {
-      const dialog = pendingModal ?? modal;
-      const buildingOnMap = current === homePage && (dialog
-        ? dialog.flow === 'build' || managerBannerDialog(dialog)?.buildMenu
-        : estateMap?.edit && !estateMap.edit.ghostSelection);
-      const showShells = buildingOnMap || current === '商业' || Boolean(dialog?.shopKind || managerBannerDialog(dialog)?.shopKind);
+      const showShells = forceShowShells ?? balancesShowShells();
       const x = coinX + coinWidth + gap;
       if (showShells) balance(x, resourceWidth, 'decoration-shell', content.decorationShells, 'estate-shell-balance');
       else balance(x, resourceWidth, 'time-capsule', content.capsules ?? 0n, 'estate-capsule-balance');
     }
+  }
+
+  function resetHudSwap() {
+    hudDisplayMode = undefined;
+    hudBalancesShowShells = false;
+    hudSwap = undefined;
+    hudSwapNodes = undefined;
+  }
+
+  function hudSwapEaseOut(u: number) {
+    return 1 - (1 - u) ** 3;
+  }
+
+  function applyHudSwapFrame(now: number) {
+    if (!hudSwap || !hudSwapNodes) return;
+    const { outWrap, inWrap, from, slidePx } = hudSwapNodes;
+    if (outWrap.destroyed || inWrap.destroyed) {
+      hudSwap = undefined;
+      hudSwapNodes = undefined;
+      return;
+    }
+    const t = clamp(Math.max(0, now - hudSwap.startedAt) / HUD_SWAP_MS, 0, 1);
+    if (t >= 1) {
+      inWrap.alpha = 1;
+      inWrap.x = 0;
+      outWrap.destroy({ children: true });
+      hudSwap = undefined;
+      hudSwapNodes = undefined;
+      markDirty();
+      return;
+    }
+    const outU = clamp(t / 0.72, 0, 1);
+    const outE = hudSwapEaseOut(outU);
+    const inU = clamp((t - 0.14) / 0.86, 0, 1);
+    const inE = hudSwapEaseOut(inU);
+    outWrap.visible = outE < 1;
+    if (from === 'manor') {
+      outWrap.x = -slidePx * outE;
+      outWrap.alpha = 1 - outE;
+      inWrap.x = slidePx * (1 - inE);
+      inWrap.alpha = inE;
+    } else {
+      outWrap.x = slidePx * outE;
+      outWrap.alpha = 1 - outE;
+      inWrap.x = -slidePx * (1 - inE);
+      inWrap.alpha = inE;
+    }
+    markDirty();
+  }
+
+  function updateHudSwap(now: number) {
+    if (!hudSwap || !hudSwapNodes) return;
+    applyHudSwapFrame(now);
   }
 
   function createDrawer(previous, key, top, dialog = false) {
@@ -9677,6 +10351,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       roofColorValid: houseRoofColorDraft ? Boolean(getHouseInterior(world, houseRoofColorDraft.instanceId)) : false,
       houseCourseLock: isHouseCourseLockedNow(),
       houseCourseStep: activeHouseCourseStep(world)?.id ?? null,
+      manorProfileKey: `${world.manorProfile?.completed ? 1 : 0}:${world.manorProfile?.ownerName ?? ''}:${world.manorProfile?.estateName ?? ''}:${world.manorProfile?.appearance ? manorAppearanceKey(world.manorProfile.appearance) : ''}`,
     };
   }
 
@@ -9703,6 +10378,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     frame.height = height / zoom;
     root.position.set(x, y);
     root.scale.set(zoom);
+    onboardingTopLayer.position.set(x, y);
+    onboardingTopLayer.scale.set(zoom);
     root.eventMode = offlineOpening || harborOpening || centerModalActive() ? 'none' : 'static';
     root.hitArea = new Rectangle(0, 0, frame.width, frame.height);
     // An open drop-down belongs to the page or dialog it opened on: a page change, a dialog, the
@@ -9762,6 +10439,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     rewardNotice.layer.removeFromParent();
     performanceHud?.layer.removeFromParent();
     for (const child of root.removeChildren()) child.destroy({ children: true });
+    clearOnboardingTopLayer();
+    hudSwapNodes = undefined;
     controls = [];
     guideTrees = [];
     scrollTarget = undefined;
@@ -9797,17 +10476,17 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const readyTabs = hasWorld && !waiting ? cachedResearchReadyTabs(world) : noResearchReadyTabs;
     const bottom = estateBottom();
     const pendingHouseExists = pendingHouseRoute != null && hasWorld && !status?.busy &&
-      world.introPending !== true && !intro &&
+      !needsProfileSetup() && world.introPending !== true && !intro &&
       Boolean(world.decorations?.some((d) => d.instanceId === pendingHouseRoute && isHouseKind(d.kind)));
-    if (pendingHouseRoute != null && hasWorld && !status?.busy && world.introPending !== true &&
+    if (pendingHouseRoute != null && hasWorld && !status?.busy && !needsProfileSetup() && world.introPending !== true &&
         !intro && current === homePage && !activeHouse && !pendingHouseExists) {
       pendingHouseRoute = undefined;
       recordRoute(true);
     }
     const pendingMahjongExists = pendingMahjongRoute && hasWorld && !status?.busy &&
-      world.introPending !== true && !intro &&
+      !needsProfileSetup() && world.introPending !== true && !intro &&
       Boolean(world.decorations?.some((d) => d.kind === 'mahjongParlor'));
-    if (pendingMahjongRoute && hasWorld && !status?.busy && world.introPending !== true &&
+    if (pendingMahjongRoute && hasWorld && !status?.busy && !needsProfileSetup() && world.introPending !== true &&
         !intro && current === homePage && !activeMahjong && !pendingMahjongExists) {
       pendingMahjongRoute = false;
       recordRoute(true);
@@ -9822,10 +10501,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const stayInMahjong = Boolean(activeMahjong || (!harborReturn &&
       (directMahjong || settlingMahjongRoute || mahjongOpening)));
     if (hasWorld && activeMahjong) {
+      resetHudSwap();
       root.addChild(activeMahjong.layer);
       activeMahjong.controller.resize({ width: frame.width, height: frame.height, inset });
       activeMahjong.controller.sync(world);
     } else if (hasWorld && activeHouse) {
+      resetHudSwap();
       for (const id of managerWishes('robot') ?? []) {
         const url = wishIconUrl(id);
         if (textures.has(url)) touchImage(url, 'icon');
@@ -9838,9 +10519,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       activeHouse.controller.sync(world, placedHouse.turn);
     } else if (hasWorld) {
       if (stayInMahjong) {
+        resetHudSwap();
         sharedHost?.hideCanvas();
         panel(root, 0, 0, frame.width, frame.height, 0x160f09, null, 0);
       } else if (stayInHouse) {
+        resetHudSwap();
         const host = ensureSharedHost();
         host.mountCanvas(app.canvas);
         host.placeCanvas(layout);
@@ -9848,7 +10531,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         const suspended = estateMap ?? retainedEstate?.map;
         if (suspended?.suspendedForInterior) beginHarborReturn(suspended);
         else backgroundedInHouse = false;
-        if (coveringHarbor()) return;
+        if (coveringHarbor()) {
+          resetHudSwap();
+          return;
+        }
         const hud = new Container();
         menu = homeHud(hud, inset);
         if (harborMountFn) {
@@ -9857,10 +10543,52 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           panel(root, 0, 0, frame.width, frame.height, palette.paper, null, 0);
           requestHarborLoad();
         }
-        homeBalances(hud, world, left, menu);
+        const hasManorProfile = world.manorProfile?.completed === true;
+        const showManorHud = hasManorProfile && isHome && !modal && !pendingModal && !estateMap?.edit && !activeHouse && !activeMahjong;
+        const targetMode: 'manor' | 'balances' = showManorHud ? 'manor' : 'balances';
+        const swapNow = performance.now();
+        if (hudDisplayMode === undefined) {
+          hudDisplayMode = targetMode;
+          hudSwap = undefined;
+        } else if (hudDisplayMode !== targetMode) {
+          if (hudSwap && hudSwap.from === targetMode) {
+            const prevT = clamp(Math.max(0, swapNow - hudSwap.startedAt) / HUD_SWAP_MS, 0, 1);
+            const startedAt = swapNow - (1 - prevT) * HUD_SWAP_MS;
+            hudSwap = swapNow - startedAt < HUD_SWAP_MS
+              ? { from: hudDisplayMode, to: targetMode, startedAt }
+              : undefined;
+          } else {
+            hudSwap = { from: hudDisplayMode, to: targetMode, startedAt: swapNow };
+          }
+          hudDisplayMode = targetMode;
+        } else if (hudSwap && swapNow - hudSwap.startedAt >= HUD_SWAP_MS) {
+          hudSwap = undefined;
+        }
+        if (targetMode === 'balances') hudBalancesShowShells = balancesShowShells();
+
+        if (hudSwap) {
+          const slidePx = Math.min(20, Math.max(12, Math.round(frame.width * 0.05)));
+          const outWrap = new Container({ label: 'hud-swap-out' });
+          outWrap.eventMode = 'none';
+          outWrap.interactiveChildren = false;
+          const inWrap = new Container({ label: 'hud-swap-in' });
+          hud.addChild(outWrap, inWrap);
+          if (hudSwap.from === 'manor') drawManorInfoBlock(outWrap, world, left, inset.top, menu, false);
+          else homeBalances(outWrap, world, left, menu, hudBalancesShowShells);
+          if (hudSwap.to === 'manor') drawManorInfoBlock(inWrap, world, left, inset.top, menu, true);
+          else homeBalances(inWrap, world, left, menu);
+          hudSwapNodes = { outWrap, inWrap, from: hudSwap.from, slidePx };
+          applyHudSwapFrame(swapNow);
+        } else if (showManorHud) {
+          drawManorInfoBlock(hud, world, left, inset.top, menu);
+        } else {
+          homeBalances(hud, world, left, menu);
+        }
         root.addChild(hud);
         if (!isHome || modal) controls = menu.control ? [menu.control] : [];
       }
+    } else {
+      resetHudSwap();
     }
     const performanceLayer = syncPerformanceHud(menu, left, inset.bottom);
     // Keep the settings switch readable even when the drawer uses the full width.
@@ -10140,8 +10868,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   wheelCanvas.addEventListener('webglcontextrestored', restoreEstateOutput);
   wheelCanvas.addEventListener('wheel', preventScrollWheel, { passive: false });
   root.on('destroyed', () => {
+    resetHudSwap();
     rewardNotice.reset();
     centerInput.dispose();
+    manorProfileModal.dispose();
+    clearOnboardingTopLayer();
+    if (!onboardingTopLayer.destroyed) onboardingTopLayer.destroy({ children: true });
+    clearManorAvatarCache();
     if (developmentToolsEnabled) {
       developmentPanelRequest = undefined;
       estateDevelopmentPanel?.destroy();
@@ -10191,30 +10924,41 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       }
       return;
     }
-    if (!centerConfirm.active) {
-      if (!rewardNotice.active && !openingBlocked() && onboardingShown() &&
-          (houseCourseSpot || taskTalk?.houseCourse || isHouseCourseLockedNow())) {
-        event.stopImmediatePropagation();
-        if (event.altKey || event.ctrlKey || event.metaKey) return;
-        if (['Escape', 'Tab', 'Enter', ' '].includes(event.key)) event.preventDefault();
-        if (!event.repeat && (event.key === 'Enter' || event.key === ' ')) onboardingTap();
-        return;
-      }
-      if (event.target !== app.canvas || openingBlocked() ||
-          (!rewardNotice.active && event.key !== rewardDismissKey)) return;
+    if (centerConfirm.active) {
       event.stopImmediatePropagation();
       if (event.altKey || event.ctrlKey || event.metaKey) return;
       if (['Escape', 'Tab', 'Enter', ' '].includes(event.key)) event.preventDefault();
-      if (!event.repeat && ['Enter', ' ', 'Escape'].includes(event.key)) {
-        rewardDismissKey = event.key;
-        rewardNotice.dismiss();
-      }
+      centerConfirm.key(event);
       return;
     }
+    if (manorProfileModal.active) {
+      event.stopImmediatePropagation();
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (['Escape', 'Tab', 'Enter', ' '].includes(event.key)) event.preventDefault();
+      if (intro?.stage === 'profileWelcome' && onboardingShown() && !openingBlocked()) {
+        if (!event.repeat && (event.key === 'Enter' || event.key === ' ')) onboardingTap();
+        return;
+      }
+      manorProfileModal.key(event);
+      return;
+    }
+    if (!rewardNotice.active && !openingBlocked() && onboardingShown() &&
+        (houseCourseSpot || taskTalk?.houseCourse || isHouseCourseLockedNow())) {
+      event.stopImmediatePropagation();
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (['Escape', 'Tab', 'Enter', ' '].includes(event.key)) event.preventDefault();
+      if (!event.repeat && (event.key === 'Enter' || event.key === ' ')) onboardingTap();
+      return;
+    }
+    if (event.target !== app.canvas || openingBlocked() ||
+        (!rewardNotice.active && event.key !== rewardDismissKey)) return;
     event.stopImmediatePropagation();
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (['Escape', 'Tab', 'Enter', ' '].includes(event.key)) event.preventDefault();
-    centerConfirm.key(event);
+    if (!event.repeat && ['Enter', ' ', 'Escape'].includes(event.key)) {
+      rewardDismissKey = event.key;
+      rewardNotice.dismiss();
+    }
   }, { capture: true });
 
   app.canvas.addEventListener('keydown', (event) => {
@@ -10370,6 +11114,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     releasePerformanceHud();
     centerConfirm.refresh();
     centerInput.refresh();
+    manorProfileModal.refresh();
     houseCourseTip = undefined;
     // A map chat line was picked in the old language; it closes instead of showing it.
     if (taskTalk?.mapChat) {
@@ -10421,6 +11166,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     centerConfirm.update(now);
     centerInput.update(now);
     const gameShown = openingScreen.complete && !offlineOpening && !harborOpening;
+    if ((intro?.stage === 'profileWelcome' || intro?.stage === 'profileSetup') &&
+        !manorProfileModal.active && gameShown && !openingBlocked() &&
+        world && !status?.busy && !centerConfirm.active && !centerInput.active && !rewardNotice.active) {
+      openManorProfileModal(true);
+      if (intro?.stage === 'profileWelcome' && (!onboardingMount || onboardingMount.layer.destroyed)) {
+        redraw();
+      }
+    }
     // Let the gesture that triggered a reward finish before the full-screen hit area takes over.
     rewardNotice.update(now, Boolean(gameShown && !openingBlocked() && world && !status?.busy &&
       !document.hidden && !centerModalActive() && floating?.placement !== 'middle' &&
@@ -10428,24 +11181,28 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (rewardNotice.active) coast = null;
     positionDrawers(now, gameShown && !document.hidden && !status?.busy);
     positionLeavingDrawers(now, gameShown && !document.hidden && !status?.busy);
+    updateHudSwap(now);
     estateWeatherSession.update(now, !document.hidden && gameShown);
     if (!document.hidden && world && !status?.busy) {
       syncSceneTime(now);
       for (const update of visibleWeatherImages) update(now);
     }
+    manorProfileModal.update(now);
     audio.setRain?.(world && !status?.busy && gameShown && !document.hidden
       ? estateWeatherSession.rain : 0);
     if (onboardingMount) {
       // An explanation's manager visible in the page's banner starts rising only after sinking there;
       // until then its telling stays in the not-yet-risen 'enter' state, where taps are ignored.
       const bannerSinking = taskTalk && current === taskTalk.page && bannerFade < bannerFadeTarget;
-      const mayPresent = gameShown && !document.hidden && !status?.busy && !drawerMoving();
-      if (intro?.afterRewards || taskTalk?.afterRewards) {
+      const waitingProfileModal = intro?.stage === 'profileWelcome' && !manorProfileModal.active;
+      const mayPresent = gameShown && !document.hidden && !status?.busy && !drawerMoving() && !waitingProfileModal;
+      if (intro?.afterRewards || taskTalk?.afterRewards || waitingProfileModal) {
         onboardingMount.layer.visible = false;
         onboardingMount.pause();
       } else if (!mayPresent) {
         onboardingMount.pause();
       } else {
+        onboardingMount.layer.visible = true;
         // The banner sinking is already part of the presentation. A later reward
         // must not rewind a telling that has started on screen.
         presentedSession = overlaySession();
@@ -10598,9 +11355,23 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         else rememberContext();
         if (centerInput.active) {
           if (centerInput.busy || !centerInput.cancellable) reserveConfirmEntry();
-          else centerInput.cancel();
-        } else if (centerConfirm.busy) reserveConfirmEntry();
-        else centerConfirm.cancel();
+          else {
+            centerInput.cancel();
+            if (centerConfirm.active || manorProfileModal.active) reserveConfirmEntry();
+          }
+        } else if (centerConfirm.active) {
+          if (centerConfirm.busy) reserveConfirmEntry();
+          else {
+            centerConfirm.cancel();
+            if (manorProfileModal.active) reserveConfirmEntry();
+          }
+        } else if (manorProfileModal.active) {
+          if (manorProfileModal.firstTime || manorProfileModal.busy) reserveConfirmEntry();
+          else if (manorProfileModal.mode === 'edit') {
+            manorProfileModal.key(new KeyboardEvent('keydown', { key: 'Escape' }));
+            reserveConfirmEntry();
+          } else manorProfileModal.close();
+        }
         if (!world || status?.retry) requestRender();
         flushDeferredOffline();
         return;
@@ -10618,6 +11389,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     layout = nextLayout;
     centerConfirm.resize(nextLayout);
     centerInput.resize(nextLayout);
+    manorProfileModal.resize(nextLayout);
     openingScreen.resize(nextLayout);
     offlineOpening?.resize(nextLayout);
     harborOpening?.resize(nextLayout);
@@ -10638,6 +11410,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     confirmEntry = undefined;
     centerConfirm.reset();
     centerInput.reset();
+    manorProfileModal.close();
+    clearOnboardingTopLayer();
+    onboardingMount = undefined;
+    clearManorAvatarCache();
     navigationEpoch += 1;
     clearEstateSurprise();
     pendingPlacement=undefined;
@@ -10654,6 +11430,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     pageDrawer = undefined;
     dialogDrawer = undefined;
     dropLeavingDrawers();
+    resetHudSwap();
     mapActionAfterReturn = undefined;
     drawn = undefined;
     navigationMenu = undefined;
@@ -10840,6 +11617,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         releaseConfirmEntry();
         centerConfirm.reset();
         centerInput.reset();
+        manorProfileModal.close();
       }
       progressTiming = nextProgressTiming;
       if (!introChecked && world && !status?.busy) {
@@ -10866,6 +11644,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           closeMahjong(false, false);
           recordRoute(true);
         }
+      }
+      if (manorProfileModal.active && world && !status?.busy) {
+        manorProfileModal.refreshWorld(world);
       }
       openingScreen.pageState(Boolean(world && !status?.busy), !world && status && !status.busy ? status : undefined);
       offlineOpening?.pageState(Boolean(world && !status?.busy));

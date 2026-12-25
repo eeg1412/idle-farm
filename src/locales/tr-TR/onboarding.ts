@@ -3,16 +3,40 @@
 // 全部台词显示在管理员头顶气泡（src/view/onboarding-overlay.ts）：320 逻辑像素竖屏下气泡文字区 268px，15px 字，
 // 每行全角 17／半角 32，最多 4 行；「」括起的词显示为红色强调。
 export default {
+  profileWelcome: {
+    // 用途：首次打开庄园资料设定弹窗顶层叠放的欢迎语，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
+    female: [
+      'Konak Çiftliği’ne hoş geldin! Ben görev yöneticisi Lufi. Bundan böyle çiftliğe birlikte bakacağız.',
+      'İşe koyulmadan önce, önündeki 「Konak Profili」 ekranında adları yazıp görünümünü seç bakalım.',
+    ],
+    // 用途：同上（男声）｜上限：每句每行全角 17／半角 32，最多 4 行
+    male: [
+      'Konak Çiftliği’ne hoş geldin. Ben görev yöneticisi Vino. Hangi işi önce yapacağımıza birlikte karar verelim.',
+      'Başlamadan önce, önündeki 「Konak Profili」 ekranından adları ve görünümü belirleyelim.',
+    ],
+  },
+  robotProfileWelcome: {
+    greeting: {
+      // 用途：夜班代工机首次打开庄园资料弹窗的欢迎语第一句（外观为女性时，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Gece üretim robotu Ekin çevrimiçi. Konak Çiftliği’ne hoş geldiniz.',
+      // 用途：同上（外观为男性时）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Gece üretim robotu Ölçer çevrimiçi. Konak Çiftliği’ne hoş geldiniz.',
+    },
+    // 用途：夜班代工机首次打开庄园资料弹窗的欢迎语第二句，接在 greeting 之后（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
+    lines: [
+      'Başlatma öncesi 「Konak Profili」 kaydı gereklidir. Lütfen önce adları ve görünümü belirleyin.',
+    ],
+  },
   intro: {
     // 用途：新庄园开场白，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
     female: [
-      'Çiftliğe hoş geldin! Ben görev yöneticisi Lufi. Bundan böyle çiftliğe birlikte bakacağız.',
+      'Harika, Konak Profili kaydoldu! Hadi şimdi işe koyulalım.',
       'Buğday ekelim, öğütüp un yapalım, ekmek pişirelim. Satış ve sipariş geliriyle tarla alıp yükseltiriz!',
       'İşleri panoya astım. 「Görevler」 tabelasını gördün mü? Hadi gidip bakalım!',
     ],
     // 用途：同上（男声）｜上限：每句每行全角 17／半角 32，最多 4 行
     male: [
-      'Çiftliğe hoş geldin. Ben görev yöneticisi Vino. Hangi işi önce yapacağımıza birlikte karar verelim.',
+      'Konak Profili kaydedildi. Artık konuya geçip çiftliği yönetmeye başlayalım.',
       'Buğdayı ekip işlemehanede öğütür, atölyede ekmek yaparız. Satış ve sipariş geliriyle çiftliği büyütüp yükseltebiliriz.',
       'İşleri sıraya koydum. Gel, 「Görevler」 panosuna birlikte bakalım.',
     ],
@@ -30,6 +54,11 @@ export default {
       ' 「Görevler」 panosu bulundu. İlk görevi okumak için panoya git.',
     ],
   },
+  // 用途：夜班代工机完成庄园资料录入后的承接开场白，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
+  robotPostProfile: [
+    'Konak Profili kaydedildi. İş akışı yüklendi: ekin yetiştir, işle, mamul üret, satış veya sipariş geliriyle genişlet ve yükselt.',
+    '「Görevler」 panosu bulundu. İlk görevi okumak için panoya git.',
+  ],
   taskPage: {
     // 用途：首次进入任务页的介绍，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
     female: [

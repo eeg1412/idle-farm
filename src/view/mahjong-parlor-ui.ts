@@ -37,6 +37,7 @@ import {
   type WaitHint,
 } from '../game/mahjong/index.ts';
 import { onLocaleChange, t } from '../i18n/index.ts';
+import { graphicsProfile, mahjongPulseSlot, onGraphicsChange } from '../platform/graphics.ts';
 import {
   MAHJONG_TILE_RATIO,
   createMahjongTileAtlas,
@@ -484,6 +485,8 @@ export function mountMahjongParlor(
   let roundBanner: RoundBannerState | null = null;
   let roundBannerRefs: RoundBannerAnimRefs | null = null;
   let pulseNodes: Graphics[] = [];
+  let pulseFps = graphicsProfile().mahjongPulseFps;
+  let lastPulseSlot = -1;
   let doraShimmers: DoraShimmerHandle[] = [];
 
   function computeTableUiScale(): {
@@ -7455,6 +7458,10 @@ export function mountMahjongParlor(
     opts.markDirty();
   });
 
+  const offGraphics = onGraphicsChange(() => {
+    pulseFps = graphicsProfile().mahjongPulseFps;
+  });
+
   // Auto-resume saved active match on mount if present
   const savedActiveMatch = mahjongActiveMatch(initialWorld);
   if (savedActiveMatch) {
@@ -7646,14 +7653,18 @@ export function mountMahjongParlor(
               match.phase === 'awaiting_player_turn' ||
               match.phase === 'awaiting_player_reaction')
           ) {
-            const pulseAlpha = 0.55 + 0.45 * Math.sin(now * 0.006);
-            for (let i = 0; i < pulseNodes.length; i++) {
-              const node = pulseNodes[i];
-              if (!node.destroyed) {
-                node.alpha = pulseAlpha;
+            const pulseSlot = mahjongPulseSlot(now, pulseFps);
+            if (pulseFps === 0 || pulseSlot !== lastPulseSlot) {
+              lastPulseSlot = pulseSlot;
+              const pulseAlpha = pulseFps > 0 ? 0.55 + 0.45 * Math.sin(now * 0.006) : 1;
+              for (let i = 0; i < pulseNodes.length; i++) {
+                const node = pulseNodes[i];
+                if (!node.destroyed && node.alpha !== pulseAlpha) {
+                  node.alpha = pulseAlpha;
+                  dirty = true;
+                }
               }
             }
-            dirty = true;
           }
 
           // 5b. Continuous dora shimmer on table tiles (zero per-frame allocation)
@@ -7805,6 +7816,7 @@ export function mountMahjongParlor(
       if (disposed) return;
       disposed = true;
       offLocale();
+      offGraphics();
       if (typeof window !== 'undefined') {
         window.removeEventListener('keydown', onKeyDown);
       }

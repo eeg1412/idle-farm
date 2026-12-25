@@ -1,0 +1,247 @@
+import { boot, bootCenter, bootDepth, sides, type Figure } from '../parts'
+import type { LegCoverage } from './outfit'
+import type { SkinPalette } from './palette'
+
+// Sock sleeve calibrated for manager-standard 0.465 × 0.57 legs.
+// Under skirts, rises cleanly to y = 0.48 (0.476 × 0.584, zero Z-fighting against bare skin).
+// Under pants, trousers extend cleanly into the boot upper (y = 0.23..0.30).
+function sockColumn(
+  leg: ReturnType<Figure['leg']>,
+  t: number,
+  color: number,
+  legCoverage: LegCoverage,
+  ruffleColor?: number,
+  trimColor?: number,
+) {
+  if (legCoverage !== 'skirt') return
+  leg.box(t, 0.23, 0, 0.476, 0.24, 0.584, color)
+  if (ruffleColor !== undefined) {
+    leg.box(t, 0.435, 0, 0.488, 0.068, 0.598, ruffleColor)
+  }
+  if (trimColor !== undefined) {
+    leg.flat(t, 0.472, 0, 0.492, 0.036, 0.604, trimColor)
+  }
+}
+
+// 1. Burgundy Mary Janes with sculpted gold buckle & ruffled white socks
+function shoesF1MaryJanes(fig: Figure, _skin: SkinPalette, legCoverage: LegCoverage) {
+  const burgundy = 0x6f222e
+  const sole = 0x331f26
+  const sock = 0xfff7ef
+  const gold = 0xe8b652
+
+  for (const s of sides) {
+    const l = fig.leg(s)
+    const t = s * 0.25
+    sockColumn(l, t, sock, legCoverage, 0xffffff, 0x7b803f)
+    l.box(t, 0, bootCenter, 0.482, 0.088, bootDepth, sole)
+    l.box(t, 0.077, bootCenter, 0.477, 0.165, bootDepth - 0.016, burgundy)
+    // Exposed sock top & cross instep strap + circular gold buckle
+    l.box(t, 0.22, 0.11, 0.43, 0.065, 0.30, sock)
+    l.flat(t, 0.24, 0.16, 0.488, 0.048, 0.11, burgundy)
+    l.flat(t + s * 0.248, 0.238, 0.16, 0.028, 0.054, 0.064, gold)
+  }
+}
+
+// 2. Tan leather Chelsea ankle boots with dark elastic side gussets
+function shoesF2ChelseaBoots(fig: Figure, _skin: SkinPalette, _legCoverage: LegCoverage) {
+  const tan = 0xc88e56
+  const gusset = 0x453228
+  const sole = 0x35251f
+
+  for (const s of sides) {
+    const l = fig.leg(s)
+    const bx = s * 0.251
+    boot(l, s, tan, sole)
+    // Ankle shaft (0.484 × 0.596) cleanly clears 0.465 × 0.57 trousers & legs
+    l.box(bx, 0.24, 0, 0.484, 0.185, 0.596, tan)
+    l.flat(bx + s * 0.246, 0.27, -0.02, 0.028, 0.145, 0.22, gusset)
+    l.flat(bx, 0.39, -0.312, 0.075, 0.065, 0.035, gusset)
+  }
+}
+
+// 3. Ivory ballet flats with criss-cross satin ribbons & cream socks
+function shoesF3BalletFlats(fig: Figure, _skin: SkinPalette, legCoverage: LegCoverage) {
+  const ivory = 0xf7eee3
+  const ribbon = 0xe2cbb4
+  const sole = 0x8f6b4e
+  const gold = 0xe5b352
+
+  for (const s of sides) {
+    const l = fig.leg(s)
+    const t = s * 0.25
+    sockColumn(l, t, 0xfff8f0, legCoverage)
+    l.box(t, 0, bootCenter, 0.480, 0.068, bootDepth, sole)
+    l.box(t, 0.060, bootCenter, 0.476, 0.155, bootDepth - 0.016, ivory)
+    l.flat(t, 0.24, 0.298, 0.30, 0.034, 0.028, ribbon, 0.48)
+    l.flat(t, 0.24, 0.298, 0.30, 0.034, 0.028, ribbon, -0.48)
+    if (legCoverage === 'skirt') {
+      l.flat(t, 0.35, 0, 0.484, 0.036, 0.594, ribbon)
+      l.flat(t + s * 0.246, 0.345, 0.04, 0.028, 0.048, 0.054, gold)
+    }
+  }
+}
+
+// 4. Caramel suede ankle boots with plush cream shearling cuff & laced front
+function shoesF4SuedeAnkle(fig: Figure, _skin: SkinPalette, _legCoverage: LegCoverage) {
+  const suede = 0xb57746
+  const fleece = 0xf7eee0
+  const lace = 0x4b3022
+  const sole = 0x493327
+
+  for (const s of sides) {
+    const l = fig.leg(s)
+    const bx = s * 0.251
+    boot(l, s, suede, sole)
+    l.box(bx, 0.24, 0, 0.484, 0.145, 0.596, suede)
+    l.box(bx, 0.36, 0, 0.492, 0.088, 0.610, fleece)
+    l.flat(s * 0.25, 0.22, 0.312, 0.22, 0.03, 0.03, lace, 0.36)
+    l.flat(s * 0.25, 0.29, 0.312, 0.22, 0.03, 0.03, lace, -0.36)
+  }
+}
+
+// 5. Braided jute espadrilles with cream canvas upper & sky-blue ankle wrap
+function shoesF5Espadrilles(fig: Figure, _skin: SkinPalette, legCoverage: LegCoverage) {
+  const jute = 0xcfa86e
+  const juteDark = 0xa8824c
+  const canvas = 0xf7eee0
+  const sky = 0x6f9cc7
+
+  for (const s of sides) {
+    const l = fig.leg(s)
+    const t = s * 0.25
+    l.box(t, 0, bootCenter, 0.482, 0.115, bootDepth, jute)
+    l.flat(t, 0.048, bootCenter, 0.492, 0.026, bootDepth + 0.012, juteDark)
+    l.box(t, 0.105, bootCenter, 0.477, 0.148, bootDepth - 0.016, canvas)
+    l.flat(t, 0.18, 0.22, 0.488, 0.058, 0.13, sky)
+    l.flat(t, 0.28, 0.298, 0.30, 0.034, 0.028, sky, 0.46)
+    l.flat(t, 0.28, 0.298, 0.30, 0.034, 0.028, sky, -0.46)
+    if (legCoverage === 'skirt') {
+      l.flat(t, 0.375, 0, 0.482, 0.038, 0.590, sky)
+    }
+  }
+}
+
+// 6. Chestnut brogue Oxfords with dark laces & dress socks
+function shoesM1Oxfords(fig: Figure, _skin: SkinPalette, legCoverage: LegCoverage) {
+  const chestnut = 0x7e4226
+  const chestnutDark = 0x5c2e19
+  const sole = 0x321f18
+  const sock = 0x54443d
+
+  for (const s of sides) {
+    const l = fig.leg(s)
+    const t = s * 0.25
+    sockColumn(l, t, sock, legCoverage)
+    boot(l, s, chestnut, sole)
+    l.flat(t, 0.09, 0.32, 0.482, 0.11, 0.19, chestnutDark)
+    l.flat(t, 0.22, 0.312, 0.22, 0.032, 0.03, sole)
+    l.flat(t, 0.275, 0.312, 0.20, 0.032, 0.03, sole)
+  }
+}
+
+// 7. Tall dark-chocolate leather riding boots (overOutfit: true)
+// Shaft (0.495 × 0.615 at x = s * 0.252) completely envelops manager 0.465 × 0.57 trousers
+// while keeping a clean 0.009 center clearance between left and right boots (zero Z-fighting).
+function shoesM2RidingBoots(fig: Figure, _skin: SkinPalette, _legCoverage: LegCoverage) {
+  const brown = 0x5f3829
+  const brownDark = 0x45261b
+  const sole = 0x2d1b15
+  const buckle = 0xe5b352
+
+  for (const s of sides) {
+    const l = fig.leg(s)
+    const bx = s * 0.252
+    boot(l, s, brown, sole)
+    l.box(bx, 0.23, 0, 0.495, 0.45, 0.615, brown)
+    l.box(bx, 0.635, 0, 0.496, 0.06, 0.620, brownDark)
+    l.flat(bx, 0.29, 0, 0.497, 0.056, 0.624, brownDark)
+    l.flat(bx + s * 0.254, 0.285, 0.08, 0.03, 0.072, 0.082, buckle)
+  }
+}
+
+// 8. Sand-wheat rugged work boots with padded collar & criss-cross laces
+function shoesM3WorkBoots(fig: Figure, _skin: SkinPalette, _legCoverage: LegCoverage) {
+  const wheat = 0xd89f56
+  const collar = 0x4c352a
+  const sole = 0x523728
+  const lace = 0x452d20
+
+  for (const s of sides) {
+    const l = fig.leg(s)
+    const t = s * 0.25
+    const bx = s * 0.251
+    l.box(t, 0, bootCenter, 0.486, 0.10, bootDepth, sole)
+    l.box(t, 0.09, bootCenter, 0.478, 0.21, bootDepth - 0.016, wheat)
+    l.box(bx, 0.24, 0, 0.484, 0.14, 0.596, wheat)
+    l.box(bx, 0.36, 0, 0.492, 0.082, 0.606, collar)
+    l.flat(t, 0.21, 0.312, 0.23, 0.03, 0.032, lace, 0.34)
+    l.flat(t, 0.28, 0.312, 0.23, 0.03, 0.032, lace, -0.34)
+    l.flat(t, 0.34, 0.312, 0.21, 0.028, 0.032, lace)
+  }
+}
+
+// 9. Navy canvas low-top sneakers with white rubber toe cap & white socks
+function shoesM4CanvasSneakers(fig: Figure, _skin: SkinPalette, legCoverage: LegCoverage) {
+  const navy = 0x374c6b
+  const white = 0xf8f9fc
+  const stripe = 0x2a3b55
+
+  for (const s of sides) {
+    const l = fig.leg(s)
+    const t = s * 0.25
+    sockColumn(l, t, white, legCoverage)
+    l.box(t, 0, bootCenter, 0.484, 0.095, bootDepth, white)
+    l.flat(t, 0.048, bootCenter, 0.494, 0.022, bootDepth + 0.012, stripe)
+    l.box(t, 0.088, bootCenter, 0.477, 0.175, bootDepth - 0.016, navy)
+    l.box(t, 0.088, 0.32, 0.480, 0.12, 0.22, white)
+    l.flat(t, 0.195, 0.295, 0.24, 0.03, 0.03, white)
+    l.flat(t, 0.25, 0.295, 0.22, 0.03, 0.03, white)
+  }
+}
+
+// 10. Caramel cognac penny loafers with saddle strap & oatmeal socks
+function shoesM5Loafers(fig: Figure, _skin: SkinPalette, legCoverage: LegCoverage) {
+  const caramel = 0xa65c32
+  const saddle = 0x7d4020
+  const sole = 0x38231b
+  const sock = 0xebe1d0
+
+  for (const s of sides) {
+    const l = fig.leg(s)
+    const t = s * 0.25
+    sockColumn(l, t, sock, legCoverage)
+    boot(l, s, caramel, sole)
+    l.flat(t, 0.21, 0.19, 0.484, 0.055, 0.13, saddle)
+    l.flat(t, 0.225, 0.264, 0.16, 0.028, 0.025, caramel)
+  }
+}
+
+const SHOES_BUILDERS: Record<
+  string,
+  (fig: Figure, skin: SkinPalette, legCoverage: LegCoverage) => void
+> = {
+  shoes_f1_mary_janes:      shoesF1MaryJanes,
+  shoes_f2_chelsea_boots:   shoesF2ChelseaBoots,
+  shoes_f3_ballet_flats:    shoesF3BalletFlats,
+  shoes_f4_suede_ankle:     shoesF4SuedeAnkle,
+  shoes_f5_espadrilles:     shoesF5Espadrilles,
+  shoes_m1_oxfords:         shoesM1Oxfords,
+  shoes_m2_riding_boots:    shoesM2RidingBoots,
+  shoes_m3_work_boots:      shoesM3WorkBoots,
+  shoes_m4_canvas_sneakers: shoesM4CanvasSneakers,
+  shoes_m5_loafers:         shoesM5Loafers,
+}
+
+export function buildManorOwnerShoes(
+  figure: Figure,
+  shoesId: string,
+  skin: SkinPalette,
+  legCoverage: LegCoverage,
+) {
+  const build = SHOES_BUILDERS[shoesId]
+  if (!build) {
+    throw new Error(`Unknown manor owner shoes: ${shoesId}`)
+  }
+  build(figure, skin, legCoverage)
+}

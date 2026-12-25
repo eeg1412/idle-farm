@@ -3,16 +3,40 @@
 // 全部台词显示在管理员头顶气泡（src/view/onboarding-overlay.ts）：320 逻辑像素竖屏下气泡文字区 268px，15px 字，
 // 每行全角 17／半角 32，最多 4 行；「」括起的词显示为红色强调。
 export default {
+  profileWelcome: {
+    // 用途：首次打开庄园资料设定弹窗顶层叠放的欢迎语，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
+    female: [
+      "Bienvenue dans Manoir au repos ! Moi, c’est Loufé, je m’occupe des tâches. On va prendre soin du manoir ensemble !",
+      "Avant de commencer, remplis tes noms et choisis ton allure dans le 「Profil du manoir」 juste devant toi.",
+    ],
+    // 用途：同上（男声）｜上限：每句每行全角 17／半角 32，最多 4 行
+    male: [
+      "Bienvenue dans Manoir au repos ! Je suis Vino, responsable des tâches. Ensemble, on décidera des priorités.",
+      "Avant de débuter, renseigne tes noms et ton apparence dans le 「Profil du manoir」 devant toi.",
+    ],
+  },
+  robotProfileWelcome: {
+    greeting: {
+      // 用途：夜班代工机首次打开庄园资料弹窗的欢迎语第一句（外观为女性时，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+      female: "Robot de nuit Sui en ligne. Bienvenue dans Manoir au repos.",
+      // 用途：同上（外观为男性时）｜上限：每行全角 17／半角 32，最多 4 行
+      male: "Robot de nuit Heng en ligne. Bienvenue dans Manoir au repos.",
+    },
+    // 用途：夜班代工机首次打开庄园资料弹窗的欢迎语第二句，接在 greeting 之后（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
+    lines: [
+      "Enregistrement du 「Profil du manoir」 requis avant initialisation. Veuillez définir les noms et l’apparence.",
+    ],
+  },
   intro: {
     // 用途：新庄园开场白，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
     female: [
-      "Bienvenue au manoir ! Moi, c’est Loufé, je m’occupe des tâches. On va prendre soin du manoir ensemble !",
+      "Super, ton Profil du manoir est prêt ! Allez, on se met au travail pour de bon.",
       "On sème le blé, on le moud, puis on cuit le pain. Vendre le pain ou livrer une commande nous aidera à agrandir les champs !",
       "J’ai tout mis au panneau. Tu vois l’enseigne 「Tâches」 ? On va regarder ensemble !",
     ],
     // 用途：同上（男声）｜上限：每句每行全角 17／半角 32，最多 4 行
     male: [
-      "Bienvenue au manoir ! Je suis Vino, responsable des tâches. Ensemble, on décidera des priorités.",
+      "Ton Profil du manoir est enregistré. Passons aux choses sérieuses et lançons la gestion du manoir.",
       "Du blé, on fait la farine en Préparation, puis le pain en Fabrication. Les ventes et livraisons paient nos travaux.",
       "J’ai classé les tâches dans l’ordre. Allons d’abord au panneau qui porte l’enseigne 「Tâches」.",
     ],
@@ -30,6 +54,11 @@ export default {
       "Panneau 「Tâches」 localisé. Consultez la première instruction.",
     ],
   },
+  // 用途：夜班代工机完成庄园资料录入后的承接开场白，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
+  robotPostProfile: [
+    "Profil du manoir enregistré. Procédure chargée : cultiver, préparer, fabriquer, vendre ou livrer, puis investir les recettes.",
+    "Panneau 「Tâches」 localisé. Consultez la première instruction.",
+  ],
   taskPage: {
     // 用途：首次进入任务页的介绍，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
     female: [

@@ -24,6 +24,9 @@ import { managerDailyAffinityCap, managerIds, managerPassiveLevel, managerWishUn
 import {
   marketRisingSlots, restoreMarketRates, restoreNewItemBoosts, validCalendarDay, validMarketRate,
 } from '../game/market.ts';
+import {
+  legacyManorProfile, normalizeManorAppearance, normalizeManorName, type ManorProfile,
+} from '../game/manor-profile.ts';
 import { merchantItemTier, merchantProductionGate, merchantPurchaseMultipliers, merchantSalesGate, newMerchant } from '../game/merchant.ts';
 import { achievementIds, legacyGuideCompleted, taskCapsuleRewardTotal, taskCoinRewards } from '../game/objectives.ts';
 import { restoreOrders } from '../game/orders.ts';
@@ -868,7 +871,38 @@ function amounts(world, convert, convertSigned) {
   // The former build acknowledged the opening automatically on load. A real
   // completion can only be trusted after the guided visit to the task board.
   result.introPending = firstHarbor || introPending;
+  result.manorProfile = manorProfileRecord(world);
   return result;
+}
+
+// Manor owner profile arrived without a schema bump; older records read as already configured so
+// returning players are not forced through first-time customization.
+function manorProfileRecord(world): ManorProfile {
+  if (!Object.hasOwn(world, 'manorProfile')) return legacyManorProfile();
+  const raw = object(world.manorProfile, 'manorProfile');
+  valid(typeof raw.completed === 'boolean', 'manorProfile.completed');
+  const appearance = normalizeManorAppearance(raw.appearance);
+  valid(appearance !== null, 'manorProfile.appearance');
+  let ownerName: string | undefined;
+  if (Object.hasOwn(raw, 'ownerName') && raw.ownerName !== undefined) {
+    valid(typeof raw.ownerName === 'string', 'manorProfile.ownerName');
+    const checked = normalizeManorName(raw.ownerName);
+    valid(checked !== null && checked === raw.ownerName, 'manorProfile.ownerName');
+    ownerName = checked;
+  }
+  let estateName: string | undefined;
+  if (Object.hasOwn(raw, 'estateName') && raw.estateName !== undefined) {
+    valid(typeof raw.estateName === 'string', 'manorProfile.estateName');
+    const checked = normalizeManorName(raw.estateName);
+    valid(checked !== null && checked === raw.estateName, 'manorProfile.estateName');
+    estateName = checked;
+  }
+  return {
+    completed: raw.completed,
+    ...(ownerName !== undefined && { ownerName }),
+    ...(estateName !== undefined && { estateName }),
+    appearance,
+  };
 }
 
 // A line may be missing from legacy records, but cannot be both on the map

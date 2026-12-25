@@ -10,6 +10,7 @@ import {mountTavernWarnings} from './tavern-warnings'
 import {mountHouseActions,type HouseActionId} from './house-actions'
 import {decorationCards} from './decoration-cards'
 import {lineCards} from './line-cards'
+import {createManorOwnerStage} from './manor-owner-preview'
 import {isRaining} from './weather'
 import {decorationFootprint,decorationKinds,farmDecorKind,nearestLineGhost,sameDecoration} from '../game/harbor.ts'
 import {decorationUnlocked} from '../game/crop-decorations.ts'
@@ -836,6 +837,9 @@ export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProg
  return Object.assign(mount,{
   createPerformanceHud(options:Omit<Parameters<typeof createPerformanceHud>[0],'getHost'>){
    return createPerformanceHud({...options,getHost:()=>host})
+  },
+  createManorOwnerStage(){
+   return createManorOwnerStage(()=>host.renderer)
   },
   releaseBackgroundResources(deep:boolean,mapActive:boolean):void{
    preview?.releaseBackgroundResources()

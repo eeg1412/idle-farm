@@ -1,0 +1,286 @@
+{
+  "note": "证据图仅本地保存",
+  "tag": "2026-12-25-manor-hud-v1",
+  "command": "node scripts/render-ui.mjs scripts/ui-scenes/manor-hud.mjs --tag 2026-12-25-manor-hud-v1 --locales zh-CN",
+  "source": {
+    "head": "8d6c40ece1291409a21bd3afffd74369434c55fe",
+    "dirty": true
+  },
+  "backend": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "deviceScaleFactor": 2,
+  "graphics": "low",
+  "limits": "本机无头 Chrome 实际运行画面。overflow 为文字越界线索，不作判定；settled 为 false 时画面仍在变化，为 null 时未等待稳定。",
+  "images": [
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-hud-v1/320x693-zh-CN-01-hud-map.png",
+      "sha256": "c43809333f337666113970096b481fd6e16ca6e70385577d32e96b1f754036db",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "01-hud-map",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:25:03.343Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-hud-v1/320x693-zh-CN-02-reopen-edit.png",
+      "sha256": "e6763659a3b74911024577c616a826402f0ad354d69551aef2e80e1d8ea25fa8",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "02-reopen-edit",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:25:06.772Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-hud-v1/320x693-zh-CN-03-drawer-hud.png",
+      "sha256": "c493b4b90855c4ba15641585757b9020f79e45a71a7ef10d8b03d7b8d0c6f790",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "03-drawer-hud",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:25:09.524Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-hud-v1/390x844-zh-CN-01-hud-map.png",
+      "sha256": "db7e2ea7945ba79d609a476ae3c02f710af6d2d10aa9b012be8333b86c6891f1",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "01-hud-map",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:25:21.046Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-hud-v1/390x844-zh-CN-02-reopen-edit.png",
+      "sha256": "41ef0908ca0f5b2ced7025b1ced4dc6d0a6c62e4996ee834102808b9445ef324",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "02-reopen-edit",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:25:24.171Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-hud-v1/390x844-zh-CN-03-drawer-hud.png",
+      "sha256": "a0b60df59b280bd170a480ad22817a5cc9fa43ef51fdfc2c39915cd25e1be870",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "03-drawer-hud",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:25:27.501Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-hud-v1/480x1040-zh-CN-01-hud-map.png",
+      "sha256": "76452285245bdc767a7bf0c6df570d44d2098316e70909613439e44e7393175e",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "01-hud-map",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:25:42.112Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-hud-v1/480x1040-zh-CN-02-reopen-edit.png",
+      "sha256": "26886da5ae2091a0a5425a1e22308ba2022d56abde14e2ac8728a1323a482d2d",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "02-reopen-edit",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:25:46.716Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-hud-v1/480x1040-zh-CN-03-drawer-hud.png",
+      "sha256": "94ea7995d6741b4521442a7a4d99a3b16bdb9f2ee442153b7e5c2fb5060722c9",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "03-drawer-hud",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:25:49.373Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-hud-v1/667x375-zh-CN-01-hud-map.png",
+      "sha256": "9e363aed50eb85ef8b147c1528dd1d84963c6bbb4f5ba4aad86cedf51f77ba8d",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "01-hud-map",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:26:02.446Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-hud-v1/667x375-zh-CN-02-reopen-edit.png",
+      "sha256": "7662c94c60c4f12096901921e348dad199790cddb625d0abe44cea4927c95638",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "02-reopen-edit",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:26:08.433Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-hud-v1/667x375-zh-CN-03-drawer-hud.png",
+      "sha256": "04adad13a816f787c3411513d1b0e41c7d096940b7b2ffaf15985526a68661a7",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "03-drawer-hud",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:26:12.200Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-hud-v1/844x390-zh-CN-01-hud-map.png",
+      "sha256": "f5cc8f0dc1463e8ef6fde412d4911bff24e85ef4e83b70ffd17bff8f377cd34c",
+      "view": "844x390",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "01-hud-map",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:26:23.371Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-hud-v1/844x390-zh-CN-02-reopen-edit.png",
+      "sha256": "034675e655da1347b54f5547f08c13e7bda1e7bbd5988eed47ef8a1372b45bd2",
+      "view": "844x390",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "02-reopen-edit",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:26:27.788Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-hud-v1/844x390-zh-CN-03-drawer-hud.png",
+      "sha256": "e14416c77469d1aa296a2649cf3543cdeb043c6e189d1082ea596b82782e9e2d",
+      "view": "844x390",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "03-drawer-hud",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:26:31.324Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-hud-v1/1280x720-zh-CN-01-hud-map.png",
+      "sha256": "2e4d7f5accfd85d2e648309e197718377cf7fd1886a3d41f67a5727e38403a8d",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "01-hud-map",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:26:48.290Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-hud-v1/1280x720-zh-CN-02-reopen-edit.png",
+      "sha256": "1d121192d9742a49bc6c1e450959c4751c1aed3cd270e903285abb6bd948d2bd",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "02-reopen-edit",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:26:54.665Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-hud-v1/1280x720-zh-CN-03-drawer-hud.png",
+      "sha256": "1984e07879bd0a0dd427120db03a39b1563188d3baa7cf6888a349e693893f94",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "03-drawer-hud",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T04:26:59.985Z",
+      "settled": true,
+      "overflow": []
+    }
+  ],
+  "errors": []
+}

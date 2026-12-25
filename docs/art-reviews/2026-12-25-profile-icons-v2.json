@@ -1,0 +1,436 @@
+{
+  "note": "证据图仅本地保存",
+  "tag": "2026-12-25-profile-icons-v2",
+  "command": "node scripts/render-ui.mjs scripts/ui-scenes/manor-profile-icons.mjs --tag 2026-12-25-profile-icons-v2 --views 320x693,390x844,667x375,1280x720 --locales zh-CN",
+  "source": {
+    "head": "8d6c40ece1291409a21bd3afffd74369434c55fe",
+    "dirty": true
+  },
+  "backend": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "deviceScaleFactor": 2,
+  "graphics": "low",
+  "limits": "本机无头 Chrome 实际运行画面。overflow 为文字越界线索，不作判定；settled 为 false 时画面仍在变化，为 null 时未等待稳定。",
+  "images": [
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-profile-icons-v2/320x693-zh-CN-01-outfit.png",
+      "sha256": "60a6b4deb189a3e47655dfc126364973b9929e0a123ecdd7e70f6bbc76278ee6",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "01-outfit",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T06:00:20.521Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-profile-icons-v2/320x693-zh-CN-02-body.png",
+      "sha256": "3d60152ef2225abf1b6ca2edc1e15ecb288f3c0813c1d52baa4d622c4956fe3c",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "02-body",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T06:00:28.194Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-profile-icons-v2/320x693-zh-CN-03-skin.png",
+      "sha256": "48daacdcbb03b7aa34749d7a0b597afd649fade85072f22dd86bad8fa2ee2932",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "03-skin",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T06:00:37.026Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-profile-icons-v2/320x693-zh-CN-04-eyes.png",
+      "sha256": "117c493bb572c5fc88031019b8df7d8a4eb4071355decd261fb094b6e56b9d2c",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "04-eyes",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T06:00:43.596Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-profile-icons-v2/320x693-zh-CN-05-hair.png",
+      "sha256": "c9962c9c6be6b78ecc987c1006374e8b26e14727f685cc1360698b8bdee9297e",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "05-hair",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T06:00:49.865Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-profile-icons-v2/320x693-zh-CN-06-shoes.png",
+      "sha256": "a85e111820aece63bac94f6dd5ccd789642bb77e6f4a12c752619822329dfaaf",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "06-shoes",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T06:00:56.658Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-profile-icons-v2/320x693-zh-CN-07-headwear.png",
+      "sha256": "1bbd753fff08c45aecf41b38184c8af47d07c088062a209b2e1fb459274febd4",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "07-headwear",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T06:01:04.956Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-profile-icons-v2/390x844-zh-CN-01-outfit.png",
+      "sha256": "d024473c0e240bb3950d45156c74055688e3cc9f90b48e6ae5f2a87023d96396",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "01-outfit",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T06:01:28.151Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-profile-icons-v2/390x844-zh-CN-02-body.png",
+      "sha256": "546233e91c8383e8959dc42ccd477e85bfbb0c38f4c2d1ce4f4be3dab91f842e",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "02-body",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T06:01:37.173Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-profile-icons-v2/390x844-zh-CN-03-skin.png",
+      "sha256": "f47f4eb37feaad643134011b8539dbab14b0b9dda3b381834a1c5c8fef6827b7",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "03-skin",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T06:01:44.656Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-profile-icons-v2/390x844-zh-CN-04-eyes.png",
+      "sha256": "0bfc700097a05242639f257d287dccb87fe3d8c5f322c3f1d1ad784282ceabdc",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "04-eyes",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T06:01:51.952Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-profile-icons-v2/390x844-zh-CN-05-hair.png",
+      "sha256": "7e882e95a14563e4e4dadd3c360a13b3e7349d74a9c0f7c1d482ff5dcdee1026",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "05-hair",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T06:02:00.161Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-profile-icons-v2/390x844-zh-CN-06-shoes.png",
+      "sha256": "888db614335c2cf42e6620d0602b5a129f01686fb0655c1d89f5f801320a4fc7",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "06-shoes",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T06:02:07.315Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-profile-icons-v2/390x844-zh-CN-07-headwear.png",
+      "sha256": "087fa2db03d2384818e15c09772a5e074975a87186227dd0fccbb18821efacf4",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "07-headwear",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T06:02:14.677Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-profile-icons-v2/667x375-zh-CN-01-outfit.png",
+      "sha256": "66d4a31f3da9684da26c406896f710055e2eee9b226db238b64cede0f5b822a5",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "01-outfit",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T06:02:31.240Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-profile-icons-v2/667x375-zh-CN-02-body.png",
+      "sha256": "14a52801f1cf789b0a44b97027fec1c6d96cf6f1b16e82b4c123426e760c0a91",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "02-body",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T06:02:38.921Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-profile-icons-v2/667x375-zh-CN-03-skin.png",
+      "sha256": "7ca29a7cbdce6b46e785acff8fa03418461bb9ba33493ed85be97dadb3ce8cb4",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "03-skin",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T06:02:46.249Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-profile-icons-v2/667x375-zh-CN-04-eyes.png",
+      "sha256": "38c4f14375034152ba2ae61242c0fc5059da5ef5fdd411ab57ee3400e1dfa22f",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "04-eyes",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T06:02:52.912Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-profile-icons-v2/667x375-zh-CN-05-hair.png",
+      "sha256": "ab850c2cf125de35397b867b402b9bebfdcf2053903a7b67ea2fe4571cca438d",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "05-hair",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T06:02:59.934Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-profile-icons-v2/667x375-zh-CN-06-shoes.png",
+      "sha256": "b9fc5786cfa150088baa83dc7cca90a20e942a7101ca55c9f1f9d2062a7f5bd8",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "06-shoes",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T06:03:07.111Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-profile-icons-v2/667x375-zh-CN-07-headwear.png",
+      "sha256": "fbed094b1d919c49887fe85e75ba6bc89106003dce3bd0280711978529925dac",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "07-headwear",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T06:03:16.849Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-profile-icons-v2/1280x720-zh-CN-01-outfit.png",
+      "sha256": "20463289cf38f7d40eb3343aa55a49fa1ea8cd3cafa810cd3656866abfa7bb71",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "01-outfit",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T06:04:00.440Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-profile-icons-v2/1280x720-zh-CN-02-body.png",
+      "sha256": "7a7ac9239f07a5c505e9321a35efcbbd2435c8a2091855b1b1a80894d34c2089",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "02-body",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T06:04:12.103Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-profile-icons-v2/1280x720-zh-CN-03-skin.png",
+      "sha256": "ca2a2c8bce84c4fbe58fb820a5d660f5d4680bed4d7dbbad291ee0ef745f015c",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "03-skin",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T06:04:31.696Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-profile-icons-v2/1280x720-zh-CN-04-eyes.png",
+      "sha256": "568f5d442c7968a3e575a51da6b7e1c296b8619d8780139fa2ed26bc23180264",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "04-eyes",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T06:04:42.676Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-profile-icons-v2/1280x720-zh-CN-05-hair.png",
+      "sha256": "bf5f69e1d71ee3dcec22cbc166c4365b6b3316c370a8de8524836310a2b6a146",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "05-hair",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T06:04:50.728Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-profile-icons-v2/1280x720-zh-CN-06-shoes.png",
+      "sha256": "846a8174058a062f0b5a8acb812cbd793b951e71cdaab1f9b64da46e58945bda",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "06-shoes",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T06:05:01.440Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-profile-icons-v2/1280x720-zh-CN-07-headwear.png",
+      "sha256": "19058a3514b79b6d16258b84f822b6a8f5c5f1096b6071ecaf8b3cedf346036e",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "07-headwear",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T06:05:10.722Z",
+      "settled": true,
+      "overflow": []
+    }
+  ],
+  "errors": []
+}

@@ -1,5 +1,11 @@
 import * as T from 'three';
 import type { SharedThreeHost } from './shared-renderer.ts';
+import {
+  graphicsProfile,
+  mahjongPulseSlot,
+  onGraphicsChange,
+  type GraphicsProfile,
+} from '../platform/graphics.ts';
 import { assetUrl } from '../view/asset-url.ts';
 import {
   MAHJONG_ATLAS_COLS,
@@ -508,6 +514,8 @@ export class MahjongTable3DScene {
   private renderer: T.WebGLRenderer;
   private contextLost: boolean;
   private unsubscribeHost: (() => void) | null = null;
+  private graphics: GraphicsProfile = graphicsProfile();
+  private unsubscribeGraphics: (() => void) | null = null;
 
   private readonly scene = new T.Scene();
   private readonly camera = new T.PerspectiveCamera(35, 16 / 9, 0.5, 220);
@@ -579,6 +587,7 @@ export class MahjongTable3DScene {
   private lastDiscardWorldPos: T.Vector3 | null = null;
   private dropAnimStart = 0;
   private dropAnimActive = false;
+  private pulseSlot = -1;
 
   // Scratch vectors to avoid per-frame allocations
   private readonly tmpProj = new T.Vector3();
@@ -908,6 +917,14 @@ export class MahjongTable3DScene {
       },
     });
 
+    // 9. Follow graphics tier changes; GPU preference changes go through onRendererReplaced
+    this.unsubscribeGraphics = onGraphicsChange(() => {
+      const prevAnisotropy = this.maxAnisotropy();
+      this.graphics = graphicsProfile();
+      if (this.maxAnisotropy() !== prevAnisotropy) this.refreshTexturesForRenderer();
+      this.needsRender = true;
+    });
+
     this.updateCamera();
   }
 
@@ -962,7 +979,10 @@ export class MahjongTable3DScene {
 
     this.lastPlayerCount = state.playerCount;
     const turnSide = seatToSide(state.turnSeat, state.playerCount);
-    this.activeTurnSide = turnSide;
+    if (turnSide !== this.activeTurnSide) {
+      this.activeTurnSide = turnSide;
+      this.needsRender = true;
+    }
 
     // Update turn indicator bars visibility
     for (const side of TABLE_SIDES) {
@@ -975,15 +995,14 @@ export class MahjongTable3DScene {
     // Update physical 3D riichi sticks visibility
     for (const side of TABLE_SIDES) {
       const stick = this.riichiSticks.get(side);
-      if (stick) stick.visible = false;
-    }
-    for (let i = 0; i < state.seats.length; i++) {
-      const seat = state.seats[i];
-      if (!seat.isRiichi) continue;
-      const side = seatToSide(seat.seat, state.playerCount);
-      if (!side) continue;
-      const stick = this.riichiSticks.get(side);
-      if (stick) stick.visible = true;
+      if (!stick) continue;
+      const visible = state.seats.some(
+        (seat) => seat.isRiichi && seatToSide(seat.seat, state.playerCount) === side,
+      );
+      if (stick.visible !== visible) {
+        stick.visible = visible;
+        this.needsRender = true;
+      }
     }
 
     // Repaint central LCD display only when its displayed content changes
@@ -1047,12 +1066,16 @@ export class MahjongTable3DScene {
     }
     if (this.viewport.width <= 0 || this.viewport.height <= 0) return false;
 
-    const hasAnimatedEffects =
-      this.dropAnimActive || this.lastDiscardGroup !== null || this.activeTurnSide !== null;
+    const pulseFps = this.graphics.mahjongPulseFps;
+    const pulseSlot = mahjongPulseSlot(now, pulseFps);
+    const pulseDue =
+      (this.lastDiscardGroup !== null || this.activeTurnSide !== null) &&
+      pulseSlot !== this.pulseSlot;
 
-    if (!this.needsRender && !hasAnimatedEffects) {
+    if (!this.needsRender && !this.dropAnimActive && !pulseDue && this.bufferFits()) {
       return false;
     }
+    this.pulseSlot = pulseSlot;
 
     // 1. Latest discard smooth drop animation (150ms cubic ease-out)
     if (this.dropAnimActive && this.lastDiscardGroup) {
@@ -1068,7 +1091,7 @@ export class MahjongTable3DScene {
 
     // 2. Latest discard tile warm-golden breathing glow pulse (1.6s smooth cycle)
     if (this.lastDiscardGroup !== null) {
-      const pulse = 0.5 + 0.5 * Math.sin(now * LAST_DISCARD_PULSE_RAD_MS);
+      const pulse = pulseFps > 0 ? 0.5 + 0.5 * Math.sin(now * LAST_DISCARD_PULSE_RAD_MS) : 1;
       this.matLastDiscardBase.opacity = 0.52 + 0.40 * pulse;
       this.matLastDiscardOuter.opacity = 0.34 + 0.32 * pulse;
       this.matLastDiscardInner.opacity = 0.58 + 0.34 * pulse;
@@ -1079,7 +1102,7 @@ export class MahjongTable3DScene {
     if (this.activeTurnSide) {
       const bar = this.turnBars.get(this.activeTurnSide);
       if (bar) {
-        const pulse = 0.5 + 0.5 * Math.sin(now * 0.0055);
+        const pulse = pulseFps > 0 ? 0.5 + 0.5 * Math.sin(now * 0.0055) : 1;
         bar.coreMat.opacity = 0.68 + 0.30 * pulse;
         bar.glowMat.opacity = 0.22 + 0.26 * pulse;
       }
@@ -1133,6 +1156,8 @@ export class MahjongTable3DScene {
 
     this.unsubscribeHost?.();
     this.unsubscribeHost = null;
+    this.unsubscribeGraphics?.();
+    this.unsubscribeGraphics = null;
 
     this.tilesGroup.clear();
     this.lastDiscardGroup = null;
@@ -1187,7 +1212,10 @@ export class MahjongTable3DScene {
   }
 
   private maxAnisotropy(): number {
-    return Math.min(8, Math.max(1, this.renderer.capabilities.getMaxAnisotropy()));
+    return Math.max(
+      1,
+      Math.min(this.graphics.mahjongAnisotropy, this.renderer.capabilities.getMaxAnisotropy()),
+    );
   }
 
   private refreshTexturesForRenderer(): void {
@@ -1206,14 +1234,29 @@ export class MahjongTable3DScene {
     }
   }
 
+  private bufferSize(): { width: number; height: number } {
+    const { width, height } = this.viewport;
+    const dpr = Math.min(
+      globalThis.devicePixelRatio || 1,
+      2,
+      Math.sqrt(this.graphics.mahjongPixels / (width * height)),
+    );
+    return {
+      width: Math.max(1, Math.round(width * dpr)),
+      height: Math.max(1, Math.round(height * dpr)),
+    };
+  }
+
+  private bufferFits(): boolean {
+    const { width, height } = this.bufferSize();
+    return this.renderer.domElement.width === width && this.renderer.domElement.height === height;
+  }
+
   private fitBuffer(): void {
-    const dpr = Math.min(globalThis.devicePixelRatio || 1, 2);
-    const bw = Math.max(1, Math.round(this.viewport.width * dpr));
-    const bh = Math.max(1, Math.round(this.viewport.height * dpr));
-    if (this.renderer.domElement.width !== bw || this.renderer.domElement.height !== bh) {
-      this.renderer.setPixelRatio(1);
-      this.renderer.setSize(bw, bh, false);
-    }
+    if (this.bufferFits()) return;
+    const { width, height } = this.bufferSize();
+    this.renderer.setPixelRatio(1);
+    this.renderer.setSize(width, height, false);
   }
 
   private loadFeltTexture(): void {
