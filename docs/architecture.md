@@ -49,7 +49,7 @@ v1.14 使用 `schemaVersion=3`、`prestigeLedgerVersion=LT-2026-11-v7`，存档�
 | `graphics/` | `Graphics`、`GraphicsContext`、`GraphicsPath`、`FillGradient`，矢量细分 `buildCommands.ts` 与 `earcut.ts` |
 | `text/` | `Text`、`TextStyle`、`CanvasTextMetrics`（度量与换行）、`CanvasTextGenerator`（绘制到离屏 canvas）、`CanvasTextSystem`（文字纹理、引用计数与纹理池） |
 | `events/` | `EventSystem`（DOM 监听与坐标映射）、`EventBoundary`（命中测试、捕获与冒泡）、Federated 事件、`EventsTicker` |
-| `render/` | `Renderer`（持有 `THREE.WebGLRenderer`、context 丢失恢复、纹理 GC）、`BatchCollector`（CPU 侧打包与断批）、`GlBatchRenderer`（WebGL2 绘制与模板遮罩）、`shader.ts`、`Ticker` |
+| `render/` | `Renderer`（持有 `THREE.WebGLRenderer`、context 丢失恢复、纹理 GC）、`SceneSource`（把 three.js 场景画成界面纹理）、`BatchCollector`（CPU 侧打包与断批）、`GlBatchRenderer`（WebGL2 绘制与模板遮罩）、`shader.ts`、`Ticker` |
 | `app.ts` | `Application`：初始化渲染器与事件系统，`resizeTo`，ticker 注册 |
 | `sources.ts` | `ImageSource`、`CanvasSource`、`BufferImageSource` |
 | `assets.ts` | `Assets.load`／`get`／`unload`，每个地址按图片纹理加载 |
@@ -69,7 +69,7 @@ v1.14 使用 `schemaVersion=3`、`prestigeLedgerVersion=LT-2026-11-v7`，存档�
 - `index.html` 的 `<canvas id="game">` 是界面画布。`src/main.ts` 以透明背景、抗锯齿、`autoDensity` 和分辨率 `min(devicePixelRatio, 2)` 调用 `Application.init`。gl-ui 只支持 WebGL2（three.js r180 的 `WebGLRenderer` 只创建 WebGL2 context），不回退到 Canvas 或 WebGL1。
 - 海港画布由 `src/harbor/interface.ts` 插在界面画布之前，设 `aria-hidden="true"` 与 `pointer-events: none`，由海港自己的 `THREE.WebGLRenderer` 绘制。
 - 两个 `WebGLRenderer` 各持一个 context，不共享纹理或缓冲。gl-ui 不修改 three.js 的全局 `ColorManagement`，界面纹理使用 `NoColorSpace`。
-- 产线管理页的三维卡片由海港渲染器画到离屏渲染目标，读回像素后写入界面画布的 `BufferImageSource`（`src/harbor/line-cards.ts`）；装饰选择卡读回后写入 `CanvasSource`（`src/harbor/decoration-cards.ts`）。
+- 产线管理页的三维卡片由海港渲染器画到离屏渲染目标，读回像素后写入界面画布的 `BufferImageSource`（`src/harbor/line-cards.ts`）；装饰选择卡读回后写入 `CanvasSource`（`src/harbor/decoration-cards.ts`）。庄园主三维小人由界面渲染器经 `SceneSource` 直接绘制（`src/harbor/manor-owner-preview.ts`）。
 - 输入只由界面画布接收。指针与滚轮由 `EventSystem` 在界面画布上监听，`EventBoundary` 在界面节点树上做命中测试；键盘由 `canvas-ui.ts` 在获得焦点的界面画布上监听 `keydown`。大地图的拖动、缩放与点击先由界面画布处理，再交给地图。
 
 gl-ui 各模块与 pixi.js 8.23.0 黄金数据比对的单元测试为 `tests/gl-ui-*.test.js`，数据位于 `tests/fixtures/gl-ui/`。真机 GPU 与移动端浏览器上的渲染：未验证。

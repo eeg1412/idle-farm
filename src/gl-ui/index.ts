@@ -51,3 +51,5 @@ export {
 } from './app.ts'
 export type { ApplicationOptions, RendererOptions } from './app.ts'
 export { BatchCollector } from './render/BatchCollector.ts'
+export { SceneSource } from './render/SceneSource.ts'
+export type { SceneSourceOptions } from './render/SceneSource.ts'
