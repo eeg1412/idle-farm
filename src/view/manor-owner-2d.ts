@@ -1,7 +1,7 @@
 import { CanvasSource, persistentContext2D, Texture } from '../gl-ui/index.ts';
 import {
   manorOwnerCatalog, sanitizeManorAppearance,
-  type ManorExpressionId, type ManorOwnerAppearance,
+  type ManorBodyType, type ManorExpressionId, type ManorOwnerAppearance, type ManorSkinId,
 } from '../game/manor-profile.ts';
 import { assetUrl, reportAssetLoadFailure } from './asset-url.ts';
 
@@ -9,7 +9,11 @@ type SkinEntry = (typeof manorOwnerCatalog.skins)[number];
 type EyesEntry = (typeof manorOwnerCatalog.eyes)[number];
 type HairEntry = (typeof manorOwnerCatalog.hair)[number];
 type HeadwearEntry = (typeof manorOwnerCatalog.headwear)[number];
-type OutfitEntry = (typeof manorOwnerCatalog.outfits)[number];
+type OutfitEntry = (typeof manorOwnerCatalog.outfits)[number] & {
+  body_a_back?: string;
+  body_b_back?: string;
+  hideBaseArms?: boolean;
+};
 type ShoesEntry = (typeof manorOwnerCatalog.shoes)[number];
 
 const skinById = new Map<string, SkinEntry>(manorOwnerCatalog.skins.map((item) => [item.id, item]));
@@ -140,29 +144,193 @@ function removeFloatingHairIslands(
   }
 }
 
-function measureHatColumnBounds(hatImg: HTMLImageElement): { yTopByCol: Int32Array; yBotByCol: Int32Array } {
+type HatColumnBounds = {
+  yTopByCol: Int32Array;
+  yBotByCol: Int32Array;
+  minX: number;
+  maxX: number;
+  leftBrimBotY: number;
+  rightBrimBotY: number;
+};
+
+const OUTER_BRIM_ALPHA_THRESHOLD = 16;
+const OUTER_BRIM_EDGE_SPAN_PX = 4;
+const OUTER_BRIM_SCAN_PAD_Y = 4;
+const OUTER_BRIM_TUCK_INSET_PX = 2;
+const OUTER_BRIM_MAX_OVERFLOW_PX = 28;
+const OUTER_BRIM_ANCHOR_SPAN_PX = 42;
+const OUTER_BRIM_FADE_H_PX = 44;
+
+function smoothstep(t: number): number {
+  const c = Math.max(0, Math.min(1, t));
+  return c * c * (3 - 2 * c);
+}
+
+function sampleRowBilinearPremul(
+  src: Uint8ClampedArray,
+  width: number,
+  y: number,
+  sx: number,
+  out: Uint8ClampedArray,
+  outIdx: number,
+): void {
+  if (sx <= -1 || sx >= width) {
+    out[outIdx] = 0;
+    out[outIdx + 1] = 0;
+    out[outIdx + 2] = 0;
+    out[outIdx + 3] = 0;
+    return;
+  }
+  const x0 = Math.floor(sx);
+  const x1 = x0 + 1;
+  const f = sx - x0;
+  const w0 = 1 - f;
+  const w1 = f;
+  const rowBase = y * width;
+  const valid0 = x0 >= 0 && x0 < width;
+  const valid1 = x1 >= 0 && x1 < width;
+  const i0 = valid0 ? (rowBase + x0) * 4 : 0;
+  const i1 = valid1 ? (rowBase + x1) * 4 : 0;
+  const a0 = valid0 ? src[i0 + 3] : 0;
+  const a1 = valid1 ? src[i1 + 3] : 0;
+  const a = a0 * w0 + a1 * w1;
+  if (a <= 0.5) {
+    out[outIdx] = 0;
+    out[outIdx + 1] = 0;
+    out[outIdx + 2] = 0;
+    out[outIdx + 3] = 0;
+    return;
+  }
+  out[outIdx] = Math.round((src[i0] * a0 * w0 + src[i1] * a1 * w1) / a);
+  out[outIdx + 1] = Math.round((src[i0 + 1] * a0 * w0 + src[i1 + 1] * a1 * w1) / a);
+  out[outIdx + 2] = Math.round((src[i0 + 2] * a0 * w0 + src[i1 + 2] * a1 * w1) / a);
+  out[outIdx + 3] = Math.round(a);
+}
+
+function compressOuterBrimHair(
+  data: Uint8ClampedArray,
+  width: number,
+  height: number,
+  bounds: HatColumnBounds,
+): void {
+  const { minX: hatMinX, maxX: hatMaxX, leftBrimBotY, rightBrimBotY } = bounds;
+  if (hatMaxX < hatMinX) return;
+
+  let leftHairMinX = width;
+  let rightHairMaxX = -1;
+  const leftScanMaxY = leftBrimBotY >= 0 ? Math.min(height - 1, leftBrimBotY + OUTER_BRIM_SCAN_PAD_Y) : -1;
+  const rightScanMaxY = rightBrimBotY >= 0 ? Math.min(height - 1, rightBrimBotY + OUTER_BRIM_SCAN_PAD_Y) : -1;
+  const scanMaxY = Math.max(leftScanMaxY, rightScanMaxY);
+
+  for (let y = 0; y <= scanMaxY; y += 1) {
+    const rowOff = y * width * 4;
+    for (let x = 0; x < width; x += 1) {
+      if (data[rowOff + x * 4 + 3] > OUTER_BRIM_ALPHA_THRESHOLD) {
+        if (y <= leftScanMaxY && x < leftHairMinX) leftHairMinX = x;
+        if (y <= rightScanMaxY && x > rightHairMaxX) rightHairMaxX = x;
+      }
+    }
+  }
+
+  const leftOverflow = leftHairMinX < hatMinX + OUTER_BRIM_TUCK_INSET_PX
+    ? Math.min(OUTER_BRIM_MAX_OVERFLOW_PX, (hatMinX + OUTER_BRIM_TUCK_INSET_PX) - leftHairMinX)
+    : 0;
+  const rightOverflow = rightHairMaxX > hatMaxX - OUTER_BRIM_TUCK_INSET_PX
+    ? Math.min(OUTER_BRIM_MAX_OVERFLOW_PX, rightHairMaxX - (hatMaxX - OUTER_BRIM_TUCK_INSET_PX))
+    : 0;
+
+  if (leftOverflow <= 0 && rightOverflow <= 0) return;
+
+  const src = new Uint8ClampedArray(data);
+
+  if (leftOverflow > 0 && leftBrimBotY >= 0) {
+    const leftAnchorX = Math.min(Math.round(width * 0.42), hatMinX + OUTER_BRIM_ANCHOR_SPAN_PX);
+    if (leftAnchorX > leftHairMinX + leftOverflow + 2) {
+      const yEnd = Math.min(height - 1, leftBrimBotY + OUTER_BRIM_FADE_H_PX);
+      const srcSpan = leftAnchorX - leftHairMinX;
+      for (let y = 0; y <= yEnd; y += 1) {
+        const vy = y <= leftBrimBotY ? 1 : 1 - smoothstep((y - leftBrimBotY) / OUTER_BRIM_FADE_H_PX);
+        if (vy <= 1e-4) continue;
+        const shift = vy * leftOverflow;
+        const dstMinX = leftHairMinX + shift;
+        const dstSpan = leftAnchorX - dstMinX;
+        if (dstSpan <= 1) continue;
+        for (let x = 0; x <= leftAnchorX; x += 1) {
+          const outIdx = (y * width + x) * 4;
+          const sx = x < dstMinX
+            ? x - shift
+            : leftHairMinX + ((x - dstMinX) / dstSpan) * srcSpan;
+          sampleRowBilinearPremul(src, width, y, sx, data, outIdx);
+        }
+      }
+    }
+  }
+
+  if (rightOverflow > 0 && rightBrimBotY >= 0) {
+    const rightAnchorX = Math.max(Math.round(width * 0.58), hatMaxX - OUTER_BRIM_ANCHOR_SPAN_PX);
+    if (rightAnchorX < rightHairMaxX - rightOverflow - 2) {
+      const yEnd = Math.min(height - 1, rightBrimBotY + OUTER_BRIM_FADE_H_PX);
+      const srcSpan = rightHairMaxX - rightAnchorX;
+      for (let y = 0; y <= yEnd; y += 1) {
+        const vy = y <= rightBrimBotY ? 1 : 1 - smoothstep((y - rightBrimBotY) / OUTER_BRIM_FADE_H_PX);
+        if (vy <= 1e-4) continue;
+        const shift = vy * rightOverflow;
+        const dstMaxX = rightHairMaxX - shift;
+        const dstSpan = dstMaxX - rightAnchorX;
+        if (dstSpan <= 1) continue;
+        for (let x = rightAnchorX; x < width; x += 1) {
+          const outIdx = (y * width + x) * 4;
+          const sx = x > dstMaxX
+            ? x + shift
+            : rightAnchorX + ((x - rightAnchorX) / dstSpan) * srcSpan;
+          sampleRowBilinearPremul(src, width, y, sx, data, outIdx);
+        }
+      }
+    }
+  }
+}
+
+function measureHatColumnBounds(hatImg: HTMLImageElement): HatColumnBounds {
   const { ctx } = createCanvas2D(CANVAS_WIDTH, CANVAS_HEIGHT);
   ctx.drawImage(hatImg, 0, 0);
   const hatData = ctx.getImageData(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT).data;
 
   const yTopByCol = new Int32Array(CANVAS_WIDTH).fill(-1);
   const yBotByCol = new Int32Array(CANVAS_WIDTH).fill(-1);
+  let minX = CANVAS_WIDTH;
+  let maxX = -1;
 
   for (let y = 0; y < CANVAS_HEIGHT; y += 1) {
     for (let x = 0; x < CANVAS_WIDTH; x += 1) {
       const a = hatData[(y * CANVAS_WIDTH + x) * 4 + 3];
-      if (a > 16) {
+      if (a > OUTER_BRIM_ALPHA_THRESHOLD) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
         if (yTopByCol[x] === -1) yTopByCol[x] = y;
         yBotByCol[x] = y;
       }
     }
   }
-  return { yTopByCol, yBotByCol };
+
+  let leftBrimBotY = -1;
+  let rightBrimBotY = -1;
+  if (maxX >= minX) {
+    const leftEnd = Math.min(maxX, minX + OUTER_BRIM_EDGE_SPAN_PX);
+    for (let x = minX; x <= leftEnd; x += 1) {
+      if (yBotByCol[x] > leftBrimBotY) leftBrimBotY = yBotByCol[x];
+    }
+    const rightStart = Math.max(minX, maxX - OUTER_BRIM_EDGE_SPAN_PX);
+    for (let x = rightStart; x <= maxX; x += 1) {
+      if (yBotByCol[x] > rightBrimBotY) rightBrimBotY = yBotByCol[x];
+    }
+  }
+
+  return { yTopByCol, yBotByCol, minX, maxX, leftBrimBotY, rightBrimBotY };
 }
 
 function tuckHairUnderClosedHat(
   hairImg: HTMLImageElement,
-  bounds: { yTopByCol: Int32Array; yBotByCol: Int32Array },
+  bounds: HatColumnBounds,
 ): HTMLCanvasElement {
   const { canvas, ctx } = createCanvas2D(CANVAS_WIDTH, CANVAS_HEIGHT);
   ctx.drawImage(hairImg, 0, 0);
@@ -170,6 +338,8 @@ function tuckHairUnderClosedHat(
   const { data } = imageData;
   const { yTopByCol, yBotByCol } = bounds;
   const { pocketMaxY, islandMaxY, rimPadPx, maxIslandPx } = HAT_TUCK;
+
+  compressOuterBrimHair(data, CANVAS_WIDTH, CANVAS_HEIGHT, bounds);
 
   for (let x = 0; x < CANVAS_WIDTH; x += 1) {
     const yt = yTopByCol[x];
@@ -186,6 +356,33 @@ function tuckHairUnderClosedHat(
 
   removeFloatingHairIslands(data, CANVAS_WIDTH, Math.min(islandMaxY, CANVAS_HEIGHT), maxIslandPx);
   ctx.putImageData(imageData, 0, 0);
+  return canvas;
+}
+
+function extractMaskedLayer(
+  sourceImg: CanvasImageSource,
+  maskImg: CanvasImageSource,
+  maxX?: number,
+): HTMLCanvasElement {
+  const { canvas, ctx } = createCanvas2D(CANVAS_WIDTH, CANVAS_HEIGHT);
+  const w = maxX === undefined ? CANVAS_WIDTH : Math.max(0, Math.min(CANVAS_WIDTH, Math.round(maxX)));
+  if (w <= 0) return canvas;
+  ctx.drawImage(sourceImg, 0, 0, w, CANVAS_HEIGHT, 0, 0, w, CANVAS_HEIGHT);
+  ctx.globalCompositeOperation = 'destination-in';
+  ctx.drawImage(maskImg, 0, 0, w, CANVAS_HEIGHT, 0, 0, w, CANVAS_HEIGHT);
+  ctx.globalCompositeOperation = 'source-over';
+  return canvas;
+}
+
+function eraseMaskedLayer(
+  sourceImg: CanvasImageSource,
+  maskImg: CanvasImageSource,
+): HTMLCanvasElement {
+  const { canvas, ctx } = createCanvas2D(CANVAS_WIDTH, CANVAS_HEIGHT);
+  ctx.drawImage(sourceImg, 0, 0);
+  ctx.globalCompositeOperation = 'destination-out';
+  ctx.drawImage(maskImg, 0, 0);
+  ctx.globalCompositeOperation = 'source-over';
   return canvas;
 }
 
@@ -223,6 +420,12 @@ export async function renderManorOwner2D(
 
   const bodyPath = skinDef[safe.bodyType];
   const outfitPath = outfitDef[safe.bodyType];
+  const outfitBackKey = `${safe.bodyType}_back` as const;
+  const outfitBackPath = outfitDef[outfitBackKey];
+  const hideBaseArms = Boolean(outfitDef.hideBaseArms);
+  const armMaskPath = outfitBackPath || hideBaseArms
+    ? manorOwnerCatalog.armMasks?.[safe.bodyType]
+    : undefined;
   const shoesPath = shoesDef[safe.bodyType];
   const eyesPath = eyesDef.expressions[expr];
   const hairFrontPath = hairDef.path;
@@ -234,6 +437,8 @@ export async function renderManorOwner2D(
     headwearBackImg,
     hairBackImg,
     bodyImg,
+    armMaskImg,
+    outfitBackImg,
     outfitImg,
     shoesImg,
     eyesImg,
@@ -243,6 +448,8 @@ export async function renderManorOwner2D(
     headwearBackPath ? loadLayerImage(headwearBackPath) : Promise.resolve(null),
     hairBackPath ? loadLayerImage(hairBackPath) : Promise.resolve(null),
     loadLayerImage(bodyPath),
+    armMaskPath ? loadLayerImage(armMaskPath) : Promise.resolve(null),
+    outfitBackPath ? loadLayerImage(outfitBackPath) : Promise.resolve(null),
     loadLayerImage(outfitPath),
     loadLayerImage(shoesPath),
     loadLayerImage(eyesPath),
@@ -258,19 +465,27 @@ export async function renderManorOwner2D(
   const hairFrontLayer: CanvasImageSource = hatBounds
     ? tuckHairUnderClosedHat(hairFrontImg, hatBounds)
     : hairFrontImg;
+  const bodyLayer: CanvasImageSource =
+    hideBaseArms && armMaskImg ? eraseMaskedLayer(bodyImg, armMaskImg) : bodyImg;
 
   const { canvas, ctx } = createCanvas2D(CANVAS_WIDTH, CANVAS_HEIGHT);
 
   if (headwearBackImg) ctx.drawImage(headwearBackImg, 0, 0);
   if (hairBackLayer) ctx.drawImage(hairBackLayer, 0, 0);
-  ctx.drawImage(bodyImg, 0, 0);
-  if (shoesDef.overOutfit) {
-    ctx.drawImage(outfitImg, 0, 0);
-    ctx.drawImage(shoesImg, 0, 0);
-  } else {
-    ctx.drawImage(shoesImg, 0, 0);
-    ctx.drawImage(outfitImg, 0, 0);
+  ctx.drawImage(bodyLayer, 0, 0);
+  if (!shoesDef.overOutfit) ctx.drawImage(shoesImg, 0, 0);
+  if (outfitBackImg) {
+    ctx.drawImage(outfitBackImg, 0, 0);
+    if (!hideBaseArms && armMaskImg) {
+      ctx.drawImage(
+        extractMaskedLayer(bodyImg, armMaskImg, manorOwnerCatalog.armMasks?.frontMaxX),
+        0,
+        0,
+      );
+    }
   }
+  ctx.drawImage(outfitImg, 0, 0);
+  if (shoesDef.overOutfit) ctx.drawImage(shoesImg, 0, 0);
   ctx.drawImage(eyesImg, 0, 0);
   ctx.drawImage(hairFrontLayer, 0, 0);
   if (headwearFrontImg) ctx.drawImage(headwearFrontImg, 0, 0);
@@ -287,6 +502,7 @@ function wrapCanvasTexture(canvas: HTMLCanvasElement): { texture: Texture; destr
     transparent: true,
     alphaMode: 'premultiply-alpha-on-upload',
     scaleMode: 'linear',
+    autoGenerateMipmaps: true,
   });
   source.update();
   const texture = new Texture({ source });
@@ -299,6 +515,33 @@ function wrapCanvasTexture(canvas: HTMLCanvasElement): { texture: Texture; destr
       texture.destroy(true);
     },
   };
+}
+
+export async function createManorOwnerBodyThumbTexture(
+  bodyType: ManorBodyType,
+  skin: ManorSkinId,
+  targetW: number,
+  targetH: number,
+): Promise<{ texture: Texture; destroy: () => void }> {
+  const skinDef = skinById.get(skin) ?? manorOwnerCatalog.skins[0];
+  const safeBody: ManorBodyType = bodyType === 'body_b' ? 'body_b' : 'body_a';
+  const bodyImg = await loadLayerImage(skinDef[safeBody]);
+  const srcW = bodyImg.naturalWidth || CANVAS_WIDTH;
+  const srcH = bodyImg.naturalHeight || CANVAS_HEIGHT;
+  const { canvas: srcCanvas, ctx } = createCanvas2D(srcW, srcH, false);
+  ctx.drawImage(bodyImg, 0, 0, srcW, srcH);
+  let outputCanvas = srcCanvas;
+  if (targetW > 0 && targetH > 0) {
+    const scale = Math.min(1, targetW / srcW, targetH / srcH);
+    if (scale < 0.98) {
+      outputCanvas = downsampleCanvasSmooth(
+        srcCanvas,
+        Math.max(1, Math.round(srcW * scale)),
+        Math.max(1, Math.round(srcH * scale)),
+      );
+    }
+  }
+  return wrapCanvasTexture(outputCanvas);
 }
 
 export async function createManorOwnerFullTexture(

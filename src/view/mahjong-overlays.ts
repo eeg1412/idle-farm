@@ -859,16 +859,6 @@ export function createPortraitFrame(opts: PortraitFrameOptions): Container {
     sprite.x = Math.round(size * 0.5 - faceX * scale);
     sprite.y = Math.round(isMaleRobot ? -size * 0.04 : -size * 0.02);
     clipped.addChild(sprite);
-  } else {
-    // Minimal emblem placeholder until texture finishes loading
-    const initial = characterName(role, gender).slice(0, 1);
-    const fallback = makeText(initial, Math.max(14, Math.round(size * 0.42)), MJ_PALETTE.goldBright, {
-      bold: true,
-      anchorX: 0.5,
-      anchorY: 0.5,
-    });
-    fallback.position.set(size * 0.5, size * 0.5);
-    clipped.addChild(fallback);
   }
 
   const border = new Graphics();
@@ -933,15 +923,6 @@ export function createHalfBodyPortrait(opts: {
     sprite.x = Math.round(width * 0.5 - faceX * scale);
     sprite.y = Math.round(height - sprite.height + (isMaleRobot ? height * 0.08 : height * 0.02));
     clipped.addChild(sprite);
-  } else {
-    const initial = characterName(role, gender).slice(0, 1);
-    const fallback = makeText(initial, Math.max(18, Math.round(height * 0.36)), MJ_PALETTE.wood, {
-      bold: true,
-      anchorX: 0.5,
-      anchorY: 0.5,
-    });
-    fallback.position.set(width * 0.5, height * 0.54);
-    clipped.addChild(fallback);
   }
 
   return root;
@@ -1009,15 +990,6 @@ export function createPlayerAvatarFrame(opts: PlayerAvatarFrameOptions): Contain
     spr.height = size;
     spr.position.set(0, 0);
     clipped.addChild(spr);
-  } else {
-    const initial = (opts.playerName || t('mahjong.lobby.youLabel')).slice(0, 1);
-    const fallback = makeText(initial, Math.max(12, Math.round(size * 0.44)), MJ_PALETTE.goldBright, {
-      bold: true,
-      anchorX: 0.5,
-      anchorY: 0.5,
-    });
-    fallback.position.set(size * 0.5, size * 0.5);
-    clipped.addChild(fallback);
   }
 
   // Single crisp frame matching opponent createPortraitFrame (no double nested rings)

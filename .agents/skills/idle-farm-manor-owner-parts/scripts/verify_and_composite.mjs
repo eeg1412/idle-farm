@@ -1,7 +1,7 @@
 /**
  * Reusable verification and compositing QA script for Idle Farm Manor Owner modular portrait parts.
  * Usage:
- *   node verify_and_composite.mjs --body body_a_porcelain.png --outfit new_outfit.png --shoes new_shoes.png --hair hair.png --hair-back hair_back.png --headwear hat.png --headwear-back hat_back.png --out qa_preview.png
+ *   node verify_and_composite.mjs --body body_a_porcelain.png --arm-mask body_a_arms_mask.png [--front-max-x 405] --outfit new_outfit.png --outfit-back new_outfit_back.png --shoes new_shoes.png --hair hair.png --hair-back hair_back.png --headwear hat.png --headwear-back hat_back.png --out qa_preview.png
  */
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
@@ -13,8 +13,16 @@ export const EXPECTED_SIZE = [832, 1248];
 export const SAFE_CROP_FULL = { left: 185, top: 165, width: 655 - 185, height: 1185 - 165 };
 export const SAFE_CROP_HEAD = { left: 240, top: 165, width: 580 - 240, height: 520 - 165 };
 export const SAFE_CROP_FEET = { left: 240, top: 880, width: 580 - 240, height: 1185 - 880 };
+export const DEFAULT_ARM_FRONT_MAX_X_FULL = 405;
+export const DEFAULT_ARM_FRONT_MAX_X_CROPPED = 220;
 
 const [EXPECTED_WIDTH, EXPECTED_HEIGHT] = EXPECTED_SIZE;
+
+export function defaultArmFrontMaxX(width = EXPECTED_WIDTH) {
+  if (width === SAFE_CROP_FULL.width) return DEFAULT_ARM_FRONT_MAX_X_CROPPED;
+  if (width === EXPECTED_WIDTH) return DEFAULT_ARM_FRONT_MAX_X_FULL;
+  return Math.round((DEFAULT_ARM_FRONT_MAX_X_FULL / EXPECTED_WIDTH) * width);
+}
 
 function modeFromMetadata(meta) {
   if (meta.channels === 4 && meta.hasAlpha) return 'RGBA';
@@ -89,8 +97,8 @@ export async function applyClipPolyToRgba(hairRgba, clipPoly, width = EXPECTED_W
     .toBuffer();
 }
 
-function removeFloatingHairIslands(out, width, height) {
-  const scanH = Math.min(320, height);
+function removeFloatingHairIslands(out, width, height, scanMaxY = 320, maxIslandPx = 150) {
+  const scanH = Math.min(scanMaxY, height);
   const visited = new Uint8Array(scanH * width);
   const queue = new Int32Array(scanH * width);
   const comp = [];
@@ -133,9 +141,141 @@ function removeFloatingHairIslands(out, width, height) {
         }
       }
 
-      if (comp.length < 150) {
+      if (comp.length < maxIslandPx) {
         for (let i = 0; i < comp.length; i++) {
           out[comp[i] * 4 + 3] = 0;
+        }
+      }
+    }
+  }
+}
+
+const OUTER_BRIM_ALPHA_THRESHOLD = 16;
+const OUTER_BRIM_EDGE_SPAN_PX = 4;
+const OUTER_BRIM_SCAN_PAD_Y = 4;
+const OUTER_BRIM_TUCK_INSET_PX = 2;
+const OUTER_BRIM_MAX_OVERFLOW_PX = 28;
+const OUTER_BRIM_ANCHOR_SPAN_PX = 42;
+const OUTER_BRIM_FADE_H_PX = 44;
+
+function smoothstep(t) {
+  const c = Math.max(0, Math.min(1, t));
+  return c * c * (3 - 2 * c);
+}
+
+function sampleRowBilinearPremul(src, width, y, sx, out, outIdx) {
+  if (sx <= -1 || sx >= width) {
+    out[outIdx] = 0;
+    out[outIdx + 1] = 0;
+    out[outIdx + 2] = 0;
+    out[outIdx + 3] = 0;
+    return;
+  }
+  const x0 = Math.floor(sx);
+  const x1 = x0 + 1;
+  const f = sx - x0;
+  const w0 = 1 - f;
+  const w1 = f;
+  const rowBase = y * width;
+  const valid0 = x0 >= 0 && x0 < width;
+  const valid1 = x1 >= 0 && x1 < width;
+  const i0 = valid0 ? (rowBase + x0) * 4 : 0;
+  const i1 = valid1 ? (rowBase + x1) * 4 : 0;
+  const a0 = valid0 ? src[i0 + 3] : 0;
+  const a1 = valid1 ? src[i1 + 3] : 0;
+  const a = a0 * w0 + a1 * w1;
+  if (a <= 0.5) {
+    out[outIdx] = 0;
+    out[outIdx + 1] = 0;
+    out[outIdx + 2] = 0;
+    out[outIdx + 3] = 0;
+    return;
+  }
+  out[outIdx] = Math.round((src[i0] * a0 * w0 + src[i1] * a1 * w1) / a);
+  out[outIdx + 1] = Math.round((src[i0 + 1] * a0 * w0 + src[i1 + 1] * a1 * w1) / a);
+  out[outIdx + 2] = Math.round((src[i0 + 2] * a0 * w0 + src[i1 + 2] * a1 * w1) / a);
+  out[outIdx + 3] = Math.round(a);
+}
+
+function compressOuterBrimHair(out, width, height, bounds, geom) {
+  const { minX: hatMinX, maxX: hatMaxX, leftBrimBotY, rightBrimBotY } = bounds;
+  if (hatMaxX < hatMinX) return;
+
+  const { cropLeft, contentW, scale } = geom;
+  const brimPadY = Math.max(1, Math.round(OUTER_BRIM_SCAN_PAD_Y * scale));
+  const tuckInsetPx = Math.max(1, Math.round(OUTER_BRIM_TUCK_INSET_PX * scale));
+  const maxOverflowPx = Math.round(OUTER_BRIM_MAX_OVERFLOW_PX * scale);
+  const anchorSpan = Math.round(OUTER_BRIM_ANCHOR_SPAN_PX * scale);
+  const fadeH = Math.max(1, Math.round(OUTER_BRIM_FADE_H_PX * scale));
+
+  let leftHairMinX = width;
+  let rightHairMaxX = -1;
+  const leftScanMaxY = leftBrimBotY >= 0 ? Math.min(height - 1, leftBrimBotY + brimPadY) : -1;
+  const rightScanMaxY = rightBrimBotY >= 0 ? Math.min(height - 1, rightBrimBotY + brimPadY) : -1;
+  const scanMaxY = Math.max(leftScanMaxY, rightScanMaxY);
+
+  for (let y = 0; y <= scanMaxY; y++) {
+    const rowOff = y * width * 4;
+    for (let x = 0; x < width; x++) {
+      if (out[rowOff + x * 4 + 3] > OUTER_BRIM_ALPHA_THRESHOLD) {
+        if (y <= leftScanMaxY && x < leftHairMinX) leftHairMinX = x;
+        if (y <= rightScanMaxY && x > rightHairMaxX) rightHairMaxX = x;
+      }
+    }
+  }
+
+  const leftOverflow = leftHairMinX < hatMinX + tuckInsetPx
+    ? Math.min(maxOverflowPx, (hatMinX + tuckInsetPx) - leftHairMinX)
+    : 0;
+  const rightOverflow = rightHairMaxX > hatMaxX - tuckInsetPx
+    ? Math.min(maxOverflowPx, rightHairMaxX - (hatMaxX - tuckInsetPx))
+    : 0;
+
+  if (leftOverflow <= 0 && rightOverflow <= 0) return;
+
+  const src = new Uint8Array(out);
+
+  if (leftOverflow > 0 && leftBrimBotY >= 0) {
+    const leftAnchorX = Math.min(cropLeft + Math.round(contentW * 0.42), hatMinX + anchorSpan);
+    if (leftAnchorX > leftHairMinX + leftOverflow + 2) {
+      const yEnd = Math.min(height - 1, leftBrimBotY + fadeH);
+      const srcSpan = leftAnchorX - leftHairMinX;
+      for (let y = 0; y <= yEnd; y++) {
+        const vy = y <= leftBrimBotY ? 1 : 1 - smoothstep((y - leftBrimBotY) / fadeH);
+        if (vy <= 1e-4) continue;
+        const shift = vy * leftOverflow;
+        const dstMinX = leftHairMinX + shift;
+        const dstSpan = leftAnchorX - dstMinX;
+        if (dstSpan <= 1) continue;
+        for (let x = 0; x <= leftAnchorX; x++) {
+          const outIdx = (y * width + x) * 4;
+          const sx = x < dstMinX
+            ? x - shift
+            : leftHairMinX + ((x - dstMinX) / dstSpan) * srcSpan;
+          sampleRowBilinearPremul(src, width, y, sx, out, outIdx);
+        }
+      }
+    }
+  }
+
+  if (rightOverflow > 0 && rightBrimBotY >= 0) {
+    const rightAnchorX = Math.max(cropLeft + Math.round(contentW * 0.58), hatMaxX - anchorSpan);
+    if (rightAnchorX < rightHairMaxX - rightOverflow - 2) {
+      const yEnd = Math.min(height - 1, rightBrimBotY + fadeH);
+      const srcSpan = rightHairMaxX - rightAnchorX;
+      for (let y = 0; y <= yEnd; y++) {
+        const vy = y <= rightBrimBotY ? 1 : 1 - smoothstep((y - rightBrimBotY) / fadeH);
+        if (vy <= 1e-4) continue;
+        const shift = vy * rightOverflow;
+        const dstMaxX = rightHairMaxX - shift;
+        const dstSpan = dstMaxX - rightAnchorX;
+        if (dstSpan <= 1) continue;
+        for (let x = rightAnchorX; x < width; x++) {
+          const outIdx = (y * width + x) * 4;
+          const sx = x > dstMaxX
+            ? x + shift
+            : rightAnchorX + ((x - rightAnchorX) / dstSpan) * srcSpan;
+          sampleRowBilinearPremul(src, width, y, sx, out, outIdx);
         }
       }
     }
@@ -154,7 +294,7 @@ export function tuckHairUnderClosedHat(hairRgba, hatRgba, width = EXPECTED_WIDTH
     const rowOffset = y * width * 4;
     for (let x = 0; x < width; x++) {
       const hatA = hatRgba[rowOffset + x * 4 + 3];
-      if (hatA > 16) {
+      if (hatA > OUTER_BRIM_ALPHA_THRESHOLD) {
         if (x < xMin) xMin = x;
         if (x > xMax) xMax = x;
         if (colMinY[x] === -1) colMinY[x] = y;
@@ -165,15 +305,47 @@ export function tuckHairUnderClosedHat(hairRgba, hatRgba, width = EXPECTED_WIDTH
 
   if (xMax < 0) return out;
 
-  // 1) Clear hair strictly above hat's top contour per column (+4px) AND inside any
-  //    concave crown-to-visor/bow pocket above y=292 within the hat's own columns.
+  const isFullCanvas = width === EXPECTED_WIDTH && height === EXPECTED_HEIGHT;
+  const cropLeft = isFullCanvas ? SAFE_CROP_FULL.left : 0;
+  const cropTop = isFullCanvas ? SAFE_CROP_FULL.top : 0;
+  const contentW = isFullCanvas ? SAFE_CROP_FULL.width : width;
+  const scale = contentW / SAFE_CROP_FULL.width;
+
+  const edgeSpan = Math.max(1, Math.round(OUTER_BRIM_EDGE_SPAN_PX * scale));
+  let leftBrimBotY = -1;
+  const leftEnd = Math.min(xMax, xMin + edgeSpan);
+  for (let x = xMin; x <= leftEnd; x++) {
+    if (colMaxY[x] > leftBrimBotY) leftBrimBotY = colMaxY[x];
+  }
+  let rightBrimBotY = -1;
+  const rightStart = Math.max(xMin, xMax - edgeSpan);
+  for (let x = rightStart; x <= xMax; x++) {
+    if (colMaxY[x] > rightBrimBotY) rightBrimBotY = colMaxY[x];
+  }
+
+  // 1) Softly tuck outer-brim overflowing hair inward (preserving original dark outline)
+  //    before crown/pocket clearing; zero deformation when hair is already inside hat width.
+  compressOuterBrimHair(
+    out,
+    width,
+    height,
+    { minX: xMin, maxX: xMax, leftBrimBotY, rightBrimBotY },
+    { cropLeft, contentW, scale },
+  );
+
+  // 2) Clear hair strictly above hat's top contour per column (+4px) AND inside any
+  //    concave crown-to-visor/bow pocket above pocketMaxY within the hat's own columns.
   //    Never apply a horizontal guillotine cut outside the hat's left/right silhouette.
+  const rimPadPx = Math.max(1, Math.round(4 * scale));
+  const pocketMaxY = cropTop + Math.round(127 * scale);
+  const islandMaxY = cropTop + Math.round(155 * scale);
+
   for (let x = xMin; x <= xMax; x++) {
     const yTop = colMinY[x];
     const yBot = colMaxY[x];
     if (yTop !== -1) {
-      const topLimit = Math.min(yTop + 4, height);
-      const pocketLimit = Math.min(292, yBot, height);
+      const topLimit = Math.min(yTop + rimPadPx, height);
+      const pocketLimit = Math.min(pocketMaxY, yBot, height);
       const yEnd = Math.max(topLimit, pocketLimit);
       for (let y = 0; y < yEnd; y++) {
         out[(y * width + x) * 4 + 3] = 0;
@@ -181,21 +353,63 @@ export function tuckHairUnderClosedHat(hairRgba, hatRgba, width = EXPECTED_WIDTH
     }
   }
 
-  // 2) Remove tiny disconnected spike-tip islands (< 150px) in upper region (y < 320)
-  removeFloatingHairIslands(out, width, height);
+  // 3) Remove tiny disconnected spike-tip islands (< 150px) in upper region
+  removeFloatingHairIslands(out, width, height, islandMaxY, 150);
+  return out;
+}
+
+export function extractMaskedRgba(sourceRgba, maskRgba, { width = EXPECTED_WIDTH, maxX = null } = {}) {
+  const out = new Uint8Array(sourceRgba.length);
+  const limitX = maxX === null || maxX === undefined
+    ? width
+    : Math.max(0, Math.min(width, Math.round(maxX)));
+  if (limitX <= 0) return out;
+  const totalPixels = Math.floor(sourceRgba.length / 4);
+  const height = Math.floor(totalPixels / width);
+  for (let y = 0; y < height; y++) {
+    const rowOffset = y * width * 4;
+    for (let x = 0; x < limitX; x++) {
+      const i = rowOffset + x * 4;
+      const a = Math.round((sourceRgba[i + 3] * maskRgba[i + 3]) / 255);
+      if (a > 0) {
+        out[i] = sourceRgba[i];
+        out[i + 1] = sourceRgba[i + 1];
+        out[i + 2] = sourceRgba[i + 2];
+        out[i + 3] = a;
+      }
+    }
+  }
+  return out;
+}
+
+export function eraseMaskedRgba(sourceRgba, maskRgba) {
+  const out = new Uint8Array(sourceRgba.length);
+  for (let i = 0; i < sourceRgba.length; i += 4) {
+    const a = Math.round((sourceRgba[i + 3] * (255 - maskRgba[i + 3])) / 255);
+    if (a > 0) {
+      out[i] = sourceRgba[i];
+      out[i + 1] = sourceRgba[i + 1];
+      out[i + 2] = sourceRgba[i + 2];
+      out[i + 3] = a;
+    }
+  }
   return out;
 }
 
 async function loadRgba(filePath) {
   if (!filePath) return null;
-  const { data } = await sharp(filePath).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  return data;
+  const { data, info } = await sharp(filePath).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  return { data, width: info.width, height: info.height };
 }
 
 export async function compositeLayers({
   bodyPath,
+  armMaskPath = null,
+  frontMaxX = undefined,
   shoesPath = null,
   outfitPath = null,
+  outfitBackPath = null,
+  hideBaseArms = false,
   eyesPath = null,
   hairPath = null,
   hairBackPath = null,
@@ -205,10 +419,12 @@ export async function compositeLayers({
   closedCrownHat = false,
   clipPoly = null,
 }) {
-  const [body, shoes, outfit, eyes, rawHair, rawHairBack, headwear, headwearBack] = await Promise.all([
+  const [bodyRes, armMaskRes, shoesRes, outfitRes, outfitBackRes, eyesRes, rawHairRes, rawHairBackRes, headwearRes, headwearBackRes] = await Promise.all([
     loadRgba(bodyPath),
+    loadRgba(armMaskPath),
     loadRgba(shoesPath),
     loadRgba(outfitPath),
+    loadRgba(outfitBackPath),
     loadRgba(eyesPath),
     loadRgba(hairPath),
     loadRgba(hairBackPath),
@@ -216,39 +432,70 @@ export async function compositeLayers({
     loadRgba(headwearBackPath),
   ]);
 
-  let hair = rawHair;
-  let hairBack = rawHairBack;
+  const width = bodyRes?.width ?? EXPECTED_WIDTH;
+  const height = bodyRes?.height ?? EXPECTED_HEIGHT;
+  const body = bodyRes?.data ?? null;
+  const armMask = armMaskRes?.data ?? null;
+  const shoes = shoesRes?.data ?? null;
+  const outfit = outfitRes?.data ?? null;
+  const outfitBack = outfitBackRes?.data ?? null;
+  const eyes = eyesRes?.data ?? null;
+  let hair = rawHairRes?.data ?? null;
+  let hairBack = rawHairBackRes?.data ?? null;
+  const headwear = headwearRes?.data ?? null;
+  const headwearBack = headwearBackRes?.data ?? null;
+
   const hasClipPoly = Array.isArray(clipPoly) && clipPoly.length >= 3;
   if (headwear && (closedCrownHat || hasClipPoly)) {
     const tuckLayer = async (layerBuf) => {
       if (hasClipPoly) {
-        const clipped = await applyClipPolyToRgba(layerBuf, clipPoly, EXPECTED_WIDTH, EXPECTED_HEIGHT);
+        const clipped = await applyClipPolyToRgba(layerBuf, clipPoly, width, height);
         const cleaned = new Uint8Array(clipped);
-        removeFloatingHairIslands(cleaned, EXPECTED_WIDTH, EXPECTED_HEIGHT);
+        removeFloatingHairIslands(cleaned, width, height);
         return Buffer.from(cleaned);
       }
-      return Buffer.from(tuckHairUnderClosedHat(layerBuf, headwear, EXPECTED_WIDTH, EXPECTED_HEIGHT));
+      return Buffer.from(tuckHairUnderClosedHat(layerBuf, headwear, width, height));
     };
     if (hair) hair = await tuckLayer(hair);
     if (hairBack) hairBack = await tuckLayer(hairBack);
   }
 
-  const ordered = shoesOverOutfit
-    ? [headwearBack, hairBack, body, outfit, shoes, eyes, hair, headwear]
-    : [headwearBack, hairBack, body, shoes, outfit, eyes, hair, headwear];
+  const resolvedFrontMaxX = frontMaxX === undefined || frontMaxX === null
+    ? defaultArmFrontMaxX(width)
+    : frontMaxX;
+  const bodyLayer = body && hideBaseArms && armMask
+    ? Buffer.from(eraseMaskedRgba(body, armMask))
+    : body;
+  const bodyFrontArmLayer = body && outfitBack && !hideBaseArms && armMask
+    ? Buffer.from(extractMaskedRgba(body, armMask, { width, maxX: resolvedFrontMaxX }))
+    : null;
+
+  const ordered = [
+    headwearBack,
+    hairBack,
+    bodyLayer,
+    !shoesOverOutfit ? shoes : null,
+    outfitBack,
+    bodyFrontArmLayer,
+    outfit,
+    shoesOverOutfit ? shoes : null,
+    eyes,
+    hair,
+    headwear,
+  ];
 
   const overlays = ordered
     .filter(Boolean)
     .map((input) => ({
       input,
-      raw: { width: EXPECTED_WIDTH, height: EXPECTED_HEIGHT, channels: 4 },
+      raw: { width, height, channels: 4 },
       blend: 'over',
     }));
 
   return sharp({
     create: {
-      width: EXPECTED_WIDTH,
-      height: EXPECTED_HEIGHT,
+      width,
+      height,
       channels: 4,
       background: { r: 0, g: 0, b: 0, alpha: 0 },
     },
@@ -262,8 +509,12 @@ async function main() {
   const { values } = parseArgs({
     options: {
       body: { type: 'string' },
+      'arm-mask': { type: 'string' },
+      'front-max-x': { type: 'string' },
       shoes: { type: 'string' },
       outfit: { type: 'string' },
+      'outfit-back': { type: 'string' },
+      'hide-base-arms': { type: 'boolean', default: false },
       eyes: { type: 'string' },
       hair: { type: 'string' },
       'hair-back': { type: 'string' },
@@ -284,8 +535,10 @@ async function main() {
 
   const inputs = [
     values.body,
+    values['arm-mask'],
     values.shoes,
     values.outfit,
+    values['outfit-back'],
     values.eyes,
     values.hair,
     values['hair-back'],
@@ -300,10 +553,17 @@ async function main() {
     );
   }
 
+  const bodyMeta = await sharp(values.body).metadata();
+  const frontMaxX = values['front-max-x'] !== undefined ? Number(values['front-max-x']) : undefined;
+
   const compositedRaw = await compositeLayers({
     bodyPath: values.body,
+    armMaskPath: values['arm-mask'] ?? null,
+    frontMaxX,
     shoesPath: values.shoes ?? null,
     outfitPath: values.outfit ?? null,
+    outfitBackPath: values['outfit-back'] ?? null,
+    hideBaseArms: Boolean(values['hide-base-arms']),
     eyesPath: values.eyes ?? null,
     hairPath: values.hair ?? null,
     hairBackPath: values['hair-back'] ?? null,
@@ -314,12 +574,15 @@ async function main() {
     clipPoly: values['clip-poly'] ? JSON.parse(values['clip-poly']) : null,
   });
 
-  const croppedRaw = await sharp(compositedRaw, {
-    raw: { width: EXPECTED_WIDTH, height: EXPECTED_HEIGHT, channels: 4 },
-  })
-    .extract(SAFE_CROP_FULL)
-    .raw()
-    .toBuffer();
+  const alreadyCropped = bodyMeta.width === SAFE_CROP_FULL.width && bodyMeta.height === SAFE_CROP_FULL.height;
+  const croppedRaw = alreadyCropped
+    ? compositedRaw
+    : await sharp(compositedRaw, {
+        raw: { width: bodyMeta.width ?? EXPECTED_WIDTH, height: bodyMeta.height ?? EXPECTED_HEIGHT, channels: 4 },
+      })
+        .extract(SAFE_CROP_FULL)
+        .raw()
+        .toBuffer();
 
   const outAbs = path.resolve(values.out);
   await mkdir(path.dirname(outAbs), { recursive: true });

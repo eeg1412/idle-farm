@@ -259,6 +259,10 @@ export function runtimeAssetPaths() {
     add(skin.body_b);
     add(skin.thumb);
   }
+  if (manorOwnerCatalog.armMasks) {
+    add(manorOwnerCatalog.armMasks.body_a);
+    add(manorOwnerCatalog.armMasks.body_b);
+  }
   for (const eye of manorOwnerCatalog.eyes) {
     for (const path of Object.values(eye.expressions)) add(path);
     add(eye.thumb);
@@ -276,6 +280,8 @@ export function runtimeAssetPaths() {
   for (const outfit of manorOwnerCatalog.outfits) {
     add(outfit.body_a);
     add(outfit.body_b);
+    if ('body_a_back' in outfit) add(outfit.body_a_back);
+    if ('body_b_back' in outfit) add(outfit.body_b_back);
     add(outfit.thumb);
   }
   for (const shoe of manorOwnerCatalog.shoes) {
@@ -918,16 +924,18 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     manorAvatarCache.destroy = undefined;
     manorAvatarCache.loadingKey = undefined;
   }
-  function ensureManorAvatarTexture(appearance: ManorOwnerAppearance): Texture | undefined {
+  function ensureManorAvatarTexture(appearance: ManorOwnerAppearance, targetCssSize?: number): Texture | undefined {
     const safe = sanitizeManorAppearance(appearance);
-    const key = manorAppearanceKey(safe, 'smile');
+    const dpr = typeof window !== 'undefined' ? Math.min(2, Math.max(1, window.devicePixelRatio || 1)) : 1;
+    const targetPx = Math.max(64, Math.min(256, Math.ceil(((targetCssSize ?? 64) * dpr) / 16) * 16));
+    const key = `${manorAppearanceKey(safe, 'smile')}@${targetPx}`;
     if (manorAvatarCache.key === key && manorAvatarCache.texture && !manorAvatarCache.texture.destroyed) {
       return manorAvatarCache.texture;
     }
     if (manorAvatarCache.loadingKey !== key) {
       const reqId = ++manorAvatarCache.requestId;
       manorAvatarCache.loadingKey = key;
-      void createManorOwnerAvatarTexture(safe, 'smile', 192).then((created) => {
+      void createManorOwnerAvatarTexture(safe, 'smile', targetPx).then((created) => {
         if (manorAvatarCache.requestId !== reqId || root.destroyed) {
           created.destroy();
           return;
@@ -9712,11 +9720,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       visibleWeatherImages.add(updateHudSky);
       updateHudSky();
 
-      const avatarTex = ensureManorAvatarTexture(content.manorProfile?.appearance ?? defaultManorAppearance());
+      const avatarZoom = 1.16;
+      const avatarTex = ensureManorAvatarTexture(
+        content.manorProfile?.appearance ?? defaultManorAppearance(),
+        diameter * avatarZoom,
+      );
       if (avatarTex && !avatarTex.destroyed) {
         const sprite = new Sprite({ texture: avatarTex, roundPixels: false });
         sprite.eventMode = 'none';
-        const avatarZoom = 1.16;
         const avatarOffsetY = -holeR * 0.06;
         const factor = Math.max(diameter / Math.max(1, avatarTex.width), diameter / Math.max(1, avatarTex.height)) * avatarZoom;
         sprite.scale.set(factor);

@@ -21,9 +21,14 @@ All parts share an `832 x 1248 px` native transparent `RGBA` PNG canvas (`aspect
   - `body_a` (upright relaxed stance) and `body_b` (softer poised stance) share the exact same head coordinates (`head_top = 225`, `head_cx = 404`, `head_offset_px = [0, 0]`).
   - **Shared layers (generate 1 PNG total)**: `eyes`, `hair`, `headwear`, and `expression` variants work across BOTH `body_a` and `body_b` at `(0, 0)` offset.
   - **Body-bound layers (generate 2 PNGs: A-cut and B-cut)**: `body` (skin tones), `outfit`, and `shoes` must be generated separately for `body_a` and `body_b` because shoulder slope, waist taper, arm spacing, and foot stance differ.
-- **Optional Dual-Layer Depth (`back` + `front`) for Headwear & Long Hair**:
+- **Optional Dual-Layer Depth (`back` + `front`) for Headwear, Long Hair, and Outfits**:
   - Wide-brimmed hats, bonnets, rear visors, or ribboned headwear that wrap behind the head/hair use two `832 x 1248` transparent PNGs: `<id>_back.png` (`headwear_back`, rear brim underside / back ribbons) and `<id>.png` (`headwear_front`, crown / front brim / front ornaments). Simple surface headwear (clips, goggles, brimless caps) stays single-layer (`headwear_front` only).
   - Long flowing hairstyles that drape behind the shoulders/torso use two `832 x 1248` transparent PNGs: `<id>_back.png` (`hair_back`, full continuous back hair behind the body/outfit with no body cutout hole) and `<id>.png` (`hair_front`, bangs, crown, and cheek/chest-framing front strands). Short hair or front-draped braids stay single-layer (`hair_front` only).
+  - Dresses, flared skirts, capes, or garments that extend behind the near-side hanging arm use two body-bound `832 x 1248` transparent PNGs per body type:
+    - `<id>.png` (`outfit_front`): bodice, neckline, sleeves, cuffs (for bell/flared sleeves, the front lit ruffle stays in `outfit_front`), and apron bib + waist belt / front bow.
+    - `<id>_back.png` (`outfit_back`): skirt, apron skirt below the waist, back-waist large bow / rear ribbons, and any rear/underside cuff lining of bell sleeves that sits behind the arm.
+    - Trousers, overalls, and narrow skirts that do not occlude the near-side arm stay single-layer (`outfit_front` only, zero splitting needed).
+  - **Base-Body Arm Masks (`armMasks`) & `hideBaseArms` Hook**: `body_a` and `body_b` each maintain a full two-arm-and-hand alpha mask (`body_a_arms_mask` / `body_b_arms_mask`) plus a horizontal split threshold `frontMaxX` (`405` in `832 x 1248` source space; `220` in `470 x 1020` cropped runtime space), registered under top-level `armMasks` in `src/content/manor-owner.json`. Because the character faces 3/4 front-right, when an outfit defines `outfit_back` (and does not set `hideBaseArms: true`), the compositor extracts ONLY the near-side right arm/hand (`x < frontMaxX`, viewer's left) from the active skin's `body` via `destination-in` with `armMasks[bodyType]` and draws it directly between `outfit_back` and `outfit_front` (flat composite, no contact shadow), while the far-side left arm/hand (`x >= frontMaxX`, viewer's right) stays on the `body` layer behind `outfit_back` for 3/4 depth. Outfits that replace the base arm silhouette set optional `hideBaseArms: true` on the outfit entry so the compositor erases BOTH base arms across the full width from `body` via `destination-out` with `armMasks[bodyType]` and skips the near-side arm overlay.
 - **Bundled Anchor Files**: Load `assets/anchors/body_a_porcelain.png` and `assets/anchors/body_b_porcelain.png` via `get_skill_resources` (or reference them from the workspace) before generating any part. Never use NPC reference sheets (such as `01-tasks.png`) as image references when generating clothing, hair, or headwear, because the image model will copy the NPC's uniform and accessories instead of creating original designs.
 
 ## Workflow
@@ -35,6 +40,7 @@ Fetch the anchor files and reference spec using `get_skill_resources`:
 - `assets/anchors/body_a_porcelain.png` (Master anchor for `body_a` and all `shared` head layers)
 - `assets/anchors/body_b_porcelain.png` (Master anchor for `body_b` outfits, shoes, and skin tones)
 - `references/compositing_spec.md` (Full Z-order, safe crop boxes, and TypeScript Canvas 2D compositor)
+- `scripts/split_outfit_layers.mjs` (Lossless pixel-level dual-layer outfit splitter with seam-safe overlap, Node.js + `sharp`)
 - `scripts/verify_and_composite.mjs` (Automated RGBA audit and compositing QA script using Node.js + `sharp`)
 
 ### Step 2: Generate Components with Nano Banana (`image_gen:generate_image`)
@@ -54,9 +60,20 @@ Always set `aspect_ratio="2:3"` and request an isolated modular paper-doll layer
      - Hats with rear brims, rear visors, or rear ribbons: generate `<id>_back.png` (ONLY the rear brim underside / rear visor / back ribbons that sit behind the head and hair) and `<id>.png` (`headwear_front`: ONLY the crown, front brim, and front ornaments that sit in front of the hair). Both layers must align seamlessly at the head/temple contour with zero overlapping double-edges.
    - **Expression variants**: Draw only eyes, eyebrows, mouth, and optional cheek blush aligned to the blank face (nose dot is already on the base body).
 
-2. **Body-Bound Outfits (`outfit_a` and `outfit_b`)**:
-   - First generate the `body_a` outfit referencing ONLY `body_a_porcelain.png`.
-   - Then generate the matching `body_b` outfit passing BOTH `[body_b_porcelain.png, outfit_a.png]` in `image_references` and instructing the model to tailor the exact design from the second image onto the Body B silhouette in the first image. Dual-reference tailoring keeps every button, fold, and pattern consistent across Body A and Body B.
+2. **Body-Bound Outfits (`outfit_a` and `outfit_b`, optional `_back` layer & `hideBaseArms`)**:
+   - First generate the complete single-layer `body_a` outfit referencing ONLY `body_a_porcelain.png`.
+   - Then generate the matching complete single-layer `body_b` outfit passing BOTH `[body_b_porcelain.png, outfit_a.png]` in `image_references` and instructing the model to tailor the exact design from the second image onto the Body B silhouette in the first image. Dual-reference tailoring keeps every button, fold, and pattern consistent across Body A and Body B.
+   - **Generate Complete First, Then Lossless Pixel-Level Split (CRITICAL)**: NEVER ask the image model to generate bodice (`outfit_front`) and skirt (`outfit_back`) as two separate images, because independent generations misalign waistlines, fabric folds, patterns, and color temperature. Always generate the complete single-layer outfit first, then split it losslessly with `scripts/split_outfit_layers.mjs` (Node.js + `sharp`). Along any seam where `outfit_back` meets 100%-opaque `outfit_front` pixels, retain a `2–3 px` overlap (`--overlap 3` default) filled by propagating adjacent `outfit_back` pixels upward/inward—preventing `1 px` seam gaps while avoiding light-colored cuff/bodice bleed.
+   - **Layer Ownership Rules**:
+     - `outfit_front` (`<id>.png`): bodice, neckline, sleeves, cuffs (front lit ruffle of bell sleeves), apron bib, and waist belt / front bow.
+     - `outfit_back` (`<id>_back.png`): skirt, apron skirt below the waist, back-waist large bow / rear ribbons, and rear/underside shadow lining of bell-sleeve cuffs behind the arm.
+     - Neither layer may contain baked-in skin tone or contact shadows.
+   - **Tiered Splitting Strategy (`x < frontMaxX` Near-Side Focus)**: Because the 3/4 view only composites the near-side right arm (`x < frontMaxX`, viewer's left) in front of `outfit_back`, match effort to garment silhouette:
+     - *Trousers / overalls / narrow skirts not overlapping the near-side arm*: keep single-layer (`outfit_front` only, zero split cost).
+     - *Short-sleeve / sleeveless / puff-sleeve dresses (cuffs above waist)*: batch-split semi-automatically with `scripts/split_outfit_layers.mjs` using `--waist-y` / `--waist-poly` or `--config <json>`.
+     - *Half-sleeve / 3/4 bell-sleeve / long-sleeve full-skirt dresses*: focus precision on the viewer-left cuff curve (`x < frontMaxX`, via `--left-cuff-poly`) and verify `body_b` sleeve alignment against `body_b`'s arm axis (check that dual-reference generation did not copy `body_a`'s wider outward-angled sleeve position onto `body_b`, shifting the cuff too far left). The far-side right half (`x >= frontMaxX`) sits behind the skirt and does not require fine cuff splitting.
+     - *Bell sleeves with double-layer ruffle interiors*: assign the rear shaded inner cuff lining to `outfit_back` (`--back-poly` / `backPolys`) and keep the front lit outer ruffle in `outfit_front`.
+   - **Custom Arm Silhouette (`hideBaseArms: true`)**: If an outfit draws its own sleeves/arms that diverge from the base body's arm path, set `hideBaseArms: true` in the outfit entry (omit or set `false` for normal outfits).
 
 3. **Body-Bound Shoes (`shoes_a` and `shoes_b`)**:
    - **CRITICAL SINGLE-REFERENCE RULE**: Generate `shoes_a` referencing ONLY `body_a_porcelain.png`, and generate `shoes_b` referencing ONLY `body_b_porcelain.png` (describe the matching shoe design in text). Do NOT pass `shoes_a.png` as a second image reference when generating `shoes_b`, because dual-reference shoe generation copies `shoes_a`'s wider foot spacing and misses `body_b`'s closer feet.
@@ -67,9 +84,10 @@ Always set `aspect_ratio="2:3"` and request an isolated modular paper-doll layer
 Run `scripts/verify_and_composite.mjs` with Node.js (`node scripts/verify_and_composite.mjs ...`) to verify every newly generated PNG:
 
 - Confirm `mode == "RGBA"`, `size == (832, 1248)`, and transparent background (`alpha < 10` exceeds 50%).
-- Composite each new part onto its target anchor(s) in exact 7-layer Z-order (optional `--headwear-back` and `--hair-back` omitted when unused):
-  - Default: `headwear_back -> hair_back -> body -> shoes -> outfit -> eyes -> hair_front -> headwear_front`
-  - Tall knee-high boots (e.g. `shoes_m2_riding_boots`): `headwear_back -> hair_back -> body -> outfit -> shoes -> eyes -> hair_front -> headwear_front`
+- Composite each new part onto its target anchor(s) in exact Z-order (optional `--headwear-back`, `--hair-back`, `--outfit-back`, `--arm-mask`, `--front-max-x`, and `--hide-base-arms` omitted when unused):
+  - Default (`!shoes.overOutfit`): `headwear_back -> hair_back -> body (minus both arms if hideBaseArms) -> shoes -> outfit_back -> body_front_arm (x < frontMaxX, if outfit_back && !hideBaseArms) -> outfit_front -> eyes -> hair_front -> headwear_front`
+  - Tall knee-high boots (`shoes.overOutfit`, e.g. `shoes_m2_riding_boots`): `headwear_back -> hair_back -> body (minus both arms if hideBaseArms) -> outfit_back -> body_front_arm (x < frontMaxX, if outfit_back && !hideBaseArms) -> outfit_front -> shoes -> eyes -> hair_front -> headwear_front`
+- **Mandatory Dual-Layer Outfit Verification**: Every newly added dual-layer outfit MUST be composited with `--outfit-back` and `--arm-mask` on both `body_a` and `body_b`, testing both light (`porcelain`) and dark (`cocoa`) skin tones to confirm the near-side right arm (viewer's left, `x < frontMaxX`) sits cleanly over `outfit_back` and beneath `outfit_front`, while the far-side left arm (viewer's right) stays naturally behind `outfit_back`, with zero halo, missing fabric, or clipped fingers.
 - Apply the closed-crown hat hair-tucking rule when testing hats that cover the top skull (`verify_and_composite.mjs` / `composite.ts`): if a headwear entry defines an optional `clip_poly`, apply polygon `destination-out`; otherwise clear hair strictly above `headwear_front`'s top contour (`+4 px`) and inside concave crown-to-visor/bow pockets (`y < 292`) within the hat's own columns—never horizontally slicing hair outside the hat—applied to both `hair_front` and `hair_back` (if present).
 - **Mandatory Closed-Crown Hat Stress Test**: Every newly added closed-crown hat MUST be verified against `hair_m5_mahogany_spiky` and `hair_m1_flax_curly`, and every newly added hairstyle MUST be verified bare-head AND under `headwear_m5_deerstalker` and `headwear_m3_bucket_hat` to confirm zero pokethrough and zero flat cut edges before delivery.
 - Generate full-body and close-up (head or feet) QA contact sheets cropped to the character safe zone (`x: 185..655, y: 165..1185`).
@@ -86,7 +104,7 @@ If any component FAILS, regenerate only the failed component, re-run `scripts/ve
 
 ### Step 5: Package & Deliver
 
-- Update `manifest.json` with the new component IDs, Chinese display names, style tags (`neutral`, `feminine`, `masculine`), `path` (and optional `back_path` for dual-layer headwear/hair, plus optional `clip_poly` for irregular closed-crown hats), and any `shoes_over_outfit_ids` or `closed_crown_hat_ids` flags.
+- Update `manifest.json` with the new component IDs, Chinese display names, style tags (`neutral`, `feminine`, `masculine`), `path` (and optional `back_path` for dual-layer headwear/hair/outfits, optional `hideBaseArms` for outfits replacing base arms, top-level `armMasks` for body arm masks, plus optional `clip_poly` for irregular closed-crown hats), and any `shoes_over_outfit_ids` or `closed_crown_hat_ids` flags. When exporting to `src/content/manor-owner.json`, outfit `back_path` maps to `body_a_back` / `body_b_back`.
 - Embed each approved component PNG directly in chat using exact `![label](watermarked_img_*.png)` syntax alongside the verified composited preview.
 
 ## Gotchas

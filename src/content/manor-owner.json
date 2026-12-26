@@ -30,6 +30,11 @@
     "shoes": "shoes_f1_mary_janes",
     "headwear": "headwear_f1_straw_hat"
   },
+  "armMasks": {
+    "body_a": "manor-owner/body_a/body/body_a_arms_mask.webp",
+    "body_b": "manor-owner/body_b/body/body_b_arms_mask.webp",
+    "frontMaxX": 220
+  },
   "skins": [
     {
       "id": "porcelain",
@@ -388,6 +393,8 @@
       "style": "feminine",
       "body_a": "manor-owner/body_a/outfit/feminine/outfit_f1_olive_apron.webp",
       "body_b": "manor-owner/body_b/outfit/feminine/outfit_f1_olive_apron.webp",
+      "body_a_back": "manor-owner/body_a/outfit/feminine/outfit_f1_olive_apron_back.webp",
+      "body_b_back": "manor-owner/body_b/outfit/feminine/outfit_f1_olive_apron_back.webp",
       "thumb": "manor-owner/thumbs/outfit/outfit_f1_olive_apron.webp"
     },
     {
@@ -395,6 +402,8 @@
       "style": "feminine",
       "body_a": "manor-owner/body_a/outfit/feminine/outfit_f2_harbor_sailor.webp",
       "body_b": "manor-owner/body_b/outfit/feminine/outfit_f2_harbor_sailor.webp",
+      "body_a_back": "manor-owner/body_a/outfit/feminine/outfit_f2_harbor_sailor_back.webp",
+      "body_b_back": "manor-owner/body_b/outfit/feminine/outfit_f2_harbor_sailor_back.webp",
       "thumb": "manor-owner/thumbs/outfit/outfit_f2_harbor_sailor.webp"
     },
     {
@@ -402,6 +411,8 @@
       "style": "feminine",
       "body_a": "manor-owner/body_a/outfit/feminine/outfit_f3_vineyard_cardigan.webp",
       "body_b": "manor-owner/body_b/outfit/feminine/outfit_f3_vineyard_cardigan.webp",
+      "body_a_back": "manor-owner/body_a/outfit/feminine/outfit_f3_vineyard_cardigan_back.webp",
+      "body_b_back": "manor-owner/body_b/outfit/feminine/outfit_f3_vineyard_cardigan_back.webp",
       "thumb": "manor-owner/thumbs/outfit/outfit_f3_vineyard_cardigan.webp"
     },
     {
@@ -409,6 +420,8 @@
       "style": "feminine",
       "body_a": "manor-owner/body_a/outfit/feminine/outfit_f4_apricot_tea.webp",
       "body_b": "manor-owner/body_b/outfit/feminine/outfit_f4_apricot_tea.webp",
+      "body_a_back": "manor-owner/body_a/outfit/feminine/outfit_f4_apricot_tea_back.webp",
+      "body_b_back": "manor-owner/body_b/outfit/feminine/outfit_f4_apricot_tea_back.webp",
       "thumb": "manor-owner/thumbs/outfit/outfit_f4_apricot_tea.webp"
     },
     {
@@ -458,6 +471,8 @@
       "style": "feminine",
       "body_a": "manor-owner/body_a/outfit/feminine/outfit_f6_strawberry_sweet.webp",
       "body_b": "manor-owner/body_b/outfit/feminine/outfit_f6_strawberry_sweet.webp",
+      "body_a_back": "manor-owner/body_a/outfit/feminine/outfit_f6_strawberry_sweet_back.webp",
+      "body_b_back": "manor-owner/body_b/outfit/feminine/outfit_f6_strawberry_sweet_back.webp",
       "thumb": "manor-owner/thumbs/outfit/outfit_f6_strawberry_sweet.webp"
     },
     {
@@ -465,6 +480,8 @@
       "style": "feminine",
       "body_a": "manor-owner/body_a/outfit/feminine/outfit_f7_midnight_gothic.webp",
       "body_b": "manor-owner/body_b/outfit/feminine/outfit_f7_midnight_gothic.webp",
+      "body_a_back": "manor-owner/body_a/outfit/feminine/outfit_f7_midnight_gothic_back.webp",
+      "body_b_back": "manor-owner/body_b/outfit/feminine/outfit_f7_midnight_gothic_back.webp",
       "thumb": "manor-owner/thumbs/outfit/outfit_f7_midnight_gothic.webp"
     },
     {
@@ -472,6 +489,8 @@
       "style": "feminine",
       "body_a": "manor-owner/body_a/outfit/feminine/outfit_f8_rose_classic.webp",
       "body_b": "manor-owner/body_b/outfit/feminine/outfit_f8_rose_classic.webp",
+      "body_a_back": "manor-owner/body_a/outfit/feminine/outfit_f8_rose_classic_back.webp",
+      "body_b_back": "manor-owner/body_b/outfit/feminine/outfit_f8_rose_classic_back.webp",
       "thumb": "manor-owner/thumbs/outfit/outfit_f8_rose_classic.webp"
     },
     {
@@ -479,6 +498,8 @@
       "style": "feminine",
       "body_a": "manor-owner/body_a/outfit/feminine/outfit_f9_sky_alice.webp",
       "body_b": "manor-owner/body_b/outfit/feminine/outfit_f9_sky_alice.webp",
+      "body_a_back": "manor-owner/body_a/outfit/feminine/outfit_f9_sky_alice_back.webp",
+      "body_b_back": "manor-owner/body_b/outfit/feminine/outfit_f9_sky_alice_back.webp",
       "thumb": "manor-owner/thumbs/outfit/outfit_f9_sky_alice.webp"
     },
     {
@@ -486,6 +507,8 @@
       "style": "feminine",
       "body_a": "manor-owner/body_a/outfit/feminine/outfit_f10_matcha_tea.webp",
       "body_b": "manor-owner/body_b/outfit/feminine/outfit_f10_matcha_tea.webp",
+      "body_a_back": "manor-owner/body_a/outfit/feminine/outfit_f10_matcha_tea_back.webp",
+      "body_b_back": "manor-owner/body_b/outfit/feminine/outfit_f10_matcha_tea_back.webp",
       "thumb": "manor-owner/thumbs/outfit/outfit_f10_matcha_tea.webp"
     }
   ],

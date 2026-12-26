@@ -17,6 +17,7 @@ import {
   type ManorExpressionId,
   type ManorOwnerAppearance,
   type ManorProfileInput,
+  type ManorSkinId,
 } from '../game/manor-profile.ts';
 import { purchasedTechLevels, techTotalLevels } from '../game/advancement.ts';
 import { objectives } from '../game/objectives.ts';
@@ -24,7 +25,11 @@ import { catalog } from '../game/world.ts';
 import type { ManorOwnerStage } from '../harbor/manor-owner-preview.ts';
 import { localeTypography, t } from '../i18n/index.ts';
 import { productionSummary } from './management-records.ts';
-import { createManorOwnerFullTexture, manorAppearanceKey } from './manor-owner-2d.ts';
+import {
+  createManorOwnerBodyThumbTexture,
+  createManorOwnerFullTexture,
+  manorAppearanceKey,
+} from './manor-owner-2d.ts';
 import { compact } from './numbers.ts';
 import { mountSceneRain, sceneVariantPath } from './scene-weather.ts';
 
@@ -208,6 +213,12 @@ export function createManorProfileModal({
   let full2DRequestId = 0;
   let mounted2DSprite: { sprite: Sprite; box: Rectangle } | undefined;
 
+  // Smooth downsampled body-type thumbnail cache (cleared on close/dispose)
+  const bodyThumbCache = new Map<string, { texture: Texture; destroy: () => void }>();
+  const bodyThumbLoading = new Set<string>();
+  const bodyThumbWaiters = new Map<string, Array<{ sprite: Sprite; x: number; y: number; w: number; h: number }>>();
+  let bodyThumbEpoch = 0;
+
   // 2D interactive zoom & pan state (wheel / pinch zoom + drag pan, clipped to preview stage)
   const ZOOM_2D_MIN = 0.7;
   const ZOOM_2D_MAX = 3.0;
@@ -275,6 +286,16 @@ export function createManorProfileModal({
     full2DCache = undefined;
     loading2DKey = undefined;
     mounted2DSprite = undefined;
+  }
+
+  function clearBodyThumbCache() {
+    bodyThumbEpoch += 1;
+    for (const entry of bodyThumbCache.values()) {
+      entry.destroy();
+    }
+    bodyThumbCache.clear();
+    bodyThumbLoading.clear();
+    bodyThumbWaiters.clear();
   }
 
   function disposeStage3D() {
@@ -536,6 +557,65 @@ export function createManorProfileModal({
       if (!tex || tex.destroyed || sprite.destroyed || !active || disposed) return;
       fitSpriteIntoBox(sprite, tex, x, y, w, h, false);
       markDirty();
+    });
+  }
+
+  function mountBodyThumbSprite(
+    parent: Container,
+    bodyType: ManorBodyType,
+    skin: ManorSkinId,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+  ) {
+    const sprite = parent.addChild(new Sprite({ texture: Texture.EMPTY, roundPixels: false }));
+    sprite.eventMode = 'none';
+    sprite.visible = false;
+    const dpr = typeof window !== 'undefined' ? Math.min(2, Math.max(1, window.devicePixelRatio || 1)) : 1;
+    const targetW = Math.min(manorOwnerCatalog.canvas.width, Math.max(32, Math.ceil((w * dpr) / 16) * 16));
+    const targetH = Math.min(manorOwnerCatalog.canvas.height, Math.max(64, Math.ceil((h * dpr) / 16) * 16));
+    const key = `${bodyType}|${skin}@${targetW}x${targetH}`;
+    const cached = bodyThumbCache.get(key);
+    if (cached && !cached.texture.destroyed) {
+      fitSpriteIntoBox(sprite, cached.texture, x, y, w, h, false);
+      return;
+    }
+    let waiters = bodyThumbWaiters.get(key);
+    if (!waiters) {
+      waiters = [];
+      bodyThumbWaiters.set(key, waiters);
+    }
+    waiters.push({ sprite, x, y, w, h });
+    if (bodyThumbLoading.has(key)) return;
+    bodyThumbLoading.add(key);
+    const epoch = bodyThumbEpoch;
+    void createManorOwnerBodyThumbTexture(bodyType, skin, targetW, targetH).then((created) => {
+      if (epoch !== bodyThumbEpoch || !active || disposed) {
+        created.destroy();
+        return;
+      }
+      bodyThumbLoading.delete(key);
+      const prev = bodyThumbCache.get(key);
+      prev?.destroy();
+      bodyThumbCache.set(key, created);
+      const pending = bodyThumbWaiters.get(key);
+      bodyThumbWaiters.delete(key);
+      let mounted = false;
+      if (pending) {
+        for (const item of pending) {
+          if (!item.sprite.destroyed) {
+            fitSpriteIntoBox(item.sprite, created.texture, item.x, item.y, item.w, item.h, false);
+            mounted = true;
+          }
+        }
+      }
+      if (mounted) markDirty();
+    }).catch(() => {
+      if (epoch === bodyThumbEpoch) {
+        bodyThumbLoading.delete(key);
+        bodyThumbWaiters.delete(key);
+      }
     });
   }
 
@@ -1181,7 +1261,15 @@ export function createManorProfileModal({
       if (entry.kind === 'body') {
         const labelH = 22;
         const imgPad = 4;
-        mountAssetSprite(body, entry.relPath, cx + imgPad, cy + imgPad, cellW - imgPad * 2, cellH - labelH - imgPad * 1.2);
+        mountBodyThumbSprite(
+          body,
+          entry.id,
+          draftAppearance.skin,
+          cx + imgPad,
+          cy + imgPad,
+          cellW - imgPad * 2,
+          cellH - labelH - imgPad * 1.2,
+        );
         const lbl = textNode(body, entry.label, cx + 6, cy + cellH - labelH, cellW - 12, {
           size: 13, color: COLORS.inkDark, weight: '800', wrap: false, align: 'center',
         });
@@ -2417,7 +2505,15 @@ export function createManorProfileModal({
       if (entry.kind === 'body') {
         const labelH = 19;
         const imgPad = 4;
-        mountAssetSprite(sBody, entry.relPath, cx + imgPad, cy + imgPad, cardW - imgPad * 2, cardH - labelH - imgPad * 1.2);
+        mountBodyThumbSprite(
+          sBody,
+          entry.id,
+          draftAppearance.skin,
+          cx + imgPad,
+          cy + imgPad,
+          cardW - imgPad * 2,
+          cardH - labelH - imgPad * 1.2,
+        );
         const lbl = textNode(sBody, entry.label, cx + 5, cy + cardH - labelH, cardW - 10, {
           size: 12, color: COLORS.inkDark, weight: '800', wrap: false, align: 'center',
         });
@@ -2895,6 +2991,7 @@ export function createManorProfileModal({
     stripDrag = null;
     stripBlockTap = false;
     clear2DCache();
+    clearBodyThumbCache();
     disposeStage3D();
     clearLayer();
     layer.visible = false;
@@ -3037,6 +3134,7 @@ export function createManorProfileModal({
       stripBlockTap = false;
       reset2DView();
       clear2DCache();
+      clearBodyThumbCache();
       disposeStage3D();
       clearLayer();
       layer.visible = false;

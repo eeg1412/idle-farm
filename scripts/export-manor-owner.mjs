@@ -86,6 +86,18 @@ async function exportLayer(relPngPath) {
   return pubRel;
 }
 
+async function exportMask(relPngPath) {
+  const srcFile = path.join(SRC_ROOT, relPngPath);
+  const pubRel = toPublicRel(relPngPath);
+  const outFile = path.join(root, 'public', pubRel);
+  await mkdir(path.dirname(outFile), { recursive: true });
+  await sharp(srcFile)
+    .extract(CROP)
+    .webp({ lossless: true, effort: 6 })
+    .toFile(outFile);
+  return pubRel;
+}
+
 async function exportThumb(id, category, frontRelPng, backRelPng = null, bodyOverlayRelPng = null) {
   const box = THUMB_CROPS[category];
   const layers = [];
@@ -203,6 +215,22 @@ async function main() {
     }
   }
 
+  // 2a-mask. 素体双臂前景遮罩（若源清单提供则无损导出，frontMaxX 对应近景侧右臂水平分界线）
+  const srcArmMasks = manifest.armMasks ?? manifest.arm_masks;
+  const defaultArmFrontMaxX = Math.round((405 - CROP.left) / SCALE);
+  let armMasks = existingRuntime?.armMasks ? { ...existingRuntime.armMasks } : undefined;
+  if (srcArmMasks) {
+    armMasks = armMasks ?? {};
+    if (srcArmMasks.body_a) armMasks.body_a = await exportMask(srcArmMasks.body_a);
+    if (srcArmMasks.body_b) armMasks.body_b = await exportMask(srcArmMasks.body_b);
+    const srcFrontMaxX = srcArmMasks.frontMaxX ?? srcArmMasks.front_max_x;
+    armMasks.frontMaxX = typeof srcFrontMaxX === 'number'
+      ? Math.round((srcFrontMaxX - CROP.left) / SCALE)
+      : (armMasks.frontMaxX ?? defaultArmFrontMaxX);
+  } else if (armMasks && armMasks.frontMaxX === undefined) {
+    armMasks.frontMaxX = defaultArmFrontMaxX;
+  }
+
   // 2b. 眼睛（含 4 表情）
   const eyes = [];
   for (const item of manifest.assets?.shared?.eyes ?? []) {
@@ -251,19 +279,26 @@ async function main() {
     });
   }
 
-  // 2e. 服装（合并 body_a / body_b 路径）
+  // 2e. 服装（合并 body_a / body_b 路径，支持可选后层与 hideBaseArms）
+  const hideBaseArmsSet = new Set(manifest.z_order_rules?.hide_base_arms_ids ?? []);
   const outfits = [];
   for (const itemA of manifest.assets?.body_a?.outfit ?? []) {
     const itemB = (manifest.assets?.body_b?.outfit ?? []).find((o) => o.id === itemA.id);
     if (!itemB) throw new Error(`body_b 缺少服装: ${itemA.id}`);
     const pathA = await exportLayer(itemA.path);
     const pathB = await exportLayer(itemB.path);
-    const thumb = await exportThumb(itemA.id, 'outfit', itemA.path);
+    const backA = itemA.back_path ? await exportLayer(itemA.back_path) : undefined;
+    const backB = itemB.back_path ? await exportLayer(itemB.back_path) : undefined;
+    const hideBaseArms = Boolean(itemA.hideBaseArms || itemB.hideBaseArms || hideBaseArmsSet.has(itemA.id));
+    const thumb = await exportThumb(itemA.id, 'outfit', itemA.path, itemA.back_path ?? null);
     outfits.push({
       id: itemA.id,
       style: itemA.style,
       body_a: pathA,
       body_b: pathB,
+      ...(backA ? { body_a_back: backA } : {}),
+      ...(backB ? { body_b_back: backB } : {}),
+      ...(hideBaseArms ? { hideBaseArms: true } : {}),
       thumb,
     });
   }
@@ -292,6 +327,7 @@ async function main() {
   const runtime = appendMode
     ? {
         ...existingRuntime,
+        ...(armMasks ? { armMasks } : {}),
         skins: mergeById(existingRuntime.skins, skins),
         eyes: mergeById(existingRuntime.eyes, eyes),
         hair: mergeById(existingRuntime.hair, hair),
@@ -323,6 +359,7 @@ async function main() {
           shoes: 'shoes_f1_mary_janes',
           headwear: 'headwear_f1_straw_hat',
         },
+        ...(armMasks ? { armMasks } : {}),
         skins,
         eyes,
         hair,
@@ -355,12 +392,52 @@ async function main() {
   const previewHw = appendMode && headwear.length ? headwear[0] : runtime.headwear[0];
   const previewOutfit = appendMode && outfits.length ? outfits[0] : runtime.outfits[0];
 
+  const previewBodyFile = path.join(root, 'public', previewSkin.body_b);
+  const previewArmMaskFile = runtime.armMasks?.body_b ? path.join(root, 'public', runtime.armMasks.body_b) : null;
+  const previewHideBaseArms = Boolean(previewOutfit.hideBaseArms);
+  const previewOutfitBackFile = previewOutfit.body_b_back ? path.join(root, 'public', previewOutfit.body_b_back) : null;
+  const previewFrontMaxX = runtime.armMasks?.frontMaxX;
+  const previewFrontW = previewFrontMaxX === undefined
+    ? OUT_W
+    : Math.max(0, Math.min(OUT_W, Math.round(previewFrontMaxX)));
+
+  const previewBodyLayer = previewHideBaseArms && previewArmMaskFile
+    ? await sharp(previewBodyFile).ensureAlpha().composite([{ input: previewArmMaskFile, blend: 'dest-out' }]).png().toBuffer()
+    : previewBodyFile;
+
+  let previewBodyArmsLayer = null;
+  if (previewOutfitBackFile && !previewHideBaseArms && previewArmMaskFile && previewFrontW > 0) {
+    const bodySlice = await sharp(previewBodyFile)
+      .ensureAlpha()
+      .extract({ left: 0, top: 0, width: previewFrontW, height: OUT_H })
+      .png()
+      .toBuffer();
+    const maskSlice = await sharp(previewArmMaskFile)
+      .ensureAlpha()
+      .extract({ left: 0, top: 0, width: previewFrontW, height: OUT_H })
+      .png()
+      .toBuffer();
+    let armsPipe = sharp(bodySlice)
+      .ensureAlpha()
+      .composite([{ input: maskSlice, blend: 'dest-in' }]);
+    if (previewFrontW < OUT_W) {
+      armsPipe = armsPipe.extend({
+        right: OUT_W - previewFrontW,
+        background: { r: 0, g: 0, b: 0, alpha: 0 },
+      });
+    }
+    previewBodyArmsLayer = await armsPipe.png().toBuffer();
+  }
+
   const demoLayers = [
     previewHw.back_path ? path.join(root, 'public', previewHw.back_path) : null,
     previewHair.back_path ? path.join(root, 'public', previewHair.back_path) : null,
-    path.join(root, 'public', previewSkin.body_b),
-    path.join(root, 'public', previewShoe.body_b),
+    previewBodyLayer,
+    !previewShoe.overOutfit ? path.join(root, 'public', previewShoe.body_b) : null,
+    previewOutfitBackFile,
+    previewBodyArmsLayer,
     path.join(root, 'public', previewOutfit.body_b),
+    previewShoe.overOutfit ? path.join(root, 'public', previewShoe.body_b) : null,
     path.join(root, 'public', previewEyes.expressions.smile),
     path.join(root, 'public', previewHair.path),
     path.join(root, 'public', previewHw.path),
