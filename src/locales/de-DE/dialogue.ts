@@ -144,6 +144,12 @@ export default {
           'Küche und Esstisch: null. Besucher können sich nicht mit Strom sättigen.',
         ],
       },
+      // 用途：合格房屋进入室内时，穗序迎宾鞠躬时头顶需求款式欢迎气泡，随机抽取（单行头顶气泡，13px 字）｜上限：全角 12／半角 22
+      houseWelcome: [
+        'Willkommen zu Hause.',
+        'Haus bereit. Willkommen.',
+        'Alles optimal. Tritt ein.',
+      ],
     },
     male: {
       // 用途：衡尺有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -277,6 +283,12 @@ export default {
           'Küchenmodule: null. Gäste lassen sich leider nicht per Kabel aufladen.',
         ],
       },
+      // 用途：合格房屋进入室内时，衡尺迎宾鞠躬时头顶需求款式欢迎气泡，随机抽取（单行头顶气泡，13px 字）｜上限：全角 12／半角 22
+      houseWelcome: [
+        'Willkommen zurück.',
+        'Prüfung normal. Tritt ein.',
+        'Haus sauber. Bitte herein.',
+      ],
     },
   },
   tasks: {

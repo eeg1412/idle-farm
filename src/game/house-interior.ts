@@ -625,3 +625,67 @@ export function setHouseRoofColor(
   };
   return true;
 }
+
+export type HouseQualification = {
+  readonly qualified: boolean,
+  readonly everyRoomLit: boolean,
+  readonly hasBed: boolean,
+  readonly hasToilet: boolean,
+  readonly hasBath: boolean,
+  readonly hasStove: boolean,
+  readonly hasDiningTable: boolean,
+  readonly unlitRoomIds: readonly string[],
+};
+
+export function evaluateHouseQualification(
+  layout: HouseLayoutDef,
+  interior: HouseInterior | undefined,
+): HouseQualification {
+  const litRoomIds = new Set<string>();
+  let hasBed = false;
+  let hasToilet = false;
+  let hasBath = false;
+  let hasStove = false;
+  let hasDiningTable = false;
+
+  const furniture = Array.isArray(interior?.furniture) ? interior.furniture : [];
+  for (const placed of furniture) {
+    if (!placed || typeof placed.id !== 'string' || !Object.hasOwn(furnitureById, placed.id)) continue;
+    const def = furnitureById[placed.id];
+    if (def.sub === 'bedroomBed') hasBed = true;
+    else if (def.sub === 'toiletFixture') hasToilet = true;
+    else if (def.sub === 'bathroomTub') hasBath = true;
+    else if (def.sub === 'kitchenCounter') hasStove = true;
+    else if (def.sub === 'kitchenDining') hasDiningTable = true;
+
+    if (Boolean(def.light)) {
+      const room = roomAtCell(layout, placed.x, placed.z);
+      if (room) litRoomIds.add(room.id);
+    }
+  }
+
+  const unlitRoomIds: string[] = [];
+  for (const room of layout.rooms) {
+    if (!litRoomIds.has(room.id)) unlitRoomIds.push(room.id);
+  }
+  const everyRoomLit = layout.rooms.length > 0 && unlitRoomIds.length === 0;
+  const qualified = everyRoomLit && hasBed && hasToilet && hasBath && hasStove && hasDiningTable;
+
+  return {
+    qualified,
+    everyRoomLit,
+    hasBed,
+    hasToilet,
+    hasBath,
+    hasStove,
+    hasDiningTable,
+    unlitRoomIds,
+  };
+}
+
+export function isQualifiedHouse(
+  layout: HouseLayoutDef,
+  interior: HouseInterior | undefined,
+): boolean {
+  return evaluateHouseQualification(layout, interior).qualified;
+}

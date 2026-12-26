@@ -144,6 +144,12 @@ export default {
           'Kitchen and dining count: zero. Visitors cannot subsist on battery power.',
         ],
       },
+      // 用途：合格房屋进入室内时，穗序迎宾鞠躬时头顶需求款式欢迎气泡，随机抽取（单行头顶气泡，13px 字）｜上限：全角 12／半角 22
+      houseWelcome: [
+        'Welcome home, Owner.',
+        'House ready. Welcome back.',
+        'All in order. Step inside.',
+      ],
     },
     male: {
       // 用途：衡尺有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -277,6 +283,12 @@ export default {
           'Food-prep modules: zero. Visitors cannot plug in for dinner.',
         ],
       },
+      // 用途：合格房屋进入室内时，衡尺迎宾鞠躬时头顶需求款式欢迎气泡，随机抽取（单行头顶气泡，13px 字）｜上限：全角 12／半角 22
+      houseWelcome: [
+        'Welcome back, Owner.',
+        'Checks passed. Come in.',
+        'Rooms tidy. Step inside.',
+      ],
     },
   },
   tasks: {
