@@ -36,6 +36,9 @@ export function gameHash(route) {
   if (route.mahjong) {
     return '#/mahjong';
   }
+  if (route.boardGame) {
+    return '#/boardgame';
+  }
   if (Number.isSafeInteger(route.house) && route.house > 0) {
     const params = new URLSearchParams();
     params.set('house', String(route.house));
@@ -58,6 +61,9 @@ export function parseGameHash(hash) {
   const params = new URLSearchParams(query);
   if (slug === 'mahjong') {
     return { page: '庄园', tab: undefined, id: undefined, mahjong: true };
+  }
+  if (slug === 'boardgame') {
+    return { page: '庄园', tab: undefined, id: undefined, boardGame: true };
   }
   if (slug === 'house') {
     const raw = params.get('house') ?? '';
@@ -107,9 +113,10 @@ export function gameHistory(browser) {
     },
     write(route, modal, replace = false, scroll = 0, context) {
       const hash = gameHash(route);
-      // Switching tabs replaces the page entry. Keep dialog, house and mahjong entries layered.
+      // Switching tabs replaces the page entry. Keep dialog, house, mahjong and boardGame entries layered.
       if (!modal && !active?.modal && !route.dialog && !active?.route.dialog &&
           !route.house && !active?.route.house && !route.mahjong && !active?.route.mahjong &&
+          !route.boardGame && !active?.route.boardGame &&
           (route.page === '研究' || route.page === '行脚商' || route.page === '任务' || route.page === '成就') &&
           active?.route.page === route.page &&
           route.tab !== active.route.tab) replace = true;

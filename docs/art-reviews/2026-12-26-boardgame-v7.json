@@ -1,0 +1,826 @@
+{
+  "note": "证据图仅本地保存",
+  "tag": "2026-12-26-boardgame-v7",
+  "command": "node scripts/render-ui.mjs scripts/ui-scenes/boardgame-club.mjs --tag 2026-12-26-boardgame-v7 --locales zh-CN",
+  "source": {
+    "head": "aedeae6af992f42064583efe6e470b0faa247172",
+    "dirty": true
+  },
+  "backend": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "deviceScaleFactor": 2,
+  "graphics": "low",
+  "limits": "本机无头 Chrome 实际运行画面。overflow 为文字越界线索，不作判定；settled 为 false 时画面仍在变化，为 null 时未等待稳定。",
+  "images": [
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/320x693-zh-CN-01-lobby.png",
+      "sha256": "c1ff1231e1eaadd47eb6855eb945894e7a4a404cb70a51551458dfdaed8ecbdf",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "01-lobby",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:09:54.665Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/320x693-zh-CN-02-rules-modal.png",
+      "sha256": "f44fb5a9065b0e28396fc43d42938a2410bac22684d44c5f033cdf77817273c7",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "02-rules-modal",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:09:56.796Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/320x693-zh-CN-03-opponent-picker.png",
+      "sha256": "8ab407898ae603cd1b1d07f86f57d036a75136013d5a57440da7c8ca3dae6205",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "03-opponent-picker",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:09:59.387Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/320x693-zh-CN-04-ludo-table.png",
+      "sha256": "5981cd94a627d23c518d7d0cd15297350f1520347ea779cbc12c0011ff331fea",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "04-ludo-table",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:10:04.441Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/320x693-zh-CN-05-ludo-rotated.png",
+      "sha256": "6128173604c73a9f4c61d45eeb3f024d350ced42f690fc79b15014e25087224a",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 693,
+        "height": 320
+      },
+      "name": "05-ludo-rotated",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:10:06.868Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/320x693-zh-CN-06-quit-confirm.png",
+      "sha256": "f67798fcfa070f402021341ddd69ec9c8eff877309f0b0aa2695e1a5372af097",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "06-quit-confirm",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:10:09.390Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/320x693-zh-CN-07-final-result.png",
+      "sha256": "e522b687393cadc51852d01d0a7bc29c0c0dc4f3d8e8572a8633992b1b0fb449",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "07-final-result",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:10:14.339Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/320x693-zh-CN-08-map-multi-games.png",
+      "sha256": "d62808ef6c08015992a0bc0c5d204af24c409f54a4041b255b3c1c103c9bea14",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "08-map-multi-games",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-26T12:10:27.072Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/320x693-zh-CN-09-map-multi-modal.png",
+      "sha256": "8beefd54a5f4e6008e2ce9d474725ef7b527bec18f89352275e4a845c118ca33",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "09-map-multi-modal",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-26T12:10:31.581Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/390x844-zh-CN-01-lobby.png",
+      "sha256": "d8cea0377e7ca45866bea3a24c5781cb59d3dbfa4b47c96899931e1cb8875f28",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "01-lobby",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:10:50.171Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/390x844-zh-CN-02-rules-modal.png",
+      "sha256": "72726776a28d1c92d540e30e415d9152bec0700f57c30d8500f39d19c9f07cc2",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "02-rules-modal",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:10:52.092Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/390x844-zh-CN-03-opponent-picker.png",
+      "sha256": "db99b78bf2769050d39c4b1f5b4d98e5a45af751f8ddf0364a7e4d7a16818b48",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "03-opponent-picker",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:10:54.930Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/390x844-zh-CN-04-ludo-table.png",
+      "sha256": "da9d1c8212cdcc66746c9b72809ba44ac317e6f371396fcbb2a45f92c51850e6",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "04-ludo-table",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:11:00.397Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/390x844-zh-CN-05-ludo-rotated.png",
+      "sha256": "3197c962aa2d08f16c67add8367548422e21763af8b46aca0ba90673e639603e",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "05-ludo-rotated",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:11:02.900Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/390x844-zh-CN-06-quit-confirm.png",
+      "sha256": "cd9dc897b92708632675706cf62abd1d9154bd7b0e71e815346d1fdad00830c4",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "06-quit-confirm",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:11:05.479Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/390x844-zh-CN-07-final-result.png",
+      "sha256": "196765e4fc423b0f85f63ff7cba00d97891db8fd5544b75e2c1372a7e3b33bf9",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "07-final-result",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:11:10.983Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/390x844-zh-CN-08-map-multi-games.png",
+      "sha256": "8e909005a2106b6b4382cd93bfb5074bca9d1580d34bfce6d0fec5c9d838881d",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "08-map-multi-games",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-26T12:11:23.889Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/390x844-zh-CN-09-map-multi-modal.png",
+      "sha256": "4ba34d4a9ed2bbaa59bb0ae7f7d595f602415771b068f66936f4e513ee64c2e3",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "09-map-multi-modal",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-26T12:11:30.361Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/480x1040-zh-CN-01-lobby.png",
+      "sha256": "8724dc6d329107b0adfc95c05c977abc8afeb545b63b08befe49ea1406394792",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "01-lobby",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:11:49.936Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/480x1040-zh-CN-02-rules-modal.png",
+      "sha256": "5f513f0acbd2a88e243b735a6b422ad3075ef7cd428492870907939b3e9fe728",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "02-rules-modal",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:11:51.914Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/480x1040-zh-CN-03-opponent-picker.png",
+      "sha256": "2009641c230257089e3a2758f2cf8f117a9a5069c3f1cb0ab44344a298694a2b",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "03-opponent-picker",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:11:55.310Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/480x1040-zh-CN-04-ludo-table.png",
+      "sha256": "dac45a28951d8e02d445fe6691df136e1f2fb6d560606c80fe239a2977b5e03e",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "04-ludo-table",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:12:01.161Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/480x1040-zh-CN-05-ludo-rotated.png",
+      "sha256": "df00a71a160289c932e4b91add7afdf254a00b04554d904e013470be0983d10a",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1040,
+        "height": 480
+      },
+      "name": "05-ludo-rotated",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:12:03.781Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/480x1040-zh-CN-06-quit-confirm.png",
+      "sha256": "fe1235e0301c0f2e432f4f5e622b9e44890719d3f10cec99cf61a897ffd54450",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "06-quit-confirm",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:12:06.327Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/480x1040-zh-CN-07-final-result.png",
+      "sha256": "c05833a7f9c4c9225321d6a138ddde86e853553933b4989435363fd4aa019fb4",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "07-final-result",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:12:12.094Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/480x1040-zh-CN-08-map-multi-games.png",
+      "sha256": "78d3753e350eaf9ef20204c89afd46520e87a83c631ee5f7d00478690ac3b8a3",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "08-map-multi-games",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-26T12:12:32.683Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/480x1040-zh-CN-09-map-multi-modal.png",
+      "sha256": "bd1428fa7679f9ce37aa99a820ec513a0d601ad4908a911ce7ee568c6a0a3583",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "09-map-multi-modal",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-26T12:12:38.740Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/667x375-zh-CN-01-lobby.png",
+      "sha256": "edf08f5f4d2821ea8d5eedbc1a716fa0549bc5570eb02c038703b02f1ea37f50",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "01-lobby",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:12:56.645Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/667x375-zh-CN-02-rules-modal.png",
+      "sha256": "9a86aaa818facf30dcfd3dc7858897b77682d1fd04d54b0557f70e7e8aeb9325",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "02-rules-modal",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:12:58.725Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/667x375-zh-CN-03-opponent-picker.png",
+      "sha256": "9cfdc63216d2604ec72d8b61ddc6154c5e5d82d749d7ff1f99c5b868fc225363",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "03-opponent-picker",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:13:01.731Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/667x375-zh-CN-04-ludo-table.png",
+      "sha256": "8514fc5dfe867dee6b263c635631e9c957185c98030f875ba9a53e99900dc95e",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "04-ludo-table",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:13:06.993Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/667x375-zh-CN-05-ludo-rotated.png",
+      "sha256": "b021c0c9e523ef2508d102d06fe5e0f3e6d4bc13b379e8d70895d04c90fb2841",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 375,
+        "height": 667
+      },
+      "name": "05-ludo-rotated",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:13:09.446Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/667x375-zh-CN-06-quit-confirm.png",
+      "sha256": "a2a454df346ce23f244502e28acb14ae106ce0acd872db5f98b75c696110e606",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "06-quit-confirm",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:13:12.627Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/667x375-zh-CN-07-final-result.png",
+      "sha256": "68ad551666351a17fb1d58d6fb0091e6110aa726958df6b5ba736322731be5ad",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "07-final-result",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:13:18.197Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/667x375-zh-CN-08-map-multi-games.png",
+      "sha256": "a83cab6d69313ca610add5fd10202e559d5adc64cefd407a8e2e0e8ac3f967b7",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "08-map-multi-games",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-26T12:13:34.674Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/667x375-zh-CN-09-map-multi-modal.png",
+      "sha256": "e59ac2a50c85124bfb905fb4de07af2f23fe0eaa41fc2b491222d695def919c5",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "09-map-multi-modal",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-26T12:13:40.199Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/844x390-zh-CN-01-lobby.png",
+      "sha256": "7bbcbbb8c09d482944f496142bb457d7b6c2e98aa7881aa9c983d28fd1547650",
+      "view": "844x390",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "01-lobby",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:13:58.952Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/844x390-zh-CN-02-rules-modal.png",
+      "sha256": "fe0d46d71efda57610ec0bb7745033cee13ea26149ad3e2186dc7dcce92e7d20",
+      "view": "844x390",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "02-rules-modal",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:14:01.380Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/844x390-zh-CN-03-opponent-picker.png",
+      "sha256": "bdeb8c36e035715670a9b8a6e73e4ce8be201462dff1ff9d05634c697388d5b2",
+      "view": "844x390",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "03-opponent-picker",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:14:04.195Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/844x390-zh-CN-04-ludo-table.png",
+      "sha256": "57985aa8e4e96982563512321af69de59e3a75a08ce613c683f265293ed7a812",
+      "view": "844x390",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "04-ludo-table",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:14:09.579Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/844x390-zh-CN-05-ludo-rotated.png",
+      "sha256": "9727b6e52b7d47258df821f97dcca079596827a6b1a6f1ce29f490fa1872b309",
+      "view": "844x390",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "05-ludo-rotated",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:14:12.084Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/844x390-zh-CN-06-quit-confirm.png",
+      "sha256": "c6549cb5c4f640236c6bdd0d00e0466abb6dba361b75a3e5f8b78d2ffdf05046",
+      "view": "844x390",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "06-quit-confirm",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:14:15.362Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/844x390-zh-CN-07-final-result.png",
+      "sha256": "037d79d42b72657b36aee1b9fd366b82bb04daca13a091334113c0160da4bca3",
+      "view": "844x390",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "07-final-result",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:14:20.549Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/844x390-zh-CN-08-map-multi-games.png",
+      "sha256": "755287543199acc16913ee87c1d73529cb2c76b376cc1466af6c69bd86dc40d7",
+      "view": "844x390",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "08-map-multi-games",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-26T12:14:39.329Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/844x390-zh-CN-09-map-multi-modal.png",
+      "sha256": "16822b712a37a2276521ba9f388b4dc290bfc01cb1b2c79da5d893a102bcee44",
+      "view": "844x390",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "09-map-multi-modal",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-26T12:14:45.712Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/1280x720-zh-CN-01-lobby.png",
+      "sha256": "922a8bdf9892ba6d218859a628a2aaffa789b7fd071893683d2b08055c1ed6b8",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "01-lobby",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:15:12.441Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/1280x720-zh-CN-02-rules-modal.png",
+      "sha256": "cdcfe16c4fa0dee4745228612dc5b49be641d9e2f7f14e41c31d7fdfecf05a66",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "02-rules-modal",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:15:14.728Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/1280x720-zh-CN-03-opponent-picker.png",
+      "sha256": "21a3c621c697b9ef59fb560ff9ab44a0dd90a7549d851b58a2732b115390bf82",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "03-opponent-picker",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:15:19.321Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/1280x720-zh-CN-04-ludo-table.png",
+      "sha256": "863c527ad9f211038691a4125673b72edef80deb824c2db2b9f4c069e24ff354",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "04-ludo-table",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:15:25.714Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/1280x720-zh-CN-05-ludo-rotated.png",
+      "sha256": "a2525f3817d916decfa9f5f8ef6583ceb7b99f735bfb8dce4561206755fbb0a2",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 720,
+        "height": 1280
+      },
+      "name": "05-ludo-rotated",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:15:28.555Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/1280x720-zh-CN-06-quit-confirm.png",
+      "sha256": "aac4050c5f2d96ab9157368788b6aa90ddf5b6aeea0869f5bac3930045fee8c3",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "06-quit-confirm",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:15:32.108Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/1280x720-zh-CN-07-final-result.png",
+      "sha256": "d9b45f070dbf1c6c4c408d08c50cf9add8553bcc48a157e2858764eb7255e1df",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "07-final-result",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-26T12:15:39.055Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/1280x720-zh-CN-08-map-multi-games.png",
+      "sha256": "b91d41d0983c2b6c1ff452df16ab3d6f8acb1d5e48d5aa1812e03301c3884f22",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "08-map-multi-games",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-26T12:16:04.890Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-boardgame-v7/1280x720-zh-CN-09-map-multi-modal.png",
+      "sha256": "5fd3442e12f38ac0f873510c9fa1a90139785c6d01b525320e8d7bae0d6bb1d1",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "09-map-multi-modal",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-26T12:16:12.512Z",
+      "settled": true,
+      "overflow": []
+    }
+  ],
+  "errors": []
+}

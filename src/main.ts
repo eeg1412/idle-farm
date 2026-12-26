@@ -22,6 +22,9 @@ import {
 import {
   startMahjongMatch, saveMahjongMatch, completeMahjongMatch, abandonMahjongMatch,
 } from './game/mahjong/save.ts';
+import {
+  startBoardGameMatch, saveBoardGameMatch, completeBoardGameMatch, abandonBoardGameMatch,
+} from './game/boardgame/save.ts';
 import { applyOrderLines } from './game/order-plan.ts';
 import { applyAutoLines, validAutoPlanSettings } from './game/auto-plan.ts';
 import {
@@ -164,6 +167,10 @@ const actions: any = {
   saveMahjongMatch,
   completeMahjongMatch,
   abandonMahjongMatch,
+  startBoardGameMatch,
+  saveBoardGameMatch,
+  completeBoardGameMatch,
+  abandonBoardGameMatch,
   giftManager, giftAllManagers, claimManagerGift, claimAllManagerGifts, switchManagerAppearance,
   useCapsules, claimTaskCapsules, rushOrder, rushChallengeCooldown, applyOrderLines, applyAutoLines, completeIntro,
   updateManorProfile, claimEstateSurprise,

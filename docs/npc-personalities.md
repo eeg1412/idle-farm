@@ -151,18 +151,22 @@
 
 ## 麻将馆牌风、难度与新增角色检查项
 
-麻将馆牌桌的对手池由全部 `managerIds` 对应岗位的当前已选角色构成，各岗位性别读取 `world.managers.roles[role].gender`（未记录时取 `managerDefaultGenders[role]`）。
+麻将馆与桌游社的对手池均由全部 `managerIds` 对应岗位的当前已选角色构成，各岗位性别读取 `world.managers.roles[role].gender`（未记录时取 `managerDefaultGenders[role]`）。
 
-牌桌角色配置使用 6 种牌风与 4 档难度：
+麻将馆牌桌角色配置使用 6 种牌风与 4 档难度：
 
 - **6 种牌风（`MahjongStyleId`）**：`riichiAttack`、`openSpeed`、`ironDefense`、`bigHand`、`balanced`、`scientific`。
 - **4 档难度（`MahjongDifficulty`）**：`1`、`2`、`3`、`4`。
 
-当前全部 15 个岗位 × 2 种性别（共 30 名角色，含商业管理 `commerce` 蜜可／克洛与机器人 `robot` 穗序／衡尺）的牌风与难度已穷举登记于 `src/game/mahjong/characters.ts` 的 `MAHJONG_CHARACTER_PROFILES`。
+桌游社飞行棋角色配置不设 AI 难度档位、界面不显示难度信息，后台按角色性格分配 3 种隐性选子倾向：`aggressive`、`cautious`、`balanced`。
+
+当前全部 15 个岗位 × 2 种性别（共 30 名角色，含商业管理 `commerce` 蜜可／克洛与机器人 `robot` 穗序／衡尺）的麻将馆牌风与难度已穷举登记于 `src/game/mahjong/characters.ts` 的 `MAHJONG_CHARACTER_PROFILES`，飞行棋隐性选子倾向已穷举登记于 `src/game/boardgame/characters.ts` 的 `LUDO_CHARACTER_PROFILES`。
 
 ### 新增角色岗位必检项
 
-后续新增任何管理员或角色岗位时，必须同步完成以下两项登记：
+后续新增任何管理员或角色岗位时，必须同步完成以下四项登记：
 
 1. 在 `src/game/mahjong/characters.ts` 的 `MAHJONG_CHARACTER_PROFILES` 中同时登记该岗位的 `female` 与 `male` 两项 `MahjongCharacterProfile`（类型按 `ManagerRoleId` 强校验）。
-2. 在全部已支持语言包的 `src/locales/<code>/mahjong.ts` 中补齐 `lines.<role>.{female,male}.{greet,riichi,call,calledChi,calledPon,calledKan,reactAnkan,reactKita,reactRiichi,win,dealIn,matchWin}`。人类角色台词遵守 [farm-character-dialogue](../.agents/skills/farm-character-dialogue/SKILL.md)，机器人角色保持机械口吻。
+2. 在全部 12 语种的 `src/locales/<code>/mahjong.ts` 中补齐 `lines.<role>.{female,male}.{greet,riichi,call,calledChi,calledPon,calledKan,reactAnkan,reactKita,reactRiichi,win,dealIn,matchWin}`。人类角色台词遵守 [farm-character-dialogue](../.agents/skills/farm-character-dialogue/SKILL.md)，机器人角色保持机械口吻。
+3. 在 `src/game/boardgame/characters.ts` 的 `LUDO_CHARACTER_PROFILES` 中同时登记该岗位的 `female` 与 `male` 两项飞行棋隐性选子倾向配置（`aggressive`／`cautious`／`balanced`）。
+4. 在全部 12 语种的 `src/locales/<code>/boardgame.ts` 中补齐该岗位 `female` 与 `male` 两套形象的 8 类飞行棋情境台词（`greet`、`rollSix`、`takeoff`、`shortcut`、`bumpAttack`、`bumped`、`arrive`、`matchWin`）。人类角色台词遵守 [farm-character-dialogue](../.agents/skills/farm-character-dialogue/SKILL.md)，机器人角色保持机械口吻。

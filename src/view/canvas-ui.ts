@@ -9,6 +9,7 @@ import { countDecorations, decorationAtLimit, decorationQuote } from '../game/de
 import { defaultHouseRoofColor, isHouseKind, resolveHouseRoofColor, type HouseKind, type HouseRoofColorId } from '../game/house-catalog.ts';
 import { isEntertainmentKind } from '../game/entertainment-catalog.ts';
 import { mahjongActiveMatch } from '../game/mahjong/index.ts';
+import { boardGameActiveMatch } from '../game/boardgame/index.ts';
 import { isShopKind, shopDefinitions, shopKinds } from '../game/shop-catalog.ts';
 import { getHouseInterior, HOUSE_NAME_MAX_WEIGHT, houseNameWeight, normalizeHouseName, truncateByWeight } from '../game/house-interior.ts';
 import {
@@ -88,6 +89,7 @@ import {
 } from './management-pages.ts';
 import type { HouseInteriorController } from './house-interior-ui.ts';
 import type { MahjongParlorController } from './mahjong-parlor-ui.ts';
+import type { BoardGameClubController } from './boardgame-club-ui.ts';
 import { drawHouseRoofColorSwatches, HOUSE_ROOF_COLOR_PANEL_HEIGHT, mountMapBottomPanel } from './house-roof-color-panel.ts';
 
 declare const __DEV_TEST_MODE__: boolean;
@@ -136,6 +138,8 @@ const uiIconKeys = new Set([...Object.keys(drawnIcons), ...techIconPaths.keys(),
   'house-wall-full', 'house-wall-half', 'house-wall-low', 'house-reset-view',
   'house-light-on', 'house-light-off', 'house-apply-all',
   'mahjong-sign', 'mahjong-rules', 'mahjong-shuffle', 'mahjong-riichi', 'mahjong-trophy', 'mahjong-abandon',
+  'boardgame-sign', 'entertainment-hub', 'boardgame-rules', 'boardgame-dice', 'boardgame-ludo',
+  'boardgame-abandon', 'boardgame-trophy', 'boardgame-coming-soon',
   'owner-edit', 'owner-random', 'owner-none', 'owner-estate', 'owner-person', 'hud-medallion', 'hud-plaque', 'hud-flourish',
   ...Object.values(menuIcons), ...shopKinds.map((kind) => shopDefinitions[kind].icon), ...objectiveIconKeys, 'menu-language', 'menu-save', 'task-surprise',
   'nav-catalog', 'facility-field', 'facility-empty-field',
@@ -247,6 +251,9 @@ export function runtimeAssetPaths() {
   add('art/mahjong/brush-splash-red.webp');
   add('art/mahjong/han-medallion.webp');
   add('art/mahjong/action-seal.webp');
+  add('art/boardgame/club-bg.webp');
+  add('art/boardgame/table-wood.webp');
+  add('art/boardgame/dice-pad.webp');
   for (const role of managerIds) {
     for (const gender of managerGenders) add(mahjongFullPortraitPath(role, gender));
   }
@@ -662,6 +669,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let mahjongOpening = false;
   let pendingMahjongRoute = false;
   const mahjongRoutePending = () => pendingMahjongRoute || mahjongOpening;
+  let activeBoardGame: { instanceId?: number; layer: Container; controller: BoardGameClubController } | undefined;
+  let boardGameOpenRequest = 0;
+  let boardGameOpening = false;
+  let pendingBoardGameRoute = false;
+  const boardGameRoutePending = () => pendingBoardGameRoute || boardGameOpening;
   let releaseIdleHousePreviews: (() => void) | undefined;
   let sceneResumePending = false;
   const sceneReady = () => !document.hidden && !sceneResumePending;
@@ -848,7 +860,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     palette,
     markDirty,
     canInteract: () => !!world && !document.hidden && !openingBlocked() && !status?.busy && !waiting &&
-      !centerInput.active && !centerConfirm.active && intro?.stage !== 'profileWelcome',
+      !centerInput.active && !centerConfirm.active && !activeGamesModal.active && intro?.stage !== 'profileWelcome',
     onOpen() {
       if (closeHouseRoofColor(false)) requestRender();
       coast = null;
@@ -856,7 +868,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       ensureConfirmEntry();
     },
     onClosed() {
-      if (!centerConfirm.active && !centerInput.active) releaseConfirmEntry();
+      if (!centerConfirm.active && !centerInput.active && !activeGamesModal.active) releaseConfirmEntry();
       root.eventMode = offlineOpening || harborOpening || centerModalActive() ? 'none' : 'static';
       flushDeferredOffline();
     },
@@ -878,7 +890,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       app.canvas.focus?.({ preventScroll: true });
     },
     onClosing() {
-      if (!centerInput.active && !manorProfileModal.active) releaseConfirmEntry();
+      if (!centerInput.active && !manorProfileModal.active && !activeGamesModal.active) releaseConfirmEntry();
     },
     onClosed() {
       root.eventMode = offlineOpening || harborOpening || centerModalActive() ? 'none' : 'static';
@@ -900,14 +912,315 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       ensureConfirmEntry();
     },
     onClosing() {
-      if (!centerConfirm.active && !manorProfileModal.active) releaseConfirmEntry();
+      if (!centerConfirm.active && !manorProfileModal.active && !activeGamesModal.active) releaseConfirmEntry();
     },
     onClosed() {
       root.eventMode = offlineOpening || harborOpening || centerModalActive() ? 'none' : 'static';
       flushDeferredOffline();
     },
   });
-  const centerModalActive = () => centerConfirm.active || centerInput.active || manorProfileModal.active;
+  type ActiveGameEntry = {
+    kind: 'mahjongParlor' | 'boardGameClub';
+    icon: string;
+    shortLabel: string;
+    title: string;
+    open: () => void;
+  };
+  function collectActiveGames(w = world): ActiveGameEntry[] {
+    if (!w) return [];
+    const list: ActiveGameEntry[] = [];
+    if (mahjongActiveMatch(w)) {
+      const parlor = w.decorations?.find((d) => d.kind === 'mahjongParlor');
+      if (parlor) {
+        list.push({
+          kind: 'mahjongParlor',
+          icon: 'mahjong-sign',
+          shortLabel: t('harbor.mahjongEntry'),
+          title: t('harbor.mahjongParlor'),
+          open: () => { void openMahjongParlor(parlor); },
+        });
+      }
+    }
+    if (boardGameActiveMatch(w)) {
+      const club = w.decorations?.find((d) => d.kind === 'boardGameClub');
+      if (club) {
+        list.push({
+          kind: 'boardGameClub',
+          icon: 'boardgame-sign',
+          shortLabel: t('harbor.boardGameEntry'),
+          title: t('harbor.boardGameClub'),
+          open: () => { void openBoardGameClub(club); },
+        });
+      }
+    }
+    return list;
+  }
+  const activeGamesModal = (() => {
+    const layer = app.stage.addChild(new Container({ label: 'active-games-modal' }));
+    layer.visible = false;
+    layer.eventMode = 'static';
+    const fadeMs = 150;
+    let modalLayout: any;
+    let open = false;
+    let closing = false;
+    let started = 0;
+    let fromAlpha = 0;
+    let focus = -1;
+    let entries: ActiveGameEntry[] = [];
+
+    const canInteract = () => !!world && !document.hidden && !openingBlocked() && !status?.busy && !waiting &&
+      !centerConfirm.active && !centerInput.active && !manorProfileModal.active;
+
+    function clear() {
+      if (layer.destroyed) return;
+      for (const child of layer.removeChildren()) child.destroy({ children: true });
+    }
+
+    function draw() {
+      if (!open || !modalLayout || layer.destroyed) return;
+      clear();
+      const { x, y, scale: s, inset } = modalLayout;
+      const width = modalLayout.width / s;
+      const height = modalLayout.height / s;
+      layer.position.set(x, y);
+      layer.scale.set(s);
+      layer.hitArea = new Rectangle(0, 0, width, height);
+      const backdrop = panel(layer, 0, 0, width, height, { color: 0x000000, alpha: 0.48 }, null, 0);
+      backdrop.eventMode = 'static';
+      backdrop.hitArea = new Rectangle(0, 0, width, height);
+      backdrop.on('pointertap', () => {
+        if (canInteract()) cancel();
+      });
+
+      const availableWidth = width - inset.left - inset.right;
+      const availableHeight = height - inset.top - inset.bottom;
+      const w = Math.min(372, Math.max(220, availableWidth - 32));
+      const padX = 16;
+      const padTop = 64;
+      const padBottom = 18;
+      const rowH = 62;
+      const rowGap = 10;
+      const h = padTop + entries.length * rowH + Math.max(0, entries.length - 1) * rowGap + padBottom;
+      const ratio = Math.min(1, availableWidth / w, availableHeight / h);
+
+      const card = layer.addChild(new Container());
+      card.scale.set(ratio);
+      card.position.set(
+        inset.left + (availableWidth - w * ratio) / 2,
+        inset.top + (availableHeight - h * ratio) / 2,
+      );
+      const base = panel(card, 0, 0, w, h, palette.card, palette.border, 14);
+      base.eventMode = 'static';
+      base.hitArea = new Rectangle(0, 0, w, h);
+      base.on('pointertap', (event) => event.stopPropagation());
+
+      panel(card, 0, 0, w, 48, palette.green, null, 14);
+      panel(card, 0, 32, w, 16, palette.green, null, 0);
+      const title = textNode(card, t('harbor.activeGamesTitle'), 48, 0, Math.max(40, w - 96), {
+        size: 20, weight: '850', color: 0xffffff, wrap: false, fit: true, align: 'center',
+      });
+      title.y = (48 - title.height) / 2;
+
+      const closeSize = 32;
+      const closeX = w - closeSize - 10;
+      const closeY = (48 - closeSize) / 2;
+      const closeBtn = panel(card, closeX, closeY, closeSize, closeSize, palette.pale, palette.border, 9);
+      closeBtn.label = t('common.close');
+      closeBtn.hitArea = new Rectangle(closeX, closeY, closeSize, closeSize);
+      closeBtn.eventMode = 'static';
+      closeBtn.cursor = 'pointer';
+      closeBtn.on('pointertap', (event) => {
+        event.stopPropagation();
+        if (canInteract()) cancel();
+      });
+      drawPixelIcon(card, drawnIcons.close, closeX + 7, closeY + 7, 18, 18);
+
+      const rowW = w - padX * 2;
+      const btnW = Math.min(92, Math.max(68, Math.floor(rowW * 0.28)));
+      const btnH = 38;
+      const iconSize = 36;
+      entries.forEach((entry, index) => {
+        const rowY = padTop + index * (rowH + rowGap);
+        if (focus === index) {
+          panel(card, padX - 3, rowY - 3, rowW + 6, rowH + 6, palette.ink, null, 15);
+        }
+        const rowHit = panel(card, padX, rowY, rowW, rowH, palette.pale, palette.border, 12);
+        rowHit.label = entry.title;
+        rowHit.hitArea = new Rectangle(padX, rowY, rowW, rowH);
+        rowHit.eventMode = 'static';
+        rowHit.cursor = 'pointer';
+        rowHit.on('pointertap', (event) => {
+          event.stopPropagation();
+          select(entry);
+        });
+
+        const iconX = padX + 12;
+        const iconY = rowY + (rowH - iconSize) / 2;
+        const iconPath = imageAssetPath(entry.icon);
+        if (iconPath) {
+          const url = assetUrl(iconPath);
+          touchImage(url, 'icon');
+          const tex = textures.get(url);
+          if (tex && !tex.destroyed) {
+            const spr = new Sprite(tex);
+            const factor = Math.min(iconSize / Math.max(1, tex.width), iconSize / Math.max(1, tex.height));
+            spr.scale.set(factor);
+            spr.position.set(
+              iconX + (iconSize - tex.width * factor) / 2,
+              iconY + (iconSize - tex.height * factor) / 2,
+            );
+            spr.eventMode = 'none';
+            card.addChild(spr);
+          } else if (!failedImages.has(url)) {
+            void loadImage(url, false).then((asset) => {
+              if (asset && open && !closing && !layer.destroyed) draw();
+            });
+          }
+        }
+
+        const btnX = padX + rowW - 10 - btnW;
+        const btnY = rowY + (rowH - btnH) / 2;
+        panel(card, btnX, btnY + 2, btnW, btnH - 2, 0xb77919, null, 11);
+        panel(card, btnX, btnY, btnW, btnH - 3, palette.gold, 0xd69a24, 11);
+        panel(card, btnX + 1.5, btnY + 1, btnW - 3, btnH - 5, { color: palette.cream, alpha: 0 }, 0xfff5db, 10);
+        const btnLabel = textNode(card, t('harbor.activeGamesResume'), btnX + 6, btnY, btnW - 12, {
+          size: 15, weight: '800', color: palette.ink, wrap: false, fit: true, align: 'center',
+        });
+        btnLabel.y = btnY + (btnH - 3 - btnLabel.height) / 2;
+
+        const titleX = iconX + iconSize + 10;
+        const titleW = Math.max(40, btnX - 10 - titleX);
+        const nameNode = textNode(card, entry.title, titleX, rowY, titleW, {
+          size: 18, weight: '800', color: palette.ink, wrap: false, fit: true, align: 'left',
+        });
+        nameNode.y = rowY + (rowH - nameNode.height) / 2;
+      });
+      markDirty();
+    }
+
+    function select(entry: ActiveGameEntry) {
+      if (!open || closing || !canInteract()) return;
+      open = false;
+      closing = false;
+      entries = [];
+      focus = -1;
+      clear();
+      layer.visible = false;
+      root.eventMode = offlineOpening || harborOpening || centerModalActive() ? 'none' : 'static';
+      markDirty();
+      // Keep confirmEntry in place so the destination scene's recordRoute() consumes it cleanly.
+      entry.open();
+    }
+
+    function cancel() {
+      if (!open || closing) return;
+      closing = true;
+      fromAlpha = layer.alpha;
+      started = performance.now();
+      if (!centerConfirm.active && !centerInput.active && !manorProfileModal.active) releaseConfirmEntry();
+      markDirty();
+    }
+
+    function finish() {
+      if (!open) return;
+      open = false;
+      closing = false;
+      entries = [];
+      focus = -1;
+      clear();
+      layer.visible = false;
+      root.eventMode = offlineOpening || harborOpening || centerModalActive() ? 'none' : 'static';
+      flushDeferredOffline();
+      markDirty();
+    }
+
+    return {
+      get active() { return open; },
+      show(list: ActiveGameEntry[]) {
+        if (open || !modalLayout || !list.length) return false;
+        entries = list;
+        open = true;
+        closing = false;
+        focus = -1;
+        layer.visible = true;
+        layer.alpha = 0;
+        started = performance.now();
+        if (closeHouseRoofColor(false)) requestRender();
+        coast = null;
+        root.eventMode = 'none';
+        ensureConfirmEntry();
+        app.canvas.focus?.({ preventScroll: true });
+        draw();
+        return true;
+      },
+      cancel,
+      reset: finish,
+      refresh() {
+        if (!open || closing) return;
+        if (world) {
+          const next = collectActiveGames(world);
+          if (!next.length) {
+            cancel();
+            return;
+          }
+          entries = next;
+          if (focus >= entries.length) focus = entries.length - 1;
+        }
+        draw();
+      },
+      syncWorld(w: any) {
+        if (!open || closing) return;
+        if (!w || status?.busy || !bareEstatePage() || activeHouse || activeMahjong || activeBoardGame || estateMap?.edit) {
+          cancel();
+          return;
+        }
+        const next = collectActiveGames(w);
+        if (!next.length) {
+          cancel();
+          return;
+        }
+        const prevSig = entries.map((e) => e.kind).join(',');
+        const nextSig = next.map((e) => e.kind).join(',');
+        entries = next;
+        if (focus >= entries.length) focus = entries.length - 1;
+        if (prevSig !== nextSig) draw();
+      },
+      resize(nextLayout: any) {
+        if (modalLayout === nextLayout) return;
+        modalLayout = nextLayout;
+        if (open) draw();
+      },
+      key(event: KeyboardEvent) {
+        if (!open || closing || !canInteract()) return;
+        if (event.key === 'Escape') {
+          cancel();
+        } else if (event.key === 'Tab' || event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          if (!entries.length) return;
+          const step = event.key === 'ArrowUp' || (event.key === 'Tab' && event.shiftKey) ? -1 : 1;
+          focus = focus < 0 ? (step < 0 ? entries.length - 1 : 0) : (focus + step + entries.length) % entries.length;
+          draw();
+        } else if ((event.key === 'Enter' || event.key === ' ') && focus >= 0 && entries[focus] && !event.repeat) {
+          select(entries[focus]);
+        }
+      },
+      update(now: number) {
+        if (!open) return;
+        if (!closing && layer.alpha === 1) return;
+        const progress = Math.min(1, Math.max(0, (now - started) / fadeMs));
+        layer.alpha = closing ? fromAlpha * (1 - progress) : progress;
+        markDirty();
+        if (closing && progress === 1) finish();
+      },
+      dispose() {
+        open = false;
+        closing = false;
+        entries = [];
+        clear();
+        if (!layer.destroyed) layer.destroy({ children: true });
+      },
+    };
+  })();
+  const centerModalActive = () => centerConfirm.active || centerInput.active || manorProfileModal.active || activeGamesModal.active;
   const needsProfileSetup = () => Boolean(world && world.manorProfile?.completed !== true);
   let manorAvatarCache: {
     key?: string;
@@ -957,7 +1270,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     currentDisplayName: string,
     onDone: (nextName: string) => void,
   ) {
-    if (!world || status?.busy || openingBlocked() || centerInput.active || centerConfirm.active) return;
+    if (!world || status?.busy || openingBlocked() || centerInput.active || centerConfirm.active || activeGamesModal.active) return;
     const isOwner = field === 'owner';
     centerInput.show({
       title: () => t(isOwner ? 'manorProfile.editOwnerTitle' : 'manorProfile.editEstateTitle'),
@@ -979,7 +1292,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     });
   }
   function openManorProfileModal(firstTimeSetup: boolean) {
-    if (!world || status?.busy || openingBlocked() || centerConfirm.active || centerInput.active) return;
+    if (!world || status?.busy || openingBlocked() || centerConfirm.active || centerInput.active || activeGamesModal.active) return;
     if (manorProfileModal.active) return;
     manorProfileModal.open({
       world,
@@ -1058,6 +1371,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   const pinnedImages = new Set();
   // Prewarmed opponent portraits of the current mahjong match: kept until the next match or leaving the parlor.
   const mahjongPortraits = new Set<string>();
+  // Prewarmed opponent portraits of the current board game match: kept until the next match or leaving the club.
+  const boardGamePortraits = new Set<string>();
   // Urls drawn since the current page build started; these may be on screen and are never evicted.
   let imagesInUse = new Set();
   const unloadingImages = new Map();
@@ -1273,10 +1588,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       if (root.destroyed || !loaded.some(Boolean)) return;
       activeHouse?.controller.onIconsLoaded?.();
       activeMahjong?.controller.onIconsLoaded?.();
+      activeBoardGame?.controller.onIconsLoaded?.();
+      activeGamesModal.refresh();
       requestRender();
     });
     // Composed portraits are requested again while the page is drawn.
     activeMahjong?.controller.onIconsLoaded?.();
+    activeBoardGame?.controller.onIconsLoaded?.();
+    activeGamesModal.refresh();
     manorProfileModal.refresh();
     requestRender();
   });
@@ -1380,6 +1699,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       flushDeferredOffline();
       consumePendingHouseRoute();
       consumePendingMahjongRoute();
+      consumePendingBoardGameRoute();
       syncLinePreviews();
     }
     markDirty();
@@ -1398,7 +1718,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   // The map's share of the opening: download, build, then the shaders of its first frame.
   function harborStage() {
-    if ((!harborLoader && !harborMountFn) || activeHouse || activeMahjong || houseRoutePending() || mahjongRoutePending()) return undefined;
+    if ((!harborLoader && !harborMountFn) || activeHouse || activeMahjong || activeBoardGame ||
+        houseRoutePending() || mahjongRoutePending() || boardGameRoutePending()) return undefined;
     const downloaded = harborMountFn || harborBuildProgress !== undefined ? 1 : 0;
     const built = harborMountFn ? 1 : harborBuildProgress ?? 0;
     return 0.1 * downloaded + 0.45 * built + 0.45 * (estateMap?.openingProgress ?? 0);
@@ -1562,19 +1883,21 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       flushDeferredOffline();
       consumePendingHouseRoute();
       consumePendingMahjongRoute();
+      consumePendingBoardGameRoute();
       syncLinePreviews();
     }
     markDirty();
   }
 
   // Startup, before offline settlement and the first commit: lock the opening art and start its
-  // download together with the map's. A direct house or mahjong link loads no map. Repeated calls do nothing.
+  // download together with the map's. A direct house, mahjong or boardGame link loads no map. Repeated calls do nothing.
   function prepareOpening(nextWorld) {
     if (openingScreen.complete || !nextWorld) return;
     const house = routedHouse(nextWorld);
     const directMahjong = !house && Boolean(routedMahjong(nextWorld));
+    const directBoardGame = !house && !directMahjong && Boolean(routedBoardGame(nextWorld));
     openingScreen.setWorld(nextWorld, house);
-    if (!house && !directMahjong) void ensureHarborLoaded();
+    if (!house && !directMahjong && !directBoardGame) void ensureHarborLoaded();
   }
 
   function requestHarborLoad() {
@@ -1611,7 +1934,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // Evicts least recently drawn icons and scenes beyond their limits. Only loaded textures that
   // no animation uses and the current page has not drawn are candidates.
   function trimImages() {
-    const kept = (url) => pinnedImages.has(url) || mahjongPortraits.has(url);
+    const kept = (url) => pinnedImages.has(url) || mahjongPortraits.has(url) || boardGamePortraits.has(url);
     for (const [category, limit] of [['icon', iconCacheLimit], ['scene', sceneCacheLimit]] as [string, number][]) {
       let count = 0;
       for (const [url, kind] of imageUse) if (kind === category && textures.has(url) && !kept(url)) count += 1;
@@ -2306,7 +2629,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // placement it returns to. Recheck the report ID after editing / line detail ends.
   function flushDeferredOffline() {
     if (!deferredOffline || centerModalActive() || confirmEntry || navigation?.returning || openingBlocked() ||
-        waiting || building || status?.busy || estateMap?.edit || houseRoofColorDraft || activeHouse || activeMahjong || houseRoutePending() || mahjongRoutePending() ||
+        waiting || building || status?.busy || estateMap?.edit || houseRoofColorDraft || activeHouse || activeMahjong || activeBoardGame ||
+        houseRoutePending() || mahjongRoutePending() || boardGameRoutePending() ||
         modal || pendingModal || navigationMenu) return;
     const { title, draw, options } = deferredOffline;
     deferredOffline = undefined;
@@ -2314,7 +2638,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   function setDialog(title, draw, options: any = false) {
-    if (options?.flow === 'offline-report' && (centerModalActive() || confirmEntry || deferredOffline || activeHouse || activeMahjong || houseRoutePending() || mahjongRoutePending())) {
+    if (options?.flow === 'offline-report' && (centerModalActive() || confirmEntry || deferredOffline ||
+        activeHouse || activeMahjong || activeBoardGame || houseRoutePending() || mahjongRoutePending() || boardGameRoutePending())) {
       deferredOffline = { title, draw, options };
       return;
     }
@@ -2355,7 +2680,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function showGameUpdate({ accept, isAvailable, onDismiss }) {
     if (!openingScreen.complete || offlineOpening || harborOpening || !world || status?.busy || document.hidden || waiting || modal || pendingModal ||
         navigationMenu || navigation?.returning || building || pendingRender || drag || sliderDrag || treeGesture ||
-        centerModalActive() || deferredOffline || estateMap?.edit || houseRoofColorDraft || activeHouse || activeMahjong || houseRoutePending() || mahjongRoutePending() ||
+        centerModalActive() || deferredOffline || estateMap?.edit || houseRoofColorDraft || activeHouse || activeMahjong || activeBoardGame ||
+        houseRoutePending() || mahjongRoutePending() || boardGameRoutePending() ||
         pendingPlacement || pendingDecorationEdit || mapActionAfterReturn || drawerMoving() ||
         onboardingShown() || intro || taskTalk || estateDevelopmentPanel?.isOpen || developmentPanelRequest ||
         pressedPointer !== null || !isAvailable()) return false;
@@ -2818,9 +3144,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     houseOpeningTarget = undefined;
     pendingMahjongRoute = false;
     mahjongOpening = false;
+    pendingBoardGameRoute = false;
+    boardGameOpening = false;
     closeHouseRoofColor(false);
     closeHouse();
     closeMahjong(page !== homePage, true);
+    closeBoardGame(page !== homePage);
     // Only this navigation carries its starter task; history, reloads and other routes never do.
     pendingPageGuide = options.fromTask !== undefined && !intro ? { taskId: options.fromTask, page,
       focus: { tab: options.tab, id: options.id, slot: options.slot, source: options.source } } : undefined;
@@ -2889,7 +3218,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   function back() {
-    if ((waiting && !(activeMahjong && quietWaiting)) || navigation?.returning) return;
+    if ((waiting && !((activeMahjong || activeBoardGame) && quietWaiting)) || navigation?.returning) return;
     if (developmentToolsEnabled) settingsTitleClicks = 0;
     coast = null;
     if (navigationMenu) { closeNavigationMenu(); return; }
@@ -2902,6 +3231,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (activeMahjong) {
       if (activeMahjong.controller.handleBack()) { markDirty(); return; }
       exitMahjong();
+      return;
+    }
+    if (activeBoardGame) {
+      if (activeBoardGame.controller.handleBack()) { markDirty(); return; }
+      exitBoardGame();
       return;
     }
     applyingRoute = true;
@@ -2925,6 +3259,15 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         id: undefined,
         house: undefined,
         mahjong: true,
+        dialog: undefined,
+      };
+    }
+    if (activeBoardGame || boardGameRoutePending()) {
+      return {
+        ...routeForPage(homePage, undefined),
+        id: undefined,
+        house: undefined,
+        boardGame: true,
         dialog: undefined,
       };
     }
@@ -2995,8 +3338,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       houseOpeningTarget = undefined;
       pendingMahjongRoute = false;
       mahjongOpening = false;
+      pendingBoardGameRoute = false;
+      boardGameOpening = false;
       if (activeHouse) closeHouse(true);
       if (activeMahjong) closeMahjong(true, false);
+      if (activeBoardGame) closeBoardGame(true);
       coast = null;
       applyingRoute = true;
       try {
@@ -3021,17 +3367,29 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
     const targetHouse = Number.isSafeInteger(entry.route.house) && entry.route.house > 0 ? entry.route.house : undefined;
     const targetMahjong = Boolean(entry.route.mahjong);
+    const targetBoardGame = Boolean(entry.route.boardGame);
     if (!initial && activeMahjong && targetMahjong) {
       pendingMahjongRoute = false;
       redraw();
       return;
     }
+    if (!initial && activeBoardGame && targetBoardGame) {
+      pendingBoardGameRoute = false;
+      redraw();
+      return;
+    }
     let leftMahjong = false;
     if (!initial && activeMahjong && !targetMahjong) {
-      closeMahjong(Boolean(targetHouse), true);
+      closeMahjong(Boolean(targetHouse || targetBoardGame), true);
       leftMahjong = true;
     }
     pendingMahjongRoute = targetMahjong && !activeMahjong;
+    let leftBoardGame = false;
+    if (!initial && activeBoardGame && !targetBoardGame) {
+      closeBoardGame(Boolean(targetHouse || targetMahjong));
+      leftBoardGame = true;
+    }
+    pendingBoardGameRoute = targetBoardGame && !activeBoardGame;
     // Staying inside the same house while opening/closing a dialog (e.g. Back from #/house?house=3&dialog=1).
     if (!initial && activeHouse && targetHouse === activeHouse.instanceId) {
       pendingHouseRoute = undefined;
@@ -3052,13 +3410,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
     let leftHouse = false;
     if (!initial && activeHouse && targetHouse !== activeHouse.instanceId) {
-      closeHouse(Boolean(targetHouse));
+      closeHouse(Boolean(targetHouse || targetMahjong || targetBoardGame));
       leftHouse = true;
     }
     pendingHouseRoute = targetHouse;
     const { page: destination, tab: routeTab, id } = entry.route;
     const page = pageForRoute(destination, routeTab);
-    if (!initial && (page !== homePage || targetHouse)) {
+    if (!initial && (page !== homePage || targetHouse || targetMahjong || targetBoardGame)) {
       pendingPlacement = undefined;
       pendingDecorationEdit = undefined;
     }
@@ -3067,7 +3425,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     coast = null;
     const restoringTab = !modal && !entry.modal && page === current &&
       page === '研究' && routeSnapshot().tab !== routeTab;
-    if (entry.backward && !leftHouse && !leftMahjong && !targetHouse && !targetMahjong && !restoringTab && (modal || current !== homePage)) {
+    if (entry.backward && !leftHouse && !leftMahjong && !leftBoardGame && !targetHouse && !targetMahjong && !targetBoardGame && !restoringTab && (modal || current !== homePage)) {
       try {
         if (modal) restoreDialogParent(modal);
         else restorePageParent();
@@ -3123,6 +3481,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     else rememberContext();
     if (!initial && pendingHouseRoute != null) consumePendingHouseRoute();
     if (!initial && pendingMahjongRoute) consumePendingMahjongRoute();
+    if (!initial && pendingBoardGameRoute) consumePendingBoardGameRoute();
   }
 
   function refresh() {
@@ -6496,14 +6855,18 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     introChecked = true;
     const needsProfile = needsProfileSetup();
     if (!needsProfile && world.introPending !== true) return;
-    const hadHouseRoute = houseRoutePending() || Boolean(activeHouse) || mahjongRoutePending() || Boolean(activeMahjong);
+    const hadHouseRoute = houseRoutePending() || Boolean(activeHouse) || mahjongRoutePending() || Boolean(activeMahjong) ||
+      boardGameRoutePending() || Boolean(activeBoardGame);
     pendingHouseRoute = undefined;
     houseOpeningTarget = undefined;
     pendingMahjongRoute = false;
     mahjongOpening = false;
+    pendingBoardGameRoute = false;
+    boardGameOpening = false;
     closeHouseRoofColor(false);
     if (activeHouse) closeHouse(true);
     if (activeMahjong) closeMahjong(true, false);
+    if (activeBoardGame) closeBoardGame(true);
     const role = onDutyRole('tasks');
     const gender = dutyAppearance(role) ?? 'female';
     endTaskGuide();
@@ -7428,7 +7791,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // undefined elsewhere (a drawer, dialog, confirmation, map chat or placement is open).
   function lessonScene() {
     if (!world || status?.busy || openingBlocked() || centerModalActive() || navigationMenu || modal || pendingModal ||
-        activeHouse || houseRoutePending() || activeMahjong || mahjongRoutePending() || navigation?.returning || mapActionAfterReturn) return undefined;
+        activeHouse || houseRoutePending() || activeMahjong || mahjongRoutePending() ||
+        activeBoardGame || boardGameRoutePending() || navigation?.returning || mapActionAfterReturn) return undefined;
     if (current === homePage) return estateMap && !estateMap.edit && !houseRoofColorDraft && !pendingPlacement && !pendingDecorationEdit ? homePage : undefined;
     return current;
   }
@@ -7876,7 +8240,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (!world || !isHouseCourseLockedNow()) return null;
     const courseHouse = findCourseHouse(world);
     if (!courseHouse) return null;
-    if (current === homePage && !activeHouse && !houseRoutePending() && !activeMahjong && !mahjongRoutePending()) {
+    if (current === homePage && !activeHouse && !houseRoutePending() && !activeMahjong && !mahjongRoutePending() &&
+        !activeBoardGame && !boardGameRoutePending()) {
       if (!estateMap || estateMap.suspendedForInterior || modal || pendingModal || navigationMenu) return null;
       const enterRect = clampSpotRect(estateMap.houseActionBounds?.(courseHouse.instanceId, 'enter'));
       if (enterRect) {
@@ -8055,7 +8420,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function drawHouseCourseSpotlight() {
     houseCourseSpot = undefined;
     if (!world || !isHouseCourseLockedNow() || intro || status?.busy || navigationMenu || centerModalActive()) return;
-    if (houseRoutePending() || mahjongRoutePending() || activeMahjong || (activeHouse && !activeHouse.controller.loadingFinished)) return;
+    if (houseRoutePending() || mahjongRoutePending() || activeMahjong || boardGameRoutePending() || activeBoardGame ||
+        (activeHouse && !activeHouse.controller.loadingFinished)) return;
     if (waiting || activeHouse?.controller.isCommitting?.() || pendingModal || drawerMoving() || houseCoursePendingSpeech) {
       onboardingMount = mountOnboardingOverlay(root, {
         width: frame.width, height: frame.height,
@@ -8154,7 +8520,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       exitHouse();
       return;
     }
-    if (houseRoutePending() || mahjongRoutePending() || activeMahjong || (activeHouse && !activeHouse.controller.loadingFinished)) {
+    if (houseRoutePending() || mahjongRoutePending() || activeMahjong || boardGameRoutePending() || activeBoardGame ||
+        (activeHouse && !activeHouse.controller.loadingFinished)) {
       houseCourseMissingSince = null;
       return;
     }
@@ -8696,11 +9063,18 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   async function openMahjongParlor(ornament, { fromRoute = false } = {}) {
+    const releaseModalStep = () => {
+      if (!fromRoute && !centerModalActive() && confirmEntry && navigation?.active === confirmEntry) {
+        releaseConfirmEntry();
+      }
+    };
     if (!world || status?.busy || !ornament || ornament.kind !== 'mahjongParlor' ||
         (!fromRoute && (navigation?.returning || mahjongOpening))) {
       if (fromRoute) {
         recordRoute(true);
         requestRender();
+      } else {
+        releaseModalStep();
       }
       return;
     }
@@ -8709,6 +9083,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       if (fromRoute) {
         recordRoute(true);
         requestRender();
+      } else {
+        releaseModalStep();
       }
       return;
     }
@@ -8727,6 +9103,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           recordRoute(true);
           requestHarborLoad();
           requestRender();
+        } else {
+          releaseModalStep();
         }
       }
       return;
@@ -8741,6 +9119,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         if (fromRoute && !activeMahjong && !root.destroyed) {
           recordRoute(true);
           requestRender();
+        } else {
+          releaseModalStep();
         }
       }
       return;
@@ -8752,6 +9132,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         if (fromRoute && !activeMahjong) {
           recordRoute(true);
           requestRender();
+        } else {
+          releaseModalStep();
         }
       }
       return;
@@ -8760,6 +9142,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     closeHouseRoofColor(false);
     if (activeHouse) closeHouse(true);
     if (activeMahjong) closeMahjong(true, false);
+    if (activeBoardGame) closeBoardGame(true);
     mahjongOpening = false;
     pendingMahjongRoute = false;
     estateMap?.suspendForInterior();
@@ -8881,6 +9264,266 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     requestRender();
   }
 
+  function closeBoardGame(skipResume = false) {
+    boardGameOpenRequest += 1;
+    boardGameOpening = false;
+    if (!activeBoardGame) return;
+    const closing = activeBoardGame;
+    activeBoardGame = undefined;
+    if (!centerModalActive() && confirmEntry) {
+      if (!applyingRoute && navigation?.active === confirmEntry) releaseConfirmEntry();
+      else confirmEntry = undefined;
+    }
+    backgroundedInHouse ||= document.hidden;
+    closing.controller.dispose();
+    boardGamePortraits.clear();
+    closing.layer.removeFromParent();
+    if (!closing.layer.destroyed) closing.layer.destroy({ children: true });
+    if (!skipResume) {
+      if (estateMap) {
+        beginHarborReturn(estateMap);
+        if (!harborReturn && sceneReady()) estateMap.resumeFromInterior();
+      } else {
+        backgroundedInHouse = false;
+        requestHarborLoad();
+      }
+      requestRender();
+    }
+  }
+
+  function exitBoardGame() {
+    if (!activeBoardGame || (waiting && !quietWaiting) || openingBlocked() || navigation?.returning) return;
+    coast = null;
+    pendingBoardGameRoute = false;
+    pendingModal = undefined;
+    if (modal) activateDialog(undefined);
+    closeBoardGame(false);
+    focusIndex = -1;
+    returnToRecordedParent();
+  }
+
+  function routedBoardGame(w) {
+    if (!pendingBoardGameRoute || !w || w.manorProfile?.completed !== true || w.introPending === true || intro ||
+        current !== homePage || modal || pendingModal || navigationMenu || centerModalActive()) return null;
+    return w.decorations?.find((d) => d.kind === 'boardGameClub') ?? null;
+  }
+
+  const directBoardGameTarget = (w) => (status?.busy ? null : routedBoardGame(w));
+
+  function consumePendingBoardGameRoute() {
+    if (!pendingBoardGameRoute || boardGameOpening || building || applyingRoute || harborReturn || !world || status?.busy ||
+        needsProfileSetup() || world.introPending === true || intro || offlineOpening || harborOpening || waiting ||
+        centerModalActive() || estateMap?.edit || navigation?.returning || !bareEstatePage()) return;
+    pendingBoardGameRoute = false;
+    const found = world.decorations?.find((d) => d.kind === 'boardGameClub');
+    if (found) {
+      void openBoardGameClub(found, { fromRoute: true });
+    } else {
+      recordRoute(true);
+      requestRender();
+    }
+  }
+
+  async function openBoardGameClub(ornament, { fromRoute = false } = {}) {
+    const releaseModalStep = () => {
+      if (!fromRoute && !centerModalActive() && confirmEntry && navigation?.active === confirmEntry) {
+        releaseConfirmEntry();
+      }
+    };
+    if (!world || status?.busy || !ornament || ornament.kind !== 'boardGameClub' ||
+        (!fromRoute && (navigation?.returning || boardGameOpening))) {
+      if (fromRoute) {
+        recordRoute(true);
+        requestRender();
+      } else {
+        releaseModalStep();
+      }
+      return;
+    }
+    const initialBuilding = world.decorations?.find((d) => d.kind === 'boardGameClub');
+    if (!initialBuilding) {
+      if (fromRoute) {
+        recordRoute(true);
+        requestRender();
+      } else {
+        releaseModalStep();
+      }
+      return;
+    }
+    const map = estateMap;
+    const request = ++boardGameOpenRequest;
+    boardGameOpening = true;
+    let mountBoardGameClub;
+    try {
+      ({ mountBoardGameClub } = await import('./boardgame-club-ui.ts'));
+    } catch (error) {
+      console.error('[boardgame-club] load failed:', error);
+      if (request === boardGameOpenRequest) {
+        boardGameOpening = false;
+        if (fromRoute && !activeBoardGame && !root.destroyed) {
+          pendingBoardGameRoute = false;
+          recordRoute(true);
+          requestHarborLoad();
+          requestRender();
+        } else {
+          releaseModalStep();
+        }
+      }
+      return;
+    }
+    const blockedByOverlay = fromRoute ? Boolean(offlineOpening || harborOpening) : openingBlocked();
+    if (request !== boardGameOpenRequest || root.destroyed || !layout || !world || status?.busy ||
+        needsProfileSetup() || world.introPending === true || intro || (map && estateMap !== map) || !bareEstatePage() ||
+        waiting || blockedByOverlay || centerModalActive() || estateMap?.edit ||
+        (!fromRoute && navigation?.returning)) {
+      if (request === boardGameOpenRequest) {
+        boardGameOpening = false;
+        if (fromRoute && !activeBoardGame && !root.destroyed) {
+          recordRoute(true);
+          requestRender();
+        } else {
+          releaseModalStep();
+        }
+      }
+      return;
+    }
+    const placed = world.decorations?.find((d) => d.kind === 'boardGameClub');
+    if (!placed) {
+      if (request === boardGameOpenRequest) {
+        boardGameOpening = false;
+        if (fromRoute && !activeBoardGame) {
+          recordRoute(true);
+          requestRender();
+        } else {
+          releaseModalStep();
+        }
+      }
+      return;
+    }
+    if (developmentToolsEnabled) closeEstateDevelopmentPanel();
+    closeHouseRoofColor(false);
+    if (activeHouse) closeHouse(true);
+    if (activeMahjong) closeMahjong(true, false);
+    if (activeBoardGame) closeBoardGame(true);
+    boardGameOpening = false;
+    pendingBoardGameRoute = false;
+    estateMap?.suspendForInterior();
+    const layer = new Container({ label: 'boardgame-club' });
+    let controllerRef: BoardGameClubController | undefined;
+    const pendingBoardGameAssets = new Set<string>();
+    const uiIcon = (id: string) => {
+      const path = imageAssetPath(id);
+      if (!path) return undefined;
+      const url = assetUrl(path);
+      const tex = textures.get(url);
+      if (tex && !tex.destroyed) { touchImage(url, 'icon'); return tex; }
+      if (!failedImages.has(url)) {
+        touchImage(url, 'icon');
+        if (!pendingBoardGameAssets.has(url)) {
+          pendingBoardGameAssets.add(url);
+          void loadImage(url, false).then((asset) => {
+            pendingBoardGameAssets.delete(url);
+            if (asset && activeBoardGame?.controller === controllerRef && !root.destroyed) {
+              controllerRef?.onIconsLoaded?.();
+            }
+          });
+        }
+      }
+      return undefined;
+    };
+    const portraitTexture = (role: string, gender: string, expression: string) => {
+      const path = managerPortraitPath(role, gender, expression);
+      const url = assetUrl(path);
+      const tex = textures.get(url);
+      if (tex && !tex.destroyed) { touchImage(url, 'icon'); return tex; }
+      if (!failedImages.has(url)) {
+        touchImage(url, 'icon');
+        if (!pendingBoardGameAssets.has(url)) {
+          pendingBoardGameAssets.add(url);
+          void loadImage(url, false).then((asset) => {
+            pendingBoardGameAssets.delete(url);
+            if (asset && activeBoardGame?.controller === controllerRef && !root.destroyed) {
+              controllerRef?.onIconsLoaded?.();
+            }
+          });
+        }
+      }
+      return undefined;
+    };
+    const fullPortraitTexture = (role: string, gender: string) => {
+      const path = mahjongFullPortraitPath(role, gender);
+      const url = assetUrl(path);
+      const tex = textures.get(url);
+      if (tex && !tex.destroyed) { touchImage(url, 'icon'); return tex; }
+      if (!failedImages.has(url)) {
+        touchImage(url, 'icon');
+        if (!pendingBoardGameAssets.has(url)) {
+          pendingBoardGameAssets.add(url);
+          void loadImage(url, false).then(() => {
+            pendingBoardGameAssets.delete(url);
+            if (activeBoardGame?.controller === controllerRef && !root.destroyed) {
+              controllerRef?.onIconsLoaded?.();
+            }
+          });
+        }
+      }
+      return undefined;
+    };
+    const fullPortraitFailed = (role: string, gender: string) =>
+      failedImages.has(assetUrl(mahjongFullPortraitPath(role, gender)));
+    const prewarmPortraits = (opponents: readonly { role: string; gender: string }[]) => {
+      boardGamePortraits.clear();
+      const paths = [
+        ...opponents.map(({ role, gender }) => managerPortraitPath(role, gender, 'smile')),
+        ...opponents.map(({ role, gender }) => mahjongFullPortraitPath(role, gender)),
+        ...opponents.flatMap(({ role, gender }) =>
+          ['happy', 'sad', 'angry'].map((expression) => managerPortraitPath(role, gender, expression))),
+      ];
+      for (const path of paths) {
+        const url = assetUrl(path);
+        boardGamePortraits.add(url);
+        touchImage(url, 'icon');
+        void loadImage(url, false);
+      }
+    };
+    const controller = mountBoardGameClub(layer, {
+      host: ensureSharedHost(),
+      uiCanvas: app.canvas,
+      getWorld: () => world,
+      dispatchAction: (name, ...args) => quietAction(name, ...args),
+      markDirty,
+      onExit: exitBoardGame,
+      onOverlayChange: (open: boolean) => {
+        if (!controllerRef || activeBoardGame?.controller !== controllerRef || root.destroyed) return;
+        if (open) ensureConfirmEntry();
+        else if (!centerModalActive()) releaseConfirmEntry();
+      },
+      playSfx: (kind) => audio.playBoardGame?.(kind),
+      uiIcon,
+      cachedTexture: (path) => {
+        const url = assetUrl(path);
+        const tex = textures.get(url);
+        return tex && !tex.destroyed ? tex : undefined;
+      },
+      loadTexture: (path) => {
+        const url = assetUrl(path);
+        smoothImages.add(url);
+        return loadImage(url, false);
+      },
+      portraitTexture,
+      fullPortraitTexture,
+      fullPortraitFailed,
+      prewarmPortraits,
+      initialViewport: { width: frame.width, height: frame.height, inset: layout.inset },
+    });
+    controllerRef = controller;
+    activeBoardGame = { instanceId: placed.instanceId, layer, controller };
+    controller.resize({ width: frame.width, height: frame.height, inset: layout.inset });
+    if (!fromRoute) recordRoute();
+    else rememberContext();
+    requestRender();
+  }
+
   function openHouseDecorate() {
     if (!activeHouse || modal || pendingModal || waiting || navigation?.returning ||
         centerModalActive() || openingBlocked()) return;
@@ -8986,6 +9629,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (developmentToolsEnabled) closeEstateDevelopmentPanel();
     closeHouseRoofColor(false);
     if (activeHouse) closeHouse(true);
+    if (activeMahjong) closeMahjong(true, false);
+    if (activeBoardGame) closeBoardGame(true);
     houseOpeningTarget = undefined;
     pendingHouseRoute = undefined;
     estateMap?.suspendForInterior();
@@ -9217,8 +9862,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         getWorld: () => world, action, toast, sceneFloat, refresh: requestRender, clock: progressClock,
         resumeEdit, currentMap: () => estateMap, confirmGhost, confirmRetrieveHouse, openHouse,
         openEntertainment: (ornament) => {
-          if (ornament && isEntertainmentKind(ornament.kind) && ornament.kind === 'mahjongParlor') {
+          if (!ornament || !isEntertainmentKind(ornament.kind)) return;
+          if (ornament.kind === 'mahjongParlor') {
             void openMahjongParlor(ornament);
+          } else if (ornament.kind === 'boardGameClub') {
+            void openBoardGameClub(ornament);
           }
         },
         openShop: (ornament) => {
@@ -9402,7 +10050,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   function canUseEstateDevelopmentPanel() {
-    return current === homePage && estateMap && !activeHouse && world && !status?.busy && !waiting &&
+    return current === homePage && estateMap && !activeHouse && !activeMahjong && !activeBoardGame && world && !status?.busy && !waiting &&
       !openingBlocked() && !onboardingShown() && !centerModalActive() && !intro && !modal && !pendingModal && !navigationMenu;
   }
 
@@ -10311,6 +10959,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     flushDeferredOffline();
     consumePendingHouseRoute();
     consumePendingMahjongRoute();
+    consumePendingBoardGameRoute();
   }
 
   function cachedResearchReadyTabs(world) {
@@ -10333,6 +10982,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     return {
       activeHouseId: activeHouse?.instanceId ?? null,
       activeMahjong: Boolean(activeMahjong),
+      activeBoardGame: Boolean(activeBoardGame),
+      activeGamesKey: collectActiveGames(world).map((g) => g.kind).join(','),
       estateMounted: Boolean(estateMap),
       pendingLines: world.pendingLines?.length ?? 0,
       waiting: Boolean(waiting),
@@ -10429,12 +11080,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       closeHouseRoofColor(false);
       closeHouse(true);
       closeMahjong(true, false);
+      closeBoardGame(true);
       sharedHost?.hideCanvas();
     }
     if (activeHouse) activeHouse.layer.removeFromParent();
     if (activeMahjong) activeMahjong.layer.removeFromParent();
+    if (activeBoardGame) activeBoardGame.layer.removeFromParent();
     // A page drawer stays while a page is shown; a dialog stays unless it closes or returns to its parent.
-    retireDrawer(pageDrawer, Boolean(hasWorld && !isHome && !activeHouse && !activeMahjong));
+    retireDrawer(pageDrawer, Boolean(hasWorld && !isHome && !activeHouse && !activeMahjong && !activeBoardGame));
     retireDrawer(dialogDrawer, Boolean(modal && hasWorld && dialogDrawer?.key.parentDialog !== modal));
     for (const leaving of leavingDrawers) leaving.layer.removeFromParent();
     rewardNotice.layer.removeFromParent();
@@ -10460,6 +11113,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       const placedParlor = hasWorld ? world.decorations?.find((d) => d.kind === 'mahjongParlor') : null;
       if (!placedParlor) {
         closeMahjong(!hasWorld, false);
+        if (hasWorld) recordRoute(true);
+      }
+    }
+    if (activeBoardGame) {
+      const placedClub = hasWorld ? world.decorations?.find((d) => d.kind === 'boardGameClub') : null;
+      if (!placedClub) {
+        closeBoardGame(!hasWorld);
         if (hasWorld) recordRoute(true);
       }
     }
@@ -10492,6 +11152,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       pendingMahjongRoute = false;
       recordRoute(true);
     }
+    const pendingBoardGameExists = pendingBoardGameRoute && hasWorld && !status?.busy &&
+      !needsProfileSetup() && world.introPending !== true && !intro &&
+      Boolean(world.decorations?.some((d) => d.kind === 'boardGameClub'));
+    if (pendingBoardGameRoute && hasWorld && !status?.busy && !needsProfileSetup() && world.introPending !== true &&
+        !intro && current === homePage && !activeBoardGame && !pendingBoardGameExists) {
+      pendingBoardGameRoute = false;
+      recordRoute(true);
+    }
     const directHouse = hasWorld && !activeHouse ? directHouseTarget(world) : null;
     // House routes received during an opening are consumed after it closes.
     const settlingHouseRoute = status?.busy && pendingHouseRoute != null && estateMap?.suspendedForInterior;
@@ -10501,11 +11169,20 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const settlingMahjongRoute = status?.busy && pendingMahjongRoute && estateMap?.suspendedForInterior;
     const stayInMahjong = Boolean(activeMahjong || (!harborReturn &&
       (directMahjong || settlingMahjongRoute || mahjongOpening)));
+    const directBoardGame = hasWorld && !activeBoardGame ? directBoardGameTarget(world) : null;
+    const settlingBoardGameRoute = status?.busy && pendingBoardGameRoute && estateMap?.suspendedForInterior;
+    const stayInBoardGame = Boolean(activeBoardGame || (!harborReturn &&
+      (directBoardGame || settlingBoardGameRoute || boardGameOpening)));
     if (hasWorld && activeMahjong) {
       resetHudSwap();
       root.addChild(activeMahjong.layer);
       activeMahjong.controller.resize({ width: frame.width, height: frame.height, inset });
       activeMahjong.controller.sync(world);
+    } else if (hasWorld && activeBoardGame) {
+      resetHudSwap();
+      root.addChild(activeBoardGame.layer);
+      activeBoardGame.controller.resize({ width: frame.width, height: frame.height, inset });
+      activeBoardGame.controller.sync(world);
     } else if (hasWorld && activeHouse) {
       resetHudSwap();
       for (const id of managerWishes('robot') ?? []) {
@@ -10519,7 +11196,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       activeHouse.controller.resize({ width: frame.width, height: frame.height, inset });
       activeHouse.controller.sync(world, placedHouse.turn);
     } else if (hasWorld) {
-      if (stayInMahjong) {
+      if (stayInMahjong || stayInBoardGame) {
         resetHudSwap();
         sharedHost?.hideCanvas();
         panel(root, 0, 0, frame.width, frame.height, 0x160f09, null, 0);
@@ -10545,7 +11222,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           requestHarborLoad();
         }
         const hasManorProfile = world.manorProfile?.completed === true;
-        const showManorHud = hasManorProfile && isHome && !modal && !pendingModal && !estateMap?.edit && !activeHouse && !activeMahjong;
+        const showManorHud = hasManorProfile && isHome && !modal && !pendingModal && !estateMap?.edit && !activeHouse && !activeMahjong && !activeBoardGame;
         const targetMode: 'manor' | 'balances' = showManorHud ? 'manor' : 'balances';
         const swapNow = performance.now();
         if (hudDisplayMode === undefined) {
@@ -10594,7 +11271,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const performanceLayer = syncPerformanceHud(menu, left, inset.bottom);
     // Keep the settings switch readable even when the drawer uses the full width.
     if (performanceLayer && current === '设置') root.addChild(performanceLayer);
-    if (hasWorld && isHome && !activeHouse && !activeMahjong && estateMap) {
+    if (hasWorld && isHome && !activeHouse && !activeMahjong && !activeBoardGame && estateMap) {
       if (houseRoofColorDraft && !getHouseInterior(world, houseRoofColorDraft.instanceId)) {
         closeHouseRoofColor(false);
       }
@@ -10603,13 +11280,16 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       const mapGuideNeedsBuild = Boolean(taskGuide && taskGuide.page === homePage && !taskGuide.placing);
       if (!estateMap.edit && !roofColorOpen && !intro && !taskTalk && !lesson && (!onboardingShown() || mapGuideNeedsBuild) && !modal && !pendingModal && !navigationMenu) {
         const bw = Math.min(132, w);
-        const activeParlor = mahjongActiveMatch(world)
-          ? world.decorations?.find((d) => d.kind === 'mahjongParlor')
-          : undefined;
-        if (activeParlor) {
-          buttonAt(root, left + w - bw, bottom - 165, bw, 48, t('harbor.mahjongEntry'), () => {
-            void openMahjongParlor(activeParlor);
-          }, { icon: 'mahjong-sign', leadingIconSize: 34, tone: 'gold', compactLabel: true, labelSize: 17 });
+        const activeGames = collectActiveGames(world);
+        if (activeGames.length === 1) {
+          const only = activeGames[0];
+          buttonAt(root, left + w - bw, bottom - 165, bw, 48, only.shortLabel, () => {
+            only.open();
+          }, { icon: only.icon, leadingIconSize: 34, tone: 'gold', compactLabel: true, labelSize: 17 });
+        } else if (activeGames.length >= 2) {
+          buttonAt(root, left + w - bw, bottom - 165, bw, 48, t('harbor.activeGamesEntry'), () => {
+            activeGamesModal.show(collectActiveGames(world));
+          }, { icon: 'entertainment-hub', leadingIconSize: 34, tone: 'gold', compactLabel: true, labelSize: 17 });
         }
         // 「产线」 above 「建造」 (same size, tone and gap as the build button's to the bottom edge):
         // opens the farming line page as the field building does.
@@ -10621,7 +11301,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       if (estateMap.edit && !modal && !pendingModal && !navigationMenu) drawPlacementPanel(estateMap, left, w);
       else if (roofColorOpen) drawHouseRoofColorPanel(left, w);
     }
-    if (hasWorld && !isHome && !activeHouse && !activeMahjong) {
+    if (hasWorld && !isHome && !activeHouse && !activeMahjong && !activeBoardGame) {
       pageDrawer = createDrawer(pageDrawer, current, menu.y);
       if (modal) pageDrawer.layer.eventMode = 'none';
       topBar(pageDrawer);
@@ -10736,7 +11416,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     mountLeavingDrawers();
     if (!onboardingUnderModal) {
       onboardingMount = undefined;
-      if (hasWorld && !activeMahjong && (!activeHouse || taskTalk?.houseRobot || taskTalk?.houseCourse || isHouseCourseLockedNow() || houseCoursePraisePending)) drawOnboarding();
+      if (hasWorld && !activeMahjong && !activeBoardGame && (!activeHouse || taskTalk?.houseRobot || taskTalk?.houseCourse || isHouseCourseLockedNow() || houseCoursePraisePending)) drawOnboarding();
     }
     positionDrawers(performance.now(), false);
     positionLeavingDrawers(performance.now(), Boolean(hasWorld && !document.hidden));
@@ -10749,7 +11429,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       if (!drawnIcons[icon]) touchImage(assetUrl(imageAssetPath(icon)), 'icon');
     }
     drawFeedback();
-    if (navigationMenu && menu && !activeHouse && !activeMahjong) drawNavigationMenu(root, menu, hasClaimableReturn);
+    if (navigationMenu && menu && !activeHouse && !activeMahjong && !activeBoardGame) drawNavigationMenu(root, menu, hasClaimableReturn);
     root.addChild(rewardNotice.layer);
   }
 
@@ -10852,7 +11532,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   });
   // The gl-ui EventSystem handles wheel in a passive capture listener; cancel only the event it consumed.
   function preventScrollWheel(event) {
-    if (event !== scrollWheelEvent && !centerModalActive() && !rewardNotice.active && !activeMahjong) return;
+    if (event !== scrollWheelEvent && !centerModalActive() && !rewardNotice.active && !activeMahjong && !activeBoardGame) return;
     scrollWheelEvent = undefined;
     event.preventDefault();
   }
@@ -10874,6 +11554,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     rewardNotice.reset();
     centerInput.dispose();
     manorProfileModal.dispose();
+    activeGamesModal.dispose();
     clearOnboardingTopLayer();
     if (!onboardingTopLayer.destroyed) onboardingTopLayer.destroy({ children: true });
     clearManorAvatarCache();
@@ -10886,6 +11567,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     cancelHarborOpening(true);
     closeHouseRoofColor(false);
     closeHouse(true);
+    closeMahjong(true, false);
+    closeBoardGame(true);
     destroyEstateArea();
     resetHarborReturn();
     sharedHost?.hideCanvas();
@@ -10942,6 +11625,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         return;
       }
       manorProfileModal.key(event);
+      return;
+    }
+    if (activeGamesModal.active) {
+      event.stopImmediatePropagation();
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (['Escape', 'Tab', 'Enter', ' ', 'ArrowUp', 'ArrowDown'].includes(event.key)) event.preventDefault();
+      activeGamesModal.key(event);
       return;
     }
     if (!rewardNotice.active && !openingBlocked() && onboardingShown() &&
@@ -11062,13 +11752,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   });
   if (document.hidden) app.stop?.();
   function pauseHouseReturn() {
-    if (activeHouse || activeMahjong || (!harborReturn && estateMap?.suspendedForInterior)) backgroundedInHouse = true;
+    if (activeHouse || activeMahjong || activeBoardGame || (!harborReturn && estateMap?.suspendedForInterior)) backgroundedInHouse = true;
     interruptHarborCover();
   }
   let releaseFlushTimer;
   function releaseHiddenResources() {
     activeHouse?.controller.releaseBackgroundResources();
     activeMahjong?.controller.releaseBackgroundResources?.();
+    activeBoardGame?.controller.releaseBackgroundResources?.();
     harborMountFn?.releaseBackgroundResources?.();
     releaseIdleHousePreviews?.();
     app.renderer?.releaseIdleTextures?.();
@@ -11095,7 +11786,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       app.start?.();
       // A replacement world may have mounted a still-suspended scene while
       // hidden, without a freeze event (and thus without a resumeScene gate).
-      if (sceneReady() && !activeHouse && !activeMahjong && !harborReturn && estateMap?.suspendedForInterior) requestRender();
+      if (sceneReady() && !activeHouse && !activeMahjong && !activeBoardGame && !harborReturn && estateMap?.suspendedForInterior) requestRender();
     }
   });
   document.addEventListener?.('freeze', () => {
@@ -11125,6 +11816,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     centerConfirm.refresh();
     centerInput.refresh();
     manorProfileModal.refresh();
+    activeGamesModal.refresh();
     houseCourseTip = undefined;
     // A map chat line was picked in the old language; it closes instead of showing it.
     if (taskTalk?.mapChat) {
@@ -11160,25 +11852,31 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       const expectingDirectMahjong = Boolean(
         world && !status?.busy && !harborReturn && (activeMahjong || mahjongOpening || directMahjongTarget(world)),
       );
+      const expectingDirectBoardGame = Boolean(
+        world && !status?.busy && !harborReturn && (activeBoardGame || boardGameOpening || directBoardGameTarget(world)),
+      );
       const sceneSettled = !world || status?.busy
         ? true
         : expectingDirectMahjong
           ? Boolean(activeMahjong)
-          : expectingDirectHouse
-            ? Boolean(activeHouse?.controller.openingReady)
-            : !harborLoader && !harborMountFn
-              ? true
-              : Boolean(estateMap?.openingReady);
+          : expectingDirectBoardGame
+            ? Boolean(activeBoardGame)
+            : expectingDirectHouse
+              ? Boolean(activeHouse?.controller.openingReady)
+              : !harborLoader && !harborMountFn
+                ? true
+                : Boolean(estateMap?.openingReady);
       openingScreen.update(now, sceneSettled && !needsRender && !pendingRender && !building);
     }
     offlineOpening?.update(now, !needsRender && !pendingRender && !building);
     harborOpening?.update(now, Boolean(estateMap && estateMap.openingReady && !needsRender && !pendingRender && !building));
     centerConfirm.update(now);
     centerInput.update(now);
+    activeGamesModal.update(now);
     const gameShown = openingScreen.complete && !offlineOpening && !harborOpening;
     if ((intro?.stage === 'profileWelcome' || intro?.stage === 'profileSetup') &&
         !manorProfileModal.active && gameShown && !openingBlocked() &&
-        world && !status?.busy && !centerConfirm.active && !centerInput.active && !rewardNotice.active) {
+        world && !status?.busy && !centerConfirm.active && !centerInput.active && !activeGamesModal.active && !rewardNotice.active) {
       openManorProfileModal(true);
       if (intro?.stage === 'profileWelcome' && (!onboardingMount || onboardingMount.layer.destroyed)) {
         redraw();
@@ -11311,6 +12009,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (sceneReady()) {
       if (activeMahjong) {
         if (activeMahjong.controller.update(now, !status?.busy && !offlineOpening && !harborOpening)) markDirty();
+      } else if (activeBoardGame) {
+        if (activeBoardGame.controller.update(now, !status?.busy && !offlineOpening && !harborOpening)) markDirty();
       } else if (activeHouse) {
         if (activeHouse.controller.update(now, !status?.busy && !offlineOpening && !harborOpening)) markDirty();
       } else if (estateMap && !coveringHarbor() && !estateMap.suspendedForInterior) {
@@ -11368,25 +12068,36 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           if (centerInput.busy || !centerInput.cancellable) reserveConfirmEntry();
           else {
             centerInput.cancel();
-            if (centerConfirm.active || manorProfileModal.active) reserveConfirmEntry();
+            if (centerConfirm.active || manorProfileModal.active || activeGamesModal.active) reserveConfirmEntry();
           }
         } else if (centerConfirm.active) {
           if (centerConfirm.busy) reserveConfirmEntry();
           else {
             centerConfirm.cancel();
-            if (manorProfileModal.active) reserveConfirmEntry();
+            if (manorProfileModal.active || activeGamesModal.active) reserveConfirmEntry();
           }
         } else if (manorProfileModal.active) {
           if (manorProfileModal.firstTime || manorProfileModal.busy) reserveConfirmEntry();
           else if (manorProfileModal.mode === 'edit') {
             manorProfileModal.key(new KeyboardEvent('keydown', { key: 'Escape' }));
             reserveConfirmEntry();
-          } else manorProfileModal.close();
+          } else {
+            manorProfileModal.close();
+            if (activeGamesModal.active) reserveConfirmEntry();
+          }
+        } else if (activeGamesModal.active) {
+          activeGamesModal.cancel();
         } else if (activeMahjong?.controller.hasOverlay?.()) {
           if (programmatic || activeMahjong.controller.isOverlayBusy?.()) {
             reserveConfirmEntry();
           } else {
             activeMahjong.controller.closeOverlayFromBack?.();
+          }
+        } else if (activeBoardGame?.controller.hasOverlay?.()) {
+          if (programmatic || activeBoardGame.controller.isOverlayBusy?.()) {
+            reserveConfirmEntry();
+          } else {
+            activeBoardGame.controller.closeOverlayFromBack?.();
           }
         }
         if (!world || status?.retry) requestRender();
@@ -11407,10 +12118,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     centerConfirm.resize(nextLayout);
     centerInput.resize(nextLayout);
     manorProfileModal.resize(nextLayout);
+    activeGamesModal.resize(nextLayout);
     openingScreen.resize(nextLayout);
     offlineOpening?.resize(nextLayout);
     harborOpening?.resize(nextLayout);
-    if (world && !status?.busy && !activeMahjong && !mahjongRoutePending() && (activeHouse || estateMap || harborOpening || houseOpeningTarget != null)) {
+    if (world && !status?.busy && !activeMahjong && !mahjongRoutePending() && !activeBoardGame && !boardGameRoutePending() &&
+        (activeHouse || estateMap || harborOpening || houseOpeningTarget != null)) {
       sharedHost?.placeCanvas(nextLayout);
     }
     markDirty();
@@ -11428,6 +12141,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     centerConfirm.reset();
     centerInput.reset();
     manorProfileModal.close();
+    activeGamesModal.reset();
     clearOnboardingTopLayer();
     onboardingMount = undefined;
     clearManorAvatarCache();
@@ -11439,9 +12153,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     houseOpeningTarget = undefined;
     pendingMahjongRoute = false;
     mahjongOpening = false;
+    pendingBoardGameRoute = false;
+    boardGameOpening = false;
     cancelHarborOpening(true);
     closeHouse(true);
     closeMahjong(true, false);
+    closeBoardGame(true);
     destroyEstateArea();
     resetHarborReturn();
     pageDrawer = undefined;
@@ -11547,7 +12264,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     resumeScene() {
       if (!sceneResumePending || document.hidden) return;
       sceneResumePending = false;
-      if (!activeHouse && !activeMahjong && !harborReturn && estateMap?.suspendedForInterior) requestRender();
+      if (!activeHouse && !activeMahjong && !activeBoardGame && !harborReturn && estateMap?.suspendedForInterior) requestRender();
       syncLinePreviews();
       markDirty();
     },
@@ -11635,6 +12352,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         centerConfirm.reset();
         centerInput.reset();
         manorProfileModal.close();
+        activeGamesModal.reset();
       }
       progressTiming = nextProgressTiming;
       if (!introChecked && world && !status?.busy) {
@@ -11662,6 +12380,17 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           recordRoute(true);
         }
       }
+      if (activeBoardGame && world && !status?.busy) {
+        const placedClub = world.decorations?.find((d) => d.kind === 'boardGameClub');
+        if (placedClub) activeBoardGame.controller.sync(world);
+        else {
+          closeBoardGame(false);
+          recordRoute(true);
+        }
+      }
+      if (activeGamesModal.active && world && !status?.busy) {
+        activeGamesModal.syncWorld(world);
+      }
       if (manorProfileModal.active && world && !status?.busy) {
         manorProfileModal.refreshWorld(world);
       }
@@ -11672,6 +12401,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       if (structural && (!offlineOpening || !status?.busy || nextLayout !== drawn?.layout)) resize(nextLayout);
       if (pendingHouseRoute != null) consumePendingHouseRoute();
       if (pendingMahjongRoute) consumePendingMahjongRoute();
+      if (pendingBoardGameRoute) consumePendingBoardGameRoute();
       if (world && !status?.busy && !document.hidden) updateBatchDisplays(performance.now());
     },
   };

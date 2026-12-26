@@ -79,6 +79,14 @@ export default {
   linesEntry: 'Hatlar',
   // 用途：大地图右下「产线」按钮正上方的未完成麻将局快捷入口按钮，打开麻将馆（宽 132px，左侧 37px 图标位，17px 字）｜上限：全角 5／半角 9
   mahjongEntry: 'Mahjong',
+  // 用途：大地图右下「产线」按钮正上方的未完成桌游局快捷入口按钮，打开桌游社（宽 132px，左侧 37px 图标位，17px 字）｜上限：全角 5／半角 9
+  boardGameEntry: 'Masa Oyunu',
+  // 用途：大地图右下复数未完成娱乐对局合集快捷入口按钮（宽 132px，左侧 37px 图标位，17px 字）｜上限：全角 5／半角 9
+  activeGamesEntry: 'Oyunlar',
+  // 用途：复数未完成娱乐对局选择弹窗标题（宽 240px，18px 字）｜上限：全角 12／半角 22
+  activeGamesTitle: 'Devam Eden Oyunlar',
+  // 用途：复数未完成娱乐对局选择弹窗行右侧继续按钮（宽 88px，14px 字）｜上限：全角 4／半角 8
+  activeGamesResume: 'Devam et',
   // 用途：港口建造弹窗产线页签（宽 88px，15px 字）｜上限：全角 5／半角 10
   lines: 'Hatlar',
   // 用途：港口建造弹窗装饰页签（宽 88px，15px 字）｜上限：全角 5／半角 10
@@ -429,6 +437,8 @@ export default {
   entertainmentTab: 'Eğlence',
   // 用途：港口建造弹窗娱乐麻将馆卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
   mahjongParlor: 'Mahjong Evi',
+  // 用途：港口建造弹窗娱乐桌游社卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  boardGameClub: 'Oyun Kulübü',
   // 用途：港口地块被娱乐建筑占用时的顶部提示（宽 260px，14px 字）｜上限：全角 18／半角 33
   entertainmentBlocked: 'Mevcut eğlence yapısı kaplanamaz',
 }

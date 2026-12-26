@@ -2,6 +2,7 @@ import * as T from 'three'
 import { CanvasSource, Texture } from '../gl-ui/index.ts'
 import { isShopKind } from '../game/shop-catalog.ts'
 import { decorationModel, type DecorationChoice } from './decorations'
+import { waitForBoardGameSign } from './boardgame-sign'
 import { waitForInnSign } from './inn-sign'
 import { waitForMahjongSign } from './mahjong-sign'
 import { waitForShopSign } from './shop-sign'
@@ -156,6 +157,7 @@ export function decorationCards(currentRenderer:()=>T.WebGLRenderer) {
       if(kind==='tavern')card.releaseSign??=waitForInnSign(enqueue)
       else if(isShopKind(kind))card.releaseSign??=waitForShopSign(kind,enqueue)
       else if(kind==='mahjongParlor')card.releaseSign??=waitForMahjongSign(enqueue)
+      else if(kind==='boardGameClub')card.releaseSign??=waitForBoardGameSign(enqueue)
       else enqueue()
     }
     let released=false

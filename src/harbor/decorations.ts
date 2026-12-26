@@ -19,6 +19,7 @@ import { parkShrubs } from './park-shrubs'
 import { parkSights } from './park-sights'
 import { parkLeisure, tentLight } from './park-leisure'
 import { parkingLot } from './parking-lot'
+import { boardGameClub } from './boardgame-club'
 import { mahjongParlor } from './mahjong-parlor'
 import { shopModel } from './shops'
 import { tavern } from './tavern'
@@ -247,6 +248,7 @@ export function decorationModel(kind: string, joins = 0, choice: DecorationChoic
   if (kind === 'parking') return parkingLot(view)
   if (kind === 'tavern') return tavern(view)
   if (kind === 'mahjongParlor') return mahjongParlor(view)
+  if (kind === 'boardGameClub') return boardGameClub(view)
   if (kind === 'studioCabin') return studioCabin(view, choice.roofColor)
   if (kind === 'villa') return villa(view, choice.roofColor)
   if (kind === 'villaLuxury') return villaLuxury(view, choice.roofColor)

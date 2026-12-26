@@ -4,6 +4,7 @@ import { appraisalMultiplierBasisPoints, delegationMilliseconds, discount, facil
 import { coinScale } from './coin-scale.ts';
 import { newCommerce, resetCommerceRun, settleCommerceElapsed } from './commerce.ts';
 import { resetMahjongRun } from './mahjong/save.ts';
+import { resetBoardGameRun } from './boardgame/save.ts';
 import { achievementStatKeys, recordAchievementStat, recordDailyEvent } from './daily-task-pool.ts';
 import { synchronizeDailyTasks } from './daily-tasks.ts';
 import { countDecorations } from './decoration-economy.ts';
@@ -1289,6 +1290,7 @@ export function sellFarm(world, expectedOffer, soldAt = world.wallAnchorMs) {
   resetExpeditionRun(world);
   resetCommerceRun(world);
   resetMahjongRun(world);
+  resetBoardGameRun(world);
   // Estate surprise limits, cooldown and manor profile belong to the account across farm sales.
   world.inventory = {};
   world.reserves = {};

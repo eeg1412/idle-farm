@@ -431,4 +431,14 @@ export default {
   mahjongParlor: 'Salão Mahjong',
   // 用途：港口地块被娱乐建筑占用时的顶部提示（宽 260px，14px 字）｜上限：全角 18／半角 33
   entertainmentBlocked: 'Não pode cobrir prédio de lazer',
+  // 用途：港口建造弹窗娱乐桌游社卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  boardGameClub: 'Clube de jogos',
+  // 用途：大地图右下单桌游未完成对局快捷入口按钮（宽 132px，左侧 37px 图标位，17px 字）｜上限：全角 5／半角 9
+  boardGameEntry: 'Tabuleiro',
+  // 用途：大地图右下复数娱乐未完成对局合集入口按钮（宽 132px，左侧 37px 图标位，17px 字）｜上限：全角 5／半角 9
+  activeGamesEntry: 'Partidas',
+  // 用途：大地图复数未完成对局选择弹窗标题（宽 240px，18px 字）｜上限：全角 12／半角 22
+  activeGamesTitle: 'Partidas em andamento',
+  // 用途：复数未完成对局选择弹窗中继续对局按钮（宽 88px，14px 字）｜上限：全角 4／半角 8
+  activeGamesResume: 'Retomar',
 }

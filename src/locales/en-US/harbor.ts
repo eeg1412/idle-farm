@@ -71,6 +71,14 @@ export default {
   linesEntry: 'Lines',
   // 用途：大地图右下「产线」按钮正上方的未完成麻将局快捷入口按钮，打开麻将馆（宽 132px，左侧 37px 图标位，17px 字）｜上限：全角 5／半角 9
   mahjongEntry: 'Mahjong',
+  // 用途：大地图右下「产线」按钮正上方的未完成桌游局快捷入口按钮，打开桌游社（宽 132px，左侧 37px 图标位，17px 字）｜上限：全角 5／半角 9
+  boardGameEntry: 'Games',
+  // 用途：大地图右下「产线」按钮正上方的复数娱乐对局进行中快捷入口按钮，打开对局选择弹窗（宽 132px，左侧 37px 图标位，17px 字）｜上限：全角 5／半角 9
+  activeGamesEntry: 'Matches',
+  // 用途：复数娱乐对局进行中时弹出的对局选择弹窗标题（宽 240px，18px 字）｜上限：全角 12／半角 22
+  activeGamesTitle: 'Active Matches',
+  // 用途：对局选择弹窗中进入指定对局的按钮（宽 80px，14px 字）｜上限：全角 4／半角 8
+  activeGamesResume: 'Resume',
   // 用途：港口建造弹窗产线页签（宽 88px，15px 字）｜上限：全角 5／半角 10
   lines: 'Lines',
   // 用途：港口建造弹窗装饰页签（宽 88px，15px 字）｜上限：全角 5／半角 10
@@ -421,6 +429,8 @@ export default {
   entertainmentTab: 'Fun',
   // 用途：港口建造弹窗娱乐麻将馆卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
   mahjongParlor: 'Mahjong',
+  // 用途：港口建造弹窗娱乐桌游社卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  boardGameClub: 'Board Games',
   // 用途：港口地块被娱乐建筑占用时的顶部提示（宽 260px，14px 字）｜上限：全角 18／半角 33
   entertainmentBlocked: 'Can’t place over a venue',
 }

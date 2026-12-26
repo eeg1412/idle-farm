@@ -49,6 +49,18 @@ export type MahjongSfxKind =
   | 'scoreFlow'
   | 'matchEnd';
 
+export type BoardGameSfxKind =
+  | 'diceRoll'
+  | 'diceLand'
+  | 'takeoff'
+  | 'step'
+  | 'jump'
+  | 'shortcut'
+  | 'bump'
+  | 'arrive'
+  | 'win'
+  | 'click';
+
 export function createFarmAudio() {
   let audio;
   let volume = { music: 0, sound: 0 };
@@ -692,6 +704,240 @@ export function createFarmAudio() {
     mahjongPluck(62, now + 0.165, 0.31, 0.19, { lowpass: 1450 });
   }
 
+  function boardGameTone(
+    type: OscillatorType,
+    fromHz: number,
+    toHz: number,
+    start: number,
+    duration: number,
+    level: number,
+    attack = 0.003,
+  ) {
+    if (level <= 0.0001) return;
+    const nyquistLimit = audio.sampleRate * 0.45;
+    const startFreq = Math.min(nyquistLimit, Math.max(20, fromHz));
+    const endFreq = Math.min(nyquistLimit, Math.max(20, toHz));
+    const osc = audio.createOscillator();
+    const gain = audio.createGain();
+    const rise = Math.min(attack, duration * 0.4);
+    osc.type = type;
+    osc.frequency.setValueAtTime(startFreq, start);
+    if (endFreq !== startFreq) {
+      osc.frequency.exponentialRampToValueAtTime(endFreq, start + duration);
+    }
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(level, start + rise);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    osc.connect(gain).connect(mahjongBus);
+    osc.onended = () => {
+      osc.disconnect();
+      gain.disconnect();
+    };
+    osc.start(start);
+    osc.stop(start + duration + 0.008);
+  }
+
+  function boardGameSweep(
+    start: number,
+    duration: number,
+    fromFreq: number,
+    toFreq: number,
+    level: number,
+    q = 2.0,
+    attack = 0.015,
+  ) {
+    if (level <= 0.0001) return;
+    const buffer = ensureMahjongNoiseBuffer();
+    const nyquistLimit = audio.sampleRate * 0.45;
+    const f0 = Math.min(nyquistLimit, Math.max(80, fromFreq));
+    const f1 = Math.min(nyquistLimit, Math.max(80, toFreq));
+    const rise = Math.min(attack, duration * 0.4);
+    const source = audio.createBufferSource();
+    const filter = audio.createBiquadFilter();
+    const gain = audio.createGain();
+    source.buffer = buffer;
+    source.loop = true;
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(f0, start);
+    filter.frequency.exponentialRampToValueAtTime(f1, start + duration);
+    filter.Q.value = q;
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(level, start + rise);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    source.connect(filter).connect(gain).connect(mahjongBus);
+    source.onended = () => {
+      source.disconnect();
+      filter.disconnect();
+      gain.disconnect();
+    };
+    source.start(start, Math.random() * Math.max(0.01, buffer.duration - 0.02));
+    source.stop(start + duration + 0.008);
+  }
+
+  function playBoardGame(kind: BoardGameSfxKind) {
+    if (!effectsAudible()) return;
+    const now = audio.currentTime;
+
+    if (kind === 'diceRoll') {
+      // Warm wooden die tumbling across a hardwood board with light felt brush (~250ms).
+      const taps = [
+        { delay: 0.000, scale: 0.94, gain: 0.85 },
+        { delay: 0.044, scale: 1.06, gain: 0.95 },
+        { delay: 0.092, scale: 0.98, gain: 0.90 },
+        { delay: 0.136, scale: 1.12, gain: 0.80 },
+        { delay: 0.184, scale: 1.02, gain: 0.72 },
+        { delay: 0.224, scale: 1.16, gain: 0.60 },
+      ];
+      boardGameSweep(now, 0.23, 750, 1250, 0.045, 1.3, 0.02);
+      for (const tap of taps) {
+        const t = now + tap.delay + (tap.delay > 0 ? (Math.random() - 0.5) * 0.008 : 0);
+        modalHit(t, [
+          { freq: 540 * tap.scale, q: 6.5, gain: 0.13 * tap.gain, decay: 0.024 },
+          { freq: 1380 * tap.scale, q: 11, gain: 0.19 * tap.gain, decay: 0.020 },
+          { freq: 2780 * tap.scale, q: 10, gain: 0.11 * tap.gain, decay: 0.014 },
+        ], 0.045 * tap.gain, { jitter: 0.04, impulseDur: 0.0024, noiseFreq: 1900, noiseQ: 1.6 });
+      }
+      return;
+    }
+
+    if (kind === 'diceLand') {
+      // Settled hardwood die drop on the table + short micro-bounce (~115ms).
+      modalHit(now, [
+        { freq: 390, q: 4.5, gain: 0.24, decay: 0.032 },
+        { freq: 940, q: 10, gain: 0.28, decay: 0.026 },
+        { freq: 2150, q: 12, gain: 0.16, decay: 0.018 },
+      ], 0.08, { jitter: 0.03, impulseDur: 0.003, noiseFreq: 1650, noiseQ: 1.5 });
+      mahjongNoiseBurst(now, 0.018, 0.18, 430 * mahjongJitter(0.03), 2.2, 'bandpass', 0.0012);
+      modalHit(now + 0.044, [
+        { freq: 540, q: 6, gain: 0.11, decay: 0.020 },
+        { freq: 1320, q: 12, gain: 0.14, decay: 0.017 },
+        { freq: 2680, q: 11, gain: 0.08, decay: 0.012 },
+      ], 0.035, { jitter: 0.035, impulseDur: 0.002, noiseFreq: 2100, noiseQ: 1.7 });
+      return;
+    }
+
+    if (kind === 'takeoff') {
+      // Crisp wooden piece lift + breezy ascending takeoff glide + bright fifth accent (~320ms).
+      modalHit(now, [
+        { freq: 620, q: 7, gain: 0.16, decay: 0.024 },
+        { freq: 1520, q: 12, gain: 0.20, decay: 0.020 },
+      ], 0.04, { impulseDur: 0.0022, noiseFreq: 2200, noiseQ: 1.6 });
+      boardGameSweep(now + 0.015, 0.20, 850, 2600, 0.075, 2.2, 0.02);
+      boardGameTone('triangle', 340, 880, now + 0.018, 0.19, 0.15, 0.012);
+      boardGameTone('sine', 520, 1180, now + 0.028, 0.17, 0.09, 0.015);
+      mahjongPluck(79, now + 0.08, 0.20, 0.18, { lowpass: 4200 });
+      mahjongPluck(84, now + 0.145, 0.24, 0.22, { lowpass: 4800 });
+      return;
+    }
+
+    if (kind === 'step') {
+      // Crisp, warm maple pawn hop (~55ms) with gentle organic pitch jitter.
+      modalHit(now, [
+        { freq: 580, q: 6.5, gain: 0.16, decay: 0.022 },
+        { freq: 1420, q: 12, gain: 0.24, decay: 0.020 },
+        { freq: 2850, q: 11, gain: 0.12, decay: 0.014 },
+      ], 0.04, { jitter: 0.045, impulseDur: 0.0022, noiseFreq: 2200, noiseQ: 1.7 });
+      return;
+    }
+
+    if (kind === 'jump') {
+      // Bouncy two-note wooden-marimba hop C5 -> G5 with crisp wood attacks (~230ms).
+      const notes = [
+        { midi: 72, delay: 0.000, duration: 0.14, level: 0.22 },
+        { midi: 79, delay: 0.072, duration: 0.17, level: 0.25 },
+      ];
+      for (const item of notes) {
+        const t = now + item.delay;
+        const pitch = hz(item.midi);
+        modalHit(t, [
+          { freq: pitch * 2.1, q: 10, gain: 0.12, decay: 0.016 },
+          { freq: pitch * 3.8, q: 9, gain: 0.07, decay: 0.012 },
+        ], 0.028, { jitter: 0.02, impulseDur: 0.002, noiseFreq: 2400, noiseQ: 1.6 });
+        boardGameTone('sine', pitch * 0.98, pitch, t, item.duration, item.level, 0.0025);
+        boardGameTone('triangle', pitch * 2, pitch * 2, t, item.duration * 0.45, item.level * 0.28, 0.002);
+      }
+      return;
+    }
+
+    if (kind === 'shortcut') {
+      // Airy flight-lane whoosh + sparkling ascending pentatonic arpeggio (~480ms).
+      boardGameSweep(now, 0.28, 620, 3200, 0.095, 2.0, 0.022);
+      const notes = [
+        { midi: 72, delay: 0.010, duration: 0.24, level: 0.20 },
+        { midi: 74, delay: 0.052, duration: 0.24, level: 0.21 },
+        { midi: 76, delay: 0.094, duration: 0.25, level: 0.22 },
+        { midi: 79, delay: 0.138, duration: 0.28, level: 0.24 },
+        { midi: 84, delay: 0.184, duration: 0.34, level: 0.28 },
+      ];
+      for (const item of notes) {
+        mahjongPluck(item.midi, now + item.delay, item.duration, item.level, { lowpass: 5000 });
+      }
+      mahjongBellOvertones(84, now + 0.184, 0.32, 0.045);
+      return;
+    }
+
+    if (kind === 'bump') {
+      // Solid wooden collision knock + snappy elastic bounce + trailing tumble tap (~210ms).
+      modalHit(now, [
+        { freq: 480, q: 6, gain: 0.24, decay: 0.026 },
+        { freq: 1240, q: 11, gain: 0.26, decay: 0.022 },
+        { freq: 2560, q: 12, gain: 0.16, decay: 0.015 },
+      ], 0.075, { jitter: 0.03, impulseDur: 0.0028, noiseFreq: 1950, noiseQ: 1.5 });
+      boardGameTone('sine', 520, 235, now + 0.004, 0.052, 0.22, 0.002);
+      boardGameTone('triangle', 285, 560, now + 0.052, 0.075, 0.17, 0.004);
+      modalHit(now + 0.105, [
+        { freq: 720, q: 9, gain: 0.12, decay: 0.020 },
+        { freq: 1780, q: 12, gain: 0.13, decay: 0.015 },
+      ], 0.03, { jitter: 0.04, impulseDur: 0.002, noiseFreq: 2300, noiseQ: 1.7 });
+      return;
+    }
+
+    if (kind === 'arrive') {
+      // Crisp, clear arrival bell chime C6 -> E6 over a warm G5 pluck (~560ms).
+      mahjongPluck(79, now, 0.34, 0.17, { lowpass: 3800 });
+      const chimes = [
+        { midi: 84, delay: 0.012, duration: 0.38, level: 0.21, overtone: 0.055 },
+        { midi: 88, delay: 0.072, duration: 0.44, level: 0.23, overtone: 0.065 },
+      ];
+      for (const chime of chimes) {
+        const t = now + chime.delay;
+        const pitch = hz(chime.midi);
+        boardGameTone('sine', pitch, pitch, t, chime.duration, chime.level, 0.002);
+        mahjongBellOvertones(chime.midi, t, chime.duration, chime.overtone);
+      }
+      return;
+    }
+
+    if (kind === 'win') {
+      // Cheerful upbeat major fanfare arpeggio + warm C-major chord bloom (~880ms).
+      const fanfare = [
+        { midi: 72, delay: 0.000, duration: 0.36, level: 0.22 },
+        { midi: 76, delay: 0.058, duration: 0.36, level: 0.22 },
+        { midi: 79, delay: 0.116, duration: 0.38, level: 0.24 },
+        { midi: 84, delay: 0.176, duration: 0.46, level: 0.27 },
+        { midi: 88, delay: 0.240, duration: 0.50, level: 0.28 },
+        { midi: 91, delay: 0.312, duration: 0.52, level: 0.26 },
+      ];
+      for (const item of fanfare) {
+        mahjongPluck(item.midi, now + item.delay, item.duration, item.level, { lowpass: 5200 });
+      }
+      // Warm chord bloom on the final peak
+      const chordStart = now + 0.312;
+      boardGameTone('sine', hz(72), hz(72), chordStart, 0.52, 0.14, 0.008);
+      boardGameTone('sine', hz(76), hz(76), chordStart + 0.012, 0.50, 0.12, 0.008);
+      boardGameTone('sine', hz(79), hz(79), chordStart + 0.024, 0.50, 0.13, 0.008);
+      mahjongBellOvertones(84, now + 0.176, 0.42, 0.04);
+      mahjongBellOvertones(91, chordStart, 0.54, 0.06);
+      return;
+    }
+
+    // 'click': subtle warm wooden button tick (~35ms).
+    modalHit(now, [
+      { freq: 1150, q: 10, gain: 0.14, decay: 0.020 },
+      { freq: 2450, q: 11, gain: 0.10, decay: 0.014 },
+    ], 0.025, { jitter: 0.03, impulseDur: 0.002, noiseFreq: 2400, noiseQ: 1.7 });
+  }
+
   // Dialogue typing: a rounded "du" per beat. A low triangle tone, softened by a
   // low-pass, holds briefly and then releases, so consecutive beats read as du-du-du.
   // The pitch alternates between two close steps to sound like speech, not a ticker.
@@ -887,6 +1133,7 @@ export function createFarmAudio() {
     },
     play() { knock(); },
     playMahjong,
+    playBoardGame,
     rewardCue,
     stopReward,
     typeDialogue() {

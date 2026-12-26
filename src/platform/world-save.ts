@@ -8,6 +8,7 @@ import { decorationUnlocked } from '../game/crop-decorations.ts';
 import { countDecorations } from '../game/decoration-economy.ts';
 import { entertainmentDefinitions, isEntertainmentKind } from '../game/entertainment-catalog.ts';
 import { mahjongBuyIn, validateMahjongSnapshot } from '../game/mahjong/save.ts';
+import { validateBoardGameSnapshot } from '../game/boardgame/save.ts';
 import {
   defaultDoorId, defaultHouseRoofColor, doorById, floorById, furnitureById, houseLayouts, isHouseKind,
   isHouseRoofColorId, layoutDoorKeys, wallById,
@@ -852,6 +853,8 @@ function amounts(world, convert, convertSigned) {
   result.commerce = commerceRecord(world, result.decorations, convert);
   const mahjong = mahjongRecord(world, convert);
   if (mahjong !== undefined) result.mahjong = mahjong;
+  const boardGame = boardGameRecord(world);
+  if (boardGame !== undefined) result.boardGame = boardGame;
   result.houseFloorsUnlocked = houseSurfaceUnlockedRecord(world, 'houseFloorsUnlocked', floorById);
   result.houseWallsUnlocked = houseSurfaceUnlockedRecord(world, 'houseWallsUnlocked', wallById);
   result.houseDoorsUnlocked = houseSurfaceUnlockedRecord(world, 'houseDoorsUnlocked', doorById);
@@ -1066,6 +1069,20 @@ function mahjongRecord(world, convert) {
   return {
     debt,
     ...(activeMatch && { activeMatch }),
+  };
+}
+
+function boardGameRecord(world) {
+  if (!Object.hasOwn(world, 'boardGame') || world.boardGame === undefined) return undefined;
+  const source = object(world.boardGame, 'boardGame');
+  const hasActive = Object.hasOwn(source, 'activeMatch') && source.activeMatch !== undefined;
+  if (!hasActive) return undefined;
+  const am = object(source.activeMatch, 'boardGame.activeMatch');
+  valid(am.gameId === 'ludo', 'boardGame.activeMatch.gameId');
+  const snapshot = validateBoardGameSnapshot(am.snapshot);
+  valid(am.gameId === snapshot.gameId, 'boardGame.activeMatch.gameId');
+  return {
+    activeMatch: { gameId: am.gameId, snapshot },
   };
 }
 

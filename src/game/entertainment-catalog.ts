@@ -1,4 +1,4 @@
-export const entertainmentKinds = ['mahjongParlor'] as const;
+export const entertainmentKinds = ['mahjongParlor', 'boardGameClub'] as const;
 
 export type EntertainmentKind = (typeof entertainmentKinds)[number];
 
@@ -21,6 +21,12 @@ export const entertainmentDefinitions: Readonly<Record<EntertainmentKind, Entert
   mahjongParlor: Object.freeze({
     kind: 'mahjongParlor',
     icon: 'mahjong-sign',
+    buildCost: entertainmentBuildPrice,
+    maxCount: 1n,
+  }),
+  boardGameClub: Object.freeze({
+    kind: 'boardGameClub',
+    icon: 'boardgame-sign',
     buildCost: entertainmentBuildPrice,
     maxCount: 1n,
   }),
