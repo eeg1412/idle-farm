@@ -12,7 +12,9 @@ export interface ManorOwnerStage {
   setAppearance(appearance: ManorOwner3DAppearance, expression?: string): void
   setYaw(radians: number): void
   getYaw(): number
-  renderNow(): boolean
+  // Renders the current pose and starts an asynchronous readback. The texture changes, and
+  // onFrame runs, once the pixels arrive. Returns false when no frame could be submitted.
+  submitFrame(): boolean
   readonly texture: Texture
   dispose(): void
 }
@@ -25,11 +27,13 @@ const LOOK_Y = 1.66
 const BASE_CAMERA_Y = 2.06
 const BASE_CAMERA_Z = 7.45
 const MIN_HALF_WIDTH = 1.32
+const MAX_PENDING_READS = 2
 
 // Offscreen 3D turntable stage for the manor owner preview.
 // Strictly reuses the shared harbor WebGLRenderer and one WebGLRenderTarget.
 export function createManorOwnerStage(
   currentRenderer: () => T.WebGLRenderer,
+  onFrame: () => void,
 ): ManorOwnerStage {
   let width = DEFAULT_WIDTH
   let height = DEFAULT_HEIGHT
@@ -38,8 +42,13 @@ export function createManorOwnerStage(
 
   let target: T.WebGLRenderTarget | undefined
   let targetRenderer: T.WebGLRenderer | undefined
-  let pixels = new Uint8Array(width * height * 4)
+  const spare: Uint8Array[] = []
   let imageData: ImageData | undefined
+  let pending = 0
+  let submitted = 0
+  let published = 0
+  // Bumped by every appearance or size change; reads submitted before it are dropped.
+  let contentVersion = 0
 
   const source = new CanvasSource({
     width,
@@ -85,15 +94,36 @@ export function createManorOwnerStage(
     const w = Math.max(1, Math.round(nextWidth))
     const h = Math.max(1, Math.round(nextHeight))
     if (w === width && h === height) return
+    const oldWidth = width
+    const oldHeight = height
+    const oldUnit = height / camera.position.z
     width = w
     height = h
-    pixels = new Uint8Array(width * height * 4)
+    contentVersion++
+    spare.length = 0
     imageData = undefined
-    source.resize(width, height, 1)
     if (target) {
       target.setSize(width, height)
     }
     updateCamera()
+
+    // Resizing clears the canvas: keep showing the last frame until the new size is read back.
+    let held: HTMLCanvasElement | undefined
+    if (published > 0) {
+      held = document.createElement('canvas')
+      held.width = oldWidth
+      held.height = oldHeight
+      held.getContext('2d')!.drawImage(source.resource, 0, 0)
+    }
+    source.resize(width, height, 1)
+    if (held) {
+      // The camera looks at the canvas center, so this scale keeps the figure's proportions and matches the new framing.
+      const scale = height / camera.position.z / oldUnit
+      const heldWidth = oldWidth * scale
+      const heldHeight = oldHeight * scale
+      source.context2D.drawImage(held, (width - heldWidth) / 2, (height - heldHeight) / 2, heldWidth, heldHeight)
+      source.update()
+    }
   }
 
   function setAppearance(appearance: ManorOwner3DAppearance, expression?: string) {
@@ -103,6 +133,7 @@ export function createManorOwnerStage(
       preview.dispose()
     }
     preview = next
+    contentVersion++
     poseStartTime = nowMs()
     next.pose(0)
     next.root.rotation.y = yaw
@@ -120,14 +151,17 @@ export function createManorOwnerStage(
     return yaw
   }
 
-  function renderNow(): boolean {
-    if (disposed || !preview) return false
-    let renderer: T.WebGLRenderer | undefined
+  function liveRenderer(): T.WebGLRenderer | undefined {
     try {
-      renderer = currentRenderer()
+      return currentRenderer()
     } catch {
-      return false
+      return undefined
     }
+  }
+
+  function submitFrame(): boolean {
+    if (disposed || !preview || pending >= MAX_PENDING_READS) return false
+    const renderer = liveRenderer()
     if (!renderer) return false
     const gl = renderer.getContext()
     if (!gl || gl.isContextLost()) return false
@@ -147,6 +181,16 @@ export function createManorOwnerStage(
     preview.root.rotation.y = yaw
     preview.pose(t)
 
+    // Each read owns its buffer until its fence passes.
+    const pixels = spare.pop() ?? new Uint8Array(width * height * 4)
+    void publish(renderer, capture(renderer, target, pixels), pixels)
+    return true
+  }
+
+  // Renders and starts the readback. Returns the fence promise without awaiting it,
+  // so the shared renderer is restored synchronously for the map.
+  function capture(renderer: T.WebGLRenderer, output: T.WebGLRenderTarget, pixels: Uint8Array): Promise<unknown> {
+    const gl = renderer.getContext() as WebGL2RenderingContext
     const previousTarget = renderer.getRenderTarget()
     renderer.getClearColor(savedClear)
     const previousAlpha = renderer.getClearAlpha()
@@ -156,17 +200,44 @@ export function createManorOwnerStage(
     try {
       renderer.shadowMap.enabled = false
       renderer.autoClear = true
-      renderer.setRenderTarget(target)
+      renderer.setRenderTarget(output)
       renderer.setClearColor(0x000000, 0)
       renderer.render(stage, camera)
-      renderer.readRenderTargetPixels(target, 0, 0, width, height, pixels)
+      return renderer.readRenderTargetPixelsAsync(output, 0, 0, width, height, pixels)
     } finally {
+      // three keeps the PBO bound while it waits for the fence.
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null)
       renderer.setRenderTarget(previousTarget)
       renderer.setClearColor(savedClear, previousAlpha)
       renderer.shadowMap.enabled = previousShadow
       renderer.autoClear = previousAutoClear
     }
+  }
 
+  async function publish(renderer: T.WebGLRenderer, read: Promise<unknown>, pixels: Uint8Array) {
+    const serial = ++submitted
+    const version = contentVersion
+    const state = renderer.state
+    // three rebuilds state on restoration even if the GL context object survives.
+    const stale = () => disposed || liveRenderer() !== renderer || renderer.state !== state ||
+      renderer.getContext().isContextLost()
+    pending++
+    try {
+      await read
+      // Fences may resolve out of order: never replace a newer frame with an older one.
+      if (stale() || version !== contentVersion || serial <= published) return
+      published = serial
+      draw(pixels)
+      onFrame()
+    } catch (error) {
+      if (!stale()) throw error
+    } finally {
+      pending--
+      if (!disposed && pixels.length === width * height * 4) spare.push(pixels)
+    }
+  }
+
+  function draw(pixels: Uint8Array) {
     const ctx = source.context2D
     if (!imageData || imageData.width !== width || imageData.height !== height) {
       imageData = ctx.createImageData(width, height)
@@ -178,12 +249,12 @@ export function createManorOwnerStage(
     }
     ctx.putImageData(imageData, 0, 0)
     source.update()
-    return true
   }
 
   function dispose() {
     if (disposed) return
     disposed = true
+    spare.length = 0
     if (preview) {
       preview.dispose()
       preview = undefined
@@ -202,7 +273,7 @@ export function createManorOwnerStage(
     setAppearance,
     setYaw,
     getYaw,
-    renderNow,
+    submitFrame,
     get texture() {
       return texture
     },
