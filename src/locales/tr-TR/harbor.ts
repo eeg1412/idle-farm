@@ -381,6 +381,10 @@ export default {
   cropC87: 'Acı badem',
   // 用途：港口建造弹窗商业页签（宽 88px，15px 字）｜上限：全角 5／半角 10
   commerceTab: 'Ticaret',
+  // 用途：港口建造弹窗商业原料集市卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  shopRawMarket: 'Ham Madde Pazarı',
+  // 用途：港口建造弹窗商业材料市场卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  shopMaterialMarket: 'Malzeme Pazarı',
   // 用途：港口建造弹窗商业烘焙甜品店卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
   shopBakery: 'Pastane',
   // 用途：港口建造弹窗商业茶酒饮品店卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10

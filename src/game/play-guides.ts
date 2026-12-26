@@ -18,7 +18,7 @@ import { merchantTradeOffer } from './merchant.ts';
 import { canDeliverOffered, canDeliverOrder, highBudgetHours } from './orders.ts';
 import { qualityDrawOffer } from './quality.ts';
 import { nearestEmptyPlot } from './production-lines.ts';
-import { itemsForShop, shopKinds, shopStorageCapacity } from './shop-catalog.ts';
+import { COMMERCE_TUTORIAL_SHOP_KIND, itemsForShop, shopKinds, shopStorageCapacity } from './shop-catalog.ts';
 import { facilityOffer, farmSaleOffer, stationRequirements } from './world.ts';
 
 // §3.1 order is the priority: when several lessons are due at one checkpoint the first one wins.
@@ -169,30 +169,29 @@ function sellFarmTarget(world) {
 }
 
 // Placed shop with free capacity and safe restockable stock; otherwise, when no shop is placed yet,
-// the first unlocked shop the player can afford with shells that has at least one sellable item in stock.
+// the tutorial shop (shopRawMarket) when an empty plot exists, it is unlocked and affordable, and
+// at least one raw material has safe stock available for auto-restock.
 function commerceTarget(world) {
   let anyPlaced = false;
   for (const kind of shopKinds) {
     if (!isShopPlaced(world, kind)) continue;
     anyPlaced = true;
-    const capacity = shopStorageCapacity(world.commerce?.shops?.[kind]?.storageLevel ?? 0);
+    const capacity = shopStorageCapacity(world.commerce?.shops?.[kind]?.storageLevel ?? 0, kind);
     if (shopTotalStock(world, kind) < capacity &&
         itemsForShop(kind).some((id) => availableToStockShop(world, id) > 0n)) {
       return { mode: 'restock', shopKind: kind };
     }
   }
   if (anyPlaced) return null;
+  if (nearestEmptyPlot(world) == null) return null;
+  const kind = COMMERCE_TUTORIAL_SHOP_KIND;
   const placed = countDecorations(world.decorations ?? []);
   const shells = world.decorationShells ?? 0n;
   const unlocked = world.unlocked ?? [];
-  for (const kind of shopKinds) {
-    if (!decorationUnlocked(kind, unlocked)) continue;
-    if (shells < decorationQuote(world, kind, null, placed).cost) continue;
-    if (itemsForShop(kind).some((id) => (world.inventory?.[id] ?? 0n) > 0n)) {
-      return { mode: 'build', shopKind: kind };
-    }
-  }
-  return null;
+  if (!decorationUnlocked(kind, unlocked)) return null;
+  if (shells < decorationQuote(world, kind, null, placed).cost) return null;
+  if (!itemsForShop(kind).some((id) => availableToStockShop(world, id) > 0n)) return null;
+  return { mode: 'build', shopKind: kind };
 }
 
 // First house purchase and guided interior decoration course.

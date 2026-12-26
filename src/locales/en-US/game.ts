@@ -445,9 +445,9 @@ export default {
     },
     shopsBuilt8: {
       // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
-      title: "All 8 Shops",
+      title: "8 Shops",
       // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
-      condition: "Build all {target} shops",
+      condition: "Build {target} shops on the manor",
     },
     shopSold100: {
       // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行

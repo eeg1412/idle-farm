@@ -21,7 +21,7 @@ test('all decorations charge their own price for the first additional piece', ()
     [500n, 'trellis waterLilies roseArch pergola gazebo well pond bridge rockery statue waterwheel sundial birdbath zenGarden stonePagoda anchor bellTower sailboat'],
     [800n, 'fountain windmill lighthouse cascade'],
     [1000n, 'parking tavern farmField farmPond farmRanch'],
-    [3000n, 'shopBakery shopBeverage shopDeli shopSeafood shopApothecary shopTextile shopGeneral shopJewelry'],
+    [3000n, 'shopRawMarket shopMaterialMarket shopBakery shopBeverage shopDeli shopSeafood shopApothecary shopTextile shopGeneral shopJewelry'],
     [1500n, 'mahjongParlor'],
     [1000n, 'studioCabin'],
     [50000n, 'villa'],
@@ -29,8 +29,8 @@ test('all decorations charge their own price for the first additional piece', ()
     [200000n, 'villaPalace'],
   ];
   const entries = tiers.flatMap(([price, names]) => names.split(' ').map(kind => [kind, price]));
-  // 86 regular decorations + 8 shops + 1 entertainment building + 4 houses.
-  assert.equal(entries.length, 99);
+  // 86 regular decorations + 10 shops + 1 entertainment building + 4 houses.
+  assert.equal(entries.length, 101);
   const trees = 'C05 C08 C09 C11 C12 C23 C24 C25 C26 C27 C28 C29 C30 C31 C32 C43 C44 C45 C46 C49 C67 C68 C83 C87'.split(' ');
   const beds = 'C53 C62 C64 C65 C77 C85 C86'.split(' ');
   assert.equal(cropDecorations.size, trees.length + beds.length);

@@ -872,7 +872,7 @@ export default {
       // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
       title: 'İlk satış',
       // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
-      condition: 'Dükkanlardan toplam {target} ürün sat',
+      condition: 'Dükkanlardan toplam {target} mal sat',
     },
     firstShopUpgrade: {
       // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
@@ -890,31 +890,31 @@ export default {
       // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
       title: '8 dükkan',
       // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
-      condition: 'Haritada {target} dükkanın tümünü inşa et',
+      condition: 'Haritada {target} dükkan inşa et',
     },
     shopSold100: {
       // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
       title: '100 dükkan satışı',
       // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
-      condition: 'Dükkanlardan toplam {target} ürün sat',
+      condition: 'Dükkanlardan toplam {target} mal sat',
     },
     shopSold1k: {
       // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
       title: '1K dükkan satışı',
       // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
-      condition: 'Dükkanlardan toplam {target} ürün sat',
+      condition: 'Dükkanlardan toplam {target} mal sat',
     },
     shopSold10k: {
       // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
       title: '10K dükkan satışı',
       // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
-      condition: 'Dükkanlardan toplam {target} ürün sat',
+      condition: 'Dükkanlardan toplam {target} mal sat',
     },
     shopSold100k: {
       // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
       title: '100K dükkan satışı',
       // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
-      condition: 'Dükkanlardan toplam {target} ürün sat',
+      condition: 'Dükkanlardan toplam {target} mal sat',
     },
     shopUpgrade10: {
       // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行

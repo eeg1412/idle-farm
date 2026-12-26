@@ -303,13 +303,13 @@ export default {
     },
     commerceBuild: {
       // 用途：商业课（建店）询问句（商业女管理员蜜可）｜上限：全角 24
-      female: { ask: 'Çın çın! İlk dükkanı birlikte kuralım mı?',
+      female: { ask: 'Çın çın! 「Ham Madde Pazarı」 açabiliriz, birlikte kuralım mı?',
         // 用途：商业课（建店）引导句（蜜可）｜上限：全角 24
-        lead: 'Hadi 「Ticaret」 sayfasına! Dükkan açıyoruz!' },
+        lead: 'Hadi 「Ticaret」 sayfasına! Önce 「Ham Madde Pazarı」 açalım!' },
       // 用途：商业课（建店）询问句（商业男管理员克洛）｜上限：全角 24
-      male: { ask: 'İlk dükkanı açabiliriz. Nasıl kurulur göstereyim mi?',
+      male: { ask: 'Dükkan açabiliriz. 「Ham Madde Pazarı」 kurulumunu göstereyim mi?',
         // 用途：商业课（建店）引导句（克洛）｜上限：全角 24
-        lead: '「Ticaret」 sayfasına gel, ilk dükkanı seçelim.' },
+        lead: '「Ticaret」 sayfasına gel, önce 「Ham Madde Pazarı」 kuralım.' },
       // 用途：商业课（建店）询问句（夜班机器人）｜上限：全角 24
       robot: { ask: 'Dükkan inşası hazır. Ticaret dersi açılsın mı?',
         // 用途：商业课（建店）引导句（夜班机器人）｜上限：全角 24

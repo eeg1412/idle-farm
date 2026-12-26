@@ -303,13 +303,13 @@ export default {
     },
     commerceBuild: {
       // 用途：商业课（建店）询问句（商业女管理员蜜可）｜上限：全角 24
-      female: { ask: 'Trim-trim! Já dá pra abrir uma loja! Vamos montar?',
+      female: { ask: 'Trim-trim! Já dá pra abrir a 「Feira de insumos」! Bora montar?',
         // 用途：商业课（建店）引导句（蜜可）｜上限：全角 24
-        lead: 'Vem comigo pra 「Comércio」 abrir as portas!' },
+        lead: 'Vem comigo pra 「Comércio」 abrir a 「Feira de insumos」!' },
       // 用途：商业课（建店）询问句（商业男管理员克洛）｜上限：全角 24
-      male: { ask: 'Temos platina para uma loja. Quer que eu mostre?',
+      male: { ask: 'Já podemos abrir a 「Feira de insumos」. Quer que eu guie?',
         // 用途：商业课（建店）引导句（克洛）｜上限：全角 24
-        lead: 'Vamos a 「Comércio」 escolher a primeira loja.' },
+        lead: 'Vamos a 「Comércio」 inaugurar a 「Feira de insumos」.' },
       // 用途：商业课（建店）询问句（夜班机器人）｜上限：全角 24
       robot: { ask: 'Loja disponível para obra. Abrir guia comercial?',
         // 用途：商业课（建店）引导句（夜班机器人）｜上限：全角 24

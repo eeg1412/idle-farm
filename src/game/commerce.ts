@@ -1,3 +1,4 @@
+import catalog from '../content/game-data.json' with { type: 'json' };
 import { unitPrice } from './advancement.ts';
 import { recordAchievementStat } from './daily-task-pool.ts';
 import { managerPassiveLevel } from './manager-affinity.ts';
@@ -101,9 +102,109 @@ const shopRestockStrategySet: ReadonlySet<string> = new Set(shopRestockStrategie
 const maxDiscountTechLevel = 50;
 const minuteMs = 60_000;
 
+type CatalogItemEntry = {
+  readonly output?: string | number | bigint;
+  readonly batch?: string | number | bigint;
+  readonly inputs?: Readonly<Record<string, string | number | bigint>>;
+};
+const catalogItems = catalog.items as Readonly<Record<string, CatalogItemEntry>>;
+
 const ceilDiv = (value: bigint, divisor: bigint): bigint => (value + divisor - 1n) / divisor;
 const compareIds = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 const compareBigIntDesc = (a: bigint, b: bigint): number => (a > b ? -1 : a < b ? 1 : 0);
+
+// Local copy of stationMultiplier W(L) = 1 + j + floor(j^2/64) to avoid circular imports with world.ts.
+function stationMultiplierLocal(level: unknown): bigint {
+  let lvl = 1n;
+  if (typeof level === 'bigint') lvl = level;
+  else if (typeof level === 'number' && Number.isFinite(level)) lvl = BigInt(Math.floor(level));
+  else if (typeof level === 'string' && /^(0|[1-9]\d*)$/.test(level)) lvl = BigInt(level);
+  if (lvl <= 1n) return 1n;
+  const j = lvl - 1n;
+  return 1n + j + (j * j) / 64n;
+}
+
+function catalogBatchOutput(item: CatalogItemEntry | undefined): bigint {
+  const raw = item?.output ?? item?.batch ?? 1;
+  const parsed = typeof raw === 'bigint' ? raw : BigInt(raw);
+  return parsed > 0n ? parsed : 1n;
+}
+
+function orderShortfall(world, id: string, need: bigint): bigint {
+  if (need <= 0n) return 0n;
+  const owned: bigint = world?.inventory?.[id] ?? 0n;
+  const hold = activeMerchantHoldQuantity(world, id);
+  const free = owned > hold ? owned - hold : 0n;
+  return need > free ? need - free : 0n;
+}
+
+function assignedStationNextBatchInputNeed(world, itemId: string): bigint {
+  const stations = world?.stations;
+  if (!stations || typeof stations !== 'object') return 0n;
+  let total = 0n;
+  for (const kind of ['I', 'P'] as const) {
+    const list = stations[kind];
+    if (!Array.isArray(list)) continue;
+    for (const station of list) {
+      const recipe = station?.recipe;
+      if (typeof recipe !== 'string' || !recipe) continue;
+      const inputs = catalogItems[recipe]?.inputs;
+      if (!inputs || !Object.hasOwn(inputs, itemId)) continue;
+      const amount = BigInt(inputs[itemId]);
+      if (amount <= 0n) continue;
+      total += amount * stationMultiplierLocal(station.level);
+    }
+  }
+  return total;
+}
+
+function lockedOrderUpstreamNeed(world, itemId: string): bigint {
+  const active = world?.orders?.active;
+  if (!Array.isArray(active) || active.length === 0) return 0n;
+
+  const directNeeds = new Map<string, bigint>();
+  for (const order of active) {
+    if (order?.status !== 'locked' || typeof order.item !== 'string') continue;
+    const count = typeof order.count === 'bigint' ? order.count : BigInt(order.count ?? 0);
+    if (count > 0n) directNeeds.set(order.item, (directNeeds.get(order.item) ?? 0n) + count);
+  }
+  if (directNeeds.size === 0) return 0n;
+
+  const tier2Need = new Map<string, bigint>();
+  for (const [id, directNeed] of directNeeds) {
+    const shortfall = orderShortfall(world, id, directNeed);
+    if (shortfall <= 0n) continue;
+    const item = catalogItems[id];
+    const inputs = item?.inputs;
+    if (!inputs) continue;
+    const entries = Object.entries(inputs);
+    if (entries.length === 0) continue;
+    const batches = ceilDiv(shortfall, catalogBatchOutput(item));
+    for (const [inputId, amt] of entries) {
+      const need = batches * BigInt(amt);
+      if (need > 0n) tier2Need.set(inputId, (tier2Need.get(inputId) ?? 0n) + need);
+    }
+  }
+  if (tier2Need.size === 0) return 0n;
+
+  const tier1Need = new Map<string, bigint>();
+  for (const [id, need] of tier2Need) {
+    const item = catalogItems[id];
+    const inputs = item?.inputs;
+    if (!inputs) continue;
+    const entries = Object.entries(inputs);
+    if (entries.length === 0) continue;
+    const shortfall = orderShortfall(world, id, need);
+    if (shortfall <= 0n) continue;
+    const batches = ceilDiv(shortfall, catalogBatchOutput(item));
+    for (const [inputId, amt] of entries) {
+      const rawNeed = batches * BigInt(amt);
+      if (rawNeed > 0n) tier1Need.set(inputId, (tier1Need.get(inputId) ?? 0n) + rawNeed);
+    }
+  }
+
+  return (tier2Need.get(itemId) ?? 0n) + (tier1Need.get(itemId) ?? 0n);
+}
 
 function clampDiscountTechLevel(level: unknown): number {
   if (typeof level !== 'number' || !Number.isFinite(level) || level <= 0) return 0;
@@ -243,7 +344,7 @@ export function shopTotalStock(world, shopKind: ShopKind): bigint {
 export function shopStockVisualTier(world, shopKind: ShopKind): ShopStockTier {
   if (!isShopKind(shopKind)) return 0;
   const level = world?.commerce?.shops?.[shopKind]?.storageLevel ?? 0;
-  return shopStockTier(shopTotalStock(world, shopKind), shopStorageCapacity(level));
+  return shopStockTier(shopTotalStock(world, shopKind), shopStorageCapacity(level, shopKind));
 }
 
 export function isShopPlaced(world, shopKind: ShopKind): boolean {
@@ -254,7 +355,7 @@ export function isShopPlaced(world, shopKind: ShopKind): boolean {
 export function shopEffectiveRateBp(world, shopKind: ShopKind): bigint {
   if (!isShopKind(shopKind)) return 0n;
   const marketingLevel = world?.commerce?.shops?.[shopKind]?.marketingLevel ?? 0;
-  return shopBaseSalesPerMinute(marketingLevel) * BigInt(commerceTrafficBonus(world).multiplierBp);
+  return shopBaseSalesPerMinute(marketingLevel, shopKind) * BigInt(commerceTrafficBonus(world).multiplierBp);
 }
 
 // Shop upgrades consume decoration shells and only apply their own commerce discount technology
@@ -272,8 +373,8 @@ export function shopStorageUpgradeOffer(world, shopKind: ShopKind): ShopStorageU
     maxLevel: shopMaxStorageLevel,
     atMax,
     nextLevel,
-    currentCapacity: shopStorageCapacity(level),
-    nextCapacity: shopStorageCapacity(nextLevel),
+    currentCapacity: shopStorageCapacity(level, shopKind),
+    nextCapacity: shopStorageCapacity(nextLevel, shopKind),
     baseCost,
     discountBp: 100 * techLevel,
     cost,
@@ -294,8 +395,8 @@ export function shopMarketingUpgradeOffer(world, shopKind: ShopKind): ShopMarket
     maxLevel: shopMaxMarketingLevel,
     atMax,
     nextLevel,
-    currentBaseRate: shopBaseSalesPerMinute(level),
-    nextBaseRate: shopBaseSalesPerMinute(nextLevel),
+    currentBaseRate: shopBaseSalesPerMinute(level, shopKind),
+    nextBaseRate: shopBaseSalesPerMinute(nextLevel, shopKind),
     baseCost,
     discountBp: 100 * techLevel,
     cost,
@@ -331,7 +432,9 @@ export function setShopRestockStrategy(world, shopKind: ShopKind, strategy: Shop
 }
 
 // Safe stock available for auto-restock: warehouse quantity minus processing reserves,
-// active merchant hold, and direct demand of accepted (locked) orders.
+// active merchant hold, direct demand of accepted (locked) orders, and upstream material
+// protection (the greater of assigned stations' next-batch input need and locked orders'
+// upstream material shortfall).
 export function availableToStockShop(world, itemId: string): bigint {
   if (typeof itemId !== 'string') return 0n;
   const owned: bigint = world?.inventory?.[itemId] ?? 0n;
@@ -345,7 +448,10 @@ export function availableToStockShop(world, itemId: string): bigint {
       lockedOrderNeed += typeof order.count === 'bigint' ? order.count : BigInt(order.count ?? 0);
     }
   }
-  const available = producible - lockedOrderNeed;
+  const stationInputNeed = assignedStationNextBatchInputNeed(world, itemId);
+  const upstreamOrderNeed = lockedOrderUpstreamNeed(world, itemId);
+  const upstreamNeed = stationInputNeed > upstreamOrderNeed ? stationInputNeed : upstreamOrderNeed;
+  const available = producible - lockedOrderNeed - upstreamNeed;
   return available > 0n ? available : 0n;
 }
 
@@ -356,7 +462,7 @@ function depositItemToShop(world, shopKind: ShopKind, itemId: string, count: big
   const owned: bigint = world?.inventory?.[itemId] ?? 0n;
   if (owned <= 0n) return 0n;
   const shop = ensureShopState(world, shopKind);
-  const free = shopStorageCapacity(shop.storageLevel) - shopTotalStock(world, shopKind);
+  const free = shopStorageCapacity(shop.storageLevel, shopKind) - shopTotalStock(world, shopKind);
   if (free <= 0n) return 0n;
   let amount = count;
   if (owned < amount) amount = owned;
@@ -392,7 +498,7 @@ export function restockShop(world, shopKind: ShopKind, strategy?: ShopRestockStr
   if (!isShopKind(shopKind) || !isShopPlaced(world, shopKind)) return { added: 0n, items: [] };
   if (strategy !== undefined && !isShopRestockStrategy(strategy)) return { added: 0n, items: [] };
   const shop = ensureShopState(world, shopKind);
-  let remaining = shopStorageCapacity(shop.storageLevel) - shopTotalStock(world, shopKind);
+  let remaining = shopStorageCapacity(shop.storageLevel, shopKind) - shopTotalStock(world, shopKind);
   if (remaining <= 0n) return { added: 0n, items: [] };
 
   const activeStrategy: ShopRestockStrategy =
@@ -496,7 +602,7 @@ export function settleCommerceElapsed(world, elapsedMs: number): CommerceSettlem
     }
     if (totalStock <= 0n) continue;
 
-    const rateBp = shopBaseSalesPerMinute(shop.marketingLevel) * multiplierBp;
+    const rateBp = shopBaseSalesPerMinute(shop.marketingLevel, shopKind) * multiplierBp;
     const prevFraction = Number.isSafeInteger(shop.salesFractionBp) && shop.salesFractionBp >= 0
       ? shop.salesFractionBp
       : 0;

@@ -45,6 +45,18 @@ const ICON_SHEETS = [
   },
 ];
 
+// Single native RGBA pixel-art icons (alpha=0 background; never apply chroma-key or flood-fill).
+const SINGLE_ICONS = [
+  {
+    source: 'assets/source/ui-icons/raw/shop-raw-market.png',
+    output: 'public/ui-icons/shop-raw-market.webp',
+  },
+  {
+    source: 'assets/source/ui-icons/raw/shop-material-market.png',
+    output: 'public/ui-icons/shop-material-market.webp',
+  },
+];
+
 const BACKGROUND_SOURCE = 'assets/source/art/managers/commerce/background-day.png';
 const BACKGROUND_OUTPUT = 'public/art/managers/backgrounds/commerce.webp';
 const BACKGROUND_SIZE = { width: 960, height: 320 };
@@ -123,6 +135,72 @@ async function exportIconSheets() {
         `icon: ${outputRel} <= crop(${crop.left},${crop.top},${crop.width}x${crop.height}) -> ${resized.info.width}x${resized.info.height} @ (${left},${top})`,
       );
     }
+  }
+}
+
+async function exportSingleIcons() {
+  for (const item of SINGLE_ICONS) {
+    const sourcePath = fromRoot(item.source);
+    const { data, info } = await sharp(sourcePath)
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+
+    if (data[3] !== 0) {
+      throw new Error(`Expected native transparent background (tlA=0) in ${item.source}, got ${data[3]}`);
+    }
+
+    let minX = info.width;
+    let minY = info.height;
+    let maxX = -1;
+    let maxY = -1;
+    for (let y = 0; y < info.height; y++) {
+      for (let x = 0; x < info.width; x++) {
+        if (data[(y * info.width + x) * 4 + 3] >= ALPHA_BBOX_THRESHOLD) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    if (maxX < 0 || maxY < 0) {
+      throw new Error(`Empty icon in ${item.source}`);
+    }
+
+    const crop = {
+      left: minX,
+      top: minY,
+      width: maxX - minX + 1,
+      height: maxY - minY + 1,
+    };
+
+    const resized = await sharp(sourcePath)
+      .extract(crop)
+      .resize(ICON_TARGET, ICON_TARGET, { fit: 'inside', kernel: 'nearest' })
+      .png()
+      .toBuffer({ resolveWithObject: true });
+
+    const left = Math.floor((ICON_CANVAS - resized.info.width) / 2);
+    const top = Math.floor((ICON_CANVAS - resized.info.height) / 2);
+    const outPath = fromRoot(item.output);
+    await mkdir(dirname(outPath), { recursive: true });
+
+    await sharp({
+      create: {
+        width: ICON_CANVAS,
+        height: ICON_CANVAS,
+        channels: 4,
+        background: { r: 0, g: 0, b: 0, alpha: 0 },
+      },
+    })
+      .composite([{ input: resized.data, left, top }])
+      .webp(ICON_WEBP_OPTIONS)
+      .toFile(outPath);
+
+    console.log(
+      `icon: ${item.output} <= crop(${crop.left},${crop.top},${crop.width}x${crop.height}) -> ${resized.info.width}x${resized.info.height} @ (${left},${top})`,
+    );
   }
 }
 
@@ -346,11 +424,13 @@ async function exportPortraits() {
 }
 
 const args = new Set(process.argv.slice(2));
-const explicit = args.has('--icons') || args.has('--portraits') || args.has('--backgrounds');
+const explicit = args.has('--icons') || args.has('--single-icons') || args.has('--portraits') || args.has('--backgrounds');
 const runIcons = args.has('--icons') || !explicit;
+const runSingleIcons = args.has('--single-icons') || runIcons;
 const runPortraits = args.has('--portraits') || !explicit;
 
 if (runIcons) await exportIconSheets();
+if (runSingleIcons) await exportSingleIcons();
 if (runIcons || args.has('--backgrounds')) await exportBackgrounds();
 if (runIcons) {
   const [first, end] = await measureVisibleRows('public/ui-icons/menu-commerce.webp', PLAQUE_ALPHA_THRESHOLD);

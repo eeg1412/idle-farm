@@ -205,6 +205,42 @@ const shopThemes: Readonly<Record<ShopKind, ShopTheme>> = {
     floorA: 0xe8dfc8,
     floorB: 0xf7f1e1,
   },
+  shopRawMarket: {
+    wall: 0xf7ebd2,
+    corner: 0x8c552b,
+    roofPrimary: 0x4c7a38,
+    roofAccent: 0xc98234,
+    bargeboard: 0x70401e,
+    awningA: 0x3a7a3e,
+    awningB: 0xfff8e6,
+    windowFrame: 0x6b3e1f,
+    windowSill: 0xb8763a,
+    doorWood: 0x8f5226,
+    doorPanel: 0x5e3418,
+    doorTrim: 0xd99b4a,
+    signFrame: 0x4c7a38,
+    signBack: 0x253b1c,
+    floorA: 0xd6a163,
+    floorB: 0xe8be82,
+  },
+  shopMaterialMarket: {
+    wall: 0xe3ded4,
+    corner: 0x9e4330,
+    roofPrimary: 0x36526e,
+    roofAccent: 0x7c858f,
+    bargeboard: 0x2b3642,
+    awningA: 0x36526e,
+    awningB: 0xd9c3a3,
+    windowFrame: 0x2a3442,
+    windowSill: 0x7d8691,
+    doorWood: 0x543c2c,
+    doorPanel: 0x38271c,
+    doorTrim: 0x8c96a3,
+    signFrame: 0x9e4330,
+    signBack: 0x1e2c3a,
+    floorA: 0x9ea5ad,
+    floorB: 0xb8bec4,
+  },
 }
 
 // Reusable 1- and 2-stud framed shop window (matching tavern wall clearances).
@@ -570,6 +606,535 @@ function shopDoorLeaf(side: number, theme: ShopTheme, view: LampView) {
   return leaf
 }
 
+// Timber-lattice market window for shopRawMarket (preserves y = 0.91 sill clearance).
+function rawMarketWindowBay(
+  k: Kit,
+  glass: Kit,
+  theme: ShopTheme,
+  x: number,
+  z: number,
+  dx: number,
+  dz: number,
+  span: number,
+) {
+  const w = dx ? 1 : span
+  const d = dz ? 1 : span
+  k.tile(x, 0.4, z, w, d, theme.wall, lintel - 0.4)
+  const width = span - 0.21
+  function frame(
+    kit: Kit,
+    u: number,
+    y: number,
+    relief: number,
+    length: number,
+    h: number,
+    depth: number,
+    color: number,
+  ) {
+    kit.box(
+      x + dx * (0.5 + relief) + dz * u,
+      y,
+      z + dz * (0.5 + relief) - dx * u,
+      dx ? depth : length,
+      h,
+      dz ? depth : length,
+      color,
+    )
+  }
+  frame(k, 0, 1.04, 0.005, width + 0.16, 2.02, 0.15, theme.windowFrame)
+  frame(glass, 0, 1.18, 0.1, width - 0.06, 1.74, 0.072, pane)
+  // Wide timber-lattice mullions (double vertical bars on 2-stud bays, single on 1-stud front)
+  if (span >= 2) {
+    for (const u of [-0.34, 0.34]) frame(k, u, 1.17, 0.145, 0.085, 1.76, 0.075, woodLight)
+  } else {
+    frame(k, 0, 1.17, 0.145, 0.085, 1.76, 0.075, woodLight)
+  }
+  for (const my of [1.72, 2.32]) frame(k, 0, my, 0.145, width - 0.02, 0.085, 0.075, woodLight)
+  // Sturdy protruding timber sill & heavy timber header
+  frame(k, 0, 0.91, 0.075, width + 0.22, 0.19, 0.34, theme.windowSill)
+  frame(k, 0, 3.02, 0.065, width + 0.24, 0.2, 0.28, theme.windowFrame)
+  if (dz !== 0) {
+    for (const s of sides) {
+      k.flat(x + s * width * 0.22, 2.48, z + dz * 0.642, 0.072, 0.34, 0.009, glint, -0.52)
+    }
+  }
+}
+
+// Warm timber-truss farmers & raw-goods market hall shell (7×7 stud aligned).
+function rawMarketShell(k: Kit, glass: Kit, theme: ShopTheme) {
+  const warmStone = 0xa6967c
+  const warmStoneDark = 0x635746
+  k.tile(0, 0, 0, boardWidth, boardWidth, cedar, 0.023)
+  function lay(x: number, z: number, w: number, d: number, color: number) {
+    k.flat(x, 0.016, z, w - 0.026, 0.017, d - 0.026, color)
+  }
+  function footing(x: number, z: number, w: number, d: number) {
+    lay(x, z, w, d, warmStoneDark)
+    k.tile(x, 0.04, z, w, d, warmStone, 0.36)
+  }
+
+  for (let z = shopBack + 1; z < front; z++) {
+    const side = z % 2 ? 1 : -1
+    lay(side * 1.5, z, 2, 1, theme.floorA)
+    lay(-side, z, 3, 1, theme.floorB)
+  }
+  // Flush timber doorway threshold & full rear warm-stone plinth
+  lay(0, front, shopDoorWidth, 1, theme.doorWood)
+  footing(0, shopBack, boardWidth, 1)
+  // Rear center pier: rammed earth core + exposed vertical oak post
+  k.tile(0, 0.4, shopBack, 1, 1, theme.wall, lintel - 0.4)
+  k.box(0, 0.44, shopBack - 0.51, 0.36, 3.1, 0.12, theme.bargeboard)
+
+  for (const s of sides) {
+    const x = s * edge
+    footing(x, 0, 1, boardWidth - 2)
+    footing(s * (half + 1), front, 2, 1)
+
+    // Mid-side pier with exposed vertical oak timber post & iron base strap
+    k.tile(x, 0.4, 0, 1, 1, theme.wall, lintel - 0.4)
+    k.box(x + s * 0.51, 0.44, 0, 0.12, 3.1, 0.36, theme.bargeboard)
+    k.box(x + s * 0.53, 0.46, 0, 0.1, 0.18, 0.42, iron)
+
+    // 4 heavy oak corner columns (x = ±3, z = ±3) with timber rail collars & iron straps
+    for (const end of [shopBack, front]) {
+      k.tile(x, 0.4, end, 1, 1, theme.corner, lintel - 0.4)
+    }
+    for (const t of sides) {
+      // Raised corner oak post pilasters & base/head iron brackets (non-coplanar >= 0.02)
+      k.box(s * (edge + 0.32), 0.44, t * (edge + 0.32), 0.48, 3.1, 0.48, theme.bargeboard)
+      for (const by of [0.46, 3.34]) {
+        k.box(s * (edge + 0.33), by, t * (edge + 0.33), 0.52, 0.16, 0.52, iron)
+      }
+      // Horizontal oak tie-beam lintel strip across corner wing faces
+      k.box(s * (edge + 0.51), 3.3, t * 2.95, 0.1, 0.24, 0.92, theme.bargeboard)
+    }
+
+    // Timber-lattice market windows: front 1-stud, rear two 2-stud, side two 2-stud
+    rawMarketWindowBay(k, glass, theme, s * (half + 0.5), front, 0, 1, 1)
+    rawMarketWindowBay(k, glass, theme, s * 1.5, shopBack, 0, -1, 2)
+    for (const z of [-1.5, 1.5]) {
+      rawMarketWindowBay(k, glass, theme, x, z, s, 0, 2)
+    }
+
+    // Heavy oak cornice side beam + exposed rafter tails along eaves
+    k.tile(x, lintel, 0, 1, boardWidth - 2, theme.corner)
+    for (let z = -edge; z <= edge; z++) {
+      k.box(s * (edge + 0.56), lintel + 0.22, z, 0.22, 0.14, 0.18, theme.bargeboard)
+    }
+
+    // Door jamb clear of inward-swinging leaves
+    k.box(s * (half + 0.075), 0.04, shopDoorZ, 0.15, lintel - 0.04, 0.15, theme.windowFrame)
+
+    // Wide green-and-white striped farmers-market canvas awnings (|x| ∈ [1.5, 3.5])
+    for (let i = 0; i < 4; i++) {
+      const u = half + 0.25 + i * 0.5
+      const stripe = i % 2 === 0 ? theme.awningA : theme.awningB
+      k.box(s * u, 3.38, shopDoorZ + 0.22, 0.48, 0.18, 0.84, stripe, 0, 0.28)
+      k.box(s * u, 3.08, shopDoorZ + 0.58, 0.48, 0.26, 0.13, stripe)
+    }
+    // Diagonal timber support brackets on outer corner post (clear of front window) + inner upper corbel
+    for (const bx of [2.62, 3.34]) {
+      k.box(s * bx, 3.06, shopDoorZ + 0.25, 0.1, 0.11, 0.62, woodMid, 0, -0.52)
+    }
+    k.box(s * (half + 0.12), 3.16, shopDoorZ + 0.26, 0.1, 0.1, 0.48, woodMid, 0, -0.3)
+  }
+
+  // Full front & rear heavy oak cornice beams
+  for (const z of [shopBack, front]) {
+    k.tile(0, lintel, z, boardWidth, 1, theme.corner)
+  }
+}
+
+// Double-slope timber-truss market-hall roof with olive/amber stripes, rear louver vent,
+// and flat 1×7 center ridge beam supporting mountStockRail at y = 5.80.
+function rawMarketRoof(k: Kit, theme: ShopTheme) {
+  const base = lintel + 0.4
+  const rise = 1.44
+  const run = boardWidth / 2
+  const pitch = Math.atan2(rise, run)
+  const length = Math.hypot(run, rise)
+
+  k.tile(0, base, 0, boardWidth, boardWidth, theme.windowFrame, 0.2)
+  // Stepped rammed-earth front/rear gables & ridge spine
+  for (const z of [shopBack, front]) {
+    k.tile(0, base + 0.2, z, 5, 1, theme.wall, 0.39)
+    k.tile(0, base + 0.59, z, 3, 1, theme.wall, 0.39)
+  }
+  k.tile(0, base + 0.98, 0, 1, boardWidth, theme.corner, 0.42)
+
+  // Rear gable exposed timber A-frame truss & breathable louver vent (z = -3.5)
+  k.box(0, base + 0.02, -run - 0.02, boardWidth - 0.16, 0.18, 0.12, theme.bargeboard)
+  k.box(0, base + 0.3, -run - 0.01, 1.56, 0.72, 0.08, 0x3b2416)
+  for (let i = 0; i < 4; i++) {
+    k.box(0, base + 0.36 + i * 0.16, -run - 0.06, 1.44, 0.08, 0.07, woodLight, 0, -0.32)
+  }
+  k.box(0, base + 0.2, -run - 0.08, 0.18, 1.16, 0.09, theme.bargeboard)
+  for (const s of sides) {
+    k.box(s * 0.82, base + 0.2, -run - 0.06, 0.16, 0.84, 0.1, theme.bargeboard)
+    k.box(s * 1.42, base + 0.22, -run - 0.05, 0.14, 0.56, 0.1, theme.bargeboard, -s * 0.64)
+    // Front outer gable tie-beam wings & diagonal timber struts (strictly outside signboard |x| <= 1.46)
+    k.box(s * 2.49, base + 0.02, run + 0.02, 1.86, 0.18, 0.12, theme.bargeboard)
+    k.box(s * 2.02, base + 0.18, run + 0.02, 0.14, 0.5, 0.1, theme.bargeboard, s * 0.65)
+  }
+
+  // Olive-green & amber-timber alternating striped market-hall roof slopes (stud-aligned 1-2-1-2-1)
+  const bands: readonly [number, number][] = [
+    [1, theme.roofAccent],
+    [2, theme.roofPrimary],
+    [1, theme.roofAccent],
+    [2, theme.roofPrimary],
+    [1, theme.roofAccent],
+  ]
+  for (const s of sides) {
+    const angle = -s * pitch
+    k.box(
+      s * (run / 2 + 0.04),
+      base + rise / 2 - 0.24,
+      0,
+      length + 0.06,
+      0.22,
+      boardWidth - 0.24,
+      theme.bargeboard,
+      angle,
+    )
+    for (let row = 1; row <= edge; row++) {
+      const y = base + rise * (1 - row / run)
+      let joint = -run
+      for (const [span, color] of bands) {
+        const z = joint + span / 2
+        k.box(s * row, y - 0.035, z, 1 / Math.cos(pitch) - 0.025, 0.25, span - 0.026, color, angle)
+        joint += span
+      }
+    }
+    for (const t of sides) {
+      k.box(
+        s * (run / 2 + 0.03),
+        base + rise / 2 - 0.24,
+        t * (run - 0.08),
+        length + 0.02,
+        0.46,
+        0.18,
+        theme.bargeboard,
+        angle,
+      )
+    }
+  }
+
+  // Flat 1×7 amber timber ridge beam (top y = 5.793 -> supports mountStockRail at y = 5.80)
+  k.tile(0, base + 1.4, 0, 1, boardWidth, theme.roofAccent)
+}
+
+// Raw-market storefront displays (|x| > 1.5, z = 3.74, max y <= 0.87 < 0.91 window sill):
+// Left: plump burlap grain sack w/ wheat sheaves + produce crate (red fruits & greens)
+// Right: woven bamboo fish/egg basket + rough raw ore crate (iron/copper/gold chunks)
+function rawMarketProps(k: Kit) {
+  const displayZ = shopDoorZ + 0.24 // z = 3.74
+
+  // Left 1: Plump burlap grain sack with wheat sheaves (x = -2.86, top 0.87)
+  k.box(-2.86, 0.04, displayZ, 0.56, 0.07, 0.44, woodMid)
+  k.cyl(-2.86, 0.11, displayZ, 0.23, 0.46, 0xd4b47c, 0.19)
+  k.cyl(-2.86, 0.57, displayZ, 0.13, 0.07, 0x8c6239)
+  k.cyl(-2.86, 0.64, displayZ, 0.12, 0.08, 0xdcc08c, 0.17)
+  k.cyl(-2.91, 0.68, displayZ, 0.045, 0.18, 0xf2c138, 0.025, 0.24)
+  k.cyl(-2.81, 0.68, displayZ, 0.045, 0.19, 0xe8ae2a, 0.025, -0.22)
+  k.cyl(-2.86, 0.69, displayZ - 0.04, 0.042, 0.17, 0xf7d054, 0.022, 0.06, -0.18)
+
+  // Left 2: Slatted produce crate with red fruit & leafy greens (x = -2.14, top 0.81)
+  k.box(-2.14, 0.04, displayZ, 0.74, 0.44, 0.44, woodLight)
+  k.box(-2.14, 0.22, displayZ + 0.23, 0.72, 0.06, 0.02, woodMid)
+  k.box(-2.14, 0.48, displayZ, 0.64, 0.05, 0.36, 0x5c3a24)
+  k.cyl(-2.34, 0.53, displayZ - 0.04, 0.09, 0.13, 0xd9362b)
+  k.cyl(-2.22, 0.53, displayZ + 0.06, 0.09, 0.13, 0xd9362b)
+  k.cyl(-2.28, 0.64, displayZ, 0.085, 0.13, 0xe84838)
+  k.cyl(-1.98, 0.53, displayZ, 0.11, 0.17, 0x3e9e42)
+  k.cyl(-1.98, 0.7, displayZ, 0.08, 0.11, 0x68c44f)
+  k.cyl(-1.86, 0.53, displayZ + 0.04, 0.09, 0.15, 0x4db848)
+
+  // Right 1: Woven bamboo fish creel / egg basket (x = 2.08, top 0.84)
+  k.box(2.08, 0.04, displayZ, 0.6, 0.24, 0.44, woodMid)
+  k.cyl(2.08, 0.28, displayZ, 0.21, 0.36, 0xdcb15c, 0.24)
+  k.cyl(2.08, 0.44, displayZ, 0.23, 0.06, 0x9e7330, 0.235)
+  k.cyl(2.08, 0.64, displayZ, 0.25, 0.06, 0x9e7330)
+  k.cyl(2.0, 0.68, displayZ + 0.04, 0.07, 0.12, 0xfff6dc)
+  k.cyl(2.14, 0.68, displayZ + 0.05, 0.07, 0.12, 0xfff6dc)
+  k.box(2.1, 0.68, displayZ - 0.06, 0.14, 0.16, 0.09, 0x5ca4cc, -0.35)
+
+  // Right 2: Rough wooden raw-ore crate with iron, copper & gold chunks (x = 2.82, top 0.84)
+  k.box(2.82, 0.04, displayZ, 0.68, 0.46, 0.44, 0x6e472b)
+  for (const sx of [2.52, 3.12]) k.box(sx, 0.06, displayZ + 0.23, 0.06, 0.42, 0.02, iron)
+  k.box(2.82, 0.5, displayZ, 0.58, 0.06, 0.34, slateDark)
+  k.box(2.64, 0.56, displayZ - 0.02, 0.2, 0.2, 0.18, 0x7c8a99, 0.28, 0.18)
+  k.box(2.84, 0.56, displayZ + 0.06, 0.19, 0.22, 0.18, 0xd46f38, -0.22, 0.24)
+  k.box(2.98, 0.56, displayZ - 0.05, 0.18, 0.24, 0.17, 0xf5c438, 0.34, -0.18)
+}
+
+// Industrial iron-lintel tall workshop window for shopMaterialMarket (preserves y = 0.91 sill).
+function depotWindowBay(
+  k: Kit,
+  glass: Kit,
+  theme: ShopTheme,
+  x: number,
+  z: number,
+  dx: number,
+  dz: number,
+  span: number,
+) {
+  const w = dx ? 1 : span
+  const d = dz ? 1 : span
+  k.tile(x, 0.52, z, w, d, theme.wall, lintel - 0.52)
+  const width = span - 0.21
+  function frame(
+    kit: Kit,
+    u: number,
+    y: number,
+    relief: number,
+    length: number,
+    h: number,
+    depth: number,
+    color: number,
+  ) {
+    kit.box(
+      x + dx * (0.5 + relief) + dz * u,
+      y,
+      z + dz * (0.5 + relief) - dx * u,
+      dx ? depth : length,
+      h,
+      dz ? depth : length,
+      color,
+    )
+  }
+  // Cut-stone sill (y = 0.91..1.09) + tall dark-iron workshop glazing (y = 1.09..3.10)
+  frame(k, 0, 0.91, 0.07, width + 0.2, 0.18, 0.32, theme.windowSill)
+  frame(k, 0, 1.09, 0.005, width + 0.14, 2.02, 0.15, iron)
+  frame(glass, 0, 1.18, 0.1, width - 0.06, 1.84, 0.072, pane)
+  // Multi-pane industrial iron mullions
+  if (span >= 2) {
+    for (const u of [-0.36, 0.36]) frame(k, u, 1.17, 0.145, 0.075, 1.86, 0.075, iron)
+  } else {
+    frame(k, 0, 1.17, 0.145, 0.075, 1.86, 0.075, iron)
+  }
+  for (const my of [1.74, 2.38]) frame(k, 0, my, 0.145, width - 0.02, 0.075, 0.075, iron)
+  // Heavy dark-iron I-beam lintel with steel rivets
+  frame(k, 0, 3.1, 0.065, width + 0.26, 0.22, 0.26, iron)
+  for (const u of [-width * 0.44, 0, width * 0.44]) {
+    frame(k, u, 3.17, 0.195, 0.08, 0.08, 0.04, 0x6b7685)
+  }
+  if (dz !== 0) {
+    for (const s of sides) {
+      k.flat(x + s * width * 0.22, 2.6, z + dz * 0.642, 0.072, 0.34, 0.009, glint, -0.52)
+    }
+  }
+}
+
+// Brick-and-timber workshop wholesale depot shell (7×7 stud aligned).
+function materialMarketShell(k: Kit, glass: Kit, theme: ShopTheme) {
+  const brickLight = 0xb3523d
+  const brickDark = 0x853525
+  const capStone = 0x6b7685
+  k.tile(0, 0, 0, boardWidth, boardWidth, iron, 0.023)
+  function lay(x: number, z: number, w: number, d: number, color: number) {
+    k.flat(x, 0.016, z, w - 0.026, 0.017, d - 0.026, color)
+  }
+  function footing(x: number, z: number, w: number, d: number) {
+    lay(x, z, w, d, iron)
+    k.tile(x, 0.04, z, w, d, slateDark, 0.4)
+    k.tile(x, 0.44, z, w, d, capStone, 0.08)
+  }
+
+  for (let z = shopBack + 1; z < front; z++) {
+    const side = z % 2 ? 1 : -1
+    lay(side * 1.5, z, 2, 1, theme.floorA)
+    lay(-side, z, 3, 1, theme.floorB)
+  }
+  // Flush cut-stone doorway threshold & heavy rear slate plinth
+  lay(0, front, shopDoorWidth, 1, slateDark)
+  footing(0, shopBack, boardWidth, 1)
+  // Rear center terracotta brick pilaster with stone capital
+  k.tile(0, 0.52, shopBack, 1, 1, theme.corner, lintel - 0.52)
+  k.box(0, 3.36, shopBack - 0.52, 0.92, 0.22, 0.12, theme.windowSill)
+
+  for (const s of sides) {
+    const x = s * edge
+    footing(x, 0, 1, boardWidth - 2)
+    footing(s * (half + 1), front, 2, 1)
+
+    // Mid-side terracotta brick pilaster (x = ±3, z = 0) + stone capital
+    k.tile(x, 0.52, 0, 1, 1, theme.corner, lintel - 0.52)
+    k.box(x + s * 0.52, 3.36, 0, 0.12, 0.22, 0.92, theme.windowSill)
+
+    // 4 terracotta brick corner pilasters (x = ±3, z = ±3) with staggered masonry relief
+    for (const end of [shopBack, front]) {
+      k.tile(x, 0.52, end, 1, 1, theme.corner, lintel - 0.52)
+    }
+    for (let i = 0; i < 4; i++) {
+      const y = 0.56 + i * 0.74
+      const span = i % 2 ? 0.92 : 0.68
+      const col = i % 2 ? brickLight : brickDark
+      for (const t of sides) {
+        k.box(s * (edge + 0.5 - span / 2), y, t * (edge + 0.47), span - 0.03, 0.68, 0.14, col)
+        k.box(s * (edge + 0.47), y, t * (edge + 0.5 - span / 2), 0.14, 0.68, span - 0.03, col)
+      }
+    }
+
+    // Tall iron-lintel workshop windows
+    depotWindowBay(k, glass, theme, s * (half + 0.5), front, 0, 1, 1)
+    depotWindowBay(k, glass, theme, s * 1.5, shopBack, 0, -1, 2)
+    for (const z of [-1.5, 1.5]) {
+      depotWindowBay(k, glass, theme, x, z, s, 0, 2)
+    }
+
+    // Side elevation iron hoist beam + brass pulley & vertical measuring gauge on mid-pilaster
+    k.box(x + s * 0.66, 3.44, 0, 0.34, 0.14, 0.16, iron)
+    k.box(x + s * 0.58, 3.12, 0, 0.08, 0.36, 0.1, iron, -s * 0.62)
+    k.cyl(x + s * 0.76, 3.26, 0, 0.1, 0.08, brass, 0.1, 0, Math.PI / 2)
+    k.box(x + s * 0.53, 1.1, 0, 0.06, 1.6, 0.24, iron)
+    k.box(x + s * 0.57, 1.15, 0, 0.06, 1.5, 0.08, brass)
+    for (let m = 0; m < 5; m++) {
+      k.box(x + s * 0.59, 1.3 + m * 0.3, 0, 0.04, 0.04, 0.2, iron)
+    }
+
+    // Brick cornice + cut-stone coping lip
+    k.tile(x, lintel, 0, 1, boardWidth - 2, theme.corner, 0.28)
+    k.tile(x, lintel + 0.28, 0, 1, boardWidth - 2, theme.roofAccent, 0.12)
+
+    // Door jamb clear of inward-swinging leaves
+    k.box(s * (half + 0.075), 0.04, shopDoorZ, 0.15, lintel - 0.04, 0.15, iron)
+
+    // Thick slate-blue & warm-tan striped depot rain canopy with iron rain-gutter fascia
+    for (let i = 0; i < 4; i++) {
+      const u = half + 0.25 + i * 0.5
+      const stripe = i % 2 === 0 ? theme.awningA : theme.awningB
+      k.box(s * u, 3.36, shopDoorZ + 0.18, 0.48, 0.18, 0.76, stripe, 0, 0.16)
+    }
+    k.box(s * (half + 1), 3.22, shopDoorZ + 0.54, 1.98, 0.16, 0.1, iron)
+    for (const bx of [half + 0.14, edge + 0.34]) {
+      k.box(s * bx, 3.34, shopDoorZ + 0.24, 0.08, 0.08, 0.5, iron, 0, -0.22)
+    }
+  }
+
+  // Full front/rear brick cornice + stone cap + iron doorway lintel highlight
+  for (const z of [shopBack, front]) {
+    k.tile(0, lintel, z, boardWidth, 1, theme.corner, 0.28)
+    k.tile(0, lintel + 0.28, z, boardWidth, 1, theme.roofAccent, 0.12)
+  }
+}
+
+const materialRoofRailY = 6.0
+
+// Stepped Monitor / Clerestory Depot Roof for shopMaterialMarket:
+// - Lower sloped side wings (|x| ∈ [1.5, 3.5]) in slate-blue & warm grey
+// - Central 3-stud raised clerestory loft (x ∈ [-1.5, 1.5]) with night-lit ribbon glass windows
+// - Flat 1×7 metal-trimmed LED platform at y = 6.00 (unobstructed & clear of front signboard)
+function materialMarketRoof(k: Kit, glass: Kit, theme: ShopTheme) {
+  const base = lintel + 0.4 // 4.00
+  const wingRun = 2.0
+  const wingRise = 0.6
+  const wingPitch = Math.atan2(wingRise, wingRun)
+  const wingLen = Math.hypot(wingRun, wingRise)
+  const run = boardWidth / 2
+
+  k.tile(0, base, 0, boardWidth, boardWidth, iron, 0.2)
+
+  // Lower sloped side wings (rows 2 & 3 on each side)
+  for (const s of sides) {
+    const angle = -s * wingPitch
+    k.box(s * 2.5, base + 0.3, 0, wingLen - 0.06, 0.22, boardWidth - 0.24, theme.roofPrimary, angle)
+    for (const row of [2, 3]) {
+      const y = base + 0.18 + wingRise * (run - row) / wingRun
+      const spans = row === 2 ? [2, 3, 2] : [3, 2, 2]
+      let joint = -run
+      let idx = 0
+      for (const span of spans) {
+        const z = joint + span / 2
+        const color = (row + idx) % 2 === 1 ? theme.roofAccent : theme.roofPrimary
+        k.box(s * row, y - 0.1, z, 1 / Math.cos(wingPitch) - 0.025, 0.22, span - 0.026, color, angle)
+        joint += span
+        idx++
+      }
+    }
+    for (const t of sides) {
+      k.tile(s * 2, base + 0.2, t * edge, 1, 1, theme.corner, 0.38)
+      k.box(s * 2.5, base + 0.3, t * (run - 0.08), wingLen - 0.08, 0.36, 0.18, theme.bargeboard, angle)
+    }
+  }
+
+  // Central 3-stud raised clerestory monitor loft (x ∈ [-1.5, 1.5])
+  k.tile(0, base + 0.2, 0, 3, boardWidth, theme.corner, 0.76) // y = 4.20..4.953
+  // Recessed dark core + front/rear monitor walls (front face z = 3.36 < 3.39 signboard back)
+  k.box(0, 4.96, -0.06, 2.68, 0.61, 6.56, iron)
+  k.box(0, 4.96, 3.16, 2.3, 0.62, 0.38, theme.corner)
+  for (const s of sides) {
+    k.box(s * 1.32, 4.96, -3.28, 0.34, 0.62, 0.4, theme.corner)
+    k.box(s * 1.32, 4.96, 3.16, 0.34, 0.62, 0.4, theme.corner)
+    // Continuous clerestory sills, iron headers, mullions & night-lit ribbon glass panes
+    k.box(s * 1.5, 4.94, -0.05, 0.18, 0.08, 6.24, theme.roofAccent)
+    k.box(s * 1.5, 5.48, -0.06, 0.2, 0.1, 6.84, iron)
+    for (const z of [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5]) {
+      glass.box(s * 1.45, 5.02, z, 0.08, 0.46, 0.86, pane)
+    }
+    for (const z of [-2, -1, 0, 1, 2]) {
+      k.box(s * 1.49, 5.02, z, 0.08, 0.46, 0.11, iron)
+    }
+    // Flanking monitor cap roof panels + metal standing-seam ribs (y <= 5.86 < 6.00 rail)
+    k.box(s * 1, 5.58, -0.06, 0.974, 0.22, 6.84, theme.roofPrimary)
+    for (const z of [-2.5, -0.8, 0.8, 2.5]) {
+      k.box(s * 1, 5.8, z, 0.84, 0.06, 0.14, theme.roofAccent)
+    }
+    // Iron side trim flanges framing central 1×7 LED platform
+    k.box(s * 0.51, 5.8, -0.055, 0.05, 0.16, 6.85, iron)
+  }
+
+  // Rear clerestory transom window (z = -3.46, night-lit)
+  k.box(0, 4.94, -3.46, 2.4, 0.08, 0.18, theme.roofAccent)
+  k.box(0, 5.48, -3.46, 2.96, 0.1, 0.18, iron)
+  glass.box(0, 5.02, -3.45, 2.26, 0.46, 0.08, pane)
+  for (const mx of [-0.6, 0, 0.6]) {
+    k.box(mx, 5.02, -3.49, 0.09, 0.46, 0.06, iron)
+  }
+
+  // Central 1×7 metal-trimmed LED pedestal platform (top y = 5.993, z ∈ [-3.48, 3.37])
+  k.box(0, 5.58, -0.055, 0.974, 0.24, 6.85, theme.bargeboard)
+  k.box(0, 5.82, -0.055, 0.974, 0.173, 6.85, theme.roofAccent)
+}
+
+// Material-market storefront displays (|x| > 1.5, z = 3.74, max y <= 0.84 < 0.91 window sill):
+// Left: planed lumber plank stack + tied flour sacks
+// Right: dyed rolled fabric bolt rack + gleaming stacked metal ingots (iron/copper/gold)
+function materialMarketProps(k: Kit) {
+  const displayZ = shopDoorZ + 0.24 // z = 3.74
+
+  // Left 1: Planed lumber stack on iron sleepers with iron binding straps (x = -2.76, top 0.59)
+  for (const sx of [-3.02, -2.5]) k.box(sx, 0.04, displayZ, 0.12, 0.08, 0.4, iron)
+  k.box(-2.76, 0.12, displayZ, 0.82, 0.1, 0.38, 0xd99b52)
+  k.box(-2.76, 0.24, displayZ, 0.8, 0.1, 0.36, 0xe8be78)
+  k.box(-2.76, 0.36, displayZ, 0.78, 0.1, 0.36, 0xc9823c)
+  k.box(-2.76, 0.48, displayZ, 0.74, 0.1, 0.34, 0xebca88)
+  for (const sx of [-2.96, -2.56]) k.box(sx, 0.11, displayZ, 0.05, 0.48, 0.41, iron)
+
+  // Left 2: Tied flour sacks on timber pallet (x = -2.02, top 0.84)
+  k.box(-2.02, 0.04, displayZ, 0.52, 0.06, 0.42, woodMid)
+  k.box(-2.02, 0.1, displayZ, 0.48, 0.24, 0.36, 0xfaf6eb)
+  k.box(-2.02, 0.18, displayZ + 0.185, 0.4, 0.06, 0.02, 0xc94a38)
+  k.cyl(-2.02, 0.34, displayZ, 0.18, 0.38, 0xfffdf5, 0.14)
+  k.cyl(-2.02, 0.72, displayZ, 0.1, 0.05, woodMid)
+  k.cyl(-2.02, 0.77, displayZ, 0.09, 0.07, 0xf5eedb, 0.13)
+
+  // Right 1: Rolled dyed fabric bolts rack (x = 2.08, top 0.84)
+  k.box(2.08, 0.04, displayZ, 0.62, 0.32, 0.42, 0x3b4959)
+  k.box(2.08, 0.36, displayZ, 0.66, 0.06, 0.44, woodLight)
+  for (const [bx, col] of [[1.88, 0xc93848], [2.08, 0x2b5f9e], [2.28, 0xe8a82e]] as const) {
+    k.cyl(bx, 0.42, displayZ, 0.09, 0.36, col)
+    k.cyl(bx, 0.78, displayZ, 0.045, 0.06, cream)
+  }
+
+  // Right 2: Gleaming cast metal ingot pyramid (iron/copper/gold) on slate bench (x = 2.82, top 0.81)
+  k.box(2.82, 0.04, displayZ, 0.72, 0.3, 0.44, slateDark)
+  k.box(2.82, 0.34, displayZ, 0.74, 0.06, 0.46, iron)
+  for (const ix of [2.58, 2.82, 3.06]) k.box(ix, 0.4, displayZ, 0.2, 0.13, 0.34, 0xb8c4d0)
+  for (const ix of [2.7, 2.94]) k.box(ix, 0.54, displayZ, 0.2, 0.13, 0.34, 0xe07a3d)
+  k.box(2.82, 0.68, displayZ, 0.2, 0.13, 0.34, 0xffcf3d)
+}
+
 const roofRidgeRailY = lintel + 0.4 + 1.4 + 0.4
 
 export function shopModel(
@@ -581,9 +1146,21 @@ export function shopModel(
   const k = new Kit()
   const glass = new Kit()
 
-  shopShell(k, glass, kind, theme)
-  shopRoof(k, theme)
-  shopProps(k, kind)
+  let roofRailY = roofRidgeRailY
+  if (kind === 'shopRawMarket') {
+    rawMarketShell(k, glass, theme)
+    rawMarketRoof(k, theme)
+    rawMarketProps(k)
+  } else if (kind === 'shopMaterialMarket') {
+    materialMarketShell(k, glass, theme)
+    materialMarketRoof(k, glass, theme)
+    materialMarketProps(k)
+    roofRailY = materialRoofRailY
+  } else {
+    shopShell(k, glass, kind, theme)
+    shopRoof(k, theme)
+    shopProps(k, kind)
+  }
 
   const root = new Group()
   const left = shopDoorLeaf(-1, theme, view)
@@ -591,7 +1168,7 @@ export function shopModel(
   storefrontSign(root, k, theme, view)
   const stockRail = mountStockRail(root, k, {
     x: 0,
-    y: roofRidgeRailY,
+    y: roofRailY,
     z: 0,
     trim: theme.roofAccent,
     frontEdge: 3.37,

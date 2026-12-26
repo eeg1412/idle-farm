@@ -303,13 +303,13 @@ export default {
     },
     commerceBuild: {
       // 用途：商业课（建店）询问句（商业女管理员蜜可）｜上限：全角 24
-      female: { ask: 'Keng keng! Đủ điều kiện mở tiệm rồi! Cùng xây nhé?',
+      female: { ask: 'Keng keng! Mở được 「Chợ nguyên liệu」 rồi, cùng xây nhé?',
         // 用途：商业课（建店）引导句（蜜可）｜上限：全角 24
-        lead: 'Qua 「Thương mại」 với mình, ta khai trương tiệm đầu tiên!' },
+        lead: 'Qua 「Thương mại」 với mình, ta khai trương 「Chợ nguyên liệu」!' },
       // 用途：商业课（建店）询问句（商业男管理员克洛）｜上限：全角 24
-      male: { ask: 'Đã đủ xu bạch kim xây cửa hàng đầu tiên. Tôi hướng dẫn nhé?',
+      male: { ask: 'Đã đủ điều kiện mở 「Chợ nguyên liệu」. Tôi hướng dẫn nhé?',
         // 用途：商业课（建店）引导句（克洛）｜上限：全角 24
-        lead: 'Ta sang 「Thương mại」 chọn cửa hàng đầu tiên.' },
+        lead: 'Ta sang 「Thương mại」 xây 「Chợ nguyên liệu」 trước.' },
       // 用途：商业课（建店）询问句（夜班机器人）｜上限：全角 24
       robot: { ask: 'Có thể xây cửa hàng. Tải hướng dẫn thương mại?',
         // 用途：商业课（建店）引导句（夜班机器人）｜上限：全角 24
