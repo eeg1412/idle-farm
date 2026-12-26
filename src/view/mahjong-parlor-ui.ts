@@ -699,7 +699,7 @@ export function mountMahjongParlor(
   let autoActionAt = 0;
   let lastDiscardRef: { seat: number; discardIndex: number } | null = null;
   const seatExpressions = new Map<number, MahjongExpression>();
-  const tempCalledExpressions = new Set<number>();
+  const tempReactionExpressions = new Set<number>();
   const speechBubbles = new Map<number, SpeechBubbleState>();
   const speechBubbleNodes = new Map<number, Container>();
   let cutIn: CutInState | null = null;
@@ -943,12 +943,12 @@ export function mountMahjongParlor(
     return selectedOpponents.slice(0, needed);
   }
 
-  function calledReactionExpression(
+  function reactionExpression(
     profile: MahjongCharacterProfile,
-    kind: 'chi' | 'pon' | 'kan',
+    kind: 'chi' | 'pon' | 'kan' | 'ankan' | 'kita' | 'riichi',
   ): MahjongExpression {
     if (profile.role === 'robot') {
-      return kind === 'kan' ? 'sad' : 'smile';
+      return kind === 'kan' || kind === 'ankan' || kind === 'riichi' ? 'sad' : 'smile';
     }
     const key = `${profile.role}:${profile.gender}`;
     switch (key) {
@@ -966,9 +966,46 @@ export function mountMahjongParlor(
       case 'merchant:female':
       case 'research:male':
       case 'construction:female':
-        return kind === 'kan' ? 'angry' : 'sad';
+        return kind === 'kan' || kind === 'ankan' || kind === 'riichi' ? 'angry' : 'sad';
       default:
         return 'sad';
+    }
+  }
+
+  function applyTempReactionExpression(
+    seatIdx: number,
+    kind: 'chi' | 'pon' | 'kan' | 'ankan' | 'kita' | 'riichi',
+  ): void {
+    const targetSeat = match?.seats[seatIdx];
+    if (!targetSeat?.profile) return;
+    const rExpr = reactionExpression(targetSeat.profile, kind);
+    if (rExpr !== 'smile') {
+      seatExpressions.set(seatIdx, rExpr);
+      tempReactionExpressions.add(seatIdx);
+    } else if (tempReactionExpressions.delete(seatIdx)) {
+      seatExpressions.set(seatIdx, 'smile');
+    }
+  }
+
+  function triggerOtherSeatsReaction(
+    actorSeat: number,
+    speechEvent: 'reactAnkan' | 'reactKita' | 'reactRiichi',
+    exprKind: 'ankan' | 'kita' | 'riichi',
+    now: number,
+  ): void {
+    if (!match) return;
+    for (let s = 1; s < match.playerCount; s++) {
+      if (s === actorSeat) continue;
+      triggerSpeech(s, speechEvent, now);
+      applyTempReactionExpression(s, exprKind);
+    }
+  }
+
+  function clearStaleReactionExpressions(excludeSeats?: readonly number[]): void {
+    for (const s of Array.from(tempReactionExpressions)) {
+      if (excludeSeats?.includes(s)) continue;
+      tempReactionExpressions.delete(s);
+      seatExpressions.set(s, 'smile');
     }
   }
 
@@ -1547,32 +1584,36 @@ export function mountMahjongParlor(
       const popScale = 0.72 + 0.7 * e + Math.sin(u * Math.PI) * 0.14;
       const bounceY = -Math.sin(u * Math.PI) * (refs.shakeAmp * 0.95);
       const shake = (1 - u * 0.25) * 4.8;
+      const tileX = ox + Math.sin(elapsed * 0.17) * shake;
+      const tileY = oy + bounceY + Math.cos(elapsed * 0.21) * shake * 0.75;
+      const tileRot = Math.sin(elapsed * 0.16) * 0.09 * (1 - u * 0.35);
       refs.tileNode.scale.set(popScale);
-      refs.tileNode.position.set(
-        ox + Math.sin(elapsed * 0.17) * shake,
-        oy + bounceY + Math.cos(elapsed * 0.21) * shake * 0.75,
-      );
-      refs.tileNode.rotation = Math.sin(elapsed * 0.16) * 0.09 * (1 - u * 0.35);
+      refs.tileNode.position.set(tileX, tileY);
+      refs.tileNode.rotation = tileRot;
       refs.tileNode.alpha = Math.min(1, u * 4.2);
 
-      refs.tileHalo.scale.set(0.76 + 0.72 * e);
+      refs.tileHalo.position.set(tileX, tileY);
+      refs.tileHalo.rotation = tileRot;
+      refs.tileHalo.scale.set(popScale * 1.04);
       refs.tileHalo.alpha = 0.45 + 0.55 * e;
     } else {
       const after = elapsed - 110;
       const uHold = Math.min(1, after / 570);
       const tremorDecay = Math.max(0, 1 - after / 200);
       const shake = tremorDecay * 3.2;
-      refs.tileNode.position.set(
-        ox + Math.sin(elapsed * 0.14) * shake,
-        oy + Math.cos(elapsed * 0.17) * shake * 0.75,
-      );
-      refs.tileNode.rotation = Math.sin(elapsed * 0.13) * 0.04 * tremorDecay;
+      const tileX = ox + Math.sin(elapsed * 0.14) * shake;
+      const tileY = oy + Math.cos(elapsed * 0.17) * shake * 0.75;
+      const tileRot = Math.sin(elapsed * 0.13) * 0.04 * tremorDecay;
+      refs.tileNode.position.set(tileX, tileY);
+      refs.tileNode.rotation = tileRot;
       const tileZoom =
         elapsed > 680 ? 1.32 + 0.08 * ((elapsed - 680) / 100) : 1.32 + 0.1 * Math.max(0, 1 - after / 90);
       refs.tileNode.scale.set(tileZoom);
       refs.tileNode.alpha = 1;
 
-      const haloPulse = 1.36 + 0.08 * Math.sin(after * 0.028);
+      refs.tileHalo.position.set(tileX, tileY);
+      refs.tileHalo.rotation = tileRot;
+      const haloPulse = tileZoom * (1.04 + 0.04 * Math.sin(after * 0.028));
       refs.tileHalo.scale.set(haloPulse);
       refs.tileHalo.alpha = Math.max(0.24, 0.96 - uHold * 0.45);
     }
@@ -1890,7 +1931,7 @@ export function mountMahjongParlor(
 
     // 6. Enlarged dealt-in tile + blazing crimson-gold halo frame
     const tileW = sc(isPortrait ? 44 : 52);
-    const tileH = Math.round(tileW * MAHJONG_TILE_RATIO);
+    const tileH = Math.round(tileW / MAHJONG_TILE_RATIO);
 
     const tileHalo = new Graphics();
     tileHalo
@@ -2128,7 +2169,7 @@ export function mountMahjongParlor(
       switch (ev.kind) {
         case 'round_start': {
           seatExpressions.clear();
-          tempCalledExpressions.clear();
+          tempReactionExpressions.clear();
           speechBubbles.clear();
           lastDiscardRef = null;
           winnerTabIndex = 0;
@@ -2153,7 +2194,7 @@ export function mountMahjongParlor(
         }
         case 'discard': {
           opts.playSfx?.('tile');
-          if (tempCalledExpressions.delete(ev.seat)) {
+          if (tempReactionExpressions.delete(ev.seat)) {
             seatExpressions.set(ev.seat, 'smile');
           }
           const dSeat = match.seats[ev.seat];
@@ -2169,10 +2210,11 @@ export function mountMahjongParlor(
             lastDiscardRef = { seat: ev.seat, discardIndex: rSeat.discards.length - 1 };
           }
           seatExpressions.set(ev.seat, 'smile');
-          tempCalledExpressions.delete(ev.seat);
+          tempReactionExpressions.delete(ev.seat);
           if (ev.seat > 0) {
             triggerSpeech(ev.seat, 'riichi', now);
           }
+          triggerOtherSeatsReaction(ev.seat, 'reactRiichi', 'riichi', now);
           triggerCutIn(ev.seat, 'riichi', MJ_PALETTE.crimson, extractCutInTiles(match, ev), now, false, 'smile');
           slowBeat = true;
           break;
@@ -2185,7 +2227,7 @@ export function mountMahjongParlor(
           lastDiscardRef = null;
           const expr: MahjongExpression = ev.expression ?? (ev.kind === 'kan' ? 'happy' : 'smile');
           seatExpressions.set(ev.seat, expr);
-          tempCalledExpressions.delete(ev.seat);
+          tempReactionExpressions.delete(ev.seat);
           if (ev.seat > 0) {
             triggerSpeech(ev.seat, 'call', now);
           }
@@ -2198,16 +2240,11 @@ export function mountMahjongParlor(
             const calledEvent: MahjongSpeechEvent =
               ev.kind === 'chi' ? 'calledChi' : ev.kind === 'pon' ? 'calledPon' : 'calledKan';
             triggerSpeech(ev.fromSeat, calledEvent, now);
-            const calledSeat = match.seats[ev.fromSeat];
-            if (calledSeat?.profile) {
-              const calledExpr = calledReactionExpression(calledSeat.profile, ev.kind);
-              if (calledExpr !== 'smile') {
-                seatExpressions.set(ev.fromSeat, calledExpr);
-                tempCalledExpressions.add(ev.fromSeat);
-              } else {
-                tempCalledExpressions.delete(ev.fromSeat);
-              }
-            }
+            applyTempReactionExpression(ev.fromSeat, ev.kind);
+          } else if (ev.kind === 'kan' && ev.fromSeat === undefined) {
+            triggerOtherSeatsReaction(ev.seat, 'reactAnkan', 'ankan', now);
+          } else if (ev.kind === 'kita') {
+            triggerOtherSeatsReaction(ev.seat, 'reactKita', 'kita', now);
           }
           const color =
             ev.kind === 'pon'
@@ -2225,7 +2262,8 @@ export function mountMahjongParlor(
           opts.playSfx?.('win');
           winnerTabIndex = 0;
           seatExpressions.set(ev.seat, 'happy');
-          tempCalledExpressions.delete(ev.seat);
+          tempReactionExpressions.delete(ev.seat);
+          clearStaleReactionExpressions([ev.seat]);
           if (ev.seat > 0) {
             triggerSpeech(ev.seat, 'win', now);
           }
@@ -2238,17 +2276,20 @@ export function mountMahjongParlor(
         case 'ron': {
           winnerTabIndex = 0;
           seatExpressions.set(ev.seat, 'happy');
-          tempCalledExpressions.delete(ev.seat);
+          tempReactionExpressions.delete(ev.seat);
           if (ev.seat > 0) {
             triggerSpeech(ev.seat, 'win', now);
           }
           if (ev.fromSeat !== undefined && ev.fromSeat !== ev.seat) {
             seatExpressions.set(ev.fromSeat, 'sad');
-            tempCalledExpressions.delete(ev.fromSeat);
+            tempReactionExpressions.delete(ev.fromSeat);
             if (ev.fromSeat > 0 && ev.seat === 0) {
               triggerSpeech(ev.fromSeat, 'dealIn', now);
             }
           }
+          clearStaleReactionExpressions(
+            ev.fromSeat !== undefined ? [ev.seat, ev.fromSeat] : [ev.seat],
+          );
           const blocks = match.phase === 'round_end';
           pendingRoundOverlayAfterCutIn = blocks;
           const focusTiles = extractCutInTiles(match, ev);
@@ -2273,6 +2314,7 @@ export function mountMahjongParlor(
           opts.playSfx?.('draw');
           winnerTabIndex = 0;
           pendingRoundOverlayAfterCutIn = false;
+          clearStaleReactionExpressions();
           slowBeat = true;
           break;
         }
@@ -2494,7 +2536,7 @@ export function mountMahjongParlor(
     lastHandTileX.clear();
     speechBubbles.clear();
     seatExpressions.clear();
-    tempCalledExpressions.clear();
+    tempReactionExpressions.clear();
     cutInLayer.eventMode = 'none';
     clearContainer(cutInLayer);
     clearDealInStrike();
@@ -7987,7 +8029,7 @@ export function mountMahjongParlor(
         selectedOpponents = restoredOpps.slice();
       }
       seatExpressions.clear();
-      tempCalledExpressions.clear();
+      tempReactionExpressions.clear();
       for (let s = 0; s < restored.playerCount; s++) {
         seatExpressions.set(s, 'smile');
       }
@@ -8139,7 +8181,7 @@ export function mountMahjongParlor(
               node.visible = false;
             }
             speechBubbleNodes.delete(seatIdx);
-            if (tempCalledExpressions.delete(seatIdx)) {
+            if (tempReactionExpressions.delete(seatIdx)) {
               seatExpressions.set(seatIdx, 'smile');
               exprRestored = true;
             }

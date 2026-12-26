@@ -141,7 +141,7 @@
 #### 娱乐建筑与麻将馆接入
 
 - 建造分类与游客交互：娱乐建筑归属建造菜单「娱乐」分类（`entertainmentTab`），位于房屋分类（`houseTab`）之后；游客进出逻辑经 `isEnterableDecoration` 接入。
-- 新增角色麻将登记：后续新增任何管理员或角色岗位时，必须同步在 `src/game/mahjong/characters.ts` 登记 `female` 与 `male` 两项 `MahjongCharacterProfile`，并在全部已支持语言包的 `src/locales/<code>/mahjong.ts` 补齐 `lines.<role>.{female,male}.{greet,riichi,call,calledChi,calledPon,calledKan,win,dealIn,matchWin}`。详见[麻将馆牌风、难度与新增角色检查项](npc-personalities.md#麻将馆牌风难度与新增角色检查项)。
+- 新增角色麻将登记：后续新增任何管理员或角色岗位时，必须同步在 `src/game/mahjong/characters.ts` 登记 `female` 与 `male` 两项 `MahjongCharacterProfile`，并在全部已支持语言包的 `src/locales/<code>/mahjong.ts` 补齐 `lines.<role>.{female,male}.{greet,riichi,call,calledChi,calledPon,calledKan,reactAnkan,reactKita,reactRiichi,win,dealIn,matchWin}`。详见[麻将馆牌风、难度与新增角色检查项](npc-personalities.md#麻将馆牌风难度与新增角色检查项)。
 - 存档校验与序列化：`src/platform/world-save.ts` 校验娱乐建筑放置上限（`entertainmentDefinitions[kind].maxCount`），以及可选字段 `world.mahjong`（麻将馆欠账与进行中牌局快照；无欠账且无进行中牌局的默认态在序列化中省略）。
 - 售庄重置：出售庄园时调用 `resetMahjongRun` 作废进行中牌局并保留麻将馆欠账。
 
