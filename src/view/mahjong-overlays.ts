@@ -31,6 +31,7 @@ import {
 } from '../game/mahjong/index.ts';
 import { localeTypography, t } from '../i18n/index.ts';
 import managerPortraits from '../content/manager-portraits.json' with { type: 'json' };
+import { drawPixelIcon, type DrawnIcon } from './drawn-icons.ts';
 import { compact } from './numbers.ts';
 import { MAHJONG_TILE_RATIO, type MahjongTileAtlas } from './mahjong-tiles.ts';
 
@@ -338,6 +339,8 @@ export type ButtonOptions = {
   height: number;
   label?: string;
   icon?: Texture;
+  /** Icon drawn in code, for icons without an image file; used when `icon` is absent. */
+  drawnIcon?: DrawnIcon;
   iconSize?: number;
   sealTexture?: Texture;
   skinTexture?: Texture;
@@ -671,19 +674,23 @@ export function createButton(opts: ButtonOptions): Container {
     content.addChild(iconSprite);
     totalW += iconSize;
   }
+  const drawnIconSize = opts.drawnIcon && !iconSprite
+    ? (opts.iconSize ?? Math.min(20, Math.round(bodyH * 0.62)))
+    : 0;
+  totalW += drawnIconSize;
 
   if (opts.label) {
     const fontSize = opts.fontSize ?? 14;
     labelText = makeText(opts.label, fontSize, textColor, {
       bold: opts.bold ?? true,
     });
-    const maxTextW = Math.max(20, opts.width - 14 - (iconSprite ? iconSprite.width + gap : 0));
+    const maxTextW = Math.max(20, opts.width - 14 - (iconSprite ? iconSprite.width + gap : drawnIconSize ? drawnIconSize + gap : 0));
     if (labelText.width > maxTextW) {
       const scale = maxTextW / labelText.width;
       labelText.scale.set(scale);
     }
     content.addChild(labelText);
-    if (iconSprite) totalW += gap;
+    if (iconSprite || drawnIconSize) totalW += gap;
     totalW += labelText.width;
   }
 
@@ -691,6 +698,9 @@ export function createButton(opts: ButtonOptions): Container {
   if (iconSprite) {
     iconSprite.position.set(curX, Math.round((bodyH - iconSprite.height) * 0.5));
     curX += iconSprite.width + gap;
+  } else if (drawnIconSize) {
+    drawPixelIcon(content, opts.drawnIcon, curX, (bodyH - drawnIconSize) * 0.5, drawnIconSize, drawnIconSize);
+    curX += drawnIconSize + gap;
   }
   if (labelText) {
     labelText.position.set(curX, Math.round((bodyH - labelText.height) * 0.5));
@@ -1638,19 +1648,15 @@ function createModalFrame(
   }
 
   if (opts.onClose) {
-    const closeTex = ctx.uiIcon('close');
     const closeBtn = createButton({
       width: 36,
       height: 34,
-      icon: closeTex && !closeTex.destroyed ? closeTex : undefined,
+      drawnIcon: { kind: 'close', color: 0xfff5e4 },
       iconSize: 18,
-      label: closeTex && !closeTex.destroyed ? undefined : '×',
       bgColor: 0x453528,
       bgHoverColor: 0x584434,
       lipColor: 0x1a110b,
       borderColor: 0x9e7d4b,
-      textColor: 0xfff5e4,
-      fontSize: 20,
       radius: 10,
       onTap: opts.onClose,
       markDirty: ctx.markDirty,

@@ -59,7 +59,7 @@
 
 ## 7. PM 收尾
 
-核对第 4 步四项登记齐全；授权后运行 `tests/harbor-catalog.test.js` 与 `tests/harbor-crops.test.js`，最终编译与 `npm run art:check`。
+核对第 4 步四项登记齐全；`tests/harbor-catalog.test.js`、`tests/harbor-crops.test.js`、编译与 `npm run art:check` 只在用户提到时执行，未提到时不询问。
 
 ## 完成清单
 

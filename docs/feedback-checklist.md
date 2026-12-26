@@ -1,5 +1,10 @@
 # 用户反馈与交付清单
 
+## 2026-12-26 渲染、编译与测试改为按指示执行
+
+- [x] 用户要求：界面渲染检测不再每次自动执行，只在用户明确指示时使用。已修改 `AGENTS.md`、[开发规范](development.md#界面渲染与视觉审查)、[验证](verification.md)、[Codex 说明](codex.md)，以及 farm-ui-review、farm-canvas、farm-task-dispatch 技能与任务卡，取代 2026-12-25 的自动渲染要求。
+- [x] 用户要求：渲染、编译与测试都只在用户提到时执行，不主动询问。已改写 `AGENTS.md` 的「渲染、编译与测试铁律」、[无人值守实装](development.md#无人值守实装)及各技能中的自动最终编译条款。
+
 ## 2026-12-25 界面渲染审查技能与 Gemini 生图规则
 
 - [ ] 用户要求增加技能：设计制作 UI 后，用 mjs 渲染界面，再用视觉能力审查。已新增 [farm-ui-review](../.agents/skills/farm-ui-review/SKILL.md)、`scripts/render-ui.mjs` 与示例场景 `scripts/ui-scenes/settings.mjs`，并接入 `AGENTS.md`、[开发规范](development.md#界面渲染与视觉审查)、画布技能和任务卡。脚本未运行，待首次试拍。

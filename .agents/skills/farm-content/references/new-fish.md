@@ -46,7 +46,7 @@
 
 ## 7. PM 收尾
 
-核对 `harbor-fish.json` 与 02 鱼塘背景分类一致；授权后运行 `tests/harbor-catalog.test.js`，最终编译与 `npm run art:check`。
+核对 `harbor-fish.json` 与 02 鱼塘背景分类一致；`tests/harbor-catalog.test.js`、编译与 `npm run art:check` 只在用户提到时执行，未提到时不询问。
 
 ## 完成清单
 

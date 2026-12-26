@@ -93,10 +93,10 @@
 - `tests/harbor-catalog.test.js`：遍历全目录验证 3D 模型可正常生成，并校验房屋不进入游客可游览装饰池；
 - `tests/view-pages-regressions.test.js`：校验建造页房屋分类卡片渲染。
 
-## 4. 最终构建与验证授权边界
+## 4. 编译与验证执行条件
 
-1. **最终编译**：当数据、室外模型、室内与庭院、加载插画、12 语种与测试文件全部交付并经 PM 核对 diff 后，仅由 PM 执行 `npm run build`。该命令自动执行 `scripts/build-asset-manifest.mjs`，校验 `src/content/house-loading-scenes.json` 与 `runtimeAssetPaths()` 对应的全部加载背景 WebP 文件存在并写入带哈希的发布产物与离线缓存。
-2. **须用户授权的验证项**：以下操作在用户明确授权前严禁执行，未执行时必须在交付汇报中逐项标注“未验证”：
+1. **编译**：只在用户提到时执行，未提到时不执行也不询问。用户提到时，在数据、室外模型、室内与庭院、加载插画、12 语种与测试文件全部交付并经 PM 核对 diff 后，仅由 PM 执行 `npm run build`。该命令自动执行 `scripts/build-asset-manifest.mjs`，校验 `src/content/house-loading-scenes.json` 与 `runtimeAssetPaths()` 对应的全部加载背景 WebP 文件存在并写入带哈希的发布产物与离线缓存。
+2. **验证项**：以下操作只在用户提到对应项目时执行，未提到时不询问，未执行时必须在交付汇报中逐项标注“未验证”：
    - `npm test`（含 `decoration-economy`、`decoration-lighting`、`construction-passive`、`harbor-catalog`、`view-pages-regressions`）；
    - `npm run art:check`；
    - 室外 6 视角离屏渲染脚本执行；

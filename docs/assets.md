@@ -130,6 +130,20 @@ L02 仓库牛奶使用奶桶图：规范透明 96px PNG 持久保存在 `assets/
   - 管理员行动图标：`managerActionIcons`（`gift`、`info`、`receive`、`switch`），对应 `art/managers/icons/<name>.webp`。
 - 资源加载失败、Service Worker 缓存与更新提示规则见[性能规约 §6](performance.md#6-构建与发布scriptsbuild-offlinemjs)。
 
+### 图标取用
+
+| 类型 | 登记位置 | 取用方式 |
+| --- | --- | --- |
+| 程序绘制图标 | `src/view/drawn-icons.ts` 的 `drawnIcons` | `drawPixelIcon` 直接绘制，按底色传入 `color`。没有图片文件，`imageAssetPath()` 对这些 ID 返回 `undefined` |
+| 图片图标 | `src/view/canvas-ui.ts` 的 `uiIconKeys` 与物品目录 | 普通页面用 `drawImage`，独立场景用传入的 `uiIcon(id)` |
+
+新增或修改图标、图片引用时，提交前逐项核对：
+
+1. 在 `drawnIcons` 中查找该 ID。已登记的用 `drawPixelIcon` 绘制，不另做同名图片。
+2. 未登记的按图片处理，确认 `public/` 下的源文件存在，文件名与 ID 一致。
+3. 确认该路径能由 `runtimeAssetPaths()` 推导。构建只核对该集合，其他代码中直接写出的路径不在核对范围内，正式版运行到该处才会抛错。
+4. 图片尚未加载完成时可以暂不显示图标，加载完成后重绘。不得用「×」等文字或符号代替，否则开发环境中缺图与正常显示无法区分。
+
 ## 管理员场景 CG 开屏
 
 运行素材为 `public/art/loading/scenes/{role}-{gender}.webp` 共 26 张竖版完整人物场景 CG（1024×1536）、`public/art/loading/scenes-landscape/{role}-{gender}.webp` 共 26 张横版场景 CG（2048×1152，与竖版同角色同场景）与 5 张多语言 Logo（1024×400 透明 WebP：简体中文 `public/art/loading/logo.webp`、繁体中文 `public/art/loading/logo-zh-TW.webp`、英文 `public/art/loading/logo-en-US.webp`、日文 `public/art/loading/logo-ja-JP.webp`、韩文 `public/art/loading/logo-ko-KR.webp`；其余未匹配语言默认使用英文 Logo `public/art/loading/logo-en-US.webp`）。建造管理员的两幅横版图由相应竖图扩画，其他横版图取自分支 `responsive-dev` 提交 dff06444，manifest 中每个场景的 `landscape` 字段登记其路径、尺寸与 faceBounds，faceBounds 状态为 `estimated`（估算值，未逐张实测）。人物与环境绘在同一张画中，按当前立绘和角色性格设计工作动作。各幅独立使用内置绘图生成，源文件位于 `assets/source/art/loading/solo/{role}/`。订单中心两张场景采用 nearest 采样，其余开屏图和 Logo 沿用 linear 采样。

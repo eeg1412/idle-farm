@@ -38,6 +38,7 @@ import { homeLabel, pageLabel } from '../i18n/nav-text.ts';
 import { drawLanguagePicker, languagePickerRows } from './language-picker.ts';
 import { createCenterConfirm } from './center-confirm.ts';
 import { createCenterInput } from './center-input.ts';
+import { drawnIcons, drawPixelIcon, inkGraphics } from './drawn-icons.ts';
 import { createManorOwnerAvatarTexture, manorAppearanceKey } from './manor-owner-2d.ts';
 import { createManorProfileModal } from './manor-profile-modal.ts';
 import { createRewardNotice } from './reward-notice.ts';
@@ -122,15 +123,6 @@ const estateDestinations = {
 };
 const noResearchReadyTabs = new Set();
 const defaultDialogSampleEveryMs = 3000;
-const drawnIcons = {
-  'view-grid': { kind: 'grid' },
-  'view-list': { kind: 'list' },
-  close: { kind: 'close' },
-  ...Object.fromEntries(['left', 'right', 'up', 'down'].flatMap((direction) => [
-    ['chevron-' + direction, { kind: 'chevron', direction }],
-    ['arrow-' + direction, { kind: 'arrow', direction }],
-  ])),
-};
 const heroKeys = new Set(['fields', 'livestock', 'fish', 'mining', 'workshop', 'warehouse', 'research',
   'tasks-banner', 'catalog-banner', 'sale-banner', 'settings-banner', 'merchant-banner', 'merchant-waiting']);
 // Task card art (management-pages.ts taskArt).
@@ -185,7 +177,9 @@ const managerPortraitPath = (role, gender, expression) => `art/managers/portrait
 const mahjongFullPortraitPath = (role, gender) => `art/mahjong/full-portraits/${role}/${gender}-happy.webp`;
 
 // The public path drawImage loads for an id; undefined when drawImage draws nothing.
+// Icons drawn in code have no image file: a path for them would make assetUrl() throw in release builds.
 function imageAssetPath(id) {
+  if (Object.hasOwn(drawnIcons, id)) return undefined;
   const manager = managerAsset(id);
   const hero = heroKeys.has(id);
   const scene = sceneKeys.has(id);
@@ -218,7 +212,7 @@ export function runtimeAssetPaths() {
   const paths = new Set();
   const add = (path) => { if (path) paths.add(normalizeAssetPath(path)); };
   for (const id of new Set([...heroKeys, ...sceneKeys, ...uiIconKeys, ...Object.keys(data.items)])) {
-    if (!Object.hasOwn(drawnIcons, id)) add(imageAssetPath(id));
+    add(imageAssetPath(id));
   }
   // Preserve the item and scene inventory for the asset manifest.
   for (const id of Object.keys(data.items)) add(itemIconPath(id));
@@ -372,11 +366,6 @@ function sameState(a, b, skip?) {
   }
   return true;
 }
-const inkGraphics = () => {
-  const graphics = new Graphics();
-  graphics.eventMode = 'none';
-  return graphics;
-};
 
 function paintPanel(g, x, y, width, height, fill, outline, radius) {
   if (radius) g.roundRect(x, y, width, height, Math.min(radius, width / 2, height / 2));
@@ -397,60 +386,6 @@ function drawIndicator(parent, right, top) {
   const inset = radius + 3;
   parent.addChild(inkGraphics().circle(right - inset, top + inset, radius)
     .fill(palette.red).stroke({ color: palette.cream, width: 1.1 }));
-}
-
-function drawPixelIcon(parent, icon, x, y, width, height) {
-  if (icon.kind) {
-    const art = inkGraphics();
-    const size = Math.min(width, height);
-    const cx = x + width / 2;
-    const cy = y + height / 2;
-    const unit = size / 24;
-    if (icon.kind === 'close') {
-      const outline = [-6, -10, 0, -4, 6, -10, 10, -6, 4, 0, 10, 6,
-        6, 10, 0, 4, -6, 10, -10, 6, -4, 0, -10, -6];
-      const stroke: any = icon.outline
-        ? { color: icon.outline, width: 2.2 * unit, join: 'round', alignment: 0 }
-        : { color: 0x102315, width: 0.7 * unit, join: 'round' };
-      art.poly(outline.map((value, index) => (index % 2 ? cy : cx) + value * unit))
-        .fill(palette.ink).stroke(stroke);
-    } else if (icon.kind === 'grid') {
-      for (const dx of [-8, 2]) for (const dy of [-8, 2]) {
-        art.roundRect(cx + dx * unit, cy + dy * unit, 6 * unit, 6 * unit, unit).fill(palette.ink);
-      }
-    } else if (icon.kind === 'list') {
-      for (const dy of [-8, -1, 6]) {
-        art.roundRect(cx - 9 * unit, cy + dy * unit, 4 * unit, 4 * unit, unit).fill(palette.ink);
-        art.roundRect(cx - 2 * unit, cy + dy * unit, 11 * unit, 4 * unit, unit).fill(palette.ink);
-      }
-    } else if (icon.kind === 'chevron' || icon.kind === 'arrow') {
-      const angle = { right: 0, down: Math.PI / 2, left: Math.PI, up: -Math.PI / 2 }[icon.direction];
-      const outline = icon.kind === 'chevron'
-        ? [-7, -8, -3, -11, 8, 0, -3, 11, -7, 8, 1, 0]
-        : [-10, -3, 1, -3, 1, -8, 10, 0, 1, 8, 1, 3, -10, 3];
-      const points = [];
-      for (let index = 0; index < outline.length; index += 2) {
-        const dx = outline[index] * unit;
-        const dy = outline[index + 1] * unit;
-        points.push(cx + dx * Math.cos(angle) - dy * Math.sin(angle),
-          cy + dx * Math.sin(angle) + dy * Math.cos(angle));
-      }
-      art.poly(points).fill(icon.color ?? palette.ink);
-    }
-    return parent.addChild(art);
-  }
-  const columns = icon.rows[0].length;
-  const unit = Math.max(1, Math.floor(Math.min(width / columns, height / icon.rows.length)));
-  const left = Math.round(x + (width - columns * unit) / 2);
-  const top = Math.round(y + (height - icon.rows.length * unit) / 2);
-  const art = inkGraphics();
-  for (const [key, color] of Object.entries(icon.colors)) {
-    icon.rows.forEach((row, dy) => Array.from(row).forEach((pixel, dx) => {
-      if (pixel === key) art.rect(left + dx * unit, top + dy * unit, unit, unit);
-    }));
-    art.fill(color);
-  }
-  return parent.addChild(art);
 }
 
 // Font stack and line breaking come from the current language pack (docs/i18n.md#排版).

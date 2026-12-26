@@ -2,9 +2,9 @@
 
 矿业验收另外覆盖：40新品与全目录（含新品互比）基础周期差严格大于10秒；旧档缺M字段的缺省迁移、现批数量/起止快照保留、矿洞开采/取消/升级/离线/周回；33项经营改良逐项上限与1474级全满旧回执；M/IM/PM研发可达、品质池、行情、图鉴/仓库来源与任务成功事件。测试与预览按本轮独立授权执行，不因本页列出而自动获得许可。
 
-界面任务的渲染与看图审查已获用户长期授权，按 [farm-ui-review](../.agents/skills/farm-ui-review/SKILL.md) 执行。
+界面的渲染与看图审查只在用户明确指示时执行，按 [farm-ui-review](../.agents/skills/farm-ui-review/SKILL.md) 进行。
 
-以下是取得用户明确授权后可执行的验收流程。当前开发期间不运行测试、预览或试编译。编译由主管在模块完成后执行一次。
+以下验收流程只在用户于当前任务中提到对应项目时执行，且只执行提到的项目。用户未提到测试、预览或编译时不执行，也不询问。用户提到编译时，由项目经理在模块完成后执行。
 
 ```sh
 npm run check
@@ -12,7 +12,7 @@ npm run balance:check
 codex execpolicy check --rules .codex/rules/project.rules -- git push origin main
 ```
 
-最终编译按发布目标选择。`npm run build-dev` 生成 ChatGPT Sites 候选产物，`npm run build` 生成 Cloudflare Pages 正式候选产物。
+用户提到编译时按发布目标选择命令。`npm run build-dev` 生成 ChatGPT Sites 候选产物，`npm run build` 生成 Cloudflare Pages 正式候选产物。
 
 `npm run balance:check` 运行目录检查与新档开局（E-13 首面包、首畜牧、首水产、首复合商品时限）。长线场景为历史工具，不再维护，不属于验收，只在显式参数 `--legacy-scenarios` 时运行。满级测时可用 `npm run balance:tech-time -- --days=<观察日数> --visit=<回访间隔列表>`，只输出天数、不判定通过；该工具尚未在现行 38 项经营改良下运行，待用户授权。
 

@@ -7878,7 +7878,7 @@ export function mountMahjongParlor(
       }
 
       // 6. Animate active overlay (opponent picker / yaku / round_end / match_end) in both lobby & table
-      if (activeOverlayHandle?.update(now)) {
+      if (activeOverlayHandle?.update?.(now)) {
         dirty = true;
       }
 
