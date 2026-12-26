@@ -37,6 +37,7 @@ import {
   type WaitHint,
 } from '../game/mahjong/index.ts';
 import { onLocaleChange, t } from '../i18n/index.ts';
+import managerPortraits from '../content/manager-portraits.json' with { type: 'json' };
 import {
   sanitizeManorAppearance,
   type ManorExpressionId,
@@ -95,7 +96,27 @@ import {
   type MahjongTable3DState,
 } from '../harbor/mahjong-table-3d.ts';
 
-export type MahjongSfxKind = 'tile' | 'call' | 'riichi' | 'win' | 'draw';
+type PortraitMetric = {
+  width: number;
+  height: number;
+  faceX: number;
+  inkLeft: number;
+  inkRight: number;
+};
+
+const PORTRAIT_METRICS = managerPortraits as Record<string, Record<string, PortraitMetric>>;
+
+export type MahjongSfxKind =
+  | 'select'
+  | 'drawTile'
+  | 'tile'
+  | 'call'
+  | 'riichi'
+  | 'dealIn'
+  | 'win'
+  | 'draw'
+  | 'scoreFlow'
+  | 'matchEnd';
 
 export type MahjongParlorViewport = {
   width: number;
@@ -160,6 +181,8 @@ type SpeechBubbleState = {
   text: string;
   createdAt: number;
   expiresAt: number;
+  lastTickAt?: number;
+  alpha: number;
 };
 
 type CutInActionKind = 'chi' | 'pon' | 'kan' | 'kita' | 'riichi' | 'tsumo' | 'ron';
@@ -202,15 +225,14 @@ type CutInAnimRefs = {
   tilesNode: Container;
   rightTargetX: number;
   tilesBaseY: number;
-  haloNode?: Graphics;
-  sealRingNode?: Graphics;
+  portraitMask?: Graphics;
+  portraitBottomY: number;
   starburstNode?: Graphics;
   sheenNode?: Graphics;
   sheenSpan: number;
   riichiStickNode?: Sprite;
   riichiStickTargetX: number;
   flashGfx: Graphics;
-  skipNode?: Container;
 };
 
 type DrawAnimState = {
@@ -297,16 +319,28 @@ type DealInSparkParticle = {
   node: Graphics;
   angle: number;
   speed: number;
+  gravity: number;
+  spin: number;
+};
+
+type DealInSmokePuff = {
+  node: Graphics;
+  angle: number;
+  speed: number;
+  rise: number;
+  delayMs: number;
+  maxAlpha: number;
   spin: number;
 };
 
 type DealInStrikeRefs = {
   scrim: Graphics;
-  flashCircle: Graphics;
-  lockRing: Graphics;
-  crackGroup: Container;
-  waveInner: Graphics;
+  smokePuffs: DealInSmokePuff[];
   waveOuter: Graphics;
+  waveInner: Graphics;
+  fireballCorona: Graphics;
+  fireballMid: Graphics;
+  flashCircle: Graphics;
   tileHalo: Graphics;
   tileNode: Container;
   sparks: DealInSparkParticle[];
@@ -318,6 +352,7 @@ type DealInStrikeRefs = {
   arcCtrlY: number;
   arcTargetX: number;
   arcTargetY: number;
+  shakeAmp: number;
 };
 
 const PARLOR_BG_PATH = 'art/mahjong/parlor-bg.webp';
@@ -522,6 +557,7 @@ export function mountMahjongParlor(
 
   function prewarmPlayerPortraits(): void {
     playerAvatarTexture('smile');
+    playerFullPortraitTexture('smile');
     playerFullPortraitTexture('happy');
     playerAvatarTexture('happy');
     playerAvatarTexture('sad');
@@ -622,6 +658,11 @@ export function mountMahjongParlor(
       const smileKey = manorAppearanceKey(appearance, 'smile');
       const smileCached = playerFullCache.get(smileKey);
       if (smileCached && !smileCached.texture.destroyed) return smileCached.texture;
+    }
+    if (manorExpr !== 'happy') {
+      const happyKey = manorAppearanceKey(appearance, 'happy');
+      const happyCached = playerFullCache.get(happyKey);
+      if (happyCached && !happyCached.texture.destroyed) return happyCached.texture;
     }
     return undefined;
   }
@@ -908,11 +949,15 @@ export function mountMahjongParlor(
     if (!seat || seat.isHuman || !seat.profile) return;
     const key = `mahjong.lines.${seat.profile.role}.${seat.profile.gender}.${event}`;
     const line = t(key);
+    const charCount = Array.from(line).length;
+    const durationMs = Math.min(4400, Math.max(3200, 2400 + charCount * 50));
     speechBubbles.set(seatIdx, {
       seat: seatIdx,
       text: line,
       createdAt: now,
-      expiresAt: now + 2800,
+      expiresAt: now + durationMs,
+      lastTickAt: now,
+      alpha: 1,
     });
   }
 
@@ -1303,6 +1348,7 @@ export function mountMahjongParlor(
     dealInStrikeRefs = null;
     dealInLayer.eventMode = 'none';
     dealInLayer.alpha = 1;
+    dealInLayer.position.set(0, 0);
     clearContainer(dealInLayer);
   }
 
@@ -1412,7 +1458,7 @@ export function mountMahjongParlor(
       targetX: coords.targetX,
       targetY: coords.targetY,
       createdAt: now,
-      durationMs: 620,
+      durationMs: 780,
       pendingCutIn,
     };
     rebuildDealInStrike(now);
@@ -1430,112 +1476,193 @@ export function mountMahjongParlor(
     const ox = dealInStrike.originX;
     const oy = dealInStrike.originY;
 
-    // 1. Focus dim scrim: swift ramp in, hold, smooth handoff to Cut-In
-    if (elapsed < 100) {
-      refs.scrim.alpha = 0.32 * (elapsed / 100);
-    } else if (elapsed < 540) {
-      refs.scrim.alpha = 0.32;
+    // 1. Focus dim scrim: instant flash-in, steady dark backdrop, smooth blend into Ron Cut-In
+    if (elapsed < 80) {
+      refs.scrim.alpha = 0.36 * (elapsed / 80);
+    } else if (elapsed < 680) {
+      refs.scrim.alpha = 0.36;
     } else {
-      refs.scrim.alpha = 0.32 * Math.max(0, 1 - (elapsed - 540) / 80);
+      refs.scrim.alpha = 0.36 * Math.max(0, 1 - (elapsed - 680) / 100);
     }
 
-    // 2. 0-140ms: Lock-on reticle slam (2.3x -> 1.0x), flash burst, thunder cracks, tile pop
-    if (elapsed <= 140) {
-      const u = elapsed / 140;
-      const e = easeOutCubic(u);
-      const lockScale = 2.3 - 1.3 * e;
-      refs.lockRing.scale.set(lockScale);
-      refs.lockRing.rotation = (1 - e) * 0.52;
-      refs.lockRing.alpha = Math.min(1, u * 2.4);
-
-      const tileScale = 0.88 + 0.44 * e;
-      refs.tileNode.scale.set(tileScale);
-      const shake = (1 - u * 0.35) * 3.8;
-      refs.tileNode.position.set(
-        ox + Math.sin(elapsed * 0.12) * shake,
-        oy + Math.cos(elapsed * 0.15) * shake * 0.75,
+    // 2. Beat 1 (0–220ms): High-frequency damped screen shake on explosion layer
+    if (elapsed < 220) {
+      const decay = Math.pow(1 - elapsed / 220, 1.5);
+      const amp = refs.shakeAmp * decay;
+      dealInLayer.position.set(
+        Math.sin(elapsed * 0.145) * amp,
+        Math.cos(elapsed * 0.185) * amp * 0.78,
       );
-      refs.tileNode.alpha = Math.min(1, u * 3.2);
+    } else if (dealInLayer.x !== 0 || dealInLayer.y !== 0) {
+      dealInLayer.position.set(0, 0);
+    }
 
-      refs.tileHalo.scale.set(0.92 + 0.44 * e);
-      refs.tileHalo.alpha = 0.35 + 0.65 * e;
-
-      if (u >= 0.42) {
-        const fu = (u - 0.42) / 0.58;
-        refs.flashCircle.scale.set(0.35 + 1.55 * easeOutCubic(fu));
-        refs.flashCircle.alpha = Math.sin(fu * Math.PI) * 0.92;
-        refs.crackGroup.scale.set(0.3 + 0.78 * easeOutCubic(fu));
-        refs.crackGroup.alpha = Math.min(1, fu * 1.9);
-      } else {
-        refs.flashCircle.alpha = 0;
-        refs.crackGroup.alpha = 0;
-      }
+    // 3. White-hot detonation flash (0–90ms blinding burst, 90–240ms rapid decay)
+    if (elapsed <= 90) {
+      const u = elapsed / 90;
+      refs.flashCircle.scale.set(0.35 + 1.85 * easeOutCubic(u));
+      refs.flashCircle.alpha =
+        u < 0.28 ? 0.55 + (u / 0.28) * 0.45 : 1 - ((u - 0.28) / 0.72) * 0.22;
+    } else if (elapsed < 240) {
+      const u = (elapsed - 90) / 150;
+      refs.flashCircle.scale.set(2.2 + 0.55 * u);
+      refs.flashCircle.alpha = 0.78 * Math.pow(1 - u, 1.7);
     } else {
-      const after = elapsed - 140;
-      const uHold = Math.min(1, after / 400);
+      refs.flashCircle.alpha = 0;
+    }
 
-      // Reticle locks tightly then fades out
-      refs.lockRing.scale.set(1.0 + uHold * 0.12);
-      refs.lockRing.rotation = -uHold * 0.14;
-      refs.lockRing.alpha = Math.max(0, 1 - uHold * 1.35);
-
-      // Enlarged dealt-in tile holds at ~1.32x with decaying impact tremor & crimson-gold pulse
-      const tremorDecay = Math.max(0, 1 - after / 210);
-      const shake = tremorDecay * 2.8;
+    // 4. Dealt-in tile violent pop & tremor (0–110ms blast pop, then blazing hold)
+    if (elapsed <= 110) {
+      const u = elapsed / 110;
+      const e = easeOutCubic(u);
+      const popScale = 0.72 + 0.7 * e + Math.sin(u * Math.PI) * 0.14;
+      const bounceY = -Math.sin(u * Math.PI) * (refs.shakeAmp * 0.95);
+      const shake = (1 - u * 0.25) * 4.8;
+      refs.tileNode.scale.set(popScale);
       refs.tileNode.position.set(
-        ox + Math.sin(elapsed * 0.11) * shake,
-        oy + Math.cos(elapsed * 0.14) * shake * 0.75,
+        ox + Math.sin(elapsed * 0.17) * shake,
+        oy + bounceY + Math.cos(elapsed * 0.21) * shake * 0.75,
       );
-      const tileZoom = elapsed > 540 ? 1.32 + 0.08 * ((elapsed - 540) / 80) : 1.32;
+      refs.tileNode.rotation = Math.sin(elapsed * 0.16) * 0.09 * (1 - u * 0.35);
+      refs.tileNode.alpha = Math.min(1, u * 4.2);
+
+      refs.tileHalo.scale.set(0.76 + 0.72 * e);
+      refs.tileHalo.alpha = 0.45 + 0.55 * e;
+    } else {
+      const after = elapsed - 110;
+      const uHold = Math.min(1, after / 570);
+      const tremorDecay = Math.max(0, 1 - after / 200);
+      const shake = tremorDecay * 3.2;
+      refs.tileNode.position.set(
+        ox + Math.sin(elapsed * 0.14) * shake,
+        oy + Math.cos(elapsed * 0.17) * shake * 0.75,
+      );
+      refs.tileNode.rotation = Math.sin(elapsed * 0.13) * 0.04 * tremorDecay;
+      const tileZoom =
+        elapsed > 680 ? 1.32 + 0.08 * ((elapsed - 680) / 100) : 1.32 + 0.1 * Math.max(0, 1 - after / 90);
       refs.tileNode.scale.set(tileZoom);
       refs.tileNode.alpha = 1;
 
-      const haloPulse = 1.36 + 0.07 * Math.sin(after * 0.025);
+      const haloPulse = 1.36 + 0.08 * Math.sin(after * 0.028);
       refs.tileHalo.scale.set(haloPulse);
-      refs.tileHalo.alpha = Math.max(0.25, 0.96 - uHold * 0.4);
-
-      // Residual impact flash fade
-      const fFade = Math.max(0, 1 - after / 90);
-      refs.flashCircle.alpha = fFade * 0.45;
-      refs.flashCircle.scale.set(1.9 + (1 - fFade) * 0.35);
-
-      // Thunder cracks expand slightly and dissipate
-      refs.crackGroup.scale.set(1.08 + uHold * 0.24);
-      refs.crackGroup.alpha = Math.max(0, 1 - uHold * 1.18);
+      refs.tileHalo.alpha = Math.max(0.24, 0.96 - uHold * 0.45);
     }
 
-    // 3. 120-560ms: Dual shockwave rings, 14 radial crimson/gold sparks, deal-in energy slash arc
-    if (elapsed >= 120) {
-      const uWave = Math.min(1, (elapsed - 120) / 420);
-      const eOuter = easeOutCubic(uWave);
-      refs.waveOuter.scale.set(0.6 + 2.65 * eOuter);
-      refs.waveOuter.alpha = (1 - uWave) * 0.92;
+    // 5. Beat 2: Multi-layer fireball corona (14-point jagged flame burst) & golden core
+    if (elapsed < 60) {
+      const u = elapsed / 60;
+      const e = easeOutCubic(u);
+      refs.fireballCorona.scale.set(0.26 + 0.64 * e);
+      refs.fireballCorona.rotation = 0.14 * e;
+      refs.fireballCorona.alpha = 0.94 * u;
+    } else if (elapsed < 240) {
+      const u = (elapsed - 60) / 180;
+      const e = easeOutCubic(u);
+      refs.fireballCorona.scale.set(0.9 + 1.25 * e);
+      refs.fireballCorona.rotation = 0.14 + 0.28 * e;
+      refs.fireballCorona.alpha = 0.96;
+    } else if (elapsed < 560) {
+      const u = (elapsed - 240) / 320;
+      const collapse = 2.15 + 0.12 * Math.sin(u * Math.PI) - 0.68 * u * u;
+      refs.fireballCorona.scale.set(Math.max(0.4, collapse));
+      refs.fireballCorona.rotation = 0.42 + 0.22 * u;
+      refs.fireballCorona.alpha = 0.96 * Math.pow(1 - u, 1.45);
+    } else {
+      refs.fireballCorona.alpha = 0;
+    }
 
-      const uInner = Math.min(1, (elapsed - 120) / 360);
-      const eInner = easeOutCubic(uInner);
-      refs.waveInner.scale.set(0.5 + 2.15 * eInner);
-      refs.waveInner.alpha = (1 - uInner) * 0.96;
+    if (elapsed < 55) {
+      const u = elapsed / 55;
+      refs.fireballMid.scale.set(0.24 + 0.72 * easeOutCubic(u));
+      refs.fireballMid.rotation = -0.1 * u;
+      refs.fireballMid.alpha = 0.98 * u;
+    } else if (elapsed < 210) {
+      const u = (elapsed - 55) / 155;
+      const e = easeOutCubic(u);
+      refs.fireballMid.scale.set(0.96 + 0.88 * e);
+      refs.fireballMid.rotation = -0.1 - 0.24 * e;
+      refs.fireballMid.alpha = 0.98;
+    } else if (elapsed < 500) {
+      const u = (elapsed - 210) / 290;
+      refs.fireballMid.scale.set(Math.max(0.35, 1.84 - 1.12 * u * u));
+      refs.fireballMid.rotation = -0.34 - 0.2 * u;
+      refs.fireballMid.alpha = 0.98 * Math.pow(1 - u, 1.5);
+    } else {
+      refs.fireballMid.alpha = 0;
+    }
 
-      // 14 pre-allocated sparks radiating outward
-      const uSpark = Math.min(1, (elapsed - 120) / 440);
+    // 6. 8 Billowing explosion smoke puffs (scale 0.35 -> 1.85, rising & fading)
+    for (let i = 0; i < refs.smokePuffs.length; i++) {
+      const puff = refs.smokePuffs[i];
+      if (elapsed < puff.delayMs) {
+        puff.node.alpha = 0;
+        continue;
+      }
+      const u = Math.min(1, (elapsed - puff.delayMs) / 580);
+      if (u >= 1) {
+        puff.node.alpha = 0;
+        continue;
+      }
+      const e = easeOutCubic(u);
+      puff.node.position.set(
+        ox + Math.cos(puff.angle) * puff.speed * e,
+        oy + Math.sin(puff.angle) * puff.speed * e - puff.rise * u,
+      );
+      puff.node.scale.set(0.35 + 1.5 * e);
+      puff.node.rotation = puff.spin * u;
+      puff.node.alpha =
+        u < 0.16
+          ? (u / 0.16) * puff.maxAlpha
+          : puff.maxAlpha * Math.pow(1 - (u - 0.16) / 0.84, 1.35);
+    }
+
+    // 7. Dual blast pressure shockwaves (outer fiery crimson-gold, inner white-orange)
+    if (elapsed >= 50) {
+      const uOuter = Math.min(1, (elapsed - 50) / 450);
+      refs.waveOuter.scale.set(0.45 + 3.15 * easeOutCubic(uOuter));
+      refs.waveOuter.alpha = Math.pow(1 - uOuter, 1.15) * 0.96;
+    } else {
+      refs.waveOuter.alpha = 0;
+    }
+
+    if (elapsed >= 60) {
+      const uInner = Math.min(1, (elapsed - 60) / 370);
+      refs.waveInner.scale.set(0.38 + 2.45 * easeOutCubic(uInner));
+      refs.waveInner.alpha = Math.pow(1 - uInner, 1.25) * 0.98;
+    } else {
+      refs.waveInner.alpha = 0;
+    }
+
+    // 8. 24 Radial explosion sparks & ember debris with gravity arc
+    if (elapsed >= 60) {
+      const uSpark = Math.min(1, (elapsed - 60) / 560);
       const eSpark = easeOutCubic(uSpark);
       const sparkAlpha =
-        uSpark < 0.14 ? uSpark / 0.14 : Math.max(0, 1 - (uSpark - 0.14) / 0.86);
-      const sparkScale = Math.max(0.22, 1.08 - 0.78 * uSpark);
+        uSpark < 0.1 ? uSpark / 0.1 : Math.max(0, Math.pow(1 - (uSpark - 0.1) / 0.9, 1.1));
+      const sparkScale = Math.max(0.24, 1.16 - 0.82 * uSpark);
       for (let i = 0; i < refs.sparks.length; i++) {
         const sp = refs.sparks[i];
         const dist = sp.speed * eSpark;
-        sp.node.position.set(ox + Math.cos(sp.angle) * dist, oy + Math.sin(sp.angle) * dist);
+        sp.node.position.set(
+          ox + Math.cos(sp.angle) * dist,
+          oy + Math.sin(sp.angle) * dist + 0.5 * sp.gravity * uSpark * uSpark,
+        );
         sp.node.rotation = sp.angle + sp.spin * uSpark;
         sp.node.scale.set(sparkScale);
         sp.node.alpha = sparkAlpha;
       }
+    } else {
+      for (let i = 0; i < refs.sparks.length; i++) {
+        refs.sparks[i].node.alpha = 0;
+      }
+    }
 
-      // Energy slash arc streaking from dealt-in tile to winner seat
-      const uArc = Math.min(1, (elapsed - 120) / 420);
-      const headT = easeOutCubic(Math.min(1, uArc * 1.28));
-      const tailT = Math.max(0, headT - 0.48);
-      const arcFade = uArc > 0.72 ? Math.max(0, 1 - (uArc - 0.72) / 0.28) : 1;
+    // 9. Fiery ember blast trail streaking from blast center toward the Ron winner seat
+    if (elapsed >= 110) {
+      const uArc = Math.min(1, (elapsed - 110) / 510);
+      const headT = easeOutCubic(Math.min(1, uArc * 1.26));
+      const tailT = Math.max(0, headT - 0.5);
+      const arcFade = uArc > 0.7 ? Math.max(0, 1 - (uArc - 0.7) / 0.3) : 1;
       const segCount = refs.arcSegments.length;
       const x0 = refs.arcOriginX;
       const y0 = refs.arcOriginY;
@@ -1555,32 +1682,27 @@ export function mountMahjongParlor(
         const seg = refs.arcSegments[i];
         seg.position.set(px, py);
         seg.rotation = Math.atan2(dy, dx);
-        const taper = 0.35 + 0.85 * frac;
-        seg.scale.set(0.75 + 0.55 * frac, taper);
-        seg.alpha = headT > 0.02 ? (0.25 + 0.75 * frac) * arcFade : 0;
+        const taper = 0.4 + 0.9 * frac;
+        seg.scale.set(0.8 + 0.6 * frac, taper);
+        seg.alpha = headT > 0.02 ? (0.28 + 0.72 * frac) * arcFade : 0;
       }
 
       const hInv = 1 - headT;
       const hx = hInv * hInv * x0 + 2 * hInv * headT * cx + headT * headT * x2;
       const hy = hInv * hInv * y0 + 2 * hInv * headT * cy + headT * headT * y2;
       refs.arcHead.position.set(hx, hy);
-      refs.arcHead.scale.set(0.85 + 0.4 * Math.sin(uArc * Math.PI));
+      refs.arcHead.scale.set(0.9 + 0.42 * Math.sin(uArc * Math.PI));
       refs.arcHead.alpha = headT > 0.02 ? arcFade : 0;
     } else {
-      refs.waveOuter.alpha = 0;
-      refs.waveInner.alpha = 0;
-      for (let i = 0; i < refs.sparks.length; i++) {
-        refs.sparks[i].node.alpha = 0;
-      }
       for (let i = 0; i < refs.arcSegments.length; i++) {
         refs.arcSegments[i].alpha = 0;
       }
       refs.arcHead.alpha = 0;
     }
 
-    // 4. Final 80ms smooth blend into Ron Cut-In
-    if (elapsed > 540) {
-      dealInLayer.alpha = Math.max(0.15, 1 - ((elapsed - 540) / 80) * 0.85);
+    // 10. Beat 3 (680–780ms): Residual smoke & glow fade smoothly into Ron Cut-In
+    if (elapsed > 680) {
+      dealInLayer.alpha = Math.max(0.12, 1 - ((elapsed - 680) / 100) * 0.88);
     } else {
       dealInLayer.alpha = 1;
     }
@@ -1591,6 +1713,7 @@ export function mountMahjongParlor(
   function rebuildDealInStrike(now = performance.now()): void {
     clearContainer(dealInLayer);
     dealInStrikeRefs = null;
+    dealInLayer.position.set(0, 0);
     if (!dealInStrike || screen !== 'table') {
       dealInLayer.eventMode = 'none';
       dealInLayer.alpha = 1;
@@ -1611,88 +1734,172 @@ export function mountMahjongParlor(
     const oy = dealInStrike.originY;
     const tx = dealInStrike.targetX;
     const ty = dealInStrike.targetY;
+    const shakeAmp = sc(isPortrait ? 9 : 11);
 
     dealInLayer.eventMode = 'passive';
     dealInLayer.alpha = 1;
 
-    // 1. Soft focus scrim (tap anywhere to fast-forward straight into Ron Cut-In)
+    // 1. Oversized focus scrim so screen shake never exposes edges (tap to fast-forward)
+    const scrimPad = sc(24);
     const scrim = new Graphics();
-    scrim.rect(0, 0, W, H).fill({ color: 0x0c0304, alpha: 1 });
+    scrim
+      .rect(-scrimPad, -scrimPad, W + scrimPad * 2, H + scrimPad * 2)
+      .fill({ color: 0x0d0403, alpha: 1 });
     scrim.alpha = 0;
     scrim.eventMode = 'static';
     scrim.cursor = 'pointer';
-    scrim.hitArea = new Rectangle(0, 0, W, H);
+    scrim.hitArea = new Rectangle(-scrimPad, -scrimPad, W + scrimPad * 2, H + scrimPad * 2);
     scrim.on('pointertap', (ev: FederatedPointerEvent) => {
       ev.stopPropagation();
       finishDealInStrike();
     });
     dealInLayer.addChild(scrim);
 
-    // 2. Dual shockwave rings (outer crimson, inner gold)
-    const baseWaveR = sc(isPortrait ? 30 : 36);
+    // 2. 8 pre-allocated dark crimson-brown / warm charcoal smoke puffs
+    const smokePuffs: DealInSmokePuff[] = [];
+    const smokeCount = 8;
+    const smokeColors = [0x3b1912, 0x4b3128, 0x2c1510, 0x56392e];
+    for (let i = 0; i < smokeCount; i++) {
+      const angle = (i / smokeCount) * Math.PI * 2 + (i % 2 === 0 ? 0.22 : -0.18);
+      const baseR = sc(isPortrait ? 20 : 25) * (0.86 + (i % 3) * 0.14);
+      const col = smokeColors[i % smokeColors.length];
+      const puffNode = new Graphics();
+      puffNode.circle(0, 0, baseR).fill({ color: col, alpha: 0.78 });
+      puffNode
+        .circle(baseR * 0.36, -baseR * 0.24, baseR * 0.72)
+        .fill({ color: col, alpha: 0.65 });
+      puffNode
+        .circle(-baseR * 0.32, baseR * 0.22, baseR * 0.64)
+        .fill({ color: 0x23110d, alpha: 0.58 });
+      puffNode
+        .circle(0, -baseR * 0.08, baseR * 0.42)
+        .fill({ color: 0x7c341a, alpha: 0.34 });
+      puffNode.position.set(ox, oy);
+      puffNode.eventMode = 'none';
+      puffNode.alpha = 0;
+      dealInLayer.addChild(puffNode);
+
+      smokePuffs.push({
+        node: puffNode,
+        angle,
+        speed: sc(isPortrait ? 52 : 68) * (0.78 + ((i * 29) % 7) * 0.08),
+        rise: sc(isPortrait ? 18 : 24) * (0.8 + (i % 3) * 0.22),
+        delayMs: 40 + (i % 4) * 16,
+        maxAlpha: 0.58 + (i % 3) * 0.05,
+        spin: (i % 2 === 0 ? 1 : -1) * (0.5 + (i % 3) * 0.25),
+      });
+    }
+
+    // 3. Dual blast pressure shockwaves (thick crimson-gold outer, white-orange inner)
+    const baseWaveR = sc(isPortrait ? 30 : 37);
     const waveOuter = new Graphics();
-    waveOuter.circle(0, 0, baseWaveR).stroke({ color: 0xff2b2b, width: sc(4.4), alpha: 0.95 });
+    waveOuter.circle(0, 0, baseWaveR).stroke({ color: 0xff3b1f, width: sc(5.8), alpha: 0.95 });
+    waveOuter
+      .circle(0, 0, baseWaveR - sc(3.2))
+      .stroke({ color: 0xffbe38, width: sc(2.2), alpha: 0.92 });
     waveOuter.position.set(ox, oy);
     waveOuter.eventMode = 'none';
+    waveOuter.alpha = 0;
     dealInLayer.addChild(waveOuter);
 
     const waveInner = new Graphics();
     waveInner
-      .circle(0, 0, baseWaveR * 0.78)
-      .stroke({ color: MJ_PALETTE.goldBright, width: sc(2.8), alpha: 0.98 });
+      .circle(0, 0, baseWaveR * 0.76)
+      .stroke({ color: 0xff7a1a, width: sc(3.6), alpha: 0.92 });
+    waveInner
+      .circle(0, 0, baseWaveR * 0.72)
+      .stroke({ color: 0xfff3cc, width: sc(1.9), alpha: 0.98 });
     waveInner.position.set(ox, oy);
     waveInner.eventMode = 'none';
+    waveInner.alpha = 0;
     dealInLayer.addChild(waveInner);
 
-    // 3. 8 jagged crimson-gold thunder crack arcs radiating from the dealt-in tile
-    const crackGroup = new Container();
-    crackGroup.position.set(ox, oy);
-    crackGroup.eventMode = 'none';
-    const crackGfx = new Graphics();
-    const crackCount = 8;
-    const crackBaseLen = sc(isPortrait ? 64 : 80);
-    for (let i = 0; i < crackCount; i++) {
-      const baseAngle = (i / crackCount) * Math.PI * 2 + (i % 2 === 0 ? 0.14 : -0.11);
-      const len = crackBaseLen * (i % 2 === 0 ? 1.05 : 0.84);
-      const perp = baseAngle + Math.PI * 0.5;
-      const zig1 = (i % 2 === 0 ? 1 : -1) * sc(7);
-      const zig2 = (i % 2 === 0 ? -1 : 1) * sc(6);
-      const r0 = sc(12);
-      const p0x = Math.cos(baseAngle) * r0;
-      const p0y = Math.sin(baseAngle) * r0;
-      const p1x = Math.cos(baseAngle) * (len * 0.42) + Math.cos(perp) * zig1;
-      const p1y = Math.sin(baseAngle) * (len * 0.42) + Math.sin(perp) * zig1;
-      const p2x = Math.cos(baseAngle) * (len * 0.72) + Math.cos(perp) * zig2;
-      const p2y = Math.sin(baseAngle) * (len * 0.72) + Math.sin(perp) * zig2;
-      const p3x = Math.cos(baseAngle) * len;
-      const p3y = Math.sin(baseAngle) * len;
-
-      crackGfx
-        .moveTo(p0x, p0y)
-        .lineTo(p1x, p1y)
-        .lineTo(p2x, p2y)
-        .lineTo(p3x, p3y)
-        .stroke({ color: 0xe61c24, width: sc(4.8), alpha: 0.88 });
-      crackGfx
-        .moveTo(p0x, p0y)
-        .lineTo(p1x, p1y)
-        .lineTo(p2x, p2y)
-        .lineTo(p3x, p3y)
-        .stroke({ color: MJ_PALETTE.goldBright, width: sc(1.8), alpha: 0.98 });
+    // 4. 14-point jagged orange-red explosion fireball corona (poly)
+    const fireballCorona = new Graphics();
+    const coronaTips = 14;
+    const coronaOuterBase = sc(isPortrait ? 44 : 55);
+    const coronaInnerBase = sc(isPortrait ? 20 : 25);
+    const outerPts: number[] = [];
+    const innerPts: number[] = [];
+    for (let i = 0; i < coronaTips * 2; i++) {
+      const a = (i / (coronaTips * 2)) * Math.PI * 2;
+      const isPeak = i % 2 === 0;
+      const jitter = isPeak
+        ? 0.86 + (((i * 19 + 5) % 9) / 9) * 0.36
+        : 0.8 + (((i * 13 + 3) % 7) / 7) * 0.28;
+      const rOuter = (isPeak ? coronaOuterBase : coronaInnerBase) * jitter;
+      outerPts.push(Math.cos(a) * rOuter, Math.sin(a) * rOuter);
+      const rInner = rOuter * 0.74;
+      innerPts.push(Math.cos(a + 0.08) * rInner, Math.sin(a + 0.08) * rInner);
     }
-    crackGroup.addChild(crackGfx);
-    dealInLayer.addChild(crackGroup);
+    fireballCorona.poly(outerPts, true).fill({ color: 0xe62412, alpha: 0.92 });
+    fireballCorona.poly(innerPts, true).fill({ color: 0xff6e14, alpha: 0.96 });
+    fireballCorona.position.set(ox, oy);
+    fireballCorona.eventMode = 'none';
+    fireballCorona.alpha = 0;
+    dealInLayer.addChild(fireballCorona);
 
-    // 4. White-crimson impact flash circle
+    // 5. Golden-yellow blazing inner fireball
+    const fireballMid = new Graphics();
+    const midTips = 10;
+    const midOuterR = sc(isPortrait ? 28 : 35);
+    const midInnerR = sc(isPortrait ? 15 : 19);
+    const midPts: number[] = [];
+    for (let i = 0; i < midTips * 2; i++) {
+      const a = (i / (midTips * 2)) * Math.PI * 2 + 0.16;
+      const isPeak = i % 2 === 0;
+      const jitter = isPeak ? 0.9 + ((i * 11) % 5) * 0.06 : 0.85 + ((i * 7) % 4) * 0.06;
+      const r = (isPeak ? midOuterR : midInnerR) * jitter;
+      midPts.push(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    fireballMid.poly(midPts, true).fill({ color: 0xffaa1d, alpha: 0.94 });
+    fireballMid.circle(0, 0, midInnerR * 0.92).fill({ color: 0xffe56b, alpha: 0.96 });
+    fireballMid.position.set(ox, oy);
+    fireballMid.eventMode = 'none';
+    fireballMid.alpha = 0;
+    dealInLayer.addChild(fireballMid);
+
+    // 6. Enlarged dealt-in tile + blazing crimson-gold halo frame
+    const tileW = sc(isPortrait ? 44 : 52);
+    const tileH = Math.round(tileW * MAHJONG_TILE_RATIO);
+
+    const tileHalo = new Graphics();
+    tileHalo
+      .roundRect(-tileW * 0.5 - sc(9), -tileH * 0.5 - sc(9), tileW + sc(18), tileH + sc(18), sc(10))
+      .fill({ color: 0xff4514, alpha: 0.36 })
+      .stroke({ color: 0xff3b1f, width: sc(3.4), alpha: 0.95 });
+    tileHalo
+      .roundRect(-tileW * 0.5 - sc(4), -tileH * 0.5 - sc(4), tileW + sc(8), tileH + sc(8), sc(7))
+      .stroke({ color: MJ_PALETTE.goldBright, width: sc(2.2), alpha: 0.98 });
+    tileHalo.position.set(ox, oy);
+    tileHalo.eventMode = 'none';
+    dealInLayer.addChild(tileHalo);
+
+    const tileNode = new Container();
+    tileNode.position.set(ox, oy);
+    tileNode.eventMode = 'none';
+    const tileShadow = new Graphics();
+    tileShadow
+      .roundRect(-tileW * 0.5 + 2, -tileH * 0.5 + sc(4), tileW, tileH, sc(6))
+      .fill({ color: 0x0a0202, alpha: 0.48 });
+    tileNode.addChild(tileShadow);
+    const tileSpr = createTileSprite(atlas, dealInStrike.tile.type, dealInStrike.tile.red, tileW);
+    tileSpr.node.position.set(-Math.round(tileW * 0.5), -Math.round(tileH * 0.5));
+    tileNode.addChild(tileSpr.node);
+    dealInLayer.addChild(tileNode);
+
+    // 7. Blinding white-hot detonation flash circle (peaks 0–90ms then dissipates)
     const flashCircle = new Graphics();
-    const flashR = sc(isPortrait ? 38 : 46);
-    flashCircle.circle(0, 0, flashR).fill({ color: 0xff2e2e, alpha: 0.52 });
-    flashCircle.circle(0, 0, flashR * 0.58).fill({ color: 0xfff8e6, alpha: 0.92 });
+    const flashR = sc(isPortrait ? 42 : 52);
+    flashCircle.circle(0, 0, flashR).fill({ color: 0xff6a1a, alpha: 0.52 });
+    flashCircle.circle(0, 0, flashR * 0.7).fill({ color: 0xffe896, alpha: 0.85 });
+    flashCircle.circle(0, 0, flashR * 0.44).fill({ color: 0xffffff, alpha: 0.98 });
     flashCircle.position.set(ox, oy);
     flashCircle.eventMode = 'none';
+    flashCircle.alpha = 0;
     dealInLayer.addChild(flashCircle);
 
-    // 5. Energy slash arc streaking toward winner seat (pre-allocated 12 segments + glowing head)
+    // 8. Fiery blast trail streaking toward winner seat (12 pre-allocated flame segments + ember head)
     const dxArc = tx - ox;
     const dyArc = ty - oy;
     const arcDist = Math.hypot(dxArc, dyArc);
@@ -1710,16 +1917,16 @@ export function mountMahjongParlor(
     const arcCtrlY = midY + ny * bow;
 
     const arcSegments: Graphics[] = [];
-    const segLen = sc(isPortrait ? 16 : 20);
-    const segHalfH = sc(isPortrait ? 4.2 : 5.0);
+    const segLen = sc(isPortrait ? 17 : 21);
+    const segHalfH = sc(isPortrait ? 4.8 : 5.6);
     for (let i = 0; i < 12; i++) {
       const seg = new Graphics();
       seg
-        .poly([-segLen, 0, 0, -segHalfH, segLen * 0.8, 0, 0, segHalfH], true)
-        .fill({ color: 0xff2424, alpha: 0.9 });
+        .poly([-segLen, 0, 0, -segHalfH, segLen * 0.82, 0, 0, segHalfH], true)
+        .fill({ color: 0xff3b14, alpha: 0.92 });
       seg
-        .poly([-segLen * 0.72, 0, 0, -segHalfH * 0.45, segLen * 0.55, 0, 0, segHalfH * 0.45], true)
-        .fill({ color: MJ_PALETTE.goldBright, alpha: 0.98 });
+        .poly([-segLen * 0.72, 0, 0, -segHalfH * 0.46, segLen * 0.56, 0, 0, segHalfH * 0.46], true)
+        .fill({ color: 0xffdc5e, alpha: 0.98 });
       seg.eventMode = 'none';
       seg.alpha = 0;
       dealInLayer.addChild(seg);
@@ -1727,93 +1934,54 @@ export function mountMahjongParlor(
     }
 
     const arcHead = new Graphics();
-    const headR = sc(isPortrait ? 9 : 11);
-    arcHead.circle(0, 0, headR * 1.45).fill({ color: 0xff2b2b, alpha: 0.55 });
-    arcHead.circle(0, 0, headR * 0.85).fill({ color: MJ_PALETTE.goldBright, alpha: 0.95 });
-    arcHead.circle(0, 0, headR * 0.42).fill({ color: 0xffffff, alpha: 0.98 });
+    const headR = sc(isPortrait ? 10 : 12);
+    arcHead.circle(0, 0, headR * 1.55).fill({ color: 0xff3b14, alpha: 0.58 });
+    arcHead.circle(0, 0, headR * 0.92).fill({ color: 0xffcc3b, alpha: 0.96 });
+    arcHead.circle(0, 0, headR * 0.48).fill({ color: 0xffffff, alpha: 0.98 });
     arcHead.eventMode = 'none';
     arcHead.alpha = 0;
     dealInLayer.addChild(arcHead);
 
-    // 6. 14 pre-allocated crimson / gold diamond spark shards
+    // 9. 24 pre-allocated explosion sparks & ember debris with gravity drop
     const sparks: DealInSparkParticle[] = [];
-    const sparkCount = 14;
+    const sparkCount = 24;
     for (let i = 0; i < sparkCount; i++) {
-      const isGold = i % 2 === 1;
-      const angle = (i / sparkCount) * Math.PI * 2 + (i % 3 - 1) * 0.14;
-      const speed = sc(isPortrait ? 78 : 102) * (0.72 + ((i * 37) % 10) * 0.055);
-      const spin = (i % 2 === 0 ? 1 : -1) * (2.6 + (i % 4) * 0.65);
-      const len = sc(isGold ? 8.5 : 10.5);
-      const wid = sc(isGold ? 3.2 : 3.8);
+      const variant = i % 3; // 0: bright orange spark, 1: golden flare, 2: charred-crimson debris
+      const angle = (i / sparkCount) * Math.PI * 2 + (((i * 23) % 7) - 3) * 0.06;
+      const speed = sc(isPortrait ? 86 : 114) * (0.62 + ((i * 37) % 11) * 0.065);
+      const gravity = sc(isPortrait ? 58 : 74) * (0.75 + (i % 4) * 0.22);
+      const spin = (i % 2 === 0 ? 1 : -1) * (3.2 + (i % 5) * 0.85);
       const spNode = new Graphics();
-      spNode
-        .poly([len, 0, 0, wid, -len * 0.65, 0, 0, -wid], true)
-        .fill({ color: isGold ? MJ_PALETTE.goldBright : 0xff2f2f, alpha: 0.96 })
-        .stroke({ color: isGold ? 0xffffff : MJ_PALETTE.goldBright, width: 1.1, alpha: 0.9 });
+      if (variant === 2) {
+        // Charred-red explosion debris shard
+        const s = sc(isPortrait ? 4.4 : 5.4);
+        spNode
+          .poly([-s, -s * 0.55, s * 0.75, -s * 0.8, s * 1.05, s * 0.45, -s * 0.45, s * 0.85], true)
+          .fill({ color: 0xb82414, alpha: 0.94 })
+          .stroke({ color: 0xff8c24, width: 1.1, alpha: 0.9 });
+      } else {
+        const isGold = variant === 1;
+        const len = sc(isGold ? 9.5 : 12.0);
+        const wid = sc(isGold ? 3.2 : 3.8);
+        spNode
+          .poly([len, 0, 0, wid, -len * 0.7, 0, 0, -wid], true)
+          .fill({ color: isGold ? 0xffe46b : 0xff5a14, alpha: 0.98 })
+          .stroke({ color: isGold ? 0xffffff : 0xffcf4a, width: 1.1, alpha: 0.92 });
+      }
       spNode.eventMode = 'none';
       spNode.alpha = 0;
       dealInLayer.addChild(spNode);
-      sparks.push({ node: spNode, angle, speed, spin });
+      sparks.push({ node: spNode, angle, speed, gravity, spin });
     }
-
-    // 7. Enlarged dealt-in tile + glowing crimson-gold halo frame
-    const tileW = sc(isPortrait ? 44 : 52);
-    const tileH = Math.round(tileW * MAHJONG_TILE_RATIO);
-
-    const tileHalo = new Graphics();
-    tileHalo
-      .roundRect(-tileW * 0.5 - sc(8), -tileH * 0.5 - sc(8), tileW + sc(16), tileH + sc(16), sc(10))
-      .fill({ color: 0xff2222, alpha: 0.34 })
-      .stroke({ color: 0xff3b3b, width: sc(3.2), alpha: 0.95 });
-    tileHalo
-      .roundRect(-tileW * 0.5 - sc(4), -tileH * 0.5 - sc(4), tileW + sc(8), tileH + sc(8), sc(7))
-      .stroke({ color: MJ_PALETTE.goldBright, width: sc(2.2), alpha: 0.98 });
-    tileHalo.position.set(ox, oy);
-    tileHalo.eventMode = 'none';
-    dealInLayer.addChild(tileHalo);
-
-    const tileNode = new Container();
-    tileNode.position.set(ox, oy);
-    tileNode.eventMode = 'none';
-    const tileShadow = new Graphics();
-    tileShadow
-      .roundRect(-tileW * 0.5 + 2, -tileH * 0.5 + sc(4), tileW, tileH, sc(6))
-      .fill({ color: 0x0a0202, alpha: 0.45 });
-    tileNode.addChild(tileShadow);
-    const tileSpr = createTileSprite(atlas, dealInStrike.tile.type, dealInStrike.tile.red, tileW);
-    tileSpr.node.position.set(-Math.round(tileW * 0.5), -Math.round(tileH * 0.5));
-    tileNode.addChild(tileSpr.node);
-    dealInLayer.addChild(tileNode);
-
-    // 8. Crimson-gold target lock-on reticle ring
-    const lockR = Math.round(Math.max(tileW, tileH) * 0.72);
-    const lockRing = new Graphics();
-    lockRing.circle(0, 0, lockR).stroke({ color: 0xff2e2e, width: sc(3.2), alpha: 0.95 });
-    lockRing
-      .circle(0, 0, lockR - sc(5))
-      .stroke({ color: MJ_PALETTE.goldBright, width: sc(1.6), alpha: 0.95 });
-    const tickIn = lockR - sc(9);
-    const tickOut = lockR + sc(9);
-    for (let i = 0; i < 4; i++) {
-      const a = i * Math.PI * 0.5;
-      const ca = Math.cos(a);
-      const sa = Math.sin(a);
-      lockRing
-        .moveTo(ca * tickIn, sa * tickIn)
-        .lineTo(ca * tickOut, sa * tickOut)
-        .stroke({ color: MJ_PALETTE.goldBright, width: sc(2.6), alpha: 0.98 });
-    }
-    lockRing.position.set(ox, oy);
-    lockRing.eventMode = 'none';
-    dealInLayer.addChild(lockRing);
 
     dealInStrikeRefs = {
       scrim,
-      flashCircle,
-      lockRing,
-      crackGroup,
-      waveInner,
+      smokePuffs,
       waveOuter,
+      waveInner,
+      fireballCorona,
+      fireballMid,
+      flashCircle,
       tileHalo,
       tileNode,
       sparks,
@@ -1825,6 +1993,7 @@ export function mountMahjongParlor(
       arcCtrlY,
       arcTargetX: tx,
       arcTargetY: ty,
+      shakeAmp,
     };
 
     animateDealInStrike(now);
@@ -1859,7 +2028,7 @@ export function mountMahjongParlor(
     const expression: MahjongExpression =
       expressionOverride ??
       seatExpressions.get(seatIdx) ??
-      (isWin ? 'happy' : actionKind === 'kan' ? 'angry' : 'smile');
+      (isWin || actionKind === 'kan' ? 'happy' : 'smile');
     cutIn = {
       seatIdx,
       isHuman: seat.isHuman,
@@ -1944,10 +2113,9 @@ export function mountMahjongParlor(
           for (let s = 0; s < match.playerCount; s++) {
             seatExpressions.set(s, 'smile');
           }
-          // Have an opponent greet at round start (dealer if AI, else seat 1)
-          const greeter = ev.seat > 0 ? ev.seat : 1;
-          if (greeter < match.playerCount) {
-            triggerSpeech(greeter, 'greet', now);
+          // Have all AI opponents greet at round start
+          for (let s = 1; s < match.playerCount; s++) {
+            triggerSpeech(s, 'greet', now);
           }
           triggerRoundBanner(now);
           slowBeat = true;
@@ -1981,7 +2149,7 @@ export function mountMahjongParlor(
         case 'kita': {
           opts.playSfx?.('call');
           lastDiscardRef = null;
-          const expr: MahjongExpression = ev.expression ?? (ev.kind === 'kan' ? 'angry' : 'smile');
+          const expr: MahjongExpression = ev.expression ?? (ev.kind === 'kan' ? 'happy' : 'smile');
           seatExpressions.set(ev.seat, expr);
           if (ev.seat > 0) {
             triggerSpeech(ev.seat, 'call', now);
@@ -2028,7 +2196,7 @@ export function mountMahjongParlor(
           const focusTiles = extractCutInTiles(match, ev);
           const strikeTile = ev.tile ?? focusTiles[0];
           if (strikeTile && ev.fromSeat !== undefined) {
-            opts.playSfx?.('riichi');
+            opts.playSfx?.('dealIn');
             triggerDealInStrike(strikeTile, ev.fromSeat, ev.seat, now, {
               seatIdx: ev.seat,
               accentColor: MJ_PALETTE.crimson,
@@ -2051,7 +2219,7 @@ export function mountMahjongParlor(
           break;
         }
         case 'match_end': {
-          opts.playSfx?.('win');
+          opts.playSfx?.('matchEnd');
           pendingRoundOverlayAfterCutIn = false;
           slowBeat = true;
           break;
@@ -2112,6 +2280,7 @@ export function mountMahjongParlor(
           startAt: now,
           durationMs: 220,
         };
+        opts.playSfx?.('drawTile');
       } else if (currentDrawnId === null) {
         drawAnim = null;
       }
@@ -2361,7 +2530,9 @@ export function mountMahjongParlor(
       const c3 = c1 + 1;
       const easeBack = 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2);
 
-      refs.bandNode.scale.set(1, Math.max(0.06, easeOut));
+      const bandScaleY = Math.max(0.06, easeOut);
+      refs.bandNode.scale.set(1, bandScaleY);
+      if (refs.portraitMask) refs.portraitMask.y = bandScaleY * refs.portraitBottomY;
       refs.leftNode.x = refs.leftTargetX - (1 - easeOut) * 76;
       refs.tilesNode.x = refs.rightTargetX + (1 - easeOut) * 76;
       refs.tilesNode.y = refs.tilesBaseY;
@@ -2374,9 +2545,10 @@ export function mountMahjongParlor(
         u < 0.42 ? (u / 0.42) * 0.54 : Math.max(0, (1 - (u - 0.42) / 0.58) * 0.54);
       cutInLayer.alpha = Math.min(1, u * 2.4);
     } else if (p <= 0.78) {
-      // 18%–78%: Speed lines sweep + halo pulse + tile float & sheen sweep
+      // 18%–78%: Speed lines sweep + tile float & sheen sweep
       const u = (p - 0.18) / 0.6;
       refs.bandNode.scale.set(1, 1);
+      if (refs.portraitMask) refs.portraitMask.y = refs.portraitBottomY;
       refs.leftNode.x = refs.leftTargetX;
       refs.tilesNode.x = refs.rightTargetX;
       refs.tilesNode.y = refs.tilesBaseY - Math.sin(u * Math.PI) * 5.5;
@@ -2387,12 +2559,6 @@ export function mountMahjongParlor(
       }
       refs.flashGfx.alpha = 0;
       cutInLayer.alpha = 1;
-      if (refs.haloNode) {
-        refs.haloNode.alpha = 0.52 + 0.38 * Math.sin(u * Math.PI * 5);
-      }
-      if (refs.sealRingNode) {
-        refs.sealRingNode.rotation = u * Math.PI * 1.15;
-      }
       if (refs.starburstNode) {
         refs.starburstNode.rotation = u * Math.PI * 0.85;
       }
@@ -2404,17 +2570,15 @@ export function mountMahjongParlor(
       // 78%–100%: Rapid collapse & fade out
       const u = (p - 0.78) / 0.22;
       const easeIn = u * u;
-      refs.bandNode.scale.set(1, Math.max(0.12, 1 - easeIn * 0.78));
+      const bandScaleY = Math.max(0.12, 1 - easeIn * 0.78);
+      refs.bandNode.scale.set(1, bandScaleY);
+      if (refs.portraitMask) refs.portraitMask.y = bandScaleY * refs.portraitBottomY;
       refs.leftNode.x = refs.leftTargetX - easeIn * 44;
       refs.tilesNode.x = refs.rightTargetX + easeIn * 44;
       refs.titleNode.scale.set(1 + easeIn * 0.08);
       refs.flashGfx.alpha = 0;
       if (refs.sheenNode) refs.sheenNode.alpha = 0;
       cutInLayer.alpha = Math.max(0, 1 - easeIn);
-    }
-
-    if (refs.skipNode) {
-      refs.skipNode.alpha = 0.65 + 0.35 * Math.sin(elapsed * 0.008);
     }
 
     buildSpeedLines(refs.speedLinesGfx, refs.speedLines, refs.bandH, refs.skewPx, W, elapsed * 0.001);
@@ -2516,56 +2680,109 @@ export function mountMahjongParlor(
     const centerTargetX = Math.round(contentLeft + leftSlotW + sc(4) + centerSlotW * 0.5);
     const rightTargetX = Math.round(contentLeft + contentSpan - rightSlotW * 0.5);
 
-    // Left Anchor: NPC Portrait OR Human Wind Gold Seal
+    // Left Anchor: Frameless bust portrait breaking out above the Cut-In band top edge,
+    // clipped flush at the inner bottom gold trim (portraitBottomY) via stencil mask
     const leftNode = new Container();
     leftNode.position.set(leftTargetX, bandCy);
     leftNode.eventMode = 'none';
     cutInLayer.addChild(leftNode);
 
-    let haloNode: Graphics | undefined;
-    let sealRingNode: Graphics | undefined;
+    const portraitBottomY = halfH - trimH;
+    const drawH = Math.round(bandH * (isWin ? 1.54 : 1.46));
+    const maxInkW = isPortrait
+      ? Math.min(W * 0.56, leftSlotW * 2.05)
+      : Math.min(W * 0.36, leftSlotW * 1.75);
+    const clipH = Math.ceil(halfH + drawH + 160);
+
+    const portraitClipMask = new Graphics();
+    portraitClipMask.eventMode = 'none';
+    portraitClipMask.rect(-W, -clipH, W * 2, clipH).fill({ color: 0xffffff });
+    portraitClipMask.position.set(0, portraitBottomY);
+    leftNode.addChild(portraitClipMask);
+
+    const portraitWrap = new Container();
+    portraitWrap.eventMode = 'none';
+    portraitWrap.mask = portraitClipMask;
+    leftNode.addChild(portraitWrap);
+
+    const maxRightShift = Math.max(0, centerTargetX - leftTargetX - sc(isPortrait ? 86 : 120));
+    const minLeftScreenX = -sc(12);
 
     if (!cutIn.isHuman && cutIn.profile) {
-      const pSize = Math.min(leftSlotW - sc(6), sc(isPortrait ? (isWin ? 92 : 84) : isWin ? 132 : 116));
-      haloNode = new Graphics();
-      haloNode
-        .roundRect(-pSize * 0.5 - 6, -pSize * 0.5 - 6, pSize + 12, pSize + 12, Math.round(pSize * 0.25))
-        .fill({ color: cutIn.accentColor, alpha: 0.45 })
-        .stroke({ color: MJ_PALETTE.goldBright, width: 2.4, alpha: 0.9 });
-      leftNode.addChild(haloNode);
+      const tex =
+        opts.portraitTexture(cutIn.profile.role, cutIn.profile.gender, cutIn.expression) ??
+        opts.portraitTexture(cutIn.profile.role, cutIn.profile.gender, 'smile');
+      if (tex && !tex.destroyed) {
+        const metric = PORTRAIT_METRICS[cutIn.profile.role]?.[cutIn.profile.gender];
+        const tw = Math.max(1, metric?.width ?? tex.width ?? 1);
+        const th = Math.max(1, metric?.height ?? tex.height ?? 1);
+        const faceX = metric?.faceX ?? tw * 0.5;
+        const inkLeft = metric?.inkLeft ?? 0;
+        const inkRight = metric?.inkRight ?? tw;
+        const inkSpan = Math.max(1, inkRight - inkLeft);
 
-      const portrait = createPortraitFrame({
-        size: pSize,
-        role: cutIn.profile.role,
-        gender: cutIn.profile.gender,
-        expression: cutIn.expression,
-        portraitTexture: opts.portraitTexture,
-        shape: 'rounded',
-        borderColor: isWin ? MJ_PALETTE.goldBright : cutIn.accentColor,
-        borderWidth: 3,
-      });
-      portrait.position.set(-pSize * 0.5, -pSize * 0.5);
-      leftNode.addChild(portrait);
+        const targetScale = drawH / th;
+        const minBreakoutScale = (bandH * 1.32) / th;
+        const scale = Math.max(minBreakoutScale, Math.min(targetScale, maxInkW / inkSpan));
+
+        const dispW = Math.round(tw * scale);
+        const dispH = Math.round(th * scale);
+        const rawLeftScreenX = leftTargetX - (faceX - inkLeft) * scale;
+        const needRightShift = Math.max(0, minLeftScreenX - rawLeftScreenX);
+        const shiftX = Math.min(maxRightShift, needRightShift);
+
+        const spr = new Sprite({ texture: tex, roundPixels: true });
+        spr.eventMode = 'none';
+        spr.width = dispW;
+        spr.height = dispH;
+        spr.x = Math.round(shiftX - faceX * scale);
+        spr.y = Math.round(portraitBottomY + 2 - dispH);
+        portraitWrap.addChild(spr);
+      }
     } else {
-      const pSize = Math.min(leftSlotW - sc(6), sc(isPortrait ? (isWin ? 92 : 84) : isWin ? 132 : 116));
-      haloNode = new Graphics();
-      haloNode
-        .roundRect(-pSize * 0.5 - 6, -pSize * 0.5 - 6, pSize + 12, pSize + 12, Math.round(pSize * 0.25))
-        .fill({ color: cutIn.accentColor, alpha: 0.45 })
-        .stroke({ color: MJ_PALETTE.goldBright, width: 2.4, alpha: 0.9 });
-      leftNode.addChild(haloNode);
+      const fullTex = playerFullPortraitTexture(cutIn.expression);
+      if (fullTex && !fullTex.destroyed) {
+        const tw = Math.max(1, fullTex.width || 470);
+        const th = Math.max(1, fullTex.height || 1020);
+        const faceFracX = 225 / 470;
+        const bustBottomFracY = 0.380;
+        const visibleSpan = th * 0.350;
+        const inkSpan = tw * 0.56;
 
-      const playerAvatar = createPlayerAvatarFrame({
-        size: pSize,
-        playerAvatarTexture,
-        expression: cutIn.expression,
-        playerName: playerDisplayName(),
-        shape: 'rounded',
-        borderColor: isWin ? MJ_PALETTE.goldBright : cutIn.accentColor,
-        borderWidth: 3,
-      });
-      playerAvatar.position.set(-pSize * 0.5, -pSize * 0.5);
-      leftNode.addChild(playerAvatar);
+        const targetScale = drawH / visibleSpan;
+        const minBreakoutScale = (bandH * 1.32) / visibleSpan;
+        const scale = Math.max(minBreakoutScale, Math.min(targetScale, maxInkW / Math.max(1, inkSpan)));
+
+        const dispW = Math.round(tw * scale);
+        const dispH = Math.round(th * scale);
+        const rawLeftScreenX = leftTargetX - (faceFracX - 0.20) * tw * scale;
+        const needRightShift = Math.max(0, minLeftScreenX - rawLeftScreenX);
+        const shiftX = Math.min(maxRightShift, needRightShift);
+
+        const spr = new Sprite({ texture: fullTex, roundPixels: true });
+        spr.eventMode = 'none';
+        spr.width = dispW;
+        spr.height = dispH;
+        spr.x = Math.round(shiftX - faceFracX * tw * scale);
+        spr.y = Math.round(portraitBottomY - bustBottomFracY * th * scale);
+        portraitWrap.addChild(spr);
+      } else {
+        const avatarTex = playerAvatarTexture(cutIn.expression);
+        if (avatarTex && !avatarTex.destroyed) {
+          const avatarDraw = Math.round(bandH * (isWin ? 1.36 : 1.28));
+          const rawLeftScreenX = leftTargetX - avatarDraw * 0.5;
+          const needRightShift = Math.max(0, minLeftScreenX - rawLeftScreenX);
+          const shiftX = Math.min(maxRightShift, needRightShift);
+
+          const spr = new Sprite({ texture: avatarTex, roundPixels: true });
+          spr.eventMode = 'none';
+          spr.width = avatarDraw;
+          spr.height = avatarDraw;
+          spr.x = Math.round(shiftX - avatarDraw * 0.5);
+          spr.y = Math.round(portraitBottomY + 2 - avatarDraw);
+          portraitWrap.addChild(spr);
+        }
+      }
     }
 
     // Center: Double-Stroked Calligraphy Action Text + Speaker Subtitle Pill
@@ -2732,23 +2949,6 @@ export function mountMahjongParlor(
     flashGfx.alpha = 0;
     cutInLayer.addChild(flashGfx);
 
-    // Optional tap-to-skip hint below band for Win Cut-Ins
-    let skipNode: Container | undefined;
-    if (cutIn.blocksRoundOverlay) {
-      const skipPill = createPill(t('mahjong.table.cutInSkip'), MJ_PALETTE.bgDark, MJ_PALETTE.ivorySoft, {
-        borderColor: MJ_PALETTE.goldMuted,
-        fontSize: fs(11),
-        height: sc(22),
-        padX: sc(10),
-      });
-      skipPill.container.position.set(
-        Math.round((W - skipPill.width) * 0.5),
-        Math.min(H - viewport.inset.bottom - sc(30), Math.round(bandCy + halfH + sc(12))),
-      );
-      cutInLayer.addChild(skipPill.container);
-      skipNode = skipPill.container;
-    }
-
     cutInRefs = {
       bandNode,
       bandH,
@@ -2761,15 +2961,14 @@ export function mountMahjongParlor(
       tilesNode,
       rightTargetX,
       tilesBaseY,
-      haloNode,
-      sealRingNode,
+      portraitMask: portraitClipMask,
+      portraitBottomY,
       starburstNode,
       sheenNode,
       sheenSpan,
       riichiStickNode,
       riichiStickTargetX,
       flashGfx,
-      skipNode,
     };
 
     animateCutIn(now);
@@ -2903,21 +3102,15 @@ export function mountMahjongParlor(
           finalAnimStartAt = performance.now();
           finalAnimSkipped = false;
         }
-        const nextCost = mahjongEntryCost(opts.getWorld(), mode);
         activeOverlayHandle = buildFinalResultOverlay(overlayLayer, ctx, {
           result: match.matchResult,
           settlement: lastSettlement,
-          canPlayAgain: nextCost.affordable && !pendingMatchAction,
-          playAgainDisabledLabel: t('mahjong.lobby.insufficientCoins'),
           animStartAt: finalAnimStartAt,
           skipAnimation: finalAnimSkipped,
           onAnimationSkipped: () => {
             finalAnimSkipped = true;
           },
           playSfx: opts.playSfx,
-          onPlayAgain: () => {
-            startNewMatch();
-          },
           onBackLobby: () => {
             returnToLobby();
           },
@@ -5216,7 +5409,7 @@ export function mountMahjongParlor(
     table3d.syncState(state, now);
   }
 
-  function build3DOpponentPlate(
+  function build3DSeatPlate(
     seat: SeatState,
     seatIdx: number,
     isPortrait: boolean,
@@ -5237,9 +5430,9 @@ export function mountMahjongParlor(
     root.eventMode = 'none';
     const profile = seat.profile;
     const expr: MahjongExpression = seatExpressions.get(seatIdx) ?? 'smile';
-    const nameStr = seatDisplayName(seat);
+    const nameStr = seat.isHuman ? playerDisplayName() : seatDisplayName(seat);
 
-    // Minimalist frameless 3D opponent badge (no heavy dark box, no redundant score/wind/riichi pills):
+    // Minimalist frameless 3D seat badge (shared by opponents and portrait self player):
     // - Default: refined thin gold portrait border
     // - isTurn: warm-gold breathing glow ring around avatar frame
     // - seat.isRiichi: soft crimson thin border on avatar frame
@@ -5300,23 +5493,33 @@ export function mountMahjongParlor(
       pulseNodes.push(turnGlow);
     }
 
-    if (profile) {
+    if (seat.isHuman || profile) {
       const avatarShadow = new Graphics();
       avatarShadow
         .roundRect(avatarX - 1, avatarY + 1, pSize + 2, pSize + 2, Math.round((isPortrait ? 9 : 11) * uiScale))
         .fill({ color: 0x060b08, alpha: 0.36 });
       root.addChild(avatarShadow);
 
-      const portrait = createPortraitFrame({
-        size: pSize,
-        role: profile.role,
-        gender: profile.gender,
-        expression: expr,
-        portraitTexture: opts.portraitTexture,
-        shape: 'rounded',
-        borderColor: avatarBorderCol,
-        borderWidth: avatarBorderW,
-      });
+      const portrait = seat.isHuman
+        ? createPlayerAvatarFrame({
+            size: pSize,
+            playerAvatarTexture,
+            expression: expr,
+            playerName: nameStr,
+            shape: 'rounded',
+            borderColor: avatarBorderCol,
+            borderWidth: avatarBorderW,
+          })
+        : createPortraitFrame({
+            size: pSize,
+            role: profile!.role,
+            gender: profile!.gender,
+            expression: expr,
+            portraitTexture: opts.portraitTexture,
+            shape: 'rounded',
+            borderColor: avatarBorderCol,
+            borderWidth: avatarBorderW,
+          });
       portrait.position.set(avatarX, avatarY);
       root.addChild(portrait);
     }
@@ -5792,14 +5995,14 @@ export function mountMahjongParlor(
 
       if (isPortrait) {
         // Portrait 45° pinwheel empty-corner anchors directly from table3d.getSeatAnchors():
-        // Left (上家) → upper-left corner, Across (4P 对家) → upper-right corner, Right (下家) → lower-right corner
+        // Left (上家) → upper-left, Across (4P 对家) → upper-right, Right (下家) → lower-right, Self (自家) → lower-left
         const minX = inset.left + sc(4);
         const minY = topReserved + sc(2);
         const cornerBubbleMaxW = Math.min(sc(168), Math.floor(fieldW * 0.44));
 
         // Left Opponent (上家): upper-left 45° empty felt pocket
         {
-          const plate = build3DOpponentPlate(
+          const plate = build3DSeatPlate(
             match.seats[leftSeatIdx],
             leftSeatIdx,
             true,
@@ -5827,7 +6030,7 @@ export function mountMahjongParlor(
 
         // Across Opponent (对家, 4P only): upper-right 45° empty felt pocket
         if (match.playerCount === 4) {
-          const plate = build3DOpponentPlate(
+          const plate = build3DSeatPlate(
             match.seats[2],
             2,
             true,
@@ -5843,19 +6046,32 @@ export function mountMahjongParlor(
           const py = Math.max(minY, Math.min(maxY, Math.round(ay - plate.height * 0.5)));
           plate.container.position.set(px, py);
           screenLayer.addChild(plate.container);
-          bubbleAnchors.set(2, {
-            x: px + plate.avatarX - sc(8),
-            y: py + sc(2),
-            align: 'right',
-            tailDir: 'right',
-            tailTargetY: py + plate.avatarCenterY,
-            maxW: cornerBubbleMaxW,
-          });
+          const acrossBelow = speechBubbles.has(leftSeatIdx) && speechBubbles.has(2);
+          bubbleAnchors.set(
+            2,
+            acrossBelow
+              ? {
+                  x: Math.min(W - inset.right - sc(6), px + plate.width),
+                  y: py + plate.height + sc(6),
+                  align: 'right',
+                  tailDir: 'up',
+                  tailTargetX: px + plate.avatarCenterX,
+                  maxW: cornerBubbleMaxW,
+                }
+              : {
+                  x: px + plate.avatarX - sc(8),
+                  y: py + sc(2),
+                  align: 'right',
+                  tailDir: 'right',
+                  tailTargetY: py + plate.avatarCenterY,
+                  maxW: cornerBubbleMaxW,
+                },
+          );
         }
 
         // Right Opponent (下家): lower-right 45° empty felt pocket
         {
-          const plate = build3DOpponentPlate(
+          const plate = build3DSeatPlate(
             match.seats[1],
             1,
             true,
@@ -5890,7 +6106,7 @@ export function mountMahjongParlor(
 
         // Top Opponent (4P only): upper-right felt pocket beside across standing hand
         if (match.playerCount === 4) {
-          const topPlate = build3DOpponentPlate(
+          const topPlate = build3DSeatPlate(
             match.seats[2],
             2,
             false,
@@ -5924,7 +6140,7 @@ export function mountMahjongParlor(
 
         // Left Opponent (Seat 3 in 4P / Seat 2 in 3P): directly centered on anchors.left
         {
-          const plate = build3DOpponentPlate(
+          const plate = build3DSeatPlate(
             match.seats[leftSeatIdx],
             leftSeatIdx,
             false,
@@ -5958,7 +6174,7 @@ export function mountMahjongParlor(
 
         // Right Opponent (Seat 1): directly centered on anchors.right
         {
-          const plate = build3DOpponentPlate(
+          const plate = build3DSeatPlate(
             match.seats[1],
             1,
             false,
@@ -6239,6 +6455,7 @@ export function mountMahjongParlor(
     const bubbleClampMinY = topHudBottom + sc(4);
     const bubbleClampMaxY = statusBarY - sc(10);
     for (const [sIdx, sb] of speechBubbles.entries()) {
+      if (sb.alpha <= 0) continue;
       const anchor = bubbleAnchors.get(sIdx);
       if (!anchor) continue;
       const bubble = buildSpeechBubble(
@@ -6250,6 +6467,7 @@ export function mountMahjongParlor(
         bubbleClampMaxY,
         uiScale,
       );
+      bubble.alpha = sb.alpha;
       screenLayer.addChild(bubble);
     }
 
@@ -6535,6 +6753,7 @@ export function mountMahjongParlor(
             executePlayerDiscard(tile.id);
           } else {
             selectedTileId = tile.id;
+            opts.playSfx?.('select');
             rebuildScreen();
             opts.markDirty();
           }
@@ -6564,25 +6783,48 @@ export function mountMahjongParlor(
       applyHandAnimations(performance.now());
     }
 
+    // Pre-build portrait 3D self seat plate so melds & floating action bars can avoid overlapping it
+    let portraitPlayerPlateTopY: number | null = null;
+    let portraitPlayerPlateRightX: number | null = null;
+    let portraitSelfPlate: ReturnType<typeof build3DSeatPlate> | null = null;
+    if (table3d && isPortrait) {
+      portraitSelfPlate = build3DSeatPlate(seat0, 0, true, match.turnSeat === 0, uiScale);
+      portraitPlayerPlateTopY = statusBarY + statusBarH - portraitSelfPlate.height;
+      portraitPlayerPlateRightX = fieldX + portraitSelfPlate.width;
+    }
+
     // Render Human Open Melds & Kita
+    let meldTopY: number | null = null;
     if (meldsTotalW > 0) {
       let mx = inlineMelds ? handBaseX + closedTotalW + inlineMeldGap : fieldX + fieldW - meldsTotalW;
-      const myBase = inlineMelds ? handY + handTileH : statusBarY - sc(6);
+      let myBase = inlineMelds ? handY + handTileH : statusBarY - sc(6);
+      if (
+        !inlineMelds &&
+        portraitPlayerPlateTopY !== null &&
+        portraitPlayerPlateRightX !== null &&
+        mx < portraitPlayerPlateRightX + sc(6)
+      ) {
+        myBase = Math.min(myBase, portraitPlayerPlateTopY - sc(4));
+      }
       for (const m of builtMelds) {
-        m.container.position.set(mx, myBase - m.height);
+        const topY = myBase - m.height;
+        if (meldTopY === null || topY < meldTopY) meldTopY = topY;
+        m.container.position.set(mx, topY);
         screenLayer.addChild(m.container);
         mx += m.width + meldGap;
       }
       for (const kt of seat0.kita) {
         const spr = createTileSprite(atlas, kt.type, kt.red, kitaTileW);
-        spr.node.position.set(mx, myBase - spr.visualH);
+        const topY = myBase - spr.visualH;
+        if (meldTopY === null || topY < meldTopY) meldTopY = topY;
+        spr.node.position.set(mx, topY);
         screenLayer.addChild(spr.node);
         if (isDoraTile(kt)) {
           doraShimmers.push(
             attachDoraShimmer(
               screenLayer,
               mx,
-              myBase - spr.visualH,
+              topY,
               spr.visualW,
               spr.visualH,
               shimmerPhase.count++ * 0.18,
@@ -6593,105 +6835,113 @@ export function mountMahjongParlor(
       }
     }
 
-    // 6a. 3D Mode Player Manor Avatar (clean circular emblem + single-line name, no outer boxes/borders/score)
+    // 6a. 3D Mode Player Manor Avatar (portrait uses shared 3D seat plate above-left of hand; landscape places beside hand / status bar)
     if (table3d) {
-      const leftPocketW = handBaseX - (fieldX + sc(6));
-      const isPlayerTurn = match.turnSeat === 0;
-      if (leftPocketW >= sc(56)) {
-        // Minimalist circular manor emblem + clean single-line name anchored bottom-left beside hand
-        const avatarSize = Math.min(sc(50), leftPocketW - sc(6), Math.max(sc(34), Math.round(handTileH * 0.78)));
-        const yName = makeText(playerDisplayName(), fs(isPortrait ? 11 : 12), MJ_PALETTE.ivory, {
-          bold: true,
-          anchorX: 0.5,
-          strokeColor: 0x120b05,
-          strokeWidth: 2.5,
-        });
-        const maxNW = Math.max(sc(36), leftPocketW - sc(6));
-        if (yName.width > maxNW) yName.scale.set(maxNW / yName.width);
-        const nameGap = Math.max(2, sc(3));
-        const slotW = Math.min(leftPocketW - sc(4), Math.max(avatarSize + sc(6), Math.ceil(yName.width) + sc(6)));
-        const totalH = avatarSize + nameGap + Math.ceil(yName.height);
-        const avatarX = fieldX + Math.round((slotW - avatarSize) * 0.5);
-        const avatarY = safeBottom - totalH - sc(2);
-        const acx = avatarX + avatarSize * 0.5;
-        const avatarR = Math.round(avatarSize * 0.22);
-
-        const avatarShadow = new Graphics();
-        avatarShadow
-          .roundRect(avatarX, avatarY + 2, avatarSize, avatarSize, avatarR)
-          .fill({ color: 0x060b08, alpha: 0.36 });
-        screenLayer.addChild(avatarShadow);
-
-        if (isPlayerTurn) {
-          const pad = Math.max(2, sc(2.5));
-          const turnGlow = new Graphics();
-          turnGlow
-            .roundRect(avatarX - pad, avatarY - pad, avatarSize + pad * 2, avatarSize + pad * 2, avatarR + pad)
-            .stroke({ color: MJ_PALETTE.goldBright, width: 2, alpha: 0.85 });
-          screenLayer.addChild(turnGlow);
-          pulseNodes.push(turnGlow);
-        }
-
-        const pAvatar = createPlayerAvatarFrame({
-          size: avatarSize,
-          playerAvatarTexture,
-          expression: seatExpressions.get(0) ?? 'smile',
-          playerName: playerDisplayName(),
-          shape: 'rounded',
-          borderColor: isPlayerTurn ? MJ_PALETTE.goldBright : MJ_PALETTE.warmBorder,
-          borderWidth: 2,
-        });
-        pAvatar.position.set(avatarX, avatarY);
-        screenLayer.addChild(pAvatar);
-
-        yName.position.set(acx, avatarY + avatarSize + nameGap);
-        screenLayer.addChild(yName);
+      if (isPortrait && portraitSelfPlate && portraitPlayerPlateTopY !== null) {
+        const px = fieldX;
+        const py = portraitPlayerPlateTopY;
+        portraitSelfPlate.container.position.set(px, py);
+        screenLayer.addChild(portraitSelfPlate.container);
+        sx = px + portraitSelfPlate.width + sc(6);
       } else {
-        // Compact rounded-square player avatar + name on statusBarY left (portrait / tight width)
-        const pAvatarSize = Math.max(sc(22), statusBarH);
-        const ax = fieldX;
-        const ay = statusBarY + Math.round((statusBarH - pAvatarSize) * 0.5);
-        const pAvatarR = Math.round(pAvatarSize * 0.22);
+        const leftPocketW = handBaseX - (fieldX + sc(6));
+        const isPlayerTurn = match.turnSeat === 0;
+        if (leftPocketW >= sc(56)) {
+          // Minimalist circular manor emblem + clean single-line name anchored bottom-left beside hand
+          const avatarSize = Math.min(sc(50), leftPocketW - sc(6), Math.max(sc(34), Math.round(handTileH * 0.78)));
+          const yName = makeText(playerDisplayName(), fs(12), MJ_PALETTE.ivory, {
+            bold: true,
+            anchorX: 0.5,
+            strokeColor: 0x120b05,
+            strokeWidth: 2.5,
+          });
+          const maxNW = Math.max(sc(36), leftPocketW - sc(6));
+          if (yName.width > maxNW) yName.scale.set(maxNW / yName.width);
+          const nameGap = Math.max(2, sc(3));
+          const slotW = Math.min(leftPocketW - sc(4), Math.max(avatarSize + sc(6), Math.ceil(yName.width) + sc(6)));
+          const totalH = avatarSize + nameGap + Math.ceil(yName.height);
+          const avatarX = fieldX + Math.round((slotW - avatarSize) * 0.5);
+          const avatarY = safeBottom - totalH - sc(2);
+          const acx = avatarX + avatarSize * 0.5;
+          const avatarR = Math.round(avatarSize * 0.22);
 
-        const avatarShadow = new Graphics();
-        avatarShadow
-          .roundRect(ax, ay + 1.5, pAvatarSize, pAvatarSize, pAvatarR)
-          .fill({ color: 0x060b08, alpha: 0.34 });
-        screenLayer.addChild(avatarShadow);
+          const avatarShadow = new Graphics();
+          avatarShadow
+            .roundRect(avatarX, avatarY + 2, avatarSize, avatarSize, avatarR)
+            .fill({ color: 0x060b08, alpha: 0.36 });
+          screenLayer.addChild(avatarShadow);
 
-        if (isPlayerTurn) {
-          const pad = Math.max(1.5, sc(2));
-          const turnGlow = new Graphics();
-          turnGlow
-            .roundRect(ax - pad, ay - pad, pAvatarSize + pad * 2, pAvatarSize + pad * 2, pAvatarR + pad)
-            .stroke({ color: MJ_PALETTE.goldBright, width: 1.8, alpha: 0.85 });
-          screenLayer.addChild(turnGlow);
-          pulseNodes.push(turnGlow);
+          if (isPlayerTurn) {
+            const pad = Math.max(2, sc(2.5));
+            const turnGlow = new Graphics();
+            turnGlow
+              .roundRect(avatarX - pad, avatarY - pad, avatarSize + pad * 2, avatarSize + pad * 2, avatarR + pad)
+              .stroke({ color: MJ_PALETTE.goldBright, width: 2, alpha: 0.85 });
+            screenLayer.addChild(turnGlow);
+            pulseNodes.push(turnGlow);
+          }
+
+          const pAvatar = createPlayerAvatarFrame({
+            size: avatarSize,
+            playerAvatarTexture,
+            expression: seatExpressions.get(0) ?? 'smile',
+            playerName: playerDisplayName(),
+            shape: 'rounded',
+            borderColor: isPlayerTurn ? MJ_PALETTE.goldBright : MJ_PALETTE.warmBorder,
+            borderWidth: 2,
+          });
+          pAvatar.position.set(avatarX, avatarY);
+          screenLayer.addChild(pAvatar);
+
+          yName.position.set(acx, avatarY + avatarSize + nameGap);
+          screenLayer.addChild(yName);
+        } else {
+          // Compact rounded-square player avatar + name on statusBarY left (tight landscape width)
+          const pAvatarSize = Math.max(sc(22), statusBarH);
+          const ax = fieldX;
+          const ay = statusBarY + Math.round((statusBarH - pAvatarSize) * 0.5);
+          const pAvatarR = Math.round(pAvatarSize * 0.22);
+
+          const avatarShadow = new Graphics();
+          avatarShadow
+            .roundRect(ax, ay + 1.5, pAvatarSize, pAvatarSize, pAvatarR)
+            .fill({ color: 0x060b08, alpha: 0.34 });
+          screenLayer.addChild(avatarShadow);
+
+          if (isPlayerTurn) {
+            const pad = Math.max(1.5, sc(2));
+            const turnGlow = new Graphics();
+            turnGlow
+              .roundRect(ax - pad, ay - pad, pAvatarSize + pad * 2, pAvatarSize + pad * 2, pAvatarR + pad)
+              .stroke({ color: MJ_PALETTE.goldBright, width: 1.8, alpha: 0.85 });
+            screenLayer.addChild(turnGlow);
+            pulseNodes.push(turnGlow);
+          }
+
+          const pAvatar = createPlayerAvatarFrame({
+            size: pAvatarSize,
+            playerAvatarTexture,
+            expression: seatExpressions.get(0) ?? 'smile',
+            playerName: playerDisplayName(),
+            shape: 'rounded',
+            borderColor: isPlayerTurn ? MJ_PALETTE.goldBright : MJ_PALETTE.warmBorder,
+            borderWidth: 1.8,
+          });
+          pAvatar.position.set(ax, ay);
+          screenLayer.addChild(pAvatar);
+
+          const yName = makeText(playerDisplayName(), fs(11), MJ_PALETTE.ivory, {
+            bold: true,
+            strokeColor: 0x120b05,
+            strokeWidth: 2.5,
+          });
+          const maxNW = Math.max(sc(24), Math.floor(fieldW * 0.28));
+          if (yName.width > maxNW) yName.scale.set(maxNW / yName.width);
+          yName.position.set(ax + pAvatarSize + sc(5), statusBarY + Math.round((statusBarH - yName.height) * 0.5));
+          screenLayer.addChild(yName);
+
+          sx = ax + pAvatarSize + sc(5) + Math.ceil(yName.width) + sc(8);
         }
-
-        const pAvatar = createPlayerAvatarFrame({
-          size: pAvatarSize,
-          playerAvatarTexture,
-          expression: seatExpressions.get(0) ?? 'smile',
-          playerName: playerDisplayName(),
-          shape: 'rounded',
-          borderColor: isPlayerTurn ? MJ_PALETTE.goldBright : MJ_PALETTE.warmBorder,
-          borderWidth: 1.8,
-        });
-        pAvatar.position.set(ax, ay);
-        screenLayer.addChild(pAvatar);
-
-        const yName = makeText(playerDisplayName(), fs(11), MJ_PALETTE.ivory, {
-          bold: true,
-          strokeColor: 0x120b05,
-          strokeWidth: 2.5,
-        });
-        const maxNW = Math.max(sc(24), Math.floor(fieldW * 0.28));
-        if (yName.width > maxNW) yName.scale.set(maxNW / yName.width);
-        yName.position.set(ax + pAvatarSize + sc(5), statusBarY + Math.round((statusBarH - yName.height) * 0.5));
-        screenLayer.addChild(yName);
-
-        sx = ax + pAvatarSize + sc(5) + Math.ceil(yName.width) + sc(8);
       }
 
       if (seat0.furiten) {
@@ -6715,6 +6965,7 @@ export function mountMahjongParlor(
         active: autoWin,
         toggle: () => {
           autoWin = !autoWin;
+          opts.playSfx?.('select');
           scheduleNextStepFromState(performance.now(), false);
           rebuildScreen();
           opts.markDirty();
@@ -6725,6 +6976,7 @@ export function mountMahjongParlor(
         active: autoNoCall,
         toggle: () => {
           autoNoCall = !autoNoCall;
+          opts.playSfx?.('select');
           scheduleNextStepFromState(performance.now(), false);
           rebuildScreen();
           opts.markDirty();
@@ -6735,6 +6987,7 @@ export function mountMahjongParlor(
         active: autoTsumogiri,
         toggle: () => {
           autoTsumogiri = !autoTsumogiri;
+          opts.playSfx?.('select');
           scheduleNextStepFromState(performance.now(), false);
           rebuildScreen();
           opts.markDirty();
@@ -6914,6 +7167,12 @@ export function mountMahjongParlor(
     let floatBarBottomY = statusBarY - sc(8);
     if (!inlineMelds && meldsTotalW > 0) {
       floatBarBottomY -= Math.round(meldTileW / MAHJONG_TILE_RATIO) + sc(6);
+      if (meldTopY !== null) {
+        floatBarBottomY = Math.min(floatBarBottomY, meldTopY - sc(6));
+      }
+    }
+    if (portraitPlayerPlateTopY !== null) {
+      floatBarBottomY = Math.min(floatBarBottomY, portraitPlayerPlateTopY - sc(6));
     }
 
     // Persistent floating "听 · 共N枚" badge button above-right of status bar (never crowds status bar or bottom-right toggles)
@@ -7790,29 +8049,47 @@ export function mountMahjongParlor(
           }
         }
 
-        if (!stepped) {
-          // 3. Animate & expire speech bubbles
-          let bubblesExpired = false;
-          for (const [seatIdx, sb] of speechBubbles.entries()) {
-            const remaining = sb.expiresAt - now;
-            if (remaining <= 0) {
-              speechBubbles.delete(seatIdx);
-              const node = speechBubbleNodes.get(seatIdx);
-              if (node && !node.destroyed) {
-                node.visible = false;
-              }
-              speechBubbleNodes.delete(seatIdx);
-              bubblesExpired = true;
-            } else if (remaining < 420) {
-              const node = speechBubbleNodes.get(seatIdx);
-              if (node && !node.destroyed) {
-                node.alpha = Math.max(0, remaining / 420);
-                dirty = true;
-              }
+        // 3. Animate & expire speech bubbles (runs every frame including stepped frames to avoid fade-out flicker)
+        const FADE_MS = 400;
+        const speechPaused =
+          roundBanner !== null ||
+          dealInStrike !== null ||
+          cutIn !== null ||
+          overlay !== null ||
+          activeOverlayHandle !== null;
+        let bubblesExpired = false;
+        for (const [seatIdx, sb] of speechBubbles.entries()) {
+          const prevTick = sb.lastTickAt ?? now;
+          const dt = Math.min(120, Math.max(0, now - prevTick));
+          sb.lastTickAt = now;
+          const remaining = sb.expiresAt - now;
+          if (speechPaused && sb.alpha >= 1 && remaining >= FADE_MS) {
+            sb.expiresAt += dt;
+            continue;
+          }
+          if (remaining <= 0) {
+            sb.alpha = 0;
+            speechBubbles.delete(seatIdx);
+            const node = speechBubbleNodes.get(seatIdx);
+            if (node && !node.destroyed) {
+              node.alpha = 0;
+              node.visible = false;
+            }
+            speechBubbleNodes.delete(seatIdx);
+            bubblesExpired = true;
+          } else if (remaining < FADE_MS || sb.alpha < 1) {
+            const nextAlpha = Math.min(sb.alpha, Math.max(0, remaining / FADE_MS));
+            sb.alpha = nextAlpha;
+            const node = speechBubbleNodes.get(seatIdx);
+            if (node && !node.destroyed && node.alpha !== nextAlpha) {
+              node.alpha = nextAlpha;
+              dirty = true;
             }
           }
-          if (bubblesExpired) dirty = true;
+        }
+        if (bubblesExpired) dirty = true;
 
+        if (!stepped) {
           // 4. Animate & expire Round Start Banner, Deal-In Strike & Dynamic Cut-In VFX
           if (roundBanner) {
             if (animateRoundBanner(now)) {

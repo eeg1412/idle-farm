@@ -1816,7 +1816,7 @@ export class MahjongMatch implements AiEngineView {
       fromSeat,
       tile: targetTile,
       speechEvent: 'call',
-      expression: 'angry',
+      expression: 'happy',
     });
   }
 
@@ -1846,7 +1846,7 @@ export class MahjongMatch implements AiEngineView {
     const ev = this.emit('kan', seatIdx, {
       tile: used[0],
       speechEvent: 'call',
-      expression: 'angry',
+      expression: 'happy',
     });
 
     // Check Kokushi Chankan on Ankan
@@ -1881,7 +1881,7 @@ export class MahjongMatch implements AiEngineView {
     const ev = this.emit('kan', seatIdx, {
       tile: addedTile,
       speechEvent: 'call',
-      expression: 'angry',
+      expression: 'happy',
     });
 
     // Check Chankan on Kakan

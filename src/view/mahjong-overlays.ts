@@ -12,7 +12,9 @@ import {
 import {
   YAKU_CATALOG,
   doraFromIndicator,
+  getWaitingTiles,
   sortTiles,
+  toCounts,
   type DrawRoundKind,
   type MahjongCharacterProfile,
   type MahjongDifficulty,
@@ -144,7 +146,17 @@ export type OverlayHandle = {
   dispose(): void;
 };
 
-type OverlaySfxKind = 'tile' | 'call' | 'riichi' | 'win' | 'draw';
+type OverlaySfxKind =
+  | 'select'
+  | 'drawTile'
+  | 'tile'
+  | 'call'
+  | 'riichi'
+  | 'dealIn'
+  | 'win'
+  | 'draw'
+  | 'scoreFlow'
+  | 'matchEnd';
 
 function clamp01(v: number): number {
   return v <= 0 ? 0 : v >= 1 ? 1 : v;
@@ -2792,7 +2804,6 @@ function buildWinRoundResultOverlay(
     return rows * (rowH + 5);
   };
 
-  let skipHint: { container: Container; width: number; height: number };
   let nextBtn: Container;
 
   if (isWide) {
@@ -3131,15 +3142,6 @@ function buildWinRoundResultOverlay(
     });
     nextBtn.position.set(rightX + rightW - nextBtnW, footerY);
     stage.addChild(nextBtn);
-
-    skipHint = createPill(t('mahjong.table.cutInSkip'), MJ_PALETTE.bgDark, MJ_PALETTE.ivorySoft, {
-      borderColor: MJ_PALETTE.goldMuted,
-      fontSize: 10,
-      height: 20,
-      padX: 8,
-    });
-    skipHint.container.position.set(stageW - skipHint.width - 14, 12);
-    stage.addChild(skipHint.container);
   } else {
     // ========================================================================
     // PORTRAIT / NARROW MAHJONG SOUL VARIANT
@@ -3404,15 +3406,6 @@ function buildWinRoundResultOverlay(
 
     bodyScroll.setContentHeight(curY + 4);
 
-    skipHint = createPill(t('mahjong.table.cutInSkip'), MJ_PALETTE.bgDark, MJ_PALETTE.ivorySoft, {
-      borderColor: MJ_PALETTE.goldMuted,
-      fontSize: 10,
-      height: 19,
-      padX: 7,
-    });
-    skipHint.container.position.set(stageW - skipHint.width - 10, stageH - footerH - skipHint.height - 4);
-    stage.addChild(skipHint.container);
-
     const btnW = Math.min(240, bodyW);
     nextBtn = createButton({
       width: btnW,
@@ -3452,15 +3445,6 @@ function buildWinRoundResultOverlay(
   let settledFinalFrame = false;
 
   const applyFrame = (elapsed: number, silent: boolean): void => {
-    const atEnd = elapsed >= mainEndMs;
-
-    if (atEnd || skipped) {
-      skipHint.container.visible = false;
-    } else {
-      skipHint.container.visible = true;
-      skipHint.container.alpha = 0.55 + 0.3 * Math.sin(elapsed * 0.008);
-    }
-
     // Stage 1: Scrim + Cinema Stage Elastic Entrance + Portrait Slide-In + Action Splash
     scrim.alpha = easeOutCubic(clamp01(elapsed / 180));
 
@@ -3937,12 +3921,23 @@ function buildDrawRoundResultOverlay(
     const beforeScore = afterScore - delta;
 
     const showRevealedHand = isDrawExhaustive && isTenpai;
+    const tenpaiWaits = showRevealedHand
+      ? getWaitingTiles(toCounts(seat.hand), seat.melds.length, match.mode)
+      : [];
     const headerRowH = isWide ? 56 : 52;
     const revTileW = showRevealedHand
       ? Math.max(17, Math.min(isWide ? 28 : 22, Math.floor((usableW - 36) / 16)))
       : 0;
     const revTileH = showRevealedHand ? Math.round(revTileW / MAHJONG_TILE_RATIO) : 0;
-    const rowH = showRevealedHand ? headerRowH + revTileH + 14 : headerRowH + 8;
+    const waitTileW =
+      tenpaiWaits.length > 0 ? Math.max(16, Math.min(isWide ? 24 : 20, revTileW)) : 0;
+    const waitTileH = waitTileW > 0 ? Math.round(waitTileW / MAHJONG_TILE_RATIO) : 0;
+    const waitRowH = waitTileH > 0 ? waitTileH + 10 : 0;
+    const rowH = showRevealedHand
+      ? tenpaiWaits.length > 0
+        ? headerRowH + revTileH + 12 + waitRowH + 10
+        : headerRowH + revTileH + 14
+      : headerRowH + 8;
     const rowBaseY = curY;
 
     const rowGroup = new Container();
@@ -4155,6 +4150,77 @@ function buildDrawRoundResultOverlay(
       }
       handContainer.position.set(14, ry);
       rowGroup.addChild(handContainer);
+
+      if (tenpaiWaits.length > 0) {
+        const waitStripX = 14;
+        const waitStripW = usableW - 28;
+        const waitStripY = headerRowH + revTileH + 10;
+
+        const waitBg = new Graphics();
+        waitBg
+          .roundRect(waitStripX, waitStripY, waitStripW, waitRowH, 8)
+          .fill({ color: 0x0c241b, alpha: 0.78 })
+          .stroke({ color: 0x2d7a57, width: 1, alpha: 0.65 });
+        rowGroup.addChild(waitBg);
+
+        const waitPill = createPill(
+          t('mahjong.table.tenpaiBadge'),
+          0x1d8a54,
+          0xffe999,
+          { fontSize: isWide ? 11.5 : 10.5, height: isWide ? 22 : 20, padX: 8, bold: true },
+        );
+        waitPill.container.position.set(
+          waitStripX + 8,
+          waitStripY + Math.round((waitRowH - waitPill.height) * 0.5),
+        );
+        rowGroup.addChild(waitPill.container);
+
+        const waitTilesX = waitStripX + 8 + waitPill.width + 8;
+        const maxWaitW = Math.max(40, waitStripX + waitStripW - 8 - waitTilesX);
+        const waitTilesWrap = new Container();
+        waitTilesWrap.eventMode = 'none';
+
+        let wx = 0;
+        let maxWaitVisualH = waitTileH;
+        for (let wi = 0; wi < tenpaiWaits.length; wi++) {
+          const waitType = tenpaiWaits[wi];
+          const spr = createTileSprite(ctx.atlas, waitType, false, waitTileW);
+          const wrap = new Container();
+          wrap.eventMode = 'none';
+          wrap.position.set(wx, 0);
+
+          const frame = new Graphics();
+          frame
+            .roundRect(-1.5, -1.5, spr.visualW + 3, spr.visualH + 3, 4)
+            .stroke({ color: MJ_PALETTE.goldBright, width: 1.3, alpha: 0.82 });
+          wrap.addChild(frame);
+
+          spr.node.position.set(0, 0);
+          wrap.addChild(spr.node);
+
+          if (roundDoraTypes.has(waitType) || (match.mode === '3p' && waitType === 30)) {
+            overlayDoraShimmers.push(
+              attachDoraShimmer(wrap, 0, 0, spr.visualW, spr.visualH, shimmerPhase.count++ * 0.18),
+            );
+          }
+
+          waitTilesWrap.addChild(wrap);
+          revealedTiles.push({ node: wrap, baseY: 0 });
+          maxWaitVisualH = Math.max(maxWaitVisualH, spr.visualH);
+          wx += spr.visualW + (wi < tenpaiWaits.length - 1 ? 3 : 0);
+        }
+
+        let waitScale = 1;
+        if (wx > maxWaitW && wx > 0) {
+          waitScale = maxWaitW / wx;
+          waitTilesWrap.scale.set(waitScale);
+        }
+        waitTilesWrap.position.set(
+          waitTilesX,
+          waitStripY + Math.round((waitRowH - maxWaitVisualH * waitScale) * 0.5),
+        );
+        rowGroup.addChild(waitTilesWrap);
+      }
     }
 
     seatAnims.push({
@@ -4176,14 +4242,6 @@ function buildDrawRoundResultOverlay(
   scroll.setContentHeight(curY + 4);
 
   // --- Bottom Action Bar ---
-  const skipHint = createPill(t('mahjong.table.cutInSkip'), 0x16222e, 0xc9d4df, {
-    fontSize: 10.5,
-    height: 22,
-    padX: 10,
-  });
-  skipHint.container.position.set(bodyPadX, stageH - footerH + Math.round((footerH - skipHint.height) * 0.5));
-  stage.addChild(skipHint.container);
-
   const btnW = isWide ? 228 : Math.min(240, stageW - 36);
   const nextBtn = createButton({
     width: btnW,
@@ -4212,14 +4270,6 @@ function buildDrawRoundResultOverlay(
   let settledFinalFrame = false;
 
   const applyFrame = (elapsed: number): void => {
-    const atEnd = elapsed >= totalActiveEndMs;
-    if (atEnd || skipped) {
-      skipHint.container.visible = false;
-    } else {
-      skipHint.container.visible = true;
-      skipHint.container.alpha = 0.55 + 0.3 * Math.sin(elapsed * 0.008);
-    }
-
     // Stage 1 (0-260ms): Scrim + Stage entrance + Ritual Title & Ink Splash pop
     scrim.alpha = easeOutCubic(clamp01(elapsed / 200));
 
@@ -4371,7 +4421,7 @@ export function buildScoreFlowOverlay(
 ): OverlayHandle {
   const { match, result } = opts;
   const seatCount = match.playerCount;
-  const isWide = ctx.width >= 680;
+  const isWide = ctx.width >= 680 || ctx.width > ctx.height;
 
   let skipped = Boolean(opts.skipAnimation);
   const startAt = opts.animStartAt ?? performance.now();
@@ -4443,38 +4493,82 @@ export function buildScoreFlowOverlay(
     seatRanks[item.seat] = idx + 1;
   });
 
-  // Large hefty Mahjong Soul score card dimensions
-  const cardW = isWide
-    ? Math.round(Math.min(356, Math.max(290, ctx.width * 0.28)))
-    : Math.round(Math.min(210, Math.max(175, availW * 0.48)));
-  const cardH = Math.round(cardW / 2.55);
-  const halfW = Math.round(cardW * 0.5);
-  const halfH = Math.round(cardH * 0.5);
-
-  const avatarSize = isWide
-    ? Math.round(Math.min(84, Math.max(74, cardH * 0.60)))
-    : Math.round(Math.min(54, Math.max(48, cardH * 0.66)));
-  const avatarProtrude = isWide ? 16 : 11;
-
-  // Compact four-direction clustering tightly framing the central table
+  // Clean rectangular score card dimensions with balanced horizontal/vertical spacing in both orientations
   const confirmBtnH = isWide ? 46 : 42;
+  const estTopPad = titleCenterY + (isWide ? 26 : 18) + (isWide ? 14 : 10);
+  const estBotPad = availB - confirmBtnH - (isWide ? 18 : 16);
+  const totalVertSpan = Math.max(160, estBotPad - estTopPad);
+
+  let cardW: number;
+  let cardH: number;
+  if (isWide) {
+    const rowCount = seatCount === 4 ? 3 : 2;
+    const gapCount = rowCount - 1;
+    const rawCardH = Math.min(114, Math.max(56, Math.round(totalVertSpan / (rowCount + gapCount * 0.85))));
+    cardH = rawCardH - (rawCardH % 2);
+    const maxWideCardW = Math.floor((availW - 80) * 0.5);
+    const rawCardW = Math.min(290, maxWideCardW, Math.max(144, Math.round(cardH * 2.52)));
+    cardW = rawCardW - (rawCardW % 2);
+  } else {
+    const desiredHorizGap = Math.max(54, Math.round(availW * 0.24));
+    const rawCardW = Math.min(176, Math.max(118, Math.floor((availW - desiredHorizGap) * 0.5)));
+    cardW = rawCardW - (rawCardW % 2);
+    const rawCardH = Math.round(cardW * 0.48);
+    cardH = rawCardH - (rawCardH % 2);
+  }
+  const halfW = cardW * 0.5;
+  const halfH = cardH * 0.5;
+  const isCompactCard = !isWide || cardH < 86;
+  const cardR = isCompactCard ? 9 : 12;
+
+  const avatarSize = Math.round(
+    Math.min(isWide ? 72 : 46, Math.max(32, cardH * (isWide ? 0.58 : 0.56))),
+  );
+  const avatarProtrude = Math.round(
+    Math.min(isWide ? 14 : 10, Math.max(7, avatarSize * 0.22)),
+  );
+  const avatarX = Math.round(
+    halfW - avatarSize - (isWide ? Math.max(8, Math.round(cardW * 0.05)) : 7),
+  );
+
+  // Balanced multi-seat layout framing the central table with equal horizontal/vertical gaps
   const topSafeY = titleCenterY + (isWide ? 26 : 18) + avatarProtrude + halfH;
-  const botSafeY = availB - confirmBtnH - (isWide ? 20 : 18) - halfH;
+  const botSafeY = availB - confirmBtnH - 18 - halfH;
   const centerY = Math.round((topSafeY + botSafeY) * 0.5);
 
-  const desiredOffsetX = Math.round(cardW * 0.78);
-  const maxOffsetX = Math.max(halfW * 0.65, Math.floor((availR - availL) * 0.5 - halfW - (isWide ? 10 : 2)));
-  const offsetX = Math.round(Math.min(desiredOffsetX, maxOffsetX));
+  let leftCardX: number;
+  let rightCardX: number;
+  let offsetY: number;
+  if (isWide) {
+    const rowCount = seatCount === 4 ? 3 : 2;
+    const gapCount = rowCount - 1;
+    const actualVertSpan = Math.max(cardH * rowCount + 24 * gapCount, botSafeY - topSafeY + cardH);
+    const maxVertGap = Math.max(24, Math.floor((actualVertSpan - rowCount * cardH) / gapCount));
+    const maxHorizGap = Math.max(48, Math.floor(availW - cardW * 2 - 20));
+    const vertGap = Math.max(24, Math.min(maxVertGap, Math.round(cardH * 1.15), maxHorizGap));
+    const horizGap = Math.min(maxHorizGap, Math.max(52, vertGap));
+    const offsetX = Math.round(halfW + horizGap * 0.5);
+    leftCardX = cx - offsetX;
+    rightCardX = cx + offsetX;
+    offsetY = cardH + vertGap;
+  } else {
+    const maxOffsetY = Math.max(Math.round(cardH * 0.75), Math.floor((botSafeY - topSafeY) * 0.5));
+    leftCardX = availL + halfW;
+    rightCardX = availR - halfW;
+    const actualHorizGap = Math.max(40, (rightCardX - halfW) - (leftCardX + halfW));
+    const desiredOffsetY = cardH + actualHorizGap;
+    offsetY = Math.round(Math.min(desiredOffsetY, maxOffsetY));
+  }
 
-  const desiredOffsetY = Math.round(cardH * 1.18);
-  const maxOffsetY = Math.max(Math.round(cardH * 0.75), Math.floor((botSafeY - topSafeY) * 0.5));
-  const offsetY = Math.round(Math.min(desiredOffsetY, maxOffsetY));
-
-  const topCardY = centerY - offsetY;
-  const botCardY = centerY + offsetY;
-  const midCardY = centerY;
-  const leftCardX = cx - offsetX;
-  const rightCardX = cx + offsetX;
+  let topCardY = centerY - offsetY;
+  let midCardY = centerY;
+  let botCardY = centerY + offsetY;
+  if (seatCount === 3) {
+    const halfOffY = Math.round(offsetY * 0.5);
+    midCardY = centerY - halfOffY;
+    botCardY = centerY + (offsetY - halfOffY);
+    topCardY = midCardY;
+  }
   const cy = centerY;
 
   type SeatSlotPos = { x: number; y: number; side: 'bottom' | 'right' | 'top' | 'left' };
@@ -4527,96 +4621,57 @@ export function buildScoreFlowOverlay(
     group.position.set(pos.x, pos.y);
     cardsLayer.addChild(group);
 
-    // Optional receiver warm-gold outer glow halo
+    // Optional receiver warm-gold outer glow halo (clean rounded rectangle)
     let glowGfx: Graphics | null = null;
     if (delta > 0) {
-      const tipDip = Math.round(cardH * 0.10);
       glowGfx = new Graphics();
       glowGfx
-        .poly(
-          [
-            -halfW - 6, -halfH - 6,
-            halfW + 6, -halfH - 6,
-            halfW - 6, halfH - tipDip + 6,
-            0, halfH + 8,
-            -halfW + 6, halfH - tipDip + 6,
-          ],
-          true,
-        )
+        .roundRect(-halfW - 6, -halfH - 6, cardW + 12, cardH + 12, cardR + 4)
         .fill({ color: MJ_PALETTE.goldBright, alpha: 0.20 })
         .stroke({ color: MJ_PALETTE.goldBright, width: 2.5, alpha: 0.85 });
       glowGfx.alpha = 0;
       group.addChild(glowGfx);
     }
 
-    // Sleek Mahjong-Soul-style dark-indigo shield card with clean champagne-gold outline
-    const tipDip = Math.round(cardH * 0.11);
-    const topBarY = -halfH + Math.round(cardH * 0.28);
+    // Clean rounded-rectangle dark-indigo score card with midnight header bar & gold trim
+    const topBarH = Math.round(cardH * 0.28);
+    const topBarY = -halfH + topBarH;
+    const topR = Math.min(cardR, topBarH);
     const body = new Graphics();
     // Drop shadow
     body
-      .poly(
-        [
-          -halfW + 4, -halfH + 6,
-          halfW - 4, -halfH + 6,
-          halfW - 10, halfH - tipDip + 6,
-          0, halfH + 6,
-          -halfW + 10, halfH - tipDip + 6,
-        ],
-        true,
-      )
-      .fill({ color: 0x02040a, alpha: 0.48 });
-    // Main smooth indigo body
+      .roundRect(-halfW + 3, -halfH + 5, cardW, cardH, cardR)
+      .fill({ color: 0x02040a, alpha: 0.46 });
+    // Main smooth indigo rounded-rectangle body
     body
-      .poly(
-        [
-          -halfW, -halfH,
-          halfW, -halfH,
-          halfW - 10, halfH - tipDip,
-          0, halfH,
-          -halfW + 10, halfH - tipDip,
-        ],
-        true,
-      )
+      .roundRect(-halfW, -halfH, cardW, cardH, cardR)
       .fill({ color: isFirst ? 0x223859 : 0x1b2c48, alpha: 0.94 });
-    // Darker midnight-navy top header strip (~28% height)
+    // Darker midnight-navy top header strip (rounded top corners, square bottom edge)
     body
-      .poly(
-        [
-          -halfW + 1.5, -halfH + 1.5,
-          halfW - 1.5, -halfH + 1.5,
-          halfW - 4, topBarY,
-          -halfW + 4, topBarY,
-        ],
-        true,
-      )
+      .moveTo(-halfW + 1, -halfH + topR)
+      .quadraticCurveTo(-halfW + 1, -halfH + 1, -halfW + topR, -halfH + 1)
+      .lineTo(halfW - topR, -halfH + 1)
+      .quadraticCurveTo(halfW - 1, -halfH + 1, halfW - 1, -halfH + topR)
+      .lineTo(halfW - 1, topBarY)
+      .lineTo(-halfW + 1, topBarY)
+      .closePath()
       .fill({ color: 0x101c30, alpha: 0.96 });
-    // Clean thin gold divider line
+    // Crisp horizontal gold divider line
     body
-      .moveTo(-halfW + 4, topBarY)
-      .lineTo(halfW - 4, topBarY)
+      .moveTo(-halfW + 1, topBarY)
+      .lineTo(halfW - 1, topBarY)
       .stroke({ color: 0xdcc796, width: 1.5, alpha: 0.9 });
-    // Clean single smooth pale-gold outer outline (no heavy metallic armor)
+    // Clean single smooth pale-gold outer outline
     body
-      .poly(
-        [
-          -halfW, -halfH,
-          halfW, -halfH,
-          halfW - 10, halfH - tipDip,
-          0, halfH,
-          -halfW + 10, halfH - tipDip,
-        ],
-        true,
-      )
+      .roundRect(-halfW, -halfH, cardW, cardH, cardR)
       .stroke({
         color: isFirst ? MJ_PALETTE.goldBright : 0xd6c39a,
-        width: isWide ? 2.5 : 2.0,
+        width: isCompactCard ? 2.0 : 2.5,
         alpha: 0.96,
       });
     group.addChild(body);
 
     // Top-right large protruding rounded-square avatar
-    const avatarX = Math.round(halfW - avatarSize - (isWide ? 16 : 9));
     const avatarY = Math.round(-halfH - avatarProtrude);
     const target: MahjongExpression = delta > 0 ? 'happy' : delta < 0 ? 'sad' : 'smile';
     // The first expression that can be drawn stays until this screen ends: no swap on a late load.
@@ -4641,7 +4696,7 @@ export function buildScoreFlowOverlay(
         portraitTexture: ctx.portraitTexture,
         shape: 'rounded',
         borderColor: isFirst ? MJ_PALETTE.goldBright : MJ_PALETTE.gold,
-        borderWidth: isWide ? 2.5 : 2,
+        borderWidth: isCompactCard ? 2 : 2.5,
       });
       portrait.position.set(avatarX, avatarY);
       group.addChild(portrait);
@@ -4653,30 +4708,33 @@ export function buildScoreFlowOverlay(
         playerName: ctx.playerName(),
         shape: 'rounded',
         borderColor: isFirst ? MJ_PALETTE.goldBright : MJ_PALETTE.gold,
-        borderWidth: isWide ? 2.5 : 2,
+        borderWidth: isCompactCard ? 2 : 2.5,
       });
       pAvatar.position.set(avatarX, avatarY);
       group.addChild(pAvatar);
     }
 
-    // Top dark indigo header band (~26% height): bright white bold character name
+    // Top dark indigo header band (~28% height): bright white bold character name
     const sName = seat.isHuman
       ? ctx.playerName()
       : seat.profile
         ? characterName(seat.profile.role, seat.profile.gender)
         : windLabel(seat.seatWind);
-    const nameFontSize = isWide ? 16 : 11.5;
+    const nameFontSize = Math.max(
+      10.5,
+      Math.min(isWide ? 15.5 : 12, Math.round(cardH * 0.145 * 2) / 2),
+    );
     const nameNode = makeText(sName, nameFontSize, 0xf6f8ff, {
       bold: true,
       anchorX: 0,
       anchorY: 0.5,
       strokeColor: 0x0a1324,
-      strokeWidth: isWide ? 2.5 : 2,
+      strokeWidth: isCompactCard ? 2 : 2.5,
     });
-    const nameLeftX = Math.round(-halfW + cardW * 0.085);
-    const maxNameW = Math.max(48, avatarX - nameLeftX - 8);
+    const nameLeftX = Math.round(-halfW + cardW * 0.065);
+    const maxNameW = Math.max(44, avatarX - nameLeftX - 6);
     if (nameNode.width > maxNameW) nameNode.scale.set(maxNameW / nameNode.width);
-    nameNode.position.set(nameLeftX, Math.round(-halfH + cardH * 0.165));
+    nameNode.position.set(nameLeftX, Math.round(-halfH + topBarH * 0.5));
     group.addChild(nameNode);
 
     // Bottom-left giant bold rank number (e.g. giant "1" + small "位" or localized rankLabel)
@@ -4686,10 +4744,16 @@ export function buildScoreFlowOverlay(
     const rankStroke = isFirst ? 0x3b1f05 : 0x0b172c;
     const rankContainer = new Container();
     rankContainer.eventMode = 'none';
-    const bigNumSize = isWide ? 50 : 30;
-    const subRankSize = isWide ? 17 : 11.5;
-    const bigStrokeW = isWide ? 6 : 4;
-    const subStrokeW = isWide ? 3.5 : 2.5;
+    const bigNumSize = Math.max(
+      22,
+      Math.min(isWide ? 44 : 28, Math.round(cardH * 0.40)),
+    );
+    const subRankSize = Math.max(
+      10,
+      Math.min(isWide ? 16 : 11.5, Math.round(bigNumSize * 0.38)),
+    );
+    const bigStrokeW = isCompactCard ? 3.8 : 6;
+    const subStrokeW = isCompactCard ? 2.4 : 3.5;
 
     if (rankMatch) {
       const prefix = rankMatch[1].trim();
@@ -4720,7 +4784,7 @@ export function buildScoreFlowOverlay(
       });
       numNode.position.set(rx, 0);
       rankContainer.addChild(numNode);
-      rx += numNode.width + (isWide ? 2 : 1);
+      rx += numNode.width + (isCompactCard ? 1 : 2);
 
       if (suffix) {
         const sufNode = makeText(suffix, subRankSize, rankFill, {
@@ -4734,28 +4798,31 @@ export function buildScoreFlowOverlay(
         rankContainer.addChild(sufNode);
       }
     } else {
-      const fallbackRank = makeText(rankStr, isWide ? 32 : 20, rankFill, {
+      const fallbackRank = makeText(rankStr, isCompactCard ? 19 : 32, rankFill, {
         bold: true,
         anchorX: 0,
         anchorY: 1,
         strokeColor: rankStroke,
-        strokeWidth: isWide ? 5 : 3.5,
+        strokeWidth: isCompactCard ? 3.2 : 5,
       });
       rankContainer.addChild(fallbackRank);
     }
 
-    const maxRankW = Math.round(cardW * 0.30);
+    const maxRankW = Math.round(cardW * 0.28);
     if (rankContainer.width > maxRankW) {
       rankContainer.scale.set(maxRankW / rankContainer.width);
     }
     rankContainer.position.set(
-      Math.round(-halfW + cardW * 0.085),
-      Math.round(halfH - cardH * 0.15),
+      Math.round(-halfW + cardW * 0.065),
+      Math.round(halfH - cardH * 0.11),
     );
     group.addChild(rankContainer);
 
     // Bottom-right giant rolling score counter (created in pure white for zero-cost tint shifts)
-    const scoreFontSize = isWide ? 37 : 22;
+    const scoreFontSize = Math.max(
+      17,
+      Math.min(isWide ? 34 : 21, Math.round(cardH * 0.30)),
+    );
     const beforeScoreStr = formatPoints(beforeScore);
     const afterScoreStr = formatPoints(afterScore);
     const scoreNode = makeText(afterScoreStr, scoreFontSize, 0xffffff, {
@@ -4763,17 +4830,17 @@ export function buildScoreFlowOverlay(
       anchorX: 1,
       anchorY: 1,
       strokeColor: 0x0b1526,
-      strokeWidth: isWide ? 5 : 3.5,
+      strokeWidth: isCompactCard ? 3.2 : 5,
     });
     const afterScoreW = scoreNode.width;
     scoreNode.text = beforeScoreStr;
     const maxMeasuredScoreW = Math.max(afterScoreW, scoreNode.width);
-    const scoreRightX = Math.round(halfW - cardW * 0.075);
+    const scoreRightX = Math.round(halfW - cardW * 0.065);
     const maxScoreW = Math.round(cardW * 0.56);
     const scoreBaseScale = maxMeasuredScoreW > maxScoreW ? maxScoreW / maxMeasuredScoreW : 1;
     scoreNode.scale.set(scoreBaseScale);
     scoreNode.tint = beforeScore < 0 ? 0xffb8b0 : 0xffffff;
-    scoreNode.position.set(scoreRightX, Math.round(halfH - cardH * 0.16));
+    scoreNode.position.set(scoreRightX, Math.round(halfH - cardH * 0.11));
     group.addChild(scoreNode);
 
     cardAnims.push({
@@ -4866,83 +4933,181 @@ export function buildScoreFlowOverlay(
   }
 
   type CardEdge = 'top' | 'bottom' | 'left' | 'right';
-  const safeAnchor = (pos: SeatSlotPos, edge: CardEdge): { x: number; y: number } => {
-    switch (edge) {
-      case 'top':
-        return { x: pos.x - Math.round(cardW * 0.14), y: pos.y - halfH - 2 };
-      case 'bottom':
-        return { x: pos.x, y: pos.y + halfH + 2 };
-      case 'left':
-        return { x: pos.x - halfW - 2, y: pos.y + 6 };
-      case 'right':
-        return { x: pos.x + halfW + 2, y: pos.y + 14 };
-    }
+  const isOppositeSide = (a: SeatSlotPos['side'], b: SeatSlotPos['side']): boolean =>
+    (a === 'bottom' && b === 'top') ||
+    (a === 'top' && b === 'bottom') ||
+    (a === 'left' && b === 'right') ||
+    (a === 'right' && b === 'left');
+
+  const rayBoxExit = (
+    pos: SeatSlotPos,
+    vx: number,
+    vy: number,
+    expandPad: number,
+  ): { x: number; y: number; localX: number; localY: number; edge: CardEdge } => {
+    const extW = halfW + expandPad;
+    const extH = halfH + expandPad;
+    const ax = Math.abs(vx);
+    const ay = Math.abs(vy);
+    const tx = ax > 1e-4 ? extW / ax : Infinity;
+    const ty = ay > 1e-4 ? extH / ay : Infinity;
+    const tOut = Math.min(tx, ty);
+    const localX = vx * tOut;
+    const localY = vy * tOut;
+    const edge: CardEdge =
+      tx < ty ? (vx >= 0 ? 'right' : 'left') : vy >= 0 ? 'bottom' : 'top';
+    return {
+      x: pos.x + localX,
+      y: pos.y + localY,
+      localX,
+      localY,
+      edge,
+    };
   };
 
-  const pickEdgePair = (fromPos: SeatSlotPos, toPos: SeatSlotPos): { outEdge: CardEdge; inEdge: CardEdge; isOpposite: boolean } => {
-    const a = fromPos.side;
-    const b = toPos.side;
-    if (a === 'bottom' && b === 'top') return { outEdge: 'top', inEdge: 'bottom', isOpposite: true };
-    if (a === 'top' && b === 'bottom') return { outEdge: 'bottom', inEdge: 'top', isOpposite: true };
-    if (a === 'left' && b === 'right') return { outEdge: 'right', inEdge: 'left', isOpposite: true };
-    if (a === 'right' && b === 'left') return { outEdge: 'left', inEdge: 'right', isOpposite: true };
-
-    if (a === 'left' && b === 'top') return { outEdge: 'top', inEdge: 'left', isOpposite: false };
-    if (a === 'top' && b === 'left') return { outEdge: 'left', inEdge: 'top', isOpposite: false };
-    if (a === 'top' && b === 'right') return { outEdge: 'right', inEdge: 'top', isOpposite: false };
-    if (a === 'right' && b === 'top') return { outEdge: 'top', inEdge: 'right', isOpposite: false };
-    if (a === 'right' && b === 'bottom') return { outEdge: 'bottom', inEdge: 'right', isOpposite: false };
-    if (a === 'bottom' && b === 'right') return { outEdge: 'right', inEdge: 'bottom', isOpposite: false };
-    if (a === 'bottom' && b === 'left') return { outEdge: 'left', inEdge: 'bottom', isOpposite: false };
-    if (a === 'left' && b === 'bottom') return { outEdge: 'bottom', inEdge: 'left', isOpposite: false };
-
+  const rectRayAnchor = (
+    fromPos: SeatSlotPos,
+    toPos: SeatSlotPos,
+    expandPad: number,
+  ): { p0: { x: number; y: number }; p1: { x: number; y: number }; inEdge: CardEdge; isOpposite: boolean } => {
     const dx = toPos.x - fromPos.x;
     const dy = toPos.y - fromPos.y;
-    if (Math.abs(dx) >= Math.abs(dy)) {
-      return { outEdge: dx >= 0 ? 'right' : 'left', inEdge: dx >= 0 ? 'left' : 'right', isOpposite: false };
+    const outHit = rayBoxExit(fromPos, dx, dy, expandPad);
+    const inHit = rayBoxExit(toPos, -dx, -dy, expandPad);
+
+    const p0 = { x: outHit.x, y: outHit.y };
+    if (
+      outHit.localX >= avatarX - 2 &&
+      outHit.localX <= avatarX + avatarSize + 2 &&
+      outHit.localY < -halfH + 2
+    ) {
+      const liftedY = fromPos.y - halfH - avatarProtrude - 3;
+      if (dy >= 0 || liftedY >= toPos.y) {
+        p0.y = liftedY;
+      }
     }
-    return { outEdge: dy >= 0 ? 'bottom' : 'top', inEdge: dy >= 0 ? 'top' : 'bottom', isOpposite: false };
+
+    const p1 = { x: inHit.x, y: inHit.y };
+    if (
+      inHit.localX >= avatarX - 2 &&
+      inHit.localX <= avatarX + avatarSize + 2 &&
+      inHit.localY < -halfH + 2
+    ) {
+      const liftedY = toPos.y - halfH - avatarProtrude - 3;
+      const forwardDot = (p1.x - p0.x) * dx + (liftedY - p0.y) * dy;
+      if (forwardDot > 0 && (dy <= 0 || liftedY >= p0.y - 4)) {
+        p1.y = liftedY;
+      } else {
+        p1.x = toPos.x + Math.max(-halfW + 8, avatarX - 5);
+      }
+    }
+
+    return {
+      p0,
+      p1,
+      inEdge: inHit.edge,
+      isOpposite: isOppositeSide(fromPos.side, toPos.side),
+    };
   };
 
-  // Precompute edge pairs & group arrows landing on the same receiver edge so multi-arrow targets fan cleanly
-  const edgeChoices = flowPairs.map((fp) => pickEdgePair(seatPos[fp.from], seatPos[fp.to]));
+  const expandPad = isCompactCard ? 3 : 4;
+  const anchorResults = flowPairs.map((fp) =>
+    rectRayAnchor(seatPos[fp.from], seatPos[fp.to], expandPad),
+  );
   const incomingByTargetEdge = new Map<string, number[]>();
   flowPairs.forEach((fp, idx) => {
-    const key = `${fp.to}:${edgeChoices[idx].inEdge}`;
+    const key = `${fp.to}:${anchorResults[idx].inEdge}`;
     const list = incomingByTargetEdge.get(key) ?? [];
     list.push(idx);
     incomingByTargetEdge.set(key, list);
   });
+  // Keep multi-arrow fan order deterministic and crossing-free along the receiving edge
+  for (const [key, list] of incomingByTargetEdge.entries()) {
+    if (list.length <= 1) continue;
+    const edge = key.split(':')[1] as CardEdge;
+    list.sort((a, b) => {
+      const fa = seatPos[flowPairs[a].from];
+      const fb = seatPos[flowPairs[b].from];
+      return edge === 'top' || edge === 'bottom' ? fa.x - fb.x : fa.y - fb.y;
+    });
+  }
 
   flowPairs.forEach((fp, idx) => {
     const fromPos = seatPos[fp.from];
     const toPos = seatPos[fp.to];
-    const { outEdge, inEdge, isOpposite } = edgeChoices[idx];
-    const p0 = safeAnchor(fromPos, outEdge);
-    const p1 = safeAnchor(toPos, inEdge);
+    const { p0, p1, inEdge, isOpposite } = anchorResults[idx];
 
-    // Slight endpoint separation when multiple arrows land on the same edge of a receiver
+    // Fan multiple incoming arrows slightly along the normal to (dx, dy), clamped to the card edge
     const siblings = incomingByTargetEdge.get(`${fp.to}:${inEdge}`) ?? [];
     if (siblings.length > 1) {
       const rankInGroup = siblings.indexOf(idx);
-      const spread = (rankInGroup - (siblings.length - 1) * 0.5) * (isWide ? 16 : 10);
+      const spread = (rankInGroup - (siblings.length - 1) * 0.5) * (isWide ? 12 : 8);
+      const vdx = toPos.x - fromPos.x;
+      const vdy = toPos.y - fromPos.y;
+      const vlen = Math.max(1, Math.hypot(vdx, vdy));
+      let perpX = -vdy / vlen;
+      let perpY = vdx / vlen;
       if (inEdge === 'top' || inEdge === 'bottom') {
-        p1.x += Math.round(spread);
+        if (perpX < 0) {
+          perpX = -perpX;
+          perpY = -perpY;
+        }
+        p1.x = Math.max(
+          toPos.x - halfW + 8,
+          Math.min(toPos.x + halfW - 8, p1.x + perpX * spread),
+        );
+        if (
+          inEdge === 'top' &&
+          p1.x - toPos.x >= avatarX - 2 &&
+          p1.x - toPos.x <= avatarX + avatarSize + 2 &&
+          p1.y < toPos.y - halfH + 2
+        ) {
+          const liftedY = toPos.y - halfH - avatarProtrude - 3;
+          if (vdy <= 0 || liftedY >= p0.y - 4) {
+            p1.y = Math.min(p1.y, liftedY);
+          }
+        }
       } else {
-        p1.y += Math.round(spread);
+        if (perpY < 0) {
+          perpX = -perpX;
+          perpY = -perpY;
+        }
+        p1.y = Math.max(
+          toPos.y - halfH + 8,
+          Math.min(toPos.y + halfH - 8, p1.y + perpY * spread),
+        );
       }
     }
 
-    const mx = (p0.x + p1.x) * 0.5;
-    const my = (p0.y + p1.y) * 0.5;
-    const dx = p1.x - p0.x;
-    const dy = p1.y - p0.y;
+    // Inset both tail and tip from card borders so neither end touches the gold trim
+    const rawDx = p1.x - p0.x;
+    const rawDy = p1.y - p0.y;
+    const rawDist = Math.max(1, Math.hypot(rawDx, rawDy));
+    const ux = rawDx / rawDist;
+    const uy = rawDy / rawDist;
+    const minArrowLen = isCompactCard ? 24 : 38;
+    const availPull = Math.max(0, rawDist - minArrowLen);
+    const desiredTailPull = isCompactCard ? 9 : 12;
+    const desiredHeadPull = isCompactCard ? 13 : 17;
+    const totalDesiredPull = desiredTailPull + desiredHeadPull;
+    const pullScale = totalDesiredPull > 0 ? Math.min(1, availPull / totalDesiredPull) : 0;
+    const tailPull = desiredTailPull * pullScale;
+    const headPull = desiredHeadPull * pullScale;
+    const sx0 = p0.x + ux * tailPull;
+    const sy0 = p0.y + uy * tailPull;
+    const sx1 = p1.x - ux * headPull;
+    const sy1 = p1.y - uy * headPull;
+
+    const mx = (sx0 + sx1) * 0.5;
+    const my = (sy0 + sy1) * 0.5;
+    const dx = sx1 - sx0;
+    const dy = sy1 - sy0;
     const dist = Math.max(1, Math.hypot(dx, dy));
     let nx = -dy / dist;
     let ny = dx / dist;
 
     if (!isOpposite) {
-      // Adjacent pairs curve gracefully outward along the table perimeter so arcs never tangle
+      // Adjacent pairs curve gracefully outward away from table center
       const outwardDot = (mx - cx) * nx + (my - cy) * ny;
       if (outwardDot < 0) {
         nx = -nx;
@@ -4960,21 +5125,20 @@ export function buildScoreFlowOverlay(
       }
     }
 
-    const bow = isOpposite
-      ? Math.min(isWide ? 62 : 38, Math.max(24, dist * 0.16))
-      : Math.min(isWide ? 66 : 40, Math.max(20, dist * 0.18));
+    const maxSafeBow = Math.min(isCompactCard ? 24 : 42, dist * 0.14);
+    const bow = maxSafeBow;
 
     const gfx = new Graphics();
     gfx.eventMode = 'none';
     arrowLayer.addChild(gfx);
     flowArrows.push({
       gfx,
-      x0: p0.x,
-      y0: p0.y,
+      x0: sx0,
+      y0: sy0,
       cxCtrl: mx + nx * bow,
       cyCtrl: my + ny * bow,
-      x1: p1.x,
-      y1: p1.y,
+      x1: sx1,
+      y1: sy1,
     });
   });
 
@@ -4999,14 +5163,45 @@ export function buildScoreFlowOverlay(
     return poly;
   };
 
+  const sliceCurveToArcLen = (
+    pts: ReadonlyArray<{ x: number; y: number }>,
+    normals: ReadonlyArray<{ nx: number; ny: number }>,
+    cumLen: ReadonlyArray<number>,
+    targetLen: number,
+  ): { pts: Array<{ x: number; y: number }>; normals: Array<{ nx: number; ny: number }> } | null => {
+    if (targetLen <= 1.2 || pts.length < 2) return null;
+    const outPts: Array<{ x: number; y: number }> = [pts[0]];
+    const outNormals: Array<{ nx: number; ny: number }> = [normals[0]];
+    for (let i = 1; i < pts.length; i++) {
+      if (cumLen[i] < targetLen) {
+        outPts.push(pts[i]);
+        outNormals.push(normals[i]);
+      } else {
+        const segLen = Math.max(1e-4, cumLen[i] - cumLen[i - 1]);
+        const frac = clamp01((targetLen - cumLen[i - 1]) / segLen);
+        const x = pts[i - 1].x + (pts[i].x - pts[i - 1].x) * frac;
+        const y = pts[i - 1].y + (pts[i].y - pts[i - 1].y) * frac;
+        const rawNx = normals[i - 1].nx + (normals[i].nx - normals[i - 1].nx) * frac;
+        const rawNy = normals[i - 1].ny + (normals[i].ny - normals[i - 1].ny) * frac;
+        const nLen = Math.max(1e-4, Math.hypot(rawNx, rawNy));
+        outPts.push({ x, y });
+        outNormals.push({ nx: rawNx / nLen, ny: rawNy / nLen });
+        break;
+      }
+    }
+    return outPts.length >= 2 ? { pts: outPts, normals: outNormals } : null;
+  };
+
   const drawCurvedFlowArrow = (spec: FlowArrowSpec, headT: number, pulse: number): void => {
     const g = spec.gfx;
     g.clear();
     if (headT <= 0.02) return;
 
-    const steps = 24;
+    const steps = 28;
     const pts: Array<{ x: number; y: number }> = [];
     const normals: Array<{ nx: number; ny: number }> = [];
+    const cumLen: number[] = [];
+    let totalLen = 0;
     for (let i = 0; i <= steps; i++) {
       const t = (i / steps) * headT;
       const inv = 1 - t;
@@ -5015,73 +5210,142 @@ export function buildScoreFlowOverlay(
       const tx = 2 * inv * (spec.cxCtrl - spec.x0) + 2 * t * (spec.x1 - spec.cxCtrl);
       const ty = 2 * inv * (spec.cyCtrl - spec.y0) + 2 * t * (spec.y1 - spec.cyCtrl);
       const len = Math.max(0.001, Math.hypot(tx, ty));
+      if (i > 0) {
+        totalLen += Math.hypot(x - pts[i - 1].x, y - pts[i - 1].y);
+      }
       pts.push({ x, y });
       normals.push({ nx: -ty / len, ny: tx / len });
+      cumLen.push(totalLen);
     }
 
     const last = pts[pts.length - 1];
-    const prev = pts[Math.max(0, pts.length - 2)];
-    const angle = Math.atan2(last.y - prev.y, last.x - prev.x);
-    const cosA = Math.cos(angle);
-    const sinA = Math.sin(angle);
+    const invEnd = 1 - headT;
+    const endTx = 2 * invEnd * (spec.cxCtrl - spec.x0) + 2 * headT * (spec.x1 - spec.cxCtrl);
+    const endTy = 2 * invEnd * (spec.cyCtrl - spec.y0) + 2 * headT * (spec.y1 - spec.cyCtrl);
+    const endLen = Math.max(0.001, Math.hypot(endTx, endTy));
+    const cosA = endTx / endLen;
+    const sinA = endTy / endLen;
     const perpX = -sinA;
     const perpY = cosA;
 
-    // Sleek, crisp tapered arrow geometry (tail 2px -> head 12px, wing half-width 13px, head length 22px)
-    const scaleK = isWide ? 1 : 0.76;
-    const headLen = Math.round(22 * scaleK);
-    const headWingHalfW = Math.round(13 * scaleK);
+    const baseScaleK = isCompactCard ? 0.76 : 1;
+    const headAppear = clamp01(totalLen / (24 * baseScaleK));
+    const scaleK = baseScaleK * (0.35 + 0.65 * easeOutCubic(headAppear));
+    const headLen = 22 * scaleK;
+    const headWingHalfW = 13.5 * scaleK;
     const tailHalfW = 1.0 * scaleK;
-    const headBodyHalfW = (6.0 + pulse * 0.9) * scaleK;
+    // Strictly <= headWingHalfW * 0.44 so shaft can never protrude outside swallowtail sides
+    const headBodyHalfW = Math.min(headWingHalfW * 0.42, (5.2 + pulse * 0.5) * scaleK);
 
-    // 1. Subtle warm-gold outer halo (softened without blurriness)
+    const makeSwallowtailPoly = (
+      tipExt: number,
+      wingBack: number,
+      wingHalfW: number,
+      notchBack: number,
+    ): number[] => {
+      const tx = last.x + cosA * tipExt;
+      const ty = last.y + sinA * tipExt;
+      const wbx = last.x - cosA * wingBack;
+      const wby = last.y - sinA * wingBack;
+      const nx = last.x - cosA * notchBack;
+      const ny = last.y - sinA * notchBack;
+      return [
+        tx, ty,
+        wbx + perpX * wingHalfW, wby + perpY * wingHalfW,
+        nx, ny,
+        wbx - perpX * wingHalfW, wby - perpY * wingHalfW,
+      ];
+    };
+
+    const glowOut = 7.5 * scaleK;
+    const glowMid = 3.8 * scaleK;
+    const coreInset = 2.5 * scaleK;
+
+    // Truncated shaft ribbons stopping strictly inside the swallowtail notch (never drawn to `last`)
+    const shaftBody = sliceCurveToArcLen(pts, normals, cumLen, totalLen - headLen * 0.40);
+    const shaftGlowOut = sliceCurveToArcLen(pts, normals, cumLen, totalLen - headLen * 0.46);
+    const shaftGlowMid = sliceCurveToArcLen(pts, normals, cumLen, totalLen - headLen * 0.43);
+    const shaftCore = sliceCurveToArcLen(pts, normals, cumLen, totalLen - headLen * 0.34);
+
+    // Layer 1: Soft wide outer glow wrapping BOTH shaft and entire swallowtail arrowhead
+    if (shaftGlowOut) {
+      g.poly(
+        buildTaperedRibbonPoly(
+          shaftGlowOut.pts,
+          shaftGlowOut.normals,
+          tailHalfW + glowOut * 0.32,
+          headBodyHalfW + glowOut * 0.72,
+        ),
+        true,
+      ).fill({ color: 0xffd56c, alpha: 0.18 + pulse * 0.10 });
+    }
     g.poly(
-      buildTaperedRibbonPoly(pts, normals, tailHalfW * 1.6, headBodyHalfW * 1.48),
+      makeSwallowtailPoly(
+        4 * scaleK + glowOut * 1.4,
+        headLen * 0.80 + glowOut * 0.7,
+        headWingHalfW + glowOut * 1.25,
+        headLen * 0.44 + glowOut * 0.6,
+      ),
       true,
     ).fill({ color: 0xffd56c, alpha: 0.18 + pulse * 0.10 });
 
-    // 2. Crisp cream-gold ribbon body
+    // Layer 2: Warm-gold mid glow wrapping BOTH shaft and arrowhead
+    if (shaftGlowMid) {
+      g.poly(
+        buildTaperedRibbonPoly(
+          shaftGlowMid.pts,
+          shaftGlowMid.normals,
+          tailHalfW + glowMid * 0.28,
+          headBodyHalfW + glowMid * 0.65,
+        ),
+        true,
+      ).fill({ color: 0xffe07d, alpha: 0.38 + pulse * 0.12 });
+    }
     g.poly(
-      buildTaperedRibbonPoly(pts, normals, tailHalfW, headBodyHalfW),
+      makeSwallowtailPoly(
+        4 * scaleK + glowMid * 1.3,
+        headLen * 0.80 + glowMid * 0.45,
+        headWingHalfW + glowMid * 1.15,
+        headLen * 0.44 + glowMid * 0.45,
+      ),
       true,
-    ).fill({ color: 0xffefb8, alpha: 0.84 + pulse * 0.10 });
+    ).fill({ color: 0xffe07d, alpha: 0.38 + pulse * 0.12 });
 
-    // 3. Sharp bright white core
+    // Layer 3: Crisp cream-gold body shaft (truncated at notch) + main swallowtail arrowhead
+    if (shaftBody) {
+      g.poly(
+        buildTaperedRibbonPoly(shaftBody.pts, shaftBody.normals, tailHalfW, headBodyHalfW),
+        true,
+      ).fill({ color: 0xffefb8, alpha: 0.90 + pulse * 0.08 });
+    }
     g.poly(
-      buildTaperedRibbonPoly(pts, normals, Math.max(0.55, tailHalfW * 0.55), headBodyHalfW * 0.50),
-      true,
-    ).fill({ color: 0xffffff, alpha: 0.98 });
-
-    // 4. Clean swallowtail arrowhead
-    const tipX = last.x + cosA * Math.round(6 * scaleK);
-    const tipY = last.y + sinA * Math.round(6 * scaleK);
-    const wingBaseX = last.x - cosA * (headLen * 0.72);
-    const wingBaseY = last.y - sinA * (headLen * 0.72);
-    const notchX = last.x - cosA * (headLen * 0.36);
-    const notchY = last.y - sinA * (headLen * 0.36);
-
-    const glowPad = Math.round(3 * scaleK);
-    g.poly(
-      [
-        tipX + cosA * glowPad, tipY + sinA * glowPad,
-        wingBaseX + perpX * (headWingHalfW + glowPad), wingBaseY + perpY * (headWingHalfW + glowPad),
-        notchX, notchY,
-        wingBaseX - perpX * (headWingHalfW + glowPad), wingBaseY - perpY * (headWingHalfW + glowPad),
-      ],
-      true,
-    ).fill({ color: 0xffd56c, alpha: 0.24 + pulse * 0.10 });
-
-    g.poly(
-      [
-        tipX, tipY,
-        wingBaseX + perpX * headWingHalfW, wingBaseY + perpY * headWingHalfW,
-        notchX, notchY,
-        wingBaseX - perpX * headWingHalfW, wingBaseY - perpY * headWingHalfW,
-      ],
+      makeSwallowtailPoly(4 * scaleK, headLen * 0.80, headWingHalfW, headLen * 0.44),
       true,
     )
       .fill({ color: 0xfffcf2, alpha: 0.99 })
       .stroke({ color: 0xffe082, width: isWide ? 1.8 : 1.4, alpha: 0.95 });
+
+    // Layer 4: Luminous white core flowing continuously from tail through notch into arrowhead core
+    if (shaftCore) {
+      g.poly(
+        buildTaperedRibbonPoly(
+          shaftCore.pts,
+          shaftCore.normals,
+          Math.max(0.55, tailHalfW * 0.55),
+          headBodyHalfW * 0.46,
+        ),
+        true,
+      ).fill({ color: 0xffffff, alpha: 0.98 });
+    }
+    g.poly(
+      makeSwallowtailPoly(
+        4 * scaleK - coreInset * 1.4,
+        headLen * 0.60,
+        Math.max(2 * scaleK, headWingHalfW - coreInset * 2.2),
+        headLen * 0.36,
+      ),
+      true,
+    ).fill({ color: 0xffffff, alpha: 0.98 });
   };
 
   // Bottom-right confirm CTA button (deep indigo-slate gilded 3D button)
@@ -5110,16 +5374,6 @@ export function buildScoreFlowOverlay(
   );
   parent.addChild(confirmBtn);
 
-  // Subtle tap-to-skip hint
-  const skipHint = createPill(t('mahjong.table.cutInSkip'), 0x101c2c, MJ_PALETTE.ivorySoft, {
-    borderColor: MJ_PALETTE.goldMuted,
-    fontSize: 10,
-    height: 20,
-    padX: 8,
-  });
-  skipHint.container.position.set(availL + 4, availB - skipHint.height - 8);
-  parent.addChild(skipHint.container);
-
   const arrowStartMs = 260;
   const arrowDurMs = 700;
   const scoreRollStartMs = 580;
@@ -5131,12 +5385,6 @@ export function buildScoreFlowOverlay(
   let sfxPlayed = false;
 
   const applyFrame = (elapsed: number, silent: boolean): void => {
-    const atMainEnd = elapsed >= mainEndMs;
-    skipHint.container.visible = !(atMainEnd || skipped);
-    if (skipHint.container.visible) {
-      skipHint.container.alpha = 0.55 + 0.3 * Math.sin(elapsed * 0.008);
-    }
-
     scrim.alpha = easeOutCubic(clamp01(elapsed / 180));
 
     const hdrP = clamp01(elapsed / 200);
@@ -5198,7 +5446,7 @@ export function buildScoreFlowOverlay(
     const arrowP = clamp01((elapsed - arrowStartMs) / arrowDurMs);
     if (!silent && !sfxPlayed && arrowP >= 0.25) {
       sfxPlayed = true;
-      opts.playSfx?.('tile');
+      opts.playSfx?.('scoreFlow');
     }
     const headT = easeOutCubic(arrowP);
     const pulse =
@@ -5255,7 +5503,7 @@ export function buildFinalResultOverlay(
     settlement?: MahjongSettlementSummary | null;
     canPlayAgain?: boolean;
     playAgainDisabledLabel?: string;
-    onPlayAgain: () => void;
+    onPlayAgain?: () => void;
     onBackLobby: () => void;
     animStartAt?: number;
     skipAnimation?: boolean;
@@ -5732,11 +5980,8 @@ export function buildFinalResultOverlay(
     return curY;
   };
 
-  let skipHint: { container: Container; width: number; height: number };
   let lobbyBtn: Container;
-  let againBtn: Container;
 
-  const canAgain = opts.canPlayAgain !== false;
   const champName = champ
     ? champ.isHuman
       ? ctx.playerName()
@@ -5903,56 +6148,24 @@ export function buildFinalResultOverlay(
     const contentH = buildRankingsAndCoinsInto(bodyScroll.content, rightW - 8, false);
     bodyScroll.setContentHeight(contentH + 4);
 
-    // Bottom-Right Buttons
-    const btnGap = 12;
-    const btnW = Math.min(168, Math.floor((rightW - btnGap) * 0.5));
+    // Bottom-Right CTA Button (sole "Back to Lobby" action)
+    const btnW = Math.min(210, rightW - 20);
     const btnH = 44;
     const btnY = stageH - footerH + 2;
-
-    againBtn = createButton({
-      width: btnW,
-      height: btnH,
-      label: canAgain
-        ? t('mahjong.result.playAgain')
-        : (opts.playAgainDisabledLabel ?? t('mahjong.lobby.insufficientCoins')),
-      tone: 'gold',
-      fontSize: 15,
-      radius: 12,
-      bold: true,
-      disabled: !canAgain,
-      onTap: opts.onPlayAgain,
-      markDirty: ctx.markDirty,
-    });
-    againBtn.position.set(rightX + rightW - btnW, btnY);
-    stage.addChild(againBtn);
 
     lobbyBtn = createButton({
       width: btnW,
       height: btnH,
       label: t('mahjong.result.backLobby'),
-      bgColor: 0x2b1d14,
-      bgHoverColor: 0x3c291d,
-      lipColor: 0x170f0a,
-      borderColor: 0x9e7d4b,
-      borderWidth: 1.4,
-      textColor: 0xfff5e4,
-      fontSize: 15,
+      tone: 'gold',
+      fontSize: 15.5,
       radius: 12,
       bold: true,
       onTap: opts.onBackLobby,
       markDirty: ctx.markDirty,
     });
-    lobbyBtn.position.set(againBtn.x - btnGap - btnW, btnY);
+    lobbyBtn.position.set(rightX + rightW - btnW, btnY);
     stage.addChild(lobbyBtn);
-
-    skipHint = createPill(t('mahjong.table.cutInSkip'), 0x141d26, MJ_PALETTE.ivorySoft, {
-      borderColor: MJ_PALETTE.goldMuted,
-      fontSize: 10,
-      height: 20,
-      padX: 8,
-    });
-    skipHint.container.position.set(rightX, btnY + Math.round((btnH - skipHint.height) * 0.5));
-    stage.addChild(skipHint.container);
   } else {
     // ========================================================================
     // PORTRAIT / NARROW MAHJONG SOUL FINAL STAGE
@@ -6086,56 +6299,23 @@ export function buildFinalResultOverlay(
     const contentH = buildRankingsAndCoinsInto(bodyScroll.content, bodyW - 8, true);
     bodyScroll.setContentHeight(contentH + 4);
 
-    skipHint = createPill(t('mahjong.table.cutInSkip'), 0x141d26, MJ_PALETTE.ivorySoft, {
-      borderColor: MJ_PALETTE.goldMuted,
-      fontSize: 10,
-      height: 19,
-      padX: 7,
-    });
-    skipHint.container.position.set(stageW - skipHint.width - 10, stageH - footerH - skipHint.height - 2);
-    stage.addChild(skipHint.container);
-
-    const btnGap = 10;
-    const btnW = Math.min(168, Math.floor((bodyW - btnGap) * 0.5));
-    const totalBtnsW = btnW * 2 + btnGap;
-    const startX = Math.round((stageW - totalBtnsW) * 0.5);
-    const btnY = stageH - footerH + 8;
+    const btnW = Math.min(220, bodyW);
+    const btnH = 44;
+    const btnY = stageH - footerH + 7;
 
     lobbyBtn = createButton({
       width: btnW,
-      height: 42,
+      height: btnH,
       label: t('mahjong.result.backLobby'),
-      bgColor: 0x2b1d14,
-      bgHoverColor: 0x3c291d,
-      lipColor: 0x170f0a,
-      borderColor: 0x9e7d4b,
-      borderWidth: 1.4,
-      textColor: 0xfff5e4,
-      fontSize: 14.5,
-      radius: 11,
+      tone: 'gold',
+      fontSize: 15,
+      radius: 12,
       bold: true,
       onTap: opts.onBackLobby,
       markDirty: ctx.markDirty,
     });
-    lobbyBtn.position.set(startX, btnY);
+    lobbyBtn.position.set(Math.round((stageW - btnW) * 0.5), btnY);
     stage.addChild(lobbyBtn);
-
-    againBtn = createButton({
-      width: btnW,
-      height: 42,
-      label: canAgain
-        ? t('mahjong.result.playAgain')
-        : (opts.playAgainDisabledLabel ?? t('mahjong.lobby.insufficientCoins')),
-      tone: 'gold',
-      fontSize: 14.5,
-      radius: 11,
-      bold: true,
-      disabled: !canAgain,
-      onTap: opts.onPlayAgain,
-      markDirty: ctx.markDirty,
-    });
-    againBtn.position.set(startX + btnW + btnGap, btnY);
-    stage.addChild(againBtn);
   }
 
   // Pre-allocated golden confetti pool for Human Champion (natural ~3.6s fall)
@@ -6206,14 +6386,6 @@ export function buildFinalResultOverlay(
   let settledFinalFrame = false;
 
   const applyFrame = (elapsed: number, silent: boolean): void => {
-    const atMainEnd = elapsed >= mainEndMs;
-    if (atMainEnd || skipped) {
-      skipHint.container.visible = false;
-    } else {
-      skipHint.container.visible = true;
-      skipHint.container.alpha = 0.55 + 0.3 * Math.sin(elapsed * 0.008);
-    }
-
     // Stage 1: Scrim + Cinema Stage Entrance + Champion Slide-In + Title Splash
     scrim.alpha = easeOutCubic(clamp01(elapsed / 180));
 
@@ -6321,11 +6493,10 @@ export function buildFinalResultOverlay(
       }
     }
 
-    // Stage 4: Footer buttons smooth brighten (clickable throughout)
+    // Stage 4: Footer button smooth brighten (clickable throughout)
     const fp = clamp01((elapsed - footerStartMs) / 220);
     const btnAlpha = 0.45 + 0.55 * easeOutCubic(fp);
     lobbyBtn.alpha = btnAlpha;
-    againBtn.alpha = btnAlpha;
 
     // Human Champion golden confetti
     if (confettiPool.length > 0) {

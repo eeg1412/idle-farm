@@ -8,6 +8,8 @@ const musicFadeSeconds = 0.04;
 const musicResumeLead = 0.02;
 // Music bus boost: 1.6, then +30% when the scores were replaced, then +200% (x3) twice, then -30% (x0.7), all at the user's request.
 const musicGainMultiplier = 13.104;
+// Dedicated gain for mahjong acoustic SFX before soft-limiting into effectsBus so their loudness matches BGM.
+const mahjongGainMultiplier = 4.5;
 // Music soft limiter: samples up to `musicKnee` pass unchanged; louder ones bend smoothly
 // toward 1 instead of clipping. The curve covers inputs up to `musicLimitRange`.
 const musicKnee = 0.7;
@@ -34,6 +36,18 @@ const rewardPitches = [
   [84, 88, 91],
 ];
 
+export type MahjongSfxKind =
+  | 'select'
+  | 'drawTile'
+  | 'tile'
+  | 'call'
+  | 'riichi'
+  | 'dealIn'
+  | 'win'
+  | 'draw'
+  | 'scoreFlow'
+  | 'matchEnd';
+
 export function createFarmAudio() {
   let audio;
   let volume = { music: 0, sound: 0 };
@@ -44,6 +58,7 @@ export function createFarmAudio() {
   let visible = !document.hidden;
   let musicBus;
   let effectsBus;
+  let mahjongBus;
   const rewardVoices = new Set<ReturnType<typeof tone>>();
   let lastTyping = -Infinity;
   let typingPulse;
@@ -51,6 +66,8 @@ export function createFarmAudio() {
   let rainBuffer;
   let rainVoice;
   let mahjongNoiseBuffer;
+  let mahjongPluckBuffer;
+  let mahjongPluckBaseHz = 220;
   const productionAmbience = createProductionSoundscape({
     getContext: () => audio,
     getBus: () => effectsBus,
@@ -230,121 +247,448 @@ export function createFarmAudio() {
     tone('triangle', 1250, 940, 0.055, 0.05, 0.002);
   }
 
-  function mahjongTone(
-    type: OscillatorType,
-    from: number,
-    to: number,
-    start: number,
-    duration: number,
-    level: number,
-    attack = 0.003,
-    lowpassFreq?: number,
-  ) {
-    const oscillator = audio.createOscillator();
-    const gain = audio.createGain();
-    const rise = Math.min(attack, duration * 0.5);
-    oscillator.type = type;
-    oscillator.frequency.setValueAtTime(from, start);
-    if (to !== from) oscillator.frequency.exponentialRampToValueAtTime(to, start + duration);
-    gain.gain.setValueAtTime(0, start);
-    gain.gain.linearRampToValueAtTime(level, start + rise);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-    let filter;
-    if (lowpassFreq) {
-      filter = audio.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.value = lowpassFreq;
-      filter.Q.value = 0.6;
-      oscillator.connect(filter).connect(gain).connect(effectsBus);
-    } else {
-      oscillator.connect(gain).connect(effectsBus);
-    }
-    oscillator.onended = () => {
-      oscillator.disconnect();
-      if (filter) filter.disconnect();
-      gain.disconnect();
-    };
-    oscillator.start(start);
-    oscillator.stop(start + duration + 0.01);
+  function mahjongJitter(spread = 0.035) {
+    return 1 + (Math.random() * 2 - 1) * spread;
   }
 
-  function mahjongNoise(start: number, duration: number, level: number, freq: number, q: number) {
+  function ensureMahjongNoiseBuffer() {
     if (!mahjongNoiseBuffer) {
-      const length = Math.max(1, Math.ceil(audio.sampleRate * 0.06));
+      const length = Math.max(1, Math.ceil(audio.sampleRate * 0.18));
       mahjongNoiseBuffer = audio.createBuffer(1, length, audio.sampleRate);
       const samples = mahjongNoiseBuffer.getChannelData(0);
       for (let i = 0; i < samples.length; i += 1) samples[i] = Math.random() * 2 - 1;
     }
+    return mahjongNoiseBuffer;
+  }
+
+  // Pre-baked Karplus-Strong plucked string (A3 ~220Hz) for guzheng / koto / harp timbres.
+  // Baked long enough (2.4s) so high-register playback rates (up to E6) still ring smoothly.
+  function ensureMahjongPluckBuffer() {
+    if (!mahjongPluckBuffer) {
+      const sampleRate = audio.sampleRate;
+      // 2-point averaging adds 0.5 sample group delay; record exact tuned base Hz.
+      const period = Math.max(2, Math.round(sampleRate / 220 - 0.5));
+      mahjongPluckBaseHz = sampleRate / (period + 0.5);
+      const length = Math.max(period + 2, Math.ceil(sampleRate * 2.4));
+      mahjongPluckBuffer = audio.createBuffer(1, length, sampleRate);
+      const samples = mahjongPluckBuffer.getChannelData(0);
+      let seed = 0x2f6e2b1;
+      const nextRand = () => {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        return (seed / 0xffffffff) * 2 - 1;
+      };
+      let sum = 0;
+      for (let i = 0; i < period; i += 1) {
+        const v = nextRand();
+        samples[i] = v;
+        sum += v;
+      }
+      const mean = sum / period;
+      for (let i = 0; i < period; i += 1) samples[i] -= mean;
+      const scratch = new Float32Array(period);
+      for (let pass = 0; pass < 2; pass += 1) {
+        for (let i = 0; i < period; i += 1) {
+          const prev = samples[(i - 1 + period) % period];
+          const next = samples[(i + 1) % period];
+          scratch[i] = 0.25 * prev + 0.5 * samples[i] + 0.25 * next;
+        }
+        samples.set(scratch);
+      }
+      let smoothMean = 0;
+      for (let i = 0; i < period; i += 1) smoothMean += samples[i];
+      smoothMean /= period;
+      for (let i = 0; i < period; i += 1) samples[i] -= smoothMean;
+      for (let i = period; i < length; i += 1) {
+        const a = samples[i - period];
+        const b = i - period - 1 >= 0 ? samples[i - period - 1] : samples[period - 1];
+        samples[i] = 0.994 * 0.5 * (a + b);
+      }
+      const tailSamples = Math.min(length, Math.ceil(sampleRate * 0.04));
+      for (let i = 0; i < tailSamples; i += 1) {
+        samples[length - 1 - i] *= i / tailSamples;
+      }
+      let peak = 0;
+      for (let i = 0; i < length; i += 1) {
+        const abs = Math.abs(samples[i]);
+        if (abs > peak) peak = abs;
+      }
+      if (peak > 0.0001) {
+        const scale = 0.88 / peak;
+        for (let i = 0; i < length; i += 1) samples[i] *= scale;
+      }
+    }
+    return mahjongPluckBuffer;
+  }
+
+  function mahjongNoiseBurst(
+    start: number,
+    duration: number,
+    level: number,
+    freq: number,
+    q: number,
+    filterType: 'bandpass' | 'highpass' = 'bandpass',
+    attack = 0.002,
+  ) {
+    if (level <= 0.0001) return;
+    const buffer = ensureMahjongNoiseBuffer();
+    const playDur = Math.max(0.005, Math.min(duration, buffer.duration - 0.01));
+    const maxOffset = Math.max(0, buffer.duration - playDur - 0.008);
+    const offset = Math.random() * maxOffset;
+    const rise = Math.min(attack, playDur * 0.4);
     const source = audio.createBufferSource();
     const filter = audio.createBiquadFilter();
     const gain = audio.createGain();
-    source.buffer = mahjongNoiseBuffer;
-    filter.type = 'bandpass';
-    filter.frequency.value = freq;
+    source.buffer = buffer;
+    filter.type = filterType;
+    filter.frequency.value = Math.min(audio.sampleRate * 0.45, freq);
     filter.Q.value = q;
     gain.gain.setValueAtTime(0, start);
-    gain.gain.linearRampToValueAtTime(level, start + 0.002);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-    source.connect(filter).connect(gain).connect(effectsBus);
+    gain.gain.linearRampToValueAtTime(level, start + rise);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + playDur);
+    source.connect(filter).connect(gain).connect(mahjongBus);
+    source.onended = () => {
+      source.disconnect();
+      filter.disconnect();
+      gain.disconnect();
+    };
+    source.start(start, offset);
+    source.stop(start + playDur + 0.006);
+  }
+
+  // Physical modal impact: a 2-4ms noise impulse excites parallel high-Q bandpass
+  // resonators paired with matched damped sine partials for consistent bone/ceramic/wood hits.
+  function modalHit(
+    start: number,
+    modes: Array<{ freq: number; q: number; gain: number; decay?: number }>,
+    noiseLevel = 0.06,
+    options: { jitter?: number; impulseDur?: number; noiseFreq?: number; noiseQ?: number } = {},
+  ) {
+    const buffer = ensureMahjongNoiseBuffer();
+    const pitchScale = mahjongJitter(options.jitter ?? 0.035);
+    const impulseDur = Math.max(0.002, Math.min(0.004, options.impulseDur ?? 0.003));
+    const nyquistLimit = audio.sampleRate * 0.45;
+    let maxDecay = 0.025;
+    for (const mode of modes) {
+      const decay = mode.decay ?? Math.min(0.045, Math.max(0.014, (mode.q / (Math.PI * mode.freq)) * 2.2));
+      if (decay > maxDecay) maxDecay = decay;
+    }
+    const ringTail = Math.min(buffer.duration - 0.008, maxDecay + 0.025);
+    const maxOffset = Math.max(0, buffer.duration - ringTail - 0.006);
+    const offset = Math.random() * maxOffset;
+
+    const source = audio.createBufferSource();
+    const impulseGain = audio.createGain();
+    source.buffer = buffer;
+    impulseGain.gain.setValueAtTime(0, start);
+    impulseGain.gain.linearRampToValueAtTime(1, start + 0.0006);
+    impulseGain.gain.exponentialRampToValueAtTime(0.0001, start + impulseDur);
+    impulseGain.gain.setValueAtTime(0, start + impulseDur + 0.0004);
+    source.connect(impulseGain);
+
+    const branchNodes: AudioNode[] = [];
+    for (const mode of modes) {
+      const f = Math.min(nyquistLimit, mode.freq * pitchScale * mahjongJitter(0.008));
+      const decay = mode.decay ?? Math.min(0.045, Math.max(0.014, (mode.q / (Math.PI * f)) * 2.2));
+      // Bandpass-excited surface resonance
+      const filter = audio.createBiquadFilter();
+      const modeGain = audio.createGain();
+      filter.type = 'bandpass';
+      filter.frequency.value = f;
+      filter.Q.value = mode.q;
+      const qComp = Math.min(4.5, Math.sqrt((mode.q * audio.sampleRate) / Math.max(400, 2 * f))) * 0.3;
+      modeGain.gain.value = mode.gain * qComp;
+      impulseGain.connect(filter).connect(modeGain).connect(mahjongBus);
+      branchNodes.push(filter, modeGain);
+
+      // Matched damped pure-sine modal partial (zero pitch glide) for solid acoustic clarity
+      const bodyLevel = mode.gain * 0.34;
+      if (bodyLevel > 0.0005) {
+        const osc = audio.createOscillator();
+        const oscGain = audio.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, start);
+        oscGain.gain.setValueAtTime(0, start);
+        oscGain.gain.linearRampToValueAtTime(bodyLevel, start + 0.0009);
+        oscGain.gain.exponentialRampToValueAtTime(0.0001, start + decay);
+        osc.connect(oscGain).connect(mahjongBus);
+        osc.onended = () => {
+          osc.disconnect();
+          oscGain.disconnect();
+        };
+        osc.start(start);
+        osc.stop(start + decay + 0.008);
+      }
+    }
+
+    source.onended = () => {
+      source.disconnect();
+      impulseGain.disconnect();
+      for (const node of branchNodes) node.disconnect();
+    };
+    source.start(start, offset);
+    source.stop(start + ringTail);
+
+    if (noiseLevel > 0.0005) {
+      mahjongNoiseBurst(
+        start,
+        impulseDur * 2.4,
+        noiseLevel,
+        (options.noiseFreq ?? 3000) * pitchScale,
+        options.noiseQ ?? 1.5,
+        'bandpass',
+        0.0008,
+      );
+    }
+  }
+
+  function mahjongPluck(
+    midi: number,
+    start: number,
+    duration: number,
+    level: number,
+    options: { lowpass?: number; attack?: number } = {},
+  ) {
+    if (level <= 0.0001) return;
+    const buffer = ensureMahjongPluckBuffer();
+    const freq = hz(midi);
+    const rate = freq / mahjongPluckBaseHz;
+    const maxPlayable = Math.max(0.04, buffer.duration / rate - 0.008);
+    const actualDur = Math.max(0.04, Math.min(duration, maxPlayable));
+    const rise = Math.min(options.attack ?? 0.0025, actualDur * 0.15);
+    const mid = Math.max(rise + 0.005, actualDur * 0.55);
+
+    const source = audio.createBufferSource();
+    const filter = audio.createBiquadFilter();
+    const gain = audio.createGain();
+    source.buffer = buffer;
+    source.playbackRate.setValueAtTime(rate, start);
+    filter.type = 'lowpass';
+    filter.frequency.value = Math.min(
+      audio.sampleRate * 0.45,
+      options.lowpass ?? Math.min(5800, Math.max(1800, freq * 4.8)),
+    );
+    filter.Q.value = 0.7;
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(level, start + rise);
+    if (mid < actualDur - 0.005) {
+      gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, level * 0.45), start + mid);
+    }
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + actualDur);
+    source.connect(filter).connect(gain).connect(mahjongBus);
     source.onended = () => {
       source.disconnect();
       filter.disconnect();
       gain.disconnect();
     };
     source.start(start);
-    source.stop(start + Math.min(duration + 0.01, mahjongNoiseBuffer.duration));
+    source.stop(start + actualDur + 0.006);
   }
 
-  function playMahjong(kind: 'tile' | 'call' | 'riichi' | 'win' | 'draw') {
+  // Delicate wind-chime / bell upper partials (pure sine, zero glide) layered over plucks.
+  function mahjongBellOvertones(midi: number, start: number, duration: number, level: number) {
+    if (level <= 0.0001) return;
+    const base = hz(midi);
+    const nyquistLimit = audio.sampleRate * 0.45;
+    const partials = [
+      { mult: 2.0, durScale: 1.0, gainScale: 1.0 },
+      { mult: 2.756, durScale: 0.62, gainScale: 0.45 },
+    ];
+    for (const partial of partials) {
+      const freq = base * partial.mult;
+      if (freq >= nyquistLimit) continue;
+      const dur = duration * partial.durScale;
+      const amp = level * partial.gainScale * Math.min(1, 2400 / freq);
+      if (amp <= 0.0002) continue;
+      const osc = audio.createOscillator();
+      const gain = audio.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0, start);
+      gain.gain.linearRampToValueAtTime(amp, start + 0.002);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+      osc.connect(gain).connect(mahjongBus);
+      osc.onended = () => {
+        osc.disconnect();
+        gain.disconnect();
+      };
+      osc.start(start);
+      osc.stop(start + dur + 0.008);
+    }
+  }
+
+  // Clean, tight acoustic taiko strike: pure sine 150Hz -> 72Hz in 42ms, 170ms clean decay.
+  function mahjongTaikoHit(start: number, level: number) {
+    if (level <= 0.0001) return;
+    const osc = audio.createOscillator();
+    const gain = audio.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(150, start);
+    osc.frequency.exponentialRampToValueAtTime(72, start + 0.042);
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(level, start + 0.002);
+    gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, level * 0.42), start + 0.048);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.17);
+    osc.connect(gain).connect(mahjongBus);
+    osc.onended = () => {
+      osc.disconnect();
+      gain.disconnect();
+    };
+    osc.start(start);
+    osc.stop(start + 0.18);
+  }
+
+  function playMahjong(kind: MahjongSfxKind) {
     if (!effectsAudible()) return;
     const now = audio.currentTime;
+
+    if (kind === 'select') {
+      // Crisp, light fingertip tap on an ivory mahjong tile (~35ms).
+      modalHit(now, [
+        { freq: 2300, q: 14, gain: 0.14, decay: 0.022 },
+        { freq: 4200, q: 10, gain: 0.09, decay: 0.015 },
+      ], 0.035, { impulseDur: 0.002, noiseFreq: 3400, noiseQ: 1.8 });
+      return;
+    }
+
+    if (kind === 'drawTile') {
+      // Soft felt brush (15ms @ 1600Hz) + delicate tile contact (3200Hz, ~55ms).
+      mahjongNoiseBurst(now, 0.018, 0.09, 1600 * mahjongJitter(0.035), 1.6, 'bandpass', 0.004);
+      modalHit(now + 0.016, [
+        { freq: 1950, q: 12, gain: 0.11, decay: 0.022 },
+        { freq: 3200, q: 14, gain: 0.14, decay: 0.018 },
+      ], 0.03, { impulseDur: 0.0022, noiseFreq: 2800, noiseQ: 1.6 });
+      return;
+    }
+
     if (kind === 'tile') {
-      // Crisp ivory-on-felt tile clack (~45ms): high-mid noise burst + woody 900Hz->380Hz pop.
-      mahjongNoise(now, 0.028, 0.22, 2400, 1.8);
-      mahjongTone('triangle', 900, 380, now, 0.045, 0.26, 0.002);
-      mahjongTone('sine', 2100, 1400, now, 0.022, 0.07, 0.001);
+      // Authentic mahjong tile clack on felt wood table (~65ms): 3 ceramic modes + 14ms 460Hz felt thud.
+      modalHit(now, [
+        { freq: 460, q: 2.5, gain: 0.14, decay: 0.015 },
+        { freq: 1380, q: 14, gain: 0.30, decay: 0.032 },
+        { freq: 2750, q: 18, gain: 0.28, decay: 0.024 },
+        { freq: 4850, q: 12, gain: 0.18, decay: 0.016 },
+      ], 0.10, { impulseDur: 0.003, noiseFreq: 3100, noiseQ: 1.5 });
+      mahjongNoiseBurst(now, 0.014, 0.22, 460 * mahjongJitter(0.035), 2.5, 'bandpass', 0.0012);
       return;
     }
+
     if (kind === 'call') {
-      // Assertive two-tone wooden/bamboo snap for pon/chi/kan/kita (~90ms).
-      mahjongNoise(now, 0.022, 0.2, 2800, 2.0);
-      mahjongTone('triangle', 760, 440, now, 0.042, 0.26, 0.002);
-      mahjongNoise(now + 0.042, 0.024, 0.22, 3200, 2.2);
-      mahjongTone('triangle', 1120, 680, now + 0.042, 0.048, 0.3, 0.002);
+      // Decisive two-beat hardwood hyoshigi clapper + ceramic snap (46ms spacing, ~140ms).
+      modalHit(now, [
+        { freq: 880, q: 11, gain: 0.24, decay: 0.034 },
+        { freq: 1860, q: 16, gain: 0.30, decay: 0.028 },
+        { freq: 3450, q: 14, gain: 0.20, decay: 0.018 },
+      ], 0.11, { impulseDur: 0.003, noiseFreq: 2600, noiseQ: 1.6 });
+      modalHit(now + 0.046, [
+        { freq: 1080, q: 12, gain: 0.26, decay: 0.040 },
+        { freq: 2280, q: 18, gain: 0.34, decay: 0.034 },
+        { freq: 4150, q: 15, gain: 0.24, decay: 0.022 },
+      ], 0.13, { impulseDur: 0.0032, noiseFreq: 3200, noiseQ: 1.7 });
       return;
     }
+
     if (kind === 'riichi') {
-      // Dramatic crisp clink + rising fifth chime E5 -> B5 (~260ms).
-      mahjongNoise(now, 0.022, 0.18, 3600, 2.5);
-      mahjongTone('sine', 2800, 2200, now, 0.035, 0.1, 0.001);
-      const e5 = hz(76);
-      const b5 = hz(83);
-      mahjongTone('sine', e5, e5, now + 0.015, 0.14, 0.24, 0.003);
-      mahjongTone('triangle', e5 * 2, e5 * 2, now + 0.015, 0.09, 0.06, 0.002);
-      mahjongTone('sine', b5, b5, now + 0.08, 0.18, 0.28, 0.003);
-      mahjongTone('triangle', b5 * 2, b5 * 2, now + 0.08, 0.12, 0.07, 0.002);
+      // Sideways tile drop + riichi stick tap (+35ms) + pure-fifth koto/wind-chime E5 -> B5 (~520ms).
+      modalHit(now, [
+        { freq: 1380, q: 14, gain: 0.28, decay: 0.028 },
+        { freq: 2750, q: 18, gain: 0.26, decay: 0.022 },
+        { freq: 4850, q: 12, gain: 0.16, decay: 0.015 },
+      ], 0.10, { impulseDur: 0.003, noiseFreq: 3000, noiseQ: 1.5 });
+      mahjongNoiseBurst(now, 0.014, 0.20, 460 * mahjongJitter(0.035), 2.5, 'bandpass', 0.0012);
+      modalHit(now + 0.035, [
+        { freq: 2450, q: 16, gain: 0.22, decay: 0.026 },
+        { freq: 4600, q: 15, gain: 0.20, decay: 0.018 },
+      ], 0.06, { impulseDur: 0.0022, noiseFreq: 3800, noiseQ: 1.8 });
+      mahjongPluck(76, now + 0.058, 0.34, 0.28, { lowpass: 4400 });
+      mahjongBellOvertones(76, now + 0.058, 0.28, 0.045);
+      mahjongPluck(83, now + 0.148, 0.37, 0.32, { lowpass: 5200 });
+      mahjongBellOvertones(83, now + 0.148, 0.36, 0.055);
       return;
     }
+
+    if (kind === 'dealIn') {
+      // Clean punchy taiko impact + firework burst + 4 crisp staggered spark crackles (~460ms).
+      mahjongNoiseBurst(now, 0.024, 0.34, 1800, 1.1, 'bandpass', 0.001);
+      mahjongNoiseBurst(now, 0.028, 0.26, 5200, 1.2, 'highpass', 0.001);
+      modalHit(now, [
+        { freq: 1180, q: 10, gain: 0.22, decay: 0.024 },
+        { freq: 2950, q: 12, gain: 0.20, decay: 0.018 },
+      ], 0.08, { impulseDur: 0.003, noiseFreq: 3600, noiseQ: 1.2 });
+      mahjongTaikoHit(now, 0.42);
+      const sparks = [
+        { delay: 0.045, freq: 4100, dur: 0.032, level: 0.22, q: 1.8 },
+        { delay: 0.095, freq: 5600, dur: 0.028, level: 0.19, q: 2.0 },
+        { delay: 0.150, freq: 4700, dur: 0.036, level: 0.17, q: 1.9 },
+        { delay: 0.220, freq: 6100, dur: 0.042, level: 0.14, q: 1.7 },
+      ];
+      for (const spark of sparks) {
+        const f = spark.freq * mahjongJitter(0.035);
+        mahjongNoiseBurst(now + spark.delay, spark.dur, spark.level, f, spark.q, 'bandpass', 0.001);
+        mahjongNoiseBurst(now + spark.delay + 0.004, spark.dur * 0.7, spark.level * 0.55, Math.min(6200, f * 1.15), 1.0, 'highpass', 0.001);
+      }
+      mahjongNoiseBurst(now + 0.26, 0.16, 0.055, 4400, 1.1, 'highpass', 0.015);
+      return;
+    }
+
     if (kind === 'win') {
-      // Warm pentatonic celebratory chord arpeggio C5 -> E5 -> G5 -> C6 (~420ms).
+      // Warm pentatonic guzheng arpeggio C5 -> D5 -> E5 -> G5 -> C6 + soft tonic chord overlay (~780ms).
       const notes = [
-        { midi: 72, delay: 0, duration: 0.26, level: 0.22 },
-        { midi: 76, delay: 0.07, duration: 0.25, level: 0.22 },
-        { midi: 79, delay: 0.14, duration: 0.24, level: 0.24 },
-        { midi: 84, delay: 0.21, duration: 0.21, level: 0.28 },
+        { midi: 72, delay: 0.000, duration: 0.42, level: 0.24 },
+        { midi: 74, delay: 0.060, duration: 0.40, level: 0.24 },
+        { midi: 76, delay: 0.122, duration: 0.40, level: 0.25 },
+        { midi: 79, delay: 0.188, duration: 0.42, level: 0.27 },
+        { midi: 84, delay: 0.258, duration: 0.48, level: 0.31 },
       ];
       for (const item of notes) {
-        const pitch = hz(item.midi);
-        mahjongTone('sine', pitch, pitch, now + item.delay, item.duration, item.level, 0.004);
-        mahjongTone('triangle', pitch * 2, pitch * 2, now + item.delay, item.duration * 0.55, item.level * 0.2, 0.003, 3600);
+        mahjongPluck(item.midi, now + item.delay, item.duration, item.level);
       }
+      mahjongPluck(76, now + 0.272, 0.46, 0.12, { lowpass: 3400 });
+      mahjongPluck(79, now + 0.284, 0.46, 0.14, { lowpass: 3800 });
+      mahjongBellOvertones(84, now + 0.258, 0.48, 0.04);
       return;
     }
-    // 'draw': soft descending muted two-note chime G4 -> D4 (~220ms).
-    const g4 = hz(67);
-    const d4 = hz(62);
-    mahjongTone('triangle', g4, g4, now, 0.11, 0.18, 0.005, 1100);
-    mahjongTone('triangle', d4, d4, now + 0.08, 0.14, 0.16, 0.005, 900);
+
+    if (kind === 'scoreFlow') {
+      // 4 cascading tenbo/ceramic-bead micro-taps (52ms spacing, rising pitch) + bright G5 pluck (~320ms).
+      const beads = [1900, 2300, 2750, 3200];
+      for (let i = 0; i < beads.length; i += 1) {
+        const freq = beads[i];
+        modalHit(now + i * 0.052, [
+          { freq, q: 16, gain: 0.17 + i * 0.015, decay: 0.020 },
+          { freq: freq * 1.78, q: 14, gain: 0.10, decay: 0.014 },
+        ], 0.035, { jitter: 0.02, impulseDur: 0.0022, noiseFreq: freq * 1.35, noiseQ: 1.8 });
+      }
+      mahjongPluck(79, now + 0.185, 0.16, 0.20, { lowpass: 4600 });
+      return;
+    }
+
+    if (kind === 'matchEnd') {
+      // Grand ascending pentatonic guzheng flourish C5 -> E5 -> G5 -> A5 -> C6 -> E6 + wind-chime shimmer (~950ms).
+      const notes = [
+        { midi: 72, delay: 0.000, duration: 0.48, level: 0.24 },
+        { midi: 76, delay: 0.072, duration: 0.46, level: 0.24 },
+        { midi: 79, delay: 0.144, duration: 0.46, level: 0.25 },
+        { midi: 81, delay: 0.218, duration: 0.46, level: 0.26 },
+        { midi: 84, delay: 0.296, duration: 0.48, level: 0.30 },
+        { midi: 88, delay: 0.382, duration: 0.40, level: 0.30 },
+      ];
+      for (const item of notes) {
+        mahjongPluck(item.midi, now + item.delay, item.duration, item.level);
+      }
+      mahjongPluck(72, now + 0.382, 0.52, 0.16, { lowpass: 2800 });
+      mahjongPluck(79, now + 0.394, 0.50, 0.14, { lowpass: 3600 });
+      mahjongBellOvertones(84, now + 0.296, 0.48, 0.04);
+      mahjongBellOvertones(88, now + 0.382, 0.55, 0.06);
+      return;
+    }
+
+    // 'draw': restrained wooden-fish knock + soft low-passed descending guzheng G4 -> D4 (~480ms).
+    modalHit(now, [
+      { freq: 640, q: 12, gain: 0.22, decay: 0.048 },
+      { freq: 1260, q: 14, gain: 0.14, decay: 0.032 },
+    ], 0.04, { impulseDur: 0.0032, noiseFreq: 1400, noiseQ: 2.0 });
+    mahjongPluck(67, now + 0.042, 0.30, 0.20, { lowpass: 1850 });
+    mahjongPluck(62, now + 0.165, 0.31, 0.19, { lowpass: 1450 });
   }
 
   // Dialogue typing: a rounded "du" per beat. A low triangle tone, softened by a
@@ -520,6 +864,13 @@ export function createFarmAudio() {
           const limiter = audio.createWaveShaper();
           limiter.curve = musicLimitCurve();
           musicBus.connect(limiterInput).connect(limiter).connect(audio.destination);
+          mahjongBus = audio.createGain();
+          mahjongBus.gain.value = mahjongGainMultiplier;
+          const mahjongLimiterInput = audio.createGain();
+          mahjongLimiterInput.gain.value = 1 / musicLimitRange;
+          const mahjongLimiter = audio.createWaveShaper();
+          mahjongLimiter.curve = musicLimitCurve();
+          mahjongBus.connect(mahjongLimiterInput).connect(mahjongLimiter).connect(effectsBus);
           effectsBus.connect(audio.destination);
           audio.addEventListener('statechange', () => {
             if (!effectsAudible()) stopReward();

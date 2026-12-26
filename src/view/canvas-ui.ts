@@ -927,7 +927,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (manorAvatarCache.loadingKey !== key) {
       const reqId = ++manorAvatarCache.requestId;
       manorAvatarCache.loadingKey = key;
-      void createManorOwnerAvatarTexture(safe, 'smile', 128).then((created) => {
+      void createManorOwnerAvatarTexture(safe, 'smile', 192).then((created) => {
         if (manorAvatarCache.requestId !== reqId || root.destroyed) {
           created.destroy();
           return;
@@ -9608,6 +9608,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   function drawManorInfoBlock(parent, content, coinX, insetTop, { right: menuRight, showDevelopment }, interactive = true) {
     const isPortrait = frame.width <= frame.height;
+    const hudScale = !isPortrait && frame.width > 1600 ? 1.5 : 1;
     const x = coinX;
     const y = insetTop + 4;
 
@@ -9616,14 +9617,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         inkGraphics()
           .roundRect(px, py, pw, ph, Math.round(ph * 0.42))
           .fill(0xf9e8c2)
-          .stroke({ color: 0xdec08a, width: 1.0 }),
+          .stroke({ color: 0xdec08a, width: 1.0 * hudScale }),
       );
-      const baseIconSize = Math.max(11, Math.round(ph * 0.66));
-      const pillPadX = ph <= 19 ? 2.5 : 3.5;
-      const pillGap = ph <= 19 ? 2 : 2.5;
+      const baseIconSize = Math.max(Math.round(11 * hudScale), Math.round(ph * 0.66));
+      const pillPadX = (ph <= 19 * hudScale ? 2.5 : 3.5) * hudScale;
+      const pillGap = (ph <= 19 * hudScale ? 2 : 2.5) * hudScale;
       const visIconW = Math.round(baseIconSize);
       const drawIconSize = Math.round(baseIconSize * iconScale);
-      const maxTextW = Math.max(14, pw - pillPadX * 2 - visIconW - pillGap);
+      const maxTextW = Math.max(Math.round(14 * hudScale), pw - pillPadX * 2 - visIconW - pillGap);
       const label = compactLabel(parent, value, px + pillPadX + visIconW + pillGap, py, maxTextW, {
         size: fontSize, weight: '850', color: 0x4a2f1b, strictFit: true,
       });
@@ -9634,18 +9635,18 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       const pillCenterY = py + ph / 2;
       drawImage(parent, icon, iconCenterX - drawIconSize / 2, pillCenterY - drawIconSize / 2, drawIconSize, drawIconSize);
       label.x = startX + visIconW + pillGap;
-      label.y = pillCenterY - label.height / 2 - Math.max(0.7, actualFontSize * 0.09);
+      label.y = pillCenterY - label.height / 2 - Math.max(0.7 * hudScale, actualFontSize * 0.09);
     };
 
     const drawRivet = (cx: number, cy: number, r: number) => {
       parent.addChild(
         inkGraphics()
-          .circle(cx, cy + 0.5, r + 0.5)
+          .circle(cx, cy + 0.5 * hudScale, r + 0.5 * hudScale)
           .fill({ color: 0x5c3a14, alpha: 0.45 })
           .circle(cx, cy, r)
           .fill(0xd9a23b)
-          .stroke({ color: 0x7c4e18, width: 0.75 })
-          .circle(cx - r * 0.3, cy - r * 0.3, Math.max(0.5, r * 0.34))
+          .stroke({ color: 0x7c4e18, width: 0.75 * hudScale })
+          .circle(cx - r * 0.3, cy - r * 0.3, Math.max(0.5 * hudScale, r * 0.34))
           .fill({ color: 0xfff3c4, alpha: 0.9 }),
       );
     };
@@ -9779,76 +9780,77 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       const fh = Math.round(fw * 147 / 128);
       drawImage(parent, 'hud-flourish', plaqueX + plaqueW - fw - 3, plaqueY + plaqueH - fh - 3, fw, fh);
     } else {
-      const room = Math.max(196, menuRight - coinX - 46 - (showDevelopment ? 49 : 0));
-      const w = Math.max(210, Math.min(244, room - 4));
-      const medW = 64;
+      const s = hudScale;
+      const room = Math.max(Math.round(196 * s), menuRight - coinX - 46 - (showDevelopment ? 49 : 0));
+      const w = Math.max(Math.round(210 * s), Math.min(Math.round(244 * s), room - Math.round(4 * s)));
+      const medW = Math.round(64 * s);
       const medH = Math.round(medW * 260 / 256);
       const upperPlaqueX = x + Math.round(medW * 0.52);
-      const upperPlaqueY = y + 5;
-      const upperPlaqueH = 58;
-      const upperPlaqueW = Math.max(118, w - (upperPlaqueX - x));
-      const lowerPlaqueX = x + 3;
-      const lowerPlaqueY = upperPlaqueY + upperPlaqueH - 4;
-      const lowerPlaqueW = w - 3;
-      const lowerPlaqueH = 36;
+      const upperPlaqueY = y + Math.round(5 * s);
+      const upperPlaqueH = Math.round(58 * s);
+      const upperPlaqueW = Math.max(Math.round(118 * s), w - (upperPlaqueX - x));
+      const lowerPlaqueX = x + Math.round(3 * s);
+      const lowerPlaqueY = upperPlaqueY + upperPlaqueH - Math.round(4 * s);
+      const lowerPlaqueW = w - Math.round(3 * s);
+      const lowerPlaqueH = Math.round(36 * s);
       totalW = Math.max(w, (upperPlaqueX - x) + upperPlaqueW, (lowerPlaqueX - x) + lowerPlaqueW);
       totalH = (lowerPlaqueY - y) + lowerPlaqueH;
 
       hitSurface = interactive
-        ? inkGraphics().roundRect(x, y, totalW, totalH, 14).fill({ color: 0x000000, alpha: 0.001 })
+        ? inkGraphics().roundRect(x, y, totalW, totalH, Math.round(14 * s)).fill({ color: 0x000000, alpha: 0.001 })
         : undefined;
       if (hitSurface) {
         hitSurface.label = 'estate-manor-info';
         parent.addChild(hitSurface);
       }
 
-      drawNineSlice(parent, 'hud-plaque', lowerPlaqueX, lowerPlaqueY, lowerPlaqueW, lowerPlaqueH, 28, 9);
-      drawNineSlice(parent, 'hud-plaque', upperPlaqueX, upperPlaqueY, upperPlaqueW, upperPlaqueH, 28, 10);
+      drawNineSlice(parent, 'hud-plaque', lowerPlaqueX, lowerPlaqueY, lowerPlaqueW, lowerPlaqueH, 28, Math.round(9 * s));
+      drawNineSlice(parent, 'hud-plaque', upperPlaqueX, upperPlaqueY, upperPlaqueW, upperPlaqueH, 28, Math.round(10 * s));
 
-      const idX = x + medW + 4;
-      const idW = Math.max(66, upperPlaqueX + upperPlaqueW - idX - 10);
-      const estateRowY = upperPlaqueY + 10;
-      const estateRowH = 19;
-      const estateIconSize = 16;
-      const idTextX = idX + estateIconSize + 4;
-      const idTextW = Math.max(32, idW - estateIconSize - 4);
+      const idX = x + medW + Math.round(4 * s);
+      const idW = Math.max(Math.round(66 * s), upperPlaqueX + upperPlaqueW - idX - Math.round(10 * s));
+      const estateRowY = upperPlaqueY + Math.round(10 * s);
+      const estateRowH = Math.round(19 * s);
+      const estateIconSize = Math.round(16 * s);
+      const idTextX = idX + estateIconSize + Math.round(4 * s);
+      const idTextW = Math.max(Math.round(32 * s), idW - estateIconSize - Math.round(4 * s));
       const estateName = content.manorProfile?.estateName || t('manorProfile.defaultEstateName');
-      drawImage(parent, 'owner-estate', idX, estateRowY + (estateRowH - estateIconSize) / 2 - 0.5, estateIconSize, estateIconSize);
+      drawImage(parent, 'owner-estate', idX, estateRowY + (estateRowH - estateIconSize) / 2 - 0.5 * s, estateIconSize, estateIconSize);
       const estateNode = textNode(parent, estateName, idTextX, estateRowY, idTextW, {
-        size: 13.5, weight: '850', color: 0x3a2410, wrap: false,
+        size: 13.5 * s, weight: '850', color: 0x3a2410, wrap: false,
       });
-      estateNode.y = estateRowY + (estateRowH - estateNode.height) / 2 - 0.5;
+      estateNode.y = estateRowY + (estateRowH - estateNode.height) / 2 - 0.5 * s;
 
-      const ownerRowY = upperPlaqueY + 31;
-      const ownerRowH = 18;
-      const ownerIconSize = 15;
+      const ownerRowY = upperPlaqueY + Math.round(31 * s);
+      const ownerRowH = Math.round(18 * s);
+      const ownerIconSize = Math.round(15 * s);
       const ownerName = content.manorProfile?.ownerName || t('manorProfile.defaultOwnerName');
       drawImage(parent, 'owner-person', idX + (estateIconSize - ownerIconSize) / 2, ownerRowY + (ownerRowH - ownerIconSize) / 2, ownerIconSize, ownerIconSize);
       const ownerNode = textNode(parent, ownerName, idTextX, ownerRowY, idTextW, {
-        size: 12, weight: '750', color: 0x6f5338, wrap: false,
+        size: 12 * s, weight: '750', color: 0x6f5338, wrap: false,
       });
-      ownerNode.y = ownerRowY + (ownerRowH - ownerNode.height) / 2 - 0.5;
+      ownerNode.y = ownerRowY + (ownerRowH - ownerNode.height) / 2 - 0.5 * s;
 
-      drawRivet(upperPlaqueX + upperPlaqueW - 10, upperPlaqueY + 10, 2.0);
+      drawRivet(upperPlaqueX + upperPlaqueW - 10 * s, upperPlaqueY + 10 * s, 2.0 * s);
 
-      const trayX = lowerPlaqueX + 8;
-      const trayW = lowerPlaqueW - 26;
-      const trayY = lowerPlaqueY + 7;
-      const trayH = lowerPlaqueH - 13;
-      const gap = 3;
+      const trayX = lowerPlaqueX + Math.round(8 * s);
+      const trayW = lowerPlaqueW - Math.round(26 * s);
+      const trayY = lowerPlaqueY + Math.round(7 * s);
+      const trayH = lowerPlaqueH - Math.round(13 * s);
+      const gap = Math.round(3 * s);
       const availPillW = trayW - gap * 2;
       const coinPillW = Math.round(availPillW * 0.38);
       const capPillW = Math.round(availPillW * 0.31);
-      const shellPillW = Math.max(30, availPillW - coinPillW - capPillW);
-      drawCurrencyPill(trayX, trayY, coinPillW, trayH, 'coin', content.coins, 1.0, 12.5);
-      drawCurrencyPill(trayX + coinPillW + gap, trayY, capPillW, trayH, 'time-capsule', content.capsules ?? 0n, 1.20, 12.5);
-      drawCurrencyPill(trayX + coinPillW + gap + capPillW + gap, trayY, shellPillW, trayH, 'decoration-shell', content.decorationShells ?? 0n, 1.0, 12.5);
+      const shellPillW = Math.max(Math.round(30 * s), availPillW - coinPillW - capPillW);
+      drawCurrencyPill(trayX, trayY, coinPillW, trayH, 'coin', content.coins, 1.0, 12.5 * s);
+      drawCurrencyPill(trayX + coinPillW + gap, trayY, capPillW, trayH, 'time-capsule', content.capsules ?? 0n, 1.20, 12.5 * s);
+      drawCurrencyPill(trayX + coinPillW + gap + capPillW + gap, trayY, shellPillW, trayH, 'decoration-shell', content.decorationShells ?? 0n, 1.0, 12.5 * s);
 
       drawMedallion(medW, medH);
 
-      const fw = 19;
+      const fw = Math.round(19 * s);
       const fh = Math.round(fw * 147 / 128);
-      drawImage(parent, 'hud-flourish', lowerPlaqueX + lowerPlaqueW - fw - 3.5, lowerPlaqueY + lowerPlaqueH - fh - 3.5, fw, fh);
+      drawImage(parent, 'hud-flourish', lowerPlaqueX + lowerPlaqueW - fw - 3.5 * s, lowerPlaqueY + lowerPlaqueH - fh - 3.5 * s, fw, fh);
     }
 
     if (interactive && hitSurface && !waiting && !intro && !navigationMenu && !isHouseCourseLockedNow()) {

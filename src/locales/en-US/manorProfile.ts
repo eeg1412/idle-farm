@@ -45,6 +45,8 @@ export default {
   confirmFirst: 'Confirm & Start Manor',
   // 用途：二次编辑底部保存按钮（按钮宽 248px，17px 字）｜上限：全角 14／半角 26
   confirmEdit: 'Save Profile',
+  // 用途：竖屏庄园编辑页右上角保存按钮（按钮宽 68px，15px 字）｜上限：全角 4／半角 8
+  saveShort: 'Save',
   // 用途：二次编辑保存成功后的 Toast 提示（宽 226px，15px 字）｜上限：全角 15／半角 27
   savedToast: 'Manor profile saved',
   // 用途：保存失败时的提示（宽 226px，15px 字）｜上限：全角 15／半角 27

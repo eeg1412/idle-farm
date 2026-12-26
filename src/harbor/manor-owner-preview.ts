@@ -50,14 +50,16 @@ export function createManorOwnerStage(
   })
   const texture = new Texture({ source })
 
-  // Warm harbor-matched LEGO ABS lighting (no flat frontal washout).
+  // Balanced natural LEGO ABS lighting with gentle frontal fill and crisp rim.
   const stage = new T.Scene()
-  const key = new T.DirectionalLight(0xfff1d6, 2.05)
-  key.position.set(-5.5, 9.0, 5.5)
-  const rim = new T.DirectionalLight(0xc8e7ff, 0.85)
-  rim.position.set(4.5, 5.5, -5.0)
-  const hemi = new T.HemisphereLight(0xfff9ee, 0x9aa47e, 1.15)
-  stage.add(key, rim, hemi)
+  const key = new T.DirectionalLight(0xfff5e2, 2.05)
+  key.position.set(-4.2, 8.0, 7.2)
+  const fill = new T.DirectionalLight(0xffffff, 0.55)
+  fill.position.set(4.5, 4.2, 6.5)
+  const rim = new T.DirectionalLight(0xcce8ff, 0.80)
+  rim.position.set(4.2, 5.5, -5.0)
+  const hemi = new T.HemisphereLight(0xfffbf2, 0xb2b298, 1.30)
+  stage.add(key, fill, rim, hemi)
 
   const camera = new T.PerspectiveCamera(CAMERA_FOV, width / height, 0.1, 40)
   const savedClear = new T.Color()

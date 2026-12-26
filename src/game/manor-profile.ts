@@ -65,10 +65,10 @@ export function defaultManorAppearance(): ManorOwnerAppearance {
   };
 }
 
-export function newManorProfile(): ManorProfile {
+export function newManorProfile(rng: () => number = Math.random): ManorProfile {
   return {
     completed: false,
-    appearance: defaultManorAppearance(),
+    appearance: randomManorAppearance(rng),
   };
 }
 

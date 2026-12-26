@@ -131,6 +131,8 @@ const STAGE_BG_GRADIENTS: Record<string, readonly [string, string, string]> = {
 
 const STAGE_3D_IDLE_INTERVAL_MS = 40;
 const ERROR_TIP_MS = 1800;
+const FOOT_2D_BOTTOM_FRAC = 0.971;
+const FOOT_3D_BOTTOM_FRAC = 0.925;
 
 function clamp(value: number, low: number, high: number): number {
   return Math.max(low, Math.min(high, value));
@@ -198,7 +200,7 @@ export function createManorProfileModal({
   let draftEstateName: string | undefined;
   let draftAppearance: ManorOwnerAppearance = sanitizeManorAppearance(undefined);
   let expression: ManorExpressionId = 'smile';
-  let activeCategory: ManorProfileCategory = 'outfit';
+  let activeCategory: ManorProfileCategory = 'body';
 
   // 2D composited full-body preview cache (key includes target pixel bucket for smooth anti-aliased scaling)
   let full2DCache: { key: string; texture: Texture; destroy: () => void } | undefined;
@@ -231,7 +233,7 @@ export function createManorProfileModal({
   // Scrollable thumbnail grid state
   let cardContainer: Container | undefined;
   let stageGradient: FillGradient | undefined;
-  let stageBgMount: { sprite: Sprite; sx: number; sy: number; sw: number; sh: number } | undefined;
+  let stageBgMount: { sprite: Sprite; sx: number; sy: number; sw: number; sh: number; anchorX?: number } | undefined;
   let stageBgVariant: string | undefined;
   let stageBgRequestId = 0;
   let stageRainUpdate: ((now: number, amount: number) => boolean) | undefined;
@@ -243,6 +245,24 @@ export function createManorProfileModal({
   let gridThumbTrack: { y: number; range: number } | undefined;
   let gridDrag: { pointerId: number; startY: number; startScroll: number; moved: boolean } | null = null;
   let gridBlockTap = false;
+
+  // Portrait edit horizontal category tabs scroll state
+  let tabScrollX = 0;
+  let tabMaxScrollX = 0;
+  let tabRect: Rectangle | undefined;
+  let tabBody: Container | undefined;
+  let tabDrag: { pointerId: number; startX: number; startScroll: number; moved: boolean } | null = null;
+  let tabBlockTap = false;
+  let ensureActiveTabVisible = false;
+
+  // Portrait edit horizontal item card strip scroll state
+  let stripScrollX = 0;
+  let stripMaxScrollX = 0;
+  let stripRect: Rectangle | undefined;
+  let stripBody: Container | undefined;
+  let stripDrag: { pointerId: number; startX: number; startScroll: number; moved: boolean } | null = null;
+  let stripBlockTap = false;
+  let ensureSelectedStripVisible = false;
 
   // Inline error tip (save failed)
   let errorTip: { message: string; started: number } | undefined;
@@ -283,6 +303,12 @@ export function createManorProfileModal({
     gridBody = undefined;
     gridThumb = undefined;
     gridThumbTrack = undefined;
+    tabRect = undefined;
+    tabBody = undefined;
+    tabMaxScrollX = 0;
+    stripRect = undefined;
+    stripBody = undefined;
+    stripMaxScrollX = 0;
     errorTipNode = undefined;
     stage3DVisibleInDraw = false;
     for (const child of layer.removeChildren()) {
@@ -474,6 +500,22 @@ export function createManorProfileModal({
     markDirty();
   }
 
+  function applyTabScroll(nextScroll: number) {
+    tabScrollX = clamp(nextScroll, 0, tabMaxScrollX);
+    if (tabBody && !tabBody.destroyed) {
+      tabBody.x = -tabScrollX;
+    }
+    markDirty();
+  }
+
+  function applyStripScroll(nextScroll: number) {
+    stripScrollX = clamp(nextScroll, 0, stripMaxScrollX);
+    if (stripBody && !stripBody.destroyed) {
+      stripBody.x = -stripScrollX;
+    }
+    markDirty();
+  }
+
   function mountAssetSprite(
     parent: Container,
     relPath: string,
@@ -588,7 +630,7 @@ export function createManorProfileModal({
   }
 
   function applyStageBgTexture(
-    mount: { sprite: Sprite; sx: number; sy: number; sw: number; sh: number },
+    mount: { sprite: Sprite; sx: number; sy: number; sw: number; sh: number; anchorX?: number },
     tex: Texture,
   ) {
     if (!tex || tex.destroyed || mount.sprite.destroyed) return;
@@ -601,7 +643,7 @@ export function createManorProfileModal({
     mount.sprite.texture = tex;
     mount.sprite.scale.set(coverScale);
     mount.sprite.position.set(
-      mount.sx + (mount.sw - dw) * 0.5,
+      mount.sx + (mount.sw - dw) * (mount.anchorX ?? 0.5),
       mount.sy + (mount.sh - dh) * 0.82,
     );
     mount.sprite.visible = true;
@@ -749,12 +791,14 @@ export function createManorProfileModal({
     const portraitBottom = box.y + box.height;
 
     const miniH = landscape
-      ? Math.max(48, Math.min(100, Math.round(portraitH * 0.24)))
-      : Math.max(44, Math.min(62, Math.round(portraitH * 0.27)));
-    const miniW = Math.max(36, Math.round(miniH * 0.80));
-    const desiredMiniX = Math.round(portraitCx + portraitW * 0.26);
+      ? clamp(Math.round(portraitH * 0.36), 72, 150)
+      : clamp(Math.round(portraitH * 0.405), 66, 93);
+    const miniW = Math.max(48, Math.round(miniH * 0.80));
+    const desiredMiniX = Math.round(portraitCx + portraitW * 0.24);
     const miniX = clamp(desiredMiniX, sx + 6, sx + sw - miniW - 6);
-    const miniY = clamp(Math.round(portraitBottom - miniH + 2), sy + 6, sy + sh - miniH - 4);
+    const foot2DY = portraitBottom - portraitH * (1 - FOOT_2D_BOTTOM_FRAC);
+    const desiredMiniY = Math.round(foot2DY - miniH * FOOT_3D_BOTTOM_FRAC);
+    const miniY = clamp(desiredMiniY, sy + 6, sy + sh - miniH - 2);
 
     const stageInst = syncStage3D(miniW, miniH);
     if (stageInst) {
@@ -1305,8 +1349,16 @@ export function createManorProfileModal({
     reset2DView();
     gridDrag = null;
     gridBlockTap = false;
-    activeCategory = 'outfit';
+    tabDrag = null;
+    tabBlockTap = false;
+    stripDrag = null;
+    stripBlockTap = false;
+    activeCategory = 'body';
     gridScroll = 0;
+    tabScrollX = 0;
+    stripScrollX = 0;
+    ensureActiveTabVisible = true;
+    ensureSelectedStripVisible = true;
     mode = 'edit';
     draw();
   }
@@ -1321,6 +1373,10 @@ export function createManorProfileModal({
     reset2DView();
     gridDrag = null;
     gridBlockTap = false;
+    tabDrag = null;
+    tabBlockTap = false;
+    stripDrag = null;
+    stripBlockTap = false;
     mode = 'detail';
     draw();
   }
@@ -1707,12 +1763,736 @@ export function createManorProfileModal({
       reset2DView();
       gridDrag = null;
       gridBlockTap = false;
+      tabDrag = null;
+      tabBlockTap = false;
+      stripDrag = null;
+      stripBlockTap = false;
       mode = 'detail';
       draw();
       return;
     }
     errorTip = { message: t('manorProfile.saveFailed'), started: performance.now() };
     draw();
+  }
+
+  function drawPortraitEditModal(
+    width: number,
+    height: number,
+    inset: { top: number; bottom: number; left: number; right: number },
+  ) {
+    const card = layer.addChild(new Container({ label: 'manor-profile-card' }));
+    card.position.set(0, 0);
+    cardContainer = card;
+
+    const sidePad = clamp(Math.round(width * 0.032), 10, 16);
+    const usableH = Math.max(280, height - inset.top - inset.bottom);
+
+    // Bottom warm-cream dock dimensions (roughly 21%-24% of viewport height including inset.bottom)
+    const padTop = clamp(Math.round(usableH * 0.015), 11, 14);
+    const tabH = clamp(Math.round(width * 0.094), 34, 40);
+    const rowGap = clamp(Math.round(usableH * 0.015), 10, 14);
+    const padBottom = clamp(Math.round(usableH * 0.019), 12, 18);
+    const cardGap = clamp(Math.round(width * 0.023), 7, 11);
+    const baseCardW = Math.max(56, Math.floor((width - inset.left - sidePad - cardGap * 4) / 4.45));
+    const desiredCardH = clamp(Math.round(baseCardW * 1.28), 82, 124);
+    const badgeHeadroom = 7;
+    const maxCardH = Math.max(66, Math.round(usableH * 0.25) - padTop - tabH - rowGap - badgeHeadroom - padBottom);
+    const cardH = Math.min(desiredCardH, maxCardH);
+    const usableDockH = padTop + tabH + rowGap + badgeHeadroom + cardH + padBottom;
+    const dockH = usableDockH + inset.bottom;
+    const dockY = height - dockH;
+
+    // Top floating bar metrics (computed first so 2D portrait sits cleanly below topBarBottom)
+    const topY = inset.top + clamp(Math.round(height * 0.014), 8, 14);
+    const topBtnH = clamp(Math.round(width * 0.105), 36, 44);
+    const saveW = clamp(Math.round(width * 0.215), 68, 96);
+    const topBtnGap = 8;
+    const closeD = topBtnH;
+    const closeX = width - inset.right - sidePad - closeD;
+    const saveX = firstTime
+      ? width - inset.right - sidePad - saveW
+      : closeX - topBtnGap - saveW;
+    const rightGroupLeft = saveX;
+
+    const nameX = inset.left + sidePad;
+    const nameW = Math.max(136, rightGroupLeft - nameX - 10);
+    const nameRowH = clamp(Math.round(width * 0.078), 28, 34);
+    const namePadY = 4;
+    const nameCardH = nameRowH * 2 + namePadY * 2;
+    const topBarBottom = topY + nameCardH;
+
+    // 1. Full-bleed stage background layer clipped to [0, 0, width, dockY]
+    const currentVariant = getSceneVariant();
+    const [topStop, midStop, botStop] = STAGE_BG_GRADIENTS[currentVariant] ?? STAGE_BG_GRADIENTS.day;
+    stageGradient?.destroy();
+    const gradient = new FillGradient({
+      type: 'linear',
+      start: { x: 0, y: 0 },
+      end: { x: 0, y: 1 },
+      textureSpace: 'local',
+      colorStops: [
+        { offset: 0, color: topStop },
+        { offset: 0.65, color: midStop },
+        { offset: 1, color: botStop },
+      ],
+    });
+    stageGradient = gradient;
+    const bg = new Graphics();
+    bg.eventMode = 'none';
+    bg.rect(0, 0, width, dockY).fill(gradient);
+    card.addChild(bg);
+
+    const bgWrap = card.addChild(new Container({ label: 'manor-stage-bg-wrap' }));
+    bgWrap.eventMode = 'none';
+    const bgMask = new Graphics();
+    bgMask.eventMode = 'none';
+    bgMask.rect(0, 0, width, dockY).fill(0xffffff);
+    card.addChild(bgMask);
+    bgWrap.mask = bgMask;
+
+    const stageBgSprite = bgWrap.addChild(new Sprite({ texture: Texture.EMPTY, roundPixels: false, label: 'manor-stage-bg' }));
+    stageBgSprite.eventMode = 'none';
+    stageBgSprite.visible = false;
+    stageBgMount = { sprite: stageBgSprite, sx: 0, sy: 0, sw: width, sh: dockY, anchorX: 0.56 };
+    stageBgVariant = undefined;
+    syncStageBackground(currentVariant);
+
+    stageRainUpdate = mountSceneRain(bgWrap, { x: 0, y: 0, width, height: dockY });
+    stageRainUpdate(performance.now(), getRainAmount());
+
+    stageRect = new Rectangle(0, 0, width, dockY);
+    stage3DVisibleInDraw = true;
+
+    // 2. Full-body 2D portrait layer (clipped to the same stage mask)
+    const boxY = topBarBottom + 4;
+    const boxBottomPad = Math.round(clamp(dockY * 0.025, 10, 18));
+    const boxH = Math.max(180, dockY - boxY - boxBottomPad);
+    const boxW = Math.round(width * 0.84);
+    const boxX = Math.round((width - boxW) / 2);
+
+    const preview2DWrap = card.addChild(new Container({ label: 'manor-preview-2d-wrap' }));
+    preview2DWrap.eventMode = 'none';
+    preview2DWrap.mask = bgMask;
+
+    const sprite2D = preview2DWrap.addChild(new Sprite({ texture: Texture.EMPTY, roundPixels: false, label: 'manor-preview-2d' }));
+    sprite2D.eventMode = 'none';
+    sprite2D.visible = false;
+    const box = new Rectangle(boxX, boxY, boxW, boxH);
+    mounted2DSprite = { sprite: sprite2D, box };
+
+    const { keySuffix } = preview2DTargetSize(box.width, box.height);
+    const key2D = manorAppearanceKey(draftAppearance, expression) + keySuffix;
+    if (full2DCache?.key === key2D && !full2DCache.texture.destroyed) {
+      apply2DTransform(full2DCache.texture);
+    } else {
+      if (full2DCache && !full2DCache.texture.destroyed) {
+        apply2DTransform(full2DCache.texture);
+      }
+      request2DTexture(box.width, box.height);
+    }
+
+    // 3. 2D stage interactive hit area (drag pan, pinch zoom, wheel zoom, double-tap reset)
+    const stage2DHit = new Graphics();
+    stage2DHit.label = 'manor-preview-2d-hit';
+    stage2DHit.eventMode = 'static';
+    stage2DHit.cursor = 'grab';
+    stage2DHit.hitArea = new Rectangle(0, 0, width, dockY);
+    stage2DHit.on('pointerdown', (event: FederatedPointerEvent) => {
+      event.stopPropagation();
+      if (!active || submitting || !canInteract() || !cardContainer) return;
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      const p = layer.toLocal(event.global);
+      const lx = p.x - cardContainer.x;
+      const ly = p.y - cardContainer.y;
+      stage2DPointers.set(event.pointerId, { x: lx, y: ly });
+      if (stage2DPointers.size === 1) {
+        stage2DPointerDownPos = { pointerId: event.pointerId, x: lx, y: ly, moved: false };
+      } else {
+        stage2DPointerDownPos = null;
+      }
+    });
+    card.addChild(stage2DHit);
+
+    // 4. Bottom-right 3D LEGO minifigure + exclusive 360° drag-rotate hit area
+    const baseScale2D = Math.min(
+      box.width / manorOwnerCatalog.canvas.width,
+      box.height / manorOwnerCatalog.canvas.height,
+    );
+    const portraitW = manorOwnerCatalog.canvas.width * baseScale2D;
+    const portraitH = manorOwnerCatalog.canvas.height * baseScale2D;
+    const portraitCx = box.x + box.width * 0.5;
+    const portraitBottom = box.y + box.height;
+    const miniH = clamp(Math.round(portraitH * 0.36), 84, 141);
+    const miniW = Math.round(miniH * 0.80);
+    const maxMiniX = width - inset.right - miniW - 8;
+    const minMiniX = Math.min(Math.round(portraitCx + portraitW * 0.22), maxMiniX);
+    const miniX = clamp(Math.round(portraitCx + portraitW * 0.34), minMiniX, maxMiniX);
+    const foot2DY = portraitBottom - portraitH * (1 - FOOT_2D_BOTTOM_FRAC);
+    const desiredMiniY = Math.round(foot2DY - miniH * FOOT_3D_BOTTOM_FRAC);
+    const miniY = clamp(desiredMiniY, topBarBottom + 20, dockY - miniH - 2);
+
+    const stageInst = syncStage3D(miniW, miniH);
+    if (stageInst) {
+      const sprite3D = card.addChild(new Sprite({ texture: stageInst.texture, roundPixels: false, label: 'manor-preview-3d' }));
+      sprite3D.eventMode = 'none';
+      sprite3D.position.set(miniX, miniY);
+      sprite3D.scale.set(
+        miniW / Math.max(1, stageInst.texture.width),
+        miniH / Math.max(1, stageInst.texture.height),
+      );
+
+      const hitPad = 6;
+      const hitLeft = clamp(miniX - hitPad, 0, width);
+      const hitTop = clamp(miniY - hitPad, 0, dockY);
+      const hitRight = clamp(miniX + miniW + hitPad, 0, width);
+      const hitBottom = clamp(miniY + miniH + hitPad, 0, dockY);
+      const dragArea = new Graphics();
+      dragArea.label = 'manor-preview-3d-drag';
+      dragArea.eventMode = 'static';
+      dragArea.cursor = 'ew-resize';
+      dragArea.hitArea = new Rectangle(
+        hitLeft,
+        hitTop,
+        Math.max(0, hitRight - hitLeft),
+        Math.max(0, hitBottom - hitTop),
+      );
+      dragArea.on('pointerdown', (event: FederatedPointerEvent) => {
+        event.stopPropagation();
+        if (!active || submitting || !canInteract() || !event.isPrimary || event.button !== 0) return;
+        const p = layer.toLocal(event.global);
+        rotating3D = { pointerId: event.pointerId, lastX: p.x };
+      });
+      card.addChild(dragArea);
+    }
+
+    // 5. Floating controls layer (above 2D stage hit area; stopPropagation prevents stage drag)
+    // 5a. Top-left merged nameplate card with two independent editable rows + 2 pencil badges
+    const nameShadow = new Graphics();
+    nameShadow.eventMode = 'none';
+    nameShadow.roundRect(nameX, topY + 2.5, nameW, nameCardH, 12).fill({ color: 0x3b2814, alpha: 0.18 });
+    card.addChild(nameShadow);
+
+    const nameCardBg = new Graphics();
+    nameCardBg.roundRect(nameX, topY, nameW, nameCardH, 12)
+      .fill(0xfcf6e8)
+      .stroke({ color: 0xcab590, width: 1.6 });
+    nameCardBg.eventMode = 'static';
+    nameCardBg.hitArea = new Rectangle(nameX, topY, nameW, nameCardH);
+    nameCardBg.on('pointerdown', (e) => e.stopPropagation());
+    nameCardBg.on('pointertap', (e) => e.stopPropagation());
+    card.addChild(nameCardBg);
+
+    const nameDivider = new Graphics();
+    nameDivider.eventMode = 'none';
+    nameDivider.rect(nameX + 10, topY + namePadY + nameRowH - 0.5, Math.max(8, nameW - 20), 1).fill(0xeadcc4);
+    card.addChild(nameDivider);
+
+    const nameFontSize = clamp(Math.round(width * 0.038), 12.5, 15.5);
+    const leadIconSize = clamp(Math.round(nameRowH * 0.62), 16, 20);
+    const drawNameRow = (rowIndex: 0 | 1, field: 'owner' | 'estate') => {
+      const ry = topY + namePadY + rowIndex * nameRowH;
+      const hitY = rowIndex === 0 ? topY : topY + namePadY + nameRowH;
+      const hitH = nameRowH + namePadY;
+      const displayValue = field === 'owner'
+        ? (draftOwnerName || t('manorProfile.defaultOwnerName'))
+        : (draftEstateName || t('manorProfile.defaultEstateName'));
+
+      const rowHit = new Graphics();
+      rowHit.label = 'manor-edit-' + field;
+      rowHit.eventMode = 'static';
+      rowHit.cursor = 'pointer';
+      rowHit.hitArea = new Rectangle(nameX, hitY, nameW, hitH);
+      rowHit.on('pointerdown', (e) => e.stopPropagation());
+      rowHit.on('pointertap', (e) => {
+        e.stopPropagation();
+        if (!active || submitting || !canInteract() || !openOpts) return;
+        openOpts.onEditName(field, displayValue, (nextName) => {
+          const defaultName = t(field === 'owner' ? 'manorProfile.defaultOwnerName' : 'manorProfile.defaultEstateName');
+          if (field === 'owner') {
+            draftOwnerName = nextName === defaultName && !draftOwnerName ? undefined : nextName;
+          } else {
+            draftEstateName = nextName === defaultName && !draftEstateName ? undefined : nextName;
+          }
+          draw();
+        });
+      });
+      card.addChild(rowHit);
+
+      const badgeD = Math.min(24, nameRowH - 6);
+      const badgeX = nameX + nameW - 9 - badgeD;
+      const badgeY = ry + (nameRowH - badgeD) / 2;
+      const badgeCircle = new Graphics();
+      badgeCircle.eventMode = 'none';
+      badgeCircle.circle(badgeX + badgeD / 2, badgeY + badgeD / 2, badgeD / 2)
+        .fill(0xf5e9d2)
+        .stroke({ color: 0xc9b08a, width: 1.2 });
+      card.addChild(badgeCircle);
+
+      const pencilSize = Math.round(badgeD * 0.66);
+      mountAssetSprite(
+        card,
+        'ui-icons/owner-edit.webp',
+        badgeX + (badgeD - pencilSize) / 2,
+        badgeY + (badgeD - pencilSize) / 2,
+        pencilSize,
+        pencilSize,
+      );
+
+      const leadIconX = nameX + 9;
+      const leadIconY = ry + (nameRowH - leadIconSize) / 2;
+      mountAssetSprite(
+        card,
+        field === 'owner' ? 'ui-icons/owner-person.webp' : 'ui-icons/owner-estate.webp',
+        leadIconX,
+        leadIconY,
+        leadIconSize,
+        leadIconSize,
+      );
+
+      const textX = leadIconX + leadIconSize + 6;
+      const textMaxW = Math.max(36, badgeX - textX - 7);
+      const rowLabel = textNode(card, displayValue, textX, ry, textMaxW, {
+        size: nameFontSize, color: COLORS.inkDark, weight: '800', wrap: false, align: 'left',
+      });
+      rowLabel.y = ry + (nameRowH - rowLabel.height) / 2;
+    };
+
+    drawNameRow(0, 'owner');
+    drawNameRow(1, 'estate');
+
+    // 5b. Top-right gold Save/Confirm pill button
+    const saveShadow = new Graphics();
+    saveShadow.eventMode = 'none';
+    saveShadow.roundRect(saveX, topY + 2.5, saveW, topBtnH, topBtnH / 2)
+      .fill({ color: submitting ? 0x5c554b : 0x7d4e0b, alpha: 0.28 });
+    card.addChild(saveShadow);
+
+    drawInteractiveButton(card, saveX, topY, saveW, topBtnH, {
+      fill: submitting ? COLORS.confirmDisabledFill : 0xf2b73b,
+      border: submitting ? COLORS.confirmDisabledBorder : 0xb87d1a,
+      borderWidth: 2,
+      radius: topBtnH / 2,
+      label: 'manor-profile-confirm',
+      text: firstTime ? t('common.confirm') : t('manorProfile.saveShort'),
+      textColor: submitting ? COLORS.inkMuted : COLORS.inkDark,
+      textSize: clamp(Math.round(width * 0.042), 14, 17),
+      textWeight: '850',
+      textPadX: 8,
+      disabled: submitting,
+      onTap: () => { void submitProfile(); },
+    });
+
+    // 5c. Top-right green circular close button (hidden on firstTime)
+    if (!firstTime) {
+      const closeCx = closeX + closeD / 2;
+      const closeCy = topY + closeD / 2;
+      const closeR = closeD / 2;
+
+      const closeShadow = new Graphics();
+      closeShadow.eventMode = 'none';
+      closeShadow.circle(closeCx, closeCy + 2.5, closeR).fill({ color: 0x224427, alpha: 0.30 });
+      card.addChild(closeShadow);
+
+      const closeBtn = new Graphics();
+      closeBtn.label = 'manor-profile-close';
+      closeBtn.circle(closeCx, closeCy, closeR)
+        .fill(0x4e8c56)
+        .stroke({ color: 0x36673d, width: 2 });
+      const arm = closeD * 0.20;
+      closeBtn.moveTo(closeCx - arm, closeCy - arm).lineTo(closeCx + arm, closeCy + arm)
+        .moveTo(closeCx + arm, closeCy - arm).lineTo(closeCx - arm, closeCy + arm)
+        .stroke({ color: 0xffffff, width: 2.8, cap: 'round' });
+      closeBtn.eventMode = 'static';
+      closeBtn.cursor = 'pointer';
+      closeBtn.hitArea = new Rectangle(closeX - 2, topY - 2, closeD + 4, closeD + 4);
+      closeBtn.on('pointerdown', (e) => e.stopPropagation());
+      closeBtn.on('pointertap', (e) => {
+        e.stopPropagation();
+        if (!active || submitting || !canInteract()) return;
+        cancelEditToDetail();
+      });
+      card.addChild(closeBtn);
+    }
+
+    // 5d. Left vertical stack of 4 expression pills
+    const exprX = inset.left + sidePad;
+    const exprW = clamp(Math.round(width * 0.215), 68, 92);
+    const exprH = clamp(Math.round(width * 0.088), 31, 38);
+    const exprGap = clamp(Math.round(height * 0.013), 8, 12);
+    const totalExprH = exprH * EXPRESSIONS.length + exprGap * (EXPRESSIONS.length - 1);
+    const exprMinY = topBarBottom + 12;
+    const exprMaxY = Math.max(exprMinY, dockY - totalExprH - 24);
+    const exprStartY = clamp(
+      Math.round(topBarBottom + (dockY - topBarBottom) * 0.24),
+      exprMinY,
+      exprMaxY,
+    );
+    const exprFontSize = clamp(Math.round(width * 0.038), 12.5, 15);
+
+    EXPRESSIONS.forEach((exprId, index) => {
+      const by = exprStartY + index * (exprH + exprGap);
+      const selected = expression === exprId;
+
+      const shadow = new Graphics();
+      shadow.eventMode = 'none';
+      shadow.roundRect(exprX, by + 2, exprW, exprH, exprH / 2).fill({ color: 0x3b2814, alpha: 0.20 });
+      card.addChild(shadow);
+
+      drawInteractiveButton(card, exprX, by, exprW, exprH, {
+        fill: selected ? 0xf5be41 : 0xf9f2e3,
+        border: selected ? 0xc5861b : 0xbda582,
+        borderWidth: selected ? 2 : 1.6,
+        radius: exprH / 2,
+        label: 'manor-expr-' + exprId,
+        text: t('manorProfile.expressions.' + exprId),
+        textColor: selected ? COLORS.inkDark : COLORS.inkWarm,
+        textSize: exprFontSize,
+        textWeight: selected ? '850' : '750',
+        textPadX: 8,
+        onTap: () => {
+          if (expression === exprId) return;
+          expression = exprId;
+          stage3DAppearanceKey = undefined;
+          draw();
+        },
+      });
+    });
+
+    // 5e. Right floating Random pill button (aligned with 3rd expression pill, above 3D minifigure)
+    const randW = clamp(Math.round(width * 0.24), 78, 104);
+    const randH = clamp(Math.round(width * 0.094), 34, 40);
+    const randX = width - inset.right - sidePad - randW;
+    const randDesiredY = Math.min(exprStartY + 2 * (exprH + exprGap) - 2, miniY - randH - 14);
+    const randY = clamp(randDesiredY, topBarBottom + 12, Math.max(topBarBottom + 12, miniY - randH - 8));
+
+    const randShadow = new Graphics();
+    randShadow.eventMode = 'none';
+    randShadow.roundRect(randX, randY + 2, randW, randH, randH / 2).fill({ color: 0x3b2814, alpha: 0.20 });
+    card.addChild(randShadow);
+
+    drawInteractiveButton(card, randX, randY, randW, randH, {
+      fill: 0xf9f2e3,
+      border: 0xbda582,
+      borderWidth: 1.6,
+      radius: randH / 2,
+      label: 'manor-random',
+      icon: 'owner-random',
+      iconSize: clamp(Math.round(randH * 0.56), 18, 22),
+      iconGap: 5,
+      text: t('manorProfile.random'),
+      textColor: COLORS.inkDark,
+      textSize: clamp(Math.round(width * 0.039), 13, 15.5),
+      textWeight: '800',
+      onTap: () => {
+        draftAppearance = randomManorAppearance();
+        stage3DAppearanceKey = undefined;
+        ensureSelectedStripVisible = true;
+        draw();
+      },
+    });
+
+    // 6. Bottom warm-cream Dock
+    const availDockW = width - inset.left - inset.right;
+    const dockBg = new Graphics();
+    dockBg.label = 'manor-portrait-dock';
+    dockBg.rect(0, dockY, width, dockH).fill(0xfbf5e8);
+    dockBg.rect(0, dockY, width, 1.5).fill(0xc9b08a);
+    dockBg.eventMode = 'static';
+    dockBg.hitArea = new Rectangle(0, dockY, width, dockH);
+    dockBg.on('pointerdown', (e) => e.stopPropagation());
+    dockBg.on('pointertap', (e) => e.stopPropagation());
+    card.addChild(dockBg);
+
+    // 6a. Horizontally scrollable category tabs (centered when all tabs fit)
+    const tabY = dockY + padTop;
+    const tabGap = clamp(Math.round(width * 0.022), 7, 10);
+    const tabFontSize = clamp(Math.round(width * 0.037), 12.5, 15);
+    const minTabW = clamp(Math.round(width * 0.155), 52, 68);
+    const maxTabW = clamp(Math.round(width * 0.28), 88, 120);
+    const tabMeasureStyle = new TextStyle({
+      fontFamily: localeTypography().fontFamily,
+      fontSize: tabFontSize,
+      fontWeight: '850',
+    });
+
+    const tabHitBg = new Graphics();
+    tabHitBg.eventMode = 'static';
+    tabHitBg.hitArea = new Rectangle(0, tabY - 2, width, tabH + 4);
+    tabHitBg.on('pointerdown', (event: FederatedPointerEvent) => {
+      event.stopPropagation();
+      if (!active || submitting || !canInteract() || !event.isPrimary || event.button !== 0 || tabMaxScrollX <= 0) return;
+      const p = layer.toLocal(event.global);
+      tabDrag = { pointerId: event.pointerId, startX: p.x, startScroll: tabScrollX, moved: false };
+    });
+    card.addChild(tabHitBg);
+
+    const tabsViewport = card.addChild(new Container({ label: 'manor-tabs-viewport' }));
+    const tabsMask = new Graphics().rect(0, tabY - 2, width, tabH + 4).fill(0xffffff);
+    tabsMask.eventMode = 'none';
+    card.addChild(tabsMask);
+    tabsViewport.mask = tabsMask;
+
+    const tBody = tabsViewport.addChild(new Container({ label: 'manor-tabs-body' }));
+    tBody.y = tabY;
+
+    const tabVisPad = Math.min(sidePad, 12);
+    const tabVisLeft = inset.left + tabVisPad;
+    const tabVisRight = width - inset.right - tabVisPad;
+
+    const tabLabels = CATEGORIES.map((cat) => t('manorProfile.tabs.' + cat));
+    const tabWidths = tabLabels.map((labelStr) => {
+      const measuredW = CanvasTextMetrics.measureText(labelStr, tabMeasureStyle).width;
+      return clamp(Math.ceil(measuredW + 20), minTabW, maxTabW);
+    });
+    const totalTabsW = tabWidths.reduce((sum, tw) => sum + tw, 0) + tabGap * (CATEGORIES.length - 1);
+    const tabsCentered = totalTabsW <= availDockW - sidePad * 2;
+    const tabStartX = tabsCentered
+      ? inset.left + Math.round((availDockW - totalTabsW) / 2)
+      : inset.left + sidePad;
+
+    let tabCursor = tabStartX;
+    let activeTabBounds: { x: number; w: number } | undefined;
+
+    CATEGORIES.forEach((cat, index) => {
+      const labelStr = tabLabels[index];
+      const tw = tabWidths[index];
+      const tx = tabCursor;
+      tabCursor += tw + tabGap;
+      const selected = activeCategory === cat;
+      if (selected) activeTabBounds = { x: tx, w: tw };
+
+      const tabBtn = new Graphics();
+      tabBtn.label = 'manor-tab-' + cat;
+      tabBtn.roundRect(tx, 0, tw, tabH, 9)
+        .fill(selected ? 0x4b8b54 : 0xf3e7d2)
+        .stroke({
+          color: selected ? 0x397041 : 0xc9b08a,
+          width: selected ? 1.6 : 1.3,
+        });
+      tabBtn.eventMode = 'static';
+      tabBtn.cursor = 'pointer';
+      tabBtn.hitArea = new Rectangle(tx, 0, tw, tabH);
+      tabBtn.on('pointerdown', (event: FederatedPointerEvent) => {
+        event.stopPropagation();
+        if (!active || submitting || !canInteract() || !event.isPrimary || event.button !== 0) return;
+        if (tabMaxScrollX > 0) {
+          const p = layer.toLocal(event.global);
+          tabDrag = { pointerId: event.pointerId, startX: p.x, startScroll: tabScrollX, moved: false };
+        }
+      });
+      tabBtn.on('pointertap', (event: FederatedPointerEvent) => {
+        event.stopPropagation();
+        if (tabBlockTap || !active || submitting || !canInteract()) return;
+        if (activeCategory === cat) {
+          if (tx - tabScrollX < tabVisLeft) {
+            applyTabScroll(tx - tabVisLeft);
+          } else if (tx + tw - tabScrollX > tabVisRight) {
+            applyTabScroll(tx + tw - tabVisRight);
+          }
+          return;
+        }
+        activeCategory = cat;
+        gridScroll = 0;
+        stripScrollX = 0;
+        ensureActiveTabVisible = true;
+        ensureSelectedStripVisible = true;
+        draw();
+      });
+      tBody.addChild(tabBtn);
+
+      const lbl = textNode(tBody, labelStr, tx + 6, 0, Math.max(12, tw - 12), {
+        size: tabFontSize,
+        color: selected ? 0xffffff : 0x4d3b26,
+        weight: selected ? '850' : '750',
+        wrap: false,
+        align: 'center',
+      });
+      lbl.y = (tabH - lbl.height) / 2;
+    });
+
+    if (tabsCentered) {
+      tabMaxScrollX = 0;
+      tabScrollX = 0;
+      ensureActiveTabVisible = false;
+    } else {
+      const tabContentW = tabCursor - tabGap + inset.right + sidePad;
+      tabMaxScrollX = Math.max(0, tabContentW - width);
+      if (ensureActiveTabVisible && activeTabBounds) {
+        if (activeTabBounds.x - tabScrollX < tabVisLeft) {
+          tabScrollX = activeTabBounds.x - tabVisLeft;
+        } else if (activeTabBounds.x + activeTabBounds.w - tabScrollX > tabVisRight) {
+          tabScrollX = activeTabBounds.x + activeTabBounds.w - tabVisRight;
+        }
+        ensureActiveTabVisible = false;
+      }
+      tabScrollX = clamp(tabScrollX, 0, tabMaxScrollX);
+    }
+    tBody.x = -tabScrollX;
+    tabRect = new Rectangle(0, tabY - 2, width, tabH + 4);
+    tabBody = tBody;
+
+    // 6b. Single-row horizontally scrollable item card strip (centered when all cards fit)
+    const cardY = tabY + tabH + rowGap + badgeHeadroom;
+    const stripMaskY = cardY - badgeHeadroom;
+    const stripMaskH = cardH + badgeHeadroom + 4;
+
+    const stripHitBg = new Graphics();
+    stripHitBg.eventMode = 'static';
+    stripHitBg.hitArea = new Rectangle(0, stripMaskY, width, stripMaskH);
+    stripHitBg.on('pointerdown', (event: FederatedPointerEvent) => {
+      event.stopPropagation();
+      if (!active || submitting || !canInteract() || !event.isPrimary || event.button !== 0 || stripMaxScrollX <= 0) return;
+      const p = layer.toLocal(event.global);
+      stripDrag = { pointerId: event.pointerId, startX: p.x, startScroll: stripScrollX, moved: false };
+    });
+    card.addChild(stripHitBg);
+
+    const stripViewport = card.addChild(new Container({ label: 'manor-strip-viewport' }));
+    const stripMask = new Graphics().rect(0, stripMaskY, width, stripMaskH).fill(0xffffff);
+    stripMask.eventMode = 'none';
+    card.addChild(stripMask);
+    stripViewport.mask = stripMask;
+
+    const sBody = stripViewport.addChild(new Container({ label: 'manor-strip-body' }));
+    sBody.y = cardY;
+
+    const entries = buildGridEntries();
+    const cardW = activeCategory === 'body'
+      ? Math.min(Math.round((availDockW - sidePad * 2 - cardGap) / 2), Math.round(cardH * 1.35))
+      : baseCardW;
+    const stripVisLeft = inset.left + sidePad;
+    const stripVisRight = width - inset.right - sidePad;
+    const totalCardsW = entries.length > 0 ? entries.length * cardW + (entries.length - 1) * cardGap : 0;
+    const stripCentered = totalCardsW <= availDockW - sidePad * 2;
+    const stripStartX = stripCentered
+      ? inset.left + Math.round((availDockW - totalCardsW) / 2)
+      : inset.left + sidePad;
+
+    let selectedCardBounds: { x: number; w: number } | undefined;
+    let selectedBadgePos: { x: number; y: number } | undefined;
+
+    entries.forEach((entry, index) => {
+      const cx = stripStartX + index * (cardW + cardGap);
+      const cy = 0;
+      if (entry.selected) {
+        selectedCardBounds = { x: cx, w: cardW };
+        selectedBadgePos = { x: cx + cardW - 6, y: cy + 6 };
+      }
+
+      const tile = new Graphics();
+      tile.roundRect(cx, cy, cardW, cardH, 10)
+        .fill(entry.selected ? 0xfff8e4 : 0xfaf3e4)
+        .stroke({
+          color: entry.selected ? 0xe5a229 : 0xd5be9b,
+          width: entry.selected ? 2.8 : 1.3,
+        });
+      tile.label = entry.kind === 'none' ? 'manor-item-none' : 'manor-item-' + entry.id;
+      tile.eventMode = 'static';
+      tile.cursor = 'pointer';
+      tile.hitArea = new Rectangle(cx, cy, cardW, cardH);
+      tile.on('pointerdown', (event: FederatedPointerEvent) => {
+        event.stopPropagation();
+        if (!active || submitting || !canInteract() || !event.isPrimary || event.button !== 0) return;
+        if (stripMaxScrollX > 0) {
+          const p = layer.toLocal(event.global);
+          stripDrag = { pointerId: event.pointerId, startX: p.x, startScroll: stripScrollX, moved: false };
+        }
+      });
+      tile.on('pointertap', (event: FederatedPointerEvent) => {
+        event.stopPropagation();
+        if (stripBlockTap || !active || submitting || !canInteract()) return;
+        if (entry.selected) {
+          if (cx - stripScrollX < stripVisLeft) {
+            applyStripScroll(cx - stripVisLeft);
+          } else if (cx + cardW - stripScrollX > stripVisRight) {
+            applyStripScroll(cx + cardW - stripVisRight);
+          }
+          return;
+        }
+        ensureSelectedStripVisible = true;
+        selectGridEntry(entry);
+      });
+      sBody.addChild(tile);
+
+      if (entry.kind === 'body') {
+        const labelH = 19;
+        const imgPad = 4;
+        mountAssetSprite(sBody, entry.relPath, cx + imgPad, cy + imgPad, cardW - imgPad * 2, cardH - labelH - imgPad * 1.2);
+        const lbl = textNode(sBody, entry.label, cx + 5, cy + cardH - labelH, cardW - 10, {
+          size: 12, color: COLORS.inkDark, weight: '800', wrap: false, align: 'center',
+        });
+        lbl.y = cy + cardH - labelH + (labelH - lbl.height) / 2;
+      } else if (entry.kind === 'skin') {
+        const labelH = 17;
+        const imgPad = 4;
+        mountAssetSprite(sBody, entry.relPath, cx + imgPad, cy + imgPad, cardW - imgPad * 2, cardH - labelH - imgPad * 1.2);
+        const swatch = new Graphics();
+        swatch.eventMode = 'none';
+        swatch.circle(cx + 11, cy + 11, 5.5).fill(parseHexColor(entry.hex)).stroke({ color: 0xffffff, width: 1.6 });
+        sBody.addChild(swatch);
+        const lbl = textNode(sBody, entry.label, cx + 4, cy + cardH - labelH, cardW - 8, {
+          size: 11, color: COLORS.inkWarm, weight: '750', wrap: false, align: 'center',
+        });
+        lbl.y = cy + cardH - labelH + (labelH - lbl.height) / 2;
+      } else if (entry.kind === 'none') {
+        const labelH = 17;
+        const iconSize = Math.min(40, cardW - 14, cardH - labelH - 10);
+        mountAssetSprite(
+          sBody,
+          'ui-icons/owner-none.webp',
+          cx + (cardW - iconSize) / 2,
+          cy + (cardH - labelH - iconSize) / 2 + 2,
+          iconSize,
+          iconSize,
+        );
+        const lbl = textNode(sBody, entry.label, cx + 4, cy + cardH - labelH, cardW - 8, {
+          size: 11.5, color: COLORS.inkMuted, weight: '750', wrap: false, align: 'center',
+        });
+        lbl.y = cy + cardH - labelH + (labelH - lbl.height) / 2;
+      } else {
+        const imgPad = 4;
+        mountAssetSprite(sBody, entry.relPath, cx + imgPad, cy + imgPad, cardW - imgPad * 2, cardH - imgPad * 2);
+      }
+    });
+
+    if (selectedBadgePos) {
+      drawCheckBadge(sBody, selectedBadgePos.x, selectedBadgePos.y);
+    }
+
+    if (stripCentered) {
+      stripMaxScrollX = 0;
+      stripScrollX = 0;
+      ensureSelectedStripVisible = false;
+    } else {
+      const stripContentW = inset.left + sidePad + totalCardsW + inset.right + sidePad;
+      stripMaxScrollX = Math.max(0, stripContentW - width);
+      if (ensureSelectedStripVisible && selectedCardBounds) {
+        if (selectedCardBounds.x - stripScrollX < stripVisLeft) {
+          stripScrollX = selectedCardBounds.x - stripVisLeft;
+        } else if (selectedCardBounds.x + selectedCardBounds.w - stripScrollX > stripVisRight) {
+          stripScrollX = selectedCardBounds.x + selectedCardBounds.w - stripVisRight;
+        }
+        ensureSelectedStripVisible = false;
+      }
+      stripScrollX = clamp(stripScrollX, 0, stripMaxScrollX);
+    }
+    sBody.x = -stripScrollX;
+    stripRect = new Rectangle(0, stripMaskY, width, stripMaskH);
+    stripBody = sBody;
+
+    // 7. Inline error tip below top nameplate
+    errorTipAnchorY = topBarBottom + 24;
+    if (errorTip) {
+      const tipW = Math.min(width - sidePad * 2, 280);
+      const label = textNode(layer, errorTip.message, (width - tipW) / 2, errorTipAnchorY, tipW, {
+        size: 14, color: palette.red ?? 0xa03221, weight: '850', align: 'center', maxLines: 2,
+      });
+      label.style.stroke = { color: palette.cream ?? 0xfffdf7, width: 4, join: 'round' };
+      label.y = errorTipAnchorY - label.height / 2;
+      errorTipNode = label;
+    }
+
+    markDirty();
   }
 
   function draw() {
@@ -1725,6 +2505,12 @@ export function createManorProfileModal({
     layer.position.set(x, y);
     layer.scale.set(scale);
     layer.hitArea = new Rectangle(0, 0, width, height);
+
+    const landscape = width > height;
+    if (!landscape && mode === 'edit') {
+      drawPortraitEditModal(width, height, inset);
+      return;
+    }
 
     // Full-screen warm-dark backdrop shade
     const shade = new Graphics();
@@ -1743,7 +2529,6 @@ export function createManorProfileModal({
 
     const availW = Math.max(240, width - inset.left - inset.right);
     const availH = Math.max(280, height - inset.top - inset.bottom);
-    const landscape = width > height;
 
     const panelW = landscape
       ? Math.min(availW - 20, 880)
@@ -1817,107 +2602,56 @@ export function createManorProfileModal({
 
     const confirmText = firstTime ? t('manorProfile.confirmFirst') : t('manorProfile.confirmEdit');
 
-    if (landscape) {
-      const padX = compactLand ? 10 : 14;
-      const padY = compactLand ? 8 : 12;
-      const colGap = compactLand ? 10 : 14;
-      const innerW = panelW - padX * 2;
-      const innerY = headerH + padY;
-      const innerH = panelH - headerH - padY * 2;
+    const padX = compactLand ? 10 : 14;
+    const padY = compactLand ? 8 : 12;
+    const colGap = compactLand ? 10 : 14;
+    const innerW = panelW - padX * 2;
+    const innerY = headerH + padY;
+    const innerH = panelH - headerH - padY * 2;
 
-      const leftW = Math.round((innerW - colGap) * 0.42);
-      const rightX = padX + leftW + colGap;
-      const rightW = innerW - leftW - colGap;
+    const leftW = Math.round((innerW - colGap) * 0.42);
+    const rightX = padX + leftW + colGap;
+    const rightW = innerW - leftW - colGap;
 
-      // Left column: unified preview stage (2D portrait + bottom-right mini 3D figure) + expression/random row
-      const exprH = compactLand ? 28 : 32;
-      const leftGap = compactLand ? 6 : 8;
-      const stageH = Math.max(140, innerH - exprH - leftGap);
+    // Left column: unified preview stage (2D portrait + bottom-right mini 3D figure) + expression/random row
+    const exprH = compactLand ? 28 : 32;
+    const leftGap = compactLand ? 6 : 8;
+    const stageH = Math.max(140, innerH - exprH - leftGap);
 
-      drawPreviewStage(card, padX, innerY, leftW, stageH, true);
-      drawExpressionAndRandomRow(card, padX, innerY + stageH + leftGap, leftW, exprH);
+    drawPreviewStage(card, padX, innerY, leftW, stageH, true);
+    drawExpressionAndRandomRow(card, padX, innerY + stageH + leftGap, leftW, exprH);
 
-      // Right column: names row + 7 category tabs + scrollable grid + bottom confirm button
-      const nameH = compactLand ? 40 : 50;
-      const nameGap = 8;
-      const nameCardW = (rightW - nameGap) / 2;
-      drawNameEditorCard(card, rightX, innerY, nameCardW, nameH, 'owner', false, compactLand);
-      drawNameEditorCard(card, rightX + nameCardW + nameGap, innerY, nameCardW, nameH, 'estate', false, compactLand);
+    // Right column: names row + 7 category tabs + scrollable grid + bottom confirm button
+    const nameH = compactLand ? 40 : 50;
+    const nameGap = 8;
+    const nameCardW = (rightW - nameGap) / 2;
+    drawNameEditorCard(card, rightX, innerY, nameCardW, nameH, 'owner', false, compactLand);
+    drawNameEditorCard(card, rightX + nameCardW + nameGap, innerY, nameCardW, nameH, 'estate', false, compactLand);
 
-      const tabY = innerY + nameH + (compactLand ? 6 : 8);
-      const tabH = compactLand ? 28 : 34;
-      drawCategoryTabs(card, rightX, tabY, rightW, tabH);
+    const tabY = innerY + nameH + (compactLand ? 6 : 8);
+    const tabH = compactLand ? 28 : 34;
+    drawCategoryTabs(card, rightX, tabY, rightW, tabH);
 
-      const confirmH = compactLand ? 38 : 44;
-      const confirmY = innerY + innerH - confirmH;
-      const gridY = tabY + tabH + (compactLand ? 6 : 8);
-      const gridH = Math.max(96, confirmY - gridY - (compactLand ? 7 : 10));
-      drawThumbnailGrid(card, rightX, gridY, rightW, gridH);
+    const confirmH = compactLand ? 38 : 44;
+    const confirmY = innerY + innerH - confirmH;
+    const gridY = tabY + tabH + (compactLand ? 6 : 8);
+    const gridH = Math.max(96, confirmY - gridY - (compactLand ? 7 : 10));
+    drawThumbnailGrid(card, rightX, gridY, rightW, gridH);
 
-      errorTipAnchorY = panelY + confirmY - 12;
-      drawInteractiveButton(card, rightX, confirmY, rightW, confirmH, {
-        fill: submitting ? COLORS.confirmDisabledFill : COLORS.confirmFill,
-        border: submitting ? COLORS.confirmDisabledBorder : COLORS.confirmBorder,
-        borderWidth: 2,
-        radius: 11,
-        label: 'manor-profile-confirm',
-        text: confirmText,
-        textColor: submitting ? COLORS.inkMuted : COLORS.inkDark,
-        textSize: compactLand ? 15 : 17,
-        textWeight: '850',
-        disabled: submitting,
-        onTap: () => { void submitProfile(); },
-      });
-    } else {
-      // Portrait single-column layout
-      const padX = 8;
-      const padTop = 8;
-      const padBottom = 10;
-      const innerW = panelW - padX * 2;
-      const confirmH = 44;
-      const confirmY = panelH - padBottom - confirmH;
-      const contentTop = headerH + padTop;
-      const contentH = confirmY - contentTop - 8;
-
-      const stageH = Math.max(168, Math.min(230, Math.round(contentH * 0.30)));
-      const exprH = 30;
-      const nameRowH = 32;
-      const nameGap = 5;
-      const tabH = 30;
-
-      let cy = contentTop;
-      drawPreviewStage(card, padX, cy, innerW, stageH, false);
-      cy += stageH + 6;
-
-      drawExpressionAndRandomRow(card, padX, cy, innerW, exprH);
-      cy += exprH + 6;
-
-      drawNameEditorCard(card, padX, cy, innerW, nameRowH, 'owner', true, false);
-      cy += nameRowH + nameGap;
-      drawNameEditorCard(card, padX, cy, innerW, nameRowH, 'estate', true, false);
-      cy += nameRowH + 7;
-
-      drawCategoryTabs(card, padX, cy, innerW, tabH);
-      cy += tabH + 6;
-
-      const gridH = Math.max(110, confirmY - cy - 8);
-      drawThumbnailGrid(card, padX, cy, innerW, gridH);
-
-      errorTipAnchorY = panelY + confirmY - 12;
-      drawInteractiveButton(card, padX + 4, confirmY, innerW - 8, confirmH, {
-        fill: submitting ? COLORS.confirmDisabledFill : COLORS.confirmFill,
-        border: submitting ? COLORS.confirmDisabledBorder : COLORS.confirmBorder,
-        borderWidth: 2,
-        radius: 12,
-        label: 'manor-profile-confirm',
-        text: confirmText,
-        textColor: submitting ? COLORS.inkMuted : COLORS.inkDark,
-        textSize: 17,
-        textWeight: '850',
-        disabled: submitting,
-        onTap: () => { void submitProfile(); },
-      });
-    }
+    errorTipAnchorY = panelY + confirmY - 12;
+    drawInteractiveButton(card, rightX, confirmY, rightW, confirmH, {
+      fill: submitting ? COLORS.confirmDisabledFill : COLORS.confirmFill,
+      border: submitting ? COLORS.confirmDisabledBorder : COLORS.confirmBorder,
+      borderWidth: 2,
+      radius: 11,
+      label: 'manor-profile-confirm',
+      text: confirmText,
+      textColor: submitting ? COLORS.inkMuted : COLORS.inkDark,
+      textSize: compactLand ? 15 : 17,
+      textWeight: '850',
+      disabled: submitting,
+      onTap: () => { void submitProfile(); },
+    });
 
     // Inline error tip if save failed
     if (errorTip) {
@@ -2009,6 +2743,30 @@ export function createManorProfileModal({
       if (gridDrag.moved) {
         applyGridScroll(gridDrag.startScroll - dy);
       }
+      return;
+    }
+    if (tabDrag && event.pointerId === tabDrag.pointerId) {
+      const p = layer.toLocal(event.global);
+      const dx = p.x - tabDrag.startX;
+      if (Math.abs(dx) > 6) {
+        tabDrag.moved = true;
+        tabBlockTap = true;
+      }
+      if (tabDrag.moved) {
+        applyTabScroll(tabDrag.startScroll - dx);
+      }
+      return;
+    }
+    if (stripDrag && event.pointerId === stripDrag.pointerId) {
+      const p = layer.toLocal(event.global);
+      const dx = p.x - stripDrag.startX;
+      if (Math.abs(dx) > 6) {
+        stripDrag.moved = true;
+        stripBlockTap = true;
+      }
+      if (stripDrag.moved) {
+        applyStripScroll(stripDrag.startScroll - dx);
+      }
     }
   });
 
@@ -2048,6 +2806,20 @@ export function createManorProfileModal({
         setTimeout(() => { gridBlockTap = false; }, 0);
       }
     }
+    if (tabDrag && event.pointerId === tabDrag.pointerId) {
+      const wasMoved = tabDrag.moved;
+      tabDrag = null;
+      if (wasMoved) {
+        setTimeout(() => { tabBlockTap = false; }, 0);
+      }
+    }
+    if (stripDrag && event.pointerId === stripDrag.pointerId) {
+      const wasMoved = stripDrag.moved;
+      stripDrag = null;
+      if (wasMoved) {
+        setTimeout(() => { stripBlockTap = false; }, 0);
+      }
+    }
     if (pendingDetailRedraw && active && !disposed && mode === 'detail' && !rotating3D && stage2DPointers.size === 0) {
       pendingDetailRedraw = false;
       draw();
@@ -2071,6 +2843,26 @@ export function createManorProfileModal({
       const unit = event.deltaMode === 1 ? 24 : event.deltaMode === 2 ? stageRect.height : 1;
       const factor = Math.exp(-event.deltaY * unit * 0.0018);
       zoom2DAt(zoom2D * factor, localX, localY);
+      return;
+    }
+
+    // Horizontal wheel scroll over portrait edit category tabs
+    if (tabRect && tabMaxScrollX > 0 &&
+        localX >= tabRect.x && localX <= tabRect.x + tabRect.width &&
+        localY >= tabRect.y && localY <= tabRect.y + tabRect.height) {
+      const rawDelta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+      const unit = event.deltaMode === 1 ? 18 : event.deltaMode === 2 ? tabRect.width : 1;
+      applyTabScroll(tabScrollX + (rawDelta * unit) / layout.scale);
+      return;
+    }
+
+    // Horizontal wheel scroll over portrait edit item card strip
+    if (stripRect && stripMaxScrollX > 0 &&
+        localX >= stripRect.x && localX <= stripRect.x + stripRect.width &&
+        localY >= stripRect.y && localY <= stripRect.y + stripRect.height) {
+      const rawDelta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+      const unit = event.deltaMode === 1 ? 18 : event.deltaMode === 2 ? stripRect.width : 1;
+      applyStripScroll(stripScrollX + (rawDelta * unit) / layout.scale);
       return;
     }
 
@@ -2098,6 +2890,10 @@ export function createManorProfileModal({
     reset2DView();
     gridDrag = null;
     gridBlockTap = false;
+    tabDrag = null;
+    tabBlockTap = false;
+    stripDrag = null;
+    stripBlockTap = false;
     clear2DCache();
     disposeStage3D();
     clearLayer();
@@ -2128,10 +2924,18 @@ export function createManorProfileModal({
       reset2DView();
       gridDrag = null;
       gridBlockTap = false;
+      tabDrag = null;
+      tabBlockTap = false;
+      stripDrag = null;
+      stripBlockTap = false;
 
       syncDraftFromWorld(currentWorld);
-      activeCategory = 'outfit';
+      activeCategory = 'body';
       gridScroll = 0;
+      tabScrollX = 0;
+      stripScrollX = 0;
+      ensureActiveTabVisible = true;
+      ensureSelectedStripVisible = true;
 
       layer.visible = true;
       onOpen(firstTime);
@@ -2155,7 +2959,11 @@ export function createManorProfileModal({
     resize(nextLayout: any) {
       if (layout === nextLayout) return;
       layout = nextLayout;
-      if (active) draw();
+      if (active) {
+        ensureActiveTabVisible = true;
+        ensureSelectedStripVisible = true;
+        draw();
+      }
     },
     update(now: number) {
       if (!active || disposed) return;
@@ -2220,6 +3028,13 @@ export function createManorProfileModal({
       lastDetailSnapshotKey = undefined;
       pendingDetailRedraw = false;
       errorTip = undefined;
+      rotating3D = null;
+      gridDrag = null;
+      gridBlockTap = false;
+      tabDrag = null;
+      tabBlockTap = false;
+      stripDrag = null;
+      stripBlockTap = false;
       reset2DView();
       clear2DCache();
       disposeStage3D();
