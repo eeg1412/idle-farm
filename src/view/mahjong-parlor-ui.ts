@@ -76,7 +76,6 @@ import {
   createScrollContainer,
   createTileSprite,
   darkenColor,
-  difficultyStars,
   formatCoins,
   formatPoints,
   limitTierLabel,
@@ -4553,7 +4552,7 @@ export function mountMahjongParlor(
           padX: lsc(10),
         });
         const diffPill = createPill(
-          `${t(`mahjong.difficulty.d${profile.difficulty}`)} ${difficultyStars(profile.difficulty)}`,
+          t(`mahjong.difficulty.d${profile.difficulty}`),
           diffFill,
           0xefe6d5,
           {
@@ -4687,7 +4686,7 @@ export function mountMahjongParlor(
           padX: lsc(8),
         });
         const diffPill = createPill(
-          `${t(`mahjong.difficulty.d${profile.difficulty}`)} ${difficultyStars(profile.difficulty)}`,
+          t(`mahjong.difficulty.d${profile.difficulty}`),
           diffFill,
           0xefe6d5,
           {
@@ -4700,17 +4699,19 @@ export function mountMahjongParlor(
         const pillsRow = new Container();
         pillsRow.eventMode = 'none';
         stylePill.container.position.set(0, 0);
+        diffPill.container.position.set(stylePill.width + lsc(5), 0);
         pillsRow.addChild(stylePill.container);
-        let rowPillsW = stylePill.width;
-        if (stylePill.width + lsc(5) + diffPill.width <= infoMaxW + lsc(14)) {
-          diffPill.container.position.set(stylePill.width + lsc(5), 0);
-          pillsRow.addChild(diffPill.container);
-          rowPillsW = stylePill.width + lsc(5) + diffPill.width;
-        }
+        pillsRow.addChild(diffPill.container);
+        const rowPillsW = stylePill.width + lsc(5) + diffPill.width;
+        let pillsScale = 1;
         if (rowPillsW > infoMaxW) {
-          pillsRow.scale.set(infoMaxW / rowPillsW);
+          pillsScale = infoMaxW / rowPillsW;
+          pillsRow.scale.set(pillsScale);
         }
-        pillsRow.position.set(infoX, ry + rowH - pillH - lsc(10));
+        pillsRow.position.set(
+          infoX,
+          ry + rowH - pillH - lsc(10) + Math.round((pillH - pillH * pillsScale) * 0.5),
+        );
         scroll.content.addChild(pillsRow);
 
         const changeBtn = createLobbyBtn({

@@ -534,17 +534,295 @@ function hairM5MahoganySpiky(head: Kit, underClosedHat: boolean) {
   }
 }
 
+// 11. Sakura-pink airy bangs & twin cascading spiral drill twintails behind shoulders
+function hairF6SakuraTwintails(head: Kit, underClosedHat: boolean) {
+  const main = 0xf2acc2
+  const light = 0xffd4e3
+  const shade = 0xc67892
+
+  crownBase(head, main, shade, underClosedHat)
+
+  if (!underClosedHat) {
+    partedCrownArches(head, main, light, shade, 0, false, 0.68)
+    for (const s of sides) {
+      head.box(s * 0.20, 3.04, -0.02, 0.25, 0.13, 0.56, light, -s * 0.28, 0.04, -s * 0.06)
+    }
+    head.box(0, 2.34, -0.50, 0.70, 0.36, 0.19, main, 0, -0.16)
+  }
+
+  // Airy straight bangs with delicate parting accents
+  if (underClosedHat) {
+    head.box(0, 2.52, 0.512, 0.44, 0.19, 0.14, light)
+    for (const s of sides) {
+      head.box(s * 0.22, 2.52, 0.502, 0.20, 0.20, 0.14, main, s * 0.22, 0, s * 0.26)
+    }
+    head.flat(-0.07, 2.52, 0.580, 0.042, 0.145, 0.018, shade)
+    head.flat(0.09, 2.52, 0.580, 0.038, 0.140, 0.018, shade)
+  } else {
+    head.box(0, 2.58, 0.488, 0.46, 0.36, 0.17, light, 0, -0.22)
+    for (const s of sides) {
+      head.box(s * 0.23, 2.59, 0.48, 0.24, 0.36, 0.17, main, s * 0.18, -0.22, s * 0.26)
+    }
+    head.flat(-0.07, 2.59, 0.568, 0.046, 0.24, 0.022, shade)
+    head.flat(0.09, 2.59, 0.568, 0.042, 0.22, 0.022, shade)
+  }
+
+  // Light rear center sheet (strictly z <= -0.40)
+  head.box(0, 1.56, -0.50, 0.64, 0.80, 0.18, main)
+  head.box(0, 1.20, -0.52, 0.58, 0.42, 0.16, shade)
+
+  for (const s of sides) {
+    // Cheek-framing front locks
+    head.box(s * 0.43, 2.48, 0.39, 0.19, 0.30, 0.19, light, s * 0.34, 0, s * 0.54)
+    head.box(s * 0.48, 2.16, -0.14, 0.23, 0.60, 0.40, main, s * 0.08, 0, -s * 0.28)
+    head.box(s * 0.49, 1.94, 0.26, 0.15, 0.62, 0.19, light, s * 0.06, 0, s * 0.46)
+    head.cyl(s * 0.48, 1.76, 0.28, 0.042, 0.22, main, 0.078, -s * 0.12)
+
+    // Twin spiral drill curls descending behind the shoulders (all front faces z <= -0.40)
+    head.cyl(s * 0.52, 2.04, -0.46, 0.115, 0.24, shade, 0.14, s * 0.42, 0.28)
+    head.cyl(s * 0.64, 1.82, -0.56, 0.15, 0.24, main, 0.135, s * 0.24, 0.12)
+    head.cyl(s * 0.68, 1.74, -0.57, 0.125, 0.10, shade, 0.135, -s * 0.12, 0.08)
+    head.cyl(s * 0.72, 1.60, -0.58, 0.165, 0.25, light, 0.15, -s * 0.26, 0.08)
+    head.cyl(s * 0.69, 1.52, -0.58, 0.135, 0.10, shade, 0.145, s * 0.14, 0.02)
+    head.cyl(s * 0.66, 1.38, -0.58, 0.155, 0.25, main, 0.165, s * 0.28, -0.06)
+    head.cyl(s * 0.70, 1.30, -0.59, 0.13, 0.10, shade, 0.14, -s * 0.14, 0.02)
+    head.cyl(s * 0.73, 1.16, -0.59, 0.145, 0.25, light, 0.155, -s * 0.28, 0.06)
+    head.cyl(s * 0.67, 0.90, -0.58, 0.042, 0.28, shade, 0.14, s * 0.22, -0.08)
+  }
+}
+
+// 12. Lavender blunt bangs, jaw-length hime-cut sidelocks & sleek waist-length straight back hair
+function hairF7LavenderHime(head: Kit, underClosedHat: boolean) {
+  const main = 0xa690d4
+  const light = 0xd0c1f0
+  const shade = 0x755fa6
+
+  crownBase(head, main, shade, underClosedHat)
+
+  if (!underClosedHat) {
+    partedCrownArches(head, main, light, shade, 0, false, 0.70)
+    for (const s of sides) {
+      head.box(s * 0.22, 3.04, -0.04, 0.24, 0.13, 0.58, light, -s * 0.30, 0.02, -s * 0.06)
+    }
+    head.box(0, 2.34, -0.50, 0.74, 0.36, 0.20, main, 0, -0.18)
+  }
+
+  // Crisp blunt bangs
+  if (underClosedHat) {
+    head.box(0, 2.525, 0.515, 0.52, 0.185, 0.14, main)
+    for (const s of sides) {
+      head.box(s * 0.22, 2.525, 0.512, 0.18, 0.185, 0.135, light, 0, 0, s * 0.22)
+    }
+  } else {
+    head.box(0, 2.585, 0.49, 0.52, 0.355, 0.17, main, 0, -0.22)
+    for (const s of sides) {
+      head.box(s * 0.22, 2.59, 0.482, 0.22, 0.355, 0.168, light, s * 0.10, -0.22, s * 0.24)
+    }
+    head.flat(0, 2.71, 0.568, 0.46, 0.048, 0.024, light)
+  }
+
+  for (const s of sides) {
+    // Signature straight jaw-length blunt hime sidelocks
+    head.box(s * 0.43, 2.48, 0.39, 0.19, 0.30, 0.19, light, s * 0.30, 0, s * 0.52)
+    head.box(s * 0.505, 2.04, 0.26, 0.165, 0.52, 0.21, main, 0, 0, s * 0.44)
+    head.flat(s * 0.51, 2.045, 0.315, 0.155, 0.045, 0.11, shade, 0, 0, s * 0.44)
+    head.box(s * 0.48, 2.15, -0.14, 0.23, 0.62, 0.40, main, s * 0.07, 0, -s * 0.28)
+
+    // Sleek straight waist-length side panels behind torso (z <= -0.40)
+    head.box(s * 0.36, 1.54, -0.49, 0.28, 0.90, 0.18, light, s * 0.04)
+    head.box(s * 0.35, 0.98, -0.51, 0.28, 0.60, 0.16, main, s * 0.02)
+    head.box(s * 0.33, 0.86, -0.52, 0.24, 0.18, 0.14, shade)
+  }
+
+  head.box(0, 1.48, -0.50, 0.78, 0.96, 0.18, main)
+  head.box(0, 0.96, -0.52, 0.76, 0.58, 0.16, shade)
+  head.flat(0, 1.76, -0.598, 0.74, 0.095, 0.036, light)
+  head.flat(0, 1.24, -0.608, 0.70, 0.085, 0.032, light)
+}
+
+// 13. Mint-green side-parted wavy bangs, left accent braid & jaw-length curled vintage doll bob
+function hairF8MintDollBob(head: Kit, underClosedHat: boolean) {
+  const main = 0x76c2b3
+  const light = 0xa8e2d6
+  const shade = 0x498f82
+
+  crownBase(head, main, shade, underClosedHat)
+
+  if (!underClosedHat) {
+    partedCrownArches(head, main, light, shade, -0.07, false, 0.68)
+    head.box(0.14, 3.04, 0.02, 0.32, 0.14, 0.52, light, -0.26, 0.04, 0.12)
+    head.box(-0.20, 3.03, -0.02, 0.28, 0.14, 0.50, main, 0.28, 0.04, -0.14)
+    head.cyl(0, 2.02, -0.14, 0.535, 0.30, main, 0.575)
+    roundedBackLocks(head, main, light, shade, true)
+  }
+
+  if (underClosedHat) {
+    head.box(-0.18, 2.52, 0.498, 0.32, 0.20, 0.15, light, -0.42, 0, -0.26)
+    head.box(0.18, 2.53, 0.492, 0.30, 0.20, 0.15, main, 0.36, 0, 0.28)
+    head.cyl(-0.02, 2.48, 0.535, 0.036, 0.24, light, 0.105, -0.24, -0.18)
+  } else {
+    head.box(-0.20, 2.58, 0.478, 0.36, 0.36, 0.175, light, -0.38, -0.24, -0.28)
+    head.box(0.21, 2.59, 0.472, 0.34, 0.35, 0.175, main, 0.34, -0.24, 0.28)
+    head.box(0.01, 2.56, 0.515, 0.18, 0.34, 0.15, shade, -0.18, -0.22)
+  }
+
+  for (const s of sides) {
+    head.box(s * 0.44, 2.46, 0.37, 0.18, 0.34, 0.19, light, s * 0.28, 0, s * 0.56)
+    head.box(s * 0.535, 2.12, 0.14, 0.21, 0.58, 0.34, main, s * 0.10, 0, s * 0.28)
+    head.box(s * 0.49, 2.12, -0.16, 0.25, 0.62, 0.42, main, s * 0.14, 0, -s * 0.32)
+    // Curled inward doll-bob lower hem + delicate outer flip
+    head.box(s * 0.48, 1.98, 0.22, 0.18, 0.22, 0.26, light, -s * 0.46, 0, s * 0.34)
+    head.cyl(s * 0.58, 1.97, 0.06, 0.038, 0.20, light, 0.095, s * 0.62, 0.12)
+  }
+
+  // Delicate thin accent braid on viewer's left temple
+  for (let i = 0; i < 4; i++) {
+    const alt = i % 2 === 0 ? 1 : -1
+    head.box(
+      -0.56 + alt * 0.018,
+      2.46 - i * 0.105,
+      0.28,
+      0.095,
+      0.12,
+      0.092,
+      i % 2 === 0 ? light : shade,
+      alt * 0.48,
+      0,
+      -0.35,
+    )
+  }
+  head.cyl(-0.56, 1.98, 0.28, 0.024, 0.12, light, 0.052, 0.14)
+}
+
+// 14. Sapphire-indigo side-swept bangs, left half-up braid & romantic waist-length big waves
+function hairF9SapphireHalfup(head: Kit, underClosedHat: boolean) {
+  const main = 0x364f82
+  const light = 0x5d7db8
+  const shade = 0x1f3157
+
+  crownBase(head, main, shade, underClosedHat)
+
+  if (!underClosedHat) {
+    partedCrownArches(head, main, light, shade, 0.06, true, 0.68)
+    head.box(-0.18, 3.04, 0.04, 0.30, 0.14, 0.48, light, 0.28, 0.08, -0.18)
+    head.box(0.20, 3.03, -0.04, 0.30, 0.14, 0.48, main, -0.28, 0.04, 0.18)
+    head.box(0, 2.34, -0.52, 0.78, 0.38, 0.20, main, 0, -0.18)
+    // Rear half-up gathered knot (omitted under closed hats to keep occiput z >= -0.575)
+    head.box(0, 2.32, -0.57, 0.30, 0.12, 0.11, light)
+    head.box(0, 2.33, -0.60, 0.10, 0.11, 0.08, shade)
+  }
+
+  if (underClosedHat) {
+    head.box(-0.18, 2.53, 0.496, 0.34, 0.21, 0.15, light, -0.44, 0, -0.26)
+    head.box(0.20, 2.54, 0.488, 0.28, 0.20, 0.15, main, 0.40, 0, 0.28)
+    head.box(0.02, 2.52, 0.532, 0.16, 0.19, 0.125, shade, -0.22)
+  } else {
+    head.box(-0.20, 2.58, 0.475, 0.38, 0.37, 0.18, light, -0.40, -0.24, -0.28)
+    head.box(0.22, 2.59, 0.47, 0.32, 0.36, 0.18, main, 0.38, -0.24, 0.28)
+    head.box(0.02, 2.56, 0.512, 0.19, 0.35, 0.155, shade, -0.18, -0.22)
+  }
+
+  // Left-side braided half-up band sweeping neatly below the hat rim toward the back
+  for (let i = 0; i < 4; i++) {
+    const alt = i % 2 === 0 ? 1 : -1
+    head.box(
+      -0.57 + i * 0.025,
+      2.46 - i * 0.03,
+      0.18 - i * 0.18,
+      0.095,
+      0.105,
+      0.16,
+      i % 2 === 0 ? light : main,
+      alt * 0.32,
+      0.18,
+      -0.24,
+    )
+  }
+
+  for (const s of sides) {
+    // Wavy cheek-framing front locks
+    head.box(s * 0.42, 2.48, 0.40, 0.20, 0.32, 0.19, light, s * 0.38, 0, s * 0.56)
+    head.box(s * 0.50, 2.24, 0.26, 0.18, 0.46, 0.23, main, s * 0.16)
+    head.box(s * 0.49, 2.02, 0.31, 0.15, 0.26, 0.175, light, -s * 0.40)
+    head.box(s * 0.47, 1.84, 0.33, 0.135, 0.22, 0.155, main, s * 0.42)
+    head.cyl(s * 0.49, 1.66, 0.32, 0.038, 0.20, light, 0.075, -s * 0.28)
+
+    // Romantic big-wave rear side cascades (strictly z <= -0.40)
+    head.box(s * 0.45, 1.98, -0.17, 0.23, 0.72, 0.38, main, -s * 0.08, 0, -s * 0.24)
+    head.box(s * 0.38, 1.64, -0.51, 0.32, 0.68, 0.21, light, s * 0.22)
+    head.box(s * 0.42, 1.28, -0.54, 0.32, 0.44, 0.20, main, -s * 0.40)
+    head.box(s * 0.36, 1.00, -0.56, 0.27, 0.34, 0.18, light, s * 0.44)
+    head.cyl(s * 0.33, 0.84, -0.57, 0.052, 0.24, shade, 0.115, -s * 0.34)
+  }
+
+  head.box(0, 1.62, -0.505, 0.84, 0.86, 0.20, main)
+  head.box(0, 1.24, -0.535, 0.88, 0.44, 0.20, shade)
+  head.box(0, 0.98, -0.555, 0.78, 0.30, 0.18, light)
+  head.flat(0, 1.78, -0.612, 0.76, 0.09, 0.032, light)
+}
+
+// 15. Rosewood cocoa-brown center-parted bangs, curled tendrils & low braided twin buns behind ears
+function hairF10RosewoodBuns(head: Kit, underClosedHat: boolean) {
+  const main = 0x6d4145
+  const light = 0x986469
+  const shade = 0x462529
+
+  crownBase(head, main, shade, underClosedHat)
+
+  if (!underClosedHat) {
+    partedCrownArches(head, main, light, shade, 0, false, 0.68)
+    for (const s of sides) {
+      head.box(s * 0.22, 3.04, -0.02, 0.24, 0.135, 0.56, light, -s * 0.30, 0.04, -s * 0.08)
+    }
+    roundedBackLocks(head, main, light, shade, true)
+  }
+
+  // Light center-parted curtain bangs
+  if (underClosedHat) {
+    for (const s of sides) {
+      head.box(s * 0.22, 2.53, 0.492, 0.28, 0.20, 0.15, s < 0 ? light : main, s * 0.48, 0, s * 0.28)
+    }
+  } else {
+    for (const s of sides) {
+      head.box(s * 0.24, 2.59, 0.472, 0.32, 0.36, 0.175, s < 0 ? light : main, s * 0.44, -0.24, s * 0.30)
+      head.cyl(s * 0.16, 2.48, 0.505, 0.028, 0.32, light, 0.095, s * 0.52, -0.20)
+    }
+  }
+
+  for (const s of sides) {
+    // Softly curled cheek tendrils
+    head.box(s * 0.44, 2.46, 0.38, 0.19, 0.32, 0.19, light, s * 0.36, 0, s * 0.54)
+    head.box(s * 0.49, 2.22, 0.25, 0.14, 0.34, 0.18, main, s * 0.18)
+    head.box(s * 0.47, 2.04, 0.31, 0.115, 0.19, 0.15, light, -s * 0.42)
+    head.cyl(s * 0.49, 1.94, 0.32, 0.028, 0.14, shade, 0.062, s * 0.38)
+
+    // Gathered side wrap leading into low neck-side braided buns (y = 1.95..2.28 << closed-hat rim 2.62)
+    head.box(s * 0.47, 2.16, -0.14, 0.22, 0.56, 0.38, main, s * 0.10, 0, -s * 0.28)
+    head.cyl(s * 0.54, 1.98, -0.22, 0.195, 0.28, main, 0.185, s * 0.22, 0.14)
+    head.cyl(s * 0.53, 1.95, -0.22, 0.155, 0.08, shade, 0.175, s * 0.20, 0.14)
+    // Sculpted braided-twist surface blocks wrapping each low bun
+    head.box(s * 0.62, 2.06, -0.14, 0.13, 0.14, 0.16, light, s * 0.48, 0.22, s * 0.35)
+    head.box(s * 0.58, 2.15, -0.28, 0.15, 0.13, 0.16, shade, -s * 0.42, -0.18, -s * 0.30)
+    head.box(s * 0.50, 1.99, -0.32, 0.16, 0.12, 0.15, light, s * 0.36, 0.24, -s * 0.40)
+  }
+}
+
 const HAIR_BUILDERS: Record<string, (head: Kit, underClosedHat: boolean) => void> = {
-  hair_f1_cream_braids:    hairF1CreamBraids,
-  hair_f2_cherry_sidepony: hairF2CherrySidepony,
-  hair_f3_silver_long:     hairF3SilverLong,
-  hair_f4_caramel_waves:   hairF4CaramelWaves,
-  hair_f5_raven_short:     hairF5RavenShort,
-  hair_m1_flax_curly:      hairM1FlaxCurly,
-  hair_m2_charcoal_crop:   hairM2CharcoalCrop,
-  hair_m3_copper_wolf:     hairM3CopperWolf,
-  hair_m4_blonde_part:     hairM4BlondePart,
-  hair_m5_mahogany_spiky:  hairM5MahoganySpiky,
+  hair_f1_cream_braids:     hairF1CreamBraids,
+  hair_f2_cherry_sidepony:  hairF2CherrySidepony,
+  hair_f3_silver_long:      hairF3SilverLong,
+  hair_f4_caramel_waves:    hairF4CaramelWaves,
+  hair_f5_raven_short:      hairF5RavenShort,
+  hair_f6_sakura_twintails: hairF6SakuraTwintails,
+  hair_f7_lavender_hime:    hairF7LavenderHime,
+  hair_f8_mint_doll_bob:    hairF8MintDollBob,
+  hair_f9_sapphire_halfup:  hairF9SapphireHalfup,
+  hair_f10_rosewood_buns:   hairF10RosewoodBuns,
+  hair_m1_flax_curly:       hairM1FlaxCurly,
+  hair_m2_charcoal_crop:    hairM2CharcoalCrop,
+  hair_m3_copper_wolf:      hairM3CopperWolf,
+  hair_m4_blonde_part:      hairM4BlondePart,
+  hair_m5_mahogany_spiky:   hairM5MahoganySpiky,
 }
 
 export function buildManorOwnerHair(head: Kit, hairId: string, underClosedHat: boolean) {

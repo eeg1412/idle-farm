@@ -329,16 +329,217 @@ function headwearM5Deerstalker(head: Kit) {
   head.cyl(-0.024, 3.18, -0.020, 0.042, 0.03, gold, 0.042, tilt, lift)
 }
 
+// 10. Open-crown strawberry pink lace KC headband with upper-left bow & red berry charms
+function headwearF6StrawberryKc(head: Kit) {
+  const pink = 0xf4a8be
+  const pinkDeep = 0xe07b9a
+  const lace = 0xffffff
+  const laceTint = 0xffeef4
+  const berry = 0xd43149
+  const berryLight = 0xff7a8d
+  const leaf = 0x5c9646
+
+  const segments = 9
+  for (let i = 0; i < segments; i++) {
+    const t = (i / (segments - 1)) * 2 - 1
+    const ang = t * 1.38
+    const x = Math.sin(ang) * 0.665
+    const cy = 2.61 + Math.cos(ang) * 0.605
+    const z = 0.11 + Math.cos(ang) * 0.075
+    head.box(x, cy - 0.036, z, 0.185, 0.076, 0.145, pink, -ang)
+    head.box(
+      x * 1.03,
+      cy - 0.022,
+      z + 0.088,
+      0.155,
+      0.088,
+      0.040,
+      i % 2 === 0 ? lace : laceTint,
+      -ang,
+      0.14,
+    )
+  }
+
+  // Sculpted upper-left strawberry KC bow with white lace backing
+  head.box(-0.43, 3.115, 0.155, 0.32, 0.215, 0.052, lace, 0.38, 0, -0.26)
+  head.box(-0.09, 3.155, 0.205, 0.32, 0.215, 0.052, lace, -0.24, 0, -0.18)
+  head.box(-0.42, 3.13, 0.195, 0.295, 0.195, 0.105, pink, 0.38, 0, -0.26)
+  head.box(-0.10, 3.17, 0.245, 0.295, 0.195, 0.105, pink, -0.24, 0, -0.18)
+  head.flat(-0.41, 3.17, 0.258, 0.155, 0.082, 0.028, pinkDeep, 0.38, 0, -0.26)
+  head.flat(-0.11, 3.21, 0.308, 0.155, 0.082, 0.028, pinkDeep, -0.24, 0, -0.18)
+  head.box(-0.26, 3.15, 0.245, 0.115, 0.125, 0.125, pinkDeep, 0.08, 0, -0.22)
+
+  // Twin hanging red strawberry charms beneath the bow
+  disc(head, -0.34, 3.04, 0.315, 0.050, berry, 0.052)
+  disc(head, -0.33, 3.052, 0.344, 0.015, berryLight, 0.016)
+  head.flat(-0.34, 3.08, 0.318, 0.072, 0.032, 0.034, leaf, 0.24)
+  disc(head, -0.20, 3.01, 0.342, 0.046, berry, 0.050)
+  disc(head, -0.19, 3.022, 0.369, 0.014, berryLight, 0.016)
+  head.flat(-0.20, 3.048, 0.344, 0.068, 0.030, 0.032, leaf, -0.20)
+}
+
+// 11. Open-crown midnight velvet & white lace gothic rectangular headdress with side bows & streamers
+function headwearF7GothicHeaddress(head: Kit) {
+  const velvet = 0x252130
+  const white = 0xfaf7fc
+  const purple = 0x6f4396
+  const purpleDark = 0x4b286b
+  const silver = 0xdce0eb
+  const silverLight = 0xf4f7ff
+
+  const segments = 9
+  for (let i = 0; i < segments; i++) {
+    const t = (i / (segments - 1)) * 2 - 1
+    const ang = t * 1.38
+    const x = Math.sin(ang) * 0.67
+    const cy = 2.61 + Math.cos(ang) * 0.608
+    const z = 0.08 + Math.cos(ang) * 0.07
+    head.box(x, cy - 0.036, z, 0.185, 0.078, 0.165, velvet, -ang)
+    head.box(x * 1.025, cy - 0.025, z + 0.098, 0.165, 0.076, 0.040, white, -ang, 0.12)
+    head.box(x * 1.025, cy - 0.028, z - 0.098, 0.165, 0.072, 0.038, white, -ang, -0.12)
+  }
+
+  for (const s of sides) {
+    // Royal purple side bows + silver rose studs
+    head.box(s * 0.68, 2.71, 0.14, 0.11, 0.18, 0.22, purple, -s * 0.24, 0, s * 0.22)
+    head.box(s * 0.72, 2.74, 0.15, 0.08, 0.09, 0.095, purpleDark, -s * 0.24)
+    disc(head, s * 0.68, 2.78, 0.245, 0.048, silver, 0.036)
+    disc(head, s * 0.68, 2.78, 0.266, 0.024, silverLight, 0.020)
+    // Flowing black-and-purple streamers behind the ears
+    head.flat(s * 0.69, 2.02, -0.04, 0.068, 0.68, 0.036, purple, s * 0.14, 0.10, s * 0.28)
+    head.flat(s * 0.65, 1.94, -0.14, 0.076, 0.76, 0.038, velvet, s * 0.20, 0.12, s * 0.34)
+  }
+}
+
+// 12. Open-crown tilted burgundy rose mini top hat perched on upper left crown
+function headwearF8RoseMinihat(head: Kit) {
+  const burgundy = 0x7c2030
+  const burgundyDark = 0x57121f
+  const rose = 0xd6687e
+  const roseLight = 0xf4a5b5
+  const champagne = 0xf5e5c8
+  const gold = 0xe3b352
+  const leaf = 0x527a46
+
+  const tilt = 0.34
+  const lift = -0.06
+  // Dual-layer brim with gold trim resting cleanly on the sculpted upper-left hair slope
+  head.cyl(-0.36, 3.03, 0.08, 0.355, 0.042, burgundyDark, 0.345, tilt, lift)
+  head.cyl(-0.365, 3.058, 0.082, 0.342, 0.036, gold, 0.315, tilt, lift)
+  // Flared miniature top-hat crown + champagne ribbon band
+  head.cyl(-0.425, 3.06, 0.072, 0.215, 0.36, burgundy, 0.245, tilt, lift)
+  head.cyl(-0.482, 3.39, 0.062, 0.248, 0.034, burgundyDark, 0.235, tilt, lift)
+  head.cyl(-0.39, 3.085, 0.078, 0.228, 0.088, champagne, 0.235, tilt, lift)
+  head.cyl(-0.382, 3.072, 0.079, 0.232, 0.024, gold, 0.234, tilt, lift)
+
+  // Rose cluster, foliage & champagne mini bow at the front-left brim
+  head.flat(-0.52, 3.07, 0.25, 0.14, 0.055, 0.032, leaf, 0.52, 0, -0.45)
+  head.flat(-0.34, 3.09, 0.28, 0.12, 0.050, 0.032, leaf, -0.32, 0, -0.25)
+  head.box(-0.42, 3.08, 0.295, 0.13, 0.13, 0.072, rose, 0.45, 0, -0.25)
+  head.box(-0.42, 3.09, 0.312, 0.10, 0.10, 0.065, roseLight, 0.05, 0, -0.25)
+  disc(head, -0.42, 3.14, 0.352, 0.032, burgundy, 0.024)
+  disc(head, -0.51, 3.11, 0.275, 0.044, roseLight, 0.044)
+  disc(head, -0.51, 3.11, 0.300, 0.022, rose, 0.020)
+
+  head.box(-0.56, 2.98, 0.25, 0.12, 0.075, 0.052, champagne, 0.36, 0, -0.42)
+  head.flat(-0.57, 2.86, 0.24, 0.055, 0.16, 0.032, champagne, 0.18, 0, -0.45)
+  head.flat(-0.49, 2.88, 0.27, 0.050, 0.14, 0.030, gold, -0.14, 0, -0.35)
+}
+
+// 13. Open-crown sky-blue double-layer upright Alice ribbon headband with centered gold watch disc
+function headwearF9AliceRibbon(head: Kit) {
+  const sky = 0x6ea6db
+  const skyLight = 0x99c6ee
+  const navy = 0x264374
+  const white = 0xfafcff
+  const gold = 0xebbc54
+  const watchFace = 0xfff8e4
+
+  const segments = 9
+  for (let i = 0; i < segments; i++) {
+    const t = (i / (segments - 1)) * 2 - 1
+    const ang = t * 1.38
+    const x = Math.sin(ang) * 0.665
+    const cy = 2.61 + Math.cos(ang) * 0.605
+    const z = 0.10 + Math.cos(ang) * 0.075
+    head.box(x, cy - 0.036, z, 0.18, 0.072, 0.135, sky, -ang)
+    head.flat(x, cy - 0.028, z + 0.074, 0.14, 0.040, 0.024, white, -ang)
+  }
+
+  // Upright double-layer Alice bow with white lace backing & navy inner loops
+  for (const s of sides) {
+    head.box(s * 0.24, 3.17, 0.14, 0.34, 0.27, 0.058, white, -s * 0.26, -0.06, -s * 0.16)
+    head.box(s * 0.23, 3.18, 0.18, 0.31, 0.24, 0.095, sky, -s * 0.26, -0.06, -s * 0.16)
+    head.flat(s * 0.21, 3.22, 0.236, 0.18, 0.12, 0.028, skyLight, -s * 0.26, -0.06, -s * 0.16)
+    head.box(s * 0.15, 3.17, 0.228, 0.18, 0.13, 0.068, navy, -s * 0.14, 0, -s * 0.12)
+    head.flat(s * 0.16, 3.07, 0.225, 0.11, 0.12, 0.042, sky, s * 0.32)
+  }
+  head.box(0, 3.18, 0.22, 0.13, 0.14, 0.115, navy)
+  // Centered miniature golden pocket watch emblem
+  head.box(0, 3.31, 0.278, 0.044, 0.042, 0.036, gold)
+  disc(head, 0, 3.255, 0.292, 0.068, gold, 0.042)
+  disc(head, 0, 3.255, 0.318, 0.048, watchFace, 0.022)
+  disc(head, 0, 3.255, 0.332, 0.018, navy, 0.014)
+}
+
+// 14. Closed-crown tilted matcha beret with scalloped cream lace rim, gold ribbon & yellow blossom
+function headwearF10MatchaBeret(head: Kit) {
+  const matcha = 0x76aa82
+  const matchaLight = 0x9ec9a6
+  const matchaDark = 0x52805e
+  const lace = 0xfff8e6
+  const laceCream = 0xf5e8c8
+  const gold = 0xe8bc52
+  const flower = 0xffe07d
+  const leaf = 0x568a4d
+
+  // Snug base band & generously flared beret dome enclosing 10-sided head top (y = 2.846) & flat hair cap
+  head.cyl(0, 2.62, -0.012, 0.648, 0.16, matchaDark, 0.662, -0.04, -0.03)
+  head.cyl(0.01, 2.71, -0.012, 0.668, 0.24, matcha, 0.785, -0.08, -0.04)
+  head.cyl(0.045, 2.91, -0.02, 0.795, 0.155, matchaLight, 0.72, -0.11, -0.05)
+  head.cyl(0.068, 3.04, -0.028, 0.725, 0.11, matcha, 0.44, -0.11, -0.05)
+  // Signature tiny beret stem at the tilted crown peak
+  head.cyl(0.095, 3.135, -0.035, 0.052, 0.095, matchaDark, 0.042, -0.18, -0.06)
+
+  // Scalloped cream lace trim lining the front & side beret rim (kept strictly above eyebrows)
+  const scallops = 11
+  for (let i = 0; i < scallops; i++) {
+    const t = (i / (scallops - 1)) * 2 - 1
+    const ang = t * 1.48
+    const r = 0.665
+    const x = Math.sin(ang) * r
+    const z = -0.01 + Math.cos(ang) * r
+    const y = 2.635 + Math.cos(ang) * 0.02 - x * 0.04
+    head.box(x, y, z, 0.15, 0.068, 0.065, i % 2 === 0 ? lace : laceCream, 0.08, 0, ang)
+  }
+
+  // Left-side gold ribbon bow, flowing tails & cream-yellow blossom cluster
+  head.box(-0.56, 2.68, 0.36, 0.14, 0.088, 0.058, gold, 0.44, 0, -0.78)
+  head.box(-0.46, 2.75, 0.45, 0.14, 0.088, 0.058, gold, -0.24, 0, -0.68)
+  head.flat(-0.59, 2.40, 0.35, 0.062, 0.28, 0.034, gold, 0.22, 0, -0.82)
+  head.flat(-0.52, 2.44, 0.42, 0.055, 0.24, 0.032, matchaLight, -0.12, 0, -0.72)
+  head.flat(-0.54, 2.78, 0.41, 0.13, 0.052, 0.032, leaf, 0.62, 0, -0.75)
+
+  head.box(-0.49, 2.71, 0.454, 0.142, 0.142, 0.054, flower, 0.785, 0, -0.68)
+  head.box(-0.49, 2.72, 0.470, 0.120, 0.120, 0.034, lace, 0, 0, -0.68)
+  disc(head, -0.49, 2.78, 0.498, 0.034, gold, 0.028)
+}
+
 const HEADWEAR_BUILDERS: Record<string, (head: Kit) => void> = {
-  headwear_f1_straw_hat:     headwearF1StrawHat,
-  headwear_f2_floral_wreath: headwearF2FloralWreath,
-  headwear_f3_gingham_bow:   headwearF3GinghamBow,
-  headwear_f4_lace_bonnet:   headwearF4LaceBonnet,
-  headwear_f5_cherry_clips:  headwearF5CherryClips,
-  headwear_m2_cowboy_straw:  headwearM2CowboyStraw,
-  headwear_m3_bucket_hat:    headwearM3BucketHat,
-  headwear_m4_goggles:       headwearM4Goggles,
-  headwear_m5_deerstalker:   headwearM5Deerstalker,
+  headwear_f1_straw_hat:        headwearF1StrawHat,
+  headwear_f2_floral_wreath:    headwearF2FloralWreath,
+  headwear_f3_gingham_bow:      headwearF3GinghamBow,
+  headwear_f4_lace_bonnet:      headwearF4LaceBonnet,
+  headwear_f5_cherry_clips:     headwearF5CherryClips,
+  headwear_f6_strawberry_kc:    headwearF6StrawberryKc,
+  headwear_f7_gothic_headdress: headwearF7GothicHeaddress,
+  headwear_f8_rose_minihat:     headwearF8RoseMinihat,
+  headwear_f9_alice_ribbon:     headwearF9AliceRibbon,
+  headwear_f10_matcha_beret:    headwearF10MatchaBeret,
+  headwear_m2_cowboy_straw:     headwearM2CowboyStraw,
+  headwear_m3_bucket_hat:       headwearM3BucketHat,
+  headwear_m4_goggles:          headwearM4Goggles,
+  headwear_m5_deerstalker:      headwearM5Deerstalker,
 }
 
 export function buildManorOwnerHeadwear(head: Kit, headwearId: string | null) {

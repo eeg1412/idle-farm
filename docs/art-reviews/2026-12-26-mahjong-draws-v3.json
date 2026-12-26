@@ -1,0 +1,106 @@
+{
+  "note": "证据图仅本地保存",
+  "tag": "2026-12-26-mahjong-draws-v3",
+  "command": "node scripts/render-ui.mjs scripts/ui-scenes/mahjong-draws.mjs --tag 2026-12-26-mahjong-draws-v3 --views 1280x720,390x844",
+  "source": {
+    "head": "d02a42a79bb57c94258e8762067642ec7c0e5f46",
+    "dirty": true
+  },
+  "backend": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "deviceScaleFactor": 2,
+  "graphics": "low",
+  "limits": "本机无头 Chrome 实际运行画面。overflow 为文字越界线索，不作判定；settled 为 false 时画面仍在变化，为 null 时未等待稳定。",
+  "images": [
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-mahjong-draws-v3/1280x720-zh-CN-1-kyuushu-button.png",
+      "sha256": "216f0d8dea14255fd6f7850dc3973f866bcb559f5cdc23cd6712a53c2816d68b",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "1-kyuushu-button",
+      "hash": "#/mahjong",
+      "capturedAt": "2026-12-26T06:14:35.520Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-mahjong-draws-v3/1280x720-zh-CN-2-kyuushu-overlay.png",
+      "sha256": "8d786176910e345aace5d0b7bd62d062b419a1670c2c11fdacff2049a405b78f",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "2-kyuushu-overlay",
+      "hash": "#/mahjong",
+      "capturedAt": "2026-12-26T06:14:41.839Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-mahjong-draws-v3/1280x720-zh-CN-3-exhaustive-overlay.png",
+      "sha256": "802a7d688b8b94f26240d4c4a823fdbbda1a606313b5dab70065fd4d423e012a",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "3-exhaustive-overlay",
+      "hash": "#/mahjong",
+      "capturedAt": "2026-12-26T06:14:51.855Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-mahjong-draws-v3/390x844-zh-CN-1-kyuushu-button.png",
+      "sha256": "5a55e4bd5c439fed7f1777adebc72b373bcb15f9f990ef22aa6f0eab53fbf284",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "1-kyuushu-button",
+      "hash": "#/mahjong",
+      "capturedAt": "2026-12-26T06:15:13.735Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-mahjong-draws-v3/390x844-zh-CN-2-kyuushu-overlay.png",
+      "sha256": "cc1c823a4c36de12adf6a3532d17e87500fc1fb34baf7be4c9b72076b4b3e905",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "2-kyuushu-overlay",
+      "hash": "#/mahjong",
+      "capturedAt": "2026-12-26T06:15:18.230Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-26-mahjong-draws-v3/390x844-zh-CN-3-exhaustive-overlay.png",
+      "sha256": "f9b118c2c8e5b3f5edabf8fc155c763fd18d09f6a38ab3eab6b89e69d730988f",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "3-exhaustive-overlay",
+      "hash": "#/mahjong",
+      "capturedAt": "2026-12-26T06:15:25.062Z",
+      "settled": true,
+      "overflow": []
+    }
+  ],
+  "errors": []
+}

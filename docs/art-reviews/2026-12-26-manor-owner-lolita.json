@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-26",
+  "scope": "manor-owner-lolita-5-outfits-5-headwear-5-hair",
+  "evidenceNote": "证据图仅本地保存，不提交至仓库；新环境需要时使用 verify_and_composite.mjs 与 scripts/export-manor-owner.mjs 重新生成。",
+  "evidence": [
+    {
+      "path": "assets/source/ui-reviews/manor-owner-lolita/qa/qa_sets_body_a.png",
+      "bytes": 1120952,
+      "sha256": "4418e8e161067e4c69f6f0c76f0bb5957c4b0a09133ddc9dd150cf37a262c8e3",
+      "purpose": "Body A 五套洛丽塔完整拼装对照表"
+    },
+    {
+      "path": "assets/source/ui-reviews/manor-owner-lolita/qa/qa_sets_body_b.png",
+      "bytes": 1119273,
+      "sha256": "dd9b29efec5c465588239f9b28709607e0b0a5394f969e6b160ad70492e0224b",
+      "purpose": "Body B 五套洛丽塔完整拼装对照表"
+    },
+    {
+      "path": "assets/source/ui-reviews/manor-owner-lolita/qa/qa_hair_hat_stress.png",
+      "bytes": 1350537,
+      "sha256": "d57c3fffcfcbcd6f5747092a6d04e2fa9d4091edbfb010ca8e2988d128c928db",
+      "purpose": "5 款新发型闭顶帽压力测试与新头饰特写"
+    },
+    {
+      "path": "assets/source/ui-reviews/pixelize/manor-owner-append-preview.png",
+      "bytes": 747109,
+      "sha256": "0a8fb5ca384064b3ddd5ef32935311aedbd6b3c36bdc7bb27e3908a0fa33d910",
+      "purpose": "默认参数像素化 WebP 完整角色与 15 张缩略图审阅"
+    }
+  ],
+  "items": {
+    "outfits": [
+      "outfit_f6_strawberry_sweet",
+      "outfit_f7_midnight_gothic",
+      "outfit_f8_rose_classic",
+      "outfit_f9_sky_alice",
+      "outfit_f10_matcha_tea"
+    ],
+    "headwear": [
+      "headwear_f6_strawberry_kc",
+      "headwear_f7_gothic_headdress",
+      "headwear_f8_rose_minihat",
+      "headwear_f9_alice_ribbon",
+      "headwear_f10_matcha_beret"
+    ],
+    "hair": [
+      "hair_f6_sakura_twintails",
+      "hair_f7_lavender_hime",
+      "hair_f8_mint_doll_bob",
+      "hair_f9_sapphire_halfup",
+      "hair_f10_rosewood_buns"
+    ]
+  },
+  "verdict2d": "PASS (exported WebP layers & thumbnails verified; hair_f7_lavender_hime_back out-of-crop corner watermark excluded by safe_crop)",
+  "unverified": [
+    "npm run build / npm run build-dev / tsc",
+    "npm test / npm run art:check",
+    "render-manor-owner-3d.mjs",
+    "scripts/render-ui.mjs"
+  ]
+}

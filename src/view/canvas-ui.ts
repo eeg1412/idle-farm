@@ -9608,7 +9608,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   function drawManorInfoBlock(parent, content, coinX, insetTop, { right: menuRight, showDevelopment }, interactive = true) {
     const isPortrait = frame.width <= frame.height;
-    const hudScale = !isPortrait && frame.width > 1600 ? 1.5 : 1;
+    const hudScale = !isPortrait && frame.width > 1200 ? 1.5 : 1;
     const x = coinX;
     const y = insetTop + 4;
 

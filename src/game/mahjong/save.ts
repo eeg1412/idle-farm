@@ -595,6 +595,10 @@ function asRoundResult(
     assertValid(typeof obj.drawKind === 'string' && VALID_DRAW_KINDS.has(obj.drawKind), `${field}.drawKind`);
     drawKind = obj.drawKind as DrawRoundKind;
   }
+  let drawSeat: number | undefined;
+  if (Object.hasOwn(obj, 'drawSeat') && obj.drawSeat !== undefined) {
+    drawSeat = asSafeInt(obj.drawSeat, `${field}.drawSeat`, 0, playerCount - 1);
+  }
   assertValid(Array.isArray(obj.tenpaiSeats), `${field}.tenpaiSeats`);
   const tenpaiSeats = obj.tenpaiSeats.map((s: unknown, idx: number) =>
     asSafeInt(s, `${field}.tenpaiSeats.${idx}`, 0, playerCount - 1),
@@ -616,6 +620,7 @@ function asRoundResult(
     honba,
     winners,
     ...(drawKind !== undefined ? { drawKind } : {}),
+    ...(drawSeat !== undefined ? { drawSeat } : {}),
     tenpaiSeats,
     nagashiSeats,
     scoreDeltas,

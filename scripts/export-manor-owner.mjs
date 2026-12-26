@@ -18,10 +18,11 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const { values: cli } = parseArgs({
   options: {
     src: { type: 'string' },
+    append: { type: 'boolean', default: false },
   },
 });
 if (!cli.src) {
-  console.error('用法：node scripts/export-manor-owner.mjs --src <本地未提交的原素材目录>');
+  console.error('用法：node scripts/export-manor-owner.mjs --src <本地未提交的原素材目录> [--append]');
   process.exit(1);
 }
 
@@ -105,9 +106,10 @@ async function exportThumb(id, category, frontRelPng, backRelPng = null, bodyOve
 
   let cropped;
   if (Object.hasOwn(TRIM_THUMB_PADS, category)) {
-    // 按单件实际非透明包围盒裁剪并留小边距，保证短发/低帮鞋/小发卡与长发/长靴同等饱满清晰
+    // 先按 safe_crop 裁切排除画布外缘空白/角落标记，再按单件非透明包围盒裁剪并留小边距
     const padRatio = TRIM_THUMB_PADS[category];
-    const trimmed = await sharp(composited).trim({ threshold: 10 }).png().toBuffer({ resolveWithObject: true });
+    const safeCropped = await sharp(composited).extract(CROP).png().toBuffer();
+    const trimmed = await sharp(safeCropped).trim({ threshold: 10 }).png().toBuffer({ resolveWithObject: true });
     const inner = Math.round(THUMB_SIZE * (1 - padRatio * 2));
     const resized = await sharp(trimmed.data)
       .resize(inner, inner, {
@@ -143,11 +145,25 @@ async function exportThumb(id, category, frontRelPng, backRelPng = null, bodyOve
   return thumbRel;
 }
 
+function mergeById(existing, incoming) {
+  const byId = new Map(existing.map((item) => [item.id, item]));
+  const result = existing.map((item) => {
+    const updated = incoming.find((n) => n.id === item.id);
+    return updated ?? item;
+  });
+  for (const item of incoming) {
+    if (!byId.has(item.id)) result.push(item);
+  }
+  return result;
+}
+
 async function main() {
   const manifest = JSON.parse(await readFile(SRC_MANIFEST, 'utf8'));
+  const appendMode = Boolean(cli.append);
+  const existingRuntime = appendMode ? JSON.parse(await readFile(RUNTIME_MANIFEST, 'utf8')) : null;
 
-  // 1. 像素化全部源图
-  console.log('步骤 1/4: 使用 farm-pixelize 像素化源素材...');
+  // 1. 像素化源图
+  console.log(`步骤 1/4: 使用 farm-pixelize 像素化源素材（${appendMode ? '增量' : '全量'}）...`);
   await rm(PIXELIZED_DIR, { recursive: true, force: true });
   const { stdout } = await execFileAsync(process.execPath, [
     PIXELIZE_SCRIPT,
@@ -158,33 +174,38 @@ async function main() {
   ]);
   console.log(stdout.trim());
 
-  // 2. 清理并重建 public/manor-owner/
+  // 2. 清理（仅全量模式）并导出 WebP 图层与缩略图
   console.log('步骤 2/4: 裁切、缩放并压缩导出 WebP 图层与缩略图...');
-  await rm(PUBLIC_OUT, { recursive: true, force: true });
+  if (!appendMode) {
+    await rm(PUBLIC_OUT, { recursive: true, force: true });
+  }
   await mkdir(PUBLIC_OUT, { recursive: true });
 
-  const baseBodyThumbOverlay = manifest.assets.body_b.body[0].path; // 用于眼睛缩略图衬底，让眼睛在卡片上清晰可见
+  const baseBodyThumbOverlay = manifest.assets?.body_b?.body?.[0]?.path ?? null;
 
   // 2a. 体型与肤色（按 skinKey 合并，便于切换 bodyType 时保持肤色）
   const skins = [];
-  for (const key of SKIN_KEYS) {
-    const a = manifest.assets.body_a.body.find((b) => skinKeyFromId(b.id) === key);
-    const b = manifest.assets.body_b.body.find((b) => skinKeyFromId(b.id) === key);
-    const pathA = await exportLayer(a.path);
-    const pathB = await exportLayer(b.path);
-    const thumb = await exportThumb(`skin_${key}`, 'body', b.path);
-    skins.push({
-      id: key,
-      hex: SKIN_HEX[key],
-      body_a: pathA,
-      body_b: pathB,
-      thumb,
-    });
+  if (manifest.assets?.body_a?.body?.length && manifest.assets?.body_b?.body?.length) {
+    for (const key of SKIN_KEYS) {
+      const a = manifest.assets.body_a.body.find((b) => skinKeyFromId(b.id) === key);
+      const b = manifest.assets.body_b.body.find((b) => skinKeyFromId(b.id) === key);
+      if (!a || !b) continue;
+      const pathA = await exportLayer(a.path);
+      const pathB = await exportLayer(b.path);
+      const thumb = await exportThumb(`skin_${key}`, 'body', b.path);
+      skins.push({
+        id: key,
+        hex: SKIN_HEX[key],
+        body_a: pathA,
+        body_b: pathB,
+        thumb,
+      });
+    }
   }
 
   // 2b. 眼睛（含 4 表情）
   const eyes = [];
-  for (const item of manifest.assets.shared.eyes) {
+  for (const item of manifest.assets?.shared?.eyes ?? []) {
     const expressions = {};
     for (const [expr, p] of Object.entries(item.expressions)) {
       expressions[expr] = await exportLayer(p);
@@ -200,7 +221,7 @@ async function main() {
 
   // 2c. 发型（含可选 back_path）
   const hair = [];
-  for (const item of manifest.assets.shared.hair) {
+  for (const item of manifest.assets?.shared?.hair ?? []) {
     const front = await exportLayer(item.path);
     const back = item.back_path ? await exportLayer(item.back_path) : undefined;
     const thumb = await exportThumb(item.id, 'hair', item.path, item.back_path ?? null);
@@ -214,9 +235,9 @@ async function main() {
   }
 
   // 2d. 头饰（含可选 back_path 与 closedCrown 标记）
-  const closedSet = new Set(manifest.z_order_rules.closed_crown_hat_ids ?? []);
+  const closedSet = new Set(manifest.z_order_rules?.closed_crown_hat_ids ?? []);
   const headwear = [];
-  for (const item of manifest.assets.shared.headwear) {
+  for (const item of manifest.assets?.shared?.headwear ?? []) {
     const front = await exportLayer(item.path);
     const back = item.back_path ? await exportLayer(item.back_path) : undefined;
     const thumb = await exportThumb(item.id, 'headwear', item.path, item.back_path ?? null);
@@ -232,8 +253,8 @@ async function main() {
 
   // 2e. 服装（合并 body_a / body_b 路径）
   const outfits = [];
-  for (const itemA of manifest.assets.body_a.outfit) {
-    const itemB = manifest.assets.body_b.outfit.find((o) => o.id === itemA.id);
+  for (const itemA of manifest.assets?.body_a?.outfit ?? []) {
+    const itemB = (manifest.assets?.body_b?.outfit ?? []).find((o) => o.id === itemA.id);
     if (!itemB) throw new Error(`body_b 缺少服装: ${itemA.id}`);
     const pathA = await exportLayer(itemA.path);
     const pathB = await exportLayer(itemB.path);
@@ -248,10 +269,10 @@ async function main() {
   }
 
   // 2f. 鞋子（合并 body_a / body_b 路径）
-  const shoesOverSet = new Set(manifest.z_order_rules.shoes_over_outfit_ids ?? []);
+  const shoesOverSet = new Set(manifest.z_order_rules?.shoes_over_outfit_ids ?? []);
   const shoes = [];
-  for (const itemA of manifest.assets.body_a.shoes) {
-    const itemB = manifest.assets.body_b.shoes.find((s) => s.id === itemA.id);
+  for (const itemA of manifest.assets?.body_a?.shoes ?? []) {
+    const itemB = (manifest.assets?.body_b?.shoes ?? []).find((s) => s.id === itemA.id);
     if (!itemB) throw new Error(`body_b 缺少鞋子: ${itemA.id}`);
     const pathA = await exportLayer(itemA.path);
     const pathB = await exportLayer(itemB.path);
@@ -267,43 +288,51 @@ async function main() {
   }
 
   // 3. 写入运行时清单 src/content/manor-owner.json
-  console.log('步骤 3/4: 生成 src/content/manor-owner.json...');
-  const runtime = {
-    canvas: { width: OUT_W, height: OUT_H },
-    // 头像裁切区（基于 235x510 输出画布，居中覆盖头部与肩领，留出帽檐空间）
-    avatarCrop: {
-      x: Math.round((255 - CROP.left) / SCALE),
-      y: Math.round((165 - CROP.top) / SCALE),
-      width: Math.round(310 / SCALE),
-      height: Math.round(310 / SCALE),
-    },
-    // tuckHairUnderClosedHat 换算后的阈值（源画布 292/320 映射至 235x510）
-    hatTuck: {
-      pocketMaxY: Math.round((292 - CROP.top) / SCALE),
-      islandMaxY: Math.round((320 - CROP.top) / SCALE),
-      rimPadPx: Math.max(2, Math.round(4 / SCALE)),
-      maxIslandPx: Math.max(20, Math.round(150 / (SCALE * SCALE))),
-    },
-    expressions: ['smile', 'happy', 'unhappy', 'angry'],
-    defaultAppearance: {
-      bodyType: 'body_b',
-      skin: 'porcelain',
-      eyes: 'eyes_f1_emerald',
-      hair: 'hair_f1_cream_braids',
-      outfit: 'outfit_f1_olive_apron',
-      shoes: 'shoes_f1_mary_janes',
-      headwear: 'headwear_f1_straw_hat',
-    },
-    skins,
-    eyes,
-    hair,
-    headwear,
-    outfits,
-    shoes,
-  };
+  console.log('步骤 3/4: 更新 src/content/manor-owner.json...');
+  const runtime = appendMode
+    ? {
+        ...existingRuntime,
+        skins: mergeById(existingRuntime.skins, skins),
+        eyes: mergeById(existingRuntime.eyes, eyes),
+        hair: mergeById(existingRuntime.hair, hair),
+        headwear: mergeById(existingRuntime.headwear, headwear),
+        outfits: mergeById(existingRuntime.outfits, outfits),
+        shoes: mergeById(existingRuntime.shoes, shoes),
+      }
+    : {
+        canvas: { width: OUT_W, height: OUT_H },
+        avatarCrop: {
+          x: Math.round((255 - CROP.left) / SCALE),
+          y: Math.round((165 - CROP.top) / SCALE),
+          width: Math.round(310 / SCALE),
+          height: Math.round(310 / SCALE),
+        },
+        hatTuck: {
+          pocketMaxY: Math.round((292 - CROP.top) / SCALE),
+          islandMaxY: Math.round((320 - CROP.top) / SCALE),
+          rimPadPx: Math.max(2, Math.round(4 / SCALE)),
+          maxIslandPx: Math.max(20, Math.round(150 / (SCALE * SCALE))),
+        },
+        expressions: ['smile', 'happy', 'unhappy', 'angry'],
+        defaultAppearance: {
+          bodyType: 'body_b',
+          skin: 'porcelain',
+          eyes: 'eyes_f1_emerald',
+          hair: 'hair_f1_cream_braids',
+          outfit: 'outfit_f1_olive_apron',
+          shoes: 'shoes_f1_mary_janes',
+          headwear: 'headwear_f1_straw_hat',
+        },
+        skins,
+        eyes,
+        hair,
+        headwear,
+        outfits,
+        shoes,
+      };
   await writeFile(RUNTIME_MANIFEST, JSON.stringify(runtime, null, 2) + '\n', 'utf8');
 
-  // 4. 统计导出大小并生成审图对照（原图拼装 vs 像素化导出 WebP 拼装 + 缩略图拼版）
+  // 4. 统计导出大小并生成审图对照（像素化导出 WebP 拼装 + 缩略图拼版）
   let totalBytes = 0;
   let totalFiles = 0;
   async function walk(dir) {
@@ -319,33 +348,47 @@ async function main() {
   }
   await walk(PUBLIC_OUT);
 
-  // 拼装一张 470x1020 原尺寸完整角色供视觉检查像素质感（1:1 不缩放）
+  const previewSkin = runtime.skins[0];
+  const previewEyes = runtime.eyes[0];
+  const previewShoe = runtime.shoes[0];
+  const previewHair = appendMode && hair.length ? hair[0] : runtime.hair[0];
+  const previewHw = appendMode && headwear.length ? headwear[0] : runtime.headwear[0];
+  const previewOutfit = appendMode && outfits.length ? outfits[0] : runtime.outfits[0];
+
   const demoLayers = [
-    path.join(root, 'public', headwear[0].back_path),
-    path.join(root, 'public', skins[0].body_b),
-    path.join(root, 'public', shoes[0].body_b),
-    path.join(root, 'public', outfits[0].body_b),
-    path.join(root, 'public', eyes[0].expressions.smile),
-    path.join(root, 'public', hair[0].path),
-    path.join(root, 'public', headwear[0].path),
-  ];
+    previewHw.back_path ? path.join(root, 'public', previewHw.back_path) : null,
+    previewHair.back_path ? path.join(root, 'public', previewHair.back_path) : null,
+    path.join(root, 'public', previewSkin.body_b),
+    path.join(root, 'public', previewShoe.body_b),
+    path.join(root, 'public', previewOutfit.body_b),
+    path.join(root, 'public', previewEyes.expressions.smile),
+    path.join(root, 'public', previewHair.path),
+    path.join(root, 'public', previewHw.path),
+  ].filter(Boolean);
   const compBuf = await sharp(demoLayers[0])
     .composite(demoLayers.slice(1).map((input) => ({ input })))
     .png()
     .toBuffer();
 
-  // 取前 6 个缩略图拼成一排（肤色/眼睛/发型/帽子/衣服/鞋子各 1 个）
-  const sampleThumbs = [
-    skins[0].thumb, eyes[0].thumb, hair[0].thumb, headwear[0].thumb, outfits[0].thumb, shoes[0].thumb,
-  ].map((rel, idx) => ({
+  const sampleThumbList = appendMode
+    ? [...outfits.map((x) => x.thumb), ...headwear.map((x) => x.thumb), ...hair.map((x) => x.thumb)].slice(0, 15)
+    : [previewSkin.thumb, previewEyes.thumb, previewHair.thumb, previewHw.thumb, previewOutfit.thumb, previewShoe.thumb];
+  const thumbCols = appendMode ? 3 : 2;
+  const sampleThumbs = sampleThumbList.map((rel, idx) => ({
     input: path.join(root, 'public', rel),
-    left: OUT_W + 24 + (idx % 2) * (THUMB_SIZE + 16),
-    top: 24 + Math.floor(idx / 2) * (THUMB_SIZE + 16),
+    left: OUT_W + 24 + (idx % thumbCols) * (THUMB_SIZE + 12),
+    top: 24 + Math.floor(idx / thumbCols) * (THUMB_SIZE + 12),
   }));
+  const sideW = 24 + thumbCols * (THUMB_SIZE + 12) + 12;
 
-  const previewOut = path.join(root, 'assets/source/ui-reviews/pixelize/manor-owner-preview.png');
+  const previewOut = path.join(
+    root,
+    'assets/source/ui-reviews/pixelize',
+    appendMode ? 'manor-owner-append-preview.png' : 'manor-owner-preview.png',
+  );
+  await mkdir(path.dirname(previewOut), { recursive: true });
   await sharp({
-    create: { width: OUT_W + 260, height: OUT_H, channels: 4, background: { r: 246, g: 237, b: 222, alpha: 1 } },
+    create: { width: OUT_W + sideW, height: OUT_H, channels: 4, background: { r: 246, g: 237, b: 222, alpha: 1 } },
   })
     .composite([{ input: compBuf, left: 0, top: 0 }, ...sampleThumbs])
     .png()

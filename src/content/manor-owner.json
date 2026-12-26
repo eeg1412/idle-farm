@@ -241,6 +241,39 @@
       "style": "masculine",
       "path": "manor-owner/shared/hair/masculine/hair_m5_mahogany_spiky.webp",
       "thumb": "manor-owner/thumbs/hair/hair_m5_mahogany_spiky.webp"
+    },
+    {
+      "id": "hair_f6_sakura_twintails",
+      "style": "feminine",
+      "path": "manor-owner/shared/hair/feminine/hair_f6_sakura_twintails.webp",
+      "back_path": "manor-owner/shared/hair/feminine/hair_f6_sakura_twintails_back.webp",
+      "thumb": "manor-owner/thumbs/hair/hair_f6_sakura_twintails.webp"
+    },
+    {
+      "id": "hair_f7_lavender_hime",
+      "style": "feminine",
+      "path": "manor-owner/shared/hair/feminine/hair_f7_lavender_hime.webp",
+      "back_path": "manor-owner/shared/hair/feminine/hair_f7_lavender_hime_back.webp",
+      "thumb": "manor-owner/thumbs/hair/hair_f7_lavender_hime.webp"
+    },
+    {
+      "id": "hair_f8_mint_doll_bob",
+      "style": "feminine",
+      "path": "manor-owner/shared/hair/feminine/hair_f8_mint_doll_bob.webp",
+      "thumb": "manor-owner/thumbs/hair/hair_f8_mint_doll_bob.webp"
+    },
+    {
+      "id": "hair_f9_sapphire_halfup",
+      "style": "feminine",
+      "path": "manor-owner/shared/hair/feminine/hair_f9_sapphire_halfup.webp",
+      "back_path": "manor-owner/shared/hair/feminine/hair_f9_sapphire_halfup_back.webp",
+      "thumb": "manor-owner/thumbs/hair/hair_f9_sapphire_halfup.webp"
+    },
+    {
+      "id": "hair_f10_rosewood_buns",
+      "style": "feminine",
+      "path": "manor-owner/shared/hair/feminine/hair_f10_rosewood_buns.webp",
+      "thumb": "manor-owner/thumbs/hair/hair_f10_rosewood_buns.webp"
     }
   ],
   "headwear": [
@@ -311,6 +344,42 @@
       "path": "manor-owner/shared/headwear/masculine/headwear_m5_deerstalker.webp",
       "back_path": "manor-owner/shared/headwear/masculine/headwear_m5_deerstalker_back.webp",
       "thumb": "manor-owner/thumbs/headwear/headwear_m5_deerstalker.webp"
+    },
+    {
+      "id": "headwear_f6_strawberry_kc",
+      "style": "feminine",
+      "closedCrown": false,
+      "path": "manor-owner/shared/headwear/feminine/headwear_f6_strawberry_kc.webp",
+      "thumb": "manor-owner/thumbs/headwear/headwear_f6_strawberry_kc.webp"
+    },
+    {
+      "id": "headwear_f7_gothic_headdress",
+      "style": "feminine",
+      "closedCrown": false,
+      "path": "manor-owner/shared/headwear/feminine/headwear_f7_gothic_headdress.webp",
+      "back_path": "manor-owner/shared/headwear/feminine/headwear_f7_gothic_headdress_back.webp",
+      "thumb": "manor-owner/thumbs/headwear/headwear_f7_gothic_headdress.webp"
+    },
+    {
+      "id": "headwear_f8_rose_minihat",
+      "style": "feminine",
+      "closedCrown": false,
+      "path": "manor-owner/shared/headwear/feminine/headwear_f8_rose_minihat.webp",
+      "thumb": "manor-owner/thumbs/headwear/headwear_f8_rose_minihat.webp"
+    },
+    {
+      "id": "headwear_f9_alice_ribbon",
+      "style": "feminine",
+      "closedCrown": false,
+      "path": "manor-owner/shared/headwear/feminine/headwear_f9_alice_ribbon.webp",
+      "thumb": "manor-owner/thumbs/headwear/headwear_f9_alice_ribbon.webp"
+    },
+    {
+      "id": "headwear_f10_matcha_beret",
+      "style": "feminine",
+      "closedCrown": true,
+      "path": "manor-owner/shared/headwear/feminine/headwear_f10_matcha_beret.webp",
+      "thumb": "manor-owner/thumbs/headwear/headwear_f10_matcha_beret.webp"
     }
   ],
   "outfits": [
@@ -383,6 +452,41 @@
       "body_a": "manor-owner/body_a/outfit/masculine/outfit_m5_denim_chore.webp",
       "body_b": "manor-owner/body_b/outfit/masculine/outfit_m5_denim_chore.webp",
       "thumb": "manor-owner/thumbs/outfit/outfit_m5_denim_chore.webp"
+    },
+    {
+      "id": "outfit_f6_strawberry_sweet",
+      "style": "feminine",
+      "body_a": "manor-owner/body_a/outfit/feminine/outfit_f6_strawberry_sweet.webp",
+      "body_b": "manor-owner/body_b/outfit/feminine/outfit_f6_strawberry_sweet.webp",
+      "thumb": "manor-owner/thumbs/outfit/outfit_f6_strawberry_sweet.webp"
+    },
+    {
+      "id": "outfit_f7_midnight_gothic",
+      "style": "feminine",
+      "body_a": "manor-owner/body_a/outfit/feminine/outfit_f7_midnight_gothic.webp",
+      "body_b": "manor-owner/body_b/outfit/feminine/outfit_f7_midnight_gothic.webp",
+      "thumb": "manor-owner/thumbs/outfit/outfit_f7_midnight_gothic.webp"
+    },
+    {
+      "id": "outfit_f8_rose_classic",
+      "style": "feminine",
+      "body_a": "manor-owner/body_a/outfit/feminine/outfit_f8_rose_classic.webp",
+      "body_b": "manor-owner/body_b/outfit/feminine/outfit_f8_rose_classic.webp",
+      "thumb": "manor-owner/thumbs/outfit/outfit_f8_rose_classic.webp"
+    },
+    {
+      "id": "outfit_f9_sky_alice",
+      "style": "feminine",
+      "body_a": "manor-owner/body_a/outfit/feminine/outfit_f9_sky_alice.webp",
+      "body_b": "manor-owner/body_b/outfit/feminine/outfit_f9_sky_alice.webp",
+      "thumb": "manor-owner/thumbs/outfit/outfit_f9_sky_alice.webp"
+    },
+    {
+      "id": "outfit_f10_matcha_tea",
+      "style": "feminine",
+      "body_a": "manor-owner/body_a/outfit/feminine/outfit_f10_matcha_tea.webp",
+      "body_b": "manor-owner/body_b/outfit/feminine/outfit_f10_matcha_tea.webp",
+      "thumb": "manor-owner/thumbs/outfit/outfit_f10_matcha_tea.webp"
     }
   ],
   "shoes": [

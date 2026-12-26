@@ -13,6 +13,7 @@ import {
   YAKU_CATALOG,
   doraFromIndicator,
   getWaitingTiles,
+  isTerminalOrHonor,
   sortTiles,
   toCounts,
   type DrawRoundKind,
@@ -248,10 +249,6 @@ export function roundLabel(roundWind: number, roundNumber: number): string {
         ? 'mahjong.table.roundSouth'
         : 'mahjong.table.roundWest';
   return t(key, { n: roundNumber + 1 });
-}
-
-export function difficultyStars(difficulty: MahjongDifficulty): string {
-  return '★'.repeat(Math.max(1, Math.min(4, difficulty)));
 }
 
 export function drawKindTitle(kind?: DrawRoundKind): string {
@@ -1821,6 +1818,9 @@ export function buildOpponentPickerOverlay(
     roleNode.position.set(textX, 29);
     item.addChild(roleNode);
 
+    const pillsRow = new Container();
+    pillsRow.eventMode = 'none';
+
     const styleFill = darkenColor(STYLE_COLORS[profile.style], 0.55);
     const stylePill = createPill(
       t(`mahjong.styles.${profile.style}`),
@@ -1828,11 +1828,10 @@ export function buildOpponentPickerOverlay(
       0xefe6d5,
       { borderColor: brightenColor(styleFill, 0.15), fontSize: 10, height: 20, padX: 7 },
     );
-    stylePill.container.position.set(textX, itemH - 28);
-    if (isSeatedOther) stylePill.container.alpha = 0.55;
-    item.addChild(stylePill.container);
+    stylePill.container.position.set(0, 0);
+    pillsRow.addChild(stylePill.container);
 
-    const diffLabel = `${t(`mahjong.difficulty.d${profile.difficulty}`)} ${difficultyStars(profile.difficulty)}`;
+    const diffLabel = t(`mahjong.difficulty.d${profile.difficulty}`);
     const diffFill = darkenColor(DIFFICULTY_COLORS[profile.difficulty], 0.55);
     const diffPill = createPill(
       diffLabel,
@@ -1840,12 +1839,16 @@ export function buildOpponentPickerOverlay(
       0xefe6d5,
       { borderColor: brightenColor(diffFill, 0.15), fontSize: 10, height: 20, padX: 7 },
     );
-    const diffX = textX + stylePill.width + 5;
-    if (diffX + diffPill.width <= itemW - 6) {
-      diffPill.container.position.set(diffX, itemH - 28);
-      if (isSeatedOther) diffPill.container.alpha = 0.55;
-      item.addChild(diffPill.container);
-    }
+    diffPill.container.position.set(stylePill.width + 5, 0);
+    pillsRow.addChild(diffPill.container);
+
+    const rawPillsW = stylePill.width + 5 + diffPill.width;
+    const maxPillsW = Math.max(40, itemW - textX - 6);
+    const pillScale = rawPillsW > maxPillsW ? maxPillsW / rawPillsW : 1;
+    pillsRow.scale.set(pillScale);
+    pillsRow.position.set(textX, itemH - 28 + Math.round((20 - 20 * pillScale) * 0.5));
+    if (isSeatedOther) pillsRow.alpha = 0.55;
+    item.addChild(pillsRow);
 
     if (isSeatedOther || isCurrent) {
       const seatTag = createPill(
@@ -3725,7 +3728,31 @@ function buildDrawRoundResultOverlay(
 ): OverlayHandle {
   const { match, result } = opts;
   const title = drawKindTitle(result.drawKind);
-  const subtitle = `${roundLabel(result.roundWind, result.roundNumber)} · ${t('mahjong.table.honba', { n: result.honba })}`;
+  const isDrawKyuushu = result.kind === 'draw' && result.drawKind === 'kyuushu';
+  const rawKyuushuSeat = isDrawKyuushu
+    ? (result.drawSeat ??
+        (match.lastEvent?.kind === 'draw_round' ? match.lastEvent.seat : match.turnSeat))
+    : null;
+  const kyuushuSeat =
+    rawKyuushuSeat !== null &&
+    Number.isInteger(rawKyuushuSeat) &&
+    rawKyuushuSeat >= 0 &&
+    rawKyuushuSeat < match.playerCount
+      ? rawKyuushuSeat
+      : null;
+  const seatDisplayName = (s: number): string => {
+    const seat = match.seats[s];
+    return seat.isHuman
+      ? ctx.playerName()
+      : seat.profile
+        ? characterName(seat.profile.role, seat.profile.gender)
+        : windLabel(seat.seatWind);
+  };
+  const baseSubtitle = `${roundLabel(result.roundWind, result.roundNumber)} · ${t('mahjong.table.honba', { n: result.honba })}`;
+  const subtitle =
+    isDrawKyuushu && kyuushuSeat !== null
+      ? `${baseSubtitle} · ${seatDisplayName(kyuushuSeat)}`
+      : baseSubtitle;
 
   let skipped = Boolean(opts.skipAnimation);
   const startAt = opts.animStartAt ?? performance.now();
@@ -3920,10 +3947,12 @@ function buildDrawRoundResultOverlay(
     const afterScore = result.scoresAfter[s] ?? seat.score;
     const beforeScore = afterScore - delta;
 
-    const showRevealedHand = isDrawExhaustive && isTenpai;
-    const tenpaiWaits = showRevealedHand
-      ? getWaitingTiles(toCounts(seat.hand), seat.melds.length, match.mode)
-      : [];
+    const isKyuushuDeclarant = isDrawKyuushu && s === kyuushuSeat;
+    const showRevealedHand = (isDrawExhaustive && isTenpai) || isKyuushuDeclarant;
+    const tenpaiWaits =
+      isDrawExhaustive && isTenpai
+        ? getWaitingTiles(toCounts(seat.hand), seat.melds.length, match.mode)
+        : [];
     const headerRowH = isWide ? 56 : 52;
     const revTileW = showRevealedHand
       ? Math.max(17, Math.min(isWide ? 28 : 22, Math.floor((usableW - 36) / 16)))
@@ -3946,16 +3975,18 @@ function buildDrawRoundResultOverlay(
     scroll.content.addChild(rowGroup);
 
     // Solid frosted jade-indigo / dark-indigo card (no wireframe outline)
-    const cardFill = isNagashi
-      ? 0x362814
-      : isTenpai
-        ? 0x15362b
-        : 0x18222f;
-    const accentBar = isNagashi
-      ? MJ_PALETTE.goldBright
-      : isTenpai
-        ? 0x34c77b
-        : 0x4b5c70;
+    const cardFill =
+      isNagashi || isKyuushuDeclarant
+        ? 0x362814
+        : isTenpai
+          ? 0x15362b
+          : 0x18222f;
+    const accentBar =
+      isNagashi || isKyuushuDeclarant
+        ? MJ_PALETTE.goldBright
+        : isTenpai
+          ? 0x34c77b
+          : 0x4b5c70;
 
     const rBg = new Graphics();
     rBg.roundRect(0, 3, usableW, rowH, 12).fill({ color: 0x05090e, alpha: 0.34 });
@@ -3977,7 +4008,7 @@ function buildDrawRoundResultOverlay(
         expression: expr,
         portraitTexture: ctx.portraitTexture,
         shape: 'rounded',
-        borderColor: isTenpai || isNagashi ? accentBar : 0x627488,
+        borderColor: isTenpai || isNagashi || isKyuushuDeclarant ? accentBar : 0x627488,
         borderWidth: 2,
       });
       portrait.position.set(avatarX, avatarY);
@@ -3989,7 +4020,7 @@ function buildDrawRoundResultOverlay(
         expression: expr,
         playerName: ctx.playerName(),
         shape: 'rounded',
-        borderColor: isTenpai || isNagashi ? accentBar : MJ_PALETTE.gold,
+        borderColor: isTenpai || isNagashi || isKyuushuDeclarant ? accentBar : MJ_PALETTE.gold,
         borderWidth: 2,
       });
       playerAvatar.position.set(avatarX, avatarY);
@@ -3999,18 +4030,14 @@ function buildDrawRoundResultOverlay(
     const infoX = avatarX + avatarSize + 10;
     const wPill = createPill(
       windLabel(seat.seatWind),
-      isTenpai ? 0x1d523e : 0x263242,
+      isTenpai ? 0x1d523e : isKyuushuDeclarant ? 0x4a3519 : 0x263242,
       MJ_PALETTE.goldBright,
       { fontSize: 11, height: 21, padX: 7 },
     );
     wPill.container.position.set(infoX, Math.round(headerRowH * 0.5 - 10) + 4);
     rowGroup.addChild(wPill.container);
 
-    const sName = seat.isHuman
-      ? ctx.playerName()
-      : seat.profile
-        ? characterName(seat.profile.role, seat.profile.gender)
-        : windLabel(seat.seatWind);
+    const sName = seatDisplayName(s);
     const nameNode = makeText(sName, isWide ? 16 : 14, MJ_PALETTE.ivory, { bold: true });
     const nameX = infoX + wPill.width + 8;
 
@@ -4034,15 +4061,27 @@ function buildDrawRoundResultOverlay(
 
     const rightReserve = Math.max(deltaNode.width, scoreNode.width) + 26;
 
-    // Center-Right: Flipping Solid Tenpai / Noten Stamp (+ Nagashi Mangan Gold Badge)
+    // Center-Right: Flipping Solid Tenpai / Noten / Kyuushu Stamp (+ Nagashi Mangan Gold Badge)
     let stampHolder: Container | null = null;
     let stampFlash: Graphics | null = null;
     let stampLeftEdge = usableW - rightReserve;
 
-    if (isDrawExhaustive) {
-      const stampLabel = isTenpai ? t('mahjong.table.tenpai') : t('mahjong.table.noten');
-      const stampBgCol = isTenpai ? 0x1d8a54 : 0x333f4d;
-      const stampTxtCol = isTenpai ? 0xffe999 : 0xb5c0cc;
+    if (isDrawExhaustive || isKyuushuDeclarant) {
+      const stampLabel = isKyuushuDeclarant
+        ? t('mahjong.actions.kyuushu')
+        : isTenpai
+          ? t('mahjong.table.tenpai')
+          : t('mahjong.table.noten');
+      const stampBgCol = isKyuushuDeclarant
+        ? MJ_PALETTE.goldBtn
+        : isTenpai
+          ? 0x1d8a54
+          : 0x333f4d;
+      const stampTxtCol = isKyuushuDeclarant
+        ? MJ_PALETTE.inkDark
+        : isTenpai
+          ? 0xffe999
+          : 0xb5c0cc;
       const stampText = makeText(stampLabel, isWide ? 14 : 12, stampTxtCol, {
         bold: true,
         anchorX: 0.5,
@@ -4063,11 +4102,11 @@ function buildDrawRoundResultOverlay(
       stampHolder.addChild(stBody);
       stampHolder.addChild(stampText);
 
-      if (isTenpai || isNagashi) {
+      if (isTenpai || isNagashi || isKyuushuDeclarant) {
         stampFlash = new Graphics();
         stampFlash
           .roundRect(-stW * 0.5 - 4, -stH * 0.5 - 4, stW + 8, stH + 8, 10)
-          .fill({ color: isNagashi ? MJ_PALETTE.goldBright : 0x52f2a2, alpha: 0.42 });
+          .fill({ color: isNagashi || isKyuushuDeclarant ? MJ_PALETTE.goldBright : 0x52f2a2, alpha: 0.42 });
         stampFlash.alpha = 0;
         stampHolder.addChild(stampFlash);
       }
@@ -4096,26 +4135,39 @@ function buildDrawRoundResultOverlay(
     nameNode.position.set(nameX, Math.round((headerRowH - nameNode.height) * 0.5) + 4);
     rowGroup.addChild(nameNode);
 
-    // Exhaustive Draw Tenpai Hand + Melds (wave reveal left-to-right with Dora shimmer)
+    // Exhaustive Draw Tenpai Hand + Melds / Kyuushu Declarant 14-Tile Hand (wave reveal left-to-right)
     const revealedTiles: Array<{ node: Container | Sprite; baseY: number }> = [];
     if (showRevealedHand) {
       const handContainer = new Container();
       handContainer.eventMode = 'none';
-      const revSorted = sortTiles(seat.hand);
+      const revSorted = sortTiles(
+        isKyuushuDeclarant && seat.drawnTile ? [...seat.hand, seat.drawnTile] : seat.hand,
+      );
       let rx = 0;
       const ry = headerRowH + 4;
 
       for (const tile of revSorted) {
         const spr = createTileSprite(ctx.atlas, tile.type, tile.red, revTileW);
-        if (isRoundDora(tile)) {
+        const isDoraTile = isRoundDora(tile);
+        const isKyuushuHighlight = isKyuushuDeclarant && isTerminalOrHonor(tile.type);
+        if (isDoraTile || isKyuushuHighlight) {
           const wrap = new Container();
           wrap.eventMode = 'none';
           wrap.position.set(rx, 0);
+          if (isKyuushuHighlight) {
+            const kFrame = new Graphics();
+            kFrame
+              .roundRect(-1.2, -1.2, spr.visualW + 2.4, spr.visualH + 2.4, 3.5)
+              .stroke({ color: MJ_PALETTE.goldBright, width: 1.2, alpha: 0.78 });
+            wrap.addChild(kFrame);
+          }
           spr.node.position.set(0, 0);
           wrap.addChild(spr.node);
-          overlayDoraShimmers.push(
-            attachDoraShimmer(wrap, 0, 0, spr.visualW, spr.visualH, shimmerPhase.count++ * 0.18),
-          );
+          if (isDoraTile) {
+            overlayDoraShimmers.push(
+              attachDoraShimmer(wrap, 0, 0, spr.visualW, spr.visualH, shimmerPhase.count++ * 0.18),
+            );
+          }
           handContainer.addChild(wrap);
           revealedTiles.push({ node: wrap, baseY: 0 });
         } else {
@@ -4123,7 +4175,7 @@ function buildDrawRoundResultOverlay(
           handContainer.addChild(spr.node);
           revealedTiles.push({ node: spr.node, baseY: 0 });
         }
-        rx += spr.visualW + 1.5;
+        rx += spr.visualW + (isKyuushuDeclarant ? 2.5 : 1.5);
       }
 
       for (const meld of seat.melds) {

@@ -29,6 +29,7 @@ export const VALID_EXPRESSIONS: ReadonlySet<ManorOwnerExpression> = new Set([
 export const CLOSED_CROWN_HEADWEAR_IDS: ReadonlySet<string> = new Set([
   'headwear_f1_straw_hat',
   'headwear_f4_lace_bonnet',
+  'headwear_f10_matcha_beret',
   'headwear_m2_cowboy_straw',
   'headwear_m3_bucket_hat',
   'headwear_m5_deerstalker',

@@ -153,6 +153,7 @@ export type RoundResult = {
   readonly honba: number;
   readonly winners: RoundWinnerEntry[];
   readonly drawKind?: DrawRoundKind;
+  readonly drawSeat?: number;
   readonly tenpaiSeats: number[];
   readonly nagashiSeats: number[];
   readonly scoreDeltas: number[];
@@ -382,6 +383,7 @@ function cloneRoundResult(result: RoundResult): RoundResult {
     honba: result.honba,
     winners: result.winners.map(cloneRoundWinner),
     ...(result.drawKind !== undefined ? { drawKind: result.drawKind } : {}),
+    ...(result.drawSeat !== undefined ? { drawSeat: result.drawSeat } : {}),
     tenpaiSeats: result.tenpaiSeats.slice(),
     nagashiSeats: result.nagashiSeats.slice(),
     scoreDeltas: result.scoreDeltas.slice(),
@@ -2202,6 +2204,7 @@ export class MahjongMatch implements AiEngineView {
       honba: this.honba,
       winners: [],
       drawKind,
+      ...(drawKind === 'kyuushu' ? { drawSeat: this.turnSeat } : {}),
       tenpaiSeats: [],
       nagashiSeats: [],
       scoreDeltas: deltas,

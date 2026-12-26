@@ -486,12 +486,373 @@ function outfitM5DenimChore(fig: Figure, skin: SkinPalette, fit: Fit): LegCovera
   return 'pants'
 }
 
+// 11. Strawberry sweet Lolita JSK over cream puff-sleeve blouse with cake & berry hem
+function outfitF6StrawberrySweet(fig: Figure, skin: SkinPalette, fit: Fit): LegCoverage {
+  const cream = 0xfff5e8
+  const lace = 0xffffff
+  const pink = 0xf4a8be
+  const pinkLight = 0xffcad9
+  const pinkDeep = 0xe07b9a
+  const berry = 0xc93048
+  const berryDark = 0x981f34
+  const leaf = 0x5c9646
+  const gold = 0xebc05c
+  const cake = 0xffe4b8
+
+  // Standard manager torso (cream blouse base) + pink JSK bodice
+  fig.body.box(0, 0.854, 0, 1.0, 1.026, 0.66, cream)
+  fig.body.box(0, 1.02, 0, 1.015, 0.56, 0.68, pink)
+  fig.body.box(0, 1.79, 0.01, 0.62, 0.09, 0.68, lace)
+
+  // JSK shoulder straps with front lace trim & bodice princess seams
+  for (const s of sides) {
+    fig.body.box(s * 0.34, 1.54, 0, 0.165, 0.34, 0.70, pink)
+    fig.body.flat(s * 0.25, 1.598, 0.358, 0.042, 0.262, 0.026, lace)
+    fig.body.flat(s * 0.18, 1.12, 0.354, 0.036, 0.40, 0.024, pinkLight)
+    // Berry-red neck bow wings & ribbon tails
+    fig.body.box(s * 0.12, 1.66, 0.365, 0.15, 0.095, 0.056, berry, s * 0.24)
+    fig.body.flat(s * 0.06, 1.54, 0.362, 0.058, 0.14, 0.034, berryDark, s * 0.18)
+  }
+  fig.body.flat(0, 1.545, 0.354, 0.64, 0.054, 0.030, lace)
+  fig.body.flat(0, 1.515, 0.358, 0.58, 0.024, 0.022, pinkLight)
+  disc(fig.body, 0, 1.705, 0.398, 0.038, gold, 0.032)
+
+  // High waist sash + pink waist bow with gold bead
+  fig.body.box(0, 0.99, 0, 1.055, 0.115, 0.73, pinkDeep)
+  fig.body.box(0, 0.995, 0.395, 0.115, 0.11, 0.068, pinkDeep)
+  for (const s of sides) {
+    fig.body.box(s * 0.165, 0.99, 0.39, 0.18, 0.115, 0.062, pink, s * 0.24)
+    fig.body.flat(s * 0.095, 0.83, 0.408, 0.082, 0.18, 0.032, pinkDeep, s * 0.18)
+  }
+  disc(fig.body, 0, 1.048, 0.436, 0.036, gold, 0.032)
+
+  // Tiered high-waisted sweet Lolita skirt (y = 0.68..1.00) + white petticoat lace
+  fig.body.box(0, 0.68, 0, 1.20, 0.085, 0.825, lace)
+  fig.body.box(0, 0.735, 0, 1.17, 0.095, 0.80, pinkLight)
+  fig.body.box(0, 0.785, 0, 1.135, 0.22, 0.77, pink)
+  for (const s of sides) {
+    fig.body.flat(0, 0.84, s * 0.396, 1.12, 0.030, 0.022, lace)
+    fig.body.flat(s * 0.576, 0.84, 0, 0.022, 0.030, 0.75, lace)
+    // Front strawberry motifs (disc berries + green calyx)
+    disc(fig.body, s * 0.36, 0.79, 0.412, 0.042, berry, 0.026)
+    fig.body.flat(s * 0.36, 0.822, 0.414, 0.056, 0.022, 0.022, leaf)
+    // Shortcake motifs flanked by strawberries
+    fig.body.flat(s * 0.13, 0.755, 0.410, 0.092, 0.054, 0.024, cake)
+    fig.body.flat(s * 0.13, 0.796, 0.414, 0.098, 0.024, 0.022, lace)
+    disc(fig.body, s * 0.13, 0.825, 0.422, 0.022, berry, 0.020)
+    // Back accent berries for 360-degree richness
+    disc(fig.body, s * 0.26, 0.79, -0.412, 0.036, berry, 0.024)
+  }
+
+  for (const s of sides) {
+    const a = fig.arm(s), x = s * 0.665
+    a.box(x, 1.46, 0, fit.armW + 0.045, 0.41, fit.armD + 0.035, cream)
+    a.box(x, 1.41, 0, fit.armW + 0.055, 0.072, fit.armD + 0.045, lace)
+    a.box(x, 1.185, 0, 0.258, 0.235, 0.324, skin.skin)
+    hand(a, s, skin.skin)
+  }
+
+  buildSkirtBaseLegs(fig, skin.skin)
+  return 'skirt'
+}
+
+// 12. Midnight velvet gothic Lolita OP with high white ruffle collar, corset lacing & violet arches
+function outfitF7MidnightGothic(fig: Figure, skin: SkinPalette, fit: Fit): LegCoverage {
+  const velvet = 0x252130
+  const velvetDeep = 0x181520
+  const white = 0xfaf7fc
+  const purple = 0x6f4396
+  const purpleLight = 0x9c6ec4
+  const purpleDark = 0x4b286b
+  const silver = 0xdce0eb
+  const silverLight = 0xf4f7ff
+
+  fig.body.box(0, 0.854, 0, 1.0, 1.026, 0.66, velvet)
+  // High white ruffled collar & front jabot panel
+  fig.body.cyl(0, 1.80, 0, 0.365, 0.125, white, 0.375)
+  fig.body.box(0, 1.56, 0.315, 0.46, 0.30, 0.068, white)
+
+  // Corset panel & violet criss-cross lacing (offset Z per diagonal to prevent Z-fighting)
+  fig.body.flat(0, 1.12, 0.342, 0.36, 0.42, 0.024, velvetDeep)
+  for (const cy of [1.18, 1.30, 1.42]) {
+    fig.body.flat(0, cy, 0.362, 0.030, 0.25, 0.018, purpleLight, 0.92)
+    fig.body.flat(0, cy, 0.370, 0.030, 0.25, 0.018, purpleLight, -0.92)
+  }
+
+  for (const s of sides) {
+    fig.body.flat(s * 0.215, 1.12, 0.346, 0.036, 0.44, 0.024, white)
+    // Royal purple neck bow wings & tails
+    fig.body.box(s * 0.145, 1.65, 0.368, 0.175, 0.11, 0.058, purple, s * 0.24)
+    fig.body.flat(s * 0.08, 1.51, 0.364, 0.068, 0.16, 0.034, purpleDark, s * 0.20)
+  }
+  // Silver rose brooch at neckline
+  disc(fig.body, 0, 1.705, 0.405, 0.054, silver, 0.036)
+  disc(fig.body, 0, 1.705, 0.426, 0.028, silverLight, 0.020)
+
+  // Waistband + royal purple waist bow & silver drop charm
+  fig.body.box(0, 0.995, 0, 1.05, 0.105, 0.72, purpleDark)
+  fig.body.box(0, 1.00, 0.39, 0.115, 0.105, 0.062, purpleDark)
+  for (const s of sides) {
+    fig.body.box(s * 0.16, 0.995, 0.386, 0.175, 0.11, 0.058, purple, s * 0.22)
+    fig.body.flat(s * 0.095, 0.83, 0.402, 0.075, 0.18, 0.030, purple, s * 0.16)
+  }
+  disc(fig.body, 0, 0.955, 0.424, 0.036, silver, 0.028)
+
+  // Dual black-and-white petticoat + midnight velvet skirt with gothic violet arches (y = 0.68..1.00)
+  fig.body.box(0, 0.68, 0, 1.20, 0.058, 0.825, velvetDeep)
+  fig.body.box(0, 0.725, 0, 1.18, 0.078, 0.808, white)
+  fig.body.box(0, 0.785, 0, 1.14, 0.22, 0.775, velvet)
+  for (const s of sides) {
+    fig.body.flat(0, 0.80, s * 0.398, 1.12, 0.028, 0.022, purpleLight)
+    fig.body.flat(s * 0.578, 0.81, 0, 0.022, 0.034, 0.75, purpleLight)
+    for (const ax of [-0.40, -0.20, 0, 0.20, 0.40]) {
+      fig.body.flat(ax, 0.82, s * 0.402, 0.078, 0.082, 0.024, purple)
+      fig.body.flat(ax, 0.875, s * 0.408, 0.054, 0.054, 0.020, purpleLight, 0.785)
+    }
+  }
+
+  for (const s of sides) {
+    const a = fig.arm(s), x = s * 0.665
+    a.box(x, 1.44, 0, fit.armW + 0.045, 0.43, fit.armD + 0.035, velvet)
+    a.box(x, 1.33, 0, fit.armW + 0.015, 0.14, fit.armD + 0.01, velvetDeep)
+    a.box(x, 1.29, 0, fit.armW + 0.06, 0.068, fit.armD + 0.05, velvet)
+    a.box(x, 1.255, 0, fit.armW + 0.072, 0.048, fit.armD + 0.062, white)
+    a.box(x, 1.185, 0, 0.258, 0.09, 0.324, skin.skin)
+    hand(a, s, skin.skin)
+  }
+
+  buildSkirtBaseLegs(fig, skin.skin)
+  return 'skirt'
+}
+
+// 13. Classic burgundy rose Lolita OP with champagne pleated bodice, 3 rose bows & draped bustle
+function outfitF8RoseClassic(fig: Figure, skin: SkinPalette, fit: Fit): LegCoverage {
+  const burgundy = 0x7c2030
+  const burgundyDark = 0x57121f
+  const burgundyLight = 0xa13346
+  const champagne = 0xf5e5c8
+  const champagneShade = 0xdcc39b
+  const lace = 0xfdf3e2
+  const gold = 0xd9a84c
+
+  fig.body.box(0, 0.854, 0, 1.0, 1.026, 0.66, burgundy)
+  // Burgundy collar with antique-gold edge
+  fig.body.box(0, 1.79, 0.01, 0.66, 0.095, 0.685, burgundyDark)
+  fig.body.flat(0, 1.775, 0.354, 0.56, 0.028, 0.026, gold)
+
+  // Champagne pleated stomacher with antique-gold framing & 3 tiered mini rose bows
+  fig.body.box(0, 1.12, 0.325, 0.40, 0.54, 0.056, champagne)
+  for (const px of [-0.12, 0.12]) {
+    fig.body.flat(px, 1.14, 0.358, 0.026, 0.49, 0.018, champagneShade)
+  }
+  fig.body.flat(0, 1.105, 0.358, 0.45, 0.032, 0.026, gold)
+  for (const s of sides) {
+    fig.body.flat(s * 0.215, 1.11, 0.356, 0.036, 0.55, 0.026, gold)
+    fig.body.box(s * 0.125, 1.655, 0.37, 0.145, 0.092, 0.054, burgundyDark, s * 0.26)
+  }
+  disc(fig.body, 0, 1.70, 0.406, 0.050, gold, 0.034)
+  disc(fig.body, 0, 1.70, 0.428, 0.032, burgundyLight, 0.020)
+
+  for (const by of [1.50, 1.36, 1.22]) {
+    for (const s of sides) {
+      fig.body.flat(s * 0.058, by, 0.372, 0.088, 0.052, 0.030, burgundy, s * 0.22)
+    }
+    disc(fig.body, 0, by + 0.026, 0.394, 0.022, gold, 0.022)
+  }
+
+  // Waistband with gold trim
+  fig.body.box(0, 0.995, 0, 1.045, 0.105, 0.715, burgundyDark)
+  fig.body.flat(0, 1.035, 0.368, 1.02, 0.024, 0.020, gold)
+
+  // Scalloped ivory lace hem + burgundy skirt + sculpted side swags & golden rose damask border
+  fig.body.box(0, 0.68, 0, 1.195, 0.08, 0.82, lace)
+  fig.body.box(0, 0.74, 0, 1.145, 0.26, 0.78, burgundy)
+  for (const s of sides) {
+    fig.body.box(s * 0.54, 0.80, 0.02, 0.14, 0.20, 0.70, burgundyDark, -s * 0.14)
+    fig.body.flat(s * 0.44, 0.82, 0.402, 0.24, 0.16, 0.028, burgundyDark, s * 0.26)
+    fig.body.flat(0, 0.758, s * 0.402, 1.13, 0.022, 0.022, gold)
+    fig.body.flat(0, 0.835, s * 0.402, 1.13, 0.022, 0.022, gold)
+    fig.body.flat(s * 0.585, 0.77, 0, 0.022, 0.065, 0.74, gold)
+  }
+  for (const rx of [-0.38, -0.19, 0, 0.19, 0.38]) {
+    disc(fig.body, rx, 0.806, 0.412, 0.030, gold, 0.022)
+    disc(fig.body, rx, 0.806, 0.426, 0.015, burgundyLight, 0.016)
+  }
+
+  for (const s of sides) {
+    const a = fig.arm(s), x = s * 0.665
+    a.box(x, 1.38, 0, fit.armW + 0.045, 0.49, fit.armD + 0.035, burgundy)
+    a.box(x, 1.35, 0, fit.armW + 0.025, 0.045, fit.armD + 0.02, gold)
+    a.box(x, 1.305, 0, fit.armW + 0.052, 0.058, fit.armD + 0.042, lace)
+    a.box(x, 1.185, 0, 0.258, 0.135, 0.324, skin.skin)
+    hand(a, s, skin.skin)
+  }
+
+  buildSkirtBaseLegs(fig, skin.skin)
+  return 'skirt'
+}
+
+// 14. Sky-blue Alice Lolita dress with puff blouse, gold key bow, heart-pocket apron & watch hem
+function outfitF9SkyAlice(fig: Figure, skin: SkinPalette, fit: Fit): LegCoverage {
+  const sky = 0x6ea6db
+  const skyLight = 0x99c6ee
+  const navy = 0x264374
+  const white = 0xfafcff
+  const lace = 0xe9f2fb
+  const gold = 0xebbc54
+  const watchFace = 0xfff8e4
+
+  fig.body.box(0, 0.854, 0, 1.0, 1.026, 0.66, white)
+  fig.body.box(0, 1.01, 0, 1.015, 0.56, 0.68, sky)
+  fig.body.box(0, 1.79, 0.01, 0.64, 0.09, 0.68, white)
+
+  // Front white apron bib with sky-blue criss-cross lacing
+  fig.body.flat(0, 1.12, 0.352, 0.38, 0.44, 0.024, white)
+  for (const cy of [1.22, 1.38]) {
+    fig.body.flat(0, cy, 0.368, 0.028, 0.24, 0.018, skyLight, 0.90)
+    fig.body.flat(0, cy, 0.376, 0.028, 0.24, 0.018, skyLight, -0.90)
+  }
+
+  for (const s of sides) {
+    fig.body.box(s * 0.34, 1.54, 0, 0.17, 0.34, 0.70, sky)
+    fig.body.box(s * 0.44, 1.56, 0, 0.08, 0.30, 0.72, white)
+    // Navy neck bow & tails
+    fig.body.box(s * 0.135, 1.66, 0.368, 0.16, 0.095, 0.056, navy, s * 0.24)
+    fig.body.flat(s * 0.07, 1.52, 0.364, 0.06, 0.15, 0.034, navy, s * 0.20)
+  }
+  // Golden key pendant under the navy bow
+  disc(fig.body, 0, 1.65, 0.404, 0.036, gold, 0.028)
+  fig.body.flat(0, 1.54, 0.402, 0.026, 0.095, 0.024, gold)
+  fig.body.flat(0.028, 1.555, 0.403, 0.028, 0.020, 0.018, gold)
+
+  // White apron waistband & rear apron bow
+  fig.body.box(0, 0.99, 0, 1.055, 0.105, 0.73, white)
+  for (const s of sides) {
+    fig.body.box(s * 0.18, 0.98, -0.40, 0.20, 0.13, 0.065, white, -s * 0.24)
+    fig.body.flat(s * 0.10, 0.80, -0.41, 0.08, 0.20, 0.032, lace, -s * 0.16)
+  }
+
+  // White petticoat lace + sky-blue skirt (y = 0.68..1.00) + white ruffled apron with heart pockets
+  fig.body.box(0, 0.68, 0, 1.20, 0.082, 0.825, white)
+  fig.body.box(0, 0.74, 0, 1.15, 0.26, 0.785, sky)
+  fig.body.box(0, 0.815, 0.402, 0.80, 0.185, 0.044, lace)
+  fig.body.box(0, 0.835, 0.412, 0.72, 0.165, 0.042, white)
+  for (const s of sides) {
+    // Heart-shaped apron pockets (sky-blue outline + staggered white heart fill to prevent Z-fighting)
+    disc(fig.body, s * 0.21 - 0.028, 0.916, 0.440, 0.042, skyLight, 0.022)
+    disc(fig.body, s * 0.21 + 0.028, 0.916, 0.443, 0.042, skyLight, 0.022)
+    fig.body.flat(s * 0.21, 0.873, 0.438, 0.074, 0.062, 0.020, skyLight, 0.785)
+    disc(fig.body, s * 0.21 - 0.026, 0.916, 0.451, 0.030, white, 0.018)
+    disc(fig.body, s * 0.21 + 0.026, 0.916, 0.454, 0.030, white, 0.018)
+    fig.body.flat(s * 0.21, 0.879, 0.449, 0.052, 0.046, 0.016, white, 0.785)
+    // Gold border trim
+    fig.body.flat(0, 0.762, s * 0.402, 1.13, 0.022, 0.020, gold)
+    fig.body.flat(s * 0.585, 0.762, 0, 0.020, 0.022, 0.75, gold)
+    // Tiny teacup motifs along front hem
+    fig.body.flat(s * 0.17, 0.768, 0.408, 0.056, 0.036, 0.022, white)
+    fig.body.flat(s * 0.17, 0.760, 0.410, 0.074, 0.014, 0.020, gold)
+  }
+  // Golden pocket-watch motifs along the sky-blue border
+  for (const wx of [-0.35, 0, 0.35]) {
+    disc(fig.body, wx, 0.788, 0.406, 0.036, gold, 0.024)
+    disc(fig.body, wx, 0.788, 0.420, 0.023, watchFace, 0.018)
+  }
+
+  for (const s of sides) {
+    const a = fig.arm(s), x = s * 0.665
+    a.box(x, 1.46, 0, fit.armW + 0.045, 0.41, fit.armD + 0.035, white)
+    a.box(x, 1.41, 0, fit.armW + 0.055, 0.068, fit.armD + 0.045, lace)
+    a.box(x, 1.185, 0, 0.258, 0.235, 0.324, skin.skin)
+    hand(a, s, skin.skin)
+  }
+
+  buildSkirtBaseLegs(fig, skin.skin)
+  return 'skirt'
+}
+
+// 15. Matcha tea-party Lolita OP with scalloped cape collar, cream pintuck front & split overskirt
+function outfitF10MatchaTea(fig: Figure, skin: SkinPalette, fit: Fit): LegCoverage {
+  const matcha = 0x76aa82
+  const matchaLight = 0x9ec9a6
+  const matchaDark = 0x52805e
+  const cream = 0xfaf0d6
+  const creamShade = 0xe3d1aa
+  const lace = 0xfffcf2
+  const gold = 0xe5b856
+  const flower = 0xffdf78
+
+  fig.body.box(0, 0.854, 0, 1.0, 1.026, 0.66, matcha)
+  // Cream pintuck buttoned front panel
+  fig.body.box(0, 1.08, 0.322, 0.40, 0.66, 0.054, cream)
+  for (const px of [-0.12, 0.12]) {
+    fig.body.flat(px, 1.10, 0.354, 0.026, 0.60, 0.018, creamShade)
+  }
+  for (const by of [1.20, 1.33, 1.46, 1.59]) {
+    disc(fig.body, 0, by, 0.368, 0.024, gold, 0.024)
+  }
+
+  // Scalloped white-lace cape collar (back flap + arched front lapels)
+  fig.body.box(0, 1.66, -0.345, 0.96, 0.20, 0.075, matchaLight)
+  fig.body.flat(0, 1.635, -0.39, 0.98, 0.040, 0.026, lace)
+  for (const s of sides) {
+    fig.body.flat(s * 0.215, 1.09, 0.354, 0.036, 0.62, 0.024, lace)
+    fig.body.box(s * 0.25, 1.67, 0.348, 0.34, 0.18, 0.068, matchaLight, -s * 0.22)
+    fig.body.flat(s * 0.26, 1.645, 0.388, 0.34, 0.038, 0.026, lace, -s * 0.22)
+  }
+  disc(fig.body, 0, 1.72, 0.392, 0.034, gold, 0.028)
+
+  // Matcha & gold-edged waist sash + large waist bow
+  fig.body.box(0, 0.995, 0, 1.055, 0.105, 0.725, matchaDark)
+  fig.body.flat(0, 1.08, 0.372, 1.04, 0.020, 0.020, gold)
+  fig.body.box(0, 1.00, 0.395, 0.115, 0.105, 0.064, matchaDark)
+  for (const s of sides) {
+    fig.body.box(s * 0.175, 0.995, 0.39, 0.20, 0.115, 0.060, matchaLight, s * 0.24)
+    fig.body.flat(s * 0.175, 1.04, 0.426, 0.16, 0.022, 0.018, gold, s * 0.24)
+    fig.body.flat(s * 0.10, 0.81, 0.408, 0.082, 0.20, 0.030, matchaLight, s * 0.18)
+  }
+
+  // Cream underskirt reveal + split white-lace overskirt with yellow blossoms & gold leaf hem
+  fig.body.box(0, 0.68, 0, 1.20, 0.078, 0.825, lace)
+  fig.body.box(0, 0.738, 0, 1.15, 0.262, 0.785, matcha)
+  fig.body.box(0, 0.77, 0.398, 0.44, 0.228, 0.036, cream)
+  for (const s of sides) {
+    fig.body.flat(s * 0.26, 0.815, 0.416, 0.044, 0.205, 0.026, lace, -s * 0.24)
+    fig.body.flat(s * 0.42, 0.82, 0.406, 0.30, 0.034, 0.024, lace, s * 0.14)
+    fig.body.flat(0, 0.76, s * 0.402, 1.13, 0.024, 0.022, gold)
+    fig.body.flat(s * 0.585, 0.76, 0, 0.022, 0.024, 0.75, gold)
+    // Cream underskirt yellow tea blossoms
+    disc(fig.body, s * 0.11, 0.82, 0.424, 0.034, flower, 0.022)
+    disc(fig.body, s * 0.11, 0.82, 0.438, 0.016, gold, 0.016)
+    // Side skirt yellow blossoms on golden vine
+    disc(fig.body, s * 0.37, 0.785, 0.412, 0.030, flower, 0.022)
+    disc(fig.body, s * 0.37, 0.785, 0.426, 0.014, gold, 0.016)
+  }
+  disc(fig.body, 0, 0.785, 0.422, 0.028, flower, 0.022)
+  disc(fig.body, 0, 0.785, 0.436, 0.014, gold, 0.016)
+
+  for (const s of sides) {
+    const a = fig.arm(s), x = s * 0.665
+    a.box(x, 1.46, 0, fit.armW + 0.045, 0.41, fit.armD + 0.035, matcha)
+    a.box(x, 1.41, 0, fit.armW + 0.055, 0.068, fit.armD + 0.045, lace)
+    a.box(x, 1.185, 0, 0.258, 0.235, 0.324, skin.skin)
+    hand(a, s, skin.skin)
+  }
+
+  buildSkirtBaseLegs(fig, skin.skin)
+  return 'skirt'
+}
+
 const OUTFIT_BUILDERS: Record<string, (fig: Figure, skin: SkinPalette, fit: Fit) => LegCoverage> = {
   outfit_f1_olive_apron:       outfitF1OliveApron,
   outfit_f2_harbor_sailor:     outfitF2HarborSailor,
   outfit_f3_vineyard_cardigan: outfitF3VineyardCardigan,
   outfit_f4_apricot_tea:       outfitF4ApricotTea,
   outfit_f5_orange_overalls:   outfitF5OrangeOveralls,
+  outfit_f6_strawberry_sweet:  outfitF6StrawberrySweet,
+  outfit_f7_midnight_gothic:   outfitF7MidnightGothic,
+  outfit_f8_rose_classic:      outfitF8RoseClassic,
+  outfit_f9_sky_alice:         outfitF9SkyAlice,
+  outfit_f10_matcha_tea:       outfitF10MatchaTea,
   outfit_m1_leather_vest:      outfitM1LeatherVest,
   outfit_m2_corduroy_jacket:   outfitM2CorduroyJacket,
   outfit_m3_harbor_stripe:     outfitM3HarborStripe,
