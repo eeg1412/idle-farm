@@ -1,4 +1,5 @@
-import { Container, Graphics, GraphicsContext, Sprite, Texture } from '../gl-ui/index.ts';
+import { Container, Graphics, GraphicsContext, Sprite, Text, TextStyle, Texture } from '../gl-ui/index.ts';
+import { localeTypography } from '../i18n/index.ts';
 
 // Both the estate and house use local screen coordinates, anchored at the top of the head.
 const fillColor = 0xfff6df;
@@ -8,19 +9,25 @@ const maximumItems = 3;
 const outdoorDelaySeconds = 2;
 // Tap targets are at least this size in map pixels.
 const minimumTarget = 44;
+const minTextScale = 0.25;
 const clamp = (value, minimum, maximum) => Math.max(minimum, Math.min(maximum, value));
 
-function wishLayouts(width) {
+function bubbleBaseMetrics(width: number) {
   // Sizes follow the map width; a 390px map is the reference.
   const scale = width / 390;
-  const iconSize = clamp(14 * scale, 12, 18);
-  const gap = 2 * scale;
-  const padX = 2 * scale;
-  const padY = 1.5 * scale;
   const strokeWidth = clamp(1.25 * scale, 1.25, 1.5);
   const border = strokeWidth / 2;
   // The box is centered over the head, its bottom just above it.
   const boxBottom = -2 * scale;
+  return { scale, strokeWidth, border, boxBottom };
+}
+
+function wishLayouts(width) {
+  const { scale, strokeWidth, border, boxBottom } = bubbleBaseMetrics(width);
+  const iconSize = clamp(14 * scale, 12, 18);
+  const gap = 2 * scale;
+  const padX = 2 * scale;
+  const padY = 1.5 * scale;
   const boxCenterX = 0;
   const boxHeight = iconSize + padY * 2;
   // Per item count: the box, icon centers, tap extent and a shared outline drawn once.
@@ -231,6 +238,146 @@ export function mountEstateManagerWish(parent, { width, getWishes, getIcon, load
     shownItem(id) {
       const bubble = bubbles.get(id);
       return bubble?.node.visible ? bubble.items[0] : undefined;
+    },
+  };
+}
+
+export type HeadTextBubbleAnchor = {
+  x: number;
+  y: number;
+  zoom?: number;
+};
+
+export type HeadTextBubbleHandle = {
+  resize(nextWidth: number): void;
+  update(text: string | null | undefined, anchor: HeadTextBubbleAnchor | null | undefined): boolean;
+};
+
+function headTextMetrics(width: number) {
+  const { scale, strokeWidth, boxBottom } = bubbleBaseMetrics(width);
+  const baseSize = clamp(12 * scale, 10.5, 14);
+  const padX = clamp(6 * scale, 5, 10);
+  const padY = clamp(2.5 * scale, 2, 4.5);
+  const maxTextWidth = Math.max(110, width - 48);
+  return { scale, strokeWidth, boxBottom, baseSize, padX, padY, maxTextWidth };
+}
+
+function fitHeadText(label: Text, baseSize: number, maxWidth: number): void {
+  let fontSize = baseSize;
+  label.style.fontSize = fontSize;
+  label.style.lineHeight = Math.ceil(fontSize * 1.32);
+  if (!(maxWidth > 0) || label.width <= maxWidth) return;
+  const minimum = baseSize * minTextScale;
+  for (let step = 0; step < 4 && label.width > maxWidth && fontSize > minimum; step += 1) {
+    fontSize = Math.max(minimum, (fontSize * maxWidth) / label.width);
+    label.style.fontSize = fontSize;
+    label.style.lineHeight = Math.ceil(fontSize * 1.32);
+  }
+}
+
+// Overhead short-text bubble sharing the exact style, head anchor and zoom scaling of the wish bubble.
+export function mountHeadTextBubble(
+  parent: Container,
+  { width }: { width: number },
+): HeadTextBubbleHandle {
+  const layer = parent.addChild(new Container({ label: 'head-text-bubble' }));
+  layer.eventMode = 'none';
+  layer.interactiveChildren = false;
+
+  const node = layer.addChild(new Container({ label: 'head-text-bubble-node' }));
+  node.visible = false;
+  const shape = node.addChild(new Graphics());
+  const label = node.addChild(
+    new Text({
+      text: '',
+      roundPixels: true,
+      style: new TextStyle({
+        fontFamily: localeTypography().fontFamily,
+        fontSize: 12,
+        fontWeight: '700',
+        fill: borderColor,
+        align: 'center',
+        wordWrap: false,
+      }),
+    }),
+  );
+
+  let metrics = headTextMetrics(width);
+  let renderedText = '';
+  let renderedFontFamily = '';
+  let layoutDirty = true;
+
+  function redrawLayout(nextText: string, fontFamily: string): void {
+    label.style.fontFamily = fontFamily;
+    label.text = nextText;
+    fitHeadText(label, metrics.baseSize, metrics.maxTextWidth);
+
+    const textWidth = label.width;
+    const textHeight = label.height;
+    const boxWidth = textWidth + metrics.padX * 2;
+    const boxHeight = textHeight + metrics.padY * 2;
+    const left = Math.round(-boxWidth / 2);
+    const top = metrics.boxBottom - boxHeight;
+    const radius = Math.min(boxHeight * 0.3, boxWidth / 2, boxHeight / 2);
+
+    shape.clear();
+    shape
+      .roundRect(left, top, boxWidth, boxHeight, radius)
+      .fill(fillColor)
+      .stroke({ color: borderColor, width: metrics.strokeWidth });
+
+    label.position.set(left + (boxWidth - textWidth) / 2, top + (boxHeight - textHeight) / 2);
+
+    renderedText = nextText;
+    renderedFontFamily = fontFamily;
+    layoutDirty = false;
+  }
+
+  return {
+    resize(nextWidth: number): void {
+      if (layer.destroyed || width === nextWidth) return;
+      width = nextWidth;
+      metrics = headTextMetrics(width);
+      layoutDirty = true;
+      if (node.visible && renderedText) {
+        redrawLayout(renderedText, localeTypography().fontFamily);
+      }
+    },
+    update(text: string | null | undefined, anchor: HeadTextBubbleAnchor | null | undefined): boolean {
+      if (layer.destroyed) return false;
+      const content = typeof text === 'string' ? text.trim() : '';
+      if (!content || !anchor) {
+        if (!node.visible) return false;
+        node.visible = false;
+        return true;
+      }
+
+      let changed = false;
+      const fontFamily = localeTypography().fontFamily;
+      if (layoutDirty || renderedText !== content || renderedFontFamily !== fontFamily) {
+        redrawLayout(content, fontFamily);
+        changed = true;
+      }
+
+      const left = Math.round(anchor.x);
+      const top = Math.round(anchor.y);
+      if (node.x !== left || node.y !== top) {
+        node.position.set(left, top);
+        changed = true;
+      }
+
+      const size = Math.max(1, anchor.zoom ?? 1);
+      if (node.scale.x !== size || node.scale.y !== size) {
+        node.scale.set(size);
+        changed = true;
+      }
+
+      if (!node.visible) {
+        node.visible = true;
+        changed = true;
+      }
+
+      return changed;
     },
   };
 }

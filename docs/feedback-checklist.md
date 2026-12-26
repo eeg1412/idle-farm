@@ -1,6 +1,42 @@
 # 用户反馈与交付清单
 
+## 2026-12-26 麻将馆定价调整为 1,500 铂金币
+
+- [ ] 用户反馈：「麻将馆定价改为 1500铂金比」。T1 `Entertainment Catalog Owner` 独立新上下文负责 `src/game/entertainment-catalog.ts`、`docs/game-design.md`、`tests/decoration-economy.test.js`、`tests/mahjong.test.js`，已交还。
+- 接入点：`src/game/entertainment-catalog.ts` L11 将 `entertainmentBuildPrice` 由 `5_000n` 改为 `1_500n`；`entertainmentDefinitions.mahjongParlor.buildCost`、`src/game/decoration-economy.ts`（`decorationPrices` / `decorationUnitPrice` / `decorationQuote`）与建造菜单「娱乐」页卡片报价均动态派生自该值；建造管理员专长折扣照常生效。同步更新 `docs/game-design.md` §7.4（L1019）、`tests/decoration-economy.test.js`（L25、L350–406）及 `tests/mahjong.test.js`（L89–91 `worldWithParlor`）。上限 1 座、防覆盖保护、屋顶气泡、已购不退差价、售庄保留与麻将金币入场押金/欠账机制均保持不变。
+- PM 已逐行核对实际 diff。编译、单元测试、界面渲染看图与实机运行均未验证。
+
+## 2026-12-26 庄园信息面板头像放大并上移
+
+- [ ] 用户反馈：「庄园信息面板的人物头像 我觉得还能 放大一些，往上挪移些。」T1 `Canvas UI Owner` 独立新上下文负责 `src/view/canvas-ui.ts`，已交还。
+- 接入点：`src/view/canvas-ui.ts` 中 `drawManorInfoBlock` → `drawMedallion`（L9715-L9729）。在 `avatarTex` 绘制时将缩放倍率由 `1.00` 调整为 `1.16`（`avatarZoom = 1.16`），纵向偏移由 `+ holeR * 0.04` 调整为 `- holeR * 0.06`（`avatarOffsetY = -holeR * 0.06`）；按当前 `avatarCrop`（`310×310`）换算，`avatarCrop` 底边仍位于圆孔遮罩下缘之外（`+1.123 R`），未改动共用的 `src/content/manor-owner.json` 与麻将馆头像。横竖屏及 HUD 切换过渡共用同一 `drawMedallion`。
+- PM 已核对实际 diff。编译、测试、界面渲染看图与实机效果均未验证。
+
+## 2026-12-26 渲染、编译与测试改为按指示执行
+
+- [x] 用户要求：界面渲染检测不再每次自动执行，只在用户明确指示时使用。已修改 `AGENTS.md`、[开发规范](development.md#界面渲染与视觉审查)、[验证](verification.md)、[Codex 说明](codex.md)，以及 farm-ui-review、farm-canvas、farm-task-dispatch 技能与任务卡，取代 2026-12-25 的自动渲染要求。
+- [x] 用户要求：渲染、编译与测试都只在用户提到时执行，不主动询问。已改写 `AGENTS.md` 的「渲染、编译与测试铁律」、[无人值守实装](development.md#无人值守实装)及各技能中的自动最终编译条款。
+
+## 2026-12-25 界面渲染审查技能与 Gemini 生图规则
+
+- [ ] 用户要求增加技能：设计制作 UI 后，用 mjs 渲染界面，再用视觉能力审查。已新增 [farm-ui-review](../.agents/skills/farm-ui-review/SKILL.md)、`scripts/render-ui.mjs` 与示例场景 `scripts/ui-scenes/settings.mjs`，并接入 `AGENTS.md`、[开发规范](development.md#界面渲染与视觉审查)、画布技能和任务卡。脚本未运行，待首次试拍。
+- [x] 用户要求强化规则：Gemini 无论是否为子代理，都用 nano banana 的原生透明通道生成图片，禁止抠图。已写入 `AGENTS.md`、[Gemini 生图](development.md#gemini-生图)、任务派工、素材审查和内容新增技能。
+- [ ] `scripts/export-mahjong-overhaul-art.mjs` 对徽记、放弃图标等素材做泛洪去白底，与上条规则不符。素材是否重新生成待用户决定。
+
+## 2026-12-24 玩家全身立绘
+
+- [ ] 在 `docs/Pixel-Characters-Complete-Pack/立绘/00_玩家立绘/` 交付男、女各 10 个不同角色，每人不高兴、高兴、生气、微笑四张透明全身图。按编号逐人核对脸与身体同向、姿势一致和表情差异。
+- [ ] 既有立绘只取画风，偏日系动漫，服装与道具按庄园生活原创。仅交付素材，未接入游戏。
+
 按实际源码接入、构建和交付结果维护；未运行的验收不得记为通过。用户重新报告的问题应重新打开。
+
+## 2026-12-24 玩家全身立绘
+
+- [进行中] [00_玩家立绘](Pixel-Characters-Complete-Pack/立绘/00_玩家立绘/) 交付男女各十人，每人不高兴、搞笑、生气、微笑四张。按用户更正撤销职业抽签，先抽指定性格，再随机发色与身材。参考现有立绘的画风，角色另行设计。范围为素材与抽签程序，未接入游戏。
+
+## 2026-12-24 管理员全身立绘集中存放
+
+- 订单、商业各 8 张原画和机器人双人原稿迁入[立绘目录](Pixel-Characters-Complete-Pack/立绘/)，沿用加工管理已登记的新版四表情。同步原画清单、导出和审图脚本的输入路径。保留半身图、背景、生成记录和发布图。未运行导出、预览、测试或编译。
 
 ## 2026-12-24 关闭建筑管理抽屉与退出房屋室内后触发新手课程
 
@@ -3248,3 +3284,15 @@ PWA更新与图标已完成源审/静态审图并冻结：确认真实保存成�
 4. 不变：讲解期间横幅对白暂停逐字演出并在结束后从原句继续，奖励提示优先，压暗与输入拦截。
 同步：`docs/ui/pages/tasks.md`「横幅与讲解者」、`docs/ui/pages/estate.md` 玩法引导、[玩法引导式样](tasks/2026-12-17-guided-play.md) §6.1、§6.5 与边界表。
 状态：已实装，项目经理读 diff 后执行 `npm run build` 通过。未验证：浏览器实测未进行；仓库内测试未运行。
+
+# 2026-12-25 麻将馆跟随画质档位
+
+需求：用户问麻将馆是否受画质设置影响；了解到只有 30 帧上限生效后，认可推荐方案并指示「开始做吧」。
+根因（读码）：`src/harbor/mahjong-table-3d.ts` 未读取画质档位，缓冲固定为设备像素比（上限 2），呼吸光效使三维牌桌每帧重绘。
+确定行为：
+1. 渲染像素上限高／中／低为 8,294,400／3,686,400／2,073,600；贴图各向异性上限 8／8／4；抗锯齿始终开启，不绘制实时阴影，落牌动画保留。
+2. 呼吸光效高档每帧、中档每秒 30 次更新，低档与省电模式固定亮度。三维光效与界面头像回合光圈同一规则。
+3. 补齐的环节：回合与立直棒变化时请求重绘；跳过渲染前核对缓冲尺寸；切档立即生效，不影响牌局、不重播落牌动画；麻将馆不参与自动画质检测。
+4. 不变：宝牌流光与其他界面动画、大地图、房屋室内、存档与数值。
+同步：`docs/performance.md` 第 1 节第 10 条、`docs/game-design.md` 画面行、[界面审阅](art-reviews/2026-12-25-mahjong-quality.md)。
+状态：已实装，项目经理读 diff、七个视口渲染看图后执行 `npm run build` 通过。未验证：真机帧率与耗电、手机切后台返回；仓库内测试未运行。

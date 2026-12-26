@@ -26,6 +26,12 @@
      - **中档（`medium`）**：每个房间一格灯光阴影（`interiorLampShadows = true`），每格边长 `interiorLampShadowSize = 384`，家具接地接触阴影开启，几何细节保持完整（`interiorLowDetail = false`），室外雨滴 `interiorRainDrops = 160`，萤火虫比例 `interiorFireflyRatio = 0.6`（60%）。
      - **低档（`low`）**：关闭灯光阴影（`interiorLampShadows = false`），每格仅保留 `interiorLampShadowSize = 64` 占位，家具接地接触阴影开启，几何细节切换低模（`interiorLowDetail = true`，调用 `detailLevel(..., true)` 简化圆角与圆柱段数），室外雨滴 `interiorRainDrops = 80`，萤火虫比例 `interiorFireflyRatio = 0.35`（35%）。
      - **切档与探针规则**：各档的灯数均不设上限。主体材质的每个像素计算 4 盏窗光与所在房间的一盏主灯，其余灯从三维光照数据采样 3 次，灯光阴影只采样所在房间的一格，计算量不随灯数增加。一盏强度为 0 的 `SpotLight` 常驻场景，用于绘制灯光阴影图集。切档仅调整图集尺寸、投影标志、粒子 `drawRange`/`instanceCount` 与 `detailLevel` 几何引用，**不重建 `WebGLRenderer`、不重编着色器**（仅 `powerPreference` 变化才重建渲染器）。自动测帧探针 `harborFrameProbe` 仅在大地图运行，室内通过 `onGraphicsChange()` 实时跟随生效档位。
+   - **麻将馆画质档位约束**：麻将馆的三维牌桌与界面画布呼吸光效使用 `tierProfiles` 中的三个独立字段，不使用 `pixels` 与阴影字段。三档均开启默认帧缓冲抗锯齿、不绘制实时阴影，并保留落牌动画。
+     - **渲染像素上限 `mahjongPixels`**：高 / 中 / 低档为 8,294,400 / 3,686,400 / 2,073,600。渲染倍率取 `min(devicePixelRatio, 2, sqrt(mahjongPixels/视口面积))`，相机与座位锚点只按视口尺寸计算。
+     - **呼吸更新率 `mahjongPulseFps`**：高 / 中 / 低档为每帧 / 每秒 30 次 / 0，省电模式在任何档位均取 0。取 0 时，最新弃牌光晕、当前回合指示条与界面画布的回合光圈固定为呼吸范围内的最高亮度。三维与界面画布共用 `mahjongPulseSlot` 判断更新时刻。
+     - **贴图各向异性上限 `mahjongAnisotropy`**：高 / 中 / 低档为 8 / 8 / 4，实际值不超过设备上限。
+     - **静止时跳过渲染**：`needsRender` 未置位、没有落牌动画、呼吸未到更新时刻且画布缓冲尺寸等于应有尺寸时，三维牌桌该帧不渲染。改变三维牌桌可见状态的代码必须置 `needsRender`。
+     - **切档规则**：切档只更新缓冲尺寸与呼吸更新率，各向异性实际值变化时重新上传贴图；不重建渲染器与牌面模型，不重播落牌动画。麻将馆不参与自动检测，通过 `onGraphicsChange()` 跟随生效档位。
    - **帧率与界面画布**：省电模式与低档经 `app.ticker.maxFPS` 把两张画布限到 30 帧。地图未达上限时按 60 帧固定网格累计限速（容差 4ms），高刷新率屏平均 60 帧。界面画布分辨率取 `min(启动时 min(devicePixelRatio,2), sqrt(8,294,400/视口面积))`，总像素不超过 4K。自动检测（`src/platform/graphics-detect.ts`）只读地图帧探针，阈值集中在 `detectThresholds`；设定与检测记录只存 localStorage，不进存档。
    - **自动画质的初始档**：创建共用渲染器时由 `identifyGpu` 读取显卡名并同步生效，大地图与直达房屋共用。软件渲染与集成显卡（`isIntegratedGpu`）为低档；触屏为主、逻辑核心数不超过 4 或设备内存不超过 4 GB 时为中档；其余为高档。设备已有匹配的检测记录时使用记录。因集成显卡从低档起步的检测至多试升两档，其他检测至多试升一档；试升后不达标退回上一档。没有显卡计时时不试升。
 11. **首次加载顺序。** 任何改动不得让大地图阻塞背景图显示，不得在首帧之前编译首帧用不到的着色器。
@@ -74,6 +80,9 @@
 5. **GPU 纹理 GC。** gl-ui 的 `Renderer` 记录每个 `autoGarbageCollect` 为真的纹理源（`ImageSource`，含 `Assets` 加载的图片与 `FillGradient` 的渐变画布）最后一次被绘制的时刻，每 30 秒检查一次，60 秒未绘制的释放 GPU 副本；纹理源保留位图，下一次绘制时重新上传，画面不变。检查在 `app.render()` 内执行，不另设计时器。`CanvasSource`、`BufferImageSource` 与文字纹理不参与该 GC，GPU 副本保留到 `unload()` 或 `destroy()`。
 6. **局部上传。** `BufferImageSource.update(start, end)` 只上传纹素区间 `[start, end)`：区间在单行内时经 three.js 的 `addUpdateRange` 上传；跨行时记录在纹理上，下一次绘制该纹理时按至多 3 个矩形（首行余段、整行带、末行余段）用 `texSubImage2D` 上传，其间多次调用合并为并集。不传区间、纹理首次上传或 context 恢复后整幅上传。
 7. **文字纹理。** 文字按 `styleKey`（文本、样式与分辨率）共享纹理并计引用数，引用归零的纹理按 2 的幂尺寸回到纹理池，下次复用已有 GPU 存储。现状：纹理池只在渲染器销毁时清空，运行期间不收缩；Text 与 Graphics 节点没有按未绘制时长卸载的 GC。
+8. **上传为纹理的 2D 画布。** 画布内容会作为纹理上传，且图形 context 恢复后要重新上传的，必须经 `persistentContext2D(canvas)`（`src/gl-ui/canvas-2d.ts`）取得 2D context。该函数以 `willReadFrequently: true` 创建 context，像素保存在页面内存中。直接调用 `getContext('2d')` 时像素可能只存在于 GPU 进程，系统回收 GPU 进程后画布变为透明，恢复后上传的是空白图。
+9. **图片加载失败后的重试。** 图片加载失败时调用 `reportAssetLoadFailure()`，并经 `onAssetRetry(listener)`（`src/view/asset-url.ts`）登记重新请求；使用者释放时调用其返回的取消函数。重试间隔依次为 1.5、4、10、30、60 秒，用完后停止；网络恢复或页面重新可见时从头计算，页面隐藏时不请求。三维贴图使用 `loadTexture(path)`（`src/harbor/asset-texture.ts`），重试结果写入同一个纹理对象。开屏资源的失败由开屏界面的重试按钮处理。
+10. **页面隐藏时释放显存。** `src/view/canvas-ui.ts` 的 `releaseHiddenResources()` 在页面隐藏时立即执行，1 秒后与收到 `freeze` 时各再执行一次。它释放大地图与室内的阴影贴图和临时渲染目标、闲置预览及闲置图片的 GPU 副本，并提交命令；重复执行只提交命令，使驱动回收已删除的显存。页面重新可见后按当前画质重建，画面不变。
 
 ## 6. 构建与发布（`scripts/build-offline.mjs`）
 

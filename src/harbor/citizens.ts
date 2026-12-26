@@ -96,10 +96,27 @@ export function stepLeg(leg:T.Bone,phase:number,walk:number,hipY:number){
   leg.position.y=hipHeight*Math.cos(tilt)+edge*Math.sin(tilt)+lift-hipY
 }
 
-export function citizen(id:string,gender:string){
-  const {name,parts,phase}=figure(id,gender==='female')
+export interface SkinnedFigure {
+  group: T.Group
+  mesh: T.SkinnedMesh
+  geometry: T.BufferGeometry
+  bones: {
+    hips: T.Bone
+    body: T.Bone
+    head: T.Bone
+    left: T.Bone
+    right: T.Bone
+    legL: T.Bone
+    legR: T.Bone
+  }
+  pose(t:number,stride:number,amount:number): void
+  dispose(): void
+}
+
+// Shared 6-bone articulated minifigure rig used by both harbor managers and the manor owner.
+export function createSkinnedFigure(name:string,parts:Moulding[],phase=0):SkinnedFigure{
   const group=new T.Group()
-  group.name='manager-'+name
+  group.name=name
   const geometry=bake(parts,true)
   const mesh=new T.SkinnedMesh(geometry,plastic)
   const joints=Array.from({length:6},()=>new T.Bone())
@@ -117,6 +134,45 @@ export function citizen(id:string,gender:string){
   mesh.boundingSphere=new T.Sphere(new T.Vector3(0,1.65,0),2.25)
   mesh.receiveShadow=mesh.castShadow=true
   group.add(mesh)
+
+  function pose(t:number,stride:number,amount:number){
+    const walk=T.MathUtils.smoothstep(amount,0,1)
+    const cycle=(stride/cycleLength)%1
+    const swing=Math.cos(tau*cycle)*walk
+    const idle=Math.sin(t*1.43+phase),glance=Math.sin(t*.76+phase)
+
+    hips.position.y=hipHeight+.052*swing*swing
+    stepLeg(legL,cycle,walk,hips.position.y)
+    stepLeg(legR,(cycle+.5)%1,walk,hips.position.y)
+    body.rotation.set(.011*idle,-.039*swing,0)
+    head.rotation.set(.028*idle,.18*glance*(1-walk*.73),-.014*idle)
+    left.rotation.set(.163*swing,0,-.019)
+    right.rotation.set(-.163*swing,0,.019)
+  }
+
+  pose(0,0,0)
+
+  function dispose(){
+    group.removeFromParent()
+    mesh.geometry.dispose()
+    mesh.skeleton.dispose()
+    group.clear()
+  }
+
+  return {
+    group,
+    mesh,
+    geometry,
+    bones:{hips,body,head,left,right,legL,legR},
+    pose,
+    dispose,
+  }
+}
+
+export function citizen(id:string,gender:string){
+  const {name,parts,phase}=figure(id,gender==='female')
+  const rigged=createSkinnedFigure('manager-'+name,parts,phase)
+  const {group,geometry,bones:{body,head,left,right}}=rigged
 
   const raincoat=rainGear('rain'),hood=rainGear('hood')
   raincoat.position.y=.098
@@ -137,18 +193,7 @@ export function citizen(id:string,gender:string){
   }
   function pose(t:number,stride:number,amount:number,rain:boolean,inspection?:Inspection,
                 action='',progress=0){
-    const walk=T.MathUtils.smoothstep(amount,0,1)
-    const cycle=(stride/cycleLength)%1
-    const swing=Math.cos(tau*cycle)*walk
-    const idle=Math.sin(t*1.43+phase),glance=Math.sin(t*.76+phase)
-
-    hips.position.y=hipHeight+.052*swing*swing
-    stepLeg(legL,cycle,walk,hips.position.y)
-    stepLeg(legR,(cycle+.5)%1,walk,hips.position.y)
-    body.rotation.set(.011*idle,-.039*swing,0)
-    head.rotation.set(.028*idle,.18*glance*(1-walk*.73),-.014*idle)
-    left.rotation.set(.163*swing,0,-.019)
-    right.rotation.set(-.163*swing,0,.019)
+    rigged.pose(t,stride,amount)
     inspect.pose(inspection)
     if(action==='wave')wave(progress)
     if(rain!==hood.visible){
@@ -159,10 +204,7 @@ export function citizen(id:string,gender:string){
   pose(0,0,0,false)
   function dispose(){
     inspect.dispose()
-    group.removeFromParent()
-    mesh.geometry.dispose()
-    mesh.skeleton.dispose()
-    group.clear()
+    rigged.dispose()
   }
   return {group,pose,dispose,lantern:inspect.lantern}
 }

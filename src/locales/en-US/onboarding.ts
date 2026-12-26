@@ -3,16 +3,40 @@
 // 全部台词显示在管理员头顶气泡（src/view/onboarding-overlay.ts）：320 逻辑像素竖屏下气泡文字区 268px，15px 字，
 // 每行全角 17／半角 32，最多 4 行；「」括起的词显示为红色强调。
 export default {
+  profileWelcome: {
+    // 用途：首次打开庄园资料设定弹窗顶层叠放的欢迎语，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
+    female: [
+      'Hey, welcome to Idle Manor! I’m Luffy, your Task Manager—let’s get this place thriving together!',
+      'Before we start, fill in your names and pick your look in 「Manor Profile」 right here!',
+    ],
+    // 用途：同上（男声）｜上限：每句每行全角 17／半角 32，最多 4 行
+    male: [
+      'Welcome to Idle Manor. I’m Vino, your Task Manager. Let’s decide what to tackle first together.',
+      'Before we begin, set your names and look in 「Manor Profile」 right in front of you.',
+    ],
+  },
+  robotProfileWelcome: {
+    greeting: {
+      // 用途：夜班代工机首次打开庄园资料弹窗的欢迎语第一句（外观为女性时，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Night shift unit Kernel online. Welcome to Idle Manor.',
+      // 用途：同上（外观为男性时）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Night shift unit Gauge online. Welcome to Idle Manor.',
+    },
+    // 用途：夜班代工机首次打开庄园资料弹窗的欢迎语第二句，接在 greeting 之后（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
+    lines: [
+      '「Manor Profile」 entry required before setup. Set names and owner appearance first.',
+    ],
+  },
   intro: {
     // 用途：新庄园开场白，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
     female: [
-      'Hey, welcome to the Manor! I’m Luffy, your Task Manager—let’s get this place thriving together!',
+      'Awesome, your Manor Profile is all set! Now let’s get straight to work.',
       'Let’s grow Wheat, mill it into Flour and bake bread. Sales and orders will pay for land and upgrades!',
       'Your to-do list’s on the board. See the 「Tasks」 sign? Let’s take a look!',
     ],
     // 用途：同上（男声）｜上限：每句每行全角 17／半角 32，最多 4 行
     male: [
-      'Welcome to the Manor. I’m Vino, your Task Manager. Let’s decide what to tackle first together.',
+      'Your Manor Profile is on file. Let’s get down to business and start running the Manor.',
       'Grow Wheat, mill it into Flour in the Materials Workshop, then bake bread in the Workshop. Sales and orders fund upgrades.',
       'I’ve put everything in order. Let’s check the board marked 「Tasks」 together.',
     ],
@@ -30,6 +54,11 @@ export default {
       'Located the 「Tasks」 board. Go there to read your first task.',
     ],
   },
+  // 用途：夜班代工机完成庄园资料录入后的承接开场白，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
+  robotPostProfile: [
+    'Manor Profile recorded. Operations loaded: grow, process, and make goods, sell or fill orders, then expand and upgrade.',
+    'Located the 「Tasks」 board. Go there to read your first task.',
+  ],
   taskPage: {
     // 用途：首次进入任务页的介绍，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
     female: [

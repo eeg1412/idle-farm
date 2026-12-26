@@ -1,0 +1,7 @@
+Subject: 1:1 cozy pixel-art (~32x32 logical grid) faceless head-and-shoulders person bust UI icon matching public/ui-icons/owner-estate.webp style.
+- Native transparent RGBA background (alpha = 0 outside silhouette, no checkerboard, no background fill, no matting).
+- Natural East Asian fair warm-peach skin tone (#fae0c8 highlight / #f0c4a0 midtone / #d49c74 shadow), clean faceless minimal pictogram silhouette.
+- Simple, tidy, gender-neutral short-medium dark chestnut-brown hair (#4a2f1d / #6b452b / #8a5d3b) with soft parted bangs and ear-level side locks.
+- Cozy warm-brown manor tunic shoulders with light-tan/gold V-collar trim and crisp #2e180c dark-brown pixel outlines.
+- Raw PNG: assets/source/ui-icons/raw/owner-person.png (1024x1024 native RGBA).
+- Export: cropped bbox (119, 63, 786x898) resized to 74x84 centered at (11, 6) in 96x96 lossless WebP -> public/ui-icons/owner-person.webp.

@@ -5,6 +5,7 @@ import sharp from 'sharp';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { loadingLayout } from '../../src/view/loading-layout.js';
+import { managerPortraitSource } from '../../scripts/manager-portrait-source.mjs';
 const root = 'assets/source/art/managers/orders/redesign-v2';
 const out = `${root}/reviews`;
 await mkdir(out, { recursive: true });
@@ -20,7 +21,7 @@ const canvas = (w, h, color = '#fcf2e2') => sharp({ create: { width: w, height: 
 const svg = (w, h, body) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${body}</svg>`);
 const expressions = ['smile', 'happy', 'angry', 'sad'];
 if (process.argv.includes('--base')) {
-  const input = `${root}/male-smile.png`;
+  const input = managerPortraitSource('orders', 'male', 'smile');
   await save('male-smile-normal', sharp(input).flatten({ background: '#eadcc2' }), [input]);
   await save('male-smile-pixels', sharp(input).extract({ left: 375, top: 20, width: 230, height: 230 })
     .resize(690, 690, { kernel: 'nearest' }).flatten({ background: '#eadcc2' }), [input], { crop: [375, 20, 230, 230], nearestScale: 3 });
@@ -38,7 +39,7 @@ if (process.argv.includes('--base')) {
   }
 } else {
   for (const e of expressions) {
-    const input = `${root}/male-${e}.png`;
+    const input = managerPortraitSource('orders', 'male', e);
     await save(`male-${e}-normal`, sharp(input).flatten({ background: '#eadcc2' }), [input]);
     const portrait = `public/art/managers/portraits/orders/male-${e}.webp`;
     await save(`male-${e}-portrait`, sharp(portrait).flatten({ background: '#eadcc2' }), [portrait]);

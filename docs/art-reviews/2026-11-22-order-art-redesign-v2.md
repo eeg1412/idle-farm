@@ -6,7 +6,7 @@
 
 ## 范围与依据
 
-女性茜梨只重画开屏，身份仅对照 `assets/source/art/managers/orders/anime/female-smile.png`，不改女性四表情。男性奥林的外貌、动作、全身四表情和开屏重新生成；姓名、可靠重承诺耐心的性格保留。男性身体右前、双眼回看玩家为本轮指定设定，分别审头、肩胸、胯膝和双脚。未打开任何旧订单男性原画或旧订单开屏作参考。
+女性茜梨只重画开屏，身份仅对照 `docs/Pixel-Characters-Complete-Pack/立绘/12_订单管理/订单管理_女_微笑.png`，不改女性四表情。男性奥林的外貌、动作、全身四表情和开屏重新生成；姓名、可靠重承诺耐心的性格保留。男性身体右前、双眼回看玩家为本轮指定设定，分别审头、肩胸、胯膝和双脚。未打开任何旧订单男性原画或旧订单开屏作参考。
 
 已读 `.agents/skills/farm-art-review/SKILL.md`、`references/checklist.md`、`references/rejection.md`，以及 `docs/assets.md` 管理员CG段落、`src/view/loading-layout.js`、`src/view/canvas-ui.js` 的横幅/feature/资料图装载/主页面与弹窗几何、`src/view/manager-page.js` 的实际消费参数。
 
@@ -21,7 +21,7 @@
 
 ## 男性基础微笑底稿
 
-`assets/source/art/managers/orders/redesign-v2/male-smile.png`，SHA256 `c0ba1c149dda5ef565c5b82916e979e32333681262926f559c4a1ab7b63a5720`，1024×1536 PNG、RGBA。内置 image_gen 生成，完整提示词同目录 `male-smile.prompt.txt`。生成原始路径：`C:/Users/eeg14/.codex/generated_images/01a2030b-a5e9-74d3-b743-9a743111abce/exec-efe79e2d-7de3-4207-9b65-0245554771d8.png`。
+`docs/Pixel-Characters-Complete-Pack/立绘/12_订单管理/订单管理_男_微笑.png`，SHA256 `c0ba1c149dda5ef565c5b82916e979e32333681262926f559c4a1ab7b63a5720`，1024×1536 PNG、RGBA。内置 image_gen 生成，完整提示词见 `assets/source/art/managers/orders/redesign-v2/male-smile.prompt.txt`。生成原始路径：`C:/Users/eeg14/.codex/generated_images/01a2030b-a5e9-74d3-b743-9a743111abce/exec-efe79e2d-7de3-4207-9b65-0245554771d8.png`。
 
 源图基础姿态通过。实际打开全幅、正常米色合成和头部3倍最近邻图。双眼看玩家，肩胸右前、胯膝右前，双靴鞋尖朝画右；全身与双靴完整。胸前抬掌表示倾听，另一手把竖夹压在身侧，不是端盘展示动作。深棕短卷发、蜂蜜褐眼、赭金短外套/靛蓝马甲裤、短乳白围巾与订单夹身份完整。发束、衣折、靴与金属细节有细颗粒阶梯轮廓及离散明暗。黑底查看器的周围光晕在正常Alpha合成消失，没有将低Alpha RGB误显当成底色退回。
 

@@ -2,7 +2,7 @@ import * as T from 'three'
 import { Kit, type Color } from './bricks'
 import { plaqueFixtures } from './plaque-fixtures'
 import { lightPlaque } from './plaque-light'
-import { assetUrl, reportAssetLoadFailure } from '../view/asset-url.ts'
+import { loadTexture } from './asset-texture'
 
 const both=[-1,1], half=Math.PI/2
 const oak=0xb85a25, cedar=0x753522, honey=0xeb923b, brass=0xffcb45
@@ -22,7 +22,6 @@ export function disk(k:Kit,x:number,y:number,z:number,r:number,c:Color,d=.16){
 }
 
 const face = new T.PlaneGeometry()
-const loader = new T.TextureLoader()
 
 // Local foot midpoints by street row. The task board keeps its original site.
 const north=[7,6.5] as const, middle=[6,6.5] as const, south=[6,5.5] as const
@@ -70,14 +69,14 @@ export function storefront(id:string,invalidate:()=>void){
     picture.scale.set(size,size,1)
     picture.raycast=()=>{}
     const iconPath=id==='construction'?'ui-icons/harbor-build.webp':'ui-icons/menu-'+id+'.webp'
-    loader.load(assetUrl(iconPath),texture=>{
+    loadTexture(iconPath,texture=>{
       texture.colorSpace=T.SRGBColorSpace
       texture.anisotropy=4
       material.map=material.emissiveMap=texture
       material.visible=true
       material.needsUpdate=true
       invalidate()
-    },undefined,reportAssetLoadFailure)
+    })
     const plaque=lightPlaque(k.build(),picture,bulbs)
     plaque.root.position.set(x,0,z)
     return plaque

@@ -43,6 +43,8 @@ python3 scripts/export-item-icons.py --check
 
 房屋玩法入门任务使用 4 张 96×96 透明 WebP 像素风任务图标（质量 70，Alpha 质量 100）：`public/ui-icons/objectives/firstHouseBuild.webp`（左上格）、`public/ui-icons/objectives/firstHouseSurface.webp`（右上格）、`public/ui-icons/objectives/firstHouseFurnish.webp`（左下格）与 `public/ui-icons/objectives/firstHouseComplete.webp`（右下格），均由 1024×1024 原生透明 2×2 RGBA PNG 原图 [house-objectives.png](../assets/source/ui-icons/raw/house-objectives.png) 按各象限非透明包围盒（`alpha >= 16`）直接裁切并等比缩放至 84×84 内居中合成导出，不进行抠图、色键或通道改写。
 
+麻将馆牌匾、界面图标与牌桌背景素材均由 `node scripts/export-mahjong-art.mjs` 导出：建筑牌匾图标 `public/ui-icons/mahjong-sign.webp` 为 96×96 透明 WebP，源图为原生透明 PNG `assets/source/ui-icons/raw/mahjong-sign.png`，提示词记录于 `assets/source/ui-icons/mahjong-sign-prompt.txt`；4 张麻将界面图标 `public/ui-icons/mahjong-{rules,shuffle,riichi,trophy}.webp` 为 96×96 透明 WebP，从 2×2 原生透明 PNG `assets/source/ui-icons/raw/mahjong-ui-icons.png` 裁切导出，提示词记录于 `assets/source/ui-icons/mahjong-ui-icons-prompt.txt`；大厅背景 `public/art/mahjong/parlor-bg.webp` 与牌桌台面 `public/art/mahjong/table-felt.webp` 为 1440×810 WebP（质量 78），源 PNG 保存在 `assets/source/art/mahjong/`。
+
 大地图选中产线虚影后，底栏删除按钮使用 `public/ui-icons/harbor-delete.webp`，与取消按钮同组加载。图标为 96×96 透明红色像素垃圾桶，桶盖带提手，桶身有三道竖槽。取自透明 2×2 原图 `assets/source/ui-icons/raw/harbor-delete.png` 的左上格，提示词见 `assets/source/ui-icons/harbor-delete-prompt.txt`。单独导出用 `node scripts/export-harbor-icons.mjs delete`，随操作图标整组导出用 `node scripts/export-harbor-icons.mjs actions`。见[原图、发布图与底栏尺寸对照](art-reviews/2026-12-17-harbor-delete.md)。
 
 城镇牌匾和菜单共用 `public/ui-icons/menu-<建筑ID>.webp`。料坊、工房和订单中心分别来自 `assets/source/ui-icons/raw/harbor-production-orders.png` 的左上、右上和左下格。单独导出这三张用 `node scripts/export-harbor-icons.mjs production-orders`。参数 `town` 导出整组城镇图标。替换城镇贴图时，按 Alpha ≥ 92 的首末行同步更新 `src/harbor/plaques.ts` 的可见范围。见[原画与发布图](art-reviews/2026-12-16-production-orders.md)。
@@ -128,6 +130,20 @@ L02 仓库牛奶使用奶桶图：规范透明 96px PNG 持久保存在 `assets/
   - 管理员行动图标：`managerActionIcons`（`gift`、`info`、`receive`、`switch`），对应 `art/managers/icons/<name>.webp`。
 - 资源加载失败、Service Worker 缓存与更新提示规则见[性能规约 §6](performance.md#6-构建与发布scriptsbuild-offlinemjs)。
 
+### 图标取用
+
+| 类型 | 登记位置 | 取用方式 |
+| --- | --- | --- |
+| 程序绘制图标 | `src/view/drawn-icons.ts` 的 `drawnIcons` | `drawPixelIcon` 直接绘制，按底色传入 `color`。没有图片文件，`imageAssetPath()` 对这些 ID 返回 `undefined` |
+| 图片图标 | `src/view/canvas-ui.ts` 的 `uiIconKeys` 与物品目录 | 普通页面用 `drawImage`，独立场景用传入的 `uiIcon(id)` |
+
+新增或修改图标、图片引用时，提交前逐项核对：
+
+1. 在 `drawnIcons` 中查找该 ID。已登记的用 `drawPixelIcon` 绘制，不另做同名图片。
+2. 未登记的按图片处理，确认 `public/` 下的源文件存在，文件名与 ID 一致。
+3. 确认该路径能由 `runtimeAssetPaths()` 推导。构建只核对该集合，其他代码中直接写出的路径不在核对范围内，正式版运行到该处才会抛错。
+4. 图片尚未加载完成时可以暂不显示图标，加载完成后重绘。不得用「×」等文字或符号代替，否则开发环境中缺图与正常显示无法区分。
+
 ## 管理员场景 CG 开屏
 
 运行素材为 `public/art/loading/scenes/{role}-{gender}.webp` 共 26 张竖版完整人物场景 CG（1024×1536）、`public/art/loading/scenes-landscape/{role}-{gender}.webp` 共 26 张横版场景 CG（2048×1152，与竖版同角色同场景）与 5 张多语言 Logo（1024×400 透明 WebP：简体中文 `public/art/loading/logo.webp`、繁体中文 `public/art/loading/logo-zh-TW.webp`、英文 `public/art/loading/logo-en-US.webp`、日文 `public/art/loading/logo-ja-JP.webp`、韩文 `public/art/loading/logo-ko-KR.webp`；其余未匹配语言默认使用英文 Logo `public/art/loading/logo-en-US.webp`）。建造管理员的两幅横版图由相应竖图扩画，其他横版图取自分支 `responsive-dev` 提交 dff06444，manifest 中每个场景的 `landscape` 字段登记其路径、尺寸与 faceBounds，faceBounds 状态为 `estimated`（估算值，未逐张实测）。人物与环境绘在同一张画中，按当前立绘和角色性格设计工作动作。各幅独立使用内置绘图生成，源文件位于 `assets/source/art/loading/solo/{role}/`。订单中心两张场景采用 nearest 采样，其余开屏图和 Logo 沿用 linear 采样。
@@ -136,11 +152,13 @@ L02 仓库牛奶使用奶桶图：规范透明 96px PNG 持久保存在 `assets/
 
 竖版 CG 采用纵向近景构图。顶部 Logo 和底部进度控件避开脸部；横屏时 Logo 置于左上角，进度控件在底部居中、宽度不超过 520px；竖屏时 Logo 居中，宽度以全部竖版 CG 中最高的脸部上缘为限。Logo 与进度控件的位置和大小只由视口决定，与抽中的角色、显示横版还是竖版、图是否已到达无关，加载过程中不跳变；竖版图暂代横屏显示时，裁切下移使脸部位于 Logo 下方。画面边缘可裁切身体与环境。Logo 区域保留窗、天光等自然环境。`loading-layout.ts` 为运行与静态渲染共享几何，manifest 登记实际尺寸与 faceBounds。分别对照角色身份、源图、成品及四尺寸开屏画面审图，运行验收单列。[原 22 套开屏审图](art-reviews/2026-11-20-solo-manager-loading.md) · [订单男女新设计审图](art-reviews/2026-11-22-order-art-redesign-v2.md)
 
+[人物全身立绘](Pixel-Characters-Complete-Pack/立绘/)按编号分目录保存。订单和商业管理员分别在 `12_订单管理` 和 `14_商业管理`，夜班双人原稿在 [15_夜班代工机器人](Pixel-Characters-Complete-Pack/立绘/15_夜班代工机器人/robot-night-shift.png)。机器人单人高清半身图保留在 `assets/source/art/managers/robot/`。
+
 订单两张开屏原画位于 `assets/source/art/loading/solo/orders/redesign-v2/{female,male}-scene-v3.png`，均为 1024×1536 独立完整场景，各自以对应人物全身立绘作为身份输入。茜梨在室外突风中抬手压住帽子，另一手抓住包裹的蓝签；奥林在乡路篷车旁系稳货物的防雨罩。两场景分别呈现茜梨护好货物的细心和奥林守住交付承诺的耐心。`src/content/loading-scenes.json` 分别登记发布图 `art/loading/scenes/orders-female.webp` 和 `art/loading/scenes/orders-male.webp`，faceBounds 按各自新原画登记。
 
-茜梨以 `assets/source/art/managers/orders/anime/female-{smile,happy,angry,sad}.png` 四张全身原图导出胸像。角色页和管理员列表按岗位、性别与表情读取 `public/art/managers/portraits/orders/{gender}-{expression}.webp`；窗口背景为 `public/art/managers/backgrounds/orders.webp`。[茜梨原画及导出记录](../assets/source/art/managers/orders/anime/female-source.md)
+茜梨以 `docs/Pixel-Characters-Complete-Pack/立绘/12_订单管理/订单管理_女_{微笑,高兴,生气,不高兴}.png` 四张全身原图导出胸像。角色页和管理员列表按岗位、性别与表情读取 `public/art/managers/portraits/orders/{gender}-{expression}.webp`；窗口背景为 `public/art/managers/backgrounds/orders.webp`。[茜梨原画及导出记录](../assets/source/art/managers/orders/anime/female-source.md)
 
-奥林的微笑、高兴、生气和失落全身原画位于 `assets/source/art/managers/orders/redesign-v2/male-{smile,happy,angry,sad}.png`。四表情共用裁切范围，以 nearest 缩至 500×283，顶部透明留 6 像素，发布为 500×289 胸像。`assets/source/art/managers/orders/anchors.json` 的 male 字段与 `src/content/manager-portraits.json` 的 orders.male 保持同一登记。四张全身原图、两张 CG 的提示词、真实生成来源、裁切参数及发布图对应记录在 [source-manifest.json](../assets/source/art/managers/orders/redesign-v2/source-manifest.json)，专用导出入口为 `scripts/export-order-redesign-v2.mjs`。
+奥林的微笑、高兴、生气和失落全身原画位于 `docs/Pixel-Characters-Complete-Pack/立绘/12_订单管理/订单管理_男_{微笑,高兴,生气,不高兴}.png`。四表情共用裁切范围，以 nearest 缩至 500×283，顶部透明留 6 像素，发布为 500×289 胸像。`assets/source/art/managers/orders/anchors.json` 的 male 字段与 `src/content/manager-portraits.json` 的 orders.male 保持同一登记。四张全身原图、两张 CG 的提示词、真实生成来源、裁切参数及发布图对应记录在 [source-manifest.json](../assets/source/art/managers/orders/redesign-v2/source-manifest.json)，专用导出入口为 `scripts/export-order-redesign-v2.mjs`。
 
 旧群像与背景两层仅作历史留存，运行开屏不以它们回退。独立场景 CG 须保留真实背景、角色身份参考与场景登记，禁止程序拼立绘或用纯色背景替代。
 

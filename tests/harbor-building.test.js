@@ -3,8 +3,12 @@ import assert from 'node:assert/strict';
 import { cropDecorations } from '../src/game/crop-decorations.ts';
 import { decorationQuote } from '../src/game/decoration-economy.ts';
 import {
-  decorationGroups, decorationKinds, layoutOf, pendingLines, placeBrick, placeDecoration, plots, removeLineGhost,
+  commerceKinds, decorationGroups, decorationKinds, entertainmentKinds, isEnterableDecoration,
+  isNonSightDecoration, isProtectedDecoration, layoutOf, needsDecorationInstanceId, pendingLines,
+  placeBrick, placeDecoration, plots, removeLineGhost,
 } from '../src/game/harbor.ts';
+import { houseKinds } from '../src/game/house-catalog.ts';
+import { shopKinds } from '../src/game/shop-catalog.ts';
 import { isRoadside, parkingTurns, tourismRadius, withinTourismRange } from '../src/game/parking.ts';
 import { resetProductionLines } from '../src/game/production-lines.ts';
 import {
@@ -56,23 +60,43 @@ test('legacy farms keep implicit and moved lines and can edit decorations on fre
   assert.deepEqual(world, before);
 
   assert.deepEqual(Object.fromEntries(Object.entries(decorationGroups).map(([key, ids]) => [key, ids.length])), {
-    vegetationTab: 76, roadsTab: 5, leisureTab: 15, sceneryTab: 15, tourismTab: 3, farmTab: 3,
+    vegetationTab: 76, roadsTab: 5, leisureTab: 15, sceneryTab: 15, farmTab: 3,
   });
-  assert.equal(new Set(decorationKinds).size, 117);
+  assert.equal(new Set(decorationKinds).size, 130);
   assert.deepEqual(decorationGroups.roadsTab, ['path', 'crossroads', 'bridge', 'roseArch', 'pergola']);
-  assert.deepEqual(decorationGroups.tourismTab, ['parking', 'tavern', 'tent']);
+  assert.deepEqual(commerceKinds, ['parking', 'tavern', 'tent', ...shopKinds]);
+  assert.deepEqual(entertainmentKinds, ['mahjongParlor']);
   assert.deepEqual(decorationKinds.filter(isRoadside), ['parking', 'tavern']);
+  assert.deepEqual(decorationKinds.filter(needsDecorationInstanceId), [
+    ...commerceKinds, ...houseKinds, ...entertainmentKinds,
+  ]);
+  assert.deepEqual(decorationKinds.filter(isProtectedDecoration), [
+    ...shopKinds, ...houseKinds, ...entertainmentKinds,
+  ]);
+  assert.deepEqual(decorationKinds.filter(isEnterableDecoration), [
+    ...shopKinds, ...entertainmentKinds,
+  ]);
+  assert.deepEqual(decorationKinds.filter(isNonSightDecoration), [
+    ...commerceKinds, ...houseKinds, ...entertainmentKinds,
+  ]);
+  let nextInstanceId = 0;
   for (const [i, kind] of decorationKinds.entries()) {
     const turn = isRoadside(kind) ? 0 : i % 4;
-    assert.ok(placeDecoration(world, kind, x, z, turn));
-    const instanceId = decorationGroups.tourismTab.indexOf(kind) + 1;
+    assert.ok(placeDecoration(world, kind, x, z, turn), kind);
     const expected = { kind, x, z, turn };
-    assert.deepEqual(world.decorations, [instanceId ? { ...expected, instanceId } : expected]);
+    if (needsDecorationInstanceId(kind)) expected.instanceId = ++nextInstanceId;
+    assert.deepEqual(world.decorations, [expected]);
+    if (isProtectedDecoration(kind)) {
+      assert.equal(placeDecoration(world, 'windmill', x, z, 0), false, kind);
+      assert.ok(placeDecoration(world, null, x, z), kind);
+      assert.deepEqual(world.decorations, []);
+    }
   }
+  assert.equal(nextInstanceId, 16);
   assert.ok(placeDecoration(world, 'windmill', x, z, 3));
   assert.deepEqual(reload(world).decorations, [{ kind: 'windmill', x, z, turn: 3 }]);
   assert.ok(placeDecoration(world, null, x, z));
-  assert.deepEqual(world, { ...before, decorationSequence: 3 });
+  assert.deepEqual(world, { ...before, decorationSequence: nextInstanceId });
 
   assert.ok(placeBrick(world, 'C', 0, x, z, 1));
   const moved = decodeWorldRecord({ ...legacy, bricks: world.bricks });

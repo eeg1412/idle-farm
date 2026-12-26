@@ -1,15 +1,39 @@
 // 越南语，覆盖全部越南语标签（vi）。
 export default {
+  profileWelcome: {
+    // 用途：首次打开庄园资料设定弹窗顶层叠放的欢迎语，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
+    female: [
+      'Chào mừng bạn đến Trang Trại Nhàn Rỗi! Mình là Lộ Phi, quản lý nhiệm vụ. Từ nay tụi mình cùng lo cho trang trại nhé.',
+      'Trước khi bắt đầu, bạn điền tên và chọn ngoại hình ở bảng 「Hồ sơ trang trại」 trước mắt nha.',
+    ],
+    // 用途：同上（男声）｜上限：每句每行全角 17／半角 32，最多 4 行
+    male: [
+      'Chào mừng bạn đến Trang Trại Nhàn Rỗi. Tôi là Duy Nặc, quản lý nhiệm vụ. Ta cùng bàn xem việc nào làm trước nhé.',
+      'Trước khi khởi đầu, bạn hãy điền tên và chọn ngoại hình trong bảng 「Hồ sơ trang trại」 trước mặt.',
+    ],
+  },
+  robotProfileWelcome: {
+    greeting: {
+      // 用途：夜班代工机首次打开庄园资料弹窗的欢迎语第一句（外观为女性时，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Robot ca đêm Tuệ Tự trực tuyến. Chào mừng kết nối tới Trang Trại Nhàn Rỗi.',
+      // 用途：同上（外观为男性时）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Robot ca đêm Cân Thước trực tuyến. Chào mừng kết nối tới Trang Trại Nhàn Rỗi.',
+    },
+    // 用途：夜班代工机首次打开庄园资料弹窗的欢迎语第二句，接在 greeting 之后（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
+    lines: [
+      'Cần nhập 「Hồ sơ trang trại」 trước khi khởi tạo. Vui lòng thiết lập tên và ngoại hình chủ trang trại trước.',
+    ],
+  },
   intro: {
     // 用途：新庄园开场白，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
     female: [
-      'Chào mừng bạn đến trang trại! Mình là Lộ Phi, quản lý nhiệm vụ. Từ nay tụi mình cùng lo cho trang trại nhé.',
+      'Tuyệt quá, hồ sơ trang trại đã lưu xong rồi! Giờ tụi mình chính thức bắt tay vào việc thôi.',
       'Ta trồng lúa mì, xay bột rồi nướng bánh mì. Bán bánh hay giao đơn là có vàng mua đất, nâng cấp rồi!',
       'Bạn thấy biển 「Nhiệm vụ」 không? Mình dán việc cần làm lên bảng ở đó rồi. Ta qua xem nào!',
     ],
     // 用途：同上（男声）｜上限：每句每行全角 17／半角 32，最多 4 行
     male: [
-      'Chào mừng bạn đến trang trại. Tôi là Duy Nặc, quản lý nhiệm vụ. Ta cùng bàn xem việc nào làm trước nhé.',
+      'Hồ sơ trang trại đã được lưu. Giờ ta vào việc chính và bắt đầu quản lý trang trại.',
       'Ta trồng lúa mì, xay bột ở Xưởng sơ chế rồi nướng bánh ở Xưởng chế tạo. Bán hàng, giao đơn lấy vàng mở rộng và nâng cấp.',
       'Tôi đã xếp việc theo thứ tự. Mời bạn xem bảng có biển 「Nhiệm vụ」 trước nhé.',
     ],
@@ -27,6 +51,11 @@ export default {
       'Đã xác định bảng 「Nhiệm vụ」. Vui lòng đến đọc nhiệm vụ đầu tiên.',
     ],
   },
+  // 用途：夜班代工机完成庄园资料录入后的承接开场白，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
+  robotPostProfile: [
+    'Đã lưu hồ sơ trang trại. Đã tải quy trình: trồng, sơ chế, làm hàng rồi bán hoặc giao đơn để lấy vàng mở rộng và nâng cấp.',
+    'Đã xác định bảng 「Nhiệm vụ」. Vui lòng đến đọc nhiệm vụ đầu tiên.',
+  ],
   taskPage: {
     // 用途：首次进入任务页的介绍，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
     female: [

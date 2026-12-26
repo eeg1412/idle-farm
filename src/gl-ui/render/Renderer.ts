@@ -332,6 +332,7 @@ export class Renderer extends EventEmitter {
       // unload fires the registered _forgetSource listener and keeps the image for the next draw.
       if ((source as any)._glUiLastUsed < this._gcLastDraw) source.unload()
     }
+    this.gl.flush()
   }
 
   /** Unloads the GPU copy of autoGarbageCollect sources unused for gcMaxUnusedTime ms. */

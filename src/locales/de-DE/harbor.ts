@@ -11,6 +11,8 @@ export default {
       decor: 'Deko auf Lager? Die kostet keine Platinmünzen!',
       // 用途：妮娅的商业横幅提示｜上限：全角 30／半角 60
       commerceTab: 'Wähl ’nen Laden oder Tourismusbau – das lockt Gäste und Gold an!',
+      // 用途：妮娅的娱乐横幅提示｜上限：全角 30／半角 60
+      entertainmentTab: 'Wähl ’ne Spielhalle – fertig gebaut, laden wir alle ein!',
       // 用途：点击旅店或帐篷缺停车场气泡时妮娅的说明｜上限：全角 30／半角 60
       needsParking: 'Hex den Nachtgästen im Umkreis ’nen Parkplatz an die Straße!',
     },
@@ -25,6 +27,8 @@ export default {
       decor: 'Deine Deko ist sicher. Stell sie jederzeit wieder auf.',
       // 用途：赫曼的商业横幅提示｜上限：全角 30／半角 60
       commerceTab: 'Such dir ’nen Laden oder Tourismusbau aus, wir finden ’nen guten Platz.',
+      // 用途：赫曼的娱乐横幅提示｜上限：全角 30／半角 60
+      entertainmentTab: 'Such dir ein Freizeithaus für Nachbarn und Gäste aus.',
       // 用途：点击旅店或帐篷缺停车场气泡时赫曼的说明｜上限：全角 30／半角 60
       needsParking: 'Bau im Umkreis ’nen Parkplatz für Nachtgäste an die Straße.',
     },
@@ -39,6 +43,8 @@ export default {
       decor: 'Deko aus dem Lager wird zuerst verwendet.',
       // 用途：夜班机器人商业横幅提示｜上限：全角 30／半角 60
       commerceTab: 'Laden oder Tourismusbau wählen. Anschließend geeignetes Feld angeben.',
+      // 用途：夜班机器人娱乐横幅提示｜上限：全角 30／半角 60
+      entertainmentTab: 'Freizeitbau und Feld wählen. Nach dem Bau betretbar.',
       // 用途：点击旅店或帐篷缺停车场气泡时夜班机器人的说明｜上限：全角 30／半角 60
       needsParking: 'Parkplatz für Nachtgäste in der Nähe an der Straße bauen.',
     },
@@ -71,6 +77,8 @@ export default {
   build: 'Bauen',
   // 用途：大地图右下「建造」按钮正上方的产线入口按钮，打开产线管理页（宽 132px，左侧 37px 图标位，17px 字）｜上限：全角 5／半角 9
   linesEntry: 'Linien',
+  // 用途：大地图右下「产线」按钮正上方的未完成麻将局快捷入口按钮，打开麻将馆（宽 132px，左侧 37px 图标位，17px 字）｜上限：全角 5／半角 9
+  mahjongEntry: 'Mahjong',
   // 用途：港口建造弹窗产线页签（宽 88px，15px 字）｜上限：全角 5／半角 10
   lines: 'Linien',
   // 用途：港口建造弹窗装饰页签（宽 88px，15px 字）｜上限：全角 5／半角 10
@@ -413,4 +421,10 @@ export default {
   houseActionEdit: 'Ändern',
   // 用途：大地图点击别墅后屋顶右侧「进入」气泡标签（气泡文字宽 52px，12px 字）｜上限：全角 4／半角 8
   houseActionEnter: 'Betreten',
+  // 用途：港口建造弹窗娱乐页签（宽 88px，15px 字）｜上限：全角 5／半角 10
+  entertainmentTab: 'Freizeit',
+  // 用途：港口建造弹窗娱乐麻将馆卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  mahjongParlor: 'Mahjong-Salon',
+  // 用途：港口地块被娱乐建筑占用时的顶部提示（宽 260px，14px 字）｜上限：全角 18／半角 33
+  entertainmentBlocked: 'Freizeitbau nicht überbaubar',
 }

@@ -13,7 +13,7 @@
 | 仓库女管理员全身 | `docs/Pixel-Characters-Complete-Pack/立绘/09_仓库管理/仓库管理_女_微笑.png` |
 | 仓库女管理员胸像 | `public/art/managers/portraits/warehouse/female-smile.webp` |
 
-基础稿要求铜红环辫、琥珀眼、雀斑、米白衬衣、绿工装裤、砖红围腰及系带工作靴。肩、胯与双脚朝画面右前，头轻偏，侧眼、抬眉和抿嘴表现逞强，同时指尖细心整理蓝签的绳结。基础稿 `female-smile.png` 通过全身姿态及画风审阅后，以此图和两张正式全身风格参考分别绘制 `female-happy.png`、`female-angry.png`、`female-sad.png`。
+基础稿要求铜红环辫、琥珀眼、雀斑、米白衬衣、绿工装裤、砖红围腰及系带工作靴。肩、胯与双脚朝画面右前，头轻偏，侧眼、抬眉和抿嘴表现逞强，同时指尖细心整理蓝签的绳结。基础稿 `docs/Pixel-Characters-Complete-Pack/立绘/12_订单管理/订单管理_女_微笑.png` 通过全身姿态及画风审阅后，以此图和两张正式全身风格参考分别绘制 `docs/Pixel-Characters-Complete-Pack/立绘/12_订单管理/订单管理_女_高兴.png`、`docs/Pixel-Characters-Complete-Pack/立绘/12_订单管理/订单管理_女_生气.png`、`docs/Pixel-Characters-Complete-Pack/立绘/12_订单管理/订单管理_女_不高兴.png`。
 
 ## 胸像转换
 

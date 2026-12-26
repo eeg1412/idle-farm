@@ -1,5 +1,18 @@
 import { getLocale, initI18n, onLocaleChange, t } from './i18n/index.ts';
 
+document.addEventListener('contextmenu', (event) => {
+  const target = event.target;
+  const el = target instanceof Element ? target : target instanceof Node ? target.parentElement : null;
+  if (
+    el instanceof HTMLInputElement ||
+    el instanceof HTMLTextAreaElement ||
+    (el instanceof HTMLElement && el.isContentEditable)
+  ) {
+    return;
+  }
+  event.preventDefault();
+});
+
 // The language pack must be ready before any screen, including the opening overlay, is created.
 await initI18n();
 const canvas = document.querySelector('#game');

@@ -1,0 +1,556 @@
+{
+  "note": "证据图仅本地保存",
+  "tag": "2026-12-25-hud-plan-a-v2",
+  "command": "node scripts/render-ui.mjs scripts/ui-scenes/manor-info-panel.mjs --tag 2026-12-25-hud-plan-a-v2 --locales zh-CN,ja-JP",
+  "source": {
+    "head": "8d6c40ece1291409a21bd3afffd74369434c55fe",
+    "dirty": true
+  },
+  "backend": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "deviceScaleFactor": 2,
+  "graphics": "low",
+  "limits": "本机无头 Chrome 实际运行画面。overflow 为文字越界线索，不作判定；settled 为 false 时画面仍在变化，为 null 时未等待稳定。",
+  "images": [
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-plan-a-v2/320x693-zh-CN-01-default.png",
+      "sha256": "6989602602567281bea057ad92562ff76505cd585534b73ab86553628e94dd2b",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "01-default",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:14:54.746Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-plan-a-v2/320x693-zh-CN-02-extreme-big.png",
+      "sha256": "c15c0fe6aa03ea0576d928d41c5f0edaeb2500a02af3d553e9f71aab3e057925",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "02-extreme-big",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:15:06.122Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-plan-a-v2/320x693-zh-CN-03-extreme-rotated.png",
+      "sha256": "ff8a25c9ab00982b4c06837241f0fadf101a275f30f26eb6fa33df6647c52a88",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 693,
+        "height": 320
+      },
+      "name": "03-extreme-rotated",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:15:13.126Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-plan-a-v2/390x844-zh-CN-01-default.png",
+      "sha256": "8c0f5d6dc51a0b678decbf972ba054660f55885ca350d742731b09ef887df21c",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "01-default",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:15:33.074Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-plan-a-v2/390x844-zh-CN-02-extreme-big.png",
+      "sha256": "49164a62437de1b4bce3c420eb5b8474bb6ce178cbaf1e22b349faadd82f1b02",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "02-extreme-big",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:15:51.518Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-plan-a-v2/390x844-zh-CN-03-extreme-rotated.png",
+      "sha256": "47157eb733fd197e087bebce805ca0a0ef9ee394e90fcde570b851fbbf55272d",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "03-extreme-rotated",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:15:58.959Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-plan-a-v2/480x1040-zh-CN-01-default.png",
+      "sha256": "dfd5d0fac6504175d3c13306bbdd2cc6af946fd83ccea3bb8108ffacf95f4011",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "01-default",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:16:23.044Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-plan-a-v2/480x1040-zh-CN-02-extreme-big.png",
+      "sha256": "14ac5ed19174c7ecf8835e5581e49689f3a2f43f9abef9e45bdf7e1423260025",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "02-extreme-big",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:16:43.187Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-plan-a-v2/480x1040-zh-CN-03-extreme-rotated.png",
+      "sha256": "58a0aca6cc0bcfcb715a307356635c35cdb6346b27935e0169c26db53f2a1ba1",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1040,
+        "height": 480
+      },
+      "name": "03-extreme-rotated",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:16:51.905Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-plan-a-v2/667x375-zh-CN-01-default.png",
+      "sha256": "cbf0d544b433e8d9f79611de1343f41ec202e8d59e452b1963bea3a21217a9ab",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "01-default",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:17:10.985Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-plan-a-v2/667x375-zh-CN-02-extreme-big.png",
+      "sha256": "2b2307518933cdf43a9f40906f920847fcba5eaceb10be49e5f594f84b2edc36",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "02-extreme-big",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:17:26.608Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-plan-a-v2/667x375-zh-CN-03-extreme-rotated.png",
+      "sha256": "b53ea64c5c39d11d3a4e8e8b3c8f628fb6cd8cc7ef241358ca85a6631dc083f1",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 375,
+        "height": 667
+      },
+      "name": "03-extreme-rotated",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:17:33.116Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-plan-a-v2/844x390-zh-CN-01-default.png",
+      "sha256": "025f14eda1fbca87b17dc4a17c2b29700b05a4e7e81f61d26c795641acae91e1",
+      "view": "844x390",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "01-default",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:17:53.930Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-plan-a-v2/844x390-zh-CN-02-extreme-big.png",
+      "sha256": "bb825a283254c027d065b6fa52530c763802f7623c7bef2e6f511c90038d5f43",
+      "view": "844x390",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "02-extreme-big",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:18:12.159Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-plan-a-v2/844x390-zh-CN-03-extreme-rotated.png",
+      "sha256": "8b9533ca15460b34ee24e57daa557e4d4019a5385ccb70218762080bd1c95236",
+      "view": "844x390",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "03-extreme-rotated",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:18:21.394Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-plan-a-v2/1280x720-zh-CN-01-default.png",
+      "sha256": "7918e09c24568003f98d824f1f5925fc85e310de81a5ce40885272b48b1343be",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "01-default",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:18:51.629Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-plan-a-v2/1280x720-zh-CN-02-extreme-big.png",
+      "sha256": "d3a5ce160638718def34e2a931d7a525860e6f39bee21d5914c3ff8db05e8684",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "02-extreme-big",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:19:28.689Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-plan-a-v2/1280x720-zh-CN-03-extreme-rotated.png",
+      "sha256": "e135b08ef292f5bf90abfe904ae1d9fa1023b9f75ac342b7e01eb90f4acafee3",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 720,
+        "height": 1280
+      },
+      "name": "03-extreme-rotated",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:19:36.757Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-plan-a-v2/320x693-ja-JP-01-default.png",
+      "sha256": "e14b857b745da8c03ddaffa07ffc7a95eeed86284b0237f4a793d1f8b0673843",
+      "view": "320x693",
+      "locale": "ja-JP",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "01-default",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:19:56.489Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-plan-a-v2/320x693-ja-JP-02-extreme-big.png",
+      "sha256": "9b4957ab0a92a148e9727472db59416662449098e673a411f7a417ea61d0765a",
+      "view": "320x693",
+      "locale": "ja-JP",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "02-extreme-big",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:20:14.800Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-plan-a-v2/320x693-ja-JP-03-extreme-rotated.png",
+      "sha256": "cbcbb6a1b26ffc9ad1e74ce0e8746acafef76590838e83569aebabcef20ddbc2",
+      "view": "320x693",
+      "locale": "ja-JP",
+      "screen": {
+        "width": 693,
+        "height": 320
+      },
+      "name": "03-extreme-rotated",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:20:21.416Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-plan-a-v2/390x844-ja-JP-01-default.png",
+      "sha256": "e73817c87469199ffd3609dd2cc03715246e5f97776be664f18644ef2c00899f",
+      "view": "390x844",
+      "locale": "ja-JP",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "01-default",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:20:40.205Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-plan-a-v2/390x844-ja-JP-02-extreme-big.png",
+      "sha256": "fdc3d97dc5d36ec4751b79da38f45484b78b6fcac30a1edd638ab64332bc800b",
+      "view": "390x844",
+      "locale": "ja-JP",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "02-extreme-big",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:20:50.842Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-plan-a-v2/390x844-ja-JP-03-extreme-rotated.png",
+      "sha256": "4404d464a3fc3bb3eceb765e26f04fb804964311f45ab4cfe297fbabe797783d",
+      "view": "390x844",
+      "locale": "ja-JP",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "03-extreme-rotated",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:20:56.115Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-plan-a-v2/480x1040-ja-JP-01-default.png",
+      "sha256": "b670f29e39da97ea3491bdc5ddf0555be3d4bdff66bc108c7d6184690bbbba48",
+      "view": "480x1040",
+      "locale": "ja-JP",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "01-default",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:21:12.990Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-plan-a-v2/480x1040-ja-JP-02-extreme-big.png",
+      "sha256": "76588cf0895d992f0e9cd6aefcc32a7f6375e43e39b19972550d2b014f72ebda",
+      "view": "480x1040",
+      "locale": "ja-JP",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "02-extreme-big",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:21:29.064Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-plan-a-v2/480x1040-ja-JP-03-extreme-rotated.png",
+      "sha256": "0fe82fc068922ccc5555f1f35df01279fea45c17530f3773b487355b67e65152",
+      "view": "480x1040",
+      "locale": "ja-JP",
+      "screen": {
+        "width": 1040,
+        "height": 480
+      },
+      "name": "03-extreme-rotated",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:21:35.868Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-plan-a-v2/667x375-ja-JP-01-default.png",
+      "sha256": "bf19ed7bfe5f03f8b5f12dd6b6b3856bf8f36df32df7045b72129bcb6f94021a",
+      "view": "667x375",
+      "locale": "ja-JP",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "01-default",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:21:48.424Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-plan-a-v2/667x375-ja-JP-02-extreme-big.png",
+      "sha256": "093b722ee23c2dfd5d68fe2d39ade78b9952a27a7ae20aba8a6811a54e98d08e",
+      "view": "667x375",
+      "locale": "ja-JP",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "02-extreme-big",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:22:01.995Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-plan-a-v2/667x375-ja-JP-03-extreme-rotated.png",
+      "sha256": "22953e32d865b1108c90a12058a875f0def872cd6e14db56ed6505ec8b9fae16",
+      "view": "667x375",
+      "locale": "ja-JP",
+      "screen": {
+        "width": 375,
+        "height": 667
+      },
+      "name": "03-extreme-rotated",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:22:07.740Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-plan-a-v2/844x390-ja-JP-01-default.png",
+      "sha256": "6e4937f0a8d5a2b0cf3af414145175e6593945e98ed84b507a39144e37ddbc1d",
+      "view": "844x390",
+      "locale": "ja-JP",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "01-default",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:22:22.739Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-plan-a-v2/844x390-ja-JP-02-extreme-big.png",
+      "sha256": "5ee9118af80ec81433e800ccae39e238187a1c94fbe168406cdce01aad0a4112",
+      "view": "844x390",
+      "locale": "ja-JP",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "02-extreme-big",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:22:35.437Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-plan-a-v2/844x390-ja-JP-03-extreme-rotated.png",
+      "sha256": "c0e15be0d029fa75dd4928d93299a6ba193829763a15fd604c8237fdfdfb860a",
+      "view": "844x390",
+      "locale": "ja-JP",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "03-extreme-rotated",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:22:41.388Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-plan-a-v2/1280x720-ja-JP-01-default.png",
+      "sha256": "cdadbe73dcb4b1239f9918b1aac00d794e6e4194688f0e4109a91e199e3f11ce",
+      "view": "1280x720",
+      "locale": "ja-JP",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "01-default",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:23:00.361Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-plan-a-v2/1280x720-ja-JP-02-extreme-big.png",
+      "sha256": "fc4fe10406b08fbe0040c13a4210403e7931b1bad87191625f006c74d219eeb4",
+      "view": "1280x720",
+      "locale": "ja-JP",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "02-extreme-big",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:23:17.755Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-plan-a-v2/1280x720-ja-JP-03-extreme-rotated.png",
+      "sha256": "3c2479ff1f87b532877a689c1aa21e6a4afbfce61674debb158c8ca70aa4e743",
+      "view": "1280x720",
+      "locale": "ja-JP",
+      "screen": {
+        "width": 720,
+        "height": 1280
+      },
+      "name": "03-extreme-rotated",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:23:24.772Z",
+      "settled": true,
+      "overflow": []
+    }
+  ],
+  "errors": []
+}

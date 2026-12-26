@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { techOffer, upgradeTech } from '../src/game/advancement.ts';
 import { cropDecorations } from '../src/game/crop-decorations.ts';
-import { decorationPrices, decorationQuote, decorationUnitPrice } from '../src/game/decoration-economy.ts';
+import { countDecorations, decorationAtLimit, decorationPrices, decorationQuote, decorationUnitPrice } from '../src/game/decoration-economy.ts';
 import { decorationGroups, decorationKinds, layoutOf, placeBrick, placeDecoration, plots } from '../src/game/harbor.ts';
 import { buyFacility, facilityOffer, farmSaleOffer, newWorld, sellFarm } from '../src/game/world.ts';
 import { decodeWorldRecord, encodeWorldRecord } from '../src/platform/world-save.ts';
@@ -21,14 +21,16 @@ test('all decorations charge their own price for the first additional piece', ()
     [500n, 'trellis waterLilies roseArch pergola gazebo well pond bridge rockery statue waterwheel sundial birdbath zenGarden stonePagoda anchor bellTower sailboat'],
     [800n, 'fountain windmill lighthouse cascade'],
     [1000n, 'parking tavern farmField farmPond farmRanch'],
+    [3000n, 'shopBakery shopBeverage shopDeli shopSeafood shopApothecary shopTextile shopGeneral shopJewelry'],
+    [1500n, 'mahjongParlor'],
     [1000n, 'studioCabin'],
     [50000n, 'villa'],
     [100000n, 'villaLuxury'],
     [200000n, 'villaPalace'],
   ];
   const entries = tiers.flatMap(([price, names]) => names.split(' ').map(kind => [kind, price]));
-  // 86 regular decorations + 4 houses.
-  assert.equal(entries.length, 90);
+  // 86 regular decorations + 8 shops + 1 entertainment building + 4 houses.
+  assert.equal(entries.length, 99);
   const trees = 'C05 C08 C09 C11 C12 C23 C24 C25 C26 C27 C28 C29 C30 C31 C32 C43 C44 C45 C46 C49 C67 C68 C83 C87'.split(' ');
   const beds = 'C53 C62 C64 C65 C77 C85 C86'.split(' ');
   assert.equal(cropDecorations.size, trees.length + beds.length);
@@ -343,4 +345,62 @@ test('house prices double per owned copy, stay free from stock without resetting
     assert.equal(place(sold, kind, p4, base * 8n), false);
     assert.deepEqual(sold, atLimit);
   }
+});
+
+test('mahjongParlor costs 1500 shells, caps at 1 placed, protects its plot, and retains ownership across retrieve and sale', () => {
+  const world = newWorld(0);
+  world.legacyGuideCompleted = true;
+  assert.equal(decorationPrices.mahjongParlor, 1500n);
+  assert.equal(decorationUnitPrice(world, 'mahjongParlor'), 1500n);
+  assert.deepEqual(decorationQuote(world, 'mahjongParlor'), { cost: 1500n, stock: 0n });
+  assert.equal(decorationAtLimit('mahjongParlor', countDecorations(world.decorations)), false);
+
+  world.decorationShells = 1499n;
+  const underfunded = structuredClone(world);
+  assert.equal(place(world, 'mahjongParlor', a, 1500n), false);
+  assert.deepEqual(world, underfunded);
+
+  world.decorationShells = 3000n;
+  assert.ok(place(world, 'mahjongParlor', a, 1500n, null, 1));
+  assert.equal(world.decorationShells, 1500n);
+  assert.equal(world.decorationOwned.mahjongParlor, 1n);
+  assert.equal(decorationAtLimit('mahjongParlor', countDecorations(world.decorations)), true);
+  const placed = world.decorations.at(-1);
+  assert.deepEqual(placed, { kind: 'mahjongParlor', ...a, turn: 1, instanceId: 1 });
+
+  // Second copy is blocked by the 1-building limit even with sufficient shells.
+  const atLimit = structuredClone(world);
+  assert.equal(place(world, 'mahjongParlor', b, 1500n), false);
+  assert.deepEqual(world, atLimit);
+
+  // Protected building cannot be overwritten by another decoration or production line.
+  assert.equal(place(world, 'garden', a, 150n, placed), false);
+  assert.equal(placeBrick(world, 'C', 0, a.x, a.z, 0), false);
+  assert.deepEqual(world, atLimit);
+
+  // Moving preserves instanceId, ownership and shells.
+  assert.ok(placeDecoration(world, 'mahjongParlor', b.x, b.z, 2, placed));
+  const moved = world.decorations.at(-1);
+  assert.deepEqual(moved, { kind: 'mahjongParlor', ...b, turn: 2, instanceId: 1 });
+  assert.equal(world.decorationShells, 1500n);
+  assert.equal(world.decorationOwned.mahjongParlor, 1n);
+
+  // Retrieving returns to stock for 0n without losing ownership, then re-placing from stock is free.
+  assert.ok(place(world, null, b, 0n, moved));
+  assert.equal(world.decorationOwned.mahjongParlor, 1n);
+  assert.deepEqual(decorationQuote(world, 'mahjongParlor'), { cost: 0n, stock: 1n });
+  assert.equal(decorationAtLimit('mahjongParlor', countDecorations(world.decorations)), false);
+
+  assert.ok(place(world, 'mahjongParlor', c, 0n, null, 3));
+  assert.equal(world.decorationShells, 1500n);
+  assert.equal(world.decorationOwned.mahjongParlor, 1n);
+  assert.deepEqual(world.decorations.at(-1), { kind: 'mahjongParlor', ...c, turn: 3, instanceId: 2 });
+
+  // Ownership and placement survive a farm sale and save round-trip.
+  assert.ok(sellFarm(world, farmSaleOffer(world)));
+  const sold = reload(world);
+  assert.equal(sold.decorationOwned.mahjongParlor, 1n);
+  assert.equal(sold.decorationShells, 1500n);
+  assert.deepEqual(sold.decorations.at(-1), { kind: 'mahjongParlor', ...c, turn: 3, instanceId: 2 });
+  assert.equal(decorationAtLimit('mahjongParlor', countDecorations(sold.decorations)), true);
 });

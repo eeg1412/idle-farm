@@ -3,16 +3,40 @@
 // 全部台词显示在管理员头顶气泡（src/view/onboarding-overlay.ts）：320 逻辑像素竖屏下气泡文字区 268px，15px 字，
 // 每行全角 17／半角 32，最多 4 行；「」括起的词显示为红色强调。
 export default {
+  profileWelcome: {
+    // 用途：首次打开庄园资料设定弹窗顶层叠放的欢迎语，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
+    female: [
+      'Willkommen bei Idle Manor! Ich bin Lufi von der Aufgabenleitung – schön, dass wir das jetzt zusammen anpacken!',
+      'Bevor’s losgeht, trag erst deinen Namen ein und wähl deinen Look im 「Gutsprofil」 vor dir.',
+    ],
+    // 用途：同上（男声）｜上限：每句每行全角 17／半角 32，最多 4 行
+    male: [
+      'Willkommen bei Idle Manor, ich bin Vino von der Aufgabenleitung. Gemeinsam klären wir, was Vorrang hat.',
+      'Bevor wir anfangen, leg bitte erst Namen und Aussehen im 「Gutsprofil」 vor dir fest.',
+    ],
+  },
+  robotProfileWelcome: {
+    greeting: {
+      // 用途：夜班代工机首次打开庄园资料弹窗的欢迎语第一句（外观为女性时，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Nachtroboter Suixu online. Willkommen bei Idle Manor.',
+      // 用途：同上（外观为男性时）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Nachtroboter Hengchi online. Willkommen bei Idle Manor.',
+    },
+    // 用途：夜班代工机首次打开庄园资料弹窗的欢迎语第二句，接在 greeting 之后（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
+    lines: [
+      'Vor der Einrichtung ist das 「Gutsprofil」 zu erfassen. Bitte zuerst Namen und Aussehen festlegen.',
+    ],
+  },
   intro: {
     // 用途：新庄园开场白，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
     female: [
-      'Willkommen auf dem Gut! Ich bin Lufi von der Aufgabenleitung – schön, dass wir das jetzt zusammen anpacken!',
+      'Super, dein Gutsprofil steht! Dann legen wir jetzt richtig los.',
       'Erst säen wir Weizen, mahlen Mehl und backen Brot. Verkauf und Aufträge bringen Gold für neue Felder und den Ausbau.',
       'Siehst du das Brett 「Aufgaben」? Da hab ich alles für uns ausgehängt. Schauen wir mal!',
     ],
     // 用途：同上（男声）｜上限：每句每行全角 17／半角 32，最多 4 行
     male: [
-      'Willkommen auf dem Gut, ich bin Vino von der Aufgabenleitung. Gemeinsam klären wir, was Vorrang hat.',
+      'Dein Gutsprofil ist hinterlegt. Kommen wir zur Sache und starten mit dem Gut.',
       'Wir säen Weizen, mahlen in der Verarbeitung Mehl und backen in der Fertigung Brot. Verkauf und Aufträge finanzieren den Ausbau.',
       'Ich hab alles der Reihe nach aufgeschrieben. Schauen wir am Brett 「Aufgaben」 nach.',
     ],
@@ -30,6 +54,11 @@ export default {
       'Brett 「Aufgaben」 gefunden. Bitte die erste Aufgabe dort abrufen.',
     ],
   },
+  // 用途：夜班代工机完成庄园资料录入后的承接开场白，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
+  robotPostProfile: [
+    'Gutsprofil gespeichert. Ablauf geladen: anbauen, verarbeiten, Waren fertigen, verkaufen oder liefern und Erlöse in den Ausbau investieren.',
+    'Brett 「Aufgaben」 gefunden. Bitte die erste Aufgabe dort abrufen.',
+  ],
   taskPage: {
     // 用途：首次进入任务页的介绍，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
     female: [

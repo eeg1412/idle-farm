@@ -38,4 +38,50 @@ export function onAssetLoadFailure(listener) {
 }
 export function reportAssetLoadFailure() {
   failureListener?.();
+  retryPending = true;
+  // A failure long after the last attempt is a new outage, not the same missing image.
+  if (performance.now() - retriedAt > retryQuietMs) retryStep = 0;
+  scheduleRetry();
+}
+
+// A phone that was just unlocked has no network for a moment, so a failed image must be requested
+// again. Loaders register here; one timer serves all of them. The steps stop after the last delay
+// (an image missing on the server) and start over when the page is shown or the network returns.
+const retryDelaysMs = [1500, 4000, 10000, 30000, 60000];
+const retryListeners = new Set<() => void>();
+const retryQuietMs = 2 * 60 * 1000;
+let retriedAt = -Infinity;
+let retryPending = false;
+let retryStep = 0;
+let retryTimer: ReturnType<typeof setTimeout> | undefined;
+
+function scheduleRetry() {
+  if (!retryPending || retryTimer !== undefined || !retryListeners.size ||
+      globalThis.document?.hidden || retryStep >= retryDelaysMs.length) return;
+  retryTimer = setTimeout(() => {
+    retryTimer = undefined;
+    if (globalThis.document?.hidden) return;
+    retryPending = false;
+    retriedAt = performance.now();
+    for (const listener of [...retryListeners]) listener();
+  }, retryDelaysMs[retryStep++]);
+}
+
+function restartRetry() {
+  clearTimeout(retryTimer);
+  retryTimer = undefined;
+  retryStep = 0;
+  scheduleRetry();
+}
+
+globalThis.addEventListener?.('online', restartRetry);
+globalThis.document?.addEventListener?.('visibilitychange', () => {
+  if (!document.hidden) restartRetry();
+});
+
+/** Calls `listener` when failed images should be requested again. Returns the unsubscribe function. */
+export function onAssetRetry(listener: () => void): () => void {
+  retryListeners.add(listener);
+  scheduleRetry();
+  return () => { retryListeners.delete(listener); };
 }

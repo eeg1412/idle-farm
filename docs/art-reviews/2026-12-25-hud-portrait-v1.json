@@ -1,0 +1,151 @@
+{
+  "note": "证据图仅本地保存",
+  "tag": "2026-12-25-hud-portrait-v1",
+  "command": "node scripts/render-ui.mjs scripts/ui-scenes/manor-info-panel.mjs --tag 2026-12-25-hud-portrait-v1 --views 320x693,390x844,480x1040 --locales zh-CN",
+  "source": {
+    "head": "8d6c40ece1291409a21bd3afffd74369434c55fe",
+    "dirty": true
+  },
+  "backend": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "deviceScaleFactor": 2,
+  "graphics": "low",
+  "limits": "本机无头 Chrome 实际运行画面。overflow 为文字越界线索，不作判定；settled 为 false 时画面仍在变化，为 null 时未等待稳定。",
+  "images": [
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-portrait-v1/320x693-zh-CN-01-default.png",
+      "sha256": "fe681c6fb03052234b1bbfdabb740a30c7b98c7c0fa158fa56e2af782ab40fe5",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "01-default",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:53:56.838Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-portrait-v1/320x693-zh-CN-02-extreme-big.png",
+      "sha256": "9bfa0c25c10446e661cb263394ccc0cfcb22eb58145fdf47929b90acc06374ae",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "02-extreme-big",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:54:20.384Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-portrait-v1/320x693-zh-CN-03-extreme-rotated.png",
+      "sha256": "bda9c0502d8cf87b136dcfea7cc8f289d40aafb4bf5c279b3989580204334d48",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 693,
+        "height": 320
+      },
+      "name": "03-extreme-rotated",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:54:30.677Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-portrait-v1/390x844-zh-CN-01-default.png",
+      "sha256": "300c56705321685b90731fe846e44232818d10149b1a8209e6b0f86f3fcb2078",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "01-default",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:54:52.706Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-portrait-v1/390x844-zh-CN-02-extreme-big.png",
+      "sha256": "3afbeaa6ccd9101504d8f008baf19680125034ec999b68aedc0e7456e3195545",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "02-extreme-big",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:55:11.650Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-portrait-v1/390x844-zh-CN-03-extreme-rotated.png",
+      "sha256": "275459bc8d61f1b9b2e2fec932075e69254dae6cfac5ecdbc5367d91f74f82a5",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "03-extreme-rotated",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:55:18.285Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-portrait-v1/480x1040-zh-CN-01-default.png",
+      "sha256": "016c2a07a7814ec8de8652da22bea26b908132d7c2c737fe75f194dddd23470f",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "01-default",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:55:47.504Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-portrait-v1/480x1040-zh-CN-02-extreme-big.png",
+      "sha256": "373c32d5b35a5142d34e6ff008dfa9b01594f792ca45c03bd2b29dbfefca9a4d",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "02-extreme-big",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:56:06.573Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-hud-portrait-v1/480x1040-zh-CN-03-extreme-rotated.png",
+      "sha256": "34b4aa4b848f5b77a8564321248f2124b197c0e58c9d5354c14d5a190f54439e",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1040,
+        "height": 480
+      },
+      "name": "03-extreme-rotated",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T07:56:15.995Z",
+      "settled": true,
+      "overflow": []
+    }
+  ],
+  "errors": []
+}

@@ -1,6 +1,6 @@
 ---
 name: farm-house
-description: 新增或修改《放置庄园》房屋装饰建筑（木屋、农舍、联排、公寓、树屋、花房、别墅、庄园等任意建筑题材）时使用。覆盖必需输入参数「规格大小」（极小／小／中／大）与四档布局标准、大地图 7×7 三维积木建模、独立三维室内入口与屋顶阴影、庭院绿化与机器人路网、无内门单间房 UI 门禁、使用绘图工具（image-generator / Nano Banana）独立绘制的横竖屏进入加载插画、12 语种翻译、硬编码测试同步与最终构建核验。
+description: 新增或修改《放置庄园》房屋装饰建筑（木屋、农舍、联排、公寓、树屋、花房、别墅、庄园等任意建筑题材）时使用。覆盖必需输入参数「规格大小」（极小／小／中／大）与四档布局标准、大地图 7×7 三维积木建模、独立三维室内入口与屋顶阴影、庭院绿化与机器人路网、无内门单间房 UI 门禁、使用绘图工具（image-generator / Nano Banana）独立绘制的横竖屏进入加载插画、12 语种翻译、硬编码测试同步与整合核对。
 ---
 
 # 新增房屋全流程
@@ -35,7 +35,7 @@ description: 新增或修改《放置庄园》房屋装饰建筑（木屋、农�
 | 2. 大地图 7×7 三维模型 | 凸点对齐建筑、12 色屋顶换色、夜景窗灯、双开正门、工厂接入与 6 视角离屏审图 | `src/harbor/<kebab-kind>.ts`、`src/harbor/decorations.ts` | [大地图室外模型](references/outdoor-model.md) |
 | 3. 独立三维室内与庭院 | 庭院锚点、围栏、绿化、步道、固定入口大门、屋顶阴影轮廓、机器人路网、超 9 房图集门禁及无内门 UI 门禁 | `src/harbor/interior/{courtyard,materials,robot-nav,scene}.ts`；`doors: []` 时含 `src/view/house-interior-ui.ts` | [室内布局与庭院](references/interior-layout-and-courtyard.md#3-室内与庭院-8-处必改清单) |
 | 4. 进入加载背景插画与审图 | 绘图工具独立绘制的横竖屏场景插画、WebP 导出、加载清单与审图报告 | `assets/source/art/loading/houses/`、`public/art/loading/houses/`、`src/content/house-loading-scenes.json`、`docs/art-reviews/`、`docs/assets.md` | [插画、翻译与测试](references/assets-i18n-and-tests.md#1-房屋进入加载背景插画与审图) |
-| 5. 12 语种、测试同步与构建 | 12 语种建筑与房间名称、3 个硬编码测试文件同步、PM 最终编译 | `src/locales/<lang>/{harbor,house}.ts`、`tests/` | [插画、翻译与测试](references/assets-i18n-and-tests.md#2-12-语种翻译) |
+| 5. 12 语种、测试同步与构建 | 12 语种建筑与房间名称、3 个硬编码测试文件同步、PM 整合核对 | `src/locales/<lang>/{harbor,house}.ts`、`tests/` | [插画、翻译与测试](references/assets-i18n-and-tests.md#2-12-语种翻译) |
 
 ## 各阶段强制规则
 
@@ -82,11 +82,11 @@ description: 新增或修改《放置庄园》房屋装饰建筑（木屋、农�
 - 在 `src/content/house-loading-scenes.json` 新增 `<kind>` 键（无 TypeScript 校验，漏填会退化为纯深绿底并跳过构建资源核验）；
 - 按 [farm-art-review](../farm-art-review/SKILL.md) 完成独立审图，记录报告至 `docs/art-reviews/` 并同步 [docs/assets.md](../../../docs/assets.md#房屋室内进入加载背景) 表格。详规见 [assets-i18n-and-tests.md](references/assets-i18n-and-tests.md)。
 
-### 阶段 5：12 语种翻译、测试同步与最终构建
+### 阶段 5：12 语种翻译、测试同步与整合核对
 
 - 遵守 [farm-i18n-text](../farm-i18n-text/SKILL.md)，12 语种全部同步 `src/locales/<lang>/harbor.ts` 的 `<kind>` 词条；仅当引入新 `RoomDef.id` 时同步 `src/locales/<lang>/house.ts` 的 `rooms`；
 - 同步 3 个硬编码测试文件：`tests/decoration-economy.test.js`、`tests/decoration-lighting.test.js`、`tests/construction-passive.test.js`；
-- 验证授权边界：所有模块、素材与翻译完成后，仅由 PM 执行 `npm run build`（自动核验资源清单与加载图存在性）。`npm test`、`npm run art:check`、离屏渲染脚本运行与浏览器实景预览均须用户明确授权后执行。详规见 [assets-i18n-and-tests.md](references/assets-i18n-and-tests.md)。
+- 编译与验证执行条件：用户提到编译时，由 PM 在所有模块、素材与翻译完成后执行 `npm run build`（自动核验资源清单与加载图存在性）。`npm test`、`npm run art:check`、离屏渲染脚本运行与浏览器实景预览只在用户提到时执行。用户未提到的项目不执行也不询问。详规见 [assets-i18n-and-tests.md](references/assets-i18n-and-tests.md)。
 
 ## 多代理分工（farm-task-dispatch）
 
@@ -102,9 +102,9 @@ description: 新增或修改《放置庄园》房屋装饰建筑（木屋、农�
 | 审图者（一名） | `docs/art-reviews/<日期>-<主题>.md` | 室外 6 视角与加载插画的 `farm-art-review` 独立审图结论 |
 | 多语言所有者（一名） | `src/locales/<12语种>/harbor.ts`；引入新房间 ID 时含 `src/locales/<12语种>/house.ts` | 12 语种建筑与房间名称及用途上限注释 |
 | 测试所有者（一名） | `tests/decoration-economy.test.js`、`tests/decoration-lighting.test.js`、`tests/construction-passive.test.js` | 3 处硬编码测试同步 |
-| PM | `docs/assets.md`、任务卡与整合交接 | 规格参数确认、接口冻结、diff 核对、最终 `npm run build` |
+| PM | `docs/assets.md`、任务卡与整合交接 | 规格参数确认、接口冻结、diff 核对，用户提到时执行 `npm run build` |
 
-依赖顺序：确认房屋规格大小 → 数据所有者冻结 `<kind>`、房间布局与基础价 → 室外模型所有者交付 7×7 模型并冻结正门与屋顶外观 → 室内庭院所有者、条件设置的室内界面所有者、加载插画所有者（依据已冻结的室外 3D 模型外观与庭院风格绘图）、多语言所有者与测试所有者并行 → 审图者验收 → PM 同步 `docs/assets.md` 并执行 `npm run build`。
+依赖顺序：确认房屋规格大小 → 数据所有者冻结 `<kind>`、房间布局与基础价 → 室外模型所有者交付 7×7 模型并冻结正门与屋顶外观 → 室内庭院所有者、条件设置的室内界面所有者、加载插画所有者（依据已冻结的室外 3D 模型外观与庭院风格绘图）、多语言所有者与测试所有者并行 → 审图者验收 → PM 同步 `docs/assets.md` 并整合核对。
 
 ## 通用完成清单
 
@@ -115,4 +115,4 @@ description: 新增或修改《放置庄园》房屋装饰建筑（木屋、农�
 - [ ] `src/harbor/interior/` 全部 8 处分支（`rooms.length <= 9` 时前 7 处）齐备，入口大门与大地图正门一致且不可在「门」页签更换，屋顶阴影与 7×7 屋顶造型一致，室外路网含 `out_steps` 且满足 `>= 0.45` 净空。
 - [ ] 横竖屏加载背景图由绘图工具（`image-generator` / Nano Banana）对照实际 3D 模型独立绘制，导出至 `public/art/loading/houses/` 并在 `src/content/house-loading-scenes.json` 登记，完成 `farm-art-review` 审图与 `docs/assets.md` 同步。
 - [ ] 12 语种 `harbor.ts`（及新增房间 ID 时的 `house.ts`）与 3 个硬编码测试文件同步完毕。
-- [ ] PM 执行 `npm run build` 通过；未获用户授权执行的测试、审图脚本或实景预览已如实标注“未验证”。
+- [ ] 用户提到编译时，PM 执行 `npm run build` 通过；用户未提到的编译、测试、审图脚本或实景预览已如实标注“未验证”。

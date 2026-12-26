@@ -1,4 +1,5 @@
 import type { Container, Texture } from '../gl-ui/index.ts'
+import { isEntertainmentKind } from '../game/entertainment-catalog.ts'
 import { mountRoofBubbles, roofBubbleFits, roofBubbleTop, type RoofPoint } from './roof-bubble.ts'
 
 export type HouseActionId = 'edit' | 'roofColor' | 'rename' | 'enter'
@@ -11,10 +12,15 @@ export type HouseActionIconLookup = (id: HouseActionIconId) => Texture | undefin
 export type HouseRoofPoint = RoofPoint
 export type HouseTarget = { kind: string; x: number; z: number; turn: number; instanceId?: number }
 
-const actions = [
+const houseActionList = [
   { id: 'edit', iconId: 'harbor-house-edit' },
   { id: 'roofColor', iconId: 'harbor-house-roof-color' },
   { id: 'rename', iconId: 'harbor-house-rename' },
+  { id: 'enter', iconId: 'harbor-house-enter' },
+] as const
+
+const entertainmentActionList = [
+  { id: 'edit', iconId: 'harbor-house-edit' },
   { id: 'enter', iconId: 'harbor-house-enter' },
 ] as const
 
@@ -32,38 +38,59 @@ export function mountHouseActions(
     icon?: HouseActionIconLookup
   },
 ) {
-  const { layer, create } = mountRoofBubbles(parent, 'house-actions', actions.length)
-  const bubble = create()
+  const houseLayer = mountRoofBubbles(parent, 'house-actions', houseActionList.length)
+  const houseBubble = houseLayer.create()
+  const entertainmentLayer = mountRoofBubbles(parent, 'entertainment-actions', entertainmentActionList.length)
+  const entertainmentBubble = entertainmentLayer.create()
   let selected: HouseTarget | null = null
 
+  function destroyed(): boolean {
+    return houseLayer.layer.destroyed || entertainmentLayer.layer.destroyed
+  }
+
+  function activeConfig() {
+    if (selected && isEntertainmentKind(selected.kind)) {
+      return { bubble: entertainmentBubble, other: houseBubble, list: entertainmentActionList }
+    }
+    return { bubble: houseBubble, other: entertainmentBubble, list: houseActionList }
+  }
+
   function dismiss(): boolean {
-    const wasActive = selected !== null || bubble.node.visible
+    const wasActive = selected !== null || houseBubble.node.visible || entertainmentBubble.node.visible
     selected = null
-    if (!layer.destroyed) bubble.node.visible = false
+    if (!houseLayer.layer.destroyed) houseBubble.node.visible = false
+    if (!entertainmentLayer.layer.destroyed) entertainmentBubble.node.visible = false
     return wasActive
   }
 
   function applyLayout(roof: HouseRoofPoint | null, zoom = 1): boolean {
-    if (layer.destroyed || !selected || !roof) return dismiss()
+    if (destroyed() || !selected || !roof) return dismiss()
     if (!roofBubbleFits(roof.y, zoom, hudBottom, height)) return dismiss()
 
-    let changed = bubble.place(roof, zoom)
-    for (let i = 0; i < actions.length; i++) {
-      if (bubble.setIcon(i, icon?.(actions[i].iconId))) changed = true
+    const { bubble, other, list } = activeConfig()
+    let changed = false
+    if (other.node.visible) {
+      other.node.visible = false
+      changed = true
+    }
+    if (bubble.place(roof, zoom)) changed = true
+    for (let i = 0; i < list.length; i++) {
+      if (bubble.setIcon(i, icon?.(list[i].iconId))) changed = true
     }
     return changed
   }
 
   return {
     get visible() {
-      return !layer.destroyed && bubble.node.visible && selected !== null
+      if (destroyed() || selected === null) return false
+      return activeConfig().bubble.node.visible
     },
     get selected() {
       return selected
     },
     topAt: roofBubbleTop,
     open(target: HouseTarget, roof: HouseRoofPoint | null, zoom = 1): boolean {
-      if (layer.destroyed) return false
+      if (destroyed()) return false
       selected = { ...target }
       return applyLayout(roof, zoom)
     },
@@ -74,12 +101,15 @@ export function mountHouseActions(
     dismiss,
     hit(x: number, y: number): HouseActionId | null {
       if (!selected || x < 0 || x > width || y < hudBottom || y > height) return null
+      const { bubble, list } = activeConfig()
       const column = bubble.hitColumn(x, y)
-      return column === null ? null : actions[column].id
+      return column === null ? null : list[column].id
     },
     actionBounds(id: HouseActionId): { left: number; top: number; right: number; bottom: number } | null {
-      if (layer.destroyed || !selected || !bubble.node.visible) return null
-      const index = actions.findIndex((action) => action.id === id)
+      if (destroyed() || !selected) return null
+      const { bubble, list } = activeConfig()
+      if (!bubble.node.visible) return null
+      const index = list.findIndex((action) => action.id === id)
       return index < 0 ? null : bubble.columnBounds(index)
     },
   }

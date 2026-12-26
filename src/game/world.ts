@@ -3,12 +3,14 @@ import { accountRandom } from './account-random.ts';
 import { appraisalMultiplierBasisPoints, delegationMilliseconds, discount, facilityYieldBasis, rate, unitPrice } from './advancement.ts';
 import { coinScale } from './coin-scale.ts';
 import { newCommerce, resetCommerceRun, settleCommerceElapsed } from './commerce.ts';
+import { resetMahjongRun } from './mahjong/save.ts';
 import { achievementStatKeys, recordAchievementStat, recordDailyEvent } from './daily-task-pool.ts';
 import { synchronizeDailyTasks } from './daily-tasks.ts';
 import { countDecorations } from './decoration-economy.ts';
 import { deferEstateSurprise, newEstateSurprise } from './estate-surprise.ts';
 import { expeditionStatus, newExpedition, resetExpeditionRun, synchronizeExpedition } from './expedition.ts';
 import { localCalendarDay, marketRate, marketUnitPrice, synchronizeMarket } from './market.ts';
+import { newManorProfile, updateManorProfile } from './manor-profile.ts';
 import { managerPassiveLevel, newManagers, resetManagerRun, synchronizeManagerCalendar } from './managers.ts';
 import {
   newMerchant, recordMerchantProduction, recordMerchantSales, reserveMerchantSale, resetMerchantRun, synchronizeMerchant,
@@ -25,7 +27,7 @@ import { parkDecorations } from './harbor-parks.ts';
 import { recordProduction } from './production-notices.ts';
 import { newPrestigeLedger, prestigeLedgerOffer, productionContributionBatch, settlePrestigeLedger } from './prestige-ledger.ts';
 
-export { catalog, marketUnitPrice, unitPrice };
+export { catalog, marketUnitPrice, unitPrice, updateManorProfile };
 export const worldSchemaVersion = 3;
 export const startingCoins = 600n * coinScale;
 
@@ -405,6 +407,7 @@ export function newWorld(now = 0, accountSeed = now.toString(16).padStart(32, '0
       shopRevenue: 0n, lifetimeShopRevenue: 0n, boughtL: 0n, boughtF: 0n, boughtM: 0n },
     // Play guide choices are account-level: kept through farm sales (docs/tasks/2026-12-17-guided-play.md §8).
     playGuides: emptyPlayGuides(),
+    manorProfile: newManorProfile(),
     taskRewards: [], legacyGuideCompleted: false, introPending: true, settings: { music: 0, sound: 0, pickerIconsOnly: false, giftAllMode: 'cap', giftAllEven: false,
       batchUpgradeEven: false, cardZoom: { C: 0, L: 0, F: 0, M: 0, I: 0, P: 0, warehouse: 0, orders: 0 } },
   };
@@ -1285,7 +1288,8 @@ export function sellFarm(world, expectedOffer, soldAt = world.wallAnchorMs) {
   resetManagerRun(world);
   resetExpeditionRun(world);
   resetCommerceRun(world);
-  // Estate surprise limits and cooldown belong to the account across farm sales.
+  resetMahjongRun(world);
+  // Estate surprise limits, cooldown and manor profile belong to the account across farm sales.
   world.inventory = {};
   world.reserves = {};
   resetProductionLines(world, true);

@@ -10,6 +10,8 @@ export type RobotActionId =
   | 'tidy'
   | 'tinker'
   | 'inspect'
+  | 'bow'
+  | 'chat'
 
 export type ActionHeight = 'low' | 'mid' | 'high'
 export type ToolId = 'none' | 'broom' | 'cloth' | 'duster' | 'wateringCan' | 'shears'
@@ -482,6 +484,47 @@ function motionInspect(ctx: MotionContext): void {
   })
 }
 
+function motionBow(ctx: MotionContext): void {
+  // Polite welcoming bow: smooth forward dip, calm hold, graceful rise.
+  const arc = 0.85 + 0.15 * Math.sin(ctx.progress * Math.PI)
+  const breath = Math.sin(ctx.elapsed * 2.4)
+  applyPose(ctx, {
+    lean: 0.54 * arc + 0.015 * breath,
+    turn: 0,
+    tilt: 0,
+    nod: 0.22 * arc + 0.02 * breath,
+    look: 0,
+    headTilt: 0,
+    liftL: 0.24 * arc,
+    liftR: 0.24 * arc,
+    spreadL: -0.08,
+    spreadR: -0.08,
+  })
+}
+
+function motionChat(ctx: MotionContext): void {
+  // Friendly conversational posture: attentive head tilt, rhythmic nods, and cheerful wave.
+  const t = ctx.elapsed
+  const waveCycle = (t * 0.45) % 1
+  const wave =
+    smoothstep(waveCycle, 0.06, 0.20) * (1 - smoothstep(waveCycle, 0.46, 0.64))
+  const nodWave = Math.max(0, Math.sin(t * 3.1))
+  const sway = Math.sin(t * 1.6)
+  applyPose(ctx, {
+    lean: 0.04 + 0.02 * nodWave,
+    turn: 0.08 * sway,
+    tilt: 0.025 * sway,
+    nod: 0.05 + 0.12 * nodWave,
+    look: 0.09 * Math.sin(t * 1.15),
+    headTilt: 0.10 * Math.sin(t * 1.5),
+    liftR: 0.34 + 1.32 * wave + 0.16 * Math.max(0, Math.sin(t * 2.7)),
+    spreadR: 0.14 + 0.24 * Math.sin(t * 7.6) * wave,
+    twistR: 0.12 * wave,
+    liftL: 0.26 + 0.24 * Math.max(0, Math.sin(t * 2.3 + 1.4)),
+    spreadL: 0.12 + 0.06 * sway,
+  })
+}
+
 export const MOTION_REGISTRY: Record<RobotActionId, MotionFn> = {
   sweep: motionSweep,
   wipe: motionWipe,
@@ -491,6 +534,8 @@ export const MOTION_REGISTRY: Record<RobotActionId, MotionFn> = {
   tidy: motionTidy,
   tinker: motionTinker,
   inspect: motionInspect,
+  bow: motionBow,
+  chat: motionChat,
 }
 
 // --- 3 Lightweight Voxel Particle Pools (zero runtime GC) ---

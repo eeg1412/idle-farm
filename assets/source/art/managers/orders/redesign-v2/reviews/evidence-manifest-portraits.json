@@ -6,7 +6,7 @@
       "path": "assets/source/art/managers/orders/redesign-v2/reviews/male-smile-normal.png",
       "sha256": "373dc6c2825d30d5e3f187b3686de3c157e88d5e3a168cf0051a62ad646b7769",
       "inputs": [
-        "assets/source/art/managers/orders/redesign-v2/male-smile.png"
+        "docs/Pixel-Characters-Complete-Pack/立绘/12_订单管理/订单管理_男_微笑.png"
       ],
       "geometry": {},
       "localOnly": true
@@ -24,7 +24,7 @@
       "path": "assets/source/art/managers/orders/redesign-v2/reviews/male-happy-normal.png",
       "sha256": "274ac211a94b51800148bce76fc8ff1e9c831c39e97588c688023b9986f3e688",
       "inputs": [
-        "assets/source/art/managers/orders/redesign-v2/male-happy.png"
+        "docs/Pixel-Characters-Complete-Pack/立绘/12_订单管理/订单管理_男_高兴.png"
       ],
       "geometry": {},
       "localOnly": true
@@ -42,7 +42,7 @@
       "path": "assets/source/art/managers/orders/redesign-v2/reviews/male-angry-normal.png",
       "sha256": "355bd9ed065d9d7d0b86030faded3ddb1af00fdeaa612ea6857b32145e639826",
       "inputs": [
-        "assets/source/art/managers/orders/redesign-v2/male-angry.png"
+        "docs/Pixel-Characters-Complete-Pack/立绘/12_订单管理/订单管理_男_生气.png"
       ],
       "geometry": {},
       "localOnly": true
@@ -60,7 +60,7 @@
       "path": "assets/source/art/managers/orders/redesign-v2/reviews/male-sad-normal.png",
       "sha256": "a02b785cbf77774fd2941061cae105d2edec1ab2c069a7b2bf8fa0be5c48a6de",
       "inputs": [
-        "assets/source/art/managers/orders/redesign-v2/male-sad.png"
+        "docs/Pixel-Characters-Complete-Pack/立绘/12_订单管理/订单管理_男_不高兴.png"
       ],
       "geometry": {},
       "localOnly": true

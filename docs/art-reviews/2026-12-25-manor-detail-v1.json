@@ -1,0 +1,286 @@
+{
+  "note": "证据图仅本地保存",
+  "tag": "2026-12-25-manor-detail-v1",
+  "command": "node scripts/render-ui.mjs scripts/ui-scenes/manor-profile-3d.mjs --tag 2026-12-25-manor-detail-v1 --locales zh-CN",
+  "source": {
+    "head": "2d9e219f9a67cf871841def30635437c664ab7b8",
+    "dirty": true
+  },
+  "backend": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "deviceScaleFactor": 2,
+  "graphics": "low",
+  "limits": "本机无头 Chrome 实际运行画面。overflow 为文字越界线索，不作判定；settled 为 false 时画面仍在变化，为 null 时未等待稳定。",
+  "images": [
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-detail-v1/320x693-zh-CN-01-detail.png",
+      "sha256": "217af8783527c109d46b9c72776800c180102a2d50692e6937c72152a04fbc30",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "01-detail",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T09:26:44.305Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-detail-v1/320x693-zh-CN-02-edit.png",
+      "sha256": "2c016daa0ac15e614c2e73c8ef1e0fac6eb68e3b8f90f32123251a1d6e0aff7b",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "02-edit",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T09:26:53.569Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-detail-v1/320x693-zh-CN-03-edit-rotated.png",
+      "sha256": "bfd6bb5856ad9cf0c7d51d24d87bfcc6ec6bf17c3e0e90a56d007020d04b9e6a",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 693,
+        "height": 320
+      },
+      "name": "03-edit-rotated",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T09:27:04.302Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-detail-v1/390x844-zh-CN-01-detail.png",
+      "sha256": "efc01a52dcfbeacf3e9d481caa364a05dbfabe6b99871d49be7769bea65fc061",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "01-detail",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T09:27:58.682Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-detail-v1/390x844-zh-CN-02-edit.png",
+      "sha256": "8839026368f9a4e53f97fa988be0433671971203d770b995b3d0c958f43cf06f",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "02-edit",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T09:28:08.363Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-detail-v1/390x844-zh-CN-03-edit-rotated.png",
+      "sha256": "56d522410962ce375656c5daaa85b21994fa3c3897fe9666384f69c92963823a",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "03-edit-rotated",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T09:28:22.392Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-detail-v1/480x1040-zh-CN-01-detail.png",
+      "sha256": "dafe14526686da7b7d1a7a00870a64e0ec62bd655613e23e860743d1051b4228",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "01-detail",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T09:29:05.517Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-detail-v1/480x1040-zh-CN-02-edit.png",
+      "sha256": "75e5e2c56a51b20f24b08d48ec3266d5d37d118a4e4b3aed3b7dbbdeefc96a32",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "02-edit",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T09:29:14.203Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-detail-v1/480x1040-zh-CN-03-edit-rotated.png",
+      "sha256": "7f86a6f0a1f4241e0d9c66193a09b6893bcf8a38a1ccff5e0072ec421e838935",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1040,
+        "height": 480
+      },
+      "name": "03-edit-rotated",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T09:29:22.487Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-detail-v1/667x375-zh-CN-01-detail.png",
+      "sha256": "bb2d5641e3c06357c824346efe30a925ef7bdf6d35ef28e59088a4d4390be23c",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "01-detail",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T09:29:49.173Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-detail-v1/667x375-zh-CN-02-edit.png",
+      "sha256": "4695516f4a2e26ddd2de78bfbf710a7f12c5188a7400cae5e8bd2d7f263a1263",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "02-edit",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T09:29:55.490Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-detail-v1/667x375-zh-CN-03-edit-rotated.png",
+      "sha256": "60e58217255151cd74da761d13dbd663229a43851e1d3622b39808aeebe3f677",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 375,
+        "height": 667
+      },
+      "name": "03-edit-rotated",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T09:30:02.134Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-detail-v1/844x390-zh-CN-01-detail.png",
+      "sha256": "21411a26481d1a5ec313d0a808882f1dbd78cbc16f86732e2e41ea9564945b31",
+      "view": "844x390",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "01-detail",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T09:30:46.200Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-detail-v1/844x390-zh-CN-02-edit.png",
+      "sha256": "2cafd9c9b26065fd5b99694b512ba5c010a18d40ad6bb31436e6c3d7c4492f58",
+      "view": "844x390",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "02-edit",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T09:30:57.494Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-detail-v1/844x390-zh-CN-03-edit-rotated.png",
+      "sha256": "23f029112d1341e0635b23d5fd4077e01e8aecb6dda8af55322d7bfbaf80f52b",
+      "view": "844x390",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "03-edit-rotated",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T09:31:09.351Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-detail-v1/1280x720-zh-CN-01-detail.png",
+      "sha256": "8e3a4c751a484c283bd74f6d721a5228c67b1fc659104cd97d103c71c62f5d7a",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "01-detail",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T09:32:18.225Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-detail-v1/1280x720-zh-CN-02-edit.png",
+      "sha256": "a2c11b0bf8e4b79fbdbe168d43655c20ab1df8a462856df56eae2d8ec237302c",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "02-edit",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T09:32:37.041Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-detail-v1/1280x720-zh-CN-03-edit-rotated.png",
+      "sha256": "7b549da4ba57e4fb5777879e39f3bc61a5315f611ffd0e3374c5c59e22fef8f5",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 720,
+        "height": 1280
+      },
+      "name": "03-edit-rotated",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T09:32:56.722Z",
+      "settled": true,
+      "overflow": []
+    }
+  ],
+  "errors": []
+}

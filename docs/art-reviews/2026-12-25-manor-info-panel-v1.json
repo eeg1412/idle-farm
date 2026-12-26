@@ -1,0 +1,196 @@
+{
+  "note": "证据图仅本地保存",
+  "tag": "2026-12-25-manor-info-panel-v1",
+  "command": "node scripts/render-ui.mjs scripts/ui-scenes/manor-info-panel.mjs --tag 2026-12-25-manor-info-panel-v1 --locales zh-CN",
+  "source": {
+    "head": "8d6c40ece1291409a21bd3afffd74369434c55fe",
+    "dirty": true
+  },
+  "backend": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "deviceScaleFactor": 2,
+  "graphics": "low",
+  "limits": "本机无头 Chrome 实际运行画面。overflow 为文字越界线索，不作判定；settled 为 false 时画面仍在变化，为 null 时未等待稳定。",
+  "images": [
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-info-panel-v1/320x693-zh-CN-hud-panel.png",
+      "sha256": "d9e401c41b04e8b3ddb8087e25ede538013a037d8657d3fde13bd987e50a77ee",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "hud-panel",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T05:24:13.351Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-info-panel-v1/320x693-zh-CN-hud-panel-rotated.png",
+      "sha256": "f5234d8166614c96f1d8b73ebb8b73ff994b32750d79a3ef66467c35f13a4518",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 693,
+        "height": 320
+      },
+      "name": "hud-panel-rotated",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T05:24:18.139Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-info-panel-v1/390x844-zh-CN-hud-panel.png",
+      "sha256": "8fa163ec3fc17bd963afff3b684661e0860ca1d1dab5e610c9831c01ba6fe54b",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "hud-panel",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T05:24:30.045Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-info-panel-v1/390x844-zh-CN-hud-panel-rotated.png",
+      "sha256": "b00a788eef45a8dce74b0759cf83805944e65a7dcbbe81af409d6387d2ed8ff5",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "hud-panel-rotated",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T05:24:35.505Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-info-panel-v1/480x1040-zh-CN-hud-panel.png",
+      "sha256": "160a888e652a10a6594c65c95fed666224605861db3b622d4c489ff8661aaff6",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "hud-panel",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T05:24:51.145Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-info-panel-v1/480x1040-zh-CN-hud-panel-rotated.png",
+      "sha256": "09a6ecb604219ed00db3138c500a1380485eb900399894a643fcbb108a3607d8",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1040,
+        "height": 480
+      },
+      "name": "hud-panel-rotated",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T05:24:57.851Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-info-panel-v1/667x375-zh-CN-hud-panel.png",
+      "sha256": "e4c2eb098ea5a2db96691677ed459b440b96f83b1153c34aa310b765217ed392",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "hud-panel",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T05:25:11.744Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-info-panel-v1/667x375-zh-CN-hud-panel-rotated.png",
+      "sha256": "cf4458991103ef83e7336fc44a1795febb95bc511a82f6916f47510b40d1ec00",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 375,
+        "height": 667
+      },
+      "name": "hud-panel-rotated",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T05:25:17.984Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-info-panel-v1/844x390-zh-CN-hud-panel.png",
+      "sha256": "b4761a3db2e58b0f99a0d83fad47aeb2d6ee96efdb0653d585555d1528f15c79",
+      "view": "844x390",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "hud-panel",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T05:25:49.510Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-info-panel-v1/844x390-zh-CN-hud-panel-rotated.png",
+      "sha256": "072900afbcf03125f5c3fa9748bcfae0f3f031dbd0b416dec5355684ca1b594f",
+      "view": "844x390",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "hud-panel-rotated",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T05:26:00.757Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-info-panel-v1/1280x720-zh-CN-hud-panel.png",
+      "sha256": "eace6f6d9e0595ac0f58359074810a72ea608e74850fd017d02ca95e620d1682",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "hud-panel",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T05:26:31.976Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-manor-info-panel-v1/1280x720-zh-CN-hud-panel-rotated.png",
+      "sha256": "4fa6fd3bd566de1ef43d19bb517f64da7c76101f9ba97154e8fbda2f069b825b",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 720,
+        "height": 1280
+      },
+      "name": "hud-panel-rotated",
+      "hash": "#/farm",
+      "capturedAt": "2026-12-25T05:26:41.541Z",
+      "settled": true,
+      "overflow": []
+    }
+  ],
+  "errors": []
+}

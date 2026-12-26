@@ -10,7 +10,12 @@ import {
   worldToCell,
 } from './materials'
 import type { RoomLighting } from './room-lamps'
-import { createInteriorNavigator, type NavPoint, type RobotTarget } from './robot-nav'
+import {
+  createInteriorNavigator,
+  type InteriorNavigator,
+  type NavPoint,
+  type RobotTarget,
+} from './robot-nav'
 import { createRobotMotion, type RobotMotionController } from './robot-motion'
 import { CHORE_SPECS, type RobotActionId } from './robot-interactions'
 import { furnitureById, type HouseLayoutDef } from '../../game/house-catalog.ts'
@@ -44,21 +49,74 @@ export type RobotUpdateResult = {
   movingOrActing: boolean
 }
 
+export type RobotPeerContext = {
+  readonly active: boolean
+  readonly wx: number
+  readonly wz: number
+  readonly moveDx: number
+  readonly moveDz: number
+  readonly zone: 'indoor' | 'outdoor'
+  readonly cell: { readonly x: number; readonly z: number } | null
+  readonly sleepingBedUid: number | null
+  readonly busyWithWelcomeOrSocial: boolean
+}
+
+export type RobotSocialState = 'none' | 'approaching' | 'arrived' | 'chatting'
+
+export type RobotActorState = {
+  readonly wx: number
+  readonly wz: number
+  readonly y: number
+  readonly moveDx: number
+  readonly moveDz: number
+  readonly zone: 'indoor' | 'outdoor'
+  readonly cell: { readonly x: number; readonly z: number } | null
+  readonly talking: boolean
+  readonly freeForSocial: boolean
+  readonly layoutHidden: boolean
+}
+
 export type HouseRobotController = {
   readonly root: T.Group
   setGender: (gender: RobotGender) => void
   setShadowOpacity: (indoorOpacity: number, outdoorOpacity?: number) => void
   setLayoutHidden: (hidden: boolean, latestInterior?: HouseInterior) => void
   syncInterior: (interior: HouseInterior, editPreview?: InteriorEditPreview | null) => void
-  update: (dt: number, timeSec: number, rain: number) => RobotUpdateResult
+  update: (
+    dt: number,
+    timeSec: number,
+    rain: number,
+    peer?: RobotPeerContext | null,
+    skipDoorEval?: boolean,
+  ) => RobotUpdateResult
   getHeadWorldPosition: (out: T.Vector3) => T.Vector3
   getTapSnapshot: () => RobotTapSnapshot
+  getActorState: () => RobotActorState
+  getNav: () => InteriorNavigator
   hitTestRay: (raycaster: T.Raycaster) => boolean
   setTalking: (active: boolean, cameraPos?: T.Vector3) => void
+  prepareWelcome: (waitPos: { wx: number; wz: number }, faceYaw: number) => void
+  updateWelcomeLook: (targetWx: number, targetWz: number) => void
+  startWelcomeBow: (targetWx: number, targetWz: number, durationSec: number) => void
+  finishWelcome: () => void
+  startSocialApproach: (goal: NavPoint, lookWx: number, lookWz: number, maxSteps?: number) => boolean
+  startSocialChat: (lookWx: number, lookWz: number, durationSec: number) => void
+  cancelSocial: () => void
+  getSocialState: () => RobotSocialState
   dispose: () => void
 }
 
-type RobotState = 'IDLE' | 'WALK' | 'ACT' | 'SLIDE_ESCAPE'
+type RobotState =
+  | 'IDLE'
+  | 'WALK'
+  | 'ACT'
+  | 'SLIDE_ESCAPE'
+  | 'YIELD_STEP'
+  | 'WELCOME_WAIT'
+  | 'WELCOME_BOW'
+  | 'SOCIAL_APPROACH'
+  | 'SOCIAL_ARRIVED'
+  | 'SOCIAL_CHAT'
 
 type RobotRig = {
   mesh: T.SkinnedMesh
@@ -91,6 +149,11 @@ const SLIDE_ESCAPE_MAX_DIST = 4.5
 const RELOCATE_POP_DURATION = 0.22
 const EARLY_FADE_DURATION = 2.0
 const RAIN_STOP_WATER_THRESHOLD = 0.15
+const MIN_SEPARATION = 1.90
+const WALK_YIELD_WAIT_LIMIT = 0.25
+const IDLE_YIELD_WAIT_LIMIT = 0.30
+const IDLE_YIELD_DIST = 2.15
+const EMPTY_DOOR_MAP = new Map<string, number>()
 
 const RAIN_NAVY = 0x21385a
 const RAIN_CREAM = 0xfff6d9
@@ -369,6 +432,44 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
   const hitMin = new T.Vector3()
   const hitMax = new T.Vector3()
 
+  // Welcome greeting, social chat, and collision-yield fields.
+  let welcomeFaceYaw = 0
+  let welcomeElapsed = 0
+  let welcomeDuration = 2.8
+  let socialLookX = 0
+  let socialLookZ = 0
+  let socialChatElapsed = 0
+  let socialChatDuration = 4.2
+  let yieldTimer = 0
+  let yieldTarget: NavPoint | null = null
+  let lastMoveDx = 0
+  let lastMoveDz = 0
+
+  const reusableCell = { x: 0, z: 0 }
+  const reusableActorState: {
+    wx: number
+    wz: number
+    y: number
+    moveDx: number
+    moveDz: number
+    zone: 'indoor' | 'outdoor'
+    cell: { x: number; z: number } | null
+    talking: boolean
+    freeForSocial: boolean
+    layoutHidden: boolean
+  } = {
+    wx: posX,
+    wz: posZ,
+    y: posY,
+    moveDx: 0,
+    moveDz: 0,
+    zone: 'indoor',
+    cell: null,
+    talking: false,
+    freeForSocial: false,
+    layoutHidden: false,
+  }
+
   function applyRainwearVisual(): void {
     if (!rig) return
     const rc = rig.geometry.userData.rainCount
@@ -575,6 +676,26 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
         progress,
         elapsed: actPoseElapsed,
       })
+    } else if (!talking && state === 'WELCOME_BOW') {
+      const progress = clamp(welcomeElapsed / Math.max(0.1, welcomeDuration), 0, 1)
+      rig.motion.pose({
+        action: 'bow',
+        height: 'mid',
+        tool: 'none',
+        particle: 'none',
+        progress,
+        elapsed: welcomeElapsed,
+      })
+    } else if (!talking && state === 'SOCIAL_CHAT') {
+      const progress = clamp(socialChatElapsed / Math.max(0.1, socialChatDuration), 0, 1)
+      rig.motion.pose({
+        action: 'chat',
+        height: 'mid',
+        tool: 'none',
+        particle: 'none',
+        progress,
+        elapsed: socialChatElapsed,
+      })
     } else {
       rig.motion.hide()
     }
@@ -669,6 +790,10 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
       walkAmount = 0
       stride = 0
       slideTimer = 0
+      yieldTimer = 0
+      yieldTarget = null
+      lastMoveDx = 0
+      lastMoveDz = 0
       enterIdle(0.5, 1.2)
       nav.resetDoorTriggers()
       return
@@ -787,7 +912,22 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
       return
     }
 
-    // If walking, check whether target disappeared or remaining path is now blocked.
+    // If walking or approaching/yielding, check whether target disappeared or remaining path is now blocked.
+    if (state === 'SOCIAL_APPROACH') {
+      if (isRemainingPathBlocked()) {
+        enterIdle(0.6, 1.2)
+      }
+      return
+    }
+
+    if (state === 'YIELD_STEP') {
+      if (yieldTarget?.cell && !nav.isCellWalkable(yieldTarget.cell.x, yieldTarget.cell.z)) {
+        yieldTarget = null
+        enterIdle(0.4, 0.8)
+      }
+      return
+    }
+
     if (state === 'WALK' && currentTarget) {
       if (currentTarget.kind === 'furniture' && !nav.isFurnitureTargetStillValid(currentTarget)) {
         enterIdle(0.4, 0.8)
@@ -811,14 +951,22 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
     }
   }
 
-  function update(dtRaw: number, timeSec: number, rainRaw: number): RobotUpdateResult {
+  function update(
+    dtRaw: number,
+    timeSec: number,
+    rainRaw: number,
+    peer?: RobotPeerContext | null,
+    skipDoorEval = false,
+  ): RobotUpdateResult {
     if (disposed) {
-      return { doorTargets: new Map(), movingOrActing: false }
+      return { doorTargets: EMPTY_DOOR_MAP, movingOrActing: false }
     }
     lastTimeSec = timeSec
     if (layoutHidden) {
-      nav.resetDoorTriggers()
-      return { doorTargets: new Map(), movingOrActing: false }
+      lastMoveDx = 0
+      lastMoveDz = 0
+      if (!skipDoorEval) nav.resetDoorTriggers()
+      return { doorTargets: EMPTY_DOOR_MAP, movingOrActing: false }
     }
     const dt = Number.isFinite(dtRaw) && dtRaw > 0 ? Math.min(dtRaw, 0.12) : 0
     const rain = clamp(Number.isFinite(rainRaw) ? rainRaw : 0, 0, 1)
@@ -826,49 +974,235 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
     let moveDx = 0
     let moveDz = 0
 
+    const peerActiveIndoor = Boolean(
+      peer &&
+        peer.active &&
+        peer.cell !== null &&
+        !peer.busyWithWelcomeOrSocial &&
+        !talking &&
+        peer.zone === 'indoor' &&
+        !nav.isOutdoor(posX, posZ),
+    )
+
+    // Never tidy a bed the manor owner is currently sleeping on.
+    if (
+      peer?.active &&
+      peer.sleepingBedUid !== null &&
+      currentTarget?.kind === 'furniture' &&
+      currentTarget.furnitureUid === peer.sleepingBedUid
+    ) {
+      if (state === 'ACT') {
+        triggerEarlyActFadeOut()
+      } else if (state === 'WALK') {
+        enterIdle(0.4, 0.8)
+      }
+    }
+
     if (talking) {
       walkAmount = Math.max(0, walkAmount - dt * 6.0)
+      yieldTimer = 0
       const diff = normalizeAngle(talkYaw - yaw)
       yaw = normalizeAngle(yaw + diff * Math.min(1, 1 - Math.exp(-dt * TURN_RATE)))
+    } else if (state === 'WELCOME_WAIT') {
+      walkAmount = Math.max(0, walkAmount - dt * 6.0)
+      yieldTimer = 0
+      const diff = normalizeAngle(welcomeFaceYaw - yaw)
+      yaw = normalizeAngle(yaw + diff * Math.min(1, 1 - Math.exp(-dt * TURN_RATE)))
+    } else if (state === 'WELCOME_BOW') {
+      walkAmount = Math.max(0, walkAmount - dt * 6.0)
+      yieldTimer = 0
+      const diff = normalizeAngle(welcomeFaceYaw - yaw)
+      yaw = normalizeAngle(yaw + diff * Math.min(1, 1 - Math.exp(-dt * TURN_RATE)))
+      welcomeElapsed += dt
+    } else if (state === 'SOCIAL_APPROACH') {
+      yieldTimer = 0
+      if (pathIndex >= path.length) {
+        state = 'SOCIAL_ARRIVED'
+      } else {
+        const wp = path[pathIndex]
+        const dx = wp.wx - posX
+        const dz = wp.wz - posZ
+        const dist = Math.hypot(dx, dz)
+        const step = WALK_SPEED * dt
+        if (dist > 0.02) {
+          const desiredYaw = Math.atan2(dx, dz)
+          const diff = normalizeAngle(desiredYaw - yaw)
+          yaw = normalizeAngle(yaw + diff * Math.min(1, 1 - Math.exp(-dt * TURN_RATE)))
+        }
+        if (dist <= step + 0.03) {
+          moveDx = wp.wx - posX
+          moveDz = wp.wz - posZ
+          posX = wp.wx
+          posZ = wp.wz
+          stride += dist
+          pathIndex++
+          if (pathIndex >= path.length) {
+            state = 'SOCIAL_ARRIVED'
+          }
+        } else {
+          const inv = 1 / dist
+          moveDx = dx * inv * step
+          moveDz = dz * inv * step
+          posX += moveDx
+          posZ += moveDz
+          stride += step
+        }
+        posY = nav.groundYAt(posX, posZ)
+        walkAmount = Math.min(1, walkAmount + dt * 5.5)
+      }
+    } else if (state === 'SOCIAL_ARRIVED') {
+      walkAmount = Math.max(0, walkAmount - dt * 6.0)
+      const desiredYaw = Math.atan2(socialLookX - posX, socialLookZ - posZ)
+      const diff = normalizeAngle(desiredYaw - yaw)
+      yaw = normalizeAngle(yaw + diff * Math.min(1, 1 - Math.exp(-dt * TURN_RATE)))
+    } else if (state === 'SOCIAL_CHAT') {
+      walkAmount = Math.max(0, walkAmount - dt * 6.0)
+      const desiredYaw = Math.atan2(socialLookX - posX, socialLookZ - posZ)
+      const diff = normalizeAngle(desiredYaw - yaw)
+      yaw = normalizeAngle(yaw + diff * Math.min(1, 1 - Math.exp(-dt * TURN_RATE)))
+      socialChatElapsed += dt
+      if (socialChatElapsed >= socialChatDuration) {
+        enterIdle(1.4, 2.8)
+      }
+    } else if (state === 'YIELD_STEP') {
+      yieldTimer = 0
+      if (!yieldTarget) {
+        enterIdle(0.3, 0.7)
+      } else {
+        const dx = yieldTarget.wx - posX
+        const dz = yieldTarget.wz - posZ
+        const dist = Math.hypot(dx, dz)
+        const step = WALK_SPEED * dt
+        const reached = dist <= step + 0.03
+        const nextX = reached ? yieldTarget.wx : posX + (dx / dist) * step
+        const nextZ = reached ? yieldTarget.wz : posZ + (dz / dist) * step
+
+        // Hard separation guard: never step into owner's personal space even while yielding.
+        let blockedYield = false
+        if (peerActiveIndoor && peer) {
+          const curDist = Math.hypot(peer.wx - posX, peer.wz - posZ)
+          const nextDist = Math.hypot(peer.wx - nextX, peer.wz - nextZ)
+          if (nextDist < MIN_SEPARATION && nextDist < curDist - 1e-4) {
+            blockedYield = true
+            yieldTarget = null
+            currentTarget = null
+            enterIdle(0.3, 0.7)
+          }
+        }
+
+        if (!blockedYield && yieldTarget) {
+          if (dist > 0.02) {
+            const desiredYaw = Math.atan2(dx, dz)
+            const diff = normalizeAngle(desiredYaw - yaw)
+            yaw = normalizeAngle(yaw + diff * Math.min(1, 1 - Math.exp(-dt * TURN_RATE)))
+          }
+          if (reached) {
+            moveDx = yieldTarget.wx - posX
+            moveDz = yieldTarget.wz - posZ
+            posX = yieldTarget.wx
+            posZ = yieldTarget.wz
+            posY = nav.groundYAt(posX, posZ)
+            stride += dist
+            yieldTarget = null
+            // Do not rebound back along the old target toward the owner; pick a fresh target.
+            currentTarget = null
+            enterIdle(0.3, 0.7)
+          } else {
+            moveDx = nextX - posX
+            moveDz = nextZ - posZ
+            posX = nextX
+            posZ = nextZ
+            posY = nav.groundYAt(posX, posZ)
+            stride += step
+            walkAmount = Math.min(1, walkAmount + dt * 5.5)
+          }
+        }
+      }
     } else if (state === 'IDLE') {
       walkAmount = Math.max(0, walkAmount - dt * 5.0)
-      idleTimer += dt
-      if (idleTimer >= idleDuration) {
-        const curPt = currentNavPoint()
-        const picked = nav.pickNextTarget(curPt, rain, lastTargetKey, rng)
-        if (picked && picked.path.length > 0) {
-          currentTarget = picked.target
-          path = picked.path
-          pathIndex = 0
-          while (
-            pathIndex < path.length &&
-            Math.hypot(path[pathIndex].wx - posX, path[pathIndex].wz - posZ) < 0.12
+      let steppedAside = false
+      if (peerActiveIndoor && peer) {
+        const toPeerX = peer.wx - posX
+        const toPeerZ = peer.wz - posZ
+        const dist = Math.hypot(toPeerX, toPeerZ)
+        const peerSpeed = Math.hypot(peer.moveDx, peer.moveDz)
+        const ownerClosing =
+          dist > 1e-4 && peerSpeed > 1e-4
+            ? (-toPeerX * peer.moveDx - toPeerZ * peer.moveDz) / (dist * peerSpeed)
+            : 0
+        if (dist < IDLE_YIELD_DIST && (ownerClosing > 0.25 || dist < MIN_SEPARATION)) {
+          yieldTimer += dt
+          if (yieldTimer >= IDLE_YIELD_WAIT_LIMIT) {
+            const curPt = currentNavPoint()
+            const side = curPt.cell ? nav.pickSideStepCell(curPt.cell, peer.wx, peer.wz, peer.cell) : null
+            yieldTimer = 0
+            if (side) {
+              currentTarget = null
+              yieldTarget = side
+              state = 'YIELD_STEP'
+              steppedAside = true
+            }
+          }
+        } else if (dist >= IDLE_YIELD_DIST + 0.15) {
+          yieldTimer = 0
+        }
+      } else {
+        yieldTimer = 0
+      }
+
+      if (!steppedAside) {
+        idleTimer += dt
+        if (idleTimer >= idleDuration) {
+          const curPt = currentNavPoint()
+          const picked = nav.pickNextTarget(
+            curPt,
+            rain,
+            lastTargetKey,
+            rng,
+            peer?.active
+              ? { avoidCell: peer.cell, avoidFurnitureUid: peer.sleepingBedUid }
+              : undefined,
+          )
+          if (picked && picked.path.length > 0) {
+            currentTarget = picked.target
+            path = picked.path
+            pathIndex = 0
+            while (
+              pathIndex < path.length &&
+              Math.hypot(path[pathIndex].wx - posX, path[pathIndex].wz - posZ) < 0.12
+            ) {
+              pathIndex++
+            }
+            if (pathIndex >= path.length) {
+              enterAct(picked.target)
+            } else {
+              state = 'WALK'
+            }
+          } else if (
+            !peer?.active &&
+            curPt.zone === 'indoor' &&
+            curPt.cell &&
+            nav.isCellWalkable(curPt.cell.x, curPt.cell.z)
           ) {
-            pathIndex++
-          }
-          if (pathIndex >= path.length) {
-            enterAct(picked.target)
+            // Isolated spot fallback: perform local indoor sweeping chore.
+            enterAct({
+              key: `chore:sweepLocal:${curPt.cell.x},${curPt.cell.z}`,
+              kind: 'chore',
+              choreId: 'sweepIndoor',
+              point: curPt,
+              faceYaw: (rng() * 2 - 1) * Math.PI,
+              spec: CHORE_SPECS.sweepIndoor,
+              isOutdoor: false,
+            })
           } else {
-            state = 'WALK'
+            idleTimer = 0
+            idleDuration = 0.8 + rng() * 0.8
           }
-        } else if (curPt.zone === 'indoor' && curPt.cell && nav.isCellWalkable(curPt.cell.x, curPt.cell.z)) {
-          // Isolated spot fallback: perform local indoor sweeping chore.
-          enterAct({
-            key: `chore:sweepLocal:${curPt.cell.x},${curPt.cell.z}`,
-            kind: 'chore',
-            choreId: 'sweepIndoor',
-            point: curPt,
-            faceYaw: (rng() * 2 - 1) * Math.PI,
-            spec: CHORE_SPECS.sweepIndoor,
-            isOutdoor: false,
-          })
-        } else {
-          idleTimer = 0
-          idleDuration = 1.8 + rng() * 1.4
         }
       }
     } else if (state === 'WALK') {
       if (pathIndex >= path.length || !currentTarget) {
+        yieldTimer = 0
         if (currentTarget && nav.isFurnitureTargetStillValid(currentTarget)) {
           enterAct(currentTarget)
         } else {
@@ -883,64 +1217,167 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
           nav.isOnEntranceSteps(posX, posZ) || nav.isOnEntranceSteps(wp.wx, wp.wz)
         const speed = onSteps ? STEP_SPEED : WALK_SPEED
         const step = speed * dt
+        const reached = dist <= step + 0.03
+        const nextX = reached ? wp.wx : posX + (dx / dist) * step
+        const nextZ = reached ? wp.wz : posZ + (dz / dist) * step
 
-        if (dist > 0.02) {
-          const desiredYaw = Math.atan2(dx, dz)
-          const diff = normalizeAngle(desiredYaw - yaw)
-          yaw = normalizeAngle(yaw + diff * Math.min(1, 1 - Math.exp(-dt * TURN_RATE)))
-        }
-
-        if (dist <= step + 0.03) {
-          moveDx = wp.wx - posX
-          moveDz = wp.wz - posZ
-          posX = wp.wx
-          posZ = wp.wz
-          stride += dist
-          pathIndex++
-          if (pathIndex >= path.length) {
-            if (currentTarget && nav.isFurnitureTargetStillValid(currentTarget)) {
-              enterAct(currentTarget)
-            } else {
-              enterIdle(0.5, 1.0)
+        // Absolute personal-space guard (MIN_SEPARATION = 1.90): never advance closer into < 1.90
+        // regardless of approach angle, then quickly detour, step aside, or retarget.
+        let yielding = false
+        if (peerActiveIndoor && peer) {
+          const curDist = Math.hypot(peer.wx - posX, peer.wz - posZ)
+          const nextDist = Math.hypot(peer.wx - nextX, peer.wz - nextZ)
+          if (nextDist < MIN_SEPARATION && nextDist < curDist - 1e-4) {
+            yielding = true
+            walkAmount = Math.max(0, walkAmount - dt * 7.5)
+            yieldTimer += dt
+            if (yieldTimer >= WALK_YIELD_WAIT_LIMIT) {
+              yieldTimer = 0
+              const curPt = currentNavPoint()
+              let redirected = false
+              if (
+                curPt.cell &&
+                currentTarget.point.zone === 'indoor' &&
+                currentTarget.point.cell
+              ) {
+                const detour = nav.findIndoorPath(curPt.cell, currentTarget.point.cell, peer.cell)
+                if (detour && detour.length > 0) {
+                  let idx = 0
+                  while (
+                    idx < detour.length &&
+                    Math.hypot(detour[idx].wx - posX, detour[idx].wz - posZ) < 0.15
+                  ) {
+                    idx++
+                  }
+                  if (idx < detour.length) {
+                    const fwp = detour[idx]
+                    const fdx = fwp.wx - posX
+                    const fdz = fwp.wz - posZ
+                    const fdist = Math.hypot(fdx, fdz)
+                    const probeX = fdist > 1e-4 ? posX + (fdx / fdist) * Math.min(fdist, 0.35) : posX
+                    const probeZ = fdist > 1e-4 ? posZ + (fdz / fdist) * Math.min(fdist, 0.35) : posZ
+                    const probeDist = Math.hypot(peer.wx - probeX, peer.wz - probeZ)
+                    if (probeDist >= MIN_SEPARATION || probeDist >= curDist + 0.02) {
+                      path = detour
+                      pathIndex = idx
+                      redirected = true
+                    }
+                  }
+                }
+              }
+              if (!redirected) {
+                const side = curPt.cell
+                  ? nav.pickSideStepCell(curPt.cell, peer.wx, peer.wz, peer.cell)
+                  : null
+                if (side) {
+                  currentTarget = null
+                  yieldTarget = side
+                  state = 'YIELD_STEP'
+                } else {
+                  currentTarget = null
+                  enterIdle(0.3, 0.7)
+                }
+              }
             }
+          } else if (curDist >= MIN_SEPARATION + 0.12) {
+            yieldTimer = 0
           }
         } else {
-          const inv = 1 / dist
-          moveDx = dx * inv * step
-          moveDz = dz * inv * step
-          posX += moveDx
-          posZ += moveDz
-          stride += step
+          yieldTimer = 0
         }
 
-        posY = nav.groundYAt(posX, posZ)
-        walkAmount = Math.min(1, walkAmount + dt * 5.5)
+        if (!yielding) {
+          if (dist > 0.02) {
+            const desiredYaw = Math.atan2(dx, dz)
+            const diff = normalizeAngle(desiredYaw - yaw)
+            yaw = normalizeAngle(yaw + diff * Math.min(1, 1 - Math.exp(-dt * TURN_RATE)))
+          }
+
+          if (reached) {
+            moveDx = wp.wx - posX
+            moveDz = wp.wz - posZ
+            posX = wp.wx
+            posZ = wp.wz
+            stride += dist
+            pathIndex++
+            if (pathIndex >= path.length) {
+              if (currentTarget && nav.isFurnitureTargetStillValid(currentTarget)) {
+                enterAct(currentTarget)
+              } else {
+                enterIdle(0.5, 1.0)
+              }
+            }
+          } else {
+            moveDx = nextX - posX
+            moveDz = nextZ - posZ
+            posX = nextX
+            posZ = nextZ
+            stride += step
+          }
+
+          posY = nav.groundYAt(posX, posZ)
+          walkAmount = Math.min(1, walkAmount + dt * 5.5)
+        }
       }
     } else if (state === 'ACT') {
       walkAmount = Math.max(0, walkAmount - dt * 6.0)
-      if (!currentTarget) {
-        enterIdle(1.8, 3.4)
-      } else {
-        const diff = normalizeAngle(currentTarget.faceYaw - yaw)
-        yaw = normalizeAngle(yaw + diff * Math.min(1, 1 - Math.exp(-dt * TURN_RATE)))
-
-        // If watering outdoors when rain starts, gracefully finish and switch behavior.
-        if (
-          currentTarget.isOutdoor &&
-          currentTarget.choreId === 'waterOutdoor' &&
-          rain > RAIN_STOP_WATER_THRESHOLD
-        ) {
-          triggerEarlyActFadeOut()
+      let steppedAside = false
+      if (peerActiveIndoor && peer) {
+        const toPeerX = peer.wx - posX
+        const toPeerZ = peer.wz - posZ
+        const dist = Math.hypot(toPeerX, toPeerZ)
+        const peerSpeed = Math.hypot(peer.moveDx, peer.moveDz)
+        const ownerClosing =
+          dist > 1e-4 && peerSpeed > 1e-4
+            ? (-toPeerX * peer.moveDx - toPeerZ * peer.moveDz) / (dist * peerSpeed)
+            : 0
+        if (dist < IDLE_YIELD_DIST && (ownerClosing > 0.25 || dist < MIN_SEPARATION)) {
+          yieldTimer += dt
+          if (yieldTimer >= IDLE_YIELD_WAIT_LIMIT) {
+            const curPt = currentNavPoint()
+            const side = curPt.cell ? nav.pickSideStepCell(curPt.cell, peer.wx, peer.wz, peer.cell) : null
+            yieldTimer = 0
+            if (side) {
+              rig?.motion.hide()
+              currentTarget = null
+              yieldTarget = side
+              state = 'YIELD_STEP'
+              steppedAside = true
+            }
+          }
+        } else if (dist >= IDLE_YIELD_DIST + 0.15) {
+          yieldTimer = 0
         }
+      } else {
+        yieldTimer = 0
+      }
 
-        actElapsed += dt
-        actPoseElapsed += dt
-        if (actElapsed >= actDuration) {
-          lastTargetKey = currentTarget.key
-          enterIdle(1.8, 3.8)
+      if (!steppedAside) {
+        if (!currentTarget) {
+          enterIdle(1.8, 3.4)
+        } else {
+          const diff = normalizeAngle(currentTarget.faceYaw - yaw)
+          yaw = normalizeAngle(yaw + diff * Math.min(1, 1 - Math.exp(-dt * TURN_RATE)))
+
+          // If watering outdoors when rain starts, gracefully finish and switch behavior.
+          if (
+            currentTarget.isOutdoor &&
+            currentTarget.choreId === 'waterOutdoor' &&
+            rain > RAIN_STOP_WATER_THRESHOLD
+          ) {
+            triggerEarlyActFadeOut()
+          }
+
+          actElapsed += dt
+          actPoseElapsed += dt
+          if (actElapsed >= actDuration) {
+            lastTargetKey = currentTarget.key
+            enterIdle(1.8, 3.8)
+          }
         }
       }
     } else if (state === 'SLIDE_ESCAPE') {
+      yieldTimer = 0
       slideTimer += dt
       const t = clamp(slideTimer / SLIDE_ESCAPE_DURATION, 0, 1)
       const s = t * t * (3 - 2 * t)
@@ -970,6 +1407,9 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
       }
     }
 
+    lastMoveDx = moveDx
+    lastMoveDz = moveDz
+
     // Rainwear hysteresis: strictly off indoors, hysteresis outdoors.
     const isOutdoorPos = nav.isOutdoor(posX, posZ)
     const nextRainwear = isOutdoorPos ? needsRainwear(rain, wearingRainwear) : false
@@ -980,7 +1420,9 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
 
     applyPoseAndTransforms(timeSec, dt)
 
-    const doorTargets = nav.evaluateDoorTriggers(posX, posZ, moveDx, moveDz, dt)
+    const doorTargets = skipDoorEval
+      ? EMPTY_DOOR_MAP
+      : nav.evaluateDoorTriggers(posX, posZ, moveDx, moveDz, dt)
     const movingOrActing = talking || state !== 'IDLE' || walkAmount > 0.005 || relocatePopTimer > 0
     return { doorTargets, movingOrActing }
   }
@@ -1017,6 +1459,161 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
     return raycaster.ray.intersectsBox(hitBox)
   }
 
+  function getActorState(): RobotActorState {
+    const isOut = nav.isOutdoor(posX, posZ)
+    reusableActorState.wx = posX
+    reusableActorState.wz = posZ
+    reusableActorState.y = posY
+    reusableActorState.moveDx = lastMoveDx
+    reusableActorState.moveDz = lastMoveDz
+    reusableActorState.zone = isOut ? 'outdoor' : 'indoor'
+    if (isOut) {
+      reusableActorState.cell = null
+    } else {
+      const raw = worldToCell(layout, posX, posZ)
+      reusableCell.x = clamp(raw.x, 0, layout.width - 1)
+      reusableCell.z = clamp(raw.z, 0, layout.depth - 1)
+      reusableActorState.cell = reusableCell
+    }
+    reusableActorState.talking = talking
+    reusableActorState.layoutHidden = layoutHidden
+    reusableActorState.freeForSocial =
+      !disposed &&
+      !layoutHidden &&
+      !talking &&
+      !isOut &&
+      (state === 'IDLE' || state === 'WALK')
+    return reusableActorState
+  }
+
+  function getNav(): InteriorNavigator {
+    return nav
+  }
+
+  function prepareWelcome(waitPos: { wx: number; wz: number }, faceYaw: number): void {
+    if (disposed) return
+    talking = false
+    layoutHidden = false
+    root.visible = true
+    posX = waitPos.wx
+    posZ = waitPos.wz
+    posY = 0
+    yaw = normalizeAngle(faceYaw)
+    welcomeFaceYaw = yaw
+    welcomeElapsed = 0
+    walkAmount = 0
+    stride = 0
+    relocatePopTimer = 0
+    yieldTimer = 0
+    yieldTarget = null
+    path = []
+    pathIndex = 0
+    currentTarget = null
+    lastMoveDx = 0
+    lastMoveDz = 0
+    if (wearingRainwear) {
+      wearingRainwear = false
+      applyRainwearVisual()
+    }
+    rig?.motion.hide()
+    state = 'WELCOME_WAIT'
+    applyPoseAndTransforms(lastTimeSec, 0)
+  }
+
+  function updateWelcomeLook(targetWx: number, targetWz: number): void {
+    if (disposed) return
+    if (state !== 'WELCOME_WAIT' && state !== 'WELCOME_BOW') return
+    const dx = targetWx - posX
+    const dz = targetWz - posZ
+    if (dx * dx + dz * dz > 1e-4) {
+      welcomeFaceYaw = Math.atan2(dx, dz)
+    }
+  }
+
+  function startWelcomeBow(targetWx: number, targetWz: number, durationSec: number): void {
+    if (disposed) return
+    const dx = targetWx - posX
+    const dz = targetWz - posZ
+    if (dx * dx + dz * dz > 1e-4) {
+      welcomeFaceYaw = Math.atan2(dx, dz)
+    }
+    welcomeElapsed = 0
+    welcomeDuration = Math.max(0.4, durationSec)
+    state = 'WELCOME_BOW'
+  }
+
+  function finishWelcome(): void {
+    if (disposed) return
+    if (state === 'WELCOME_WAIT' || state === 'WELCOME_BOW') {
+      rig?.motion.hide()
+      enterIdle(0.4, 0.9)
+    }
+  }
+
+  function startSocialApproach(
+    goal: NavPoint,
+    lookWx: number,
+    lookWz: number,
+    maxSteps = 8,
+  ): boolean {
+    if (disposed || layoutHidden || talking) return false
+    if (nav.isOutdoor(posX, posZ) || goal.zone !== 'indoor' || !goal.cell) return false
+    if (state !== 'IDLE' && state !== 'WALK') return false
+    const curPt = currentNavPoint()
+    if (!curPt.cell) return false
+    const steps = nav.findIndoorCellStepCount(curPt.cell, goal.cell, maxSteps)
+    if (steps < 0 || steps > maxSteps) return false
+    const computed = nav.findIndoorPath(curPt.cell, goal.cell)
+    if (!computed || computed.length === 0) return false
+    rig?.motion.hide()
+    currentTarget = null
+    yieldTarget = null
+    yieldTimer = 0
+    socialLookX = lookWx
+    socialLookZ = lookWz
+    path = computed
+    pathIndex = 0
+    while (
+      pathIndex < path.length &&
+      Math.hypot(path[pathIndex].wx - posX, path[pathIndex].wz - posZ) < 0.15
+    ) {
+      pathIndex++
+    }
+    state = pathIndex >= path.length ? 'SOCIAL_ARRIVED' : 'SOCIAL_APPROACH'
+    return true
+  }
+
+  function startSocialChat(lookWx: number, lookWz: number, durationSec: number): void {
+    if (disposed || layoutHidden || talking) return
+    socialLookX = lookWx
+    socialLookZ = lookWz
+    socialChatElapsed = 0
+    socialChatDuration = Math.max(1.0, durationSec)
+    path = []
+    pathIndex = 0
+    currentTarget = null
+    state = 'SOCIAL_CHAT'
+  }
+
+  function cancelSocial(): void {
+    if (disposed) return
+    if (
+      state === 'SOCIAL_APPROACH' ||
+      state === 'SOCIAL_ARRIVED' ||
+      state === 'SOCIAL_CHAT'
+    ) {
+      rig?.motion.hide()
+      enterIdle(0.8, 1.8)
+    }
+  }
+
+  function getSocialState(): RobotSocialState {
+    if (state === 'SOCIAL_APPROACH') return 'approaching'
+    if (state === 'SOCIAL_ARRIVED') return 'arrived'
+    if (state === 'SOCIAL_CHAT') return 'chatting'
+    return 'none'
+  }
+
   function setTalking(active: boolean, cameraPos?: T.Vector3): void {
     if (disposed) return
     if (layoutHidden) {
@@ -1026,6 +1623,15 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
     const next = Boolean(active)
     talking = next
     if (next) {
+      if (
+        state === 'WELCOME_WAIT' ||
+        state === 'WELCOME_BOW' ||
+        state === 'SOCIAL_APPROACH' ||
+        state === 'SOCIAL_ARRIVED' ||
+        state === 'SOCIAL_CHAT'
+      ) {
+        enterIdle(0.5, 1.0)
+      }
       talkYaw = cameraPos ? Math.atan2(cameraPos.x - posX, cameraPos.z - posZ) : yaw
       rig?.motion.hide()
     }
@@ -1081,8 +1687,18 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
     update,
     getHeadWorldPosition,
     getTapSnapshot,
+    getActorState,
+    getNav,
     hitTestRay,
     setTalking,
+    prepareWelcome,
+    updateWelcomeLook,
+    startWelcomeBow,
+    finishWelcome,
+    startSocialApproach,
+    startSocialChat,
+    cancelSocial,
+    getSocialState,
     dispose,
   }
 }

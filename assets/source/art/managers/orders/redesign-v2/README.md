@@ -10,10 +10,10 @@
 
 ## 最终源图与完整提示词
 
-- [男性微笑](male-smile.png) · [完整提示词](male-smile.prompt.txt)
-- [男性高兴](male-happy.png) · [完整提示词](male-happy.prompt.txt)
-- [男性生气](male-angry.png) · [完整提示词](male-angry.prompt.txt)
-- [男性失落](male-sad.png) · [完整提示词](male-sad.prompt.txt)
+- [男性微笑](../../../../../../docs/Pixel-Characters-Complete-Pack/立绘/12_订单管理/订单管理_男_微笑.png) · [完整提示词](male-smile.prompt.txt)
+- [男性高兴](../../../../../../docs/Pixel-Characters-Complete-Pack/立绘/12_订单管理/订单管理_男_高兴.png) · [完整提示词](male-happy.prompt.txt)
+- [男性生气](../../../../../../docs/Pixel-Characters-Complete-Pack/立绘/12_订单管理/订单管理_男_生气.png) · [完整提示词](male-angry.prompt.txt)
+- [男性失落](../../../../../../docs/Pixel-Characters-Complete-Pack/立绘/12_订单管理/订单管理_男_不高兴.png) · [完整提示词](male-sad.prompt.txt)
 - 当前女性 CG：`assets/source/art/loading/solo/orders/redesign-v2/female-scene-v3.png`，完整提示词为同目录 `female-scene-v3.prompt.txt`。
 - 当前男性 CG：`assets/source/art/loading/solo/orders/redesign-v2/male-scene-v3.png`，完整提示词为同目录 `male-scene-v3.prompt.txt`。
 
@@ -21,13 +21,13 @@
 
 ## 参考与修订链
 
-历史 v2 女性最初 CG 仅以 `assets/source/art/managers/orders/anime/female-smile.png` 锁定身份，`public/art/loading/scenes/warehouse-male.webp` 仅作非订单像素画风参考。第一版在长屏中心裁切时截断按包角的手部，退回编号 OR-V2-01；历史文件名为 `female-scene-rejected-v1.png` 与 `female-scene-rejected-v1.prompt.txt`。历史 v2 修订把双手和绳结移回中心安全区，未修改运行布局。随后用户明确否定男女两张室内 CG 并要求重新构思场景。
+历史 v2 女性最初 CG 仅以 `docs/Pixel-Characters-Complete-Pack/立绘/12_订单管理/订单管理_女_微笑.png` 锁定身份，`public/art/loading/scenes/warehouse-male.webp` 仅作非订单像素画风参考。第一版在长屏中心裁切时截断按包角的手部，退回编号 OR-V2-01；历史文件名为 `female-scene-rejected-v1.png` 与 `female-scene-rejected-v1.prompt.txt`。历史 v2 修订把双手和绳结移回中心安全区，未修改运行布局。随后用户明确否定男女两张室内 CG 并要求重新构思场景。
 
 用户在 2026-11-22 要求清除废案后，上述首版与 `female-scene.png`、`male-scene.png` 及各自提示词均已从项目删除。机器清单 `rejectedScenes`、`rejectedRevision` 和 `cleanup` 保留原路径、SHA256、退回原因与生成来源文字，并将已删本地文件标为 `deleted:true`、`available:false`；旧 output hash 是当时发布字节的历史记录。废案源与对应旧证据无法从已删文件重新生成。外部 `.codex/generated_images` 未清理，其路径仅作生成来源文字，不承诺可用性。
 
 男性底稿从零生成，未向绘图工具输入旧男性设计。男性扩展表情只输入本轮已审底稿。历史 v2 男 CG 以新底稿锁身份，warehouse 男 CG 仅作非订单画风参考。先前允许查看的非订单任务男全身只用于理解项目画风，没有作为男性生成输入。
 
-当前 v3 女性 CG 唯一输入为原 `female-smile.png`，男性 CG 唯一输入为本轮 `redesign-v2/male-smile.png`；两次均调用内置 image_gen 从新场景生成，不使用任何拒稿 CG 输入。当前两图的原始生成路径、完整提示词、源与成品哈希和 faceBounds 在 `source-manifest.json` 的 `scenes` 中登记。
+当前 v3 女性 CG 唯一输入为原 `docs/Pixel-Characters-Complete-Pack/立绘/12_订单管理/订单管理_女_微笑.png`，男性 CG 唯一输入为本轮 `docs/Pixel-Characters-Complete-Pack/立绘/12_订单管理/订单管理_男_微笑.png`；两次均调用内置 image_gen 从新场景生成，不使用任何拒稿 CG 输入。当前两图的原始生成路径、完整提示词、源与成品哈希和 faceBounds 在 `source-manifest.json` 的 `scenes` 中登记。
 
 ## 转换与边界
 

@@ -31,7 +31,7 @@ description: 新增或修改《放置农场》的作物、牲畜、鱼类、矿�
 5. **研发**。每个新 ID 在 06 有一行，前置按下文「声明研发前置」分层填写。生成器强制校验分层前置。研发只收金币，不消耗材料；金币由生成器按含料工时计算，至少覆盖具备配方的前置报价。
 6. **美术与三维**。每个新 ID 交付物品图标 `public/wiki/icons/<ID>.webp`；牲畜与鱼另交独立透明选择图；C／L／F／M 交付[三维产线登记](#三维产线登记)。不再交付二维产线动画素材（作物单株、牲畜与鱼的动画图集、饲料、棚舍、鱼塘背景、矿洞图层、工坊正视图）与 `public/art/scene-<ID>.webp`，已有文件保留。三维产线缺登记时报错，禁止新增通用造型、灰色或其他品种模型的回退。`public/` 下的文件保持原名交付，生产构建自动发布为带内容哈希的文件名；运行时经 `assetUrl()` 取址，不手写 `?v=` 或其他缓存标记。新资源路径必须能由 `canvas-ui.ts` 的 `runtimeAssetPaths()` 从目录与视觉登记推导，否则构建失败，见 [发布文件名与资源网址](../../../docs/assets.md#发布文件名与资源网址)。
 7. **版本**。PM 按 E-29 判断发布数值变更，07 记录新 ID 与受影响范围。
-8. **验证授权**。生成和导出按任务卡授权执行。测试（含 `tests/harbor-catalog.test.js`）、预览、`npm run art:check` 和试编译按用户授权；最终编译由 PM 执行。提交和推送分别遵守本任务的明确授权。
+8. **验证授权**。生成和导出按任务卡授权执行。测试（含 `tests/harbor-catalog.test.js`）、预览、`npm run art:check` 和编译只在用户提到时执行，未提到时不执行也不询问；用户提到编译时由 PM 执行。提交和推送分别遵守本任务的明确授权。
 
 ## 式样行的写法
 
@@ -49,6 +49,8 @@ description: 新增或修改《放置农场》的作物、牲畜、鱼类、矿�
 研发金币由生成器按 [07 §7.4](../../../docs/expansion/07-balance-validation.md#74-研发生成规则) 与 [§7.11](../../../docs/expansion/07-balance-validation.md#711-研发分层与只收金币v14) 统一计算：以该节点前置作为名义材料清单求总价与名义材料现值，研发金币 = 总价 − 名义材料现值；名义材料不向玩家收取，也不写入运行目录。运行目录 `research[id]` 只含 `coins` 与 `requires`。
 
 ## 物品图标与选择图（新 ID 通用）
+
+执行者是 Gemini 时，图标与选择图一律用 nano banana 输出原生透明通道，禁止抠图，见 [Gemini 生图](../../../docs/development.md#gemini-生图)。
 
 - 物品图标：96×96 透明 `assets/source/items/overrides/<ID>.png`，在 `assets/source/items/overrides.json` 登记；不改 08「图标格序」。先生成 `game-data.json`，再运行图标导出器（它从 game-data 找追加 ID），产出 `public/wiki/icons/<ID>.webp`。该图同时用于仓库、产物栏、三维收集箱、矿车货物、料坊与工房传送带、完工飘字和产线管理页的紧凑卡与瓷砖。
 - 选择图（仅 L／F）：用 `image_gen` 独立生成牲畜普通抬头站立、鱼游动姿态的透明全身 PNG，存为 `assets/source/art/choices/<livestock|fish>-<ID>.png`，运行 `node scripts/export-choice-icons.mjs <livestock|fish> <ID>` 导出 `public/ui-icons/<livestock|fish>-<ID>.webp`（96×96 透明），登记写入 `assets/source/art/choices/registration.json`。源图带透明通道、四角完全透明、主体不贴边；该 ID 须先由第 2 步写入 `game-data.json`，否则导出脚本拒绝。导出时源图与成品的 sha256 写入登记，`npm run art:check` 校验该登记。选择图用于品种选择网格，与同类已有选择图保持脸型、毛色、比例统一。细则见 [new-livestock.md](references/new-livestock.md) 与 [new-fish.md](references/new-fish.md)。
@@ -87,9 +89,9 @@ description: 新增或修改《放置农场》的作物、牲畜、鱼类、矿�
 | 作物装饰所有者（新增树类或花类配方时，可由三维产线所有者兼任） | `src/game/crop-decorations.ts`、任务卡指定的装饰名称语言包 | 逐作物登记款式与名称，复用成熟期模型 |
 | 审图者 | `docs/art-reviews/<日期>-<主题>.md` | farm-art-review 结论 |
 | 视图所有者（按需） | `src/view/` 下任务卡指定的文件 | 只在任务卡列出界面改动时设此所有者 |
-| PM | `AGENTS.md`、`docs/economy-guidelines.md`、`docs/feedback-checklist.md`、任务卡 | 整合、最终编译、`npm run art:check`（检查 C／L／F／M 物品图标、作物采收分类、牲畜与鱼选择图及源 PNG、极小牲畜站位数据、鱼的体型与河海分类、矿业图标） |
+| PM | `AGENTS.md`、`docs/economy-guidelines.md`、`docs/feedback-checklist.md`、任务卡 | 整合，用户提到时执行编译与 `npm run art:check`（检查 C／L／F／M 物品图标、作物采收分类、牲畜与鱼选择图及源 PNG、极小牲畜站位数据、鱼的体型与河海分类、矿业图标） |
 
-顺序：目录所有者冻结 ID／名称／基础周期／配方并生成 → 图标、选择图、三维产线登记与适用的作物装饰登记并行（导出在生成后）→ 审图 → PM 最终编译。
+顺序：目录所有者冻结 ID／名称／基础周期／配方并生成 → 图标、选择图、三维产线登记与适用的作物装饰登记并行（导出在生成后）→ 审图 → PM 整合核对。
 
 ## 通用完成清单
 

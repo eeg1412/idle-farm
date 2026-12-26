@@ -41,6 +41,31 @@ export type RobotTarget = {
   isOutdoor: boolean
 }
 
+export type RobotTargetExclude = {
+  readonly avoidCell?: { readonly x: number; readonly z: number } | null
+  readonly avoidFurnitureUid?: number | null
+}
+
+export type DoorTriggerActor = {
+  readonly wx: number
+  readonly wz: number
+  readonly moveDx: number
+  readonly moveDz: number
+}
+
+export type WindowChoreCandidate = {
+  readonly key: string
+  readonly x: number
+  readonly z: number
+  readonly faceYaw: number
+}
+
+export type BedApproachResult = {
+  readonly cell: { readonly x: number; readonly z: number }
+  readonly point: NavPoint
+  readonly faceYaw: number
+}
+
 export type ReachableSet = {
   indoorCells: ReadonlySet<string>
   canReachOutdoor: boolean
@@ -672,7 +697,7 @@ type InnerDoorMeta = {
 }
 
 /**
- * 门接近传感器：追踪机器人相对每扇室内门与南墙入户双开门的距离、推门方向与延迟关闭。
+ * 门接近传感器：追踪单个或多个角色相对每扇室内门与南墙入户双开门的距离、推门方向与延迟关闭。
  */
 export class DoorTriggerTracker {
   private readonly innerDoors: readonly InnerDoorMeta[]
@@ -680,6 +705,10 @@ export class DoorTriggerTracker {
   private readonly entWallZ: number
   private readonly entHalfW: number
   private readonly states = new Map<string, DoorStateEntry>()
+  private readonly resultMap = new Map<string, number>()
+  private readonly singleActorScratch: [
+    { wx: number; wz: number; moveDx: number; moveDz: number },
+  ] = [{ wx: 0, wz: 0, moveDx: 0, moveDz: 0 }]
 
   constructor(layout: HouseLayoutDef) {
     const W = layout.width
@@ -694,8 +723,10 @@ export class DoorTriggerTracker {
       wz: def.axis === 'x' ? def.z * cellSize - D : (def.z + 0.5) * cellSize - D,
     }))
     this.states.set(entranceDoorKey, { open: false, angle: 0, leaveTimer: 0 })
+    this.resultMap.set(entranceDoorKey, 0)
     for (const d of this.innerDoors) {
       this.states.set(d.key, { open: false, angle: 0, leaveTimer: 0 })
+      this.resultMap.set(d.key, 0)
     }
   }
 
@@ -704,6 +735,9 @@ export class DoorTriggerTracker {
       st.open = false
       st.angle = 0
       st.leaveTimer = 0
+    }
+    for (const key of this.resultMap.keys()) {
+      this.resultMap.set(key, 0)
     }
   }
 
@@ -714,21 +748,46 @@ export class DoorTriggerTracker {
     moveDz: number,
     dt = 1 / 60,
   ): Map<string, number> {
-    const stepDt = dt > 0 && Number.isFinite(dt) ? Math.min(dt, 0.25) : 0
-    const result = new Map<string, number>()
+    const slot = this.singleActorScratch[0]
+    slot.wx = wx
+    slot.wz = wz
+    slot.moveDx = moveDx
+    slot.moveDz = moveDz
+    return this.evaluateMany(this.singleActorScratch, dt)
+  }
 
-    // 1. 室内单扇门
+  evaluateMany(
+    actors: readonly DoorTriggerActor[],
+    dt = 1 / 60,
+  ): Map<string, number> {
+    const stepDt = dt > 0 && Number.isFinite(dt) ? Math.min(dt, 0.25) : 0
+    const result = this.resultMap
+    const actorCount = actors.length
+
+    // 1. 室内单扇门：取距门最近的角色决定是否推开与推门方向
     for (const door of this.innerDoors) {
       const st = this.states.get(door.key)!
-      const dist = Math.hypot(wx - door.wx, wz - door.wz)
-      if (dist <= INNER_DOOR_ENTER_DIST) {
+      let minDist = Infinity
+      let closest: DoorTriggerActor | null = null
+      for (let i = 0; i < actorCount; i++) {
+        const a = actors[i]
+        const d = Math.hypot(a.wx - door.wx, a.wz - door.wz)
+        if (d < minDist) {
+          minDist = d
+          closest = a
+        }
+      }
+
+      if (closest && minDist <= INNER_DOOR_ENTER_DIST) {
         st.leaveTimer = 0
         if (!st.open) {
           st.open = true
-          st.angle = this.computeInnerPushSign(door, wx, wz, moveDx, moveDz) * DOOR_OPEN_ANGLE
+          st.angle =
+            this.computeInnerPushSign(door, closest.wx, closest.wz, closest.moveDx, closest.moveDz) *
+            DOOR_OPEN_ANGLE
         }
       } else if (st.open) {
-        if (dist <= INNER_DOOR_LEAVE_DIST) {
+        if (minDist <= INNER_DOOR_LEAVE_DIST) {
           st.leaveTimer = 0
         } else {
           st.leaveTimer += stepDt
@@ -742,19 +801,30 @@ export class DoorTriggerTracker {
       result.set(door.key, st.angle)
     }
 
-    // 2. 南墙入户双开门（双扇对称向室内内开 +DOOR_OPEN_ANGLE）
+    // 2. 南墙入户双开门（任一角色靠近即双扇向室内内开 +DOOR_OPEN_ANGLE）
     const entSt = this.states.get(entranceDoorKey)!
-    const entDx = Math.abs(wx - this.entCenterX)
-    const entDz = Math.abs(wz - this.entWallZ)
-    const insideEnter = entDz <= ENTRANCE_ENTER_DZ && entDx <= this.entHalfW + 0.4
-    const insideHold = entDz <= ENTRANCE_LEAVE_DZ && entDx <= this.entHalfW + 0.65
+    let anyEnter = false
+    let anyHold = false
+    for (let i = 0; i < actorCount; i++) {
+      const a = actors[i]
+      const entDx = Math.abs(a.wx - this.entCenterX)
+      const entDz = Math.abs(a.wz - this.entWallZ)
+      if (entDz <= ENTRANCE_ENTER_DZ && entDx <= this.entHalfW + 0.4) {
+        anyEnter = true
+        anyHold = true
+        break
+      }
+      if (entDz <= ENTRANCE_LEAVE_DZ && entDx <= this.entHalfW + 0.65) {
+        anyHold = true
+      }
+    }
 
-    if (insideEnter) {
+    if (anyEnter) {
       entSt.open = true
       entSt.angle = DOOR_OPEN_ANGLE
       entSt.leaveTimer = 0
     } else if (entSt.open) {
-      if (insideHold) {
+      if (anyHold) {
         entSt.leaveTimer = 0
       } else {
         entSt.leaveTimer += stepDt
@@ -782,7 +852,7 @@ export class DoorTriggerTracker {
       if (Math.abs(moveDz) > 1e-4) {
         return moveDz < 0 ? 1 : -1
       }
-      // 静止时朝机器人对侧打开，避免迎面拍打
+      // 静止时朝角色对侧打开，避免迎面拍打
       return wz >= door.wz ? 1 : -1
     }
     // axis === 'z'：向 +X 推为 +1.536，向 -X 推为 -1.536
@@ -791,13 +861,6 @@ export class DoorTriggerTracker {
     }
     return wx <= door.wx ? 1 : -1
   }
-}
-
-type WindowChoreCandidate = {
-  readonly key: string
-  readonly x: number
-  readonly z: number
-  readonly faceYaw: number
 }
 
 export class InteriorNavigator {
@@ -954,8 +1017,224 @@ export class InteriorNavigator {
     return this.doorTracker.evaluate(wx, wz, moveDx, moveDz, dt)
   }
 
+  evaluateDoorTriggersMany(
+    actors: readonly DoorTriggerActor[],
+    dt = 1 / 60,
+  ): Map<string, number> {
+    return this.doorTracker.evaluateMany(actors, dt)
+  }
+
   resetDoorTriggers(): void {
     this.doorTracker.reset()
+  }
+
+  getWindowCandidates(): readonly WindowChoreCandidate[] {
+    return this.windowCandidates
+  }
+
+  getFurnitureList(): readonly PlacedFurniture[] {
+    return this.furnitureList
+  }
+
+  getFurnitureByUid(uid: number): PlacedFurniture | undefined {
+    return this.furnitureByUid.get(uid)
+  }
+
+  getRoomIdAtCell(x: number, z: number): string | null {
+    return this.roomGrid[z]?.[x]?.id ?? null
+  }
+
+  canStepBetweenCells(x1: number, z1: number, x2: number, z2: number): boolean {
+    return this.canStepBetween(x1, z1, x2, z2)
+  }
+
+  getAdjacentWalkableCells(cell: { readonly x: number; readonly z: number }): Array<{ x: number; z: number }> {
+    const out: Array<{ x: number; z: number }> = []
+    for (const dir of ORTHO_DIRS) {
+      const nx = cell.x + dir.dx
+      const nz = cell.z + dir.dz
+      if (this.isCellWalkable(nx, nz) && this.canStepBetween(cell.x, cell.z, nx, nz)) {
+        out.push({ x: nx, z: nz })
+      }
+    }
+    return out
+  }
+
+  /**
+   * 挑一个紧邻可通行格作为礼让退避位：严格远离 `(awayFromWx, awayFromWz)`（>= 1.95 且明显比当前更远）并避开 `blockedCell`。
+   */
+  pickSideStepCell(
+    fromCell: { readonly x: number; readonly z: number },
+    awayFromWx: number,
+    awayFromWz: number,
+    blockedCell?: { readonly x: number; readonly z: number } | null,
+  ): NavPoint | null {
+    const curCenter = cellToWorld(this.layout, fromCell.x, fromCell.z)
+    const curDist = Math.hypot(curCenter.wx - awayFromWx, curCenter.wz - awayFromWz)
+    let best: { x: number; z: number } | null = null
+    let bestDist = -1
+    for (const dir of ORTHO_DIRS) {
+      const nx = fromCell.x + dir.dx
+      const nz = fromCell.z + dir.dz
+      if (!this.isCellWalkable(nx, nz)) continue
+      if (!this.canStepBetween(fromCell.x, fromCell.z, nx, nz)) continue
+      if (blockedCell && nx === blockedCell.x && nz === blockedCell.z) continue
+      const { wx, wz } = cellToWorld(this.layout, nx, nz)
+      const dist = Math.hypot(wx - awayFromWx, wz - awayFromWz)
+      if (dist < 1.95 || dist <= curDist + 0.15) continue
+      if (dist > bestDist) {
+        bestDist = dist
+        best = { x: nx, z: nz }
+      }
+    }
+    return best ? this.indoorPointForCell(best.x, best.z) : null
+  }
+
+  findIndoorPath(
+    startCell: { readonly x: number; readonly z: number },
+    goalCell: { readonly x: number; readonly z: number },
+    avoidCell?: { readonly x: number; readonly z: number } | null,
+  ): NavPoint[] | null {
+    return this.findIndoorCellPath(
+      { x: startCell.x, z: startCell.z },
+      { x: goalCell.x, z: goalCell.z },
+      avoidCell,
+    )
+  }
+
+  /**
+   * 计算室内两点之间的最短格步数（不可达返回 -1）。
+   */
+  findIndoorCellStepCount(
+    startCell: { readonly x: number; readonly z: number },
+    goalCell: { readonly x: number; readonly z: number },
+    maxSteps = 64,
+  ): number {
+    if (!this.isCellWalkable(goalCell.x, goalCell.z)) return -1
+    if (startCell.x === goalCell.x && startCell.z === goalCell.z) return 0
+    const startKey = cellKey(startCell.x, startCell.z)
+    const goalKey = cellKey(goalCell.x, goalCell.z)
+    const visited = new Set<string>([startKey])
+    const queue: Array<{ x: number; z: number; d: number }> = [
+      { x: startCell.x, z: startCell.z, d: 0 },
+    ]
+    let head = 0
+    while (head < queue.length) {
+      const cur = queue[head++]
+      if (cur.d >= maxSteps) continue
+      for (const dir of ORTHO_DIRS) {
+        const nx = cur.x + dir.dx
+        const nz = cur.z + dir.dz
+        if (!this.isCellWalkable(nx, nz)) continue
+        if (!this.canStepBetween(cur.x, cur.z, nx, nz)) continue
+        const nk = cellKey(nx, nz)
+        if (nk === goalKey) return cur.d + 1
+        if (visited.has(nk)) continue
+        visited.add(nk)
+        queue.push({ x: nx, z: nz, d: cur.d + 1 })
+      }
+    }
+    return -1
+  }
+
+  /**
+   * 为卧室床挑选上床站位格：
+   * 1. 优先同房间紧邻床周边的可达格（先左右两侧、再床尾、再床头兜底），优先避开 `avoidCell`；
+   * 2. 若床四周全被堵住，回退到同房间 `reachable.indoorCells` 中距床中心欧氏距离最近的可站立格（优先避开 `avoidCell`）；
+   * 3. 若连床所在房间的入口也被堵死，回退到全屋 `reachable.indoorCells` 中距床中心欧氏距离最近的可站立格（优先避开 `avoidCell`）。
+   */
+  findBedApproachCell(
+    placed: PlacedFurniture,
+    reachable: ReachableSet,
+    avoidCell?: { readonly x: number; readonly z: number } | null,
+  ): BedApproachResult | null {
+    const def = Object.hasOwn(furnitureById, placed.id) ? furnitureById[placed.id] : undefined
+    if (!def || def.sub !== 'bedroomBed') return null
+    const turn = ((placed.turn % 4) + 4) % 4
+    const { w, d } = furnitureSpan(def, turn)
+    const bedRoom = this.roomGrid[placed.z]?.[placed.x]
+    if (!bedRoom) return null
+
+    const W = this.layout.width
+    const D = this.layout.depth
+    const minWx = placed.x * cellSize - W
+    const maxWx = (placed.x + w) * cellSize - W
+    const minWz = placed.z * cellSize - D
+    const maxWz = (placed.z + d) * cellSize - D
+    const centerWx = (minWx + maxWx) / 2
+    const centerWz = (minWz + maxWz) / 2
+
+    const isUsableAdjacent = (x: number, z: number, skipAvoid: boolean): boolean =>
+      this.isCellWalkable(x, z) &&
+      reachable.indoorCells.has(cellKey(x, z)) &&
+      this.roomGrid[z]?.[x]?.id === bedRoom.id &&
+      (!skipAvoid || !avoidCell || x !== avoidCell.x || z !== avoidCell.z)
+
+    // 1. 优先紧邻床周边的同房间可达格（左右两侧 -> 床尾 -> 床头兜底）
+    const sidePriority: number[][] = [
+      [(turn + 1) % 4, (turn + 3) % 4],
+      [turn],
+      [(turn + 2) % 4],
+    ]
+
+    for (const skipAvoid of [true, false]) {
+      for (const turns of sidePriority) {
+        const edgeCells: Array<{ x: number; z: number }> = []
+        for (const t of turns) {
+          for (const c of collectEdgeCells(placed.x, placed.z, w, d, t)) {
+            if (isUsableAdjacent(c.x, c.z, skipAvoid)) edgeCells.push(c)
+          }
+        }
+        if (edgeCells.length > 0) {
+          const chosen = pickCentermostCell(edgeCells, centerWx, centerWz, this.layout)
+          const pt = this.indoorPointForCell(chosen.x, chosen.z)
+          const targetX = clamp(pt.wx, minWx, maxWx)
+          const targetZ = clamp(pt.wz, minWz, maxWz)
+          const faceYaw = yawBetween(
+            pt.wx,
+            pt.wz,
+            targetX,
+            targetZ,
+            yawBetween(pt.wx, pt.wz, centerWx, centerWz),
+          )
+          return { cell: chosen, point: pt, faceYaw }
+        }
+      }
+    }
+
+    // 2. 同房间最近可达格 -> 3. 全屋最近可达格（均优先避开 avoidCell）
+    const pickNearestReachable = (
+      sameRoomOnly: boolean,
+      skipAvoid: boolean,
+    ): BedApproachResult | null => {
+      let bestCell: { x: number; z: number } | null = null
+      let bestD2 = Infinity
+      for (const key of reachable.indoorCells) {
+        const comma = key.indexOf(',')
+        const x = Number(key.slice(0, comma))
+        const z = Number(key.slice(comma + 1))
+        if (!this.isCellWalkable(x, z)) continue
+        if (sameRoomOnly && this.roomGrid[z]?.[x]?.id !== bedRoom.id) continue
+        if (skipAvoid && avoidCell && x === avoidCell.x && z === avoidCell.z) continue
+        const { wx, wz } = cellToWorld(this.layout, x, z)
+        const d2 = (wx - centerWx) ** 2 + (wz - centerWz) ** 2
+        if (d2 < bestD2) {
+          bestD2 = d2
+          bestCell = { x, z }
+        }
+      }
+      if (!bestCell) return null
+      const pt = this.indoorPointForCell(bestCell.x, bestCell.z)
+      const faceYaw = yawBetween(pt.wx, pt.wz, centerWx, centerWz)
+      return { cell: bestCell, point: pt, faceYaw }
+    }
+
+    return (
+      pickNearestReachable(true, true) ??
+      pickNearestReachable(true, false) ??
+      pickNearestReachable(false, true) ??
+      pickNearestReachable(false, false)
+    )
   }
 
   /**
@@ -1173,8 +1452,10 @@ export class InteriorNavigator {
   private findIndoorCellPath(
     startCell: { x: number; z: number },
     goalCell: { x: number; z: number },
+    avoidCell?: { readonly x: number; readonly z: number } | null,
   ): NavPoint[] | null {
     if (!this.isCellWalkable(goalCell.x, goalCell.z)) return null
+    if (avoidCell && goalCell.x === avoidCell.x && goalCell.z === avoidCell.z) return null
     if (startCell.x === goalCell.x && startCell.z === goalCell.z) {
       return [this.indoorPointForCell(goalCell.x, goalCell.z)]
     }
@@ -1226,6 +1507,9 @@ export class InteriorNavigator {
         const nx = cur.x + dir.dx
         const nz = cur.z + dir.dz
         if (!this.isCellWalkable(nx, nz)) continue
+        if (avoidCell && nx === avoidCell.x && nz === avoidCell.z) {
+          continue
+        }
         if (!this.canStepBetween(cur.x, cur.z, nx, nz)) continue
         const nk = cellKey(nx, nz)
         if (closed.has(nk)) continue
@@ -1383,13 +1667,18 @@ export class InteriorNavigator {
   }
 
   /**
-   * 统一双域 A* 寻路：支持 室内↔室内、室外↔室外、室内→室外、室外→室内 四种域切换。
+   * 统一双域 A* 寻路：支持 室内↔室内、室外↔室外、室内→室外、室外→室内 四种域切换；
+   * 传入 `avoidCell` 时室内段严格绕开该格，绝不规划穿过对方的路线。
    */
-  findPath(start: NavPoint, goal: NavPoint): NavPoint[] | null {
+  findPath(
+    start: NavPoint,
+    goal: NavPoint,
+    avoidCell?: { readonly x: number; readonly z: number } | null,
+  ): NavPoint[] | null {
     if (start.zone === 'indoor' && goal.zone === 'indoor') {
       const sCell = this.resolveIndoorStartCell(start)
       const gCell = goal.cell ?? worldToCell(this.layout, goal.wx, goal.wz)
-      return this.findIndoorCellPath(sCell, gCell)
+      return this.findIndoorCellPath(sCell, gCell, avoidCell)
     }
 
     if (start.zone === 'outdoor' && goal.zone === 'outdoor') {
@@ -1402,9 +1691,9 @@ export class InteriorNavigator {
 
     if (start.zone === 'indoor' && goal.zone === 'outdoor') {
       const sCell = this.resolveIndoorStartCell(start)
-      const entCell = this.pickBestEntranceCell(sCell)
+      const entCell = this.pickBestEntranceCell(sCell, avoidCell)
       if (!entCell) return null
-      const indoorPart = this.findIndoorCellPath(sCell, entCell)
+      const indoorPart = this.findIndoorCellPath(sCell, entCell, avoidCell)
       if (!indoorPart) return null
       const gNode = this.nearestOutdoorNode(goal.wx, goal.wz)
       const outdoorPart = this.findOutdoorNodePath(this.outdoorGraph.stepsNodeId, gNode.id)
@@ -1418,9 +1707,9 @@ export class InteriorNavigator {
     const outdoorPart = this.findOutdoorNodePath(sNode.id, this.outdoorGraph.stepsNodeId)
     if (!outdoorPart) return null
     const gCell = goal.cell ?? worldToCell(this.layout, goal.wx, goal.wz)
-    const entCell = this.pickBestEntranceCell(gCell)
+    const entCell = this.pickBestEntranceCell(gCell, avoidCell)
     if (!entCell) return null
-    const indoorPart = this.findIndoorCellPath(entCell, gCell)
+    const indoorPart = this.findIndoorCellPath(entCell, gCell, avoidCell)
     if (!indoorPart) return null
     const bridge = this.entranceBridgeWaypoints(false)
     return concatWaypoints(outdoorPart, bridge, indoorPart)
@@ -1434,8 +1723,15 @@ export class InteriorNavigator {
     }
   }
 
-  private pickBestEntranceCell(refCell: { x: number; z: number }): { x: number; z: number } | null {
-    const candidates = this.entranceInnerCells().filter((c) => this.isCellWalkable(c.x, c.z))
+  private pickBestEntranceCell(
+    refCell: { x: number; z: number },
+    avoidCell?: { readonly x: number; readonly z: number } | null,
+  ): { x: number; z: number } | null {
+    const candidates = this.entranceInnerCells().filter(
+      (c) =>
+        this.isCellWalkable(c.x, c.z) &&
+        (!avoidCell || c.x !== avoidCell.x || c.z !== avoidCell.z),
+    )
     if (candidates.length === 0) return null
     candidates.sort(
       (a, b) =>
@@ -1630,21 +1926,28 @@ export class InteriorNavigator {
     rain: number,
     lastTargetKey: string,
     rng: () => number,
+    exclude?: RobotTargetExclude,
   ): { target: RobotTarget; path: NavPoint[] } | null {
     const reachable = this.computeReachable(current)
     const isRaining = rain > RAIN_THRESHOLD
+    const avoidCell = exclude?.avoidCell ?? null
+    const avoidUid = exclude?.avoidFurnitureUid ?? null
+    const isAvoidedCell = (cell?: { x: number; z: number }): boolean =>
+      Boolean(avoidCell && cell && cell.x === avoidCell.x && cell.z === avoidCell.z)
 
     // 1. 室内家具互动池
     const furnitureTargets: RobotTarget[] = []
     for (const placed of this.furnitureList) {
+      if (avoidUid !== null && placed.uid === avoidUid) continue
       const target = this.buildFurnitureTarget(placed, reachable)
-      if (target) furnitureTargets.push(target)
+      if (target && !isAvoidedCell(target.point.cell)) furnitureTargets.push(target)
     }
 
     // 2. 室内家务池（窗边巡检 + 室内扫地）
     const indoorChoreTargets: RobotTarget[] = []
     for (const win of this.windowCandidates) {
       if (!reachable.indoorCells.has(cellKey(win.x, win.z))) continue
+      if (avoidCell && win.x === avoidCell.x && win.z === avoidCell.z) continue
       indoorChoreTargets.push({
         key: win.key,
         kind: 'chore',
@@ -1663,6 +1966,7 @@ export class InteriorNavigator {
       const [xs, zs] = indoorSweepCells[idx].split(',')
       const x = Number(xs)
       const z = Number(zs)
+      if (avoidCell && x === avoidCell.x && z === avoidCell.z) continue
       const pt = this.indoorPointForCell(x, z)
       indoorChoreTargets.push({
         key: `chore:sweepIndoor:${x},${z}`,
@@ -1713,12 +2017,25 @@ export class InteriorNavigator {
 
     if (buckets.length === 0) return null
 
-    // 按权重尝试抽样（最多尝试 12 次），过滤 lastTargetKey；全部命中 lastTargetKey 时再允许重复防死循环
-    const tryPickFromBuckets = (allowRepeat: boolean): { target: RobotTarget; path: NavPoint[] } | null => {
+    // 按权重尝试抽样（最多尝试 12 次），严格经 avoidCell 避让寻路；
+    // 存在 avoidCell 时优先挑选距对方曼哈顿距离 >= 2 的室内目标（或室外目标），避免狭小空间扎堆。
+    const isFarFromAvoid = (it: RobotTarget): boolean => {
+      if (!avoidCell || it.isOutdoor || !it.point.cell) return true
+      return Math.abs(it.point.cell.x - avoidCell.x) + Math.abs(it.point.cell.z - avoidCell.z) >= 2
+    }
+
+    const tryPickFromBuckets = (
+      allowRepeat: boolean,
+      preferFar: boolean,
+    ): { target: RobotTarget; path: NavPoint[] } | null => {
       const active = buckets
         .map((b) => ({
           weight: b.weight,
-          items: allowRepeat ? b.items : b.items.filter((it) => it.key !== lastTargetKey),
+          items: b.items.filter(
+            (it) =>
+              (allowRepeat || it.key !== lastTargetKey) &&
+              (!preferFar || isFarFromAvoid(it)),
+          ),
         }))
         .filter((b) => b.items.length > 0)
 
@@ -1740,18 +2057,18 @@ export class InteriorNavigator {
         const candidate = chosenBucket.items[Math.floor(rng() * chosenBucket.items.length)]
         if (!candidate || triedKeys.has(candidate.key)) continue
         triedKeys.add(candidate.key)
-        const path = this.findPath(current, candidate.point)
+        const path = this.findPath(current, candidate.point, avoidCell)
         if (path && path.length > 0) {
           return { target: candidate, path }
         }
       }
 
-      // 确定性兜底遍历，保证有解必出解
+      // 确定性兜底遍历（仍严格避开 avoidCell）
       for (const b of active) {
         for (const candidate of b.items) {
           if (triedKeys.has(candidate.key)) continue
           triedKeys.add(candidate.key)
-          const path = this.findPath(current, candidate.point)
+          const path = this.findPath(current, candidate.point, avoidCell)
           if (path && path.length > 0) {
             return { target: candidate, path }
           }
@@ -1760,7 +2077,15 @@ export class InteriorNavigator {
       return null
     }
 
-    return tryPickFromBuckets(false) ?? tryPickFromBuckets(true)
+    if (avoidCell) {
+      return (
+        tryPickFromBuckets(false, true) ??
+        tryPickFromBuckets(true, true) ??
+        tryPickFromBuckets(false, false) ??
+        tryPickFromBuckets(true, false)
+      )
+    }
+    return tryPickFromBuckets(false, false) ?? tryPickFromBuckets(true, false)
   }
 }
 

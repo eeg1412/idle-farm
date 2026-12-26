@@ -12,6 +12,21 @@ export function taskPageLines(gender) {
   return tList(`onboarding.taskPage.${voice(gender)}`);
 }
 
+export function profileWelcomeLines(gender) {
+  return tList(`onboarding.profileWelcome.${voice(gender)}`);
+}
+
+export function robotProfileWelcomeLines(gender) {
+  return [
+    t(`onboarding.robotProfileWelcome.greeting.${voice(gender)}`),
+    ...tList('onboarding.robotProfileWelcome.lines'),
+  ];
+}
+
+export function robotPostProfileLines() {
+  return tList('onboarding.robotPostProfile');
+}
+
 export function robotIntroLines(gender) {
   return [t(`onboarding.robotIntro.greeting.${voice(gender)}`), ...tList('onboarding.robotIntro.lines')];
 }

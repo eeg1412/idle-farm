@@ -30,6 +30,12 @@ export interface GraphicsProfile {
   interiorLowDetail: boolean
   interiorRainDrops: number
   interiorFireflyRatio: number
+  /** Pixel cap of the mahjong table's drawing buffer. */
+  mahjongPixels: number
+  /** Update rate of the mahjong table's breathing glows. 0 = steady glow, Infinity = every frame */
+  mahjongPulseFps: number
+  /** Texture anisotropy cap of the mahjong table. */
+  mahjongAnisotropy: number
   powerPreference: GpuPreference
 }
 export interface GraphicsState {
@@ -65,6 +71,9 @@ export const tierProfiles: Record<GraphicsTier, Omit<GraphicsProfile, 'powerPref
     interiorLowDetail: false,
     interiorRainDrops: 300,
     interiorFireflyRatio: 1,
+    mahjongPixels: 8_294_400,
+    mahjongPulseFps: Infinity,
+    mahjongAnisotropy: 8,
   },
   medium: {
     pixels: 1_600_000,
@@ -85,6 +94,9 @@ export const tierProfiles: Record<GraphicsTier, Omit<GraphicsProfile, 'powerPref
     interiorLowDetail: false,
     interiorRainDrops: 160,
     interiorFireflyRatio: 0.6,
+    mahjongPixels: 3_686_400,
+    mahjongPulseFps: 30,
+    mahjongAnisotropy: 8,
   },
   low: {
     pixels: 1_000_000,
@@ -105,6 +117,9 @@ export const tierProfiles: Record<GraphicsTier, Omit<GraphicsProfile, 'powerPref
     interiorLowDetail: true,
     interiorRainDrops: 80,
     interiorFireflyRatio: 0.35,
+    mahjongPixels: 2_073_600,
+    mahjongPulseFps: 0,
+    mahjongAnisotropy: 4,
   },
 }
 
@@ -165,7 +180,13 @@ export function graphicsProfile(): GraphicsProfile {
   const { tier, powerSaving, gpu } = graphicsState()
   const base = tierProfiles[tier]
   const maxFps = powerSaving ? (base.maxFps ? Math.min(base.maxFps, savingFps) : savingFps) : base.maxFps
-  return { ...base, maxFps, powerPreference: gpu }
+  const mahjongPulseFps = powerSaving ? 0 : base.mahjongPulseFps
+  return { ...base, maxFps, mahjongPulseFps, powerPreference: gpu }
+}
+
+/** Time slot of the mahjong breathing glows. They update when the slot differs from the last drawn one. */
+export function mahjongPulseSlot(now: number, fps: number): number {
+  return Number.isFinite(fps) ? Math.floor(now * fps / 1000) : now
 }
 
 function same(a: GraphicsState, b: GraphicsState) {

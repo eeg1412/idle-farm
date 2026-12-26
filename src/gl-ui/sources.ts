@@ -28,6 +28,7 @@
  * renderer discards the recorded multi-row range when three performs a whole upload of the texture.
  */
 import type * as THREE from 'three'
+import { persistentContext2D } from './canvas-2d.ts'
 import { Texture, TextureSource } from './core/Texture.ts'
 import type { TextureSourceOptions } from './core/Texture.ts'
 
@@ -124,7 +125,7 @@ export class CanvasSource extends TextureSource {
   }
 
   get context2D(): CanvasRenderingContext2D {
-    return this._context2D || (this._context2D = this.resource.getContext('2d'))
+    return this._context2D || (this._context2D = persistentContext2D(this.resource))
   }
 }
 

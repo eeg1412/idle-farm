@@ -2,8 +2,8 @@
 
 | 素材 | 当前来源 |
 | --- | --- |
-| 茜梨四表情 | `anime/female-{smile,happy,angry,sad}.png`。原画输入、胸像裁切和面部位置见[茜梨原画说明](anime/female-source.md)。 |
-| 奥林四表情 | `redesign-v2/male-{smile,happy,angry,sad}.png`，完整提示词与生成来源见[现用原画说明](redesign-v2/README.md)。 |
+| 茜梨四表情 | `docs/Pixel-Characters-Complete-Pack/立绘/12_订单管理/订单管理_女_{微笑,高兴,生气,不高兴}.png`。原画输入、胸像裁切和面部位置见[茜梨原画说明](anime/female-source.md)。 |
+| 奥林四表情 | `docs/Pixel-Characters-Complete-Pack/立绘/12_订单管理/订单管理_男_{微笑,高兴,生气,不高兴}.png`，完整提示词与生成来源见[现用原画说明](redesign-v2/README.md)。 |
 | 男女现用开屏 | `assets/source/art/loading/solo/orders/redesign-v2/{female,male}-scene-v3.png`，提示词同目录；[来源清单](redesign-v2/source-manifest.json)登记源图、成品与 faceBounds。 |
 | 订单柜台背景 | `background.png`。木制分格信架、打包桌与已封包裹围住中央装车通道。 |
 

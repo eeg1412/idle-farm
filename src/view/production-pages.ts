@@ -5,6 +5,7 @@ import {
 import { marketRate, marketUnitPrice } from '../game/market.ts';
 import { decorationGroups, pendingLines } from '../game/harbor.ts';
 import { commerceKinds, isCommerceKind } from '../game/production-lines.ts';
+import { entertainmentKinds, isEntertainmentKind } from '../game/entertainment-catalog.ts';
 import { houseKinds, isHouseKind } from '../game/house-catalog.ts';
 import { decorationUnlocked } from '../game/crop-decorations.ts';
 import { countDecorations, decorationAtLimit, decorationQuote } from '../game/decoration-economy.ts';
@@ -1735,14 +1736,22 @@ export function drawPlotChoices(dlg,plot,returnKind) {
   const waiting = pendingLines(dlg.w);
   const existing = plot && dlg.w.decorations?.find(d => d.x === plot.x && d.z === plot.z);
   const tabs = waiting.length
-    ? ['pending', 'lines', 'commerceTab', 'houseTab', 'decor']
-    : ['lines', 'commerceTab', 'houseTab', 'decor'];
+    ? ['pending', 'lines', 'commerceTab', 'houseTab', 'entertainmentTab', 'decor']
+    : ['lines', 'commerceTab', 'houseTab', 'entertainmentTab', 'decor'];
   const targetKind = returnKind ?? existing?.kind;
   const fallbackTab = returnKind === 'commerceTab'
     ? 'commerceTab'
-    : targetKind
-      ? (isCommerceKind(targetKind) ? 'commerceTab' : isHouseKind(targetKind) ? 'houseTab' : 'decor')
-      : tabs[0];
+    : returnKind === 'entertainmentTab'
+      ? 'entertainmentTab'
+      : targetKind
+        ? (isCommerceKind(targetKind)
+          ? 'commerceTab'
+          : isHouseKind(targetKind)
+            ? 'houseTab'
+            : isEntertainmentKind(targetKind)
+              ? 'entertainmentTab'
+              : 'decor')
+        : tabs[0];
   const selected = tabs.includes(dlg.local.buildTab) ? dlg.local.buildTab : fallbackTab;
   // Let the banner use the active tab, including the initial selection on return from placement.
   dlg.local.buildTab = selected;
@@ -1752,7 +1761,7 @@ export function drawPlotChoices(dlg,plot,returnKind) {
     dlg.local.indexKeyboard = 0;
     dlg.local.scroll = 0;
     dlg.refresh();
-  }, {style:'segmented', sticky:true, guides:{ houseTab: 'build.tab.house' }});
+  }, {style:'segmented', sticky:true, uniformLabel:true, guides:{ houseTab: 'build.tab.house' }});
   // Every tab lists cards like the decorations: picture, name, then price.
   const pick = item => item.onClick();
   const drawDecorationCards = kinds => {
@@ -1792,6 +1801,10 @@ export function drawPlotChoices(dlg,plot,returnKind) {
   }
   if (selected === 'houseTab') {
     drawDecorationCards(houseKinds);
+    return;
+  }
+  if (selected === 'entertainmentTab') {
+    drawDecorationCards(entertainmentKinds);
     return;
   }
   if (selected === 'decor') {

@@ -2,6 +2,7 @@ import { mkdir } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+import { managerPortraitSource } from './manager-portrait-source.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const fromRoot = (rel) => resolve(root, rel);
@@ -252,7 +253,7 @@ async function exportPortraits() {
 
     const sources = PORTRAIT_EXPRESSIONS.map((expr) => ({
       expr,
-      srcRel: `assets/source/art/managers/commerce/${gender}-${expr}.png`,
+      srcRel: managerPortraitSource('commerce', gender, expr),
       outRel: `public/art/managers/portraits/commerce/${gender}-${expr}.webp`,
     }));
 

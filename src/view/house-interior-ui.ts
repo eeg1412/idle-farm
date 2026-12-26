@@ -40,6 +40,7 @@ import {
   type HouseInterior,
 } from '../game/house-interior.ts';
 import type { HouseCourseStep } from '../game/house-course.ts';
+import { defaultManorAppearance, type ManorOwnerAppearance } from '../game/manor-profile.ts';
 import {
   HouseInteriorScene,
   type HouseRobotChatContext,
@@ -47,7 +48,7 @@ import {
   type InteriorHit,
   type InteriorSurfaceDraft,
 } from '../harbor/interior/scene.ts';
-import { mountEstateManagerWish } from './estate-manager-wish.ts';
+import { mountEstateManagerWish, mountHeadTextBubble } from './estate-manager-wish.ts';
 import {
   furnitureCards,
   releaseIdleSurfacePreviews,
@@ -56,7 +57,7 @@ import {
 } from '../harbor/interior/furniture.ts';
 import type { SharedThreeHost } from '../harbor/shared-renderer.ts';
 import houseLoadingScenes from '../content/house-loading-scenes.json' with { type: 'json' };
-import { localeTypography, onLocaleChange, t } from '../i18n/index.ts';
+import { localeTypography, onLocaleChange, t, tList } from '../i18n/index.ts';
 import { compact } from './numbers.ts';
 
 export type HouseInteriorMountOptions = {
@@ -930,6 +931,9 @@ export function mountHouseInterior(
   const readRobotGender = (world = opts.getWorld()): 'female' | 'male' =>
     world?.managers?.roles?.robot?.gender === 'male' ? 'male' : 'female';
 
+  const readOwnerAppearance = (world = opts.getWorld()): ManorOwnerAppearance =>
+    world?.manorProfile?.appearance ?? defaultManorAppearance();
+
   const resolveHouseName = (world = opts.getWorld()): string =>
     getHouseInterior(world, opts.instanceId)?.name || t('harbor.' + opts.kind);
 
@@ -943,7 +947,17 @@ export function mountHouseInterior(
     readInterior(),
     readRobotGender(),
     opts.instanceId,
+    readOwnerAppearance(),
   );
+  let lastEntranceReady: boolean | null = null;
+  function syncEntranceReady(): void {
+    const ready = Boolean(loadingDone && !opts.isHouseCourseLocked?.());
+    if (ready === lastEntranceReady) return;
+    lastEntranceReady = ready;
+    scene.setEntranceReady(ready);
+    forceSceneFrame = true;
+  }
+  syncEntranceReady();
   const requestFurnitureThumb = obtainFurnitureCards(opts.host);
 
   function emitSceneFloat(message: string, at?: { x: number; y: number }): void {
@@ -993,6 +1007,9 @@ export function mountHouseInterior(
     loadIcon: opts.loadItemIcon,
     markDirty: opts.markDirty,
   });
+  const welcomeBubble = mountHeadTextBubble(root, {
+    width: viewport.width,
+  });
 
   const hudLayer = root.addChild(new Container({ label: 'house-interior-hud' }));
   const actionBarLayer = root.addChild(new Container({ label: 'house-interior-action-bar' }));
@@ -1000,8 +1017,20 @@ export function mountHouseInterior(
 
   let robotTalking = false;
 
-  function hideWishBubble(): boolean {
-    return wishes.updateSingle('robot', null);
+  function resolveWelcomeText(
+    welcome: { readonly active: boolean; readonly gender: 'female' | 'male'; readonly lineIndex: number } | null,
+  ): string | null {
+    if (!welcome?.active) return null;
+    const lines = tList(`dialogue.robot.${welcome.gender}.houseWelcome`);
+    if (!lines.length) return null;
+    const index = Math.abs(Math.trunc(welcome.lineIndex)) % lines.length;
+    return lines[index] ?? lines[0] ?? null;
+  }
+
+  function hideRobotBubbles(): boolean {
+    const wishChanged = wishes.updateSingle('robot', null);
+    const welcomeChanged = welcomeBubble.update(null, null);
+    return wishChanged || welcomeChanged;
   }
 
   function projectRobotHead() {
@@ -1009,11 +1038,21 @@ export function mountHouseInterior(
     return head && head.y >= viewport.inset.top + 56 ? head : null;
   }
 
-  function updateWishBubble(): boolean {
-    if (!loadingDone || editState || paintState || opts.isDialogOpen() || robotTalking) {
-      return hideWishBubble();
+  function updateRobotBubbles(): boolean {
+    if (!loadingDone || !isActive || editState || paintState || opts.isDialogOpen() || robotTalking) {
+      return hideRobotBubbles();
     }
-    return wishes.updateSingle('robot', projectRobotHead);
+    const welcome = scene.getWelcomeBubbleState();
+    if (welcome?.active) {
+      const wishChanged = wishes.updateSingle('robot', null);
+      const head = projectRobotHead();
+      const text = head ? resolveWelcomeText(welcome) : null;
+      const welcomeChanged = welcomeBubble.update(text, head);
+      return wishChanged || welcomeChanged;
+    }
+    const welcomeChanged = welcomeBubble.update(null, null);
+    const wishChanged = wishes.updateSingle('robot', projectRobotHead);
+    return welcomeChanged || wishChanged;
   }
 
   if (suppressLoadingOverlay) {
@@ -1107,7 +1146,7 @@ export function mountHouseInterior(
 
   function syncRobotLayoutMode(): void {
     const active = Boolean(editState || paintState);
-    if (active) hideWishBubble();
+    if (active) hideRobotBubbles();
     scene.setLayoutEditMode(active);
     forceSceneFrame = true;
     opts.markDirty();
@@ -3063,6 +3102,7 @@ export function mountHouseInterior(
   const stopLocaleWatch = onLocaleChange(() => {
     if (disposed) return;
     layoutLoadingOverlay();
+    updateRobotBubbles();
     rebuildUi();
   });
 
@@ -3129,6 +3169,7 @@ export function mountHouseInterior(
     };
     surface.hitArea = new Rectangle(0, 0, viewport.width, viewport.height);
     wishes.resize(viewport.width);
+    welcomeBubble.resize(viewport.width);
     scene.resize(viewport.width, viewport.height);
     forceSceneFrame = true;
     if (!suppressLoadingOverlay && !loadingDone) {
@@ -3142,7 +3183,8 @@ export function mountHouseInterior(
     if (disposed || !world) return;
     currentHouseTurn = houseTurn;
     const interior = readInterior(world);
-    scene.sync(currentHouseTurn, interior, readRobotGender(world));
+    scene.sync(currentHouseTurn, interior, readRobotGender(world), readOwnerAppearance(world));
+    syncEntranceReady();
 
     if (editState?.moveUid != null) {
       const stillThere = interior.furniture.some((item) => item.uid === editState!.moveUid);
@@ -3211,9 +3253,11 @@ export function mountHouseInterior(
     }
 
     if (!active) {
-      if (hideWishBubble()) opts.markDirty();
+      if (hideRobotBubbles()) opts.markDirty();
       return animating;
     }
+
+    syncEntranceReady();
 
     const rendered = Boolean(
       scene.frame(now, opts.estateClock, opts.weatherSession.rain, forceSceneFrame),
@@ -3226,11 +3270,11 @@ export function mountHouseInterior(
       opts.markDirty();
     }
 
-    const wishChanged = updateWishBubble();
-    if (wishChanged) opts.markDirty();
+    const bubbleChanged = updateRobotBubbles();
+    if (bubbleChanged) opts.markDirty();
 
     // The house has its own canvas. A 3D frame alone leaves the interface canvas unchanged.
-    return animating || wishChanged;
+    return animating || bubbleChanged;
   }
 
   function handleBack(): boolean {
@@ -3353,7 +3397,7 @@ export function mountHouseInterior(
 
   function onDialogStateChange(): void {
     if (disposed) return;
-    if (opts.isDialogOpen()) hideWishBubble();
+    if (opts.isDialogOpen()) hideRobotBubbles();
     rebuildHud();
     opts.markDirty();
   }
@@ -3368,7 +3412,7 @@ export function mountHouseInterior(
     const next = Boolean(active);
     if (robotTalking !== next) {
       robotTalking = next;
-      if (robotTalking) hideWishBubble();
+      if (robotTalking) hideRobotBubbles();
       opts.markDirty();
     }
     scene.setRobotTalking(next);

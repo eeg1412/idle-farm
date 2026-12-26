@@ -27,7 +27,7 @@ description: 新增或修改《放置庄园》房屋室内三维家具、灯具�
 3. **禁止三维共面 Z-fighting**。相邻或叠放的不同色积木构件禁止共享同一顶面或侧面坐标，须留出 `>= 0.02` 单位的高度差或法向偏移。
 4. **无静态二维图标文件**。三维家具抽屉卡片由 `furnitureCards()` 离屏渲染，室内饰面色板由 `surfaceCard()` 从 `SurfacePattern` 实时绘制。两者均不新增 `public/` 下的静态图标文件，不纳入 `runtimeAssetPaths()`，不走 `npm run art:check`。
 5. **12 语种同步**。所有玩家可见文字写入全部 12 语种的 `src/locales/<lang>/house.ts`（`zh-CN`、`zh-TW`、`en-US`、`ja-JP`、`vi-VN`、`pt-BR`、`hi-IN`、`es-ES`、`tr-TR`、`de-DE`、`fr-FR`、`ko-KR`），严格遵守各栏字数上限。
-6. **验证授权**。测试、构建、预览、试编译或任何验证脚本均按用户明确授权执行；全部模块完成后仅由 PM 执行最终编译。
+6. **验证授权**。测试、构建、预览、试编译或任何验证脚本只在用户提到时执行，未提到时不执行也不询问；用户提到编译时由 PM 在全部模块完成后执行。
 
 ## 三维家具工作流概览
 
@@ -53,9 +53,9 @@ description: 新增或修改《放置庄园》房屋室内三维家具、灯具�
 | 三维建模所有者 | 本次涉及的 `src/harbor/interior/furniture-part1/2/3.ts`、`furniture-lighting.ts`、`potted-light.ts` | 无凸点三维构建函数、灯罩 `lamp` Kit 与盆栽夜光登记 |
 | 室内饰面所有者 | `src/game/house-catalog.ts`（仅 `new*Catalog`，与家具所有者串行交接）、`src/harbor/interior/floor-patterns.ts`、`wall-patterns.ts`、`door-patterns.ts` | 饰面目录追加与归一化浮雕图案 |
 | 本地化所有者 | 全部 12 语种 `src/locales/<lang>/house.ts` | 全语种译文、注释字数上限与家具总数注释同步 |
-| PM | 任务卡、跨所有者接口冻结 | 整合核对与最终编译 |
+| PM | 任务卡、跨所有者接口冻结 | 整合核对，用户提到时编译 |
 
-执行顺序：先冻结目录 ID、分层、尺寸与分类 → 并行推进三维建模（或饰面图案）、互动接入与 12 语种翻译 → PM 核对并最终编译。
+执行顺序：先冻结目录 ID、分层、尺寸与分类 → 并行推进三维建模（或饰面图案）、互动接入与 12 语种翻译 → PM 整合核对。
 
 ## 通用交付清单
 

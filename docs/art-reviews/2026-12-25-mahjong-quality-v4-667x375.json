@@ -1,0 +1,106 @@
+{
+  "note": "证据图仅本地保存",
+  "tag": "2026-12-25-mahjong-quality-v4-667x375",
+  "command": "node scripts/render-ui.mjs scripts/ui-scenes/mahjong.mjs --tag 2026-12-25-mahjong-quality-v4-667x375 --views 667x375 --gpu",
+  "source": {
+    "head": "8d6c40ece1291409a21bd3afffd74369434c55fe",
+    "dirty": true
+  },
+  "backend": "ANGLE (Intel, Intel(R) UHD Graphics 770 (0x0000A780) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "deviceScaleFactor": 2,
+  "graphics": "high",
+  "limits": "本机无头 Chrome 实际运行画面。overflow 为文字越界线索，不作判定；settled 为 false 时画面仍在变化，为 null 时未等待稳定。",
+  "images": [
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-mahjong-quality-v4-667x375/667x375-zh-CN-low.png",
+      "sha256": "d0749369f3a1bc185d0bd48d19b6a1049401f1eb3ab57b06bd87f53999eb20c7",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "low",
+      "hash": "#/mahjong",
+      "capturedAt": "2026-12-25T03:08:32.422Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-mahjong-quality-v4-667x375/667x375-zh-CN-medium.png",
+      "sha256": "80e838a9a0a080ac6b11e9d8c487325b5aa1f0d6535acba3103193a220cc8279",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "medium",
+      "hash": "#/mahjong",
+      "capturedAt": "2026-12-25T03:08:37.760Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-mahjong-quality-v4-667x375/667x375-zh-CN-high.png",
+      "sha256": "e16bff4030d0a5dc0ac4bf76463573d6aac3c8b9f602730394b6fe13b1cc39cf",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "high",
+      "hash": "#/mahjong",
+      "capturedAt": "2026-12-25T03:08:43.156Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-mahjong-quality-v4-667x375/667x375-zh-CN-high-saving.png",
+      "sha256": "1aea2c8deb54100e6dde42c8670f76220b8d62ea39bc1144bb22148221820cc1",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "high-saving",
+      "hash": "#/mahjong",
+      "capturedAt": "2026-12-25T03:08:48.445Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-mahjong-quality-v4-667x375/667x375-zh-CN-low-again.png",
+      "sha256": "820d011f2a9096a4e03e12dc24cf4e759cd0a4efc40a69b09af2e807e53e608e",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "low-again",
+      "hash": "#/mahjong",
+      "capturedAt": "2026-12-25T03:08:53.736Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-25-mahjong-quality-v4-667x375/667x375-zh-CN-low-rotated.png",
+      "sha256": "3e5ea6bf7565ad9895a234577be505cba83935d50816262580aa1eee11f69156",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 375,
+        "height": 667
+      },
+      "name": "low-rotated",
+      "hash": "#/mahjong",
+      "capturedAt": "2026-12-25T03:08:55.333Z",
+      "settled": true,
+      "overflow": []
+    }
+  ],
+  "errors": []
+}

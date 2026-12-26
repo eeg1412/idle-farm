@@ -3,16 +3,40 @@
 // 全部台词显示在管理员头顶气泡（src/view/onboarding-overlay.ts）：320 逻辑像素竖屏下气泡文字区 268px，15px 字，
 // 每行全角 17／半角 32，最多 4 行；「」括起的词显示为红色强调。
 export default {
+  profileWelcome: {
+    // 用途：首次打开庄园资料设定弹窗顶层叠放的欢迎语，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
+    female: [
+      'Boas-vindas a Idle Manor! Sou a Lufi, cuido das tarefas por aqui. Vamos cuidar da fazenda juntos?',
+      'Antes de começar, preenche os nomes e escolhe seu visual no 「Perfil da fazenda」 bem aí na tela!',
+    ],
+    // 用途：同上（男声）｜上限：每句每行全角 17／半角 32，最多 4 行
+    male: [
+      'Boas-vindas a Idle Manor! Sou Vino, cuido das tarefas. Vamos decidir juntos o que fazer primeiro?',
+      'Antes de começarmos, defina os nomes e o visual no 「Perfil da fazenda」 à sua frente.',
+    ],
+  },
+  robotProfileWelcome: {
+    greeting: {
+      // 用途：夜班代工机首次打开庄园资料弹窗的欢迎语第一句（外观为女性时，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Unidade noturna Sui online. Boas-vindas a Idle Manor.',
+      // 用途：同上（外观为男性时）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Unidade noturna Heng online. Boas-vindas a Idle Manor.',
+    },
+    // 用途：夜班代工机首次打开庄园资料弹窗的欢迎语第二句，接在 greeting 之后（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
+    lines: [
+      'Registro do 「Perfil da fazenda」 obrigatório antes da inicialização. Defina primeiro os nomes e a aparência.',
+    ],
+  },
   intro: {
     // 用途：新庄园开场白，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
     female: [
-      'Boas-vindas à fazenda! Sou a Lufi, cuido das tarefas por aqui. Vamos cuidar da fazenda juntos?',
+      'Beleza, seu Perfil da fazenda tá salvo! Bora colocar a mão na massa agora.',
       'Vamos plantar trigo, moer o grão e assar pão! Com as vendas e os pedidos, dá pra comprar e melhorar terrenos.',
       'Deixei tudo no mural. Viu a placa 「Tarefas」? Bora lá!',
     ],
     // 用途：同上（男声）｜上限：每句每行全角 17／半角 32，最多 4 行
     male: [
-      'Boas-vindas à fazenda! Sou Vino, cuido das tarefas. Vamos decidir juntos o que fazer primeiro?',
+      'Seu Perfil da fazenda já está registrado. Vamos direto ao ponto e começar a cuidar da fazenda.',
       'Plante trigo, faça farinha em Processamento e pão em Fabricação. Vendas e pedidos pagam a expansão e as melhorias.',
       'Já listei tudo em ordem. Vamos começar pelo mural com a placa 「Tarefas」?',
     ],
@@ -30,6 +54,11 @@ export default {
       'Mural 「Tarefas」 localizado. Dirija-se até ele para ler a primeira tarefa.',
     ],
   },
+  // 用途：夜班代工机完成庄园资料录入后的承接开场白，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
+  robotPostProfile: [
+    'Perfil da fazenda registrado. Fluxo carregado: cultivar, processar, fabricar, vender ou entregar pedidos e investir na expansão.',
+    'Mural 「Tarefas」 localizado. Dirija-se até ele para ler a primeira tarefa.',
+  ],
   taskPage: {
     // 用途：首次进入任务页的介绍，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
     female: [

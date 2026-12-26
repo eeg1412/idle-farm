@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { persistentContext2D } from '../gl-ui/index.ts'
 
 export const signIconName='line-sign-icon'
 type SignIcon=T.Mesh<T.PlaneGeometry,T.MeshBasicMaterial>
@@ -59,7 +60,7 @@ class Page{
  dirty=false
  constructor(root:T.Group){
   this.canvas.width=this.canvas.height=side
-  this.ctx=this.canvas.getContext('2d')!
+  this.ctx=persistentContext2D(this.canvas)!
   this.ctx.imageSmoothingQuality='high'
   this.texture=new T.CanvasTexture(this.canvas)
   this.texture.colorSpace=T.SRGBColorSpace

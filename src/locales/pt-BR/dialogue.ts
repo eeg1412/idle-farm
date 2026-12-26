@@ -67,6 +67,12 @@ export default {
         'O módulo emocional registra doce expectativa por: {item}.',
         'Desejo pessoal ativo. Item esperado: {item}.',
       ],
+      // 用途：合格房屋进入室内时，穗序迎宾鞠躬时头顶需求款式欢迎气泡，随机抽取（单行头顶气泡，13px 字）｜上限：全角 12／半角 22
+      houseWelcome: [
+        'Bem-vindo ao lar, titular.',
+        'Casa pronta. Bom retorno.',
+        'Interior em ordem. Entre.',
+      ],
       // 用途：穗序在房屋内外按环境、天气、时段与装修状态触发的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
       houseChat: {
         // 用途：室内无灯且白天／清晨的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
@@ -199,6 +205,12 @@ export default {
         'O diagnóstico de Heng lista um item desejado: {item}.',
         'Desejo diário travado. Item esperado: {item}.',
         'Arquivo pessoal aguardando o seguinte item: {item}.',
+      ],
+      // 用途：合格房屋进入室内时，衡尺迎宾鞠躬时头顶需求款式欢迎气泡，随机抽取（单行头顶气泡，13px 字）｜上限：全角 12／半角 22
+      houseWelcome: [
+        'Bom retorno, titular.',
+        'Inspeção normal. Entre.',
+        'Ordem verificada. Entre.',
       ],
       // 用途：衡尺在房屋内外按环境、天气、时段与装修状态触发的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
       houseChat: {

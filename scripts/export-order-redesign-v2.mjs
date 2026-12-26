@@ -3,6 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import sharp from 'sharp';
 import { fileURLToPath } from 'node:url';
+import { managerPortraitSource } from './manager-portrait-source.mjs';
 
 // Only crop, proportional nearest resampling, WebP conversion, and source registration.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -32,7 +33,7 @@ const portraits = scenesOnly ? existingManifest.portraits : [];
 const bounds = [];
 for (const expression of scenesOnly ? [] : ['smile', 'happy', 'angry', 'sad']) {
   const id = 'male-' + expression;
-  const input = source + '/' + id + '.png';
+  const input = managerPortraitSource('orders', 'male', expression);
   const output = 'public/art/managers/portraits/orders/' + id + '.webp';
   const frame = await sharp(at(input)).extract(crop).resize(500, 283, { kernel: 'nearest', fit: 'fill' })
     .extend({ top: 6, bottom: 0, left: 0, right: 0, background: { r: 0, g: 0, b: 0, alpha: 0 } })
@@ -49,7 +50,7 @@ for (const expression of scenesOnly ? [] : ['smile', 'happy', 'angry', 'sad']) {
   await sharp(frame).webp({ quality: 88, alphaQuality: 100, effort: 6 }).toFile(at(output));
   portraits.push({ id, source: await describe(input), generator: 'built-in image_gen',
     generatedOriginal: raw + origins[id], prompt: source + '/' + id + '.prompt.txt',
-    identityReference: expression === 'smile' ? null : source + '/male-smile.png',
+    identityReference: expression === 'smile' ? null : managerPortraitSource('orders', 'male', 'smile'),
     output: await describe(output) });
 }
 const maleAnchor = scenesOnly ? existingManifest.maleAnchor : { width: 500, height: 289, faceX: (500 - crop.left) * 500 / crop.width,
@@ -67,13 +68,14 @@ const faceBounds = {
 const sceneRecords = [];
 for (const gender of ['female', 'male']) {
   const name = gender + '-scene-v3';
+  const identityReference = managerPortraitSource('orders', gender, 'smile');
   const input = scenes + '/' + name + '.png';
   const output = 'public/art/loading/scenes/orders-' + gender + '.webp';
   await sharp(at(input)).removeAlpha().webp({ quality: 90, effort: 6 }).toFile(at(output));
   sceneRecords.push({ id: 'orders-' + gender, source: await describe(input), generator: 'built-in image_gen',
     generatedOriginal: raw + origins[name], prompt: scenes + '/' + name + '.prompt.txt',
-    identityReference: gender === 'female' ? 'assets/source/art/managers/orders/anime/female-smile.png' : source + '/male-smile.png',
-    inputImages: [gender === 'female' ? 'assets/source/art/managers/orders/anime/female-smile.png' : source + '/male-smile.png'],
+    identityReference,
+    inputImages: [identityReference],
     generationMode: 'new scene from identity only; no rejected CG input',
     faceBounds: faceBounds[gender], output: await describe(output) });
 }

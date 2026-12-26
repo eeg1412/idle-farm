@@ -63,6 +63,12 @@ export default {
         'El módulo emocional registra grata espera por este artículo: {item}.',
         'Deseo personal activo. Artículo esperado: {item}.',
       ],
+      // 用途：合格房屋进入室内时，穗序迎宾鞠躬时头顶需求款式欢迎气泡，随机抽取（单行头顶气泡，13px 字）｜上限：全角 12／半角 22
+      houseWelcome: [
+        'Bienvenido a casa, titular.',
+        'Casa lista. Bienvenido.',
+        'Interior óptimo. Adelante.',
+      ],
       // 用途：穗序在房屋内外按环境、天气、时段与装修状态触发的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
       houseChat: {
         // 用途：室内无灯且白天／清晨的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
@@ -195,6 +201,12 @@ export default {
         'El diagnóstico de Compás registra un artículo deseado: {item}.',
         'Deseo diario fijado. Artículo esperado: {item}.',
         'Archivo personal a la espera del siguiente artículo: {item}.',
+      ],
+      // 用途：合格房屋进入室内时，衡尺迎宾鞠躬时头顶需求款式欢迎气泡，随机抽取（单行头顶气泡，13px 字）｜上限：全角 12／半角 22
+      houseWelcome: [
+        'Bienvenido, titular.',
+        'Revisión normal. Adelante.',
+        'Interior en orden. Pasa.',
       ],
       // 用途：衡尺在房屋内外按环境、天气、时段与装修状态触发的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
       houseChat: {
