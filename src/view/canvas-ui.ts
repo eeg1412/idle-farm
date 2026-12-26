@@ -9716,11 +9716,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       if (avatarTex && !avatarTex.destroyed) {
         const sprite = new Sprite({ texture: avatarTex, roundPixels: false });
         sprite.eventMode = 'none';
-        const factor = Math.max(diameter / Math.max(1, avatarTex.width), diameter / Math.max(1, avatarTex.height));
+        const avatarZoom = 1.16;
+        const avatarOffsetY = -holeR * 0.06;
+        const factor = Math.max(diameter / Math.max(1, avatarTex.width), diameter / Math.max(1, avatarTex.height)) * avatarZoom;
         sprite.scale.set(factor);
         sprite.position.set(
           holeCx - (avatarTex.width * factor) / 2,
-          holeCy - (avatarTex.height * factor) / 2 + holeR * 0.04,
+          holeCy - (avatarTex.height * factor) / 2 + avatarOffsetY,
         );
         medallionWrap.addChild(sprite);
       }

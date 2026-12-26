@@ -1,5 +1,11 @@
 # 用户反馈与交付清单
 
+## 2026-12-26 庄园信息面板头像放大并上移
+
+- [ ] 用户反馈：「庄园信息面板的人物头像 我觉得还能 放大一些，往上挪移些。」T1 `Canvas UI Owner` 独立新上下文负责 `src/view/canvas-ui.ts`，已交还。
+- 接入点：`src/view/canvas-ui.ts` 中 `drawManorInfoBlock` → `drawMedallion`（L9715-L9729）。在 `avatarTex` 绘制时将缩放倍率由 `1.00` 调整为 `1.16`（`avatarZoom = 1.16`），纵向偏移由 `+ holeR * 0.04` 调整为 `- holeR * 0.06`（`avatarOffsetY = -holeR * 0.06`）；按当前 `avatarCrop`（`310×310`）换算，`avatarCrop` 底边仍位于圆孔遮罩下缘之外（`+1.123 R`），未改动共用的 `src/content/manor-owner.json` 与麻将馆头像。横竖屏及 HUD 切换过渡共用同一 `drawMedallion`。
+- PM 已核对实际 diff。编译、测试、界面渲染看图与实机效果均未验证。
+
 ## 2026-12-26 渲染、编译与测试改为按指示执行
 
 - [x] 用户要求：界面渲染检测不再每次自动执行，只在用户明确指示时使用。已修改 `AGENTS.md`、[开发规范](development.md#界面渲染与视觉审查)、[验证](verification.md)、[Codex 说明](codex.md)，以及 farm-ui-review、farm-canvas、farm-task-dispatch 技能与任务卡，取代 2026-12-25 的自动渲染要求。
