@@ -9,6 +9,7 @@
  * 'local': relative to each shape's bounds, 'global': in the Graphics' local coordinates).
  * Not ported (no live caller): radial gradients and the deprecated positional constructor.
  */
+import { persistentContext2D } from '../canvas-2d.ts'
 import { Matrix } from '../core/math.ts'
 import type { PointData } from '../core/math.ts'
 import { Texture, uid } from '../core/Texture.ts'
@@ -44,7 +45,7 @@ function getCanvas(width: number, height: number) {
   const canvas = document.createElement('canvas')
   canvas.width = width
   canvas.height = height
-  const context = canvas.getContext('2d')
+  const context = persistentContext2D(canvas)
   return { canvas, context }
 }
 

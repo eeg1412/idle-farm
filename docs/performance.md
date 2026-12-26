@@ -80,6 +80,9 @@
 5. **GPU 纹理 GC。** gl-ui 的 `Renderer` 记录每个 `autoGarbageCollect` 为真的纹理源（`ImageSource`，含 `Assets` 加载的图片与 `FillGradient` 的渐变画布）最后一次被绘制的时刻，每 30 秒检查一次，60 秒未绘制的释放 GPU 副本；纹理源保留位图，下一次绘制时重新上传，画面不变。检查在 `app.render()` 内执行，不另设计时器。`CanvasSource`、`BufferImageSource` 与文字纹理不参与该 GC，GPU 副本保留到 `unload()` 或 `destroy()`。
 6. **局部上传。** `BufferImageSource.update(start, end)` 只上传纹素区间 `[start, end)`：区间在单行内时经 three.js 的 `addUpdateRange` 上传；跨行时记录在纹理上，下一次绘制该纹理时按至多 3 个矩形（首行余段、整行带、末行余段）用 `texSubImage2D` 上传，其间多次调用合并为并集。不传区间、纹理首次上传或 context 恢复后整幅上传。
 7. **文字纹理。** 文字按 `styleKey`（文本、样式与分辨率）共享纹理并计引用数，引用归零的纹理按 2 的幂尺寸回到纹理池，下次复用已有 GPU 存储。现状：纹理池只在渲染器销毁时清空，运行期间不收缩；Text 与 Graphics 节点没有按未绘制时长卸载的 GC。
+8. **上传为纹理的 2D 画布。** 画布内容会作为纹理上传，且图形 context 恢复后要重新上传的，必须经 `persistentContext2D(canvas)`（`src/gl-ui/canvas-2d.ts`）取得 2D context。该函数以 `willReadFrequently: true` 创建 context，像素保存在页面内存中。直接调用 `getContext('2d')` 时像素可能只存在于 GPU 进程，系统回收 GPU 进程后画布变为透明，恢复后上传的是空白图。
+9. **图片加载失败后的重试。** 图片加载失败时调用 `reportAssetLoadFailure()`，并经 `onAssetRetry(listener)`（`src/view/asset-url.ts`）登记重新请求；使用者释放时调用其返回的取消函数。重试间隔依次为 1.5、4、10、30、60 秒，用完后停止；网络恢复或页面重新可见时从头计算，页面隐藏时不请求。三维贴图使用 `loadTexture(path)`（`src/harbor/asset-texture.ts`），重试结果写入同一个纹理对象。开屏资源的失败由开屏界面的重试按钮处理。
+10. **页面隐藏时释放显存。** `src/view/canvas-ui.ts` 的 `releaseHiddenResources()` 在页面隐藏时立即执行，1 秒后与收到 `freeze` 时各再执行一次。它释放大地图与室内的阴影贴图和临时渲染目标、闲置预览及闲置图片的 GPU 副本，并提交命令；重复执行只提交命令，使驱动回收已删除的显存。页面重新可见后按当前画质重建，画面不变。
 
 ## 6. 构建与发布（`scripts/build-offline.mjs`）
 

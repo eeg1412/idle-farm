@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { assetUrl, reportAssetLoadFailure } from '../view/asset-url.ts'
+import { assetUrl, onAssetRetry, reportAssetLoadFailure } from '../view/asset-url.ts'
 import { signIconName } from './icons'
 
 // One on-demand texture & material for the Mahjong Parlor plaque, shared across
@@ -28,18 +28,21 @@ function load(sign: Sign) {
     sign.waiting.clear()
   }, undefined, () => {
     if (shared !== sign) return
-    // Keep mounted signs hidden. Retry on reconnect or the next mount,
+    // Keep mounted signs hidden. Retry with the other failed images or on the next mount,
     // without committing a blank card or polling from the frame loop.
     material.map?.dispose()
     material.map = null
-    globalThis.addEventListener?.('online', retry, { once: true })
+    cancelRetry ??= onAssetRetry(retry)
     reportAssetLoadFailure()
   })
   map.colorSpace = T.SRGBColorSpace
   material.map = map
 }
 
+let cancelRetry: (() => void) | undefined
 function retry() {
+  cancelRetry?.()
+  cancelRetry = undefined
   if (shared && !shared.material.map) load(shared)
 }
 
@@ -63,7 +66,8 @@ function acquire() {
 function release(sign: Sign) {
   if (--sign.users > 0) return
   shared = undefined
-  globalThis.removeEventListener?.('online', retry)
+  cancelRetry?.()
+  cancelRetry = undefined
   sign.waiting.clear()
   sign.material.map?.dispose()
   sign.material.dispose()

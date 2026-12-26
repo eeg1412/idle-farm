@@ -8031,6 +8031,7 @@ export function mountMahjongParlor(
 
     onIconsLoaded() {
       if (disposed) return;
+      playerFullFailed.clear();
       ensureBgTextures();
       rebuildAll();
       opts.markDirty();

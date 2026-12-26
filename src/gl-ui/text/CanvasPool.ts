@@ -6,6 +6,7 @@
  * (pixi.js may pick a canvas as wide as the screen instead of the next power of two); it only changes
  * memory use, never which pixels the text quad samples (see CanvasTextSystem.ts).
  */
+import { persistentContext2D } from '../canvas-2d.ts'
 import { TextDOMAdapter } from './adapter.ts'
 
 export interface CanvasAndContext {
@@ -39,7 +40,7 @@ export class CanvasPoolClass {
     const canvas = TextDOMAdapter.get().createCanvas()
     canvas.width = pixelWidth
     canvas.height = pixelHeight
-    const context = canvas.getContext('2d')
+    const context = persistentContext2D(canvas)
     return { canvas, context }
   }
 

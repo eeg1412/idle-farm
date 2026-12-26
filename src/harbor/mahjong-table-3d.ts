@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { persistentContext2D } from '../gl-ui/index.ts';
 import type { SharedThreeHost } from './shared-renderer.ts';
 import {
   graphicsProfile,
@@ -6,7 +7,7 @@ import {
   onGraphicsChange,
   type GraphicsProfile,
 } from '../platform/graphics.ts';
-import { assetUrl } from '../view/asset-url.ts';
+import { loadTexture } from './asset-texture.ts';
 import {
   MAHJONG_ATLAS_COLS,
   MAHJONG_ATLAS_ROWS,
@@ -355,7 +356,7 @@ function createLastDiscardHaloTexture(): { canvas: HTMLCanvasElement; texture: T
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
-  const ctx = canvas.getContext('2d');
+  const ctx = persistentContext2D(canvas);
   if (ctx) {
     ctx.clearRect(0, 0, size, size);
 
@@ -408,7 +409,7 @@ function createSurroundWoodTexture(): { canvas: HTMLCanvasElement; texture: T.Ca
   const canvas = document.createElement('canvas');
   canvas.width = 256;
   canvas.height = 256;
-  const ctx = canvas.getContext('2d');
+  const ctx = persistentContext2D(canvas);
   if (ctx) {
     ctx.fillStyle = '#241811';
     ctx.fillRect(0, 0, 256, 256);
@@ -1260,39 +1261,17 @@ export class MahjongTable3DScene {
   }
 
   private loadFeltTexture(): void {
-    let url: string;
-    try {
-      url = assetUrl('art/mahjong/table-felt.webp');
-    } catch {
-      return;
-    }
-
-    const loader = new T.TextureLoader();
-    loader.load(
-      url,
-      (tex) => {
-        if (this.disposed) {
-          tex.dispose();
-          return;
-        }
-        tex.colorSpace = T.SRGBColorSpace;
-        tex.wrapS = T.ClampToEdgeWrapping;
-        tex.wrapT = T.ClampToEdgeWrapping;
-        tex.anisotropy = this.maxAnisotropy();
-        tex.needsUpdate = true;
-
-        this.feltTexture?.dispose();
-        this.feltTexture = tex;
-        this.feltMaterial.color.setHex(0xffffff);
-        this.feltMaterial.map = tex;
-        this.feltMaterial.needsUpdate = true;
-        this.needsRender = true;
-      },
-      undefined,
-      () => {
-        // Keep the deep emerald green fallback color if texture loading fails
-      },
-    );
+    // The deep emerald green color stays until the texture is loaded.
+    const tex = loadTexture('art/mahjong/table-felt.webp', () => {
+      if (this.disposed) return;
+      this.feltMaterial.color.setHex(0xffffff);
+      this.feltMaterial.map = tex;
+      this.feltMaterial.needsUpdate = true;
+      this.needsRender = true;
+    });
+    tex.colorSpace = T.SRGBColorSpace;
+    tex.anisotropy = this.maxAnisotropy();
+    this.feltTexture = tex;
   }
 
   private buildTableArchitecture(): void {
@@ -1623,7 +1602,7 @@ export class MahjongTable3DScene {
   // ── Center LCD canvas rendering ────────────────────────────────────────────
 
   private paintCenterConsole(state: MahjongTable3DState): void {
-    const ctx = this.centerCanvas.getContext('2d');
+    const ctx = persistentContext2D(this.centerCanvas);
     if (!ctx) return;
 
     const S = CENTER_CANVAS_SIZE;

@@ -3,7 +3,7 @@ import { Kit, release } from './bricks'
 import { preparePreviewFade } from './crops/fade'
 import { signIconName } from './icons'
 import { boardWidth, boardEdge as edge } from './plot-grid'
-import { assetUrl, reportAssetLoadFailure } from '../view/asset-url.ts'
+import { loadTexture } from './asset-texture'
 
 export const cream = 0xfff3d5, ink = 0x273047, wood = 0xb76736, oak = 0xe89f50
 export const red = 0xe34032, gold = 0xffc434, mint = 0x37b7a4, leaf = 0x559e40
@@ -15,11 +15,10 @@ export const smooth = T.MathUtils.smoothstep
 type Graphic = { map: T.Texture, sprite?: T.SpriteMaterial, sign?: T.MeshBasicMaterial, users: number }
 const graphics = new Map<string, Graphic>()
 const plane = new T.PlaneGeometry(1, 1)
-const loader = new T.TextureLoader()
 function acquire(path: string) {
   let entry = graphics.get(path)
   if (!entry) {
-    const map = loader.load(assetUrl(path), undefined, undefined, reportAssetLoadFailure)
+    const map = loadTexture(path)
     map.colorSpace = T.SRGBColorSpace
     entry = { map, users: 0 }
     graphics.set(path, entry)

@@ -841,9 +841,11 @@ export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProg
   createManorOwnerStage(){
    return createManorOwnerStage(()=>host.renderer)
   },
-  releaseBackgroundResources(deep:boolean,mapActive:boolean):void{
+  releaseBackgroundResources():void{
    preview?.releaseBackgroundResources()
-   if(deep||!mapActive)scene.releaseBackgroundResources()
+   scene.releaseBackgroundResources()
+   // No frame follows while hidden: submit the deletions, including those of a house scene.
+   if(!host.contextLost)host.renderer.getContext().flush()
   }
  })
 }

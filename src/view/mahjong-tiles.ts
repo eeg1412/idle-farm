@@ -1,4 +1,4 @@
-import { CanvasSource, Rectangle, Texture } from '../gl-ui/index.ts';
+import { CanvasSource, persistentContext2D, Rectangle, Texture } from '../gl-ui/index.ts';
 import type { TileType } from '../game/mahjong/tiles.ts';
 
 const TILE_W = 80;
@@ -953,7 +953,7 @@ export function renderMahjongAtlasCanvas(): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.width = ATLAS_COLS * TILE_W * ATLAS_SCALE;
   canvas.height = ATLAS_ROWS * TILE_H * ATLAS_SCALE;
-  const ctx = canvas.getContext('2d');
+  const ctx = persistentContext2D(canvas);
   if (ctx) {
     paintMahjongAtlas(ctx);
   }

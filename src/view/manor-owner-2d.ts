@@ -1,4 +1,4 @@
-import { CanvasSource, Texture } from '../gl-ui/index.ts';
+import { CanvasSource, persistentContext2D, Texture } from '../gl-ui/index.ts';
 import {
   manorOwnerCatalog, sanitizeManorAppearance,
   type ManorExpressionId, type ManorOwnerAppearance,
@@ -53,13 +53,12 @@ function resolveExpression(expression?: ManorExpressionId): ManorExpressionId {
 function createCanvas2D(
   width: number,
   height: number,
-  willReadFrequently = false,
   smooth = false,
 ): { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D } {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
-  const ctx = canvas.getContext('2d', willReadFrequently ? { willReadFrequently: true } : undefined);
+  const ctx = persistentContext2D(canvas);
   if (!ctx) throw new Error('Unable to acquire 2D context for manor owner compositor');
   ctx.imageSmoothingEnabled = smooth;
   if (smooth) ctx.imageSmoothingQuality = 'high';
@@ -80,12 +79,12 @@ function downsampleCanvasSmooth(
   while (current.width * 0.5 > w && current.height * 0.5 > h) {
     const nextW = Math.max(w, Math.round(current.width * 0.5));
     const nextH = Math.max(h, Math.round(current.height * 0.5));
-    const step = createCanvas2D(nextW, nextH, false, true);
+    const step = createCanvas2D(nextW, nextH, true);
     step.ctx.drawImage(current, 0, 0, nextW, nextH);
     current = step.canvas;
   }
   if (current.width === w && current.height === h) return current;
-  const finalStep = createCanvas2D(w, h, false, true);
+  const finalStep = createCanvas2D(w, h, true);
   finalStep.ctx.drawImage(current, 0, 0, w, h);
   return finalStep.canvas;
 }
@@ -142,7 +141,7 @@ function removeFloatingHairIslands(
 }
 
 function measureHatColumnBounds(hatImg: HTMLImageElement): { yTopByCol: Int32Array; yBotByCol: Int32Array } {
-  const { ctx } = createCanvas2D(CANVAS_WIDTH, CANVAS_HEIGHT, true);
+  const { ctx } = createCanvas2D(CANVAS_WIDTH, CANVAS_HEIGHT);
   ctx.drawImage(hatImg, 0, 0);
   const hatData = ctx.getImageData(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT).data;
 
@@ -165,7 +164,7 @@ function tuckHairUnderClosedHat(
   hairImg: HTMLImageElement,
   bounds: { yTopByCol: Int32Array; yBotByCol: Int32Array },
 ): HTMLCanvasElement {
-  const { canvas, ctx } = createCanvas2D(CANVAS_WIDTH, CANVAS_HEIGHT, true);
+  const { canvas, ctx } = createCanvas2D(CANVAS_WIDTH, CANVAS_HEIGHT);
   ctx.drawImage(hairImg, 0, 0);
   const imageData = ctx.getImageData(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
   const { data } = imageData;
@@ -330,7 +329,7 @@ export async function createManorOwnerAvatarTexture(
 ): Promise<{ texture: Texture; destroy: () => void }> {
   const targetSize = Math.max(1, Math.round(size));
   const fullCanvas = await renderManorOwner2D(appearance, expression);
-  const cropStage = createCanvas2D(AVATAR_CROP.width, AVATAR_CROP.height, false, true);
+  const cropStage = createCanvas2D(AVATAR_CROP.width, AVATAR_CROP.height, true);
   cropStage.ctx.drawImage(
     fullCanvas,
     AVATAR_CROP.x,

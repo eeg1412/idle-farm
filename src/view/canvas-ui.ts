@@ -51,7 +51,7 @@ import { inNightShift, mountSceneRain, sceneVariantAt, sceneVariantPath, sceneVa
 import { estateSurpriseAssetPaths } from './estate-surprise.ts';
 import { createLoadingTasks, loadWithDeadline } from './loading-tasks.ts';
 import { createLoadingScreen, openingAssetPaths, openingLogoPathFor } from './loading-screen.ts';
-import { assetUrl, normalizeAssetPath, reportAssetLoadFailure } from './asset-url.ts';
+import { assetUrl, normalizeAssetPath, onAssetRetry, reportAssetLoadFailure } from './asset-url.ts';
 import {
   renderProduction, renderWorkshop, openMappedLine, drawPlotChoices, renderBuildManager, drawVarietyChoices, capsuleDuration,
 } from './production-pages.ts';
@@ -1253,6 +1253,25 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     loadingImages.set(url, pending);
     return pending;
   }
+
+  // A failed image stays blank only until the next attempt. Images an opening screen reports as
+  // failed keep waiting for its own retry button.
+  const stopAssetRetry = onAssetRetry(() => {
+    const opening = new Set([openingTasks, harborTasks]
+      .flatMap((tasks) => tasks?.active ? tasks.snapshot().failed.map((task) => task.key) : []));
+    const urls = [...failedImages].filter((url) => !opening.has('image:' + url));
+    for (const url of urls) failedImages.delete(url);
+    void Promise.all(urls.map((url) => loadImage(url, false))).then((loaded) => {
+      if (root.destroyed || !loaded.some(Boolean)) return;
+      activeHouse?.controller.onIconsLoaded?.();
+      activeMahjong?.controller.onIconsLoaded?.();
+      requestRender();
+    });
+    // Composed portraits are requested again while the page is drawn.
+    activeMahjong?.controller.onIconsLoaded?.();
+    manorProfileModal.refresh();
+    requestRender();
+  });
 
   function loadOpeningImage(url, scaleMode = 'linear', required = true, taskRegistry = openingTasks) {
     // Opening URLs belong only to this overlay. Its selected textures have
@@ -10835,6 +10854,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   wheelCanvas.addEventListener('webglcontextrestored', restoreEstateOutput);
   wheelCanvas.addEventListener('wheel', preventScrollWheel, { passive: false });
   root.on('destroyed', () => {
+    stopAssetRetry();
     resetHudSwap();
     rewardNotice.reset();
     centerInput.dispose();
@@ -11030,7 +11050,16 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (activeHouse || activeMahjong || (!harborReturn && estateMap?.suspendedForInterior)) backgroundedInHouse = true;
     interruptHarborCover();
   }
+  let releaseFlushTimer;
+  function releaseHiddenResources() {
+    activeHouse?.controller.releaseBackgroundResources();
+    activeMahjong?.controller.releaseBackgroundResources?.();
+    harborMountFn?.releaseBackgroundResources?.();
+    releaseIdleHousePreviews?.();
+    app.renderer?.releaseIdleTextures?.();
+  }
   document.addEventListener?.('visibilitychange', () => {
+    clearTimeout(releaseFlushTimer);
     markDirty();
     rewardNotice.pause();
     pauseManagerSpeech();
@@ -11043,9 +11072,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (document.hidden) {
       pauseHouseReturn();
       app.stop?.();
-      harborMountFn?.releaseBackgroundResources?.(false, Boolean(estateMap && !activeHouse && !activeMahjong));
-      releaseIdleHousePreviews?.();
-      app.renderer?.releaseIdleTextures?.();
+      // A locked phone may freeze or kill the page within seconds, so nothing waits for 'freeze'.
+      releaseHiddenResources();
+      // The driver frees deleted memory at a later submission, and no frame provides one while hidden.
+      releaseFlushTimer = setTimeout(releaseHiddenResources, 1000);
     } else {
       app.start?.();
       // A replacement world may have mounted a still-suspended scene while
@@ -11059,9 +11089,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     // A browser resume can leave the document hidden. Only the next visible
     // settlement may let the current scene rebuild its render targets.
     sceneResumePending = true;
-    harborMountFn?.releaseBackgroundResources?.(true, Boolean(estateMap && !activeHouse && !activeMahjong));
-    activeHouse?.controller.releaseBackgroundResources();
-    activeMahjong?.controller.releaseBackgroundResources?.();
+    releaseHiddenResources();
   });
   // Input, focus, viewport and context events may change what is shown (hover, gestures in the
   // research tree, sliders, text entry); each marks the next frame dirty.

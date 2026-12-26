@@ -22,6 +22,7 @@ export type {
 
 // ---- P6 sources / assets ----
 export { CanvasSource, ImageSource, BufferImageSource } from './sources.ts'
+export { persistentContext2D } from './canvas-2d.ts'
 export { Assets } from './assets.ts'
 
 // ---- P2 vector (src/gl-ui/graphics/*) ----

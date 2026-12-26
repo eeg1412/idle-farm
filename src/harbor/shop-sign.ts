@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { shopDefinitions, type ShopKind } from '../game/shop-catalog.ts'
-import { assetUrl, reportAssetLoadFailure } from '../view/asset-url.ts'
+import { assetUrl, onAssetRetry, reportAssetLoadFailure } from '../view/asset-url.ts'
 import { signIconName } from './icons'
 
 // One on-demand texture & material per shop kind, shared across map instances,
@@ -16,7 +16,7 @@ const loader = new T.TextureLoader()
 const signs = new Map<ShopKind, Sign>()
 let plane: T.PlaneGeometry | undefined
 let totalUsers = 0
-let onlineListening = false
+let cancelRetry: (() => void) | undefined
 
 function acquirePlane() {
   return plane ??= new T.PlaneGeometry(1, 1)
@@ -35,10 +35,7 @@ function load(sign: Sign) {
     // Keep mounted signs hidden until retry succeeds, without polling in the frame loop.
     material.map?.dispose()
     material.map = null
-    if (!onlineListening) {
-      onlineListening = true
-      globalThis.addEventListener?.('online', retry, { once: true })
-    }
+    cancelRetry ??= onAssetRetry(retry)
     reportAssetLoadFailure()
   })
   map.colorSpace = T.SRGBColorSpace
@@ -46,7 +43,8 @@ function load(sign: Sign) {
 }
 
 function retry() {
-  onlineListening = false
+  cancelRetry?.()
+  cancelRetry = undefined
   for (const sign of signs.values()) {
     if (!sign.material.map) load(sign)
   }
@@ -86,10 +84,8 @@ function release(sign: Sign) {
   }
   if (totalUsers <= 0) {
     totalUsers = 0
-    if (onlineListening) {
-      onlineListening = false
-      globalThis.removeEventListener?.('online', retry)
-    }
+    cancelRetry?.()
+    cancelRetry = undefined
     plane?.dispose()
     plane = undefined
   }
