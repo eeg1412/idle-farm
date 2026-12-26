@@ -370,6 +370,12 @@ export default {
         riichi: 'Elimi düzene soktum, Riichi! Acele taş atmayın.',
         // 用途：露斐麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Tam eksik kalan taştı, bunu ben alıyorum.',
+        // 用途：露斐麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Aman, az önce attığım taşla tam Chi yaptın!',
+        // 用途：露斐麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Bunu Pon mu yaptın? Sıramı baştan kurmalıyım.',
+        // 用途：露斐麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Bununla direkt Kan mı?! Yeni Dora’ya dikkat!',
         // 用途：露斐麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Adım adım kazandım, bugün şansım tıkırında!',
         // 用途：露斐麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -384,6 +390,12 @@ export default {
         riichi: 'Elimde fazlalık kalmadı. Riichi ilan ediyorum.',
         // 用途：维诺麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Bu taş dizilimi tamamlıyor, alıyorum.',
+        // 用途：维诺麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Bu taşla Chi yaptın, daha dikkatli olmalıyım.',
+        // 用途：维诺麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Attığım taşı Pon yaptın, planım biraz şaştı.',
+        // 用途：维诺麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Attığım taşla Kan açtın. Savunmamı yenilemeliyim.',
         // 用途：维诺麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Tam planladığım gibi gelişti. Bu eli kazandım.',
         // 用途：维诺麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -400,6 +412,12 @@ export default {
         riichi: 'Tenpai oldum, Riichi. Taş atarken dikkatli olun.',
         // 用途：瑟菈麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Müsaadenizle, bu taş tam işime yarıyor.',
+        // 用途：瑟菈麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Bu taş tam gönlüne göreymiş, Chi yapıverdin.',
+        // 用途：瑟菈麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Demek çiftini tutup bu taşla Pon bekliyordun?',
+        // 用途：瑟菈麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Taşımla direkt Kan açtın, artık dikkatli olmalıyım.',
         // 用途：瑟菈麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Elinize sağlık, bu elden ben de çok memnun kaldım.',
         // 用途：瑟菈麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -414,6 +432,12 @@ export default {
         riichi: 'Şu dev ele iyi bak, Riichi! Var mısın kapışmaya?',
         // 用途：斐洛麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Hehe, tam gönlümden geçen taş! Çekinmeden aldım!',
+        // 用途：斐洛麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Vay, bu taşla sana bedava Chi hediye ettim!',
+        // 用途：斐洛麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Hey, taşıma göz koymuşsun! Şipşak Pon yaptın!',
+        // 用途：斐洛麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Yok artık, taşımla direkt Kan! Rinshan olmasın!',
         // 用途：斐洛麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Harika! Bu el tutar demiştim, değil mi?',
         // 用途：斐洛麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -430,6 +454,12 @@ export default {
         riichi: 'Bak bak, Riichi yaptım! Herkes dikkat etsin!',
         // 用途：米绒麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Vay, bu taşı ne zamandır bekliyordum, ver onu!',
+        // 用途：米绒麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Aa, yeni attığım taşı ne çabuk Chi yaptın!',
+        // 用途：米绒麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Ha? Taşım yere değer değmez Pon mu yaptın!',
+        // 用途：米绒麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Vaaay, taşımla Kan açtın! Kuzucuk bile ürktü!',
         // 用途：米绒麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Hihi, kazandım! Kuzucuk bile seviniyor!',
         // 用途：米绒麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -444,6 +474,12 @@ export default {
         riichi: 'Elim güzel oturdu, bir Riichi deyip şansımı deneyeyim.',
         // 用途：塔珀麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Güzel, bu taş tam işime yaradı, alayım.',
+        // 用途：塔珀麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Attığım taşla tam Chi yaptın, iyi denk geldi.',
+        // 用途：塔珀麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Elinde çift varmış, taşımla tam Pon yaptın.',
+        // 用途：塔珀麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Öylesine attığım taşla Kan açtın, dikkat edeyim.',
         // 用途：塔珀麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Haha, gerçekten geldi! Bugün elim uğurluymuş.',
         // 用途：塔珀麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -460,6 +496,12 @@ export default {
         riichi: 'Elim sonunda filizlendi. Riichi diyorum.',
         // 用途：莉芙麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Bak, bu taş boşluğu tam dolduruyor, alıyorum.',
+        // 用途：莉芙麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Az önce bıraktığım taşı hemen Chi yaptın.',
+        // 用途：莉芙麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Attığım taşla Pon yaptın, bir an dalmışım.',
+        // 用途：莉芙麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Taşımla direkt Kan açtın, yeni Dora beni gerdi.',
         // 用途：莉芙麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Sabırla bekleyip kazanmak insana huzur veriyor.',
         // 用途：莉芙麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -474,6 +516,12 @@ export default {
         riichi: 'Bin puanı boşa atmam. Bu el biter, Riichi!',
         // 用途：芮可麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'İyi taşı ortada bırakmak yazık, ben toplarım.',
+        // 用途：芮可麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Hay aksi, attığım gibi Chi yaptın, yazık oldu!',
+        // 用途：芮可麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'İyi taşımı bedava Pon yaptın, sıkı tutmalıyım.',
+        // 用途：芮可麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Taşımla Kan mı açtın?! Yeni Dora insaflı çıksın!',
         // 用途：芮可麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Hesaplı oynamak boşa gitmedi, bu el benim!',
         // 用途：芮可麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -490,6 +538,12 @@ export default {
         riichi: '...Tenpai. Riichi.',
         // 用途：诺珥麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'O taşı alıyorum.',
+        // 用途：诺珥麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: '...Az önceki taşımla Chi yaptın.',
+        // 用途：诺珥麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: '...Taşımla Pon yaptın. Dikkat etmeliyim.',
+        // 用途：诺珥麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: '...Taşımla Kan açtın. Bu el tehlikeli oldu.',
         // 用途：诺珥麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: '...Çektim. Bu el benim.',
         // 用途：诺珥麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -504,6 +558,12 @@ export default {
         riichi: 'Tenpai kesinleşti. Riichi ilan ediyorum.',
         // 用途：赛穆麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Bu taş planıma uyuyor. Alıyorum.',
+        // 用途：赛穆麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Bu taşla Chi yaptın. Fazla kolay verdim.',
+        // 用途：赛穆麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Taşımı Pon yaptın. Masayı daha sıkı izlemeliyim.',
+        // 用途：赛穆麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Taşımla direkt Kan açtın. Oyun sertleşiyor.',
         // 用途：赛穆麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Sağlam oyun karşılığını verir. Bu eli aldım.',
         // 用途：赛穆麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -520,6 +580,12 @@ export default {
         riichi: 'Büyük balık takıldı! Riichi, cesareti olan atsın!',
         // 用途：缇澜麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Bu taş benim! Ağı benden hızlı toplayan yok!',
+        // 用途：缇澜麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Hey, taşımla bedava Chi yaptın, şanslısın!',
+        // 用途：缇澜麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Taşımı yarı yolda Pon yaptın! Elin çabukmuş!',
+        // 用途：缇澜麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Taşımla direkt Kan mı! Bu meydan okumaya varım!',
         // 用途：缇澜麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Oh be! Dolu bir ağ çekmekten bile keyifli!',
         // 用途：缇澜麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -534,6 +600,12 @@ export default {
         riichi: 'Bu el sakin deniz gibi akıyor. Riichi!',
         // 用途：泊恩麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Bu taş teknemin yanına vurdu, çekip alayım.',
+        // 用途：泊恩麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Vay, yemi atar atmaz hemen Chi diye kaptın ha?',
+        // 用途：泊恩麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Elimden çıkar çıkmaz Pon yaptın, gözün keskin!',
+        // 用途：泊恩麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Oho, taşımla direkt Kan! Bir de Rinshan yapma!',
         // 用途：泊恩麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Haha, eyvallah! Ne rahat bir eldi öyle!',
         // 用途：泊恩麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -550,6 +622,12 @@ export default {
         riichi: 'Ölçüler tamam, Riichi! Oyalanma, at bakalım!',
         // 用途：芮塔麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Hah, tam eksik parça buydu. Aldım gitti!',
+        // 用途：芮塔麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'İyi, yeni attığım taşla tam Chi yaptın!',
+        // 用途：芮塔麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Hey, anında kapıp Pon yaptın! Tempon iyiymiş!',
+        // 用途：芮塔麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Taşımla direkt Kan ha! Ben de hızlanmalıyım!',
         // 用途：芮塔麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Temiz ve hızlı! Bir çırpıda eli kapattım!',
         // 用途：芮塔麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -564,6 +642,12 @@ export default {
         riichi: 'Her parçayı özenle yonttum. Riichi diyorum.',
         // 用途：柯斐麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Bu taşın geçmesi tam oturdu, alıyorum.',
+        // 用途：柯斐麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Taşım serini tam tamamladı, güzel Chi oldu.',
+        // 用途：柯斐麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Çiftin hazırmış, Pon yaptın. Biraz acele ettim.',
+        // 用途：柯斐麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Taşımla direkt Kan açtın, sakin kalmalıyım.',
         // 用途：柯斐麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Temeli sağlam atınca kazanç kendiliğinden gelir.',
         // 用途：柯斐麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -580,6 +664,12 @@ export default {
         riichi: 'Gereksiz her taşı ayıkladım. Riichi diyorum.',
         // 用途：塞菈麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Tertemiz bir taş, elime kusursuz uyuyor.',
+        // 用途：塞菈麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Attığım fazla taşla kolayca Chi yaptın.',
+        // 用途：塞菈麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Attığım taşı Pon yaptın, tüm ritmim bozuldu.',
+        // 用途：塞菈麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Taşımla direkt Kan... Savunmayı sıkı tutmalıyım.',
         // 用途：塞菈麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Pürüzsüz, düzenli bir el. Bakması bile ferah.',
         // 用途：塞菈麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -594,6 +684,12 @@ export default {
         riichi: 'Kıvamı tam tuttu, Riichi! Durdurabiliyorsan durdur!',
         // 用途：诺铎麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Has taşmış bu, elime katıyorum!',
+        // 用途：诺铎麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Hıh, attığım taşla ne rahat Chi yaptın.',
+        // 用途：诺铎麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Taşımı Pon yaptın, elinde iş varmış demek.',
+        // 用途：诺铎麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'İyi cesaret, taşımla Kan açtın! Görelim bakalım!',
         // 用途：诺铎麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Haha, gördün mü? Sağlam el böyle kurulur!',
         // 用途：诺铎麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -610,6 +706,12 @@ export default {
         riichi: 'Hesap tamam, Riichi! Yanlış atanın gözünün yaşına bakmam!',
         // 用途：薇珀麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Oh, stok eksiğini tam kapattı, aldım bunu!',
+        // 用途：薇珀麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Vay, elden çıkardığım taşı ne çabuk Chi yaptın!',
+        // 用途：薇珀麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Tık— taşımı anında Pon yaptın, hesaba yazdım!',
+        // 用途：薇珀麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Bununla Kan mı?! Yeni Dora riski ikiye katladı!',
         // 用途：薇珀麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Tık— bu puan girişi hesaba tam oturdu!',
         // 用途：薇珀麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -624,6 +726,12 @@ export default {
         riichi: 'Kusura bakma, Tenpai oldum... Riichi diyorum.',
         // 用途：米昂麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Şey, o taş tam bana lazımdı, alıyorum.',
+        // 用途：米昂麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Şey... attığım taşla istemeden Chi verdim.',
+        // 用途：米昂麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Aa, taşımla Pon yaptın... Sıram biraz karıştı.',
+        // 用途：米昂麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Eyvah, sana direkt Kan verdim... Çok gerildim.',
         // 用途：米昂麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Aa, gerçekten kazandım mı? Ellerim ısındı.',
         // 用途：米昂麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -640,6 +748,12 @@ export default {
         riichi: 'En iyi bekleyişi buldum, Riichi! Acaba ne gelecek?',
         // 用途：芙缇麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Bak, bu taş yeni kuramımı tam test edecek!',
+        // 用途：芙缇麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Aa, Chi için tam bu taş mı lazımdı? Ne tesadüf!',
+        // 用途：芙缇麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Ha? Hemen Pon yaptın, hangi Yaku’yu kuruyorsun?',
+        // 用途：芙缇麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Vay, taşımla Kan açtın! Yeni Dora ne çıkacak?',
         // 用途：芙缇麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Müthiş! Bu elin düzenini defterime yazmalıyım!',
         // 用途：芙缇麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -654,6 +768,12 @@ export default {
         riichi: 'Atılan taşlara göre şu an Riichi en yüksek olasılık.',
         // 用途：伊珞麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Dur, bu taş el yapısını iyileştiriyor. Alıyorum.',
+        // 用途：伊珞麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Hmm, attığım taş tam Chi boşluğunu doldurdu.',
+        // 用途：伊珞麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Tuhaf, elindeki çift tam taşımla Pon oldu.',
+        // 用途：伊珞麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Taşımla Kan mı? Dora hesabını yeniden yapmalıyım.',
         // 用途：伊珞麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Heh, tam çıkarsamamla birebir örtüştü.',
         // 用途：伊珞麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -670,6 +790,12 @@ export default {
         riichi: 'Kartlarım açık, Riichi! Gizli saklı işim olmaz!',
         // 用途：赛琳麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'İyi mal çıktı mı hemen kaparım, bu taş benim!',
+        // 用途：赛琳麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Ha, taşımla bedava Chi yaptın, kârlı çıktın!',
+        // 用途：赛琳麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Atar atmaz Pon yaptın, elinde iyi mal saklı!',
+        // 用途：赛琳麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Vay, taşımla direkt Kan! Bu işin hesabı büyük!',
         // 用途：赛琳麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Haha, ne güzel! Helalinden kâr cebe girdi!',
         // 用途：赛琳麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -684,6 +810,12 @@ export default {
         riichi: 'Elimin ağırlığı yerinde. Riichi deyip bekliyorum.',
         // 用途：洛缇麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Madem böylesine iyi taş bıraktın, ben alıvereyim.',
+        // 用途：洛缇麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Heh, taşım tam eline denk geldi, Chi yaptın.',
+        // 用途：洛缇麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Taşımı kapıp Pon yaptın, bir hesabın varmış.',
+        // 用途：洛缇麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Taşımla direkt Kan açtın, terazi iyice ağırlaştı.',
         // 用途：洛缇麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Teşekkürler, açıkçası bu eli baştan gözüme kestirmiştim.',
         // 用途：洛缇麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -700,6 +832,12 @@ export default {
         riichi: 'Hazırım, Riichi! Sakın bana kolay taş atma!',
         // 用途：茜梨麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'İstemiyor musun? Mecburen ben alıyorum işte!',
+        // 用途：茜梨麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Hey, öylesine attım, sana Chi diye vermedim!',
+        // 用途：茜梨麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Taşımı kapıp Pon mu yaptın? Gözün de keskinmiş!',
+        // 用途：茜梨麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Ne, taşımla direkt Kan mı?! Kasıtlı yapıyorsun!',
         // 用途：茜梨麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Hıh, kazanmam normal! ...Hiç de sevinmedim!',
         // 用途：茜梨麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -714,6 +852,12 @@ export default {
         riichi: 'Aradığım bekleyişe ulaştım. Riichi.',
         // 用途：奥林麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Bu taş için teşekkürler, tam onu bekliyordum.',
+        // 用途：奥林麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Az önce attığım taşla güzelce Chi yaptın.',
+        // 用途：奥林麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Bu taşı bekliyordun belli, temiz Pon yaptın.',
+        // 用途：奥林麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Taşımla direkt Kan açtın, daha temkinli olacağım.',
         // 用途：奥林麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'İyi ki sonuna kadar sabrettim. Bu eli alıyorum.',
         // 用途：奥林麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -730,6 +874,12 @@ export default {
         riichi: 'Yasaklı dizilim tamam! Yıldızlar adına, Riichi!',
         // 用途：妮娅麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Yıldız falı bu taşı bana yazmış! Alıyorum!',
+        // 用途：妮娅麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Ah, attığım taşla Chi yapıp çemberini kurdun!',
+        // 用途：妮娅麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Ne?! Taşımı Pon mu yaptın? Kalkanım delindi!',
+        // 用途：妮娅麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Taşımla Kan mı?! Yeni Dora’nın büyüsü taştı!',
         // 用途：妮娅麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Huhu, kader böyle emretti... Hey, övüp durma!',
         // 用途：妮娅麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -744,6 +894,12 @@ export default {
         riichi: '1 bambudaki kuş ne tatlı... Öhöm, Riichi diyorum.',
         // 用途：赫曼麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Bu taşın deseni ne zarif, alabilir miyim?',
+        // 用途：赫曼麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Taşımla Chi yaptın, masa iyice şenlendi.',
+        // 用途：赫曼麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Attığım taşı Pon yaptın, çiftini hiç sezemedim.',
+        // 用途：赫曼麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Taşımla direkt Kan mı? Tavşancık bile gerildi.',
         // 用途：赫曼麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Kazandım! Cebimdeki tavşancık da seviniyordur.',
         // 用途：赫曼麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -760,6 +916,12 @@ export default {
         riichi: 'Parmak ucunda bile tüm masayı görürüm! Riichi!',
         // 用途：蜜可麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Bu nadir taşı tek bakışta seçtim, ver bakalım!',
+        // 用途：蜜可麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Aaa, taşımı kapıp Chi yaptın! Gözün keskinmiş!',
+        // 用途：蜜可麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Müdürün taşını Pon mu yaptın?! Çıngıraklı uyarı!',
+        // 用途：蜜可麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Ne?! Taşımla direkt Kan mı? Müdür asla pes etmez!',
         // 用途：蜜可麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Yok sattı! Bütün çarşıyı boşaltmaktan bile harika!',
         // 用途：蜜可麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -774,6 +936,12 @@ export default {
         riichi: 'Gözlüğümü düzelttim— şu an Riichi en kârlı eğride.',
         // 用途：克洛麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Bu taş verimliliğimi belirgin artırır. Portföye ekledim.',
+        // 用途：克洛麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Taşımla Chi yaptın, tahminimden hızlı gidiyorsun.',
+        // 用途：克洛麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Taşımı Pon yaptın. El değerini yeniden ölçmeliyim.',
+        // 用途：克洛麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Taşımla Kan açtın. Yeni Dora’yla risk fırladı.',
         // 用途：克洛麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Hmm, bu puan girişi tam modelimin içinde kaldı.',
         // 用途：克洛麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -790,6 +958,12 @@ export default {
         riichi: 'Riichi bildirimi iletildi. Bekleyiş verimi en üst düzeyde.',
         // 用途：穗序麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Geçerli hedef tespit edildi. Taş el dizisine eklendi.',
+        // 用途：穗序麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Atılan taşta Chi saptandı. Seri kaydı güncellendi.',
+        // 用途：穗序麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Taş Pon ile alındı. Üçlü tehdit puanı artırıldı.',
+        // 用途：穗序麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Uyarı: Atılan taşta Kan. Yeni Dora verisi yüklendi.',
         // 用途：穗序麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Kazanma koşulu sağlandı. Duygu modülü memnuniyet kaydetti.',
         // 用途：穗序麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -804,6 +978,12 @@ export default {
         riichi: 'Tenpai onaylandı. Riichi komutu yürütüldü; 1000 puan bahis.',
         // 用途：衡尺麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Atılan taş modele uygun. Çağrı birleştirmesi yürütülüyor.',
+        // 用途：衡尺麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Chi olayı onaylandı. El ilerlemesi yeniden hesaplandı.',
+        // 用途：衡尺麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Pon algılandı. Çekiş sırası değişti; alarm yükseltildi.',
+        // 用途：衡尺麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Açık Kan algılandı. Dora kontrolü aktif; savunma modu.',
         // 用途：衡尺麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Kazanma doğrulandı. İç tanı sonucu: memnun.',
         // 用途：衡尺麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44

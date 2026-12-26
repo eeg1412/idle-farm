@@ -370,6 +370,12 @@ export default {
         riichi: 'Minha mão encaixou certinho. Riichi! Cuidado ao jogar.',
         // 用途：露斐麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Essa peça completa minha sequência, vou pegar!',
+        // 用途：露斐麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Eita, meu descarte fechou certinho o seu Chi!',
+        // 用途：露斐麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Levou no Pon? Vou ter que replanejar a ordem.',
+        // 用途：露斐麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Fez Kan na minha peça?! Olho vivo na nova Dora!',
         // 用途：露斐麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Bati no ritmo certinho, hoje a sorte tá comigo!',
         // 用途：露斐麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -384,6 +390,12 @@ export default {
         riichi: 'Sem peças sobrando na minha mão. Declaro Riichi.',
         // 用途：维诺麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Essa peça completa meu jogo, vou ficar com ela.',
+        // 用途：维诺麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Meu descarte virou Chi. Terei mais cuidado.',
+        // 用途：维诺麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Um Pon na minha peça... isso muda meu plano.',
+        // 用途：维诺麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Fez Kan com minha peça. Preciso rever a defesa.',
         // 用途：维诺麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Tudo saiu conforme o previsto. Levo esta rodada.',
         // 用途：维诺麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -400,6 +412,12 @@ export default {
         riichi: 'Estou em Tenpai. Riichi! Escolham bem o descarte.',
         // 用途：瑟菈麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Com licença, essa peça me serve muito bem.',
+        // 用途：瑟菈麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Parece que essa peça serviu bem para o seu Chi.',
+        // 用途：瑟菈麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Nossa, já estava com o par esperando pelo Pon?',
+        // 用途：瑟菈麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Um Kan direto na minha peça... vou ter cuidado.',
         // 用途：瑟菈麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Obrigada pela rodada, gostei bastante dessa mão.',
         // 用途：瑟菈麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -414,6 +432,12 @@ export default {
         riichi: 'Olha só essa mãozassa! Riichi, vai encarar ou correr?',
         // 用途：斐洛麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Hehe, caiu do céu! Essa peça é minha!',
+        // 用途：斐洛麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Opa, acabei entregando um Chi de bandeja!',
+        // 用途：斐洛麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Ei, que marcação! Nem esfriou e já deu Pon!',
+        // 用途：斐洛麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Eita, Kan direto! Nada de bater no Rinshan, hein!',
         // 用途：斐洛麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Beleza! Eu não disse que essa mão ia fechar?',
         // 用途：斐洛麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -430,6 +454,12 @@ export default {
         riichi: 'Olha, olha, fiz Riichi! Todo mundo ligado aí!',
         // 用途：米绒麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Uau, eu tava esperando essa peça faz tempo!',
+        // 用途：米绒麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Ai, mal soltei a peça e você já fez Chi!',
+        // 用途：米绒麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Ué? A peça nem tocou a mesa e já levou no Pon!',
+        // 用途：米绒麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Uau, fez Kan com ela! Até o cordeirinho assustou!',
         // 用途：米绒麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Oba, bati! Até o cordeirinho tá pulando de alegria!',
         // 用途：米绒麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -444,6 +474,12 @@ export default {
         riichi: 'Minha mão encaixou legal. Vou de Riichi testar a sorte.',
         // 用途：塔珀麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Beleza, essa peça veio na hora certa, vou pegar.',
+        // 用途：塔珀麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Opa, minha peça encaixou no seu Chi. Que sorte.',
+        // 用途：塔珀麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Beleza, você tinha o par e levou fácil no Pon.',
+        // 用途：塔珀麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Eita, joguei sem pensar e virou Kan. Olho aberto.',
         // 用途：塔珀麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Haha, não é que eu puxei mesmo? Tô com sorte hoje.',
         // 用途：塔珀麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -460,6 +496,12 @@ export default {
         riichi: 'Minha mão finalmente floresceu. Eu declaro Riichi.',
         // 用途：莉芙麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Veja só, essa peça preenche o espaço certinho.',
+        // 用途：莉芙麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Mal descartei essa peça e já virou o seu Chi.',
+        // 用途：莉芙麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Levou minha peça no Pon... acho que me distraí.',
+        // 用途：莉芙麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Fez Kan direto... essa nova Dora dá um friozinho.',
         // 用途：莉芙麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Esperar com calma dá uma vitória tão gostosa.',
         // 用途：莉芙麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -474,6 +516,12 @@ export default {
         riichi: 'Não gasto mil pontos à toa. Essa vai bater, Riichi!',
         // 用途：芮可麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Desperdício largar peça boa aí, eu recolho!',
+        // 用途：芮可麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Tsc, mal soltei a peça e levou no Chi. Prejuízo!',
+        // 用途：芮可麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Dei peça boa pro seu Pon! Vou segurar melhor.',
+        // 用途：芮可麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Logo Kan na minha peça?! Que a Dora pegue leve!',
         // 用途：芮可麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Economia e cálculo sempre compensam. Rodada minha!',
         // 用途：芮可麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -490,6 +538,12 @@ export default {
         riichi: '...Estou em Tenpai. Riichi.',
         // 用途：诺珥麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Eu quero essa peça.',
+        // 用途：诺珥麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: '...Aquela peça virou seu Chi.',
+        // 用途：诺珥麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: '...Levou no Pon. Preciso ter cuidado.',
+        // 用途：诺珥麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: '...Um Kan direto. A mesa ficou perigosa.',
         // 用途：诺珥麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: '...Puxei a certa. A rodada é minha.',
         // 用途：诺珥麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -504,6 +558,12 @@ export default {
         riichi: 'Tenpai confirmado sem falhas. Riichi.',
         // 用途：赛穆麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Essa peça segue meu plano. Fico com ela.',
+        // 用途：赛穆麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Entreguei um Chi fácil demais com essa peça.',
+        // 用途：赛穆麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Cortou minha peça com Pon. Vou vigiar a mesa.',
+        // 用途：赛穆麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Fez Kan no meu descarte. O jogo vai esquentar.',
         // 用途：赛穆麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Jogo firme traz resultado. Levei esta rodada.',
         // 用途：赛穆麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -520,6 +580,12 @@ export default {
         riichi: 'Peixão na linha! Riichi, quero ver quem encara!',
         // 用途：缇澜麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Essa é minha! Ninguém puxa a rede mais rápido!',
+        // 用途：缇澜麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Ei, pegou minha peça no Chi! Que moleza, hein!',
+        // 用途：缇澜麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Interceptou no Pon! Que reflexo rápido!',
+        // 用途：缇澜麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Boa, Kan na minha peça! Eu encaro esse desafio!',
         // 用途：缇澜麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Massa! Melhor do que puxar uma rede cheia de peixe!',
         // 用途：缇澜麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -534,6 +600,12 @@ export default {
         riichi: 'Essa mão tá lisa feito mar calmo. Riichi!',
         // 用途：泊恩麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Essa peça encostou no meu barco, vou pescar!',
+        // 用途：泊恩麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Opa, mal joguei a isca e já mordeu no Chi?',
+        // 用途：泊恩麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Caramba, mal soltei e já deu Pon! Olho afiado!',
+        // 用途：泊恩麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Ih, fez Kan na minha peça! Só não puxe Rinshan!',
         // 用途：泊恩麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Haha, valeu! Essa rodada entrou fácil demais!',
         // 用途：泊恩麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -550,6 +622,12 @@ export default {
         riichi: 'Medidas todas certas. Riichi! Anda logo, joga!',
         // 用途：芮塔麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Opa, era o material que faltava. Peguei!',
+        // 用途：芮塔麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Olha só, minha peça fechou o seu Chi na hora!',
+        // 用途：芮塔麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Ei, cortou logo no Pon! Gostei da agilidade!',
+        // 用途：芮塔麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Tsc, Kan direto na minha peça! Hora de acelerar!',
         // 用途：芮塔麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Rápido e limpo! Essa mão fechou num instante!',
         // 用途：芮塔麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -564,6 +642,12 @@ export default {
         riichi: 'Cada conjunto está bem acabado. Eu declaro Riichi.',
         // 用途：柯斐麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'O encaixe dessa peça está perfeito, vou levar.',
+        // 用途：柯斐麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Minha peça encaixou certinho no seu Chi.',
+        // 用途：柯斐麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Já tinha o par para o Pon? Acabei me apressando.',
+        // 用途：柯斐麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Um Kan com minha peça... vou manter a calma.',
         // 用途：柯斐麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Com a base bem feita, a vitória vem naturalmente.',
         // 用途：柯斐麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -580,6 +664,12 @@ export default {
         riichi: 'Eliminei todas as peças inúteis. Declaro Riichi.',
         // 用途：塞菈麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Peça impecável, combina exatamente com minha mão.',
+        // 用途：塞菈麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Uma peça que descartei acabou virando seu Chi.',
+        // 用途：塞菈麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Esse Pon no meu descarte bagunçou meu ritmo.',
+        // 用途：塞菈麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Kan direto na minha peça... vou fechar a defesa.',
         // 用途：塞菈麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Uma mão limpa e organizada. Dá gosto de ver.',
         // 用途：塞菈麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -594,6 +684,12 @@ export default {
         riichi: 'Tá no ponto certo. Riichi! Quero ver segurar!',
         // 用途：诺铎麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Essa peça é de primeira, fica comigo!',
+        // 用途：诺铎麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Hmph, aproveitou bem minha peça nesse Chi.',
+        // 用途：诺铎麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Encarou meu descarte com Pon? Tem jogo aí.',
+        // 用途：诺铎麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Coragem fazer Kan na minha peça! Quero ver isso!',
         // 用途：诺铎麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Haha, viu só? Isso sim é mão bem feita!',
         // 用途：诺铎麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -610,6 +706,12 @@ export default {
         riichi: 'Conta fechada! Riichi, quem errar vai pagar caro!',
         // 用途：薇珀麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Opa, reposição perfeita pro estoque. Peguei!',
+        // 用途：薇珀麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Opa, mal dei baixa na peça e já foi pro seu Chi!',
+        // 用途：薇珀麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Clique— levou no Pon na saída! Anotei essa conta!',
+        // 用途：薇珀麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Kan na minha peça?! Com nova Dora, o risco dobra!',
         // 用途：薇珀麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Clique— lucro entrando certinho na minha conta!',
         // 用途：薇珀麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -624,6 +726,12 @@ export default {
         riichi: 'Desculpa, fechei meu Tenpai... eu faço Riichi.',
         // 用途：米昂麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Hum, eu precisava dessa peça, vou pegar.',
+        // 用途：米昂麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Hum... acabei soltando a peça pro seu Chi.',
+        // 用途：米昂麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Ué, levou no Pon... perdi um pouco meu ritmo.',
+        // 用途：米昂麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Desculpa, deixei fazer Kan... fiquei tenso agora.',
         // 用途：米昂麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Nossa, eu bati mesmo? Até minha mão esquentou.',
         // 用途：米昂麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -640,6 +748,12 @@ export default {
         riichi: 'Calculei a melhor espera! Riichi! O que será que vem?',
         // 用途：芙缇麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Olha, essa peça testa minha nova teoria certinho!',
+        // 用途：芙缇麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Nossa, era justo a peça do seu Chi? Que sorte!',
+        // 用途：芙缇麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Ué, já levou no Pon! Que Yaku você tá montando?',
+        // 用途：芙缇麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Uau, fez Kan direto! Qual será a nova Dora?!',
         // 用途：芙缇麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Demais! Preciso anotar esse padrão no meu caderno!',
         // 用途：芙缇麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -654,6 +768,12 @@ export default {
         riichi: 'Pelos descartes, Riichi agora tem a maior chance.',
         // 用途：伊珞麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Espere, essa peça melhora meu fluxo. Eu pego.',
+        // 用途：伊珞麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Hum, minha peça preencheu justo a lacuna do Chi.',
+        // 用途：伊珞麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Curioso... seu par aguardava justo esse Pon.',
+        // 用途：伊珞麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Kan no meu descarte? Preciso recalcular as Doras.',
         // 用途：伊珞麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Heh, exatamente como minha hipótese indicava.',
         // 用途：伊珞麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -670,6 +790,12 @@ export default {
         riichi: 'Mostro minha jogada na cara! Riichi, sem segredo!',
         // 用途：赛琳麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Peça boa na mesa eu arremato na hora!',
+        // 用途：赛琳麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Haha, levou no Chi! Saiu no lucro com essa!',
+        // 用途：赛琳麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Mal soltei e deu Pon! Tá guardando peça boa, né?',
+        // 用途：赛琳麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Opa, Kan direto na minha peça! Jogada de peso!',
         // 用途：赛琳麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Haha, que beleza! Lucro honesto e direto pro bolso!',
         // 用途：赛琳麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -684,6 +810,12 @@ export default {
         riichi: 'Minha mão já tem peso de sobra. Riichi, tô esperando.',
         // 用途：洛缇麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Se você soltou mercadoria boa, eu aceito de bom grado.',
+        // 用途：洛缇麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Heh, minha peça acabou facilitando o seu Chi.',
+        // 用途：洛缇麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Opa, cortou no Pon... já tinha tudo calculado.',
+        // 用途：洛缇麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Kan direto na minha peça... a balança pesou agora.',
         // 用途：洛缇麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Obrigado, pra ser sincero já tava de olho nessa mão.',
         // 用途：洛缇麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -700,6 +832,12 @@ export default {
         riichi: 'Tô pronta, Riichi! Não vá jogar bobeira pra mim!',
         // 用途：茜梨麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Não quer essa peça? Quebra-galho, eu pego então!',
+        // 用途：茜梨麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Ei, joguei por acaso, não foi pra te dar Chi!',
+        // 用途：茜梨麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Humpf, levou pro Pon! Até que tem olho bom!',
+        // 用途：茜梨麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Quê, fez Kan na minha peça?! Isso é implicância!',
         // 用途：茜梨麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Humpf, óbvio que eu ia ganhar! ...Não tô me achando!',
         // 用途：茜梨麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -714,6 +852,12 @@ export default {
         riichi: 'Cheguei na espera que eu queria. Declaro Riichi.',
         // 用途：奥林麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Obrigado por essa peça, era bem a que eu buscava.',
+        // 用途：奥林麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Meu descarte acabou ajudando a fechar esse Chi.',
+        // 用途：奥林麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Estava esperando essa peça? Foi um Pon bem firme.',
+        // 用途：奥林麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Fez Kan com minha peça. Jogarei com mais cautela.',
         // 用途：奥林麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Ainda bem que esperei com paciência. Levo esta.',
         // 用途：奥林麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -730,6 +874,12 @@ export default {
         riichi: 'Formação proibida pronta! Em nome dos astros, Riichi!',
         // 用途：妮娅麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Os astros previram essa peça pra mim! Eu tomo!',
+        // 用途：妮娅麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Uuuh, usou minha peça no Chi pra fechar o selo!',
+        // 用途：妮娅麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Quê?! Levou minha peça no Pon? A barreira vazou!',
+        // 用途：妮娅麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Ativou um Kan com ela?! A magia da Dora disparou!',
         // 用途：妮娅麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Fufu, eis o destino... Ei, para de me elogiar!',
         // 用途：妮娅麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -744,6 +894,12 @@ export default {
         riichi: 'Que fofo o passarinho do 1 de bambu... Cof, Riichi!',
         // 用途：赫曼麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Que desenho delicado nessa peça... posso pegar?',
+        // 用途：赫曼麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Minha peça fechou o seu Chi... a mesa animou.',
+        // 用途：赫曼麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Levou minha peça no Pon! Nem notei que tinha par.',
+        // 用途：赫曼麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Hum, fez Kan direto? Até o coelhinho ficou tenso.',
         // 用途：赫曼麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Eu bati mesmo! O coelhinho no bolso tá comemorando.',
         // 用途：赫曼麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -760,6 +916,12 @@ export default {
         riichi: 'Na ponta dos pés eu vejo a mesa toda! Riichi!',
         // 用途：蜜可麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Essa peça rara eu vi de longe, manda pra cá!',
+        // 用途：蜜可麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Ei, levou minha peça no Chi! Admito, boa visão!',
+        // 用途：蜜可麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Deu Pon na peça da diretora?! O sininho vai tocar!',
+        // 用途：蜜可麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Kan na minha peça?! A diretora não vai recuar!',
         // 用途：蜜可麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Sucesso total! Melhor do que fechar a rua em vendas!',
         // 用途：蜜可麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -774,6 +936,12 @@ export default {
         riichi: 'Ajeito os óculos... agora o Riichi dá lucro máximo.',
         // 用途：克洛麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Essa peça eleva minha eficiência. Vou incorporá-la.',
+        // 用途：克洛麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Virou Chi. Seu avanço superou meu cálculo.',
+        // 用途：克洛麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Levou no Pon. Vou recalcular o valor da sua mão.',
+        // 用途：克洛麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Fez Kan direto. Essa nova Dora eleva bem o risco.',
         // 用途：克洛麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Hum, esse ganho entrou exatamente no meu modelo.',
         // 用途：克洛麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -790,6 +958,12 @@ export default {
         riichi: 'Riichi enviado. Eficiência de espera em faixa ótima.',
         // 用途：穗序麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Alvo válido detectado. Peça integrada à sequência.',
+        // 用途：穗序麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Descarte tomado em Chi. Log de sequência atualizado.',
+        // 用途：穗序麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Descarte tomado em Pon. Índice de ameaça elevado.',
+        // 用途：穗序麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Alerta: Kan aberto no descarte. Nova Dora carregada.',
         // 用途：穗序麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Vitória validada. Módulo afetivo registra satisfação.',
         // 用途：穗序麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -804,6 +978,12 @@ export default {
         riichi: 'Tenpai confirmado. Executando Riichi; aposta de 1000.',
         // 用途：衡尺麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Descarte compatível com o modelo. Chamada executada.',
+        // 用途：衡尺麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Chi confirmado no descarte. Avanço rival recalculado.',
+        // 用途：衡尺麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Descarte tomado em Pon. Ordem alterada; alerta alto.',
+        // 用途：衡尺麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Kan no descarte. Validando Dora; modo defensivo ativo.',
         // 用途：衡尺麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Vitória confirmada. Diagnóstico interno: satisfeito.',
         // 用途：衡尺麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44

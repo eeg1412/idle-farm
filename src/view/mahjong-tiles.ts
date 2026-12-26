@@ -227,23 +227,12 @@ function drawTileBack(ctx: CanvasRenderingContext2D): void {
 function drawAkaGem(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number): void {
   ctx.save();
   ctx.beginPath();
-  ctx.arc(cx, cy, r + 0.9, 0, Math.PI * 2);
-  ctx.fillStyle = PALETTE.akaDark;
+  ctx.arc(cx, cy, r + 0.6, 0, Math.PI * 2);
+  ctx.fillStyle = PALETTE.akaRed;
   ctx.fill();
-
-  const grad = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.15, cx, cy, r);
-  grad.addColorStop(0, '#fff7c2');
-  grad.addColorStop(0.55, PALETTE.gold);
-  grad.addColorStop(1, '#c97e0a');
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.fillStyle = grad;
-  ctx.fill();
-
-  ctx.beginPath();
-  ctx.arc(cx - r * 0.28, cy - r * 0.28, r * 0.28, 0, Math.PI * 2);
-  ctx.fillStyle = '#ffffff';
-  ctx.fill();
+  ctx.lineWidth = 0.7;
+  ctx.strokeStyle = PALETTE.akaDark;
+  ctx.stroke();
   ctx.restore();
 }
 

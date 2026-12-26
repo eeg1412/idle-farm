@@ -86,9 +86,9 @@ function makeWinCtx(overrides = {}) {
 function worldWithParlor(coins = 100_000n) {
   const world = newWorld(0);
   world.legacyGuideCompleted = true;
-  world.decorationShells = 5_000n;
+  world.decorationShells = 1_500n;
   assert.ok(placeDecoration(world, 'mahjongParlor', plotA.x, plotA.z, 0, null, null, undefined, {
-    cost: 5_000n,
+    cost: 1_500n,
     target: null,
   }));
   world.coins = coins;
@@ -1206,7 +1206,7 @@ test('world-save decoding handles legacy records without mahjong and rejects tam
 // ---------------------------------------------------------------------------
 
 test('zh-CN mahjong locale covers all 15 manager roles x 2 genders and every YAKU_CATALOG entry', () => {
-  const speechEvents = ['greet', 'riichi', 'call', 'win', 'dealIn', 'matchWin'];
+  const speechEvents = ['greet', 'riichi', 'call', 'calledChi', 'calledPon', 'calledKan', 'win', 'dealIn', 'matchWin'];
   assert.deepEqual(Object.keys(mahjongZh.lines).sort(), [...managerIds].sort());
   for (const role of managerIds) {
     for (const gender of ['female', 'male']) {

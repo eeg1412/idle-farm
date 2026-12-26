@@ -370,6 +370,12 @@ export default {
         riichi: 'Xếp bài gọn rồi, Riichi! Đừng vội đánh nhé.',
         // 用途：露斐麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Đúng quân mình đang thiếu, cho mình nhận nhé.',
+        // 用途：露斐麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Ôi, quân mình vừa đánh lại để bạn Chi sảnh rồi.',
+        // 用途：露斐麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Bạn Pon quân này à? Mình phải đổi thứ tự đánh thôi.',
+        // 用途：露斐麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Bạn Kan thẳng quân này luôn! Mình phải canh Dora mới.',
         // 用途：露斐麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Từng bước ù gọn ghẽ! Hôm nay tay trơn quá.',
         // 用途：露斐麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -384,6 +390,12 @@ export default {
         riichi: 'Không còn quân thừa. Tôi tuyên bố Riichi.',
         // 用途：维诺麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Quân này ghép vừa khít bộ chờ. Tôi xin nhận.',
+        // 用途：维诺麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Bạn Chi mất quân tôi vừa đánh. Tôi cần chú ý hơn.',
+        // 用途：维诺麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Bạn Pon quân tôi vừa đánh, kế hoạch tôi bị đảo mất.',
+        // 用途：维诺麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Bạn Kan thẳng quân tôi rồi. Tôi phải tính lại thế thủ.',
         // 用途：维诺麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Đúng y kế hoạch. Ván này tôi xin thắng.',
         // 用途：维诺麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -400,6 +412,12 @@ export default {
         riichi: 'Mình chờ ù rồi, Riichi. Mọi người cứ thong thả.',
         // 用途：瑟菈麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Xin phép nhé, quân này hợp bài mình quá.',
+        // 用途：瑟菈麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Quân này vừa hợp ý bạn, để bạn Chi luôn rồi.',
+        // 用途：瑟菈麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Ôi, hóa ra bạn giữ sẵn đôi đợi Pon quân mình sao?',
+        // 用途：瑟菈麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Lại bị bạn Kan thẳng rồi, mình phải dè chừng hơn thôi.',
         // 用途：瑟菈麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Cảm ơn đã nhường, thế bài này mình ưng lắm.',
         // 用途：瑟菈麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -414,6 +432,12 @@ export default {
         riichi: 'Xem bài lớn đây—Riichi! Dám tiếp chiêu không?',
         // 用途：斐洛麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Khà, đúng ý mình luôn! Xin nhận không khách sáo!',
+        // 用途：斐洛麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Ồ, quân này mình lại biếu không bạn Chi sảnh rồi!',
+        // 用途：斐洛麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Này, bạn canh quân mình kỹ thế, chớp mắt đã Pon mất!',
+        // 用途：斐洛麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Chà, Kan thẳng quân mình luôn! Đừng ù Lĩnh Thượng đấy!',
         // 用途：斐洛麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Tuyệt vời! Đã bảo bài này chắc chắn ù mà!',
         // 用途：斐洛麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -430,6 +454,12 @@ export default {
         riichi: 'Xem nè, mình Riichi rồi đó! Cẩn thận nha!',
         // 用途：米绒麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Oa, quân mình đợi mãi! Đưa mình ngay đi!',
+        // 用途：米绒麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Oa, quân mình vừa đánh đã bị bạn Chi mất rồi!',
+        // 用途：米绒麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Ủa? Quân mình vừa đặt xuống đã bị bạn Pon đi luôn!',
+        // 用途：米绒麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Ui, bạn Kan quân mình luôn! Cừu con cũng giật mình đó!',
         // 用途：米绒麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Hihi, ù rồi! Cừu con cũng đang mừng thay đó!',
         // 用途：米绒麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -444,6 +474,12 @@ export default {
         riichi: 'Bài gom khá êm, thử Riichi xem vận thế nào.',
         // 用途：塔珀麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Được đấy, đúng quân cần dùng. Mình lấy trước.',
+        // 用途：塔珀麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Ồ, quân mình vừa hay cho bạn Chi sảnh, khéo thật.',
+        // 用途：塔珀麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Chịu thôi, bạn có sẵn đôi nên Pon gọn quân mình rồi.',
+        // 用途：塔珀麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Chà, quân mình đánh bừa bị bạn Kan, mình phải dè chừng.',
         // 用途：塔珀麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Haha, bốc trúng thật. Hôm nay hên phết.',
         // 用途：塔珀麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -460,6 +496,12 @@ export default {
         riichi: 'Bài cuối cùng cũng đơm hoa rồi. Riichi nhé.',
         // 用途：莉芙麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Kìa, quân này lấp vừa chỗ trống. Mình nhận nhé.',
+        // 用途：莉芙麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Quân mình vừa đánh đã bị bạn Chi thành sảnh rồi.',
+        // 用途：莉芙麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Quân mình vừa hạ bị bạn Pon mất, nãy mình hơi lơ đễnh.',
+        // 用途：莉芙麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Bạn Kan thẳng quân đó luôn, lật Dora mới hồi hộp thật.',
         // 用途：莉芙麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Kiên nhẫn chờ ù thấy lòng yên tâm hẳn.',
         // 用途：莉芙麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -474,6 +516,12 @@ export default {
         riichi: 'Không phí que 1.000 điểm đâu! Chắc ù, Riichi!',
         // 用途：芮可麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Quân tốt vứt ra sông phí lắm, để mình nhặt về.',
+        // 用途：芮可麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Chậc, quân mình vừa đánh đã bị bạn Chi mất, lỗ quá.',
+        // 用途：芮可麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Biếu không quân đẹp để bạn Pon, lần sau mình giữ kỹ hơn.',
+        // 用途：芮可麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Sao lại Kan thẳng quân mình! Dora mới đừng mạnh quá nhé!',
         // 用途：芮可麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Tính toán chắt chiu có công rồi! Ván này mình ăn!',
         // 用途：芮可麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -490,6 +538,12 @@ export default {
         riichi: '...Chờ ù. Riichi.',
         // 用途：诺珥麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Quân đó, mình lấy.',
+        // 用途：诺珥麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: '...Quân vừa rồi của mình, bị bạn Chi mất.',
+        // 用途：诺珥麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: '...Bạn Pon mất quân mình rồi. Mình phải cẩn thận.',
+        // 用途：诺珥麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: '...Lại bị bạn Kan thẳng. Ván này nguy hiểm rồi.',
         // 用途：诺珥麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: '...Bốc trúng rồi. Ván này mình ù.',
         // 用途：诺珥麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -504,6 +558,12 @@ export default {
         riichi: 'Đã kiểm tra cửa chờ chuẩn xác. Riichi.',
         // 用途：赛穆麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Quân này hợp hướng đi của tôi. Tôi nhận.',
+        // 用途：赛穆麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Quân này bị bạn Chi thành sảnh. Là tôi đánh quá dễ.',
+        // 用途：赛穆麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Bạn chặn Pon quân đó rồi. Tôi phải canh lại sông bài.',
+        // 用途：赛穆麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Bạn Kan thẳng quân tôi đánh. Thế trận sắp căng rồi.',
         // 用途：赛穆麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Đánh chắc tay ắt có quả ngọt. Tôi thắng ván này.',
         // 用途：赛穆麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -520,6 +580,12 @@ export default {
         riichi: 'Cá lớn cắn câu rồi! Riichi, ai dám lao vào nào!',
         // 用途：缇澜麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Của mình! Kéo lưới nhanh chẳng ai qua mình đâu!',
+        // 用途：缇澜麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Này, quân mình lại để cậu Chi gọn, hời cho cậu quá!',
+        // 用途：缇澜麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Lại chặn Pon quân của mình! Cậu ra tay cũng nhanh đấy!',
+        // 用途：缇澜麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Hay lắm, lấy bài mình Kan thẳng! Khí thế này mình tiếp!',
         // 用途：缇澜麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Đã quá! Sướng hơn cả kéo đầy một mẻ lưới cá!',
         // 用途：缇澜麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -534,6 +600,12 @@ export default {
         riichi: 'Bài mượt hơn cả gió xuôi ra khơi—Riichi!',
         // 用途：泊恩麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Trôi ngay mạn thuyền mình, tiện tay vớt luôn.',
+        // 用途：泊恩麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Ồ, mồi câu mình vừa thả ra cậu đã đớp Chi ngay rồi à?',
+        // 用途：泊恩麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Bài mình vừa ra đã bị cậu Pon mất, mắt cậu sắc thật!',
+        // 用途：泊恩麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Ối, lấy bài mình Kan thẳng luôn! Cấm ù Lĩnh Thượng đấy!',
         // 用途：泊恩麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Haha, đa tạ nhé! Ván này ù nhẹ tênh!',
         // 用途：泊恩麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -550,6 +622,12 @@ export default {
         riichi: 'Đo chuẩn kích cỡ rồi, Riichi! Đừng lề mề nữa!',
         // 用途：芮塔麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Ổn áp, đúng mảnh nguyên liệu thiếu—mình lấy!',
+        // 用途：芮塔麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Khá đấy, quân mình vừa ra lại khớp bạn Chi sảnh!',
+        // 用途：芮塔麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Ồ, bài mình vừa hạ đã bị bạn chặn Pon—tay nhanh đấy!',
+        // 用途：芮塔麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Chậc, Kan thẳng quân mình luôn! Mình phải tăng tốc thôi!',
         // 用途：芮塔麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Gọn gàng dứt khoát! Ù một mạch cực kỳ đã!',
         // 用途：芮塔麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -564,6 +642,12 @@ export default {
         riichi: 'Từng bộ đã bào nhẵn tỉ mỉ. Tôi Riichi.',
         // 用途：柯斐麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Quân này khớp mộng quá, cho tôi nhận trước.',
+        // 用途：柯斐麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Quân tôi vừa đánh lại nối vừa sảnh cho bạn, khớp thật.',
+        // 用途：柯斐麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Bạn giữ sẵn đôi đợi quân tôi à? Tôi hơi vội nước này.',
+        // 用途：柯斐麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Bạn Kan thẳng quân tôi đánh rồi. Tôi phải đánh chắc hơn.',
         // 用途：柯斐麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Công đoạn vững vàng thì ù bài là chuyện tự nhiên.',
         // 用途：柯斐麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -580,6 +664,12 @@ export default {
         riichi: 'Đã lọc sạch quân tạp. Tôi tuyên bố Riichi.',
         // 用途：塞菈麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Quân này chất rất sạch, hợp thế bài của tôi.',
+        // 用途：塞菈麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Quân tạp tôi bỏ đi lại để bạn tiện tay Chi thành sảnh.',
+        // 用途：塞菈麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Quân tôi vừa cắt bị bạn Pon mất, nhịp bài rối cả lên.',
+        // 用途：塞菈麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Bạn Kan thẳng quân tôi bỏ... Tôi phải siết thế thủ ngay.',
         // 用途：塞菈麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Một ván ù tinh tươm, nhìn thật dễ chịu.',
         // 用途：塞菈麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -594,6 +684,12 @@ export default {
         riichi: 'Đủ độ lửa rồi, Riichi! Xem cậu đỡ nổi không!',
         // 用途：诺铎麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Quân này chất lượng xịn đấy, tôi nhận!',
+        // 用途：诺铎麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Hừ, quân tôi đánh lại để cậu Chi gọn tay phết nhỉ.',
+        // 用途：诺铎麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Dám chặn Pon bài tôi đánh, xem ra cậu cũng có nghề đấy.',
+        // 用途：诺铎麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Gan lớn đấy, dám Kan thẳng quân tôi! Để tôi xem bài cậu!',
         // 用途：诺铎麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Haha, thấy chưa? Bài dựng chuẩn chỉnh thế này cơ mà!',
         // 用途：诺铎麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -610,6 +706,12 @@ export default {
         riichi: 'Sổ sách chốt xong, Riichi! Ai bắn là mình thu hết!',
         // 用途：薇珀麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Ôi, vừa khéo nhập kho! Mình xin nhận nhé!',
+        // 用途：薇珀麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Ồ, quân mình vừa xuất kho mà bạn Chi nhanh tay ghê!',
+        // 用途：薇珀麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Cạch—bài mình vừa ra bị bạn Pon mất, mình ghi sổ đấy!',
+        // 用途：薇珀麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Kan thẳng quân mình luôn à? Dora mới làm rủi ro gấp đôi!',
         // 用途：薇珀麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Cạch—khoản điểm này về kho chuẩn từng con số!',
         // 用途：薇珀麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -624,6 +726,12 @@ export default {
         riichi: 'Xin lỗi, mình đủ bài chờ rồi... mình Riichi.',
         // 用途：米昂麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'À, quân này mình đang cần, xin phép lấy nhé.',
+        // 用途：米昂麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'À... quân mình vừa đánh lỡ để bạn Chi mất rồi.',
+        // 用途：米昂麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Ơ, quân mình bị bạn Pon mất rồi... mình hơi rối nhịp.',
+        // 用途：米昂麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Ái ngại quá, mình lại để bạn Kan thẳng... hồi hộp thật.',
         // 用途：米昂麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Ơ, mình ù thật sao? Lòng bàn tay nóng ran luôn.',
         // 用途：米昂麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -640,6 +748,12 @@ export default {
         riichi: 'Tìm ra cửa chờ tối ưu rồi, Riichi! Bốc trúng gì đây?',
         // 用途：芙缇麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Nhìn kìa, quân này kiểm chứng đúng chiến thuật mới!',
+        // 用途：芙缇麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Ồ, cậu vừa thiếu quân mình để Chi sảnh à? Khéo thật!',
+        // 用途：芙缇麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Ủa? Bài mình vừa ra cậu đã Pon, cậu làm Yaku gì vậy?',
+        // 用途：芙缇麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Oa, cậu Kan thẳng quân mình luôn! Dora mới ra gì nhỉ?',
         // 用途：芙缇麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Tuyệt vời! Phải ghi quy luật bài này vào sổ ngay!',
         // 用途：芙缇麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -654,6 +768,12 @@ export default {
         riichi: 'Theo bài đã đánh, Riichi lúc này có tỷ lệ thắng cao nhất.',
         // 用途：伊珞麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Khoan đã, quân này cải thiện cấu trúc chờ. Tôi lấy.',
+        // 用途：伊珞麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Ừm, xem ra quân tôi vừa khớp đúng bộ sảnh bạn Chi.',
+        // 用途：伊珞麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Lạ thật, đôi trên tay bạn lại đợi trúng quân tôi để Pon.',
+        // 用途：伊珞麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Bạn Kan thẳng quân tôi à? Tôi cần tính lại trọng số Dora.',
         // 用途：伊珞麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Hừm, quả nhiên không lệch một ly so với suy luận.',
         // 用途：伊珞麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -670,6 +790,12 @@ export default {
         riichi: 'Lộ rõ thế trận rồi, Riichi! Không giấu giếm gì hết!',
         // 用途：赛琳麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Hàng tốt ra là chốt ngay, quân này của mình!',
+        // 用途：赛琳麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Ha, quân mình lại để bạn Chi gọn, coi như bạn lời to!',
+        // 用途：赛琳麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Bài mình vừa ra đã bị bạn Pon, tay bạn giấu hàng xịn đấy!',
+        // 用途：赛琳麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Ồ, lấy bài mình Kan thẳng luôn! Vụ làm ăn này lớn thật!',
         // 用途：赛琳麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Haha, sướng thật! Mẻ điểm này lời chắc nịch!',
         // 用途：赛琳麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -684,6 +810,12 @@ export default {
         riichi: 'Sức nặng bài đã đủ, tôi Riichi chờ mọi người trước.',
         // 用途：洛缇麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Bạn đã nỡ nhả hàng tốt thì tôi tiện tay gom nhé.',
+        // 用途：洛缇麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Chà, quân tôi đánh lại tiện đà giúp bạn Chi thành sảnh.',
+        // 用途：洛缇麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Ồ, vậy mà bị bạn chặn Pon mất, xem ra bạn tính từ trước.',
+        // 用途：洛缇麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Bạn lấy quân tôi Kan thẳng, quả cân ván này nặng hẳn lên.',
         // 用途：洛缇麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Đa tạ nhé. Nói thật, ván bài này tôi nhắm từ sớm rồi.',
         // 用途：洛缇麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -700,6 +832,12 @@ export default {
         riichi: 'Chờ ù rồi, Riichi! Đừng có đánh bừa dâng điểm nhé!',
         // 用途：茜梨麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Quân này bỏ à? Thế mình miễn cưỡng lấy vậy!',
+        // 用途：茜梨麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Này, mình chỉ tiện tay đánh thôi, đâu có mớm cho cậu Chi!',
+        // 用途：茜梨麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Hứ, dám giật quân mình để Pon, mắt cậu cũng tinh đấy chứ!',
+        // 用途：茜梨麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Gì cơ, cậu lấy bài mình Kan thẳng à? Cậu cố tình đấy hả!',
         // 用途：茜梨麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Hứ, thắng là đương nhiên mà? ...Mình đâu có vui!',
         // 用途：茜梨麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -714,6 +852,12 @@ export default {
         riichi: 'Đợi được đúng cửa mình mong rồi. Riichi.',
         // 用途：奥林麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Cảm ơn đã đánh quân này, đúng quân tôi chờ.',
+        // 用途：奥林麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Quân tôi vừa đánh vừa khéo giúp cửa dưới Chi sảnh.',
+        // 用途：奥林麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Chắc bạn đợi quân tôi mãi rồi, cú Pon này thật chắc tay.',
+        // 用途：奥林麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Bạn Kan thẳng quân tôi rồi. Từ giờ tôi sẽ cẩn trọng hơn.',
         // 用途：奥林麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'May mà kiên trì đợi tới phút chót. Tôi xin ván này.',
         // 用途：奥林麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -730,6 +874,12 @@ export default {
         riichi: 'Trận pháp cấm đã thành! Nhân danh tinh tú, Riichi!',
         // 用途：妮娅麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Tinh văn đã tiên tri quân này thuộc về ta! Nhận lấy!',
+        // 用途：妮娅麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Ui, quân ta vừa đánh bị ngươi Chi lấp pháp trận rồi!',
+        // 用途：妮娅麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Gì cơ! Quân ta bị ngươi Pon mất rồi? Kết giới hở mất!',
+        // 用途：妮娅麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Ngươi dùng bài ta mở Kan! Ma lực Dora mới bạo phát!',
         // 用途：妮娅麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Huhu, chương cuối của định mệnh... Ơ, đừng khen nữa!',
         // 用途：妮娅麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -744,6 +894,12 @@ export default {
         riichi: 'Chú chim trên Nhất Sách dễ thương quá... Khụ, Riichi.',
         // 用途：赫曼麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Hoa văn quân bài này thanh tú quá, tôi xin nhận nhé?',
+        // 用途：赫曼麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Quân tôi vừa khớp để bạn Chi sảnh, bàn bài rôm rả hẳn.',
+        // 用途：赫曼麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Quân tôi vừa hạ bị bạn Pon mất, không ngờ bạn có sẵn đôi.',
+        // 用途：赫曼麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Ừm, bạn Kan quân tôi à? Chú thỏ cũng hồi hộp thay tôi.',
         // 用途：赫曼麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Tôi ù thật kìa! Chú thỏ trong túi áo cũng mừng lắm.',
         // 用途：赫曼麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -760,6 +916,12 @@ export default {
         riichi: 'Kiễng chân vẫn thấy rõ sông bài! Giám đốc Riichi!',
         // 用途：蜜可麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Quân hàng hot này mình chấm ngay rồi, đưa đây nào!',
+        // 用途：蜜可麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Ái chà, quân mình bị bạn Chi trước rồi, mắt tinh đấy!',
+        // 用途：蜜可麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Dám chặn Pon bài của Giám đốc! Rung chuông cảnh cáo bạn!',
+        // 用途：蜜可麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Gì cơ! Bạn Kan thẳng bài mình à? Giám đốc đâu chịu thua!',
         // 用途：蜜可麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Cháy hàng! Ù ván này sướng hơn doanh thu cả khu phố!',
         // 用途：蜜可麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -774,6 +936,12 @@ export default {
         riichi: 'Đẩy gọng kính—đường cong lợi nhuận Riichi lúc này tối ưu.',
         // 用途：克洛麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Quân này tăng rõ rệt tốc độ chờ ù. Đưa vào danh mục.',
+        // 用途：克洛麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Bạn Chi quân tôi vừa đánh. Bạn lên bài nhanh hơn tôi tính.',
+        // 用途：克洛麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Bạn Pon quân tôi bỏ. Tôi phải định giá lại bài của bạn.',
+        // 用途：克洛麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Bạn Kan thẳng bài tôi. Lật Dora mới khiến rủi ro tăng vọt.',
         // 用途：克洛麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Ừm, khoản điểm thu về nằm trọn trong mô hình dự báo.',
         // 用途：克洛麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -790,6 +958,12 @@ export default {
         riichi: 'Đã gửi lệnh Riichi. Hiệu suất cửa chờ đạt mức tối ưu.',
         // 用途：穗序麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Phát hiện mục tiêu ăn hợp lệ. Đã gộp vào chuỗi bài.',
+        // 用途：穗序麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Quân bỏ bị cửa dưới Chi. Đã cập nhật hồ sơ bộ sảnh mở.',
+        // 用途：穗序麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Quân bỏ đã bị Pon. Đã tăng nhẹ chỉ số cảnh báo bộ ba.',
+        // 用途：穗序麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Cảnh báo: quân bỏ bị Kan mở. Đã nạp lại tham số Dora mới.',
         // 用途：穗序麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Đạt điều kiện ù. Kết toán xong, mô-đun cảm xúc ghi nhận tốt.',
         // 用途：穗序麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -804,6 +978,12 @@ export default {
         riichi: 'Xác nhận trạng thái chờ ù. Thi hành Riichi, cược 1.000 điểm.',
         // 用途：衡尺麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         call: 'Quân bỏ khớp mô hình dự báo. Thi hành ăn tái cấu trúc.',
+        // 用途：衡尺麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Xác nhận sự kiện bị Chi. Đã ước lượng lại tiến độ cửa dưới.',
+        // 用途：衡尺麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Quân bỏ đã bị Pon. Thứ tự bốc thay đổi, nâng mức cảnh giới.',
+        // 用途：衡尺麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Quân bỏ bị Kan mở. Kiểm định tăng Dora, chuyển chế độ thủ.',
         // 用途：衡尺麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Kiểm định ù đạt chuẩn. Kết quả chẩn đoán... hài lòng.',
         // 用途：衡尺麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44

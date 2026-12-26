@@ -165,4 +165,4 @@
 后续新增任何管理员或角色岗位时，必须同步完成以下两项登记：
 
 1. 在 `src/game/mahjong/characters.ts` 的 `MAHJONG_CHARACTER_PROFILES` 中同时登记该岗位的 `female` 与 `male` 两项 `MahjongCharacterProfile`（类型按 `ManagerRoleId` 强校验）。
-2. 在全部已支持语言包的 `src/locales/<code>/mahjong.ts` 中补齐 `lines.<role>.{female,male}.{greet,riichi,call,win,dealIn,matchWin}`。人类角色台词遵守 [farm-character-dialogue](../.agents/skills/farm-character-dialogue/SKILL.md)，机器人角色保持机械口吻。
+2. 在全部已支持语言包的 `src/locales/<code>/mahjong.ts` 中补齐 `lines.<role>.{female,male}.{greet,riichi,call,calledChi,calledPon,calledKan,win,dealIn,matchWin}`。人类角色台词遵守 [farm-character-dialogue](../.agents/skills/farm-character-dialogue/SKILL.md)，机器人角色保持机械口吻。

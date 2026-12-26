@@ -1,5 +1,11 @@
 # 用户反馈与交付清单
 
+## 2026-12-26 麻将馆定价调整为 1,500 铂金币
+
+- [ ] 用户反馈：「麻将馆定价改为 1500铂金比」。T1 `Entertainment Catalog Owner` 独立新上下文负责 `src/game/entertainment-catalog.ts`、`docs/game-design.md`、`tests/decoration-economy.test.js`、`tests/mahjong.test.js`，已交还。
+- 接入点：`src/game/entertainment-catalog.ts` L11 将 `entertainmentBuildPrice` 由 `5_000n` 改为 `1_500n`；`entertainmentDefinitions.mahjongParlor.buildCost`、`src/game/decoration-economy.ts`（`decorationPrices` / `decorationUnitPrice` / `decorationQuote`）与建造菜单「娱乐」页卡片报价均动态派生自该值；建造管理员专长折扣照常生效。同步更新 `docs/game-design.md` §7.4（L1019）、`tests/decoration-economy.test.js`（L25、L350–406）及 `tests/mahjong.test.js`（L89–91 `worldWithParlor`）。上限 1 座、防覆盖保护、屋顶气泡、已购不退差价、售庄保留与麻将金币入场押金/欠账机制均保持不变。
+- PM 已逐行核对实际 diff。编译、单元测试、界面渲染看图与实机运行均未验证。
+
 ## 2026-12-26 庄园信息面板头像放大并上移
 
 - [ ] 用户反馈：「庄园信息面板的人物头像 我觉得还能 放大一些，往上挪移些。」T1 `Canvas UI Owner` 独立新上下文负责 `src/view/canvas-ui.ts`，已交还。

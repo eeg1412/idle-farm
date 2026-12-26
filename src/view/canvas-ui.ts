@@ -8834,7 +8834,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         ...opponents.map(({ role, gender }) => managerPortraitPath(role, gender, 'smile')),
         ...opponents.map(({ role, gender }) => mahjongFullPortraitPath(role, gender)),
         ...opponents.flatMap(({ role, gender }) =>
-          ['happy', 'sad'].map((expression) => managerPortraitPath(role, gender, expression))),
+          ['happy', 'sad', 'angry'].map((expression) => managerPortraitPath(role, gender, expression))),
       ];
       for (const path of paths) {
         const url = assetUrl(path);

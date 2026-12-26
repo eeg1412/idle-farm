@@ -699,6 +699,7 @@ export function mountMahjongParlor(
   let autoActionAt = 0;
   let lastDiscardRef: { seat: number; discardIndex: number } | null = null;
   const seatExpressions = new Map<number, MahjongExpression>();
+  const tempCalledExpressions = new Set<number>();
   const speechBubbles = new Map<number, SpeechBubbleState>();
   const speechBubbleNodes = new Map<number, Container>();
   let cutIn: CutInState | null = null;
@@ -940,6 +941,35 @@ export function mountMahjongParlor(
       }
     }
     return selectedOpponents.slice(0, needed);
+  }
+
+  function calledReactionExpression(
+    profile: MahjongCharacterProfile,
+    kind: 'chi' | 'pon' | 'kan',
+  ): MahjongExpression {
+    if (profile.role === 'robot') {
+      return kind === 'kan' ? 'sad' : 'smile';
+    }
+    const key = `${profile.role}:${profile.gender}`;
+    switch (key) {
+      case 'estate:male':
+      case 'fish:female':
+      case 'processing:female':
+      case 'refining:male':
+      case 'orders:female':
+      case 'commerce:female':
+      case 'field:male':
+        return 'angry';
+      case 'refining:female':
+      case 'warehouse:female':
+      case 'mine:male':
+      case 'merchant:female':
+      case 'research:male':
+      case 'construction:female':
+        return kind === 'kan' ? 'angry' : 'sad';
+      default:
+        return 'sad';
+    }
   }
 
   function triggerSpeech(seatIdx: number, event: MahjongSpeechEvent, now: number): void {
@@ -2098,6 +2128,7 @@ export function mountMahjongParlor(
       switch (ev.kind) {
         case 'round_start': {
           seatExpressions.clear();
+          tempCalledExpressions.clear();
           speechBubbles.clear();
           lastDiscardRef = null;
           winnerTabIndex = 0;
@@ -2122,6 +2153,9 @@ export function mountMahjongParlor(
         }
         case 'discard': {
           opts.playSfx?.('tile');
+          if (tempCalledExpressions.delete(ev.seat)) {
+            seatExpressions.set(ev.seat, 'smile');
+          }
           const dSeat = match.seats[ev.seat];
           if (dSeat && dSeat.discards.length > 0) {
             lastDiscardRef = { seat: ev.seat, discardIndex: dSeat.discards.length - 1 };
@@ -2135,6 +2169,7 @@ export function mountMahjongParlor(
             lastDiscardRef = { seat: ev.seat, discardIndex: rSeat.discards.length - 1 };
           }
           seatExpressions.set(ev.seat, 'smile');
+          tempCalledExpressions.delete(ev.seat);
           if (ev.seat > 0) {
             triggerSpeech(ev.seat, 'riichi', now);
           }
@@ -2150,8 +2185,29 @@ export function mountMahjongParlor(
           lastDiscardRef = null;
           const expr: MahjongExpression = ev.expression ?? (ev.kind === 'kan' ? 'happy' : 'smile');
           seatExpressions.set(ev.seat, expr);
+          tempCalledExpressions.delete(ev.seat);
           if (ev.seat > 0) {
             triggerSpeech(ev.seat, 'call', now);
+          }
+          if (
+            ev.kind !== 'kita' &&
+            ev.fromSeat !== undefined &&
+            ev.fromSeat !== ev.seat &&
+            ev.fromSeat > 0
+          ) {
+            const calledEvent: MahjongSpeechEvent =
+              ev.kind === 'chi' ? 'calledChi' : ev.kind === 'pon' ? 'calledPon' : 'calledKan';
+            triggerSpeech(ev.fromSeat, calledEvent, now);
+            const calledSeat = match.seats[ev.fromSeat];
+            if (calledSeat?.profile) {
+              const calledExpr = calledReactionExpression(calledSeat.profile, ev.kind);
+              if (calledExpr !== 'smile') {
+                seatExpressions.set(ev.fromSeat, calledExpr);
+                tempCalledExpressions.add(ev.fromSeat);
+              } else {
+                tempCalledExpressions.delete(ev.fromSeat);
+              }
+            }
           }
           const color =
             ev.kind === 'pon'
@@ -2169,6 +2225,7 @@ export function mountMahjongParlor(
           opts.playSfx?.('win');
           winnerTabIndex = 0;
           seatExpressions.set(ev.seat, 'happy');
+          tempCalledExpressions.delete(ev.seat);
           if (ev.seat > 0) {
             triggerSpeech(ev.seat, 'win', now);
           }
@@ -2181,11 +2238,13 @@ export function mountMahjongParlor(
         case 'ron': {
           winnerTabIndex = 0;
           seatExpressions.set(ev.seat, 'happy');
+          tempCalledExpressions.delete(ev.seat);
           if (ev.seat > 0) {
             triggerSpeech(ev.seat, 'win', now);
           }
           if (ev.fromSeat !== undefined && ev.fromSeat !== ev.seat) {
             seatExpressions.set(ev.fromSeat, 'sad');
+            tempCalledExpressions.delete(ev.fromSeat);
             if (ev.fromSeat > 0 && ev.seat === 0) {
               triggerSpeech(ev.fromSeat, 'dealIn', now);
             }
@@ -2435,6 +2494,7 @@ export function mountMahjongParlor(
     lastHandTileX.clear();
     speechBubbles.clear();
     seatExpressions.clear();
+    tempCalledExpressions.clear();
     cutInLayer.eventMode = 'none';
     clearContainer(cutInLayer);
     clearDealInStrike();
@@ -7927,6 +7987,7 @@ export function mountMahjongParlor(
         selectedOpponents = restoredOpps.slice();
       }
       seatExpressions.clear();
+      tempCalledExpressions.clear();
       for (let s = 0; s < restored.playerCount; s++) {
         seatExpressions.set(s, 'smile');
       }
@@ -8059,6 +8120,7 @@ export function mountMahjongParlor(
           overlay !== null ||
           activeOverlayHandle !== null;
         let bubblesExpired = false;
+        let exprRestored = false;
         for (const [seatIdx, sb] of speechBubbles.entries()) {
           const prevTick = sb.lastTickAt ?? now;
           const dt = Math.min(120, Math.max(0, now - prevTick));
@@ -8077,6 +8139,10 @@ export function mountMahjongParlor(
               node.visible = false;
             }
             speechBubbleNodes.delete(seatIdx);
+            if (tempCalledExpressions.delete(seatIdx)) {
+              seatExpressions.set(seatIdx, 'smile');
+              exprRestored = true;
+            }
             bubblesExpired = true;
           } else if (remaining < FADE_MS || sb.alpha < 1) {
             const nextAlpha = Math.min(sb.alpha, Math.max(0, remaining / FADE_MS));
@@ -8088,7 +8154,12 @@ export function mountMahjongParlor(
             }
           }
         }
-        if (bubblesExpired) dirty = true;
+        if (exprRestored) {
+          rebuildScreen();
+          dirty = true;
+        } else if (bubblesExpired) {
+          dirty = true;
+        }
 
         if (!stepped) {
           // 4. Animate & expire Round Start Banner, Deal-In Strike & Dynamic Cut-In VFX

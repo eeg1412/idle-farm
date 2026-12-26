@@ -22,7 +22,7 @@ test('all decorations charge their own price for the first additional piece', ()
     [800n, 'fountain windmill lighthouse cascade'],
     [1000n, 'parking tavern farmField farmPond farmRanch'],
     [3000n, 'shopBakery shopBeverage shopDeli shopSeafood shopApothecary shopTextile shopGeneral shopJewelry'],
-    [5000n, 'mahjongParlor'],
+    [1500n, 'mahjongParlor'],
     [1000n, 'studioCabin'],
     [50000n, 'villa'],
     [100000n, 'villaLuxury'],
@@ -347,22 +347,22 @@ test('house prices double per owned copy, stay free from stock without resetting
   }
 });
 
-test('mahjongParlor costs 5000 shells, caps at 1 placed, protects its plot, and retains ownership across retrieve and sale', () => {
+test('mahjongParlor costs 1500 shells, caps at 1 placed, protects its plot, and retains ownership across retrieve and sale', () => {
   const world = newWorld(0);
   world.legacyGuideCompleted = true;
-  assert.equal(decorationPrices.mahjongParlor, 5000n);
-  assert.equal(decorationUnitPrice(world, 'mahjongParlor'), 5000n);
-  assert.deepEqual(decorationQuote(world, 'mahjongParlor'), { cost: 5000n, stock: 0n });
+  assert.equal(decorationPrices.mahjongParlor, 1500n);
+  assert.equal(decorationUnitPrice(world, 'mahjongParlor'), 1500n);
+  assert.deepEqual(decorationQuote(world, 'mahjongParlor'), { cost: 1500n, stock: 0n });
   assert.equal(decorationAtLimit('mahjongParlor', countDecorations(world.decorations)), false);
 
-  world.decorationShells = 4999n;
+  world.decorationShells = 1499n;
   const underfunded = structuredClone(world);
-  assert.equal(place(world, 'mahjongParlor', a, 5000n), false);
+  assert.equal(place(world, 'mahjongParlor', a, 1500n), false);
   assert.deepEqual(world, underfunded);
 
-  world.decorationShells = 10000n;
-  assert.ok(place(world, 'mahjongParlor', a, 5000n, null, 1));
-  assert.equal(world.decorationShells, 5000n);
+  world.decorationShells = 3000n;
+  assert.ok(place(world, 'mahjongParlor', a, 1500n, null, 1));
+  assert.equal(world.decorationShells, 1500n);
   assert.equal(world.decorationOwned.mahjongParlor, 1n);
   assert.equal(decorationAtLimit('mahjongParlor', countDecorations(world.decorations)), true);
   const placed = world.decorations.at(-1);
@@ -370,7 +370,7 @@ test('mahjongParlor costs 5000 shells, caps at 1 placed, protects its plot, and 
 
   // Second copy is blocked by the 1-building limit even with sufficient shells.
   const atLimit = structuredClone(world);
-  assert.equal(place(world, 'mahjongParlor', b, 5000n), false);
+  assert.equal(place(world, 'mahjongParlor', b, 1500n), false);
   assert.deepEqual(world, atLimit);
 
   // Protected building cannot be overwritten by another decoration or production line.
@@ -382,7 +382,7 @@ test('mahjongParlor costs 5000 shells, caps at 1 placed, protects its plot, and 
   assert.ok(placeDecoration(world, 'mahjongParlor', b.x, b.z, 2, placed));
   const moved = world.decorations.at(-1);
   assert.deepEqual(moved, { kind: 'mahjongParlor', ...b, turn: 2, instanceId: 1 });
-  assert.equal(world.decorationShells, 5000n);
+  assert.equal(world.decorationShells, 1500n);
   assert.equal(world.decorationOwned.mahjongParlor, 1n);
 
   // Retrieving returns to stock for 0n without losing ownership, then re-placing from stock is free.
@@ -392,7 +392,7 @@ test('mahjongParlor costs 5000 shells, caps at 1 placed, protects its plot, and 
   assert.equal(decorationAtLimit('mahjongParlor', countDecorations(world.decorations)), false);
 
   assert.ok(place(world, 'mahjongParlor', c, 0n, null, 3));
-  assert.equal(world.decorationShells, 5000n);
+  assert.equal(world.decorationShells, 1500n);
   assert.equal(world.decorationOwned.mahjongParlor, 1n);
   assert.deepEqual(world.decorations.at(-1), { kind: 'mahjongParlor', ...c, turn: 3, instanceId: 2 });
 
@@ -400,7 +400,7 @@ test('mahjongParlor costs 5000 shells, caps at 1 placed, protects its plot, and 
   assert.ok(sellFarm(world, farmSaleOffer(world)));
   const sold = reload(world);
   assert.equal(sold.decorationOwned.mahjongParlor, 1n);
-  assert.equal(sold.decorationShells, 5000n);
+  assert.equal(sold.decorationShells, 1500n);
   assert.deepEqual(sold.decorations.at(-1), { kind: 'mahjongParlor', ...c, turn: 3, instanceId: 2 });
   assert.equal(decorationAtLimit('mahjongParlor', countDecorations(sold.decorations)), true);
 });

@@ -8,7 +8,7 @@ export function isEntertainmentKind(kind: string): kind is EntertainmentKind {
   return typeof kind === 'string' && entertainmentKindSet.has(kind);
 }
 
-export const entertainmentBuildPrice = 5_000n;
+export const entertainmentBuildPrice = 1_500n;
 
 export type EntertainmentDefinition = {
   readonly kind: EntertainmentKind;

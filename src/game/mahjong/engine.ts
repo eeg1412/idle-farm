@@ -110,6 +110,9 @@ export type MahjongSpeechEvent =
   | 'greet'
   | 'riichi'
   | 'call'
+  | 'calledChi'
+  | 'calledPon'
+  | 'calledKan'
   | 'win'
   | 'dealIn'
   | 'matchWin';
