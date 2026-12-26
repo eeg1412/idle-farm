@@ -381,6 +381,10 @@ export default {
   cropC87: 'Mandelbaum',
   // 用途：港口建造弹窗商业页签（宽 88px，15px 字）｜上限：全角 5／半角 10
   commerceTab: 'Handel',
+  // 用途：港口建造弹窗商业原料集市卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  shopRawMarket: 'Rohstoffmarkt',
+  // 用途：港口建造弹窗商业材料市场卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  shopMaterialMarket: 'Materialmarkt',
   // 用途：港口建造弹窗商业烘焙甜品店卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
   shopBakery: 'Bäckerei',
   // 用途：港口建造弹窗商业茶酒饮品店卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10

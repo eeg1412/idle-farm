@@ -1,7 +1,8 @@
 import { loadBgmTrack, pageTrackGains, pickGlobalBgmTrack, type BgmScore, type BgmTrackId } from '../content/page-bgm.ts';
 import { createProductionSoundscape } from './production-soundscape.ts';
 
-const musicLookahead = 0.12;
+// Seconds of notes queued ahead: a main-thread stall shorter than this does not affect the BGM.
+const musicLookahead = 1;
 const musicTickMs = 25;
 const musicFadeSeconds = 0.04;
 // Lead before the first note of a new score, or after a stall, so it is not scheduled in the past.

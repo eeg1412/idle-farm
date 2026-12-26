@@ -46,8 +46,9 @@ description: 修改田地、工坊、仓库、研究、任务面板或画布布�
 
 - 图片用 `Assets.load(url)` 取得 `Texture`，同一地址只请求一次；`Assets.get(url)` 取已加载的纹理。淘汰用 `Assets.unload(url)`，它销毁纹理与纹理源并释放 GPU 副本；不对 Assets 纹理直接调用 `destroy()`。
 - 用 2D 画布生成的图像放进 `CanvasSource`，绘制后调用 `source.update()`。字节缓冲放进 `BufferImageSource`，局部改动调用 `update(start, end)` 只上传纹素区间。
+- 界面中跟随操作变化的三维预览放进 `SceneSource`（传入 three.js 的 `scene` 与 `camera`）。改变场景后调用 `source.invalidate()` 并标脏，界面渲染器在下一次渲染时绘制。
 - `Texture.from` 只接受 `Texture`、`TextureSource`，或画布、图片、`ImageBitmap`、类型化数组等资源，不接受字符串地址，也没有全局纹理缓存。
-- `ImageSource`（含 `Assets` 加载的图片）60 秒未绘制时自动释放 GPU 副本，下次绘制重新上传。`CanvasSource`、`BufferImageSource` 与文字纹理不自动释放，不再使用时调用 `destroy()`。
+- `ImageSource`（含 `Assets` 加载的图片）60 秒未绘制时自动释放 GPU 副本，下次绘制重新上传。`CanvasSource`、`BufferImageSource`、`SceneSource` 与文字纹理不自动释放，不再使用时调用 `destroy()`。
 
 ### 未实现
 

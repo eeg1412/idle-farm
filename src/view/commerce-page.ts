@@ -67,7 +67,7 @@ export function hasPlacedShop(world): boolean {
 
 export function shopManagerHint(world, shopKind: ShopKind, role: string, gender: string) {
   const shop = world?.commerce?.shops?.[shopKind];
-  const capacity = shopStorageCapacity(shop?.storageLevel ?? 0);
+  const capacity = shopStorageCapacity(shop?.storageLevel ?? 0, shopKind);
   const total = shopTotalStock(world, shopKind);
   const rateBp = shopEffectiveRateBp(world, shopKind);
   const voice = role === 'robot' ? 'robot' : gender;
@@ -94,7 +94,7 @@ export function shopManagerHint(world, shopKind: ShopKind, role: string, gender:
 function shopCanRestock(world, kind: ShopKind): boolean {
   if (!isShopPlaced(world, kind)) return false;
   const level = world?.commerce?.shops?.[kind]?.storageLevel ?? 0;
-  const capacity = shopStorageCapacity(level);
+  const capacity = shopStorageCapacity(level, kind);
   if (shopTotalStock(world, kind) >= capacity) return false;
   return itemsForShop(kind).some((id) => availableToStockShop(world, id) > 0n);
 }
@@ -169,7 +169,7 @@ function renderShopList(ui, placedSet: ReadonlySet<ShopKind>) {
     const def = shopDefinitions[kind];
     const placed = placedSet.has(kind);
     const shop = ui.w.commerce?.shops?.[kind];
-    const capacity = shopStorageCapacity(shop?.storageLevel ?? 0);
+    const capacity = shopStorageCapacity(shop?.storageLevel ?? 0, kind);
     const total = shopTotalStock(ui.w, kind);
     const tier = shopStockVisualTier(ui.w, kind);
     const rateBp = shopEffectiveRateBp(ui.w, kind);
@@ -360,7 +360,7 @@ function renderUpgradeCards(ui, shopKind: ShopKind) {
 function renderShopDetail(ui, shopKind: ShopKind) {
   const def = shopDefinitions[shopKind];
   const shop = ui.w.commerce?.shops?.[shopKind];
-  const capacity = shopStorageCapacity(shop?.storageLevel ?? 0);
+  const capacity = shopStorageCapacity(shop?.storageLevel ?? 0, shopKind);
   const total = shopTotalStock(ui.w, shopKind);
   const free = capacity > total ? capacity - total : 0n;
   const tier = shopStockVisualTier(ui.w, shopKind);

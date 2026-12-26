@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { CanvasSource, Texture } from '../gl-ui/index.ts'
+import { SceneSource, Texture } from '../gl-ui/index.ts'
 import {
   createManorOwnerPreview,
   type ManorOwner3DAppearance,
@@ -12,6 +12,7 @@ export interface ManorOwnerStage {
   setAppearance(appearance: ManorOwner3DAppearance, expression?: string): void
   setYaw(radians: number): void
   getYaw(): number
+  // Advances the pose and marks the texture outdated; the UI renderer draws it with its next frame.
   renderNow(): boolean
   readonly texture: Texture
   dispose(): void
@@ -26,29 +27,12 @@ const BASE_CAMERA_Y = 2.06
 const BASE_CAMERA_Z = 7.45
 const MIN_HALF_WIDTH = 1.32
 
-// Offscreen 3D turntable stage for the manor owner preview.
-// Strictly reuses the shared harbor WebGLRenderer and one WebGLRenderTarget.
-export function createManorOwnerStage(
-  currentRenderer: () => T.WebGLRenderer,
-): ManorOwnerStage {
+// 3D turntable stage for the manor owner preview, drawn by the UI renderer through a SceneSource.
+export function createManorOwnerStage(): ManorOwnerStage {
   let width = DEFAULT_WIDTH
   let height = DEFAULT_HEIGHT
   let yaw = DEFAULT_YAW
   let disposed = false
-
-  let target: T.WebGLRenderTarget | undefined
-  let targetRenderer: T.WebGLRenderer | undefined
-  let pixels = new Uint8Array(width * height * 4)
-  let imageData: ImageData | undefined
-
-  const source = new CanvasSource({
-    width,
-    height,
-    resolution: 1,
-    transparent: true,
-    scaleMode: 'linear',
-  })
-  const texture = new Texture({ source })
 
   // Balanced natural LEGO ABS lighting with gentle frontal fill and crisp rim.
   const stage = new T.Scene()
@@ -62,7 +46,8 @@ export function createManorOwnerStage(
   stage.add(key, fill, rim, hemi)
 
   const camera = new T.PerspectiveCamera(CAMERA_FOV, width / height, 0.1, 40)
-  const savedClear = new T.Color()
+  const source = new SceneSource({ width, height, scene: stage, camera })
+  const texture = new Texture({ source })
   const nowMs = () => (typeof performance !== 'undefined' ? performance.now() : Date.now())
   let poseStartTime = nowMs()
 
@@ -87,13 +72,9 @@ export function createManorOwnerStage(
     if (w === width && h === height) return
     width = w
     height = h
-    pixels = new Uint8Array(width * height * 4)
-    imageData = undefined
     source.resize(width, height, 1)
-    if (target) {
-      target.setSize(width, height)
-    }
     updateCamera()
+    source.invalidate()
   }
 
   function setAppearance(appearance: ManorOwner3DAppearance, expression?: string) {
@@ -107,12 +88,14 @@ export function createManorOwnerStage(
     next.pose(0)
     next.root.rotation.y = yaw
     stage.add(next.root)
+    source.invalidate()
   }
 
   function setYaw(radians: number) {
     yaw = radians
     if (preview) {
       preview.root.rotation.y = yaw
+      source.invalidate()
     }
   }
 
@@ -122,62 +105,11 @@ export function createManorOwnerStage(
 
   function renderNow(): boolean {
     if (disposed || !preview) return false
-    let renderer: T.WebGLRenderer | undefined
-    try {
-      renderer = currentRenderer()
-    } catch {
-      return false
-    }
-    if (!renderer) return false
-    const gl = renderer.getContext()
-    if (!gl || gl.isContextLost()) return false
-
-    // If the shared host replaced its WebGLRenderer, rebind a fresh render target.
-    if (target && targetRenderer !== renderer) {
-      target.dispose()
-      target = undefined
-    }
-    if (!target) {
-      target = new T.WebGLRenderTarget(width, height, { colorSpace: T.SRGBColorSpace })
-      targetRenderer = renderer
-    }
-
     // Drive idle breathing & gentle head glance via the shared 6-bone manager rig.
     const t = Math.max(0, (nowMs() - poseStartTime) * 0.001)
     preview.root.rotation.y = yaw
     preview.pose(t)
-
-    const previousTarget = renderer.getRenderTarget()
-    renderer.getClearColor(savedClear)
-    const previousAlpha = renderer.getClearAlpha()
-    const previousShadow = renderer.shadowMap.enabled
-    const previousAutoClear = renderer.autoClear
-
-    try {
-      renderer.shadowMap.enabled = false
-      renderer.autoClear = true
-      renderer.setRenderTarget(target)
-      renderer.setClearColor(0x000000, 0)
-      renderer.render(stage, camera)
-      renderer.readRenderTargetPixels(target, 0, 0, width, height, pixels)
-    } finally {
-      renderer.setRenderTarget(previousTarget)
-      renderer.setClearColor(savedClear, previousAlpha)
-      renderer.shadowMap.enabled = previousShadow
-      renderer.autoClear = previousAutoClear
-    }
-
-    const ctx = source.context2D
-    if (!imageData || imageData.width !== width || imageData.height !== height) {
-      imageData = ctx.createImageData(width, height)
-    }
-    const stride = width * 4
-    const dest = imageData.data
-    for (let y = 0; y < height; y++) {
-      dest.set(pixels.subarray(y * stride, (y + 1) * stride), (height - y - 1) * stride)
-    }
-    ctx.putImageData(imageData, 0, 0)
-    source.update()
+    source.invalidate()
     return true
   }
 
@@ -187,11 +119,6 @@ export function createManorOwnerStage(
     if (preview) {
       preview.dispose()
       preview = undefined
-    }
-    if (target) {
-      target.dispose()
-      target = undefined
-      targetRenderer = undefined
     }
     stage.clear()
     texture.destroy(true)

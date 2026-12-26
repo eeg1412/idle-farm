@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { brickPlastic } from '../../bricks'
 import { createSkinnedFigure } from '../../citizens'
 import { face, mould, type Moulding } from '../parts'
 import { resolveManorOwnerFaceSpec } from './face'
@@ -22,6 +23,10 @@ export type ManorOwner3DAppearance = {
   shoes: string
   headwear: string | null
 }
+
+// The UI renderer draws the preview. The harbor rewrites the shaders of the plastic its own figures
+// share, so the preview has a separate one, kept across previews to compile its program once.
+const previewPlastic = brickPlastic(true)
 
 const shadowOuterMaterial = new T.MeshBasicMaterial({
   color: 0x2c2015,
@@ -108,6 +113,7 @@ export function createManorOwnerPreview(
 
   const parts = buildManorOwnerParts(appearance, expression)
   const rigged = createSkinnedFigure('manor-owner-figure', parts, 0)
+  rigged.mesh.material = previewPlastic
   const shadow = createGroundShadow()
 
   root.add(shadow.group, rigged.group)

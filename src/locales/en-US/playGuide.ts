@@ -303,13 +303,13 @@ export default {
     },
     commerceBuild: {
       // 用途：商业课建店询问句（商业女管理员蜜可）｜上限：全角 24
-      female: { ask: "Ding-a-ling! Ready to open your first shop?",
+      female: { ask: "Ding-a-ling! Ready to build 「Raw Market」?",
         // 用途：商业课建店引导句（蜜可）｜上限：全角 24
-        lead: "Come to 「Commerce」—let’s pick a shop!" },
+        lead: "Come to 「Commerce」—let’s open 「Raw Market」!" },
       // 用途：商业课建店询问句（商业男管理员克洛）｜上限：全角 24
-      male: { ask: "We’re ready for our first shop. Shall I guide you?",
+      male: { ask: "We’re ready for 「Raw Market」. Shall I guide you?",
         // 用途：商业课建店引导句（克洛）｜上限：全角 24
-        lead: "Let’s head to 「Commerce」 and review the shops." },
+        lead: "Let’s head to 「Commerce」 and build 「Raw Market」." },
       // 用途：商业课建店询问句（夜班机器人）｜上限：全角 24
       robot: { ask: "Shop construction available. Load build guide?",
         // 用途：商业课建店引导句（夜班机器人）｜上限：全角 24

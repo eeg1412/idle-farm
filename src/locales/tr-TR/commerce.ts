@@ -2,6 +2,10 @@
 // 上限按 320 逻辑像素竖屏推算：页面内容宽约 288px，卡片内容宽约 268px，两等分按钮约 130px，三等分分段器约 86px，浮字宽约 210px（17px 字）。
 export default {
   shops: {
+    // 用途：原料集市名称，用于商业页卡片、详情标题与图鉴可售标签（卡片宽约 126px，15px 字）｜上限：全角 6／半角 11
+    shopRawMarket: 'Ham Madde Pazarı',
+    // 用途：材料市场名称（同上）｜上限：全角 6／半角 11
+    shopMaterialMarket: 'Malzeme Pazarı',
     // 用途：烘焙商店名称，用于商业页卡片、详情标题与图鉴可售标签（卡片宽约 126px，15px 字）｜上限：全角 6／半角 11
     shopBakery: 'Pastane',
     // 用途：饮品商店名称（同上）｜上限：全角 6／半角 11
@@ -45,7 +49,7 @@ export default {
     // 用途：每分钟销量数值格式，{rate} 为格式化件数｜上限：全角 8／半角 14
     perMinute: '{rate} adet/dk',
     // 用途：未建造商店卡片说明灰字（卡片内约 248px，13px 字）｜上限：全角 18／半角 34
-    unbuiltHint: 'İnşa edince uygun ürünler otomatik satılır',
+    unbuiltHint: 'İnşa edince uygun mallar otomatik satılır',
   },
   tiers: {
     // 用途：5 档仓库状态徽章：0% 空仓（13px 字）｜上限：全角 4／半角 8
@@ -109,9 +113,9 @@ export default {
   },
   stock: {
     // 用途：当前店内库存列表标题，{count}、{cap} 为已格式化件数（宽约 288px，17px 字）｜上限：全角 16／半角 30
-    heading: 'Satıştaki Ürünler ({count} / {cap})',
+    heading: 'Satıştaki Mallar ({count} / {cap})',
     // 用途：店内暂无商品的空状态（宽约 288px，15px 字）｜上限：全角 18／半角 34
-    empty: 'Dükkanda ürün yok. Hızlı İkmal kullan veya aşağıdan ekle.',
+    empty: 'Dükkanda mal yok. Hızlı İkmal kullan veya aşağıdan ekle.',
     // 用途：在售商品副行信息，{count} 为件数、{price} 为单价（宽约 210px，13px 字）｜上限：全角 16／半角 29
     itemDetail: '{count} adet · {price} altın/adet',
     // 用途：取出半数按钮（两等分约 126px，14px 字）｜上限：全角 6／半角 12
@@ -121,9 +125,9 @@ export default {
   },
   restockList: {
     // 用途：可上架商品列表标题（宽约 288px，17px 字）｜上限：全角 16／半角 30
-    heading: 'Satışa Uygun Ürünler',
+    heading: 'Satışa Uygun Mallar',
     // 用途：总仓无可上架商品的空状态（宽约 288px，15px 字）｜上限：全角 18／半角 34
-    empty: 'Depoda bu dükkana uygun ürün yok.',
+    empty: 'Depoda bu dükkana uygun mal yok.',
     // 用途：可上架商品副行信息，{count} 为总仓数量、{price} 为实时商店单价（宽约 210px，13px 字）｜上限：全角 16／半角 29
     itemDetail: 'Depo {count} adet · {price} altın',
     // 用途：上架本次可上架量的一半按钮，{count} 为上架件数（两等分约 126px，14px 字）｜上限：全角 8／半角 15
@@ -151,7 +155,7 @@ export default {
     // 用途：全部补货按钮禁用原因：尚无已建商店（浮字宽 210px，15px 字）｜上限：全角 14／半角 26
     noPlacedShops: 'Önce haritada dükkan inşa et',
     // 用途：一键补货按钮禁用原因：无空位或无安全可补商品（浮字宽 210px，15px 字）｜上限：全角 14／半角 26
-    nothingToRestock: 'Güvenle eklenecek ürün yok',
+    nothingToRestock: 'Güvenle eklenecek mal yok',
     // 用途：手动存入按钮禁用原因：商店已满（浮字宽 210px，15px 字）｜上限：全角 14／半角 26
     shopFull: 'Dükkan stoğu dolu',
     // 用途：升级按钮禁用原因：已满级（浮字宽 210px，15px 字）｜上限：全角 14／半角 26
@@ -190,19 +194,19 @@ export default {
   shopHint: {
     emptyRestockable: {
       // 用途：商店详情顶部管理员横幅气泡，空仓且总仓有可安全补货商品（女），{shop} 为商店名｜上限：每行全角 11／半角 21，最多 3 行
-      female: '{shop} rafları boş! Depoda uygun ürün var, 「Hızlı İkmal」 yap!',
+      female: '{shop} rafları boş! Depoda uygun mal var, 「Hızlı İkmal」 yap!',
       // 用途：同上（男）｜上限：每行全角 11／半角 21，最多 3 行
-      male: '{shop} rafları boş. Depoda uygun ürün var; 「Hızlı İkmal」 kullanabilirsin.',
+      male: '{shop} rafları boş. Depoda uygun mal var; 「Hızlı İkmal」 kullanabilirsin.',
       // 用途：同上（夜班机器人）｜上限：每行全角 11／半角 21，最多 3 行
-      robot: '{shop} stoğu 0. Uygun ürün tespit edildi. 「Hızlı İkmal」 komutunu çalıştırın.',
+      robot: '{shop} stoğu 0. Uygun mal tespit edildi. 「Hızlı İkmal」 komutunu çalıştırın.',
     },
     emptyNoGoods: {
       // 用途：商店详情顶部管理员横幅气泡，空仓且总仓暂无本店可售商品（女），{shop} 为商店名｜上限：每行全角 11／半角 21，最多 3 行
-      female: '{shop} rafları boş, depoda bu dükkana uygun ürün henüz yok!',
+      female: '{shop} rafları boş, depoda bu dükkana uygun mal henüz yok!',
       // 用途：同上（男）｜上限：每行全角 11／半角 21，最多 3 行
-      male: '{shop} rafları boş ve depoda bu dükkana uygun ürün bulunmuyor.',
+      male: '{shop} rafları boş ve depoda bu dükkana uygun mal bulunmuyor.',
       // 用途：同上（夜班机器人）｜上限：每行全角 11／半角 21，最多 3 行
-      robot: '{shop} stoğu 0. Depoda bu dükkana uygun ürün yok.',
+      robot: '{shop} stoğu 0. Depoda bu dükkana uygun mal yok.',
     },
     full: {
       // 用途：商店详情顶部管理员横幅气泡，已满仓稳步售卖（女），{shop} 为商店名、{rate} 为每分钟销量｜上限：每行全角 11／半角 21，最多 3 行
@@ -216,7 +220,7 @@ export default {
       // 用途：商店详情顶部管理员横幅气泡，在售中提示优先卖高价货（女），{shop} 为商店名、{stock} 为在售件数、{rate} 为每分钟销量｜上限：每行全角 11／半角 21，最多 3 行
       female: '{shop} rafta {stock} adet, dk’da {rate} satıyor—en pahalılar önden!',
       // 用途：同上（男）｜上限：每行全角 11／半角 21，最多 3 行
-      male: '{shop} rafta {stock} ürünle dk’da {rate} satıyor; önce en pahalılar gider.',
+      male: '{shop} rafta {stock} adetle dk’da {rate} satıyor; önce en pahalılar gider.',
       // 用途：同上（夜班机器人）｜上限：每行全角 11／半角 21，最多 3 行
       robot: '{shop}: {stock} satışta, hız {rate}/dk. Öncelik: en yüksek fiyat.',
     },

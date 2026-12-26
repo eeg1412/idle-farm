@@ -303,13 +303,13 @@ export default {
     },
     commerceBuild: {
       // 用途：商业课建店询问句（商业女管理员蜜可）｜上限：全角 24
-      female: { ask: '¡Tilín, tilín! ¿Abrimos tu primera tienda?',
+      female: { ask: '¡Tilín, tilín! Ya podemos abrir el 「Mercado primario」, ¿lo montamos?',
         // 用途：商业课建店引导句（蜜可）｜上限：全角 24
-        lead: '¡Ven a 「Comercio」 y elegimos una tienda!' },
+        lead: '¡Ven conmigo a 「Comercio」 y abrimos el 「Mercado primario」!' },
       // 用途：商业课建店询问句（商业男管理员克洛）｜上限：全角 24
-      male: { ask: 'Ya podemos abrir una tienda. ¿Te guío?',
+      male: { ask: 'Ya podemos abrir tienda. ¿Te guío para crear el 「Mercado primario」?',
         // 用途：商业课建店引导句（克洛）｜上限：全角 24
-        lead: 'Ven a 「Comercio」 y revisamos las tiendas.' },
+        lead: 'Ven a 「Comercio」 y levantamos primero el 「Mercado primario」.' },
       // 用途：商业课建店询问句（夜班机器人）｜上限：全角 24
       robot: { ask: 'Construcción de tienda lista. ¿Cargar guía?',
         // 用途：商业课建店引导句（夜班机器人）｜上限：全角 24

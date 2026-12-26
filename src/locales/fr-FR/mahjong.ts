@@ -376,6 +376,12 @@ export default {
         calledPon: 'Tu la prends en Pon ? Je revois mon ordre.',
         // 用途：露斐麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Un Kan direct ! Je surveille le nouveau Dora.',
+        // 用途：露斐麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Tu fais déjà ton propre Kan ! La table se tend !',
+        // 用途：露斐麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Encore un Kita pour un Dora ? Quelle veine !',
+        // 用途：露斐麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi ? Je trie mes tuiles sûres sans hâte.',
         // 用途：露斐麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Gagné dans l’ordre, tout roule aujourd’hui !',
         // 用途：露斐麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -396,6 +402,12 @@ export default {
         calledPon: 'Tu fais Pon dessus… mon plan est tout dérangé.',
         // 用途：维诺麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Un Kan sur ma défausse… je recalcule ma défense.',
+        // 用途：维诺麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Ton Kan ajoute un Dora ; les variables explosent.',
+        // 用途：维诺麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Un Kita et un Han de plus… je révise tes points.',
+        // 用途：维诺麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Tu es en Riichi. Je vérifie chaque défausse.',
         // 用途：维诺麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Tout s’est déroulé selon mon plan. Je gagne cette manche.',
         // 用途：维诺麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -418,6 +430,12 @@ export default {
         calledPon: 'Oh, vous gardiez une paire pour ce Pon ?',
         // 用途：瑟菈麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Vous faites Kan dessus… je dois rester prudente.',
+        // 用途：瑟菈麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Vous déclarez un Kan ? Quelle main imposante.',
+        // 用途：瑟菈麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Encore un Kita ! Toute la chance est avec vous.',
+        // 用途：瑟菈麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Déjà en Riichi ? Je vais choisir avec grand soin.',
         // 用途：瑟菈麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Merci à vous, cette main me plaît beaucoup.',
         // 用途：瑟菈麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -438,6 +456,12 @@ export default {
         calledPon: 'Hé, tu la guettais ! Sitôt posée, déjà en Pon !',
         // 用途：斐洛麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Waouh, un Kan direct ! Pas de Rinshan, hein !',
+        // 用途：斐洛麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Oh, un Kan maison ! Ce nouveau Dora met le feu !',
+        // 用途：斐洛麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Encore un Kita ! Tes Dora grimpent en flèche !',
+        // 用途：斐洛麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi ? Allez, voyons qui de nous deux gagne !',
         // 用途：斐洛麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Joli ! J’avais bien dit qu’elle passerait, non ?',
         // 用途：斐洛麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -460,6 +484,12 @@ export default {
         calledPon: 'Hein ? À peine posée et déjà prise en Pon !',
         // 用途：米绒麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Waouh, un Kan ! Même l’agneau a fait un bond !',
+        // 用途：米绒麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Waouh, quatre tuiles pour un Kan ! Nouveau Dora !',
+        // 用途：米绒麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Encore un Kita ?! Tu empiles tant de Dora !',
+        // 用途：米绒麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Oh non, déjà Riichi ! Je garde mes tuiles sûres !',
         // 用途：米绒麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Hihi, j’ai gagné ! Même l’agneau saute de joie !',
         // 用途：米绒麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -480,6 +510,12 @@ export default {
         calledPon: 'Eh bien, tu avais la paire. Ce Pon te va bien.',
         // 用途：塔珀麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Ho, un Kan sur ma tuile ! Je vais ouvrir l’œil.',
+        // 用途：塔珀麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Eh bien, un beau Kan ! La manche s’anime bien.',
+        // 用途：塔珀麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Encore un Kita ! Tu as vraiment la main heureuse.',
+        // 用途：塔珀麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Oh, tu poses le Riichi ? Je joue la prudence.',
         // 用途：塔珀麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Haha, elle est vraiment tombée ! J’ai de la chance.',
         // 用途：塔珀麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -502,6 +538,12 @@ export default {
         calledPon: 'Ma tuile prise en Pon… j’ai baissé ma garde.',
         // 用途：莉芙麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Un Kan direct… ce nouveau Dora me tend un peu.',
+        // 用途：莉芙麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Ton Kan vient de jeter un silence sur la table.',
+        // 用途：莉芙麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Encore un Kita… tes Dora poussent comme des semis.',
+        // 用途：莉芙麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Tu déclares Riichi… je scrute bien la défausse.',
         // 用途：莉芙麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Une victoire attendue avec patience, c’est si apaisant.',
         // 用途：莉芙麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -522,6 +564,12 @@ export default {
         calledPon: 'Je t’ai offert un Pon… je ferai gaffe après.',
         // 用途：芮可麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Un Kan dessus ! Pitié, pas un trop gros Dora !',
+        // 用途：芮可麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Ton Kan sort un Dora… l’addition va être salée.',
+        // 用途：芮可麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Encore un Kita ! Tous les Dora filent chez toi.',
+        // 用途：芮可麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi ? Mes points sont chers, pas touche !',
         // 用途：芮可麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'L’économie paie toujours. Cette manche est pour moi !',
         // 用途：芮可麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -544,6 +592,12 @@ export default {
         calledPon: '…Un Pon sur ma tuile. Je vais être prudente.',
         // 用途：诺珥麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: '…Un Kan direct. Cette manche devient risquée.',
+        // 用途：诺珥麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: '…Tu as fait Kan. Je surveille le nouveau Dora.',
+        // 用途：诺珥麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: '…Encore un Kita. Tes Dora s’accumulent.',
+        // 用途：诺珥麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: '…Tu déclares Riichi. Je joue des tuiles sûres.',
         // 用途：诺珥麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: '…Je l’ai piochée. Cette manche est à moi.',
         // 用途：诺珥麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -564,6 +618,12 @@ export default {
         calledPon: 'Tu fais Pon dessus. Je dois relire la défausse.',
         // 用途：赛穆麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Un Kan sur ma tuile. La table se tend d’un coup.',
+        // 用途：赛穆麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Kan et nouveau Dora. Le risque monte sur la table.',
+        // 用途：赛穆麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Kita posé. Cette main gagne en puissance.',
+        // 用途：赛穆麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Tu fais Riichi. Je passe en défense prudente.',
         // 用途：赛穆麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'La rigueur paie toujours. Je remporte cette manche.',
         // 用途：赛穆麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -586,6 +646,12 @@ export default {
         calledPon: 'Un Pon au vol ! Tu as la main vive, dis donc !',
         // 用途：缇澜麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Un Kan direct sur ma tuile ! Je relève le défi !',
+        // 用途：缇澜麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Hé, un Kan maison ! Tu vises le très gros coup !',
+        // 用途：缇澜麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Encore un Kita ? Tes Dora ne me font pas peur !',
+        // 用途：缇澜麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi ? Même pas peur, j’attaque de front !',
         // 用途：缇澜麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Génial ! Encore mieux qu’un filet plein à craquer !',
         // 用途：缇澜麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -606,6 +672,12 @@ export default {
         calledPon: 'Un Pon dès qu’elle touche l’eau ! Quel œil vif !',
         // 用途：泊恩麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Aïe, un Kan dessus ! Épargne-moi un Rinshan !',
+        // 用途：泊恩麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Oh, un Kan en douce ! Tu veux lever une vague ?',
+        // 用途：泊恩麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Encore un Kita ! Le vent souffle tout pour toi !',
+        // 用途：泊恩麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi posé ! Je vais contourner les récifs !',
         // 用途：泊恩麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Haha, merci ! Une manche gagnée sans forcer !',
         // 用途：泊恩麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -628,6 +700,12 @@ export default {
         calledPon: 'Hé, coupée en Pon direct ! Rapide, dis donc !',
         // 用途：芮塔麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Tss, un Kan dessus ! À moi d’accélérer aussi !',
+        // 用途：芮塔麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Ho, un Kan et un Dora ! Cette main a du poids !',
+        // 用途：芮塔麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Encore un Kita ! Tu empiles vite tes Dora !',
+        // 用途：芮塔麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Déjà Riichi ? OK, j’accélère sans perdre un tour !',
         // 用途：芮塔麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Net et sans bavure ! Bouclé d’un seul trait !',
         // 用途：芮塔麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -648,6 +726,12 @@ export default {
         calledPon: 'Tu avais la paire pour Pon ? J’ai été trop vite.',
         // 用途：柯斐麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Un Kan sur ma tuile… je dois garder mon calme.',
+        // 用途：柯斐麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Quel Kan solide. Ta main est travaillée avec soin.',
+        // 用途：柯斐麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Encore un Kita en Dora… cette manche va peser.',
+        // 用途：柯斐麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Tu es en Riichi. Je ralentis et assure mes tuiles.',
         // 用途：柯斐麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Avec une base solide, la victoire vient d’elle-même.',
         // 用途：柯斐麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -670,6 +754,12 @@ export default {
         calledPon: 'Tu prends ma tuile en Pon… mon rythme est rompu.',
         // 用途：塞菈麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Un Kan sur ma défausse… je resserre ma défense.',
+        // 用途：塞菈麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Ton Kan ajoute un Dora. La tension monte ici.',
+        // 用途：塞菈麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Encore un Kita… ces Dora empilés sont gênants.',
+        // 用途：塞菈麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Tu déclares Riichi. Je ne lâcherai rien de risqué.',
         // 用途：塞菈麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Une main nette et sans tache. Quel plaisir à voir.',
         // 用途：塞菈麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -690,6 +780,12 @@ export default {
         calledPon: 'Tu oses faire Pon sur ma tuile ? Tu sais y faire.',
         // 用途：诺铎麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Du cran pour ce Kan ! Voyons ce que tu prépares !',
+        // 用途：诺铎麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Hmph, un Kan maison ! Tu prépares du solide !',
+        // 用途：诺铎麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Encore un Kita ? La chance ne fait pas tout !',
+        // 用途：诺铎麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi ? Parfait, voyons ce que vaut ta main !',
         // 用途：诺铎麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Haha, tu as vu ça ? Une main bâtie dans les règles !',
         // 用途：诺铎麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -712,6 +808,12 @@ export default {
         calledPon: 'Clic — Pon sur ma tuile ! Je note cette ardoise !',
         // 用途：薇珀麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Un Kan dessus ? Nouveau Dora, risque doublé !',
+        // 用途：薇珀麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Clic — ton Kan et ce Dora font grimper la mise !',
+        // 用途：薇珀麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Hé, encore un Kita ? Quel stock de Dora tu as !',
+        // 用途：薇珀麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi ? Hors de question que je paie ta note !',
         // 用途：薇珀麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Clic — ces points rentrent pile dans mes comptes !',
         // 用途：薇珀麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -732,6 +834,12 @@ export default {
         calledPon: 'Hein, un Pon sur ma tuile… je perds mon fil.',
         // 用途：米昂麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Pardon, je t’ai donné un Kan… j’ai le trac.',
+        // 用途：米昂麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Hein, tu fais Kan… et voilà un Dora de plus.',
+        // 用途：米昂麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Euh, encore un Kita… cette main va valoir cher.',
+        // 用途：米昂麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Déjà un Riichi… vite, je compte les tuiles sûres.',
         // 用途：米昂麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Hein, j’ai vraiment gagné ? J’en ai les mains chaudes.',
         // 用途：米昂麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -754,6 +862,12 @@ export default {
         calledPon: 'Hein, déjà un Pon dessus ! Tu prépares quel Yaku ?',
         // 用途：芙缇麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Waouh, un Kan ! Quel nouveau Dora va sortir ?',
+        // 用途：芙缇麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Waouh, un Kan ! La pioche Rinshan va marcher ?',
+        // 用途：芙缇麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Encore un Kita ! Cette règle à 3 est géniale !',
+        // 用途：芙缇麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi ? Je joue sûr et je devine ton attente !',
         // 用途：芙缇麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Génial ! Je dois noter ce schéma dans mon carnet !',
         // 用途：芙缇麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -774,6 +888,12 @@ export default {
         calledPon: 'Étrange… ta paire attendait ma tuile en Pon.',
         // 用途：伊珞麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Un Kan dessus ? Je recalcule la valeur des Dora.',
+        // 用途：伊珞麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Un Kan volontaire… tu crois fort en ta main.',
+        // 用途：伊珞麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Un autre Kita : ton score attendu grimpe net.',
+        // 用途：伊珞麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi noté. Je vais déduire ton attente.',
         // 用途：伊珞麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Hé, conforme en tout point à ma déduction.',
         // 用途：伊珞麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -796,6 +916,12 @@ export default {
         calledPon: 'Sitôt posée, prise en Pon ! Tu caches du lourd !',
         // 用途：赛琳麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Oh, un Kan direct ! Voilà qui sent le gros lot !',
+        // 用途：赛琳麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Hé, ton propre Kan ! Ce Dora pimente la table !',
+        // 用途：赛琳麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Les Kita s’enchaînent ! Quelle belle marchandise !',
+        // 用途：赛琳麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi franc jeu ! Je ne te cède rien si vite !',
         // 用途：赛琳麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Haha, parfait ! Des points gagnés à la loyale !',
         // 用途：赛琳麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -816,6 +942,12 @@ export default {
         calledPon: 'Oh, un Pon au vol ! Tu avais déjà ton plan.',
         // 用途：洛缇麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Un Kan sur ma tuile… la balance penche plus lourd.',
+        // 用途：洛缇麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Hé, tu fais ton Kan. Tu vises une belle main.',
+        // 用途：洛缇麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Encore un Kita posé… le compte des Dora grimpe.',
+        // 用途：洛缇麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Tu déclares Riichi. Je vais bien peser mes tuiles.',
         // 用途：洛缇麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Merci bien, entre nous je la guettais depuis un moment.',
         // 用途：洛缇麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -838,6 +970,12 @@ export default {
         calledPon: 'Pff, tu me la piques en Pon ! Quel œil vif…',
         // 用途：茜梨麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Quoi, un Kan sur ma tuile ?! Tu le fais exprès !',
+        // 用途：茜梨麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Pff, un Kan et alors ? Même pas peur du Dora !',
+        // 用途：茜梨麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Encore un Kita… pourquoi tu as toute la chance !',
+        // 用途：茜梨麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Hé, Riichi avant moi ?! Je ne te servirai jamais !',
         // 用途：茜梨麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Pff, logique que je gagne ! …Je ne suis pas ravie !',
         // 用途：茜梨麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -858,6 +996,12 @@ export default {
         calledPon: 'Tu attendais cette tuile ? Un Pon bien posé.',
         // 用途：奥林麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Un Kan sur ma défausse… je serai plus prudent.',
+        // 用途：奥林麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Tu déclares ton propre Kan… la manche s’agite.',
+        // 用途：奥林麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Que de Kita dans ta main… la chance te sourit.',
+        // 用途：奥林麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Tu es en Riichi. Je vérifierai chaque tuile.',
         // 用途：奥林麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Heureusement que j’ai patienté. Cette manche est à moi.',
         // 用途：奥林麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -880,6 +1024,12 @@ export default {
         calledPon: 'Quoi, un Pon dessus ?! Ma barrière a une brèche !',
         // 用途：妮娅麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Un Kan sur ma tuile ! La magie du Dora s’emballe !',
+        // 用途：妮娅麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Ouh ! Un Kan par ta seule force… quelle magie !',
+        // 用途：妮娅麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Le sceau du Kita encore ?! Quelle aura de Dora !',
+        // 用途：妮娅麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Tu incantes Riichi ! Ma barrière tiendra bon !',
         // 用途：妮娅麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Huhu, ainsi parle le destin… Hé, arrête de me flatter !',
         // 用途：妮娅麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -900,6 +1050,12 @@ export default {
         calledPon: 'Un Pon sur ma tuile ? Je n’avais pas vu ta paire.',
         // 用途：赫曼麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Ouh, un Kan direct ? Mon petit lapin en frissonne.',
+        // 用途：赫曼麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Oh, quel Kan bien net… ça en impose vraiment.',
+        // 用途：赫曼麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Encore un Kita, comme un joli ruban sur ta main.',
+        // 用途：赫曼麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi ? Je pose mes tuiles sûres tout doucement.',
         // 用途：赫曼麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'J’ai gagné ! Mon lapin de poche doit être tout joyeux.',
         // 用途：赫曼麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -922,6 +1078,12 @@ export default {
         calledPon: 'Oser un Pon sur ma tuile ! Dring, avertissement !',
         // 用途：蜜可麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Quoi, un Kan dessus ?! Hors de question de céder !',
+        // 用途：蜜可麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Ouah, un Kan et un Dora ! Les cours flambent !',
+        // 用途：蜜可麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Encore un Kita ? Même ma clochette en est jalouse !',
+        // 用途：蜜可麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi avant moi ?! Tu ne m’auras pas si vite !',
         // 用途：蜜可麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Rupture de stock ! Mieux qu’une rue pleine de clients !',
         // 用途：蜜可麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -942,6 +1104,12 @@ export default {
         calledPon: 'Un Pon sur ma tuile. Je réévalue ta main.',
         // 用途：克洛麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Un Kan direct : nouveau Dora, risque en hausse.',
+        // 用途：克洛麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Un Kan en plus : la variance de la table grimpe.',
+        // 用途：克洛麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Nouveau Kita. J’intègre ce bonus à mon calcul.',
+        // 用途：克洛麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi déclaré. Je passe en défense à bas risque.',
         // 用途：克洛麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Hmm, ce gain s’inscrit exactement dans mon modèle.',
         // 用途：克洛麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -964,6 +1132,12 @@ export default {
         calledPon: 'Défausse prise en Pon. Indice de menace relevé.',
         // 用途：穗序麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Alerte : Kan sur défausse. Nouveau Dora chargé.',
+        // 用途：穗序麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Kan adverse détecté. Dora actualisé ; risque accru.',
+        // 用途：穗序麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Kita adverse enregistré. Valeur estimée en hausse.',
+        // 用途：穗序麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi adverse reçu. Mode défausse sûre activé.',
         // 用途：穗序麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Victoire validée. Module affectif : satisfaction enregistrée.',
         // 用途：穗序麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -984,6 +1158,12 @@ export default {
         calledPon: 'Pon confirmé. Ordre altéré ; vigilance accrue.',
         // 用途：衡尺麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Kan ouvert détecté. Contrôle Dora ; mode défense.',
+        // 用途：衡尺麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Kan adverse relevé. Risque Rinshan et Dora noté.',
+        // 用途：衡尺麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Kita confirmé. Plafond de score adverse recalibré.',
+        // 用途：衡尺麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi adverse confirmé. Filtre anti-risque actif.',
         // 用途：衡尺麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Victoire vérifiée. Diagnostic interne : satisfait.',
         // 用途：衡尺麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44

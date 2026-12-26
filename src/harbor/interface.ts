@@ -838,9 +838,7 @@ export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProg
   createPerformanceHud(options:Omit<Parameters<typeof createPerformanceHud>[0],'getHost'>){
    return createPerformanceHud({...options,getHost:()=>host})
   },
-  createManorOwnerStage(){
-   return createManorOwnerStage(()=>host.renderer)
-  },
+  createManorOwnerStage,
   releaseBackgroundResources():void{
    preview?.releaseBackgroundResources()
    scene.releaseBackgroundResources()

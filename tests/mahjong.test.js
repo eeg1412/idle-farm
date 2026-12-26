@@ -1206,7 +1206,7 @@ test('world-save decoding handles legacy records without mahjong and rejects tam
 // ---------------------------------------------------------------------------
 
 test('zh-CN mahjong locale covers all 15 manager roles x 2 genders and every YAKU_CATALOG entry', () => {
-  const speechEvents = ['greet', 'riichi', 'call', 'calledChi', 'calledPon', 'calledKan', 'win', 'dealIn', 'matchWin'];
+  const speechEvents = ['greet', 'riichi', 'call', 'calledChi', 'calledPon', 'calledKan', 'reactAnkan', 'reactKita', 'reactRiichi', 'win', 'dealIn', 'matchWin'];
   assert.deepEqual(Object.keys(mahjongZh.lines).sort(), [...managerIds].sort());
   for (const role of managerIds) {
     for (const gender of ['female', 'male']) {

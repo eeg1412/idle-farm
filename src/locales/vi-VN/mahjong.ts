@@ -376,6 +376,12 @@ export default {
         calledPon: 'Bạn Pon quân này à? Mình phải đổi thứ tự đánh thôi.',
         // 用途：露斐麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Bạn Kan thẳng quân này luôn! Mình phải canh Dora mới.',
+        // 用途：露斐麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Bạn tự mở Kan luôn rồi! Thế trận bỗng căng hẳn lên.',
+        // 用途：露斐麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Bạn lại rút Bắc thêm Dora, tay bài thuận đến phát thèm!',
+        // 用途：露斐麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Bạn Riichi à? Mình xếp sẵn quân an toàn, đánh chậm thôi.',
         // 用途：露斐麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Từng bước ù gọn ghẽ! Hôm nay tay trơn quá.',
         // 用途：露斐麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -396,6 +402,12 @@ export default {
         calledPon: 'Bạn Pon quân tôi vừa đánh, kế hoạch tôi bị đảo mất.',
         // 用途：维诺麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Bạn Kan thẳng quân tôi rồi. Tôi phải tính lại thế thủ.',
+        // 用途：维诺麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Bạn tự mở Kan lật Dora mới, biến số bàn đấu tăng hẳn.',
+        // 用途：维诺麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Rút Bắc thêm một Han nữa. Tôi phải ước lại điểm đối thủ.',
+        // 用途：维诺麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Bạn đã tuyên bố Riichi. Mỗi quân tôi đánh đều phải rà kỹ.',
         // 用途：维诺麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Đúng y kế hoạch. Ván này tôi xin thắng.',
         // 用途：维诺麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -418,6 +430,12 @@ export default {
         calledPon: 'Ôi, hóa ra bạn giữ sẵn đôi đợi Pon quân mình sao?',
         // 用途：瑟菈麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Lại bị bạn Kan thẳng rồi, mình phải dè chừng hơn thôi.',
+        // 用途：瑟菈麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Bạn tự mở được Kan luôn, sức nặng ván này tăng hẳn.',
+        // 用途：瑟菈麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Lại thấy bạn rút Bắc, vận may hôm nay đổ hết về phía bạn.',
+        // 用途：瑟菈麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Bạn Riichi sớm thế? Mình phải bình tâm chọn quân thật kỹ.',
         // 用途：瑟菈麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Cảm ơn đã nhường, thế bài này mình ưng lắm.',
         // 用途：瑟菈麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -438,6 +456,12 @@ export default {
         calledPon: 'Này, bạn canh quân mình kỹ thế, chớp mắt đã Pon mất!',
         // 用途：斐洛麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Chà, Kan thẳng quân mình luôn! Đừng ù Lĩnh Thượng đấy!',
+        // 用途：斐洛麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Ồ, bạn tự mở Kan luôn! Lật Dora mới ván này càng kịch tính!',
+        // 用途：斐洛麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Lại rút Bắc nữa! Dora nhà bạn còn dày hơn cả vận mình!',
+        // 用途：斐洛麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Bạn Riichi à? Được, để xem hai ta ai ù trước ván này!',
         // 用途：斐洛麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Tuyệt vời! Đã bảo bài này chắc chắn ù mà!',
         // 用途：斐洛麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -460,6 +484,12 @@ export default {
         calledPon: 'Ủa? Quân mình vừa đặt xuống đã bị bạn Pon đi luôn!',
         // 用途：米绒麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Ui, bạn Kan quân mình luôn! Cừu con cũng giật mình đó!',
+        // 用途：米绒麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Oa, bạn tự gom đủ bốn quân mở Kan luôn! Dora mới sắp lật!',
+        // 用途：米绒麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Bạn lại rút Bắc nữa à? Sao Dora trên tay bạn cứ tăng mãi!',
+        // 用途：米绒麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Ối, bạn Riichi trước mất! Mình phải ôm chặt quân an toàn!',
         // 用途：米绒麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Hihi, ù rồi! Cừu con cũng đang mừng thay đó!',
         // 用途：米绒麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -480,6 +510,12 @@ export default {
         calledPon: 'Chịu thôi, bạn có sẵn đôi nên Pon gọn quân mình rồi.',
         // 用途：塔珀麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Chà, quân mình đánh bừa bị bạn Kan, mình phải dè chừng.',
+        // 用途：塔珀麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Chà, bạn tự mở Kan được luôn, ván bài càng đánh càng xôm.',
+        // 用途：塔珀麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Lại rút thêm quân Bắc nữa, hôm nay vận bạn suôn sẻ thật.',
+        // 用途：塔珀麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Ồ, bạn Riichi trước à? Vậy mình tìm quân chắc tay đánh.',
         // 用途：塔珀麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Haha, bốc trúng thật. Hôm nay hên phết.',
         // 用途：塔珀麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -502,6 +538,12 @@ export default {
         calledPon: 'Quân mình vừa hạ bị bạn Pon mất, nãy mình hơi lơ đễnh.',
         // 用途：莉芙麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Bạn Kan thẳng quân đó luôn, lật Dora mới hồi hộp thật.',
+        // 用途：莉芙麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Bạn tự gom bốn quân mở Kan rồi, cả bàn bỗng im ắng hẳn.',
+        // 用途：莉芙麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Bạn lại rút Bắc thêm Dora, như mầm non mọc nối tiếp nhau.',
+        // 用途：莉芙麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Bạn Riichi rồi... mình phải soi kỹ sông bài mới được.',
         // 用途：莉芙麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Kiên nhẫn chờ ù thấy lòng yên tâm hẳn.',
         // 用途：莉芙麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -522,6 +564,12 @@ export default {
         calledPon: 'Biếu không quân đẹp để bạn Pon, lần sau mình giữ kỹ hơn.',
         // 用途：芮可麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Sao lại Kan thẳng quân mình! Dora mới đừng mạnh quá nhé!',
+        // 用途：芮可麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Bạn tự mở Kan lật thêm Dora, ván này thắng thua lớn rồi.',
+        // 用途：芮可麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Lại rút Bắc thêm Dora, sao vận tốt cứ dồn hết cho bạn thế.',
+        // 用途：芮可麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Bạn Riichi à? Điểm mình quý lắm, đừng mơ ù trên tay mình!',
         // 用途：芮可麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Tính toán chắt chiu có công rồi! Ván này mình ăn!',
         // 用途：芮可麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -544,6 +592,12 @@ export default {
         calledPon: '...Bạn Pon mất quân mình rồi. Mình phải cẩn thận.',
         // 用途：诺珥麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: '...Lại bị bạn Kan thẳng. Ván này nguy hiểm rồi.',
+        // 用途：诺珥麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: '...Bạn mở Kan rồi. Dora mới, mình sẽ canh kỹ.',
+        // 用途：诺珥麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: '...Lại rút Bắc nữa. Dora của bạn nhiều lên mãi.',
+        // 用途：诺珥麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: '...Bạn Riichi rồi. Mình sẽ chọn quân an toàn.',
         // 用途：诺珥麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: '...Bốc trúng rồi. Ván này mình ù.',
         // 用途：诺珥麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -564,6 +618,12 @@ export default {
         calledPon: 'Bạn chặn Pon quân đó rồi. Tôi phải canh lại sông bài.',
         // 用途：赛穆麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Bạn Kan thẳng quân tôi đánh. Thế trận sắp căng rồi.',
+        // 用途：赛穆麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Bạn tự mở Kan lật Dora mới. Độ nguy hiểm trên bàn đã tăng.',
+        // 用途：赛穆麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Rút Bắc cộng thêm Dora rồi. Bài bạn không thể xem nhẹ.',
+        // 用途：赛穆麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Bạn đã Riichi. Tôi chuyển sang thủ, dò kỹ quân an toàn.',
         // 用途：赛穆麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Đánh chắc tay ắt có quả ngọt. Tôi thắng ván này.',
         // 用途：赛穆麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -586,6 +646,12 @@ export default {
         calledPon: 'Lại chặn Pon quân của mình! Cậu ra tay cũng nhanh đấy!',
         // 用途：缇澜麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Hay lắm, lấy bài mình Kan thẳng! Khí thế này mình tiếp!',
+        // 用途：缇澜麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Ê, cậu tự mở Kan lật Dora luôn! Định làm vố lớn đây!',
+        // 用途：缇澜麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Cậu lại rút Bắc à? Hừ, từng đó Dora chẳng dọa được mình!',
+        // 用途：缇澜麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi thì Riichi! Mình không lùi đâu, đọ thẳng luôn nào!',
         // 用途：缇澜麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Đã quá! Sướng hơn cả kéo đầy một mẻ lưới cá!',
         // 用途：缇澜麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -606,6 +672,12 @@ export default {
         calledPon: 'Bài mình vừa ra đã bị cậu Pon mất, mắt cậu sắc thật!',
         // 用途：泊恩麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Ối, lấy bài mình Kan thẳng luôn! Cấm ù Lĩnh Thượng đấy!',
+        // 用途：泊恩麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Ồ, cậu im ỉm tự mở Kan lật Dora, định đánh sóng lớn à?',
+        // 用途：泊恩麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Cậu lại rút Bắc nữa, hôm nay gió xuôi thổi hết về cậu!',
+        // 用途：泊恩麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Cậu đặt que Riichi thế, mình hết dám lao vào bãi đá ngầm!',
         // 用途：泊恩麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Haha, đa tạ nhé! Ván này ù nhẹ tênh!',
         // 用途：泊恩麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -628,6 +700,12 @@ export default {
         calledPon: 'Ồ, bài mình vừa hạ đã bị bạn chặn Pon—tay nhanh đấy!',
         // 用途：芮塔麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Chậc, Kan thẳng quân mình luôn! Mình phải tăng tốc thôi!',
+        // 用途：芮塔麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Chà, bạn tự mở Kan lật Dora mới, bài này nặng ký đấy!',
+        // 用途：芮塔麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Lại rút thêm quân Bắc, bạn gom Dora cũng nhanh gọn gớm!',
+        // 用途：芮塔麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Bạn Riichi luôn à? Được, mình tăng tốc—khỏi lề mề nữa!',
         // 用途：芮塔麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Gọn gàng dứt khoát! Ù một mạch cực kỳ đã!',
         // 用途：芮塔麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -648,6 +726,12 @@ export default {
         calledPon: 'Bạn giữ sẵn đôi đợi quân tôi à? Tôi hơi vội nước này.',
         // 用途：柯斐麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Bạn Kan thẳng quân tôi đánh rồi. Tôi phải đánh chắc hơn.',
+        // 用途：柯斐麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Bạn tự mở Kan gọn ghẽ quá, xem ra bài gọt giũa rất chắc.',
+        // 用途：柯斐麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Bạn lại rút Bắc thêm Dora, xem ra ván này không hề nhẹ.',
+        // 用途：柯斐麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Bạn Riichi trước rồi, tôi đi chậm lại tìm quân an toàn.',
         // 用途：柯斐麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Công đoạn vững vàng thì ù bài là chuyện tự nhiên.',
         // 用途：柯斐麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -670,6 +754,12 @@ export default {
         calledPon: 'Quân tôi vừa cắt bị bạn Pon mất, nhịp bài rối cả lên.',
         // 用途：塞菈麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Bạn Kan thẳng quân tôi bỏ... Tôi phải siết thế thủ ngay.',
+        // 用途：塞菈麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Bạn tự mở Kan lật Dora mới, khí thế trên bàn căng hẳn.',
+        // 用途：塞菈麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Bạn lại rút Bắc, Dora xếp chồng cao quá, thật khó xử.',
+        // 用途：塞菈麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Bạn đã Riichi. Quân nguy hiểm, tôi không để lọt một lá.',
         // 用途：塞菈麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Một ván ù tinh tươm, nhìn thật dễ chịu.',
         // 用途：塞菈麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -690,6 +780,12 @@ export default {
         calledPon: 'Dám chặn Pon bài tôi đánh, xem ra cậu cũng có nghề đấy.',
         // 用途：诺铎麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Gan lớn đấy, dám Kan thẳng quân tôi! Để tôi xem bài cậu!',
+        // 用途：诺铎麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Hừ, tự mở Kan lật Dora luôn, tay cậu giấu hàng nặng đấy!',
+        // 用途：诺铎麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Lại rút Bắc à? Vận cậu đỏ thật, đừng chỉ dựa vào may mắn.',
+        // 用途：诺铎麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Cậu Riichi à? Tới luôn, để tôi xem bài cậu đủ lửa chưa!',
         // 用途：诺铎麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Haha, thấy chưa? Bài dựng chuẩn chỉnh thế này cơ mà!',
         // 用途：诺铎麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -712,6 +808,12 @@ export default {
         calledPon: 'Cạch—bài mình vừa ra bị bạn Pon mất, mình ghi sổ đấy!',
         // 用途：薇珀麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Kan thẳng quân mình luôn à? Dora mới làm rủi ro gấp đôi!',
+        // 用途：薇珀麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Cạch—bạn tự mở Kan lật Dora, kèo ván này phình to ra rồi!',
+        // 用途：薇珀麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Ồ, lại rút thêm quân Bắc? Kho Dora nhà bạn dư dả quá nhỉ!',
+        // 用途：薇珀麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Bạn Riichi à? Muốn mình bắn ù trả hóa đơn thì còn lâu!',
         // 用途：薇珀麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Cạch—khoản điểm này về kho chuẩn từng con số!',
         // 用途：薇珀麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -732,6 +834,12 @@ export default {
         calledPon: 'Ơ, quân mình bị bạn Pon mất rồi... mình hơi rối nhịp.',
         // 用途：米昂麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Ái ngại quá, mình lại để bạn Kan thẳng... hồi hộp thật.',
+        // 用途：米昂麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Ơ, bạn tự mở Kan luôn rồi... lại thêm một Dora mới nữa.',
+        // 用途：米昂麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'À, bạn lại rút thêm quân Bắc, ván này chắc điểm cao lắm.',
+        // 用途：米昂麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Bạn chợt Riichi... mình phải kiểm nhanh quân an toàn.',
         // 用途：米昂麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Ơ, mình ù thật sao? Lòng bàn tay nóng ran luôn.',
         // 用途：米昂麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -754,6 +862,12 @@ export default {
         calledPon: 'Ủa? Bài mình vừa ra cậu đã Pon, cậu làm Yaku gì vậy?',
         // 用途：芙缇麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Oa, cậu Kan thẳng quân mình luôn! Dora mới ra gì nhỉ?',
+        // 用途：芙缇麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Oa, cậu tự mở Kan luôn! Bốc Lĩnh Thượng có ù được không?',
+        // 用途：芙缇麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Cậu lại rút Bắc làm Dora! Luật 3 người này thú vị ghê!',
+        // 用途：芙缇麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Cậu Riichi à? Mình vừa thủ an toàn vừa đoán cửa chờ cậu!',
         // 用途：芙缇麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Tuyệt vời! Phải ghi quy luật bài này vào sổ ngay!',
         // 用途：芙缇麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -774,6 +888,12 @@ export default {
         calledPon: 'Lạ thật, đôi trên tay bạn lại đợi trúng quân tôi để Pon.',
         // 用途：伊珞麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Bạn Kan thẳng quân tôi à? Tôi cần tính lại trọng số Dora.',
+        // 用途：伊珞麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Bạn tự mở Kan tăng Dora, xem ra bạn rất chắc tay bài.',
+        // 用途：伊珞麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Bạn lại rút thêm Bắc, điểm kỳ vọng tay bài tăng rõ rệt.',
+        // 用途：伊珞麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Bạn đã Riichi. Tôi sẽ theo vết bài bỏ suy ra cửa chờ bạn.',
         // 用途：伊珞麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Hừm, quả nhiên không lệch một ly so với suy luận.',
         // 用途：伊珞麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -796,6 +916,12 @@ export default {
         calledPon: 'Bài mình vừa ra đã bị bạn Pon, tay bạn giấu hàng xịn đấy!',
         // 用途：赛琳麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Ồ, lấy bài mình Kan thẳng luôn! Vụ làm ăn này lớn thật!',
+        // 用途：赛琳麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Ê, bạn im ỉm tự mở Kan luôn! Lật Dora mới là xôm tụ rồi!',
+        // 用途：赛琳麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Bạn rút Bắc liên tiếp, hàng trên tay chất lượng quá đấy!',
+        // 用途：赛琳麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Bạn công khai Riichi à? Sòng phẳng! Mình đâu để bạn dễ ù!',
         // 用途：赛琳麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Haha, sướng thật! Mẻ điểm này lời chắc nịch!',
         // 用途：赛琳麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -816,6 +942,12 @@ export default {
         calledPon: 'Ồ, vậy mà bị bạn chặn Pon mất, xem ra bạn tính từ trước.',
         // 用途：洛缇麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Bạn lấy quân tôi Kan thẳng, quả cân ván này nặng hẳn lên.',
+        // 用途：洛缇麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Chà, bạn tự gom đủ bốn quân mở Kan, hẳn đang nhắm bài lớn.',
+        // 用途：洛缇麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Lại thêm quân Bắc rút ra, khoản Dora này ngày càng lớn.',
+        // 用途：洛缇麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Bạn Riichi tự tin thế, tôi phải cân đo quân an toàn đã.',
         // 用途：洛缇麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Đa tạ nhé. Nói thật, ván bài này tôi nhắm từ sớm rồi.',
         // 用途：洛缇麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -838,6 +970,12 @@ export default {
         calledPon: 'Hứ, dám giật quân mình để Pon, mắt cậu cũng tinh đấy chứ!',
         // 用途：茜梨麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Gì cơ, cậu lấy bài mình Kan thẳng à? Cậu cố tình đấy hả!',
+        // 用途：茜梨麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Hứ, tự mở Kan thì hay lắm à? Lật Dora mới mình đâu có sợ!',
+        // 用途：茜梨麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Lại rút Bắc thêm Dora... sao vận may cứ thiên vị cậu thế!',
+        // 用途：茜梨麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Này, cậu dám Riichi trước mình! Mình đâu có bắn ù cho cậu!',
         // 用途：茜梨麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Hứ, thắng là đương nhiên mà? ...Mình đâu có vui!',
         // 用途：茜梨麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -858,6 +996,12 @@ export default {
         calledPon: 'Chắc bạn đợi quân tôi mãi rồi, cú Pon này thật chắc tay.',
         // 用途：奥林麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Bạn Kan thẳng quân tôi rồi. Từ giờ tôi sẽ cẩn trọng hơn.',
+        // 用途：奥林麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Bạn tự gom đủ bốn quân mở Kan rồi, ván này sắp nổi sóng.',
+        // 用途：奥林麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Bạn cầm nhiều gió Bắc thật, hôm nay vận may rất ưu ái bạn.',
+        // 用途：奥林麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Bạn đã Riichi chờ ù, tôi phải kiểm kỹ từng quân mình đánh.',
         // 用途：奥林麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'May mà kiên trì đợi tới phút chót. Tôi xin ván này.',
         // 用途：奥林麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -880,6 +1024,12 @@ export default {
         calledPon: 'Gì cơ! Quân ta bị ngươi Pon mất rồi? Kết giới hở mất!',
         // 用途：妮娅麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Ngươi dùng bài ta mở Kan! Ma lực Dora mới bạo phát!',
+        // 用途：妮娅麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Á! Ngươi tự giải ấn bốn quân mở Kan sao, ma lực mạnh thật!',
+        // 用途：妮娅麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Ngươi lại đánh thức ấn Bắc Phong! Hào quang Dora chói quá!',
+        // 用途：妮娅麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Ngươi dám niệm Riichi trước! Đừng mơ phá kết giới của ta!',
         // 用途：妮娅麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Huhu, chương cuối của định mệnh... Ơ, đừng khen nữa!',
         // 用途：妮娅麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -900,6 +1050,12 @@ export default {
         calledPon: 'Quân tôi vừa hạ bị bạn Pon mất, không ngờ bạn có sẵn đôi.',
         // 用途：赫曼麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Ừm, bạn Kan quân tôi à? Chú thỏ cũng hồi hộp thay tôi.',
+        // 用途：赫曼麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Oa, cú tự mở Kan của bạn gọn ghẽ quá, trông oai thật đấy.',
+        // 用途：赫曼麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Bạn lại rút Bắc, cứ như thắt thêm nơ sáng cho tay bài vậy.',
+        // 用途：赫曼麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Bạn Riichi rồi? Tôi phải thật nhẹ tay đặt quân an toàn.',
         // 用途：赫曼麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Tôi ù thật kìa! Chú thỏ trong túi áo cũng mừng lắm.',
         // 用途：赫曼麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -922,6 +1078,12 @@ export default {
         calledPon: 'Dám chặn Pon bài của Giám đốc! Rung chuông cảnh cáo bạn!',
         // 用途：蜜可麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Gì cơ! Bạn Kan thẳng bài mình à? Giám đốc đâu chịu thua!',
+        // 用途：蜜可麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Oa, bạn tự mở Kan lật Dora! Kèo ván này tăng giá kịch trần!',
+        // 用途：蜜可麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Lại rút Bắc tăng Han? Chuông của Giám đốc cũng ghen tị rồi!',
+        // 用途：蜜可麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Dám tranh Riichi trước Giám đốc! Thắng mình không dễ đâu!',
         // 用途：蜜可麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Cháy hàng! Ù ván này sướng hơn doanh thu cả khu phố!',
         // 用途：蜜可麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -942,6 +1104,12 @@ export default {
         calledPon: 'Bạn Pon quân tôi bỏ. Tôi phải định giá lại bài của bạn.',
         // 用途：克洛麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Bạn Kan thẳng bài tôi. Lật Dora mới khiến rủi ro tăng vọt.',
+        // 用途：克洛麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Bạn tự mở Kan thêm Dora. Biên độ lời lỗ đã phóng đại rồi.',
+        // 用途：克洛麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Lại rút Bắc tăng Han. Tôi đã cộng khoản này vào định giá.',
+        // 用途：克洛麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Bạn đã Riichi. Chuyển sang phòng thủ rủi ro thấp là tối ưu.',
         // 用途：克洛麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Ừm, khoản điểm thu về nằm trọn trong mô hình dự báo.',
         // 用途：克洛麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -964,6 +1132,12 @@ export default {
         calledPon: 'Quân bỏ đã bị Pon. Đã tăng nhẹ chỉ số cảnh báo bộ ba.',
         // 用途：穗序麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Cảnh báo: quân bỏ bị Kan mở. Đã nạp lại tham số Dora mới.',
+        // 用途：穗序麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Phát hiện tự mở Kan. Đã cập nhật Dora, nâng mức đe dọa.',
+        // 用途：穗序麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Ghi nhận thao tác Rút Bắc. Dự báo số Han đối thủ đã tăng.',
+        // 用途：穗序麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Nhận tín hiệu Riichi. Tự chuyển sang chế độ đánh an toàn.',
         // 用途：穗序麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Đạt điều kiện ù. Kết toán xong, mô-đun cảm xúc ghi nhận tốt.',
         // 用途：穗序麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -984,6 +1158,12 @@ export default {
         calledPon: 'Quân bỏ đã bị Pon. Thứ tự bốc thay đổi, nâng mức cảnh giới.',
         // 用途：衡尺麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Quân bỏ bị Kan mở. Kiểm định tăng Dora, chuyển chế độ thủ.',
+        // 用途：衡尺麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Phát hiện tự Kan. Đã lưu rủi ro Lĩnh Thượng và Dora mới.',
+        // 用途：衡尺麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Xác nhận Rút Bắc cộng Dora. Hiệu chỉnh mô hình điểm trần.',
+        // 用途：衡尺麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Xác nhận đối thủ Riichi. Đã bật bộ lọc chặn quân nguy hiểm.',
         // 用途：衡尺麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Kiểm định ù đạt chuẩn. Kết quả chẩn đoán... hài lòng.',
         // 用途：衡尺麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44

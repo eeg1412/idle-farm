@@ -303,13 +303,13 @@ export default {
     },
     commerceBuild: {
       // 用途：商业课建店询问句（商业女管理员蜜可）｜上限：全角 24
-      female: { ask: 'Klingeling! Bauen wir deinen ersten Laden?',
+      female: { ask: 'Klingeling! Der 「Rohstoffmarkt」 kann starten – bauen wir ihn?',
         // 用途：商业课建店引导句（蜜可）｜上限：全角 24
-        lead: 'Komm mit zu 「Handel」, wir suchen einen aus!' },
+        lead: 'Komm mit zu 「Handel」, wir eröffnen den 「Rohstoffmarkt」!' },
       // 用途：商业课建店询问句（商业男管理员克洛）｜上限：全角 24
-      male: { ask: 'Bereit für den ersten Laden? Soll ich dich führen?',
+      male: { ask: 'Wir können den 「Rohstoffmarkt」 bauen. Soll ich dich führen?',
         // 用途：商业课建店引导句（克洛）｜上限：全角 24
-        lead: 'Schauen wir unter 「Handel」 die Läden durch.' },
+        lead: 'Folge mir zu 「Handel」, wir bauen zuerst den 「Rohstoffmarkt」.' },
       // 用途：商业课建店询问句（夜班机器人）｜上限：全角 24
       robot: { ask: 'Ladenbau verfügbar. Bauanleitung laden?',
         // 用途：商业课建店引导句（夜班机器人）｜上限：全角 24

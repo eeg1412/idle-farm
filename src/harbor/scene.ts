@@ -611,7 +611,7 @@ export class Harbor {
  private stockRatioFor(kind:string,world=this.worldRef):number|undefined{
   if(!isShopKind(kind))return undefined
   const level=world?.commerce?.shops?.[kind]?.storageLevel??0
-  const capacity=shopStorageCapacity(level)
+  const capacity=shopStorageCapacity(level,kind)
   if(capacity<=0n)return 0
   const total=shopTotalStock(world,kind)
   if(total<=0n)return 0

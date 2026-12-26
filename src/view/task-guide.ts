@@ -9,7 +9,7 @@ import {
   shopTotalStock,
 } from '../game/commerce.ts';
 import { countDecorations, decorationQuote } from '../game/decoration-economy.ts';
-import { itemsForShop, shopKinds, shopStorageCapacity } from '../game/shop-catalog.ts';
+import { COMMERCE_TUTORIAL_SHOP_KIND, itemsForShop, shopKinds, shopStorageCapacity } from '../game/shop-catalog.ts';
 import { nearestEmptyPlot } from '../game/production-lines.ts';
 import { orderGuideTarget, playGuideTarget } from '../game/play-guides.ts';
 import { t } from '../i18n/index.ts';
@@ -347,7 +347,7 @@ const drawReady = (world) => Boolean(qualityDrawOffer(world, 'single')?.affordab
 function commerceShopCanRestock(world, kind) {
   if (!isShopPlaced(world, kind)) return false;
   const level = world?.commerce?.shops?.[kind]?.storageLevel ?? 0;
-  const capacity = shopStorageCapacity(level);
+  const capacity = shopStorageCapacity(level, kind);
   if (shopTotalStock(world, kind) >= capacity) return false;
   return itemsForShop(kind).some((id) => availableToStockShop(world, id) > 0n);
 }
@@ -358,6 +358,7 @@ function affordableUnbuiltShop(world) {
   const affordable = shopKinds.filter((kind) => !isShopPlaced(world, kind)
     && shells >= decorationQuote(world, kind, null, counts).cost);
   if (!affordable.length) return null;
+  if (affordable.includes(COMMERCE_TUTORIAL_SHOP_KIND)) return COMMERCE_TUTORIAL_SHOP_KIND;
   return affordable.find((kind) => itemsForShop(kind).some((id) => availableToStockShop(world, id) > 0n))
     ?? affordable[0];
 }

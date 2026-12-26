@@ -303,13 +303,13 @@ export default {
     },
     commerceBuild: {
       // 用途：商业课建店询问句（商业女管理员蜜可）｜上限：全角 24
-      female: { ask: 'Dring-dring ! On ouvre ta première boutique ?',
+      female: { ask: 'Dring-dring ! On peut ouvrir le 「Marché brut」, je t’aide ?',
         // 用途：商业课建店引导句（蜜可）｜上限：全角 24
-        lead: 'Viens dans 「Commerce」, on choisit une boutique !' },
+        lead: 'Viens vite dans 「Commerce」, on lance le 「Marché brut」 !' },
       // 用途：商业课建店询问句（商业男管理员克洛）｜上限：全角 24
-      male: { ask: 'Tu veux ouvrir ta première boutique ? Je te guide ?',
+      male: { ask: 'Le manoir est prêt. Je t’aide à bâtir le 「Marché brut」 ?',
         // 用途：商业课建店引导句（克洛）｜上限：全角 24
-        lead: 'Allons dans 「Commerce」 passer les boutiques en revue.' },
+        lead: 'Suis-moi dans 「Commerce」, on installe le 「Marché brut」.' },
       // 用途：商业课建店询问句（夜班机器人）｜上限：全角 24
       robot: { ask: 'Construction de boutique prête. Charger le guide ?',
         // 用途：商业课建店引导句（夜班机器人）｜上限：全角 24

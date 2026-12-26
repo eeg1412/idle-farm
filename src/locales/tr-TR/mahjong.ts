@@ -376,6 +376,12 @@ export default {
         calledPon: 'Bunu Pon mu yaptın? Sıramı baştan kurmalıyım.',
         // 用途：露斐麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Bununla direkt Kan mı?! Yeni Dora’ya dikkat!',
+        // 用途：露斐麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Kendi elinden Kan açtın! Masa bir anda gerildi!',
+        // 用途：露斐麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Yine Kita ile Dora ekledin, şansın imrendiriyor.',
+        // 用途：露斐麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi mi? Önce güvenli taşlarımı sıraya koyayım.',
         // 用途：露斐麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Adım adım kazandım, bugün şansım tıkırında!',
         // 用途：露斐麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -396,6 +402,12 @@ export default {
         calledPon: 'Attığım taşı Pon yaptın, planım biraz şaştı.',
         // 用途：维诺麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Attığım taşla Kan açtın. Savunmamı yenilemeliyim.',
+        // 用途：维诺麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Kan açıp yeni Dora çıkardın, belirsizlik arttı.',
+        // 用途：维诺麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Kita ile bir Han daha geldi, puanını not alayım.',
+        // 用途：维诺麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi ilan ettin. Her taşımı tek tek tartmalıyım.',
         // 用途：维诺麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Tam planladığım gibi gelişti. Bu eli kazandım.',
         // 用途：维诺麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -418,6 +430,12 @@ export default {
         calledPon: 'Demek çiftini tutup bu taşla Pon bekliyordun?',
         // 用途：瑟菈麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Taşımla direkt Kan açtın, artık dikkatli olmalıyım.',
+        // 用途：瑟菈麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Kendi elinden Kan açtın, oyunun ağırlığı arttı.',
+        // 用途：瑟菈麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Yine Kita yaptın, bugün tüm şans senden yana.',
+        // 用途：瑟菈麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Hemen Riichi mi? Sakinleşip dikkatle seçeyim.',
         // 用途：瑟菈麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Elinize sağlık, bu elden ben de çok memnun kaldım.',
         // 用途：瑟菈麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -438,6 +456,12 @@ export default {
         calledPon: 'Hey, taşıma göz koymuşsun! Şipşak Pon yaptın!',
         // 用途：斐洛麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Yok artık, taşımla direkt Kan! Rinshan olmasın!',
+        // 用途：斐洛麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Vay, kendin Kan açtın! Yeni Dora oyunu kızıştırdı!',
+        // 用途：斐洛麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Bir Kita daha! Dora’ların benden bile coşkulu!',
+        // 用途：斐洛麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi ha? Bakalım hangimiz önce kazanacak!',
         // 用途：斐洛麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Harika! Bu el tutar demiştim, değil mi?',
         // 用途：斐洛麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -460,6 +484,12 @@ export default {
         calledPon: 'Ha? Taşım yere değer değmez Pon mu yaptın!',
         // 用途：米绒麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Vaaay, taşımla Kan açtın! Kuzucuk bile ürktü!',
+        // 用途：米绒麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Vay, dörtleyip Kan açtın! Yeni Dora geliyor!',
+        // 用途：米绒麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Yine mi Kita yaptın? Dora’ların durmadan artıyor!',
+        // 用途：米绒麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Olamaz, ilk sen Riichi yaptın! Güvenli taş lazım!',
         // 用途：米绒麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Hihi, kazandım! Kuzucuk bile seviniyor!',
         // 用途：米绒麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -480,6 +510,12 @@ export default {
         calledPon: 'Elinde çift varmış, taşımla tam Pon yaptın.',
         // 用途：塔珀麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Öylesine attığım taşla Kan açtın, dikkat edeyim.',
+        // 用途：塔珀麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Vay, kendin Kan açtın, bu el giderek şenleniyor.',
+        // 用途：塔珀麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Bir Kita daha geldi, bugün elin pek uğurluymuş.',
+        // 用途：塔珀麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Önce sen Riichi yaptın ha? Sağlam bir taş seçeyim.',
         // 用途：塔珀麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Haha, gerçekten geldi! Bugün elim uğurluymuş.',
         // 用途：塔珀麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -502,6 +538,12 @@ export default {
         calledPon: 'Attığım taşla Pon yaptın, bir an dalmışım.',
         // 用途：莉芙麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Taşımla direkt Kan açtın, yeni Dora beni gerdi.',
+        // 用途：莉芙麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Dörtleyip Kan açtın, masa bir anda sessizleşti.',
+        // 用途：莉芙麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Yine Kita yaptın, taze filiz gibi Dora artıyor.',
+        // 用途：莉芙麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi yaptın... Masaya dikkatle bakmalıyım.',
         // 用途：莉芙麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Sabırla bekleyip kazanmak insana huzur veriyor.',
         // 用途：莉芙麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -522,6 +564,12 @@ export default {
         calledPon: 'İyi taşımı bedava Pon yaptın, sıkı tutmalıyım.',
         // 用途：芮可麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Taşımla Kan mı açtın?! Yeni Dora insaflı çıksın!',
+        // 用途：芮可麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Kendin Kan açıp Dora çevirdin, fark büyüyecek!',
+        // 用途：芮可麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Yine Kita ile Dora! Bütün şans sana mı aktı?',
+        // 用途：芮可麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi ha? Puanım kıymetli, benden alamazsın!',
         // 用途：芮可麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Hesaplı oynamak boşa gitmedi, bu el benim!',
         // 用途：芮可麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -544,6 +592,12 @@ export default {
         calledPon: '...Taşımla Pon yaptın. Dikkat etmeliyim.',
         // 用途：诺珥麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: '...Taşımla Kan açtın. Bu el tehlikeli oldu.',
+        // 用途：诺珥麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: '...Kan açtın. Yeni Dora’ya dikkat edeceğim.',
+        // 用途：诺珥麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: '...Bir Kita daha. Dora sayın iyice arttı.',
+        // 用途：诺珥麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: '...Riichi yaptın. Güvenli taş seçeceğim.',
         // 用途：诺珥麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: '...Çektim. Bu el benim.',
         // 用途：诺珥麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -564,6 +618,12 @@ export default {
         calledPon: 'Taşımı Pon yaptın. Masayı daha sıkı izlemeliyim.',
         // 用途：赛穆麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Taşımla direkt Kan açtın. Oyun sertleşiyor.',
+        // 用途：赛穆麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Kan açıp yeni Dora çıkardın. Risk seviyesi arttı.',
+        // 用途：赛穆麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Kita Dora eklendi. Bu elin değeri hafife alınmaz.',
+        // 用途：赛穆麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi yaptın. Savunmaya geçip güvenli taş ararım.',
         // 用途：赛穆麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Sağlam oyun karşılığını verir. Bu eli aldım.',
         // 用途：赛穆麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -586,6 +646,12 @@ export default {
         calledPon: 'Taşımı yarı yolda Pon yaptın! Elin çabukmuş!',
         // 用途：缇澜麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Taşımla direkt Kan mı! Bu meydan okumaya varım!',
+        // 用途：缇澜麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Hey, kendin Kan açtın! Büyük bir iş peşindesin!',
+        // 用途：缇澜麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Yine mi Kita? Birkaç Dora beni hiç korkutmaz!',
+        // 用途：缇澜麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi mi? Geri adım atmam, kafa kafaya kapışalım!',
         // 用途：缇澜麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Oh be! Dolu bir ağ çekmekten bile keyifli!',
         // 用途：缇澜麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -606,6 +672,12 @@ export default {
         calledPon: 'Elimden çıkar çıkmaz Pon yaptın, gözün keskin!',
         // 用途：泊恩麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Oho, taşımla direkt Kan! Bir de Rinshan yapma!',
+        // 用途：泊恩麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Vay, sessizce Kan açtın! Büyük dalga mı geliyor?',
+        // 用途：泊恩麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Kita üstüne Kita, bugün rüzgâr hep senden yana!',
+        // 用途：泊恩麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi ha! Kayalıklara körlemesine dalmam artık!',
         // 用途：泊恩麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Haha, eyvallah! Ne rahat bir eldi öyle!',
         // 用途：泊恩麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -628,6 +700,12 @@ export default {
         calledPon: 'Hey, anında kapıp Pon yaptın! Tempon iyiymiş!',
         // 用途：芮塔麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Taşımla direkt Kan ha! Ben de hızlanmalıyım!',
+        // 用途：芮塔麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Vay, kendin Kan açıp Dora çevirdin, elin sağlam!',
+        // 用途：芮塔麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Bir Kita daha, Dora’ları ne çabuk topladın!',
+        // 用途：芮塔麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Hemen Riichi ha? Ben de hızlanırım, oyalanmak yok!',
         // 用途：芮塔麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Temiz ve hızlı! Bir çırpıda eli kapattım!',
         // 用途：芮塔麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -648,6 +726,12 @@ export default {
         calledPon: 'Çiftin hazırmış, Pon yaptın. Biraz acele ettim.',
         // 用途：柯斐麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Taşımla direkt Kan açtın, sakin kalmalıyım.',
+        // 用途：柯斐麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Sağlam bir Kan açtın, elini özenle kurmuşsun.',
+        // 用途：柯斐麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Bir Kita daha yaptın, bu elin yükü ağır olacak.',
+        // 用途：柯斐麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Önce Riichi yaptın, durulup güvenli taş seçeyim.',
         // 用途：柯斐麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Temeli sağlam atınca kazanç kendiliğinden gelir.',
         // 用途：柯斐麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -670,6 +754,12 @@ export default {
         calledPon: 'Attığım taşı Pon yaptın, tüm ritmim bozuldu.',
         // 用途：塞菈麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Taşımla direkt Kan... Savunmayı sıkı tutmalıyım.',
+        // 用途：塞菈麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Kendin Kan açıp Dora çevirdin, masa iyice gerildi.',
+        // 用途：塞菈麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Yine Kita. Dora’lar yükseldikçe iş çetinleşiyor.',
+        // 用途：塞菈麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi dedin. Tek bir riskli taş bile atmam.',
         // 用途：塞菈麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Pürüzsüz, düzenli bir el. Bakması bile ferah.',
         // 用途：塞菈麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -690,6 +780,12 @@ export default {
         calledPon: 'Taşımı Pon yaptın, elinde iş varmış demek.',
         // 用途：诺铎麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'İyi cesaret, taşımla Kan açtın! Görelim bakalım!',
+        // 用途：诺铎麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Hıh, kendin Kan açtın! Elinde sıkı bir şey var!',
+        // 用途：诺铎麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Yine mi Kita? Şansın iyi ama sırf şansa güvenme.',
+        // 用途：诺铎麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi mi? Gel bakalım, elinin kıvamını görelim!',
         // 用途：诺铎麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Haha, gördün mü? Sağlam el böyle kurulur!',
         // 用途：诺铎麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -712,6 +808,12 @@ export default {
         calledPon: 'Tık— taşımı anında Pon yaptın, hesaba yazdım!',
         // 用途：薇珀麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Bununla Kan mı?! Yeni Dora riski ikiye katladı!',
+        // 用途：薇珀麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Tık— kendin Kan açtın, bu elin hesabı kabardı!',
+        // 用途：薇珀麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Vay, bir Kita daha? Dora stoğun epey dolgun!',
+        // 用途：薇珀麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi mi? Bu hesabı bana ödeteceğini sanma!',
         // 用途：薇珀麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Tık— bu puan girişi hesaba tam oturdu!',
         // 用途：薇珀麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -732,6 +834,12 @@ export default {
         calledPon: 'Aa, taşımla Pon yaptın... Sıram biraz karıştı.',
         // 用途：米昂麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Eyvah, sana direkt Kan verdim... Çok gerildim.',
+        // 用途：米昂麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Aa, kendin Kan açtın... Bir Dora daha eklendi.',
+        // 用途：米昂麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Şey, yine Kita yaptın, bu el epey puanlı olacak.',
+        // 用途：米昂麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Aniden Riichi dedin... Güvenli taşları sayayım.',
         // 用途：米昂麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Aa, gerçekten kazandım mı? Ellerim ısındı.',
         // 用途：米昂麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -754,6 +862,12 @@ export default {
         calledPon: 'Ha? Hemen Pon yaptın, hangi Yaku’yu kuruyorsun?',
         // 用途：芙缇麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Vay, taşımla Kan açtın! Yeni Dora ne çıkacak?',
+        // 用途：芙缇麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Vay, kendin Kan açtın! Acaba Rinshan gelir mi?',
+        // 用途：芙缇麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Yine Kita! Üç kişilik bu kural ne ilginçmiş!',
+        // 用途：芙缇麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi ha? Güvenli atıp bekleyişini çözeceğim!',
         // 用途：芙缇麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Müthiş! Bu elin düzenini defterime yazmalıyım!',
         // 用途：芙缇麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -774,6 +888,12 @@ export default {
         calledPon: 'Tuhaf, elindeki çift tam taşımla Pon oldu.',
         // 用途：伊珞麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Taşımla Kan mı? Dora hesabını yeniden yapmalıyım.',
+        // 用途：伊珞麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Kan açıp Dora ekledin; eline epey güveniyorsun.',
+        // 用途：伊珞麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Bir Kita daha. Elin beklenen puanı epey yükseldi.',
+        // 用途：伊珞麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi dedin. Atışlarından bekleyişini çıkarayım.',
         // 用途：伊珞麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Heh, tam çıkarsamamla birebir örtüştü.',
         // 用途：伊珞麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -796,6 +916,12 @@ export default {
         calledPon: 'Atar atmaz Pon yaptın, elinde iyi mal saklı!',
         // 用途：赛琳麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Vay, taşımla direkt Kan! Bu işin hesabı büyük!',
+        // 用途：赛琳麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Hey, kendin Kan açtın! Yeni Dora ortalığı ısıttı!',
+        // 用途：赛琳麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Kita üstüne Kita, elindeki mal iyice değerlendi!',
+        // 用途：赛琳麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Açıkça Riichi dedin ha? Sana kolay galibiyet yok!',
         // 用途：赛琳麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Haha, ne güzel! Helalinden kâr cebe girdi!',
         // 用途：赛琳麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -816,6 +942,12 @@ export default {
         calledPon: 'Taşımı kapıp Pon yaptın, bir hesabın varmış.',
         // 用途：洛缇麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Taşımla direkt Kan açtın, terazi iyice ağırlaştı.',
+        // 用途：洛缇麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Heh, kendin Kan açtın, gözün büyük elde anlaşılan.',
+        // 用途：洛缇麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Bir Kita daha indi, Dora hesabı iyice kabarıyor.',
+        // 用途：洛缇麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Önce Riichi yaptın, güvenli taşları iyi tartayım.',
         // 用途：洛缇麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Teşekkürler, açıkçası bu eli baştan gözüme kestirmiştim.',
         // 用途：洛缇麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -838,6 +970,12 @@ export default {
         calledPon: 'Taşımı kapıp Pon mu yaptın? Gözün de keskinmiş!',
         // 用途：茜梨麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Ne, taşımla direkt Kan mı?! Kasıtlı yapıyorsun!',
+        // 用途：茜梨麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Hıh, Kan açtın da ne oldu? Yeni Dora’dan korkmam!',
+        // 用途：茜梨麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Yine mi Kita... Şans niye hep senden yana oluyor!',
+        // 用途：茜梨麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Hey, benden önce Riichi mi?! Sana Ron vermem!',
         // 用途：茜梨麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Hıh, kazanmam normal! ...Hiç de sevinmedim!',
         // 用途：茜梨麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -858,6 +996,12 @@ export default {
         calledPon: 'Bu taşı bekliyordun belli, temiz Pon yaptın.',
         // 用途：奥林麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Taşımla direkt Kan açtın, daha temkinli olacağım.',
+        // 用途：奥林麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Kendi elinden Kan açtın, bu elde rüzgâr değişecek.',
+        // 用途：奥林麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Elinde bayağı Kita varmış, bugün şansın açık.',
+        // 用途：奥林麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi yaptın, artık her taşımı özenle seçeceğim.',
         // 用途：奥林麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'İyi ki sonuna kadar sabrettim. Bu eli alıyorum.',
         // 用途：奥林麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -880,6 +1024,12 @@ export default {
         calledPon: 'Ne?! Taşımı Pon mu yaptın? Kalkanım delindi!',
         // 用途：妮娅麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Taşımla Kan mı?! Yeni Dora’nın büyüsü taştı!',
+        // 用途：妮娅麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Vay! Kendi gücünle Kan mührünü kırdın, ne büyü!',
+        // 用途：妮娅麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Yine Kita mührü mü? Dora halesi gözümü alıyor!',
+        // 用途：妮娅麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Önce sen Riichi okudun! Kalkanımı aşamayacaksın!',
         // 用途：妮娅麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Huhu, kader böyle emretti... Hey, övüp durma!',
         // 用途：妮娅麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -900,6 +1050,12 @@ export default {
         calledPon: 'Attığım taşı Pon yaptın, çiftini hiç sezemedim.',
         // 用途：赫曼麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Taşımla direkt Kan mı? Tavşancık bile gerildi.',
+        // 用途：赫曼麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Vay, ne temiz bir Kan oldu, doğrusu çok havalı.',
+        // 用途：赫曼麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Yine Kita yaptın, eline süslü kurdele takmış gibi.',
+        // 用途：赫曼麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi mi? Güvenli taşımı nazikçe koymalıyım.',
         // 用途：赫曼麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Kazandım! Cebimdeki tavşancık da seviniyordur.',
         // 用途：赫曼麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -922,6 +1078,12 @@ export default {
         calledPon: 'Müdürün taşını Pon mu yaptın?! Çıngıraklı uyarı!',
         // 用途：蜜可麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Ne?! Taşımla direkt Kan mı? Müdür asla pes etmez!',
+        // 用途：蜜可麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Kendin Kan açtın! Bu elin piyasası tavan yaptı!',
+        // 用途：蜜可麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Yine mi Kita? Müdürün çıngırağı kıskanıp çalacak!',
+        // 用途：蜜可麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Müdürden önce Riichi ha?! Beni yenmek kolay değil!',
         // 用途：蜜可麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Yok sattı! Bütün çarşıyı boşaltmaktan bile harika!',
         // 用途：蜜可麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -942,6 +1104,12 @@ export default {
         calledPon: 'Taşımı Pon yaptın. El değerini yeniden ölçmeliyim.',
         // 用途：克洛麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Taşımla Kan açtın. Yeni Dora’yla risk fırladı.',
+        // 用途：克洛麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Kan açıp Dora ekledin, getiri oynaklığı yükseldi.',
+        // 用途：克洛麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Bir Kita daha; bu ek primi değerlememe ekledim.',
+        // 用途：克洛麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi dedin. Artık düşük riskli savunma en iyisi.',
         // 用途：克洛麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Hmm, bu puan girişi tam modelimin içinde kaldı.',
         // 用途：克洛麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -964,6 +1132,12 @@ export default {
         calledPon: 'Taş Pon ile alındı. Üçlü tehdit puanı artırıldı.',
         // 用途：穗序麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Uyarı: Atılan taşta Kan. Yeni Dora verisi yüklendi.',
+        // 用途：穗序麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Rakip Kan saptandı. Dora güncellendi; tehdit arttı.',
+        // 用途：穗序麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Kita kaydedildi. Hedef elin Han beklentisi arttı.',
+        // 用途：穗序麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi alındı. Güvenli atış öncelik moduna geçildi.',
         // 用途：穗序麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Kazanma koşulu sağlandı. Duygu modülü memnuniyet kaydetti.',
         // 用途：穗序麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -984,6 +1158,12 @@ export default {
         calledPon: 'Pon algılandı. Çekiş sırası değişti; alarm yükseltildi.',
         // 用途：衡尺麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         calledKan: 'Açık Kan algılandı. Dora kontrolü aktif; savunma modu.',
+        // 用途：衡尺麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Rakip Kan algılandı. Rinshan ve Dora riski işlendi.',
+        // 用途：衡尺麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Kita onaylandı. Rakip puan tavanı yeniden ayarlandı.',
+        // 用途：衡尺麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Rakip Riichi onaylandı. Riskli atış filtresi etkin.',
         // 用途：衡尺麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         win: 'Kazanma doğrulandı. İç tanı sonucu: memnun.',
         // 用途：衡尺麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44

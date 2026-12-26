@@ -15,6 +15,9 @@
  * render(stage | { container }): sets lastObjectRendered (before the visible check, as pixi.js), turns
  * the container into the render group root, runs updateRenderGroup() and collectRenderables() into the
  * batch collector and draws with a full clear (color, depth, stencil) to the background color.
+ * Between collecting and drawing, every collected SceneSource that is dirty or has no GL texture (first use,
+ * context restored) is rendered by three.js into its own render targets; three.resetState() then restores
+ * the state GlBatchRenderer.draw() expects. Frames without such a source skip this step.
  * While the context is lost only the CPU scene update runs (hit testing stays current); nothing is
  * collected or drawn. On 'webglcontextrestored' (after three.js' own handler re-created its state) it
  * calls canvasText.contextChange(), BufferImageSource.prepareContextRestore() and rebuilds the batch
@@ -35,6 +38,7 @@ import { Color } from '../color/Color.ts'
 import { canvasText } from '../text/CanvasTextSystem.ts'
 import { EventSystem } from '../events/EventSystem.ts'
 import { GlBatchRenderer } from './GlBatchRenderer.ts'
+import { SceneSource } from './SceneSource.ts'
 
 /** pixi.js RendererType (TypeScript enum layout). */
 export const RendererType = {
@@ -191,6 +195,8 @@ export class Renderer extends EventEmitter {
   _gcNow = 0
   _gcLastDraw = 0
   _gcSources = new Set<TextureSource>()
+  /** SceneSources collected in this frame that must be rendered before the batch is drawn. */
+  _pendingScenes = new Set<SceneSource>()
 
   constructor() {
     super()
@@ -280,9 +286,11 @@ export class Renderer extends EventEmitter {
     const now = this._gcNow = performance.now()
     const collector = this.batch.collector
     collector.roundPixels = this._roundPixels
+    this._pendingScenes.clear()
     collector.begin()
     container.collectRenderables(collector)
     collector.finish()
+    if (this._pendingScenes.size) this._renderScenes()
     const source = this.view.source
     const group = container.renderGroup
     let clearColor: ArrayLike<number> | null = null
@@ -306,8 +314,18 @@ export class Renderer extends EventEmitter {
     }
   }
 
+  _renderScenes() {
+    try {
+      for (const source of this._pendingScenes) source._render(this.three)
+    } finally {
+      this._pendingScenes.clear()
+      this.three.resetState()
+    }
+  }
+
   _resolveTexture(source: TextureSource): THREE.Texture | null {
     const texture = source.getThreeTexture()
+    if (texture && source instanceof SceneSource && source._needsRender(this.three)) this._pendingScenes.add(source)
     if (texture && source.autoGarbageCollect) {
       const tracked = source as any
       if (tracked._glUiLastUsed === undefined || tracked._glUiLastUsed === -1) {

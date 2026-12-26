@@ -237,7 +237,6 @@ export function createManorProfileModal({
   let stage3DAppearanceKey: string | undefined;
   let stage3DSize: { w: number; h: number } | undefined;
   let stage3DLastRenderAt = 0;
-  let stage3DHasRendered = false;
   let rotating3D: { pointerId: number; lastX: number } | null = null;
   let stage3DVisibleInDraw = false;
 
@@ -304,7 +303,6 @@ export function createManorProfileModal({
     stage3DAppearanceKey = undefined;
     stage3DSize = undefined;
     stage3DLastRenderAt = 0;
-    stage3DHasRendered = false;
     rotating3D = null;
   }
 
@@ -469,11 +467,17 @@ export function createManorProfileModal({
       stage3D = factory();
       stage3DAppearanceKey = undefined;
       stage3DSize = undefined;
-      stage3DHasRendered = false;
       return stage3D;
     } catch {
       return undefined;
     }
+  }
+
+  /** Poses the figure for the next UI frame, which draws it once however often this runs. */
+  function renderStage3D(now: number) {
+    if (!stage3D?.renderNow()) return;
+    stage3DLastRenderAt = now;
+    markDirty();
   }
 
   function syncStage3D(boxW: number, boxH: number): ManorOwnerStage | undefined {
@@ -489,24 +493,19 @@ export function createManorProfileModal({
       targetW = Math.max(64, Math.round(targetW * k));
       targetH = Math.max(64, Math.round(targetH * k));
     }
+    let changed = false;
     if (!stage3DSize || stage3DSize.w !== targetW || stage3DSize.h !== targetH) {
       s.setSize(targetW, targetH);
       stage3DSize = { w: targetW, h: targetH };
-      stage3DHasRendered = false;
+      changed = true;
     }
     const key = manorAppearanceKey(draftAppearance, expression);
     if (stage3DAppearanceKey !== key) {
       s.setAppearance({ ...draftAppearance }, expression);
       stage3DAppearanceKey = key;
-      stage3DHasRendered = false;
+      changed = true;
     }
-    if (!stage3DHasRendered) {
-      if (s.renderNow()) {
-        stage3DHasRendered = true;
-        stage3DLastRenderAt = performance.now();
-        markDirty();
-      }
-    }
+    if (changed) renderStage3D(performance.now());
     return s;
   }
 
@@ -2772,11 +2771,7 @@ export function createManorProfileModal({
       rotating3D.lastX = p.x;
       if (stage3D && dx !== 0) {
         stage3D.setYaw(stage3D.getYaw() + dx * 0.012);
-        if (stage3D.renderNow()) {
-          stage3DHasRendered = true;
-          stage3DLastRenderAt = performance.now();
-          markDirty();
-        }
+        renderStage3D(performance.now());
       }
       return;
     }
@@ -3090,12 +3085,8 @@ export function createManorProfileModal({
             draw();
             return;
           }
-        } else if (!stage3DHasRendered || now - stage3DLastRenderAt >= STAGE_3D_IDLE_INTERVAL_MS) {
-          if (stage3D.renderNow()) {
-            stage3DHasRendered = true;
-            stage3DLastRenderAt = now;
-            markDirty();
-          }
+        } else if (now - stage3DLastRenderAt >= STAGE_3D_IDLE_INTERVAL_MS) {
+          renderStage3D(now);
         }
       }
     },
