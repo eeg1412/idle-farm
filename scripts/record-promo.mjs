@@ -22,6 +22,7 @@ Options:
   --bitrate <bps>       MediaRecorder video bitrate in bps (default: 24000000)
   --locale <code>       Game locale (default: zh-CN)
   --audio <on|off>      Capture in-game Web Audio (default: off)
+  --ui <off|bubbles|on> Game UI visibility in video (default: off)
   --dev-ui <off|on>     Enable __DEV_TEST_MODE__ UI controls (default: off)
   --allow-sw            Allow SwiftShader/software WebGL fallback (default: false)
   --ffmpeg <path>       Explicit ffmpeg executable path
@@ -44,6 +45,7 @@ const { values: options, positionals } = parseArgs({
     bitrate: { type: 'string', default: '24000000' },
     locale: { type: 'string', default: 'zh-CN' },
     audio: { type: 'string', default: 'off' },
+    ui: { type: 'string', default: 'off' },
     'dev-ui': { type: 'string', default: 'off' },
     'allow-sw': { type: 'boolean', default: false },
     ffmpeg: { type: 'string' },
@@ -87,12 +89,16 @@ if (!Number.isInteger(bitrate) || bitrate < 100_000) {
 if (options.audio !== 'on' && options.audio !== 'off') {
   throw new Error(`Invalid --audio "${options.audio}". Expected "on" or "off".`)
 }
+if (options.ui !== 'off' && options.ui !== 'bubbles' && options.ui !== 'on') {
+  throw new Error(`Invalid --ui "${options.ui}". Expected "off", "bubbles" or "on".`)
+}
 if (options['dev-ui'] !== 'on' && options['dev-ui'] !== 'off') {
   throw new Error(`Invalid --dev-ui "${options['dev-ui']}". Expected "on" or "off".`)
 }
 
 const locale = options.locale
 const audio = options.audio
+const uiMode = options.ui
 const devUi = options['dev-ui'] === 'on'
 const allowSw = options['allow-sw']
 const overwrite = options.overwrite
@@ -682,7 +688,7 @@ try {
       `Hardware GPU WebGL2 renderer required, got "${backend}". Pass --allow-sw to allow software rendering.`,
     )
   }
-  console.log(`[promo] tag=${tag} size=${size.width}x${size.height}@${fps}fps gpu="${backend}"`)
+  console.log(`[promo] tag=${tag} size=${size.width}x${size.height}@${fps}fps ui=${uiMode} gpu="${backend}"`)
 
   const command = ['node', 'scripts/record-promo.mjs', ...process.argv.slice(2)].join(' ')
   const { director, writeManifest } = createDirector({
@@ -696,6 +702,7 @@ try {
     bitrate,
     locale,
     audio,
+    uiMode,
     devUi,
     tag,
     outputDir,

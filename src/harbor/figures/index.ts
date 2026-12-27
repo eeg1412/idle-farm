@@ -1,6 +1,7 @@
 import type { TownSite } from '../addresses'
 import { farmProfiles } from '../../../assets/source/art/estate-managers/profiles-farm.mjs'
 import { townProfiles } from '../../../assets/source/art/estate-managers/profiles-town.mjs'
+import { FIGURE_IRIS_COLORS, ROBOT_MALE_BROW_COLOR } from './eye-colors'
 import { mould, type Figure } from './parts'
 import tasksFemale from './tasks-female'
 import tasksMale from './tasks-male'
@@ -53,7 +54,9 @@ const figures={
   robot:[robotFemale,robotMale],
 } satisfies Record<Role,[Build,Build]>
 
-// Preserve the original face print and idle/glance phases.
+const irisColors=FIGURE_IRIS_COLORS satisfies Record<`${Role}-${'female'|'male'}`,number>
+
+// Preserve idle/glance phases and apply portrait iris colors.
 const profiles=[...farmProfiles,...townProfiles]
 export function figure(id:string,female:boolean){
   const role=id==='operations'?'estate':id
@@ -61,24 +64,30 @@ export function figure(id:string,female:boolean){
   if(role==='robot')return {
     name,
     phase:(profiles.length+(female?0:1))*2.39996,
-    parts:mould(figures.robot[female?0:1],female,female?undefined:0x8f8690),
+    parts:mould(figures.robot[female?0:1],female,female?undefined:ROBOT_MALE_BROW_COLOR,{iris:irisColors[female?'robot-female':'robot-male']}),
   }
   if(role==='commerce')return {
     name,
     phase:(profiles.length+2+(female?0:1))*2.39996,
-    parts:mould(figures.commerce[female?0:1],female,female?0xc95e7b:0x6f777c),
+    parts:mould(figures.commerce[female?0:1],female,female?0xc95e7b:0x6f777c,{iris:irisColors[female?'commerce-female':'commerce-male']}),
   }
   if(role==='construction')return {
     name,
     phase:(profiles.length+4+(female?0:1))*2.39996,
-    parts:mould(figures.construction[female?0:1],female,female?0x222c44:0x5c3626),
+    parts:mould(figures.construction[female?0:1],female,female?0x222c44:0x5c3626,{iris:irisColors[female?'construction-female':'construction-male']}),
   }
   const index=profiles.findIndex(p=>p.id===name)
   if(index<0)throw new RangeError(`Unknown harbor role: ${id}`)
   const profile=profiles[index]
+  const figureRole=role as Role
   return {
     name,
     phase:index*2.39996,
-    parts:mould(figures[role as Role][female?0:1],female,'brow' in profile&&profile.brow?profile.hair:undefined),
+    parts:mould(
+      figures[figureRole][female?0:1],
+      female,
+      'brow' in profile&&profile.brow?profile.hair:undefined,
+      {iris:irisColors[`${figureRole}-${female?'female':'male'}`]},
+    ),
   }
 }

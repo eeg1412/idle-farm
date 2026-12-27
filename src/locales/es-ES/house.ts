@@ -50,6 +50,18 @@ export default {
   exit: 'A la finca',
   // 用途：房屋室内装修面板入口按钮（宽 88px，15px 字）｜上限：全角 5／半角 10
   decorate: 'Decorar',
+  moveIn: {
+    // 用途：房屋未达到入住条件时，室内左上房屋名下方的提示胶囊，右侧带「？」（320px 竖屏文字宽 151px，14px 字）｜上限：全角 10／半角 19
+    hint: 'Aún no habitable',
+    // 用途：点按入住提示「？」后机器人讲解的第一句（开场教学式头顶气泡，逐句点按推进，男女机器人共用）｜上限：每行全角 17／半角 32，最多 4 行
+    lead: 'Revisión de mudanza no superada. Con lo esencial instalado, el titular podrá vivir aquí.',
+    // 用途：机器人讲解缺少的家具，items 为装修抽屉小标题（house.subs.*）列表，至多 5 项；「」内与装修按钮（house.decorate）一致｜上限：每行全角 17／半角 32，最多 4 行（含列表）
+    furniture: 'Muebles que faltan: {items}. Abre 「Decorar」 y coloca uno de cada tipo.',
+    // 用途：机器人讲解部分房间缺灯，rooms 为房间名（house.rooms.*）列表，至多 8 项｜上限：每行全角 17／半角 32，最多 4 行（含列表），超出时整体缩字号
+    lights: 'Sin lámpara: {rooms}. Coloca al menos una en cada sala.',
+    // 用途：机器人讲解全部房间都缺灯｜上限：每行全角 17／半角 32，最多 4 行
+    lightsAll: 'Ninguna sala tiene lámpara. Coloca al menos una en cada sala.',
+  },
   // 用途：房屋室内视角工具栏左转视角按钮辅助名称（宽 72px，14px 字）｜上限：全角 5／半角 9
   rotateLeft: 'Giro izq.',
   // 用途：房屋室内视角工具栏右转视角按钮辅助名称（宽 72px，14px 字）｜上限：全角 5／半角 9

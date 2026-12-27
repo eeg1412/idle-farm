@@ -17,6 +17,7 @@ node scripts/record-promo.mjs promo-work/scripts/<campaign>.mjs --tag <tag> [opt
 | `--fps <n>` | 整数；默认 `60` | 录制与成片目标帧率，允许范围 `24–120` |
 | `--bitrate <bps>` | 正整数；默认 `24000000` | 游戏内 `MediaRecorder` 母带视频码率（默认 24 Mbps） |
 | `--locale <code>` | 语言代码；默认 `zh-CN` | 游戏界面语言代码，与 `src/locales/` 对应 |
+| `--ui <off\|bubbles\|on>` | 枚举；默认 `off` | 控制录制画布中游戏 UI 层的可见性。`off`（默认）仅采集纯三维世界画面与宣传片叠层，隐藏顶部信息栏、金币／铂金币栏、菜单按钮、半墙／开灯／重置视角／装修按钮及底部导航按钮；`bubbles` 仅保留角色头顶情境气泡（如迎宾气泡），继续隐藏四周 HUD 按钮；`on` 完整叠加游戏 UI 画布，仅用于展示菜单或功能界面交互 |
 | `--audio <on\|off>` | 枚举；默认 `off` | 是否捕获游戏内 Web Audio（BGM 与音效）。后期通过 FFmpeg 铺独立 BGM 时保持 `off`；需要保留游戏原声时设为 `on` |
 | `--dev-ui <off\|on>` | 枚举；默认 `off` | 是否显示开发测试界面元素。默认 `off` 隐藏大地图开发测试扳手按钮，保持正式版界面 |
 | `--allow-sw` | 布尔开关；默认 `false` | 无头硬件 GPU 不可用时默认中止报错；仅本地调试链路时允许传 `--allow-sw` 回退软件渲染，正式出片严禁启用 |
@@ -43,6 +44,7 @@ export default async function (promo) {
 | `promo.size` | `{ width: number, height: number }` | 当前录制的逻辑/输出分辨率 |
 | `promo.fps` | `number` | 当前目标录制帧率 |
 | `promo.locale` | `string` | 当前生效的语言代码 |
+| `promo.uiMode` | `'off' \| 'bubbles' \| 'on'` | 当前生效的录制 UI 显示模式（初始值由 CLI `--ui` 决定，默认 `'off'`） |
 | `promo.tag` | `string` | 当前输出标签 |
 | `promo.outputDir` | `string` | 当前成片与清单输出目录（`promo-work/output/<tag>`） |
 | `promo.rawDir` | `string` | 当前分镜母带输出目录（`promo-work/output/<tag>/raw`） |
@@ -96,12 +98,26 @@ export default async function (promo) {
 - `rain`：`0–1` 浮点数。`0` 为晴天，`0.35` 为细雨，`1` 为大雨。
 - `promo.clearWeather()`：解除天气覆写，恢复游戏自然天气状态。
 
+#### `await promo.setUiMode(mode)`
+
+动态切换录制画布的游戏 UI 显示模式（更新 `promo.uiMode`）：
+
+- `'off'`（默认）：仅采集纯三维世界画面与宣传片字幕／转场叠层，不叠加顶部信息栏、金币／铂金币栏、菜单按钮、半墙／开灯／重置视角／装修按钮及底部导航按钮。
+- `'bubbles'`：保留角色头顶情境气泡（如家政机器人迎宾气泡），继续隐藏四周 HUD 按钮。
+- `'on'`：完整叠加游戏 `src/gl-ui` 界面画布，仅在专门展示游戏菜单或功能界面交互的镜头启用。
+
 #### `await promo.setOverlay({ fadeAlpha, caption })` / `await promo.fadeTo(alpha, durationMs)`
 
 - `promo.setOverlay({ fadeAlpha, caption })`：直接设置合成录制画布的叠层状态。
   - `fadeAlpha`：`0–1`，黑场遮罩不透明度（`0` 全透，`1` 全黑）。
   - `caption`：可选叠层字幕配置或文本，绘制在录制画布顶层。
 - `promo.fadeTo(alpha, durationMs)`：在 `durationMs` 毫秒内将黑场遮罩平滑过渡至目标 `alpha`（如镜头开场由 `1` 淡入到 `0`，结尾由 `0` 淡出到 `1`）。
+
+#### `await promo.showCaption(caption, opts)` / `await promo.hideCaption(opts)` / `await promo.captionTo(alpha, durationMs, easing)`
+
+- `promo.showCaption(caption, opts)`：写入宣传片叠层字幕并平滑淡入显示；`caption` 为文本字符串或字幕配置对象（含 `text`、`subtitle`、`position`、`fontSize` 等），`opts` 可指定淡入时长与缓动。
+- `promo.hideCaption(opts)`：将当前叠层字幕平滑淡出并清空；`opts` 可指定淡出时长与缓动。
+- `promo.captionTo(alpha, durationMs, easing)`：在 `durationMs` 毫秒内按 `easing` 缓动曲线将叠层字幕不透明度平滑过渡至目标 `alpha`（`0–1`）。
 
 ### 3.3 60fps 镜头编排（大地图）
 
@@ -203,20 +219,22 @@ export default async function (promo) {
 
 | 接口 | 参数 | 返回值 | 说明 |
 | --- | --- | --- | --- |
-| `await promo.interior.waitReady(opts?)` | 可选超时配置（如 `{ timeout }`） | 就绪后的室内场景状态 | 等待别墅室内三维场景（`HouseInteriorScene`）挂载并完成初始化，进入可交互、可录制状态 |
+| `await promo.interior.waitReady(timeoutMs = 30000)` | `timeoutMs`: 等待超时毫秒数 | `{ cx, cz, zoom, angle, wallMode, lightsOn }` | 等待别墅室内三维场景（`HouseInteriorScene`）挂载并完成初始化，进入可交互、可录制状态 |
 | `await promo.interior.setWallMode(mode)` | `mode`: `'half' \| 'full' \| 'low'` | 生效后的墙体模式 | 切换室内墙体剖切模式（`'half'` 半墙、`'full'` 全墙、`'low'` 低墙） |
 | `await promo.interior.setLightsOn(on)` | `on`: `boolean` | 生效后的灯光开关状态 | 控制室内全部灯具总开关（`true` 开灯、`false` 关灯） |
-| `await promo.interior.state()` | 无 | 室内场景状态快照对象 | 读取当前室内场景只读状态（包含镜头状态、墙体模式 `wallMode`、灯光开关 `lightsOn`、角色及串门概览等） |
-| `await promo.interior.ownerAct(preferredIds)` | `preferredIds`: `string[]`（家具目录 ID 列表） | 触发结果对象或布尔状态 | 驱动室内庄园主按 `preferredIds` 顺序优先选取当前室内已摆放且可达的家具执行互动动作 |
+| `await promo.interior.state()` | 无 | `{ owner, robot, welcomeBubble, mealBubble, visit, guest }` | 读取当前室内场景只读状态快照（包含庄园主、家政机器人、迎宾／用餐气泡、串门控制器与访客状态） |
+| `await promo.interior.ownerAct(preferredIds)` | `preferredIds`: `string[]`（家具目录 ID 列表） | `{ ok, id, uid }` | 驱动室内庄园主按 `preferredIds` 顺序优先选取当前室内已摆放且可达的家具执行互动动作 |
+| `await promo.interior.parkRobot({ x, z, act, sec, faceYaw })` | `x`、`z`: 室内网格坐标；`act`: 可选动作标识；`sec`: 可选停驻时长（秒）；`faceYaw`: 可选面朝弧度 | 调度结果或机器人状态 | 将家政机器人调度至指定室内工作位停驻或执行动作，用于在玄关迎宾／道别等关键门口镜头中避免机器人挡住门口动线 |
+| `await promo.interior.releaseRobot()` | 无 | 释放结果或机器人状态 | 解除 `parkRobot` 定点控制，恢复家政机器人的自主巡检与互动逻辑 |
 
 #### 室内镜头编排（`promo.interior.camera`）
 
 | 接口 | 参数 | 返回值 | 说明 |
 | --- | --- | --- | --- |
-| `await promo.interior.camera.get()` | 无 | `{ cx, cz, zoom, angle, ... }` | 读取当前室内三维镜头中心坐标、缩放倍率与方位角等视角参数 |
-| `await promo.interior.camera.set(state)` | `{ cx?, cz?, zoom?, angle? }` | 更新后的镜头状态对象 | 瞬切室内镜头参数（仅覆写传入字段），用于分镜开拍前定机位 |
-| `await promo.interior.camera.reset()` | 无 | 复位后的镜头状态对象 | 将室内镜头复位至当前房屋朝向 `houseTurn` 对应的默认初始视角 |
-| `await promo.interior.camera.move(opts)` | `{ to, durationMs = 1500, easing = 'easeInOutCubic' }` | 结束时的镜头状态对象 | 在帧循环中按缓动曲线逐帧平滑过渡室内镜头至目标 `to`；支持 `linear`、`easeInOutCubic`、`easeOutCubic`、`easeInCubic`、`easeInOutSine` |
+| `await promo.interior.camera.get()` | 无 | `{ cx, cz, zoom, angle, wallMode, lightsOn }` | 读取当前室内三维镜头中心坐标、缩放倍率、方位角及当前墙体／灯光状态 |
+| `await promo.interior.camera.set(state)` | `{ cx?, cz?, zoom?, angle? }` | `{ cx, cz, zoom, angle, wallMode, lightsOn }` | 瞬切室内镜头参数（仅覆写传入字段），用于分镜开拍前定机位 |
+| `await promo.interior.camera.reset()` | 无 | `{ cx, cz, zoom, angle, wallMode, lightsOn }` | 将室内镜头复位至当前房屋朝向 `houseTurn` 对应的默认初始视角 |
+| `await promo.interior.camera.move(opts)` | `{ to, durationMs = 1500, easing = 'easeInOutCubic' }` | `{ cx, cz, zoom, angle, wallMode, lightsOn }` | 在帧循环中按缓动曲线逐帧平滑过渡室内镜头至目标 `to`；支持 `linear`、`easeInOutCubic`、`easeOutCubic`、`easeInCubic`、`easeInOutSine` |
 
 #### 管理员串门编排（`promo.interior.visit`）
 
@@ -224,12 +242,12 @@ export default async function (promo) {
 
 | 接口 | 参数 | 返回值 | 说明 |
 | --- | --- | --- | --- |
-| `await promo.interior.visit.getState()` | 无 | 串门状态快照（含 `phase`、访客与互动信息） | 读取当前别墅串门控制器的实时阶段与访客状态 |
-| `await promo.interior.visit.triggerNow(opts?)` | 可选触发参数（如指定访客角色） | 触发后的串门状态或结果 | 跳过随机等待倒计时，立即触发一名符合条件的管理员上门串门 |
-| `await promo.interior.visit.preferJoint(kind)` | `kind`: `'use' \| 'company' \| 'talk'` | 设置生效状态 | 指定串门停留阶段优先执行的共同互动类型 |
-| `await promo.interior.visit.setJointDelay(sec)` | `sec`: 非负数值（秒） | 设置生效状态 | 覆写串门期间共同互动之间的触发间隔秒数，用于收紧分镜节奏 |
-| `await promo.interior.visit.triggerFarewell()` | 无 | 触发后的串门状态或结果 | 立即结束停留阶段并推进串门进入道别与送客离场流程 |
-| `await promo.interior.visit.waitPhase(targetPhase, opts?)` | `targetPhase`: 阶段字符串或阶段数组；`opts`: 可选超时配置（如 `{ timeout }`） | 进入目标阶段时的串门状态快照 | 等待串门状态机进入指定阶段后返回，用于精准对齐开门、迎客、共同互动与道别分镜节点 |
+| `await promo.interior.visit.getState()` | 无 | 串门状态快照或 `null` | 读取当前别墅串门控制器的实时阶段与访客状态 |
+| `await promo.interior.visit.triggerNow(role, gender)` | `role`: 可选访客角色 ID；`gender`: 可选性别 | 触发结果 | 跳过随机等待倒计时，立即触发一名符合条件的管理员上门串门 |
+| `await promo.interior.visit.preferJoint(kind, opts)` | `kind`: `'use' \| 'company' \| 'talk'`；`opts`: 可选偏好配置 | 设置结果 | 指定串门停留阶段优先执行的共同互动类型 |
+| `await promo.interior.visit.setJointDelay(sec = 0.2)` | `sec`: 非负数值（秒） | 设置结果 | 覆写串门期间共同互动之间的触发间隔秒数，用于收紧分镜节奏 |
+| `await promo.interior.visit.triggerFarewell(graceful = true)` | `graceful`: 布尔值，默认 `true` | 触发结果 | 立即结束停留阶段并推进串门进入道别与送客离场流程 |
+| `await promo.interior.visit.waitPhase(targetPhases, timeoutMs = 45000)` | `targetPhases`: 阶段字符串、阶段数组或判定函数；`timeoutMs`: 超时毫秒数 | 进入目标阶段时的串门状态快照 | 等待串门状态机满足目标阶段或判定条件后返回，用于精准对齐开门、迎客、共同互动与道别分镜节点 |
 
 ## 4. 一次性导演脚本模板
 
@@ -295,8 +313,9 @@ export default async function (promo) {
     })
   })
 
-  // 分镜 3：进入功能页面展示交互（通过 promo.t 取当前语言文案，支持多语言复用）
+  // 分镜 3：进入功能页面展示交互（专门展示菜单／界面交互时显式切为 uiMode = 'on'）
   await promo.setTime(14.0, { rate: 0 })
+  await promo.setUiMode('on')
   const targetLabel = await promo.t('<词条键>')
   const shot3 = await promo.shot('03-gameplay-ui', async () => {
     await promo.tapText(targetLabel)
@@ -304,6 +323,7 @@ export default async function (promo) {
     await promo.wait(1800)
     await promo.fadeTo(1, 500)
   })
+  await promo.setUiMode('off')
 
   // 3. FFmpeg 后期合成（CFR 60fps H.264 yuv420p + 48kHz AAC + faststart）
   const finalVideo = await promo.compose({
@@ -361,6 +381,7 @@ export default async function (promo) {
      ```
    - 使用视觉能力逐张打开审阅 `review-frames/` 中的关键帧，逐项确认：
      - 无「任务奖励 · 成就达成」（`reward-notice`）全屏弹窗或其他未预期提示遮挡画面；
+     - 非界面展示镜头无残留顶部信息栏、金币栏、菜单／装修／导航等游戏 HUD 按钮；
      - 镜头构图、主体位置、墙体模式与界面元素层级正确；
      - 无异常黑帧、裁切错位、贴图缺失或明显渲染瑕疵。
    - 发现任一问题时，必须修复脚本或参数后换新 `--tag` 或加 `--overwrite` 重拍并重新抽帧复审，全部确认通过后再交付。

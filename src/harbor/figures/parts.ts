@@ -54,7 +54,7 @@ export function face({features:head}:Head,skin:number,neck=skin,ears=true) {
 }
 
 // Original minifigure print, independent of the pose in the full-body art.
-// When `options` is omitted, preserves the exact manager print byte-for-byte.
+// Omitting `options` renders the default black dot eyes (e.g. visitors); passing `options.iris` overlays colored irises.
 export function printFace(k:Kit,female:boolean,brow?:number,options?:FaceOptions) {
   const ink=0x252433
   const expr=options?.expression??'smile'

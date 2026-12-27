@@ -29,6 +29,7 @@ import {
 import {
   canPlaceFurniture,
   defaultHouseInterior,
+  evaluateHouseQualification,
   furnitureQuote,
   furnitureSpan,
   getHouseInterior,
@@ -38,6 +39,7 @@ import {
   roomAtCell,
   surfaceUnitPrice,
   type HouseInterior,
+  type HouseQualification,
 } from '../game/house-interior.ts';
 import type { HouseCourseStep } from '../game/house-course.ts';
 import { managerIds } from '../game/manager-roster.ts';
@@ -60,6 +62,7 @@ import {
 import type { SharedThreeHost } from '../harbor/shared-renderer.ts';
 import houseLoadingScenes from '../content/house-loading-scenes.json' with { type: 'json' };
 import { localeTypography, onLocaleChange, t, tList } from '../i18n/index.ts';
+import { mountHelpMark } from './help-mark.ts';
 import { compact } from './numbers.ts';
 
 import type { HouseDevelopmentPanel } from './house-development-panel.ts';
@@ -96,6 +99,7 @@ export type HouseInteriorMountOptions = {
   suppressLoadingOverlay?: boolean;
   onFirstFrameReady?: () => void;
   onRobotTap?: (context: HouseRobotChatContext) => void;
+  onExplainMoveIn?: (context: { gender: 'female' | 'male'; qualification: HouseQualification }) => void;
   getRobotWishes?: () => readonly string[] | undefined;
   getItemIcon?: (itemId: string) => Texture | undefined;
   loadItemIcon?: (itemId: string) => Promise<Texture | undefined>;
@@ -2062,6 +2066,49 @@ export function mountHouseInterior(
   // HUD (Top Bar + Right Quick Action Buttons + Bottom-Right Decorate Button)
   // =========================================================================
 
+  function explainMoveIn(): void {
+    if (disposed || committing || !isInteractive() || opts.isDialogOpen()) return;
+    const world = opts.getWorld();
+    if (!world) return;
+    const qualification = evaluateHouseQualification(houseLayout, readInterior(world));
+    if (qualification.qualified) return;
+    opts.onExplainMoveIn?.({ gender: readRobotGender(world), qualification });
+  }
+
+  // The whole pill answers the tap, so the 「？」 needs no tap area of its own.
+  function drawMoveInNotice(x: number, y: number, maxWidth: number): void {
+    const noticeH = 34;
+    const helpSize = 21;
+    const padLeft = 12;
+    const padRight = 7;
+    const textGap = 7;
+    const notice = hudLayer.addChild(new Container({ label: 'house-move-in-notice' }));
+    notice.position.set(x, y);
+    const label = new Text({
+      text: t('house.moveIn.hint'),
+      style: makeTextStyle(14, palette.red, '800', 'left'),
+    });
+    label.eventMode = 'none';
+    fitSingleLine(label, 14, Math.max(24, maxWidth - padLeft - textGap - helpSize - padRight));
+    const noticeW = Math.ceil(padLeft + label.width + textGap + helpSize + padRight);
+    addPanel(notice, 0, 0, noticeW, noticeH, palette.dangerBg, palette.dangerBorder, noticeH / 2, 1.3);
+    label.position.set(padLeft, (noticeH - label.height) / 2);
+    notice.addChild(label);
+    const { holder } = mountHelpMark(notice, helpSize, {
+      palette,
+      drawLabel: (target, text, width, style) => singleLineText(target, text, 0, 0, width, style),
+    });
+    holder.position.set(noticeW - padRight - helpSize / 2, noticeH / 2);
+    notice.eventMode = 'static';
+    notice.hitArea = new Rectangle(0, -3, noticeW, noticeH + 6);
+    notice.cursor = 'pointer';
+    stopPointerPropagation(notice);
+    notice.on('pointertap', (e: any) => {
+      if (e.isPrimary === false || (typeof e.button === 'number' && e.button !== 0)) return;
+      explainMoveIn();
+    });
+  }
+
   function rebuildHud(): void {
     clearContainer(hudLayer);
     decorateBtnRect = null;
@@ -2125,6 +2172,17 @@ export function mountHouseInterior(
     const rotH = shortViewport ? 36 : 38;
     const btnH = shortViewport ? 34 : 36;
     const halfW = (toolW - 6) / 2;
+
+    // Under the house name: why the manor owner has not moved in, with the shared 「？」.
+    if (
+      world &&
+      !editState &&
+      !paintState &&
+      !opts.isHouseCourseLocked?.() &&
+      !evaluateHouseQualification(houseLayout, readInterior(world)).qualified
+    ) {
+      drawMoveInNotice(leftEdge, topY + barH + 8, toolX - gap - leftEdge);
+    }
 
     createButton(hudLayer, toolX, toolY, halfW, rotH, {
       label: 'house-rotate-left',

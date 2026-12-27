@@ -1,0 +1,36 @@
+export const ROBOT_MALE_BROW_COLOR = 0x8f8690
+
+export const FIGURE_IRIS_COLORS = {
+  'tasks-female': 0xe0a240,
+  'tasks-male': 0xd69436,
+  'estate-female': 0xa45cd4,
+  'estate-male': 0xe2a034,
+  'livestock-female': 0xe6a83c,
+  'livestock-male': 0xd99b38,
+  'field-female': 0x8cc244,
+  'field-male': 0x8c5636,
+  'mine-female': 0x8d6be0,
+  'mine-male': 0xdc9932,
+  'fish-female': 0x3b8be8,
+  'fish-male': 0x7cb848,
+  'processing-female': 0xe6942e,
+  'processing-male': 0xd69c3a,
+  'refining-female': 0x9e5be6,
+  'refining-male': 0xe8a42c,
+  'warehouse-female': 0xb84c3e,
+  'warehouse-male': 0x6eb84e,
+  'research-female': 0x9a60e0,
+  'research-male': 0x4fb8a4,
+  'merchant-female': 0xd94848,
+  'merchant-male': 0xe6a632,
+  'orders-female': 0xe09d32,
+  'orders-male': 0x9e6036,
+  'commerce-female': 0xebaa2e,
+  'commerce-male': 0xdc992c,
+  'construction-female': 0x2ec4b6,
+  'construction-male': 0x4ca0c8,
+  'robot-female': 0x38b878,
+  'robot-male': 0x2cd4b4,
+} as const
+
+export type FigureId = keyof typeof FIGURE_IRIS_COLORS

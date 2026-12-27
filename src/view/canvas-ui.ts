@@ -6,12 +6,12 @@ import { nearestEmptyPlot } from '../game/production-lines.ts';
 import { farmDecorKind } from '../game/harbor.ts';
 import { decorationUnlocked } from '../game/crop-decorations.ts';
 import { countDecorations, decorationAtLimit, decorationQuote } from '../game/decoration-economy.ts';
-import { defaultHouseRoofColor, isHouseKind, resolveHouseRoofColor, type HouseKind, type HouseRoofColorId } from '../game/house-catalog.ts';
+import { defaultHouseRoofColor, houseLayouts, isHouseKind, resolveHouseRoofColor, type HouseKind, type HouseRoofColorId } from '../game/house-catalog.ts';
 import { isEntertainmentKind } from '../game/entertainment-catalog.ts';
 import { mahjongActiveMatch } from '../game/mahjong/index.ts';
 import { boardGameActiveMatch } from '../game/boardgame/index.ts';
 import { isShopKind, shopDefinitions, shopKinds } from '../game/shop-catalog.ts';
-import { getHouseInterior, HOUSE_NAME_MAX_WEIGHT, houseNameWeight, normalizeHouseName, truncateByWeight } from '../game/house-interior.ts';
+import { getHouseInterior, HOUSE_NAME_MAX_WEIGHT, houseNameWeight, normalizeHouseName, truncateByWeight, type HouseQualification } from '../game/house-interior.ts';
 import {
   defaultManorAppearance,
   MANOR_NAME_MAX_WEIGHT,
@@ -91,6 +91,7 @@ import {
 import type { HouseInteriorController } from './house-interior-ui.ts';
 import type { MahjongParlorController } from './mahjong-parlor-ui.ts';
 import type { BoardGameClubController } from './boardgame-club-ui.ts';
+import { mountHelpMark } from './help-mark.ts';
 import { drawHouseRoofColorSwatches, HOUSE_ROOF_COLOR_PANEL_HEIGHT, mountMapBottomPanel } from './house-roof-color-panel.ts';
 
 declare const __DEV_TEST_MODE__: boolean;
@@ -2389,17 +2390,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // A small round 「？」 drawn around its own origin (the circle's center); the caller positions it.
   // Its tap runs `fn` only: it owns its surface, so the enclosing card's tap does not fire.
   function helpButton(parent, size, fn, minimumHit = 30) {
-    const holder = new Container();
-    holder.label = 'row-help';
-    parent.addChild(holder);
-    const focused = !waiting && controls.length === focusIndex;
-    const radius = size / 2;
-    const g = holder.addChild(inkGraphics());
-    g.circle(0, 0, radius).fill(palette.pale).stroke({ color: focused ? palette.green : palette.border, width: focused ? 2 : 1.2 });
-    const mark = textNode(holder, '？', 0, 0, size, { size: Math.max(8, size * 0.72), weight: '800', wrap: false });
-    mark.position.set(-mark.width / 2, -mark.height / 2);
-    const hit = Math.max(minimumHit, size + 12);
-    if (!waiting) hitAt(g, holder, -hit / 2, -hit / 2, hit, hit, (event) => {
+    const { holder, face, hit } = mountHelpMark(parent, size, {
+      palette,
+      minimumHit,
+      focused: !waiting && controls.length === focusIndex,
+      drawLabel: (target, text, width, style) => textNode(target, text, 0, 0, width, { ...style, wrap: false }),
+    });
+    if (!waiting) hitAt(face, holder, -hit / 2, -hit / 2, hit, hit, (event) => {
       event?.stopPropagation();
       fn();
     });
@@ -7034,10 +7031,37 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     startMapChat({ role, gender }, t('harbor.constructionHelp.' + voice + '.needsParking'));
   }
 
+  // The 「？」 of a house's move-in notice: the house robot rises and says, tap by tap, which
+  // furniture groups (named as in the decorate drawer) and which rooms' lamps are still missing.
+  function explainHouseMoveIn(gender: 'female' | 'male', qualification: HouseQualification) {
+    if (!activeHouse) return;
+    const separator = t('estate.mapWish.itemSeparator');
+    const items = [
+      [qualification.hasBed, 'bedroomBed'],
+      [qualification.hasToilet, 'toiletFixture'],
+      [qualification.hasBath, 'bathroomTub'],
+      [qualification.hasStove, 'kitchenCounter'],
+      [qualification.hasDiningTable, 'kitchenDining'],
+    ].filter(([owned]) => !owned).map(([, sub]) => t('house.subs.' + sub));
+    const lines: Array<{ text: string; emphasis?: string[] }> = [{ text: t('house.moveIn.lead') }];
+    if (items.length) {
+      lines.push({ text: t('house.moveIn.furniture', { items: items.join(separator) }), emphasis: [...items, t('house.decorate')] });
+    }
+    if (!qualification.everyRoomLit) {
+      const unlit = qualification.unlitRoomIds;
+      const total = houseLayouts[activeHouse.kind as HouseKind].rooms.length;
+      const rooms = unlit.map((id) => t('house.rooms.' + id));
+      lines.push(unlit.length === total ? { text: t('house.moveIn.lightsAll') }
+        : { text: t('house.moveIn.lights', { rooms: rooms.join(separator) }), emphasis: rooms });
+    }
+    startMapChat({ role: 'robot', gender, houseChat: true }, lines);
+  }
+
   // A manager tapped on the estate map (or the shift robot inside a house) rises like the
   // introduction's speaker and says one line for what it is doing. The scene keeps running behind
-  // the overlay, as during the introduction.
-  function startMapChat(manager, explanation?: string) {
+  // the overlay, as during the introduction. `explanation` replaces that line: one text, or several
+  // lines told tap by tap.
+  function startMapChat(manager, explanation?: string | Array<{ text: string; emphasis?: string[] }>) {
     if (blockTap || waiting || openingBlocked() || !world || status?.busy || current !== homePage ||
         (!estateMap && !activeHouse) || isHouseCourseLockedNow() || houseCoursePraisePending ||
         modal || pendingModal || navigationMenu || intro || taskTalk || onboardingShown()) return;
@@ -7049,17 +7073,18 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const names = wishes?.map((id) => itemName(id));
     const wishText = wishes?.length ? estateManagerWishLine({ role, gender,
       item: names.map((name) => wishIconMark + name).join(t('estate.mapWish.itemSeparator')) }) : undefined;
-    const text = explanation || wishText || (manager.houseChat ? houseRobotChatLine(manager) : estateManagerChatLine(manager));
+    const told = typeof explanation === 'string' ? (explanation ? [{ text: explanation }] : undefined) : explanation;
+    const text = told?.[0]?.text || wishText || (manager.houseChat ? houseRobotChatLine(manager) : estateManagerChatLine(manager));
     if (!text) return;
     // One icon per mark in the line, in item order (an {item} used twice repeats the items).
     const marks = wishText ? Array.from(wishText).filter((glyph) => glyph === wishIconMark).length : 0;
     const line = wishText
       ? { text, emphasis: names, iconMark: wishIconMark, icons: Array.from({ length: marks }, (_, index) => wishes[index % wishes.length]) }
-      : explanation ? { text } : { text, emphasis: [] };
+      : { text, emphasis: [] };
     const houseRobot = Boolean(manager.houseChat && activeHouse);
     if (!houseRobot) closeHouseRoofColor(false);
     taskTalk = { page: homePage, mapChat: true, houseRobot, wish: wishText ? { role, items: wishes } : undefined,
-      session: createOnboardingSpeech({ role, gender, lines: [line] }) };
+      session: createOnboardingSpeech({ role, gender, lines: told ?? [line] }) };
     if (activeHouse && role === 'robot') {
       activeHouse.controller.setRobotTalking(true);
       activeHouse.controller.onDialogStateChange();
@@ -9684,6 +9709,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       getHouseCourseStep: () => activeHouseCourseStep(),
       onHouseCourseAction: (actionKind, stepId) => handleHouseCourseAction(actionKind, stepId),
       onRobotTap: (context) => startMapChat({ ...context, houseChat: true }),
+      onExplainMoveIn: ({ gender, qualification }) => explainHouseMoveIn(gender, qualification),
       getRobotWishes: () => managerWishes('robot'),
       getItemIcon: managerWish.getIcon,
       loadItemIcon: managerWish.loadIcon,

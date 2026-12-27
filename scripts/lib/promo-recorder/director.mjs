@@ -30,6 +30,7 @@ export function createDirector({
   bitrate,
   locale,
   audio,
+  uiMode = 'off',
   devUi,
   tag,
   outputDir,
@@ -42,6 +43,7 @@ export function createDirector({
   const requests = new Set()
   const shots = []
   const shotNames = new Set()
+  let currentUiMode = uiMode
   let seeded = false
   let opened = false
   let recorderReady = false
@@ -111,9 +113,9 @@ export function createDirector({
 
   async function ensureRecorder() {
     if (recorderReady) return
-    await page.evaluate(async ({ clientPath, width, height, fps, bitrate, captureAudio, chunkUrl }) => {
+    await page.evaluate(async ({ clientPath, width, height, fps, bitrate, captureAudio, uiMode, chunkUrl }) => {
       const mod = await import(clientPath)
-      mod.init({ width, height, fps, bitrate, captureAudio, chunkUrl })
+      mod.init({ width, height, fps, bitrate, captureAudio, uiMode, chunkUrl })
     }, {
       clientPath,
       width: size.width,
@@ -121,6 +123,7 @@ export function createDirector({
       fps,
       bitrate,
       captureAudio: audio === 'on',
+      uiMode: currentUiMode,
       chunkUrl,
     })
     recorderReady = true
@@ -332,6 +335,18 @@ export function createDirector({
     })
   }
 
+  async function setUiMode(mode) {
+    if (mode !== 'off' && mode !== 'bubbles' && mode !== 'on') {
+      throw new Error(`Invalid uiMode "${mode}". Expected "off", "bubbles" or "on".`)
+    }
+    currentUiMode = mode
+    if (opened) {
+      await ensureRecorder()
+      return page.evaluate(next => globalThis.__promoRecorder.setUiMode(next), mode)
+    }
+    return currentUiMode
+  }
+
   async function setOverlay(patch) {
     if (!opened) throw new Error('Call promo.open() before promo.setOverlay()')
     await ensureRecorder()
@@ -345,6 +360,36 @@ export function createDirector({
       ({ alpha, durationMs, easing }) => globalThis.__promoRecorder.fadeTo(alpha, durationMs, easing),
       { alpha, durationMs, easing },
     )
+  }
+
+  async function captionTo(alpha, durationMs = 350, easing = 'easeInOutSine') {
+    if (!opened) throw new Error('Call promo.open() before promo.captionTo()')
+    await ensureRecorder()
+    return page.evaluate(
+      ({ alpha, durationMs, easing }) => globalThis.__promoRecorder.fadeCaptionTo(alpha, durationMs, easing),
+      { alpha, durationMs, easing },
+    )
+  }
+
+  async function showCaption(caption, { fadeMs = 350, easing = 'easeInOutSine' } = {}) {
+    if (!opened) throw new Error('Call promo.open() before promo.showCaption()')
+    await ensureRecorder()
+    if (fadeMs > 0) {
+      await setOverlay({ caption, captionAlpha: 0 })
+      return captionTo(1, fadeMs, easing)
+    }
+    await setOverlay({ caption, captionAlpha: 1 })
+    return 1
+  }
+
+  async function hideCaption({ fadeMs = 350, easing = 'easeInOutSine' } = {}) {
+    if (!opened) throw new Error('Call promo.open() before promo.hideCaption()')
+    await ensureRecorder()
+    if (fadeMs > 0) {
+      await captionTo(0, fadeMs, easing)
+    }
+    await setOverlay({ caption: null, captionAlpha: 1 })
+    return 0
   }
 
   const camera = {
@@ -523,6 +568,78 @@ export function createDirector({
         const ok = Boolean(i.owner.goAlone(picked))
         return { ok, id: picked.id, uid: picked.uid }
       }, preferredIds)
+    },
+    async parkRobot({ x, z, act = 'stir', sec = 25, faceYaw = Math.PI } = {}) {
+      return page.evaluate(({ x, z, act, sec, faceYaw }) => {
+        const i = globalThis.__promoInterior
+        if (!i || i.disposed || !i.robot) throw new Error('HouseInteriorScene robot is not active')
+        const layout = i.layout
+        const nav = i.robot.getNav()
+        const entX = layout.entrance.x + layout.entrance.span / 2
+        const entZ = layout.entrance.z
+
+        let cell = null
+        if (Number.isInteger(x) && Number.isInteger(z)) {
+          cell = { x, z }
+        } else {
+          // Prefer a walkable cell near kitchen fixtures away from the front entrance.
+          const kitchenPieces = (i.interior?.furniture ?? []).filter(f =>
+            /kitchen|stove|counter|cook|sink/i.test(String(f.id || '')),
+          )
+          const dirs = [[0, 1], [0, -1], [1, 0], [-1, 0]]
+          let bestScore = -Infinity
+          for (const piece of kitchenPieces) {
+            for (const [dx, dz] of dirs) {
+              const cx = piece.x + dx
+              const cz = piece.z + dz
+              if (cx < 0 || cz < 0 || cx >= layout.width || cz >= layout.depth) continue
+              if (!nav.isCellWalkable(cx, cz)) continue
+              const dist = Math.hypot(cx - entX, cz - entZ)
+              if (dist >= 3 && dist > bestScore) {
+                bestScore = dist
+                cell = { x: cx, z: cz }
+              }
+            }
+          }
+          // Fallback to any walkable indoor cell furthest from the entrance.
+          if (!cell) {
+            for (let cz = 0; cz < layout.depth; cz++) {
+              for (let cx = 0; cx < layout.width; cx++) {
+                if (!nav.isCellWalkable(cx, cz)) continue
+                const dist = Math.hypot(cx - entX, cz - entZ)
+                if (dist > bestScore) {
+                  bestScore = dist
+                  cell = { x: cx, z: cz }
+                }
+              }
+            }
+          }
+        }
+
+        if (!cell) {
+          return { ok: false, cell: null, state: i.robot.getActorState() }
+        }
+        const standWx = (cell.x + 0.5) * 2 - layout.width
+        const standWz = (cell.z + 0.5) * 2 - layout.depth
+        const ok = Boolean(i.robot.startErrand({
+          key: `promo-park-${Date.now()}`,
+          cell,
+          standWx,
+          standWz,
+          faceYaw,
+          act,
+          sec,
+        }))
+        return { ok, cell, state: i.robot.getActorState() }
+      }, { x, z, act, sec, faceYaw })
+    },
+    async releaseRobot() {
+      return page.evaluate(() => {
+        const i = globalThis.__promoInterior
+        if (!i || i.disposed || !i.robot) throw new Error('HouseInteriorScene robot is not active')
+        i.robot.cancelErrand?.()
+        return i.robot.getActorState()
+      })
     },
     visit: {
       async getState() {
@@ -773,6 +890,7 @@ export function createDirector({
       bitrate,
       locale,
       audio,
+      uiMode: currentUiMode,
       devUi,
       backend,
       shots,
@@ -874,6 +992,7 @@ export function createDirector({
       size: Object.freeze({ ...size }),
       fps,
       locale,
+      get uiMode() { return currentUiMode },
       tag,
       outputDir,
       rawDir,
@@ -881,12 +1000,16 @@ export function createDirector({
       seedSave,
       open,
       grant,
+      setUiMode,
       setTime,
       clearTime,
       setWeather,
       clearWeather,
       setOverlay,
       fadeTo,
+      captionTo,
+      showCaption,
+      hideCaption,
       camera,
       interior,
       wait: pause,

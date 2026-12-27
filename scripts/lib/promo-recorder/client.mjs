@@ -41,18 +41,63 @@ const state = {
   fps: 60,
   bitrate: 24_000_000,
   captureAudio: false,
+  uiMode: 'off',
   chunkUrl: '/__promo-chunk',
   canvas: null,
   ctx: null,
   tickerApp: null,
+  hiddenHudNodes: new Set(),
   overlay: {
     fadeAlpha: 0,
     caption: null,
+    captionAlpha: 1,
   },
   activeShot: null,
   cameraAnim: null,
   interiorCameraAnim: null,
   fadeAnim: null,
+  captionFadeAnim: null,
+}
+
+const BUBBLE_HIDDEN_HUD_LABELS = ['house-interior-hud', 'house-interior-action-bar']
+
+function normalizeUiMode(mode) {
+  if (mode === 'off' || mode === 'bubbles' || mode === 'on') return mode
+  throw new Error(`Invalid uiMode "${mode}". Expected "off", "bubbles" or "on".`)
+}
+
+function syncHudVisibility(forceRender = false) {
+  const app = globalThis.__promoGame?.app
+  const stage = app?.stage
+  if (!stage) return
+  let changed = false
+  if (state.uiMode === 'bubbles') {
+    for (const label of BUBBLE_HIDDEN_HUD_LABELS) {
+      const node = stage.getChildByLabel(label, true)
+      if (node) {
+        if (node.visible) {
+          node.visible = false
+          changed = true
+        }
+        state.hiddenHudNodes.add(node)
+      }
+    }
+  } else if (state.hiddenHudNodes.size > 0) {
+    for (const node of state.hiddenHudNodes) {
+      if (node && !node.destroyed && !node.visible) {
+        node.visible = true
+        changed = true
+      }
+    }
+    state.hiddenHudNodes.clear()
+  }
+  if ((changed || forceRender) && app.render) {
+    try {
+      app.render()
+    } catch {
+      // Ignore render errors if stage is mid-teardown.
+    }
+  }
 }
 
 function getUiCanvas() {
@@ -73,8 +118,10 @@ function findVisible3DCanvases(uiCanvas) {
   return result
 }
 
-function drawCaption(ctx, width, height, caption) {
+function drawCaption(ctx, width, height, caption, captionAlpha = 1) {
   if (!caption) return
+  const alpha = clamp(Number(captionAlpha), 0, 1)
+  if (alpha <= 0.001) return
   const opts = typeof caption === 'string' ? { text: caption } : caption
   const text = typeof opts.text === 'string' ? opts.text.trim() : ''
   const subtitle = typeof opts.subtitle === 'string' ? opts.subtitle.trim() : ''
@@ -90,6 +137,7 @@ function drawCaption(ctx, width, height, caption) {
   const subGap = Math.round(subSize * 1.35)
 
   ctx.save()
+  ctx.globalAlpha = alpha
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
 
@@ -110,15 +158,18 @@ function drawCaption(ctx, width, height, caption) {
   const position = opts.position || 'bottom'
   if (position === 'top') boxY = Math.round(height * 0.08)
   else if (position === 'center') boxY = Math.round((height - boxH) / 2)
-  else boxY = Math.round(height - boxH - height * 0.085)
+  else boxY = Math.round(height - boxH - height * 0.055)
 
-  const bgAlpha = opts.bgAlpha !== undefined ? clamp(opts.bgAlpha, 0, 1) : 0.62
+  const bgAlpha = opts.bgAlpha !== undefined ? clamp(opts.bgAlpha, 0, 1) : 0.68
   if (bgAlpha > 0.001) {
     const radius = Math.min(20, boxH / 2)
-    ctx.fillStyle = `rgba(12, 18, 24, ${bgAlpha})`
+    ctx.fillStyle = `rgba(14, 18, 26, ${bgAlpha})`
     ctx.beginPath()
     ctx.roundRect(boxX, boxY, boxW, boxH, radius)
     ctx.fill()
+    ctx.strokeStyle = opts.borderColor || 'rgba(255, 224, 166, 0.35)'
+    ctx.lineWidth = 1.5
+    ctx.stroke()
   }
 
   let cursorY = boxY + padY
@@ -178,7 +229,7 @@ function compositeFrame() {
     }
   }
 
-  if (uiCanvas && uiCanvas.width > 0 && uiCanvas.height > 0) {
+  if (state.uiMode !== 'off' && uiCanvas && uiCanvas.width > 0 && uiCanvas.height > 0) {
     try {
       ctx.drawImage(uiCanvas, 0, 0, width, height)
     } catch {
@@ -192,7 +243,7 @@ function compositeFrame() {
   }
 
   if (overlay.caption) {
-    drawCaption(ctx, width, height, overlay.caption)
+    drawCaption(ctx, width, height, overlay.caption, overlay.captionAlpha)
   }
 
   if (activeShot && !activeShot.paused) {
@@ -207,16 +258,28 @@ function compositeFrame() {
   }
 }
 
+function maintainHudVisibility() {
+  if (state.uiMode === 'bubbles') syncHudVisibility(false)
+}
+
 function attachTicker() {
   const app = globalThis.__promoGame?.app
   if (!app?.ticker) return false
   if (state.tickerApp === app) return true
   if (state.tickerApp?.ticker) {
-    state.tickerApp.ticker.remove(compositeFrame)
+    state.tickerApp.ticker.remove(maintainHudVisibility, null)
+    state.tickerApp.ticker.remove(compositeFrame, null)
   }
+  app.ticker.add(maintainHudVisibility, null, TICKER_PRIORITY_HIGH)
   app.ticker.add(compositeFrame, null, TICKER_PRIORITY_UTILITY)
   state.tickerApp = app
   return true
+}
+
+export function setUiMode(mode) {
+  state.uiMode = normalizeUiMode(mode)
+  syncHudVisibility(true)
+  return state.uiMode
 }
 
 export function init({
@@ -225,6 +288,7 @@ export function init({
   fps = 60,
   bitrate = 24_000_000,
   captureAudio = false,
+  uiMode = 'off',
   chunkUrl = '/__promo-chunk',
 } = {}) {
   state.width = width
@@ -232,6 +296,7 @@ export function init({
   state.fps = fps
   state.bitrate = bitrate
   state.captureAudio = Boolean(captureAudio)
+  state.uiMode = normalizeUiMode(uiMode)
   state.chunkUrl = chunkUrl
 
   if (!state.canvas) {
@@ -242,9 +307,10 @@ export function init({
   state.canvas.height = height
 
   attachTicker()
+  syncHudVisibility(true)
   state.initialized = true
   compositeFrame()
-  return { width, height, fps, bitrate, captureAudio: state.captureAudio }
+  return { width, height, fps, bitrate, captureAudio: state.captureAudio, uiMode: state.uiMode }
 }
 
 function pickMimeType(requested, hasAudio) {
@@ -635,6 +701,13 @@ export function setOverlay(patch = {}) {
   if ('caption' in patch) {
     state.overlay.caption = patch.caption ?? null
   }
+  if (patch.captionAlpha !== undefined) {
+    if (state.captionFadeAnim) {
+      state.captionFadeAnim.cancel()
+      state.captionFadeAnim = null
+    }
+    state.overlay.captionAlpha = clamp(Number(patch.captionAlpha) || 0, 0, 1)
+  }
   return { ...state.overlay }
 }
 
@@ -664,7 +737,7 @@ export function fadeTo(targetAlpha, durationMs = 600, easing = 'easeInOutSine') 
     const finish = () => {
       if (done) return
       done = true
-      if (ticker) ticker.remove(step)
+      if (ticker) ticker.remove(step, null)
       if (rafId !== null) cancelAnimationFrame(rafId)
       if (state.fadeAnim?.cancel === cancel) state.fadeAnim = null
       resolve(state.overlay.fadeAlpha)
@@ -689,6 +762,57 @@ export function fadeTo(targetAlpha, durationMs = 600, easing = 'easeInOutSine') 
   })
 }
 
+export function fadeCaptionTo(targetAlpha, durationMs = 350, easing = 'easeInOutSine') {
+  const ease = EASINGS[easing]
+  if (!ease) {
+    throw new Error(`Unknown fade easing "${easing}". Supported: ${Object.keys(EASINGS).join(', ')}`)
+  }
+  if (state.captionFadeAnim) {
+    state.captionFadeAnim.cancel()
+    state.captionFadeAnim = null
+  }
+  const startAlpha = state.overlay.captionAlpha
+  const endAlpha = clamp(Number(targetAlpha) || 0, 0, 1)
+
+  if (!durationMs || durationMs <= 0) {
+    state.overlay.captionAlpha = endAlpha
+    return Promise.resolve(endAlpha)
+  }
+
+  return new Promise(resolve => {
+    const startMs = performance.now()
+    const ticker = globalThis.__promoGame?.app?.ticker
+    let done = false
+    let rafId = null
+
+    const finish = () => {
+      if (done) return
+      done = true
+      if (ticker) ticker.remove(step, null)
+      if (rafId !== null) cancelAnimationFrame(rafId)
+      if (state.captionFadeAnim?.cancel === cancel) state.captionFadeAnim = null
+      resolve(state.overlay.captionAlpha)
+    }
+
+    const cancel = () => finish()
+
+    const step = () => {
+      if (done) return
+      const t = clamp((performance.now() - startMs) / durationMs, 0, 1)
+      state.overlay.captionAlpha = startAlpha + (endAlpha - startAlpha) * ease(t)
+      if (t >= 1) {
+        finish()
+      } else if (!ticker) {
+        rafId = requestAnimationFrame(step)
+      }
+    }
+
+    state.captionFadeAnim = { cancel }
+    if (ticker) ticker.add(step, null, TICKER_PRIORITY_HIGH)
+    else rafId = requestAnimationFrame(step)
+  })
+}
+
 export function getState() {
   return {
     initialized: state.initialized,
@@ -697,6 +821,7 @@ export function getState() {
     fps: state.fps,
     bitrate: state.bitrate,
     captureAudio: state.captureAudio,
+    uiMode: state.uiMode,
     recording: Boolean(state.activeShot),
     overlay: { ...state.overlay },
   }
@@ -704,6 +829,7 @@ export function getState() {
 
 globalThis.__promoRecorder = {
   init,
+  setUiMode,
   startShot,
   pauseShot,
   resumeShot,
@@ -712,5 +838,6 @@ globalThis.__promoRecorder = {
   animateInteriorCamera,
   setOverlay,
   fadeTo,
+  fadeCaptionTo,
   getState,
 }

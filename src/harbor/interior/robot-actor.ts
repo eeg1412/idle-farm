@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { Kit, release, variant } from '../bricks'
+import { FIGURE_IRIS_COLORS, ROBOT_MALE_BROW_COLOR } from '../figures/eye-colors'
 import { bootCenter, bootDepth, mould, sides, type Moulding } from '../figures/parts'
 import robotFemale from '../figures/robot-female'
 import robotMale from '../figures/robot-male'
@@ -274,7 +275,6 @@ const EMPTY_DOOR_MAP = new Map<string, number>()
 
 const RAIN_NAVY = 0x21385a
 const RAIN_CREAM = 0xfff6d9
-const MALE_BROW_COLOR = 0x8f8690
 
 const ERRAND_TOOLS: Readonly<Record<RobotErrandAct, RobotMotionState['tool']>> = {
   stir: 'ladle',
@@ -735,7 +735,12 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
   function buildRig(gender: RobotGender): void {
     disposeRig()
     const isFemale = gender === 'female'
-    const parts = mould(isFemale ? robotFemale : robotMale, isFemale, isFemale ? undefined : MALE_BROW_COLOR)
+    const parts = mould(
+      isFemale ? robotFemale : robotMale,
+      isFemale,
+      isFemale ? undefined : ROBOT_MALE_BROW_COLOR,
+      { iris: FIGURE_IRIS_COLORS[isFemale ? 'robot-female' : 'robot-male'] },
+    )
     const geometry = bake(parts, true)
     const mesh = new T.SkinnedMesh(geometry, vertexMat)
     mesh.name = isFemale ? 'house-robot-female' : 'house-robot-male'
