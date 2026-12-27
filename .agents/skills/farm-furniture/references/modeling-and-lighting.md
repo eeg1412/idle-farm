@@ -43,11 +43,17 @@ export type FurnitureDef = {
 - **单房间归属**：整件家具占地必须完全落入单个 `RoomDef`，不得跨越房间隔墙。
 - **分层摆放约束**：
   - `'solid'`：禁止与 `doorClearanceCells(layout)`（入口室内格及全部内门双侧净空格）重叠；同格禁止与另一件 `'solid'` 家具重叠。
-  - `'wall'`：必须贴合所在房间的对应边界墙（`turn = 0` 贴北墙、`1` 贴西墙、`2` 贴南墙、`3` 贴东墙），且禁止遮挡内门洞口与南侧入口大门；同格仅在 `turn` 相同时冲突，墙角垂直两面墙可共占同一格。
+  - `'wall'`：必须贴合所在房间的对应边界墙（`turn = 0` 贴北墙、`1` 贴西墙、`2` 贴南墙、`3` 贴东墙），且禁止遮挡内门洞口与南侧入口大门；同格仅在 `turn` 相同时冲突，墙角垂直两面墙可共占同一格。外窗不参与校验，墙挂家具可以落在外窗格上。
   - `'floor'` 与 `'ceiling'`：不受门净空和靠墙限制；同格仅与同层家具互斥。
 - **最小房间尺寸校核**：
-  - 房屋规格覆盖极小、小、中、大四档：现行已实装最小房间为 `villa`（小档）浴室 `3×3`、厕所 `3×3`，`villaLuxury`（中档）厕所 `2×6`，`villaPalace`（大档）厕所与客卫 `3×3`；极小档单间同样遵循不小于 `3×3` 或 `2×6` 的房间净空基准。
+  - 房屋规格覆盖极小、小、中、大四档，现行最小房间为：`studioCabin`（极小档）卫浴间 `3×3`，浴缸、马桶、洗手台共用这一间；`villa`（小档）浴室 `3×3`、厕所 `3×3`；`villaLuxury`（中档）厕所 `2×6`；`villaPalace`（大档）厕所与客卫 `3×3`。
   - 扣除门洞净空后，通用家具单件占地不超过 `3×2`，厕所类单件占地不超过 `2×2`。设计新尺寸前须按上述四档规格的最小房间基准验证实际可落位空间。
+
+### 修改已上线家具的限制
+
+- **旧存档校验**：读档时 `src/platform/world-save.ts` 用 `canPlaceFurniture()` 逐件复核已摆放的家具，不通过时抛出错误，存档无法读取。因此已上线家具不得直接改 `id`、`w`、`d`、`layer`，不得从目录删除；已有 `def.light` 的家具不得去掉灯光，玩家可能存有自定义灯色与亮度。确需修改时，先由任务写明旧存档的迁移方式。
+- **装修课程引用**：`src/game/house-course.ts` 的 `houseCourseSteps` 按固定坐标与朝向引用 `btFreeTub`、`tfCreamRound`、`bnPedestalSink`、`tlWoodSquareCeiling`、`bbOakSingle`、`kcGasStove`、`kdRoundCafe`、`slOakFrameCeiling`，以及饰面 `ceramicTile`、`sageWainscot`、`frostedBathDoor`。修改这些条目的价格时，核对课程赠送的装饰贝（`HOUSE_COURSE_GRANT_SHELLS`）仍足够完成全部步骤。
+- **只改外观**：造型可以修改。`owner-use.ts`、`kitchen-spots.ts`、`tv-screen.ts`、`potted-light.ts` 与 `owner-actor.ts` 的 `BED_SLEEP_SPECS` 保存了部分家具的尺寸与坐标，修改对应位置时同步更新。
 
 ## 三维建模坐标与分层净空
 
@@ -94,6 +100,7 @@ export type FurnitureDef = {
 - 函数签名：`type FurnitureBuilder = (k: Kit, lamp: Kit, part: FurniturePart, display: Kit) => void`，类型在 `furniture-part3.ts`。
 - `part` 构建可单独移动的零件，见[庄园主使用登记](interactions-and-integration.md#庄园主使用登记srcharborinteriorowner-usets)。
 - `display` 只接收展示用的散放物品，例如餐桌上的餐具、食物、花瓶与烛台。卡片图显示这些物品；`furnitureModel(id, { placed: true })` 不生成，用于室内摆放与摆放预览。桌旗、桌布属于家具本体，写入 `k`。
+- 餐桌的展示物品不直接写入 `display`，在 `furniture-part1.ts` 的 `tableTops` 登记中间摆设（`middle`）、一份餐具（`setting`）与各座位位置（`places`），构建函数调用 `layAll(display, tableTops.<ID>)`。机器人上菜时用同一份数据摆出中间摆设与庄园主座位的一份餐具。
 - 按所属类别写入对应文件，再由 `src/harbor/interior/furniture.ts` 的 `furnitureBuilders` 汇总导出：
   - `src/harbor/interior/furniture-part1.ts`：`kitchen`、`bedroom` 的非照明家具
   - `src/harbor/interior/furniture-part2.ts`：`living`、`bathroom`、`toilet` 的非照明家具

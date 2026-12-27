@@ -136,6 +136,9 @@ type OwnerState =
   | 'SOCIAL_CHAT'
   | 'SLIDE_ESCAPE'
 
+// Chance that the next thing the owner does is go to bed.
+const SLEEP_WEIGHT: Readonly<Record<RobotTimePeriod, number>> = { morning: 0.05, day: 0.05, evening: 0.05, night: 0.42 }
+
 type OwnerTargetKind = 'wander' | 'lookWindow' | 'sleep' | 'use'
 
 type SleepPlan = {
@@ -1346,8 +1349,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
       })
     }
 
-    const isLate = timePeriod === 'evening' || timePeriod === 'night'
-    const sleepWeight = isLate ? 0.42 : 0.22
+    const sleepWeight = SLEEP_WEIGHT[timePeriod]
     const remainingWeight = 1 - (sleepTargets.length > 0 ? sleepWeight : 0)
 
     type Bucket = { weight: number; items: OwnerTarget[] }

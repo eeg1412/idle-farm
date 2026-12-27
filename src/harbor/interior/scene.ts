@@ -47,7 +47,7 @@ import {
   type HouseOwnerController,
   type OwnerPeerContext,
 } from './owner-actor'
-import { createMealService, type MealService } from './meal-service'
+import { createMealService, type MealCalloutKind, type MealService } from './meal-service'
 import { DoorTriggerTracker, type DoorTriggerActor } from './robot-nav'
 import type { RobotActionId } from './robot-interactions'
 import {
@@ -88,6 +88,14 @@ export type HouseWelcomeBubbleState = {
   readonly active: boolean
   readonly gender: RobotGender
   readonly lineIndex: number
+}
+
+export type HouseMealCallBubbleState = {
+  readonly active: boolean
+  readonly gender: RobotGender
+  readonly kind: MealCalloutKind
+  readonly lineIndex: number
+  readonly alpha: number
 }
 
 export type HouseRobotChatContext = {
@@ -1159,6 +1167,19 @@ export class HouseInteriorScene {
   private welcomeTimer = 0
   private welcomeLineIndex = 0
   private welcomeBubbleState: HouseWelcomeBubbleState | null = null
+  private readonly mealCallBubbleScratch: {
+    active: boolean
+    gender: RobotGender
+    kind: MealCalloutKind
+    lineIndex: number
+    alpha: number
+  } = {
+    active: false,
+    gender: 'female',
+    kind: 'meal',
+    lineIndex: 0,
+    alpha: 0,
+  }
   private socialPhase: 'none' | 'approaching' | 'chatting' = 'none'
   private socialTimer = 0
   private socialCooldown = 28
@@ -1653,6 +1674,25 @@ export class HouseInteriorScene {
   getWelcomeBubbleState(): HouseWelcomeBubbleState | null {
     if (this.disposed) return null
     return this.welcomeBubbleState
+  }
+
+  getMealCallBubbleState(): HouseMealCallBubbleState | null {
+    if (
+      this.disposed ||
+      this.layoutEditMode ||
+      !this.qualified ||
+      this.welcomePhase !== 'none'
+    ) {
+      return null
+    }
+    const c = this.meal?.callout
+    if (!c) return null
+    this.mealCallBubbleScratch.active = true
+    this.mealCallBubbleScratch.gender = this.robotGender
+    this.mealCallBubbleScratch.kind = c.kind
+    this.mealCallBubbleScratch.lineIndex = c.lineIndex
+    this.mealCallBubbleScratch.alpha = c.alpha
+    return this.mealCallBubbleScratch
   }
 
   setLayoutEditMode(active: boolean): void {

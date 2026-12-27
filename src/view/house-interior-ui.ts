@@ -43,6 +43,7 @@ import type { HouseCourseStep } from '../game/house-course.ts';
 import { defaultManorAppearance, type ManorOwnerAppearance } from '../game/manor-profile.ts';
 import {
   HouseInteriorScene,
+  type HouseMealCallBubbleState,
   type HouseRobotChatContext,
   type InteriorEditPreview,
   type InteriorHit,
@@ -1026,6 +1027,14 @@ export function mountHouseInterior(
     return lines[index] ?? lines[0] ?? null;
   }
 
+  function resolveMealCallText(call: HouseMealCallBubbleState | null): string | null {
+    if (!call?.active) return null;
+    const lines = tList(`dialogue.robot.${call.gender}.houseMeal.${call.kind}`);
+    if (!lines.length) return null;
+    const index = Math.abs(Math.trunc(call.lineIndex)) % lines.length;
+    return lines[index] ?? lines[0] ?? null;
+  }
+
   function hideRobotBubbles(): boolean {
     const wishChanged = wishes.updateSingle('robot', null);
     const welcomeChanged = welcomeBubble.update(null, null);
@@ -1046,8 +1055,16 @@ export function mountHouseInterior(
       const wishChanged = wishes.updateSingle('robot', null);
       const head = projectRobotHead();
       const text = head ? resolveWelcomeText(welcome) : null;
-      const welcomeChanged = welcomeBubble.update(text, head);
+      const welcomeChanged = welcomeBubble.update(text, head, { tail: false, alpha: 1 });
       return wishChanged || welcomeChanged;
+    }
+    const mealCall = scene.getMealCallBubbleState();
+    if (mealCall?.active) {
+      const wishChanged = wishes.updateSingle('robot', null);
+      const head = projectRobotHead();
+      const text = head ? resolveMealCallText(mealCall) : null;
+      const mealChanged = welcomeBubble.update(text, head, { tail: true, alpha: mealCall.alpha });
+      return wishChanged || mealChanged;
     }
     const welcomeChanged = welcomeBubble.update(null, null);
     const wishChanged = wishes.updateSingle('robot', projectRobotHead);

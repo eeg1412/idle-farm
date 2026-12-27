@@ -37,12 +37,20 @@ export type MealServiceOptions = {
   onFurnitureShadow: () => void
 }
 
+export type MealCalloutKind = 'meal' | 'tea'
+export type MealCallout = {
+  readonly kind: MealCalloutKind
+  readonly lineIndex: number
+  readonly alpha: number
+}
+
 export type MealService = {
   // Lives in world space. Holds the tray and the kitchen effects.
   readonly root: T.Group
   readonly busy: boolean
   // Table with a meal on it or on its way.
   readonly tableUid: number | null
+  readonly callout: MealCallout | null
   // Call after the robot and the owner have been updated in the same frame.
   update(dt: number, timeSec: number): void
   // Call after the robot and the owner have taken over the new layout.
@@ -99,6 +107,10 @@ const LOWER_SEC = 0.4
 const FADE_SEC = 0.6
 // From the centre of the cell towards the table.
 const SERVE_STEP = 0.55
+const MEAL_CALL_LINE_COUNT = 3
+const MEAL_CALL_SEC = 3.2
+const MEAL_CALL_FADE_IN_SEC = 0.18
+const MEAL_CALL_FADE_OUT_SEC = 0.35
 
 const AXIS_Y = new T.Vector3(0, 1, 0)
 
@@ -385,6 +397,53 @@ export function createMealService(opts: MealServiceOptions): MealService {
   const handPos = new T.Vector3()
   const handTurn = new T.Quaternion()
   const handScale = new T.Vector3()
+
+  // Speech callout shown when the robot places a meal on the table.
+  let calloutActive = false
+  let callTimer = 0
+  const lastCallIndex: Record<MealCalloutKind, number> = { meal: -1, tea: -1 }
+  const calloutState: { kind: MealCalloutKind; lineIndex: number; alpha: number } = {
+    kind: 'meal',
+    lineIndex: 0,
+    alpha: 0,
+  }
+
+  function calloutKindFor(menu: MealSet['menu']): MealCalloutKind {
+    return menu === 'tea' || menu === 'coffee' || menu === 'glass' ? 'tea' : 'meal'
+  }
+
+  function clearCallout(): void {
+    calloutActive = false
+    callTimer = 0
+    calloutState.alpha = 0
+  }
+
+  function startCallout(menu: MealSet['menu']): void {
+    const kind = calloutKindFor(menu)
+    const prev = lastCallIndex[kind]
+    let lineIndex = Math.floor(rng() * MEAL_CALL_LINE_COUNT) % MEAL_CALL_LINE_COUNT
+    if (MEAL_CALL_LINE_COUNT > 1 && lineIndex === prev) {
+      lineIndex = (lineIndex + 1 + Math.floor(rng() * (MEAL_CALL_LINE_COUNT - 1))) % MEAL_CALL_LINE_COUNT
+    }
+    lastCallIndex[kind] = lineIndex
+    callTimer = 0
+    calloutState.kind = kind
+    calloutState.lineIndex = lineIndex
+    calloutState.alpha = 0
+    calloutActive = true
+  }
+
+  function updateCallout(dt: number): void {
+    if (!calloutActive) return
+    callTimer += dt
+    if (callTimer >= MEAL_CALL_SEC) {
+      clearCallout()
+      return
+    }
+    const fadeIn = smooth(callTimer / MEAL_CALL_FADE_IN_SEC)
+    const fadeOut = smooth((MEAL_CALL_SEC - callTimer) / MEAL_CALL_FADE_OUT_SEC)
+    calloutState.alpha = Math.min(fadeIn, fadeOut)
+  }
 
   // --- Choosing the counter and the table ---
 
@@ -718,6 +777,7 @@ export function createMealService(opts: MealServiceOptions): MealService {
 
   // The tray is stranded: let it fade where it is and end the meal.
   function fade(): void {
+    clearCallout()
     stopCooking()
     pending = null
     robot.cancelErrand()
@@ -734,6 +794,7 @@ export function createMealService(opts: MealServiceOptions): MealService {
   }
 
   function finish(): void {
+    clearCallout()
     stopCooking()
     pending = null
     robot.cancelErrand()
@@ -747,7 +808,9 @@ export function createMealService(opts: MealServiceOptions): MealService {
   }
 
   function cancel(): void {
-    if (disposed || step === 'wait') return
+    if (disposed) return
+    clearCallout()
+    if (step === 'wait') return
     finish()
   }
 
@@ -796,6 +859,7 @@ export function createMealService(opts: MealServiceOptions): MealService {
         if (trayMode !== 'placed') place()
         if (phase === 'leaving') return
         owner.requestMeal({ uid: plan!.table.uid, seat: plan!.seat, set: set! })
+        startCallout(set!.menu)
         timer = 0
         step = 'dine'
       }
@@ -851,6 +915,7 @@ export function createMealService(opts: MealServiceOptions): MealService {
       return
     }
     if (step === 'wait') {
+      updateCallout(dt)
       timer = Math.max(0, timer - dt)
       if (timer > 0 || !opts.canStart()) return
       if (!begin()) timer = RECHECK_SEC
@@ -858,6 +923,7 @@ export function createMealService(opts: MealServiceOptions): MealService {
     }
     updateStep(dt, timeSec)
     updateTray(dt, timeSec)
+    updateCallout(dt)
   }
 
   function syncInterior(interior: HouseInterior): void {
@@ -886,6 +952,9 @@ export function createMealService(opts: MealServiceOptions): MealService {
     get tableUid() {
       return plan && step !== 'wash' && step !== 'fade' ? plan.table.uid : null
     },
+    get callout() {
+      return calloutActive ? calloutState : null
+    },
     update,
     syncInterior,
     arrive() {
@@ -895,6 +964,7 @@ export function createMealService(opts: MealServiceOptions): MealService {
     cancel,
     dispose() {
       if (disposed) return
+      clearCallout()
       cancel()
       disposed = true
       effects.dispose()

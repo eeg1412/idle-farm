@@ -179,6 +179,10 @@ L02 仓库牛奶使用奶桶图：规范透明 96px PNG 持久保存在 `assets/
 
 发布尺寸与管理员场景开屏一致（竖版 1024×1536、横版 2048×1152，源图纵横比严格为 2:3 与 16:9，缩放无裁切损失）。审图与哈希登记见[房屋气泡图标与加载背景审阅](art-reviews/2026-12-21-house-bubble-and-loading-art.md)与[独栋单间进入加载背景审阅](art-reviews/2026-12-24-studio-cabin-loading-art.md)。
 
+### 电视插图
+
+房屋室内电视的画面为 `public/art/tv/<节目>-<1|2>.webp`，6 套节目各 2 张，`1024×384` 不透明 WebP（质量 92）；源图为 `assets/source/art/tv/` 同名无损 WebP。提示词见[电视插图](tasks/2026-12-27-living-kitchen-use.md#电视插图)，节目登记在 `src/harbor/interior/tv-programs.ts`。
+
 ### 二维地图素材（已停用）
 
 二维庄园地图的素材为二维时代素材，三维海港不绘制，已停用：底图 `public/art/estate/background.webp`、`background-top.webp`、`background-bottom.webp`、木牌 `sign.webp`、气氛层 `public/art/estate/atmosphere/`（暖阳与飞鸟）已停用，文件保留；草树与行脚商摊车、小旗、挂灯的发布文件已移除。原画、提示词与生成记录保留在 `assets/source/art/estate-atmosphere/`、`estate-foliage/`、`estate-merchant-cart/`、`estate-merchant-states/`，历史审图见 [地图气氛](art-reviews/2026-11-19-approved-art-atmosphere.md)、[草树](art-reviews/2026-11-19-map-foliage.md)、[行脚商摊车](art-reviews/2026-11-19-estate-merchant-cart.md) 与[开闭状态](art-reviews/2026-11-19-merchant-states.md)。

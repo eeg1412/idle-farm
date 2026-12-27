@@ -150,6 +150,20 @@ export default {
         'House ready. Welcome back.',
         'All in order. Step inside.',
       ],
+      houseMeal: {
+        // 用途：房屋内机器人在餐桌摆好料理后喊庄园主用餐的头顶对话气泡，随机抽取（单行头顶对话气泡，12px 基准字）｜上限：全角 12／半角 22
+        meal: [
+          'Meal ready. Please dine.',
+          'Food served. Enjoy warm.',
+          'Cooking done, Owner. Dine.',
+        ],
+        // 用途：房屋内机器人在餐桌摆好茶点或饮品后喊庄园主享用的头顶对话气泡，随机抽取（单行头顶对话气泡，12px 基准字）｜上限：全角 12／半角 22
+        tea: [
+          'Tea ready. Enjoy slowly.',
+          'Drink served. Take a rest.',
+          'Fresh tea awaits, Owner.',
+        ],
+      },
     },
     male: {
       // 用途：衡尺有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -289,6 +303,20 @@ export default {
         'Checks passed. Come in.',
         'Rooms tidy. Step inside.',
       ],
+      houseMeal: {
+        // 用途：房屋内机器人在餐桌摆好料理后喊庄园主用餐的头顶对话气泡，随机抽取（单行头顶对话气泡，12px 基准字）｜上限：全角 12／半角 22
+        meal: [
+          'Meal in place. Please dine.',
+          'Temp optimal. Come to eat.',
+          'Plating done. Dine, Owner.',
+        ],
+        // 用途：房屋内机器人在餐桌摆好茶点或饮品后喊庄园主享用的头顶对话气泡，随机抽取（单行头顶对话气泡，12px 基准字）｜上限：全角 12／半角 22
+        tea: [
+          'Tea prepared. Come enjoy.',
+          'Temp ideal. Refuel here.',
+          'Tea set ready, Owner.',
+        ],
+      },
     },
   },
   tasks: {

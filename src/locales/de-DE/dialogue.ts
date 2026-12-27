@@ -150,6 +150,20 @@ export default {
         'Haus bereit. Willkommen.',
         'Alles optimal. Tritt ein.',
       ],
+      houseMeal: {
+        // 用途：房屋内机器人在餐桌摆好料理后喊庄园主用餐的头顶对话气泡，随机抽取（单行头顶对话气泡，12px 基准字）｜上限：全角 12／半角 22
+        meal: [
+          'Essen fertig. Bitte essen.',
+          'Essen serviert. Noch warm.',
+          'Kochen fertig. Komm essen.',
+        ],
+        // 用途：房屋内机器人在餐桌摆好茶点或饮品后喊庄园主享用的头顶对话气泡，随机抽取（单行头顶对话气泡，12px 基准字）｜上限：全角 12／半角 22
+        tea: [
+          'Tee fertig. Bitte genießen.',
+          'Getränk serviert. Ruh aus.',
+          'Tee gezogen. Bitte trink.',
+        ],
+      },
     },
     male: {
       // 用途：衡尺有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -289,6 +303,20 @@ export default {
         'Prüfung normal. Tritt ein.',
         'Haus sauber. Bitte herein.',
       ],
+      houseMeal: {
+        // 用途：房屋内机器人在餐桌摆好料理后喊庄园主用餐的头顶对话气泡，随机抽取（单行头顶对话气泡，12px 基准字）｜上限：全角 12／半角 22
+        meal: [
+          'Speise bereit. Zum Tisch.',
+          'Temp. optimal. Iss jetzt.',
+          'Serviert. Bitte zu Tisch.',
+        ],
+        // 用途：房屋内机器人在餐桌摆好茶点或饮品后喊庄园主享用的头顶对话气泡，随机抽取（单行头顶对话气泡，12px 基准字）｜上限：全角 12／半角 22
+        tea: [
+          'Tee fertig. Bitte nehmen.',
+          'Temp. ideal. Bitte trinken.',
+          'Gebäck bereit. Zu Tisch.',
+        ],
+      },
     },
   },
   tasks: {

@@ -6,7 +6,7 @@ import { DINING } from './kitchen-spots'
 import { fadeClone } from './materials'
 import type { MealSet } from './meal-props'
 import { createRobotMotion, type RobotMotionController, type RobotMotionState } from './robot-motion'
-import { TV_PROGRAM_COUNT } from './tv-screen'
+import { TV_PROGRAMS } from './tv-programs'
 
 export type UsePoint = { readonly x: number; readonly z: number }
 
@@ -1783,7 +1783,7 @@ export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
       if (on > 0 && pastime === 'watch') watch(t, w * on)
       if (on > 0 && pastime === 'listen') listen(t, d, w * on)
       if (companion && pastime === 'watch') {
-        companion.play.showScreen(bump(t, 0.6, 1.1, d - 0.8, d - 0.3), floor(pick * TV_PROGRAM_COUNT), t)
+        companion.play.showScreen(bump(t, 0.6, 1.1, d - 0.8, d - 0.3), floor(pick * TV_PROGRAMS.length), t)
       }
       if (companion && pastime === 'listen') playRecord(t, d)
       if (useId === PILLOW_SOFA) hugPillow(1)

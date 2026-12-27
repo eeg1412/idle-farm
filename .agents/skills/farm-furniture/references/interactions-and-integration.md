@@ -1,6 +1,6 @@
 # 机器人互动、庄园主使用、分类扩展、存档与多语言接入
 
-本文档定义三维家具在机器人互动、庄园主使用、室内对话状态判定、新增大类／小类 UI 接入、持久化字段扩展及 12 语种本地化中的集成要求。
+本文档定义三维家具在机器人互动、庄园主使用、小类功能判定、新增大类／小类 UI 接入、持久化字段扩展及 12 语种本地化中的集成要求。
 
 ## 机器人互动登记（`src/harbor/interior/robot-interactions.ts`）
 
@@ -22,12 +22,16 @@
 
 | 字段 | 合法枚举值 | 约束说明 |
 | --- | --- | --- |
-| `action` | `'sweep' \| 'wipe' \| 'dust' \| 'water' \| 'trim' \| 'tidy' \| 'tinker' \| 'inspect'` | 全部为站立上半身动作；禁止设计坐姿，防止女版机器人裙摆穿模 |
+| `action`（`RobotChoreActionId`） | `'sweep' \| 'wipe' \| 'dust' \| 'water' \| 'trim' \| 'tidy' \| 'tinker' \| 'inspect'` | 全部为站立上半身动作；禁止设计坐姿，防止女版机器人裙摆穿模 |
 | `height` | `'low' \| 'mid' \| 'high'` | 按家具操作面高度选择 |
-| `approach` | `'front' \| 'frontOrSides' \| 'anySide' \| 'onCell'` | 决定机器人寻路停靠格；`'onCell'` 仅用于可行走的 `'floor'` 层家具 |
+| `approach` | `'front' \| 'frontOrSides' \| 'anySide' \| 'onCell'` | 停靠格的选取：`'front'` 只用正面；`'frontOrSides'` 正面优先，其次左右；`'anySide'` 正面优先，其次左右与背面；`'onCell'` 站在家具占地格内，仅用于可行走的 `'floor'` 层家具。允许的各面都被挡住时，机器人不选该家具 |
 | `tool` | `'none' \| 'broom' \| 'cloth' \| 'duster' \| 'wateringCan' \| 'shears'` | 动作期间手持道具 |
 | `particle` | `'none' \| 'dust' \| 'water' \| 'leaf'` | 动作伴随粒子，需与 `action` 语义一致 |
 | `minSec` / `maxSec` | 正数秒值 | 单次互动持续时长区间（常规 `2.8–6.8` 秒） |
+
+现有动作不够用、需要新增时，同步修改 `robot-interactions.ts` 的 `RobotChoreActionId` 与 `robot-motion.ts` 的 `MOTION_REGISTRY`；新增道具同步修改 `ToolId` 与 `TOOL_BUILDERS`；新增粒子同步修改 `ParticleKind` 与 `PARTICLE_COLORS`。
+
+`RobotErrandAct`（`stir`、`chop`、`knead`、`serve`、`collect`、`wash`）是用餐流程指派的差事，不得写入 `SUB_INTERACTIONS` 或 `ID_INTERACTION_OVERRIDES`。
 
 ### 寻路碰撞与地毯互动
 
@@ -36,37 +40,87 @@
 
 ## 庄园主使用登记（`src/harbor/interior/owner-use.ts`）
 
-`SPECS` 中登记的家具由庄园主自动走近并使用，未登记的家具不作为庄园主的目标，庄园主不会走近观察。使用位、尺寸与行为时间线见[庄园主使用兴趣房家具](../../../../docs/tasks/2026-12-27-owner-hobby-use.md)与[客厅沙发、厨房用餐与人物避让](../../../../docs/tasks/2026-12-27-living-kitchen-use.md)。
+`SPECS` 中登记的家具由庄园主自动走近并使用，未登记的家具不作为庄园主的目标，庄园主不会走近观察。庄园主与用餐流程只在房屋达标后出现，条件见[小类承担的功能](#小类承担的功能)。使用位、尺寸与行为时间线见[庄园主使用兴趣房家具](../../../../docs/tasks/2026-12-27-owner-hobby-use.md)与[客厅沙发、厨房用餐与人物避让](../../../../docs/tasks/2026-12-27-living-kitchen-use.md)。
+
+### 哪些家具需要互动
+
+新增或修改下表中的家具时，必须同时完成互动并登记：
+
+| 家具 | 互动 | 登记位置 |
+| --- | --- | --- |
+| 兴趣房 `hobbyMusicArt`、`hobbyGameMedia`、`hobbyCraftSport` | 庄园主使用，每件单独设计动作 | `owner-use.ts` 的 `SPECS`、`ACTIONS`；按需登记 `SEATS`、`PROPS` |
+| 沙发 `livingSofa` | 庄园主就坐，同房间有电视或音响时观看或收听 | `owner-use.ts` 的 `SPECS`、`ACTIONS`、`SOFAS` |
+| 电视（`livingTableTv` 中） | 庄园主坐在沙发上时开机 | `tv-screen.ts` 的 `TV_SCREENS`、`owner-use.ts` 的 `DEVICES`；节目与插图登记在 `tv-programs.ts` |
+| 音响（`livingTableTv` 中） | 庄园主坐在沙发上时播放 | `owner-use.ts` 的 `DEVICES`，零件 `record`、`arm`、`coneL`、`coneR` |
+| 床 `bedroomBed` | 庄园主睡觉 | `owner-actor.ts` 的 `BED_SLEEP_SPECS`（睡位与床面高度） |
+| 餐桌 `kitchenDining` | 机器人上菜与收拾，庄园主用餐 | `kitchen-spots.ts` 的 `DINING`，活动座椅的零件名与座位顺序一致；`furniture-part1.ts` 的 `tableTops`，`places` 与 `DINING` 的座位同序。只登记 `DINING` 时，上菜会抛出错误 |
+| 厨柜灶台 `kitchenCounter` | 机器人做饭 | `kitchen-spots.ts` 的 `COOKING`，并按 `act` 登记 `meal-service.ts`：`stir` 须有 `FIRE`、`LID_ASIDE` 与名为 `lid` 的零件；`chop` 须有 `CHOPPING`；`knead` 的面团位置在 `DOUGH`。家具上与机器人手中重复的刀、擀面杖，在 `startCooking()` 中隐藏 |
+
+- 照明小类（`*Lighting`）没有庄园主互动。
+- 其余小类（茶几、地毯与绿植、衣柜、梳妆台、冰箱等厨房电器、卫浴、厕所、书桌、书柜）目前没有庄园主互动，只在用户要求时制作。
+- 新增小类时，由任务写明是否需要庄园主互动；需要时在上表补一行。
+- 机器人打扫等互动另行登记，不受本表限制，见[机器人互动登记](#机器人互动登记srcharborinteriorrobot-interactionsts)。
+
+### 可互动家具的设计
+
+需要庄园主使用的家具，建模前先按下列顺序定型，再写构建函数。
+
+1. **先定动作**：写明庄园主站或坐、面向哪里、双手各碰什么、哪些构件会动、开始与结束时各物品在哪里。动作须能从家具外形看懂，操作面朝向庄园主。
+2. **再定使用位与占地**：使用位周围留出身体空间，停靠点落在占地外的相邻格。家具可能被墙或其他家具挡住一侧时，登记多个停靠点。多个座位各登记一个使用位。
+3. **按人物尺寸定高度**：见下表。人物模型的粗细与比例不为单件家具修改。
+4. **拆出活动零件**：会移动、旋转、隐藏或被拿走的构件单独用 `part` 构建，转轴放在真实的轴心或握持处；拿走后露出的位置须有完整表面。对称的旋转件加偏心标记或辐条，否则看不出转动。
+5. **定取放方式**：手能伸到原处的小件由手拿起；大件或手够不到的物品在两处淡入淡出，不设计空中移动。
+6. **定声光反馈**：自发光构件只能随整件灯罩一起变化（`pulseLamp`），不能作为活动零件单独移动。电视类画面使用独立屏幕。
+
+人物尺寸，单位为室内世界坐标，已计入人物缩放 `0.90`：
+
+| 项目 | 数值 |
+| --- | --- |
+| 坐姿髋部高度 | 座面高 `+ 0.26` |
+| 坐姿大腿顶面 | 座面高 `+ 0.51` |
+| 坐姿膝盖最前端 | 髋前 `0.52` |
+| 坐姿鞋尖 | 髋前 `0.65`、髋下 `0.54`；脚可以悬空 |
+| 坐姿背部 | 髋后 `0.30` |
+| 肩高 | 站立 `1.58`，坐姿为座面高 `+ 1.03`；两肩在身体中线左右各 `0.585` |
+| 手能到达的距离 | 身体不倾斜时距肩 `0.53`–`0.76`；手臂没有肘关节，更近的点够不到，更远的点靠身体前倾或转肩 |
+
+- 坐姿膝盖伸到台面下方时，台面最低构件须高于大腿顶面；做不到时，髋部到台面前沿至少 `0.52`，到同高度的桌腿、横梁至少 `0.65`。
+- 座面较深、膝盖越不过前沿时（沙发），小腿平伸在座面上，不向下弯；髋部放在靠背或抱枕前 `0.30`–`0.35`。
+- 座椅静止时可以收在台下，使用时用 `SEATS` 滑出，静止外观不因此改变。
+- 腿需要贴合家具时（踩踏板、席地伸直），在动作的 `legs` 中处理。
+
+动作编写要求：
+
+- 姿势、零件与道具由已用时间和总时长算出，时长在 `minSec`–`maxSec` 之间变化时均能完整收尾。
+- 开始与结束时，零件和道具处于静止位置，双手离开家具。棋子、球等移动过的物品须在结束前复位。
+- 使用可在任意时刻被中断（移走家具、进入编辑、迎宾、换装）。中断后由 `reset()` 恢复，不得依赖动作播完才能复位。
+- 坐下、上器械等不易衔接的进入方式用 `entry: 'fade'`；在地面走到位的用 `entry: 'walk'`。
+
+### 登记步骤
 
 登记或修改一件可使用的家具时：
 
-1. **使用位**：在 `SPECS` 登记坐姿、进入方式、时长、使用位与停靠点。坐标为家具局部坐标，`from` 各点所在格必须可站立。
-2. **动作**：在 `ACTIONS` 登记同一 ID 的动作。使用时被移动的坐具在 `SEATS` 登记位移。
+1. **使用位**：在 `SPECS` 登记坐姿、进入方式、时长、使用位与停靠点。坐标为家具局部坐标，`from` 各点所在格必须可站立。坐姿的高度用 `onSeat(座面高)` 计算。脚或臀部在地面时 `grounded` 为 `true`，使用位半径 `0.35` 内接触到的格须全部可站立；人在家具上时为 `false`。
+2. **动作**：在 `ACTIONS` 登记同一 ID 的动作，`SPECS` 与 `ACTIONS` 必须同时登记，缺少动作时使用过程会抛出错误。使用时被移动的坐具在 `SEATS` 登记位移，`SEATS`、`SOFAS` 的顺序与使用位相同。
 3. **活动零件**：需要移动、旋转或隐藏的构件用 `part(name, px, py, pz, options)` 构建，静止时与原外观一致。未登记的零件名抛出错误。不离开原位的零件（坐具、转盘）标 `parked: true`，保留阴影贴图内的影子；在台面上移动的零件标 `disc: { y, r }`，使用期间显示软影；其余零件使用期间没有影子。
 4. **手持道具**：在 `PROPS` 登记，外形与家具上对应零件一致。手能伸到原处拿起的，用 `carry` 取放；体积大或手够不到的，登记 `fades` 并用 `fadeOver` 在两处淡入淡出。
 5. **坐标同步**：修改 `furniture-part1.ts`、`furniture-part2.ts`、`furniture-part3.ts` 中已登记家具的座面高度、零件转轴或操作面位置时，同步修改 `owner-use.ts` 的使用位、道具转轴与手部目标点。
 
 庄园主正在使用的家具、正在睡的床，以及伴随沙发播放的电视或音响列入 `OwnerActorState.occupiedFurnitureUids`，机器人不选其为目标。
 
-新增或修改以下小类时，同步登记：
+## 小类承担的功能
 
-| 小类 | 登记位置 |
-| --- | --- |
-| `livingSofa` | `owner-use.ts` 的 `SPECS`、`ACTIONS`、`SOFAS` |
-| 电视 | `tv-screen.ts` 的 `TV_SCREENS`、`owner-use.ts` 的 `DEVICES` |
-| 音响 | `owner-use.ts` 的 `DEVICES`，零件 `record`、`arm`、`coneL`、`coneR` |
-| `kitchenDining` | `kitchen-spots.ts` 的 `DINING`，活动座椅的零件名与座位顺序一致 |
-| `kitchenCounter` | `kitchen-spots.ts` 的 `COOKING`，锅、砧板的高度与效果在 `meal-service.ts` |
+以下三处按 `def.sub` 判断房屋是否具备床、厕所、浴室与厨房，条件各不相同：
 
-## 室内机器人对话缺失检测（`src/harbor/interior/scene.ts`）
+| 位置 | 用途 | 床 | 厕所 | 浴室 | 厨房 | 灯 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `src/game/house-interior.ts` 的 `evaluateHouseQualification()` | 房屋达标，决定庄园主是否出现 | `bedroomBed` | `toiletFixture` | `bathroomTub` | `kitchenCounter` 与 `kitchenDining` 都要有 | 每个房间至少一件有 `def.light` 的家具 |
+| `src/game/house-course.ts` 的 `houseFurnishTaskProgress()` | 房屋装修任务进度 | `bedroomBed` | `toiletFixture` | `bathroomTub` 或 `bathroomVanity` | `kitchenCounter` 或 `kitchenDining` | 全屋至少 2 件灯具（`def.lamp`） |
+| `src/harbor/interior/scene.ts` 的 `getRobotChatContext()` | 机器人缺少家具的台词 | `bedroomBed` | `toiletFixture` | 不判断 | `kitchenCounter` 或 `kitchenDining` | 机器人所在房间 |
 
-室内场景向机器人对话系统上报当前房屋已摆放的关键功能设施，现行判定基于 `def.sub`：
-
-- `hasBed`：`def.sub === 'bedroomBed'`
-- `hasToilet`：`def.sub === 'toiletFixture'`
-- `hasKitchen`：`def.sub === 'kitchenCounter' || def.sub === 'kitchenDining'`
-
-若新增家具小类承担床铺、厕所洁具或厨房灶台／餐桌功能，必须同步更新 `src/harbor/interior/scene.ts` 中的对应条件，避免房屋已摆齐对应家具仍触发缺失台词。
+- 新增小类承担其中任一功能时，三处同步更新。遗漏时，玩家摆齐家具后房屋仍不达标、任务不推进，或机器人仍说缺少家具。
+- 新增床类小类时，另改 `owner-actor.ts` 与 `robot-nav.ts` 中对 `bedroomBed` 的判断，否则庄园主不会上床。
+- 新增沙发类小类时，另改 `owner-actor.ts` 的 `pickCompanion()`，否则坐下时不会打开电视或音响。
 
 ## 大类接入与存档扩展
 
@@ -83,7 +137,7 @@
 
 - 新增普通家具单品、小类或大类时，**无需修改 `src/platform/world-save.ts`**。
 - 仅当为 `PlacedFurniture` 新增可选持久化字段时，必须同步修改 `src/platform/world-save.ts`：
-  1. 读档校验：对字段类型、取值范围做严格校验，非法值回退为省略／默认态，保证旧存档无该字段时正常加载。
+  1. 读档校验：旧存档没有该字段时按默认态加载；字段存在时用 `valid()` 校验类型与取值范围，非法值抛出错误，不静默改写。
   2. 存档序列化：当字段处于默认态时从输出对象中省略，不写入冗余键，保持存档体积与兼容性。
 
 ## 12 语种本地化规范（`src/locales/<lang>/house.ts`）
@@ -103,7 +157,7 @@
 ## 无需修改的文件
 
 以下模块自动从 `house-catalog.ts` 或构建表推导，新增普通三维家具时不作改动：
-- `src/game/house-interior.ts`（摆放与碰撞校验自动读取 `furnitureById`）
+- `src/game/house-interior.ts`（摆放与碰撞校验自动读取 `furnitureById`；新增小类承担[房屋功能](#小类承担的功能)时除外）
 - `src/view/canvas-ui.ts` 的 `runtimeAssetPaths()`（家具无静态 2D 图标文件）
 - `src/platform/world-save.ts`（未新增 `PlacedFurniture` 字段时）
 - `src/view/house-interior-ui.ts`（未新增大类时）

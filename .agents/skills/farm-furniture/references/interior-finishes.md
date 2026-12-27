@@ -5,7 +5,7 @@
 ## 权限边界与旧款保护
 
 1. **内门与入口大门隔离**。室内「门」饰面、`layoutDoorKeys(layout)` 与存档字段 `houseInteriors.<id>.doors` 仅作用于房间之间的内门。房屋入口大门固定跟随所属房型（含现行已实装房型及后续新增房型）与大地图室外正门对齐，玩家不可更换，饰面目录禁止覆盖入口大门。
-2. **保留前 5 款旧款原序与手写几何**。地板、墙面、内门各自的前 5 款历史基础款采用独立手写几何与色板分支，禁止修改其 ID 顺序或重写其手写分支；新增与扩展款式一律走 `new*Catalog` 与 `SurfacePattern` 管线。
+2. **保留前 5 款旧款原序与手写几何**。地板、墙面、内门各自的前 5 款历史基础款采用独立手写几何与色板分支，禁止修改其 ID 顺序或重写其手写分支；其中 `ceramicTile`、`sageWainscot`、`frostedBathDoor` 被装修课程 `houseCourseSteps` 引用。新增与扩展款式一律走 `new*Catalog` 与 `SurfacePattern` 管线。
 3. **无凸点与高饱和乐高 ABS 色系**。所有室内饰面均不绘制乐高凸点，配色延续大地图高饱和乐高 ABS 风格。
 
 ## 1. 目录登记（`src/game/house-catalog.ts`）
@@ -60,6 +60,7 @@ export type SurfacePattern = {
 - **内置辅助函数**：
   - `rect(left, top, width, height, color, level = 1)`：按左上角 `(left, top)` 与宽高归一化到 `20×44`。
   - `band(y, h, color, level = 1)`（通宽横带）、`pair(x, y, w, h, color, level = 1)`（左右对称成对矩形）。
+  - `sparkle(x, y, color)`（十字星光，占 `2` 与 `3` 级）、`heart(y, color)`（居中爱心，占 `1` 与 `2` 级）。
   - `wall(base, trim, ...parts)`：自动追加底部第 `42–43` 行踢脚线 `band(42, 2, trim)`，并按 `level` 升序排序输出。
 
 #### 内门（`src/harbor/interior/door-patterns.ts`）

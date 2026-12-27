@@ -50,6 +50,7 @@ import { getSharedThreeHost, type SharedThreeHost } from '../harbor/shared-rende
 import { createEstateWeatherSession, isRaining } from '../harbor/weather.ts';
 import { inNightShift, mountSceneRain, sceneVariantAt, sceneVariantPath, sceneVariants } from './scene-weather.ts';
 import { estateSurpriseAssetPaths } from './estate-surprise.ts';
+import { tvAssetPaths } from '../harbor/interior/tv-programs.ts';
 import { createLoadingTasks, loadWithDeadline } from './loading-tasks.ts';
 import { createLoadingScreen, openingAssetPaths, openingLogoPathFor } from './loading-screen.ts';
 import { assetUrl, normalizeAssetPath, onAssetRetry, reportAssetLoadFailure } from './asset-url.ts';
@@ -234,6 +235,7 @@ export function runtimeAssetPaths() {
   for (const name of managerActionIcons) add(imageAssetPath('manager-art:icons/' + name));
   for (const path of estateSurpriseAssetPaths()) add(path);
   for (const path of openingAssetPaths()) add(path);
+  for (const path of tvAssetPaths()) add(path);
   add('art/mahjong/parlor-bg.webp');
   add('art/mahjong/table-felt.webp');
   add('art/mahjong/score-flow-card.webp');

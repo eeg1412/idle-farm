@@ -72,6 +72,20 @@ export default {
         "Maison prête. Bon retour.",
         "Intérieur optimal. Entrez.",
       ],
+      houseMeal: {
+        // 用途：房屋内机器人在餐桌摆好料理后喊庄园主用餐的头顶对话气泡，随机抽取（单行头顶对话气泡，12px 基准字）｜上限：全角 12／半角 22
+        meal: [
+          "Repas prêt. Passez à table.",
+          "Plats servis. Mangez chaud.",
+          "Repas servi, propriétaire.",
+        ],
+        // 用途：房屋内机器人在餐桌摆好茶点或饮品后喊庄园主享用的头顶对话气泡，随机抽取（单行头顶对话气泡，12px 基准字）｜上限：全角 12／半角 22
+        tea: [
+          "Goûter prêt. Prenez place.",
+          "Boisson prête. Reposez-vous.",
+          "Thé infusé, propriétaire.",
+        ],
+      },
       // 用途：穗序在房屋内外按环境、天气、时段与装修状态触发的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
       houseChat: {
         // 用途：室内无灯且白天／清晨的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
@@ -211,6 +225,20 @@ export default {
         "Contrôle normal. Entrez.",
         "Ordre vérifié. Entrez.",
       ],
+      houseMeal: {
+        // 用途：房屋内机器人在餐桌摆好料理后喊庄园主用餐的头顶对话气泡，随机抽取（单行头顶对话气泡，12px 基准字）｜上限：全角 12／半角 22
+        meal: [
+          "Repas en place. À table.",
+          "Temp. optimale. À table.",
+          "Service fini, propriétaire.",
+        ],
+        // 用途：房屋内机器人在餐桌摆好茶点或饮品后喊庄园主享用的头顶对话气泡，随机抽取（单行头顶对话气泡，12px 基准字）｜上限：全角 12／半角 22
+        tea: [
+          "Thé préparé. À déguster.",
+          "Temp. idéale. À boire.",
+          "Goûter prêt, propriétaire.",
+        ],
+      },
       // 用途：衡尺在房屋内外按环境、天气、时段与装修状态触发的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
       houseChat: {
         // 用途：室内无灯且白天／清晨的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内

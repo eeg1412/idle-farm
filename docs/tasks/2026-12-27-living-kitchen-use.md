@@ -71,7 +71,8 @@
 - 节目共 6 套，每套 2 张画面，每张显示 4–6 秒，缓慢平移或推近，切换时有短暂的闪白。
 - 开机为横线展开，关机为收成横线。
 - 屏幕前地面有一片加色光斑，随画面亮度变化。该光斑不计入房间灯光。
-- 插图交付前，画面由代码绘制。
+- 画面为 `public/art/tv/` 的 12 张插图，开始使用沙发时加载本套节目的 2 张。两张都未就绪时电视保持黑屏，任意一张就绪后按横线展开开机；轮到的一张未就绪时继续显示另一张。下载失败沿用全局的资源重试提示。
+- 插图为像素风，按邻近采样显示，不生成 mipmap。
 
 ### 用餐
 
@@ -224,8 +225,8 @@ export function createTableSet(tableId: string, seat: number, material: T.Materi
 | `concert-1` | Music show: a cartoon singer with teal hair at a microphone on a stage, pink and violet spotlights, silhouettes of a cheering crowd in front. |
 | `concert-2` | Music show: a drummer and a guitarist as bold silhouettes against a large glowing golden sunburst, sparks and stage smoke. |
 
-交付插图后，把 `tv-screen.ts` 中对应节目的代码绘制改为加载图片，并把路径加入 `runtimeAssetPaths()`。
+节目清单、图片路径与地面光斑颜色登记在 `src/harbor/interior/tv-programs.ts`，`runtimeAssetPaths()` 从该清单取路径。
 
 ## 状态
 
-代码已实装，电视画面为代码绘制，插图待交付。未编译、未测试、未渲染。
+代码已实装，电视画面已接入 12 张插图，原代码绘制的画面已删除。未编译、未测试、未渲染。

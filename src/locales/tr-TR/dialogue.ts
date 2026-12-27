@@ -72,6 +72,20 @@ export default {
         'Ev hazır. Hoş geldin.',
         'İç mekan ideal. Buyur.',
       ],
+      houseMeal: {
+        // 用途：房屋内机器人在餐桌摆好料理后喊庄园主用餐的头顶对话气泡，随机抽取（单行头顶对话气泡，12px 基准字）｜上限：全角 12／半角 22
+        meal: [
+          'Yemek hazır. Afiyet olsun.',
+          'Servis hazır. Sıcakken ye.',
+          'Yemek pişti, Sahip. Buyur.',
+        ],
+        // 用途：房屋内机器人在餐桌摆好茶点或饮品后喊庄园主享用的头顶对话气泡，随机抽取（单行头顶对话气泡，12px 基准字）｜上限：全角 12／半角 22
+        tea: [
+          'Çay ve ikram hazır. Buyur.',
+          'İçecek hazır. Dinlen biraz.',
+          'Taze çay hazır, Sahip.',
+        ],
+      },
       // 用途：穗序在房屋内外按环境、天气、时段与装修状态触发的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
       houseChat: {
         // 用途：室内无灯且白天／清晨的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
@@ -211,6 +225,20 @@ export default {
         'Denetim normal. Buyur.',
         'Temizlik tamam. Buyur.',
       ],
+      houseMeal: {
+        // 用途：房屋内机器人在餐桌摆好料理后喊庄园主用餐的头顶对话气泡，随机抽取（单行头顶对话气泡，12px 基准字）｜上限：全角 12／半角 22
+        meal: [
+          'Öğün masada. Sofraya gel.',
+          'Isı uygun. Yemeğe buyur.',
+          'Servis tamam, Sahip.',
+        ],
+        // 用途：房屋内机器人在餐桌摆好茶点或饮品后喊庄园主享用的头顶对话气泡，随机抽取（单行头顶对话气泡，12px 基准字）｜上限：全角 12／半角 22
+        tea: [
+          'Çay hazırlandı. Buyur iç.',
+          'Isı ideal. Takviye zamanı.',
+          'İkram masada, Sahip.',
+        ],
+      },
       // 用途：衡尺在房屋内外按环境、天气、时段与装修状态触发的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
       houseChat: {
         // 用途：室内无灯且白天／清晨的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内

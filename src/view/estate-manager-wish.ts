@@ -1,4 +1,4 @@
-import { Container, Graphics, GraphicsContext, Sprite, Text, TextStyle, Texture } from '../gl-ui/index.ts';
+import { CanvasSource, Container, Graphics, GraphicsContext, Sprite, Text, TextStyle, Texture } from '../gl-ui/index.ts';
 import { localeTypography } from '../i18n/index.ts';
 
 // Both the estate and house use local screen coordinates, anchored at the top of the head.
@@ -248,9 +248,18 @@ export type HeadTextBubbleAnchor = {
   zoom?: number;
 };
 
+export type HeadTextBubbleOptions = {
+  tail?: boolean;
+  alpha?: number;
+};
+
 export type HeadTextBubbleHandle = {
   resize(nextWidth: number): void;
-  update(text: string | null | undefined, anchor: HeadTextBubbleAnchor | null | undefined): boolean;
+  update(
+    text: string | null | undefined,
+    anchor: HeadTextBubbleAnchor | null | undefined,
+    options?: HeadTextBubbleOptions,
+  ): boolean;
 };
 
 function headTextMetrics(width: number) {
@@ -287,6 +296,8 @@ export function mountHeadTextBubble(
   const node = layer.addChild(new Container({ label: 'head-text-bubble-node' }));
   node.visible = false;
   const shape = node.addChild(new Graphics());
+  const speechBg = node.addChild(new Sprite({ texture: Texture.EMPTY, roundPixels: true }));
+  speechBg.visible = false;
   const label = node.addChild(
     new Text({
       text: '',
@@ -303,11 +314,22 @@ export function mountHeadTextBubble(
   );
 
   let metrics = headTextMetrics(width);
+  let speechTexture: Texture | null = null;
   let renderedText = '';
   let renderedFontFamily = '';
+  let renderedTail = false;
   let layoutDirty = true;
 
-  function redrawLayout(nextText: string, fontFamily: string): void {
+  function releaseSpeechTexture(): void {
+    if (!speechTexture) return;
+    if (!speechBg.destroyed) speechBg.texture = Texture.EMPTY;
+    speechTexture.destroy(true);
+    speechTexture = null;
+  }
+
+  layer.once('destroyed', releaseSpeechTexture);
+
+  function redrawLayout(nextText: string, fontFamily: string, tail: boolean): void {
     label.style.fontFamily = fontFamily;
     label.text = nextText;
     fitHeadText(label, metrics.baseSize, metrics.maxTextWidth);
@@ -317,19 +339,104 @@ export function mountHeadTextBubble(
     const boxWidth = textWidth + metrics.padX * 2;
     const boxHeight = textHeight + metrics.padY * 2;
     const left = Math.round(-boxWidth / 2);
-    const top = metrics.boxBottom - boxHeight;
     const radius = Math.min(boxHeight * 0.3, boxWidth / 2, boxHeight / 2);
 
-    shape.clear();
-    shape
-      .roundRect(left, top, boxWidth, boxHeight, radius)
-      .fill(fillColor)
-      .stroke({ color: borderColor, width: metrics.strokeWidth });
+    let top: number;
+    if (tail) {
+      const tailHeight = clamp(5.5 * metrics.scale, 5, 7);
+      const tailHalf = clamp(4.5 * metrics.scale, 4, 6);
+      const bodyBottom = metrics.boxBottom - tailHeight;
+      top = bodyBottom - boxHeight;
+      const clampedHalf = Math.min(tailHalf, Math.max(0, (boxWidth - 2 * radius) * 0.45));
+      const pad = Math.ceil(metrics.strokeWidth) + 5;
+      const texW = Math.max(2, Math.ceil(boxWidth + pad * 2));
+      const texH = Math.max(2, Math.ceil(boxHeight + tailHeight + pad * 2));
+
+      releaseSpeechTexture();
+      const source = new CanvasSource({
+        width: texW,
+        height: texH,
+        resolution: 2,
+        transparent: true,
+        scaleMode: 'linear',
+        label: 'head-speech-bubble',
+      });
+      const ctx = source.context2D;
+      const bx = pad;
+      const by = pad;
+      const right = bx + boxWidth;
+      const bottom = by + boxHeight;
+      const minEdge = bx + radius;
+      const maxEdge = right - radius;
+      const tipX = clamp(pad - left, minEdge, maxEdge);
+      const maxHalf = Math.max(0, Math.min(tipX - minEdge, maxEdge - tipX));
+      const half = Math.min(clampedHalf, maxHalf);
+      const tipY = bottom + tailHeight;
+
+      const traceSpeechPath = (c: CanvasRenderingContext2D): void => {
+        c.beginPath();
+        c.moveTo(bx + radius, by);
+        c.lineTo(right - radius, by);
+        c.arcTo(right, by, right, by + radius, radius);
+        c.lineTo(right, bottom - radius);
+        c.arcTo(right, bottom, right - radius, bottom, radius);
+        if (half > 0.25) {
+          c.lineTo(tipX + half, bottom);
+          c.lineTo(tipX, tipY);
+          c.lineTo(tipX - half, bottom);
+        }
+        c.lineTo(bx + radius, bottom);
+        c.arcTo(bx, bottom, bx, bottom - radius, radius);
+        c.lineTo(bx, by + radius);
+        c.arcTo(bx, by, bx + radius, by, radius);
+        c.closePath();
+      };
+
+      ctx.save();
+      ctx.scale(2, 2);
+      ctx.clearRect(0, 0, texW, texH);
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(42, 24, 10, 0.28)';
+      ctx.shadowBlur = 4;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 1.5;
+      traceSpeechPath(ctx);
+      ctx.fillStyle = '#fff6df';
+      ctx.fill();
+      ctx.restore();
+
+      traceSpeechPath(ctx);
+      ctx.lineWidth = metrics.strokeWidth;
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#5a3a22';
+      ctx.stroke();
+
+      ctx.restore();
+      source.update();
+      speechTexture = new Texture({ source, label: 'head-speech-bubble' });
+      speechBg.texture = speechTexture;
+      speechBg.position.set(left - pad, top - pad);
+      shape.clear();
+      shape.visible = false;
+      speechBg.visible = true;
+    } else {
+      top = metrics.boxBottom - boxHeight;
+      releaseSpeechTexture();
+      speechBg.visible = false;
+      shape.visible = true;
+      shape.clear();
+      shape
+        .roundRect(left, top, boxWidth, boxHeight, radius)
+        .fill(fillColor)
+        .stroke({ color: borderColor, width: metrics.strokeWidth });
+    }
 
     label.position.set(left + (boxWidth - textWidth) / 2, top + (boxHeight - textHeight) / 2);
 
     renderedText = nextText;
     renderedFontFamily = fontFamily;
+    renderedTail = tail;
     layoutDirty = false;
   }
 
@@ -340,22 +447,35 @@ export function mountHeadTextBubble(
       metrics = headTextMetrics(width);
       layoutDirty = true;
       if (node.visible && renderedText) {
-        redrawLayout(renderedText, localeTypography().fontFamily);
+        redrawLayout(renderedText, localeTypography().fontFamily, renderedTail);
+      } else {
+        releaseSpeechTexture();
       }
     },
-    update(text: string | null | undefined, anchor: HeadTextBubbleAnchor | null | undefined): boolean {
+    update(
+      text: string | null | undefined,
+      anchor: HeadTextBubbleAnchor | null | undefined,
+      options?: HeadTextBubbleOptions,
+    ): boolean {
       if (layer.destroyed) return false;
       const content = typeof text === 'string' ? text.trim() : '';
-      if (!content || !anchor) {
+      const nextAlpha = clamp(options?.alpha ?? 1, 0, 1);
+      if (!content || !anchor || nextAlpha <= 0.002) {
         if (!node.visible) return false;
         node.visible = false;
         return true;
       }
 
+      const nextTail = Boolean(options?.tail);
       let changed = false;
       const fontFamily = localeTypography().fontFamily;
-      if (layoutDirty || renderedText !== content || renderedFontFamily !== fontFamily) {
-        redrawLayout(content, fontFamily);
+      if (
+        layoutDirty ||
+        renderedText !== content ||
+        renderedFontFamily !== fontFamily ||
+        renderedTail !== nextTail
+      ) {
+        redrawLayout(content, fontFamily, nextTail);
         changed = true;
       }
 
@@ -370,6 +490,13 @@ export function mountHeadTextBubble(
       if (node.scale.x !== size || node.scale.y !== size) {
         node.scale.set(size);
         changed = true;
+      }
+
+      if (!node.visible || Math.abs(node.alpha - nextAlpha) > 0.004 || (nextAlpha === 1 && node.alpha !== 1)) {
+        if (node.alpha !== nextAlpha) {
+          node.alpha = nextAlpha;
+          changed = true;
+        }
       }
 
       if (!node.visible) {
