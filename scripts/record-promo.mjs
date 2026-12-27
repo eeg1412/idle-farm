@@ -3,7 +3,6 @@
 import { createWriteStream, existsSync } from 'node:fs'
 import { mkdir, readFile, rm } from 'node:fs/promises'
 import { createServer as createSocket } from 'node:net'
-import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
@@ -170,6 +169,89 @@ const weatherGetterHook = `get rain() {
   return rain;
 }`
 
+const visitStateDecls = `
+  let __promoPreferredJoint: JointKind | null = null;
+  let __promoPreferredJointOnce = false;
+`
+
+const visitJointOrderHook = `
+    if (__promoPreferredJoint) {
+      const __pIdx = order.indexOf(__promoPreferredJoint);
+      if (__pIdx > 0) order.unshift(...order.splice(__pIdx, 1));
+      else if (__pIdx < 0) order.unshift(__promoPreferredJoint);
+      if (__promoPreferredJointOnce) {
+        __promoPreferredJoint = null;
+        __promoPreferredJointOnce = false;
+      }
+    }
+    return order
+`
+
+const visitApiHook = `
+  const __promoVisitApi = {
+    getState() {
+      return {
+        phase,
+        timer,
+        endsAt,
+        remainingMs: Math.max(0, endsAt - performance.now()),
+        waiting,
+        rollIn,
+        loading,
+        guestPresent: Boolean(guest),
+        runActive: run.active,
+        runTalk: run.talk,
+        runUid: run.uid,
+      };
+    },
+    triggerNow(role?: any, gender?: any) {
+      if (disposed || phase !== 'off') return false;
+      const candidates = source?.candidates() ?? [];
+      if (!candidates.length) return false;
+      const picked = role != null
+        ? (candidates.find(c => c.role === role && (gender == null || c.gender === gender)) ??
+           candidates.find(c => c.role === role))
+        : (gender != null
+           ? (candidates.find(c => c.gender === gender) ?? candidates[0])
+           : candidates[0]);
+      if (!picked) return false;
+      waiting = true;
+      isFirstRoll = false;
+      isExpecting = true;
+      rollIn = 0;
+      figure = null;
+      void (load as any)(picked, true);
+      return true;
+    },
+    preferJoint(kind: any, opts?: any) {
+      __promoPreferredJoint = (kind === 'use' || kind === 'company' || kind === 'talk') ? kind : null;
+      __promoPreferredJointOnce = Boolean(opts?.once);
+      return __promoPreferredJoint;
+    },
+    setJointDelay(sec = 0.2) {
+      jointIn = Math.max(0, Number(sec) || 0);
+      return jointIn;
+    },
+    triggerFarewell(graceful = true) {
+      if (disposed || phase !== 'stay') return false;
+      endsAt = performance.now();
+      if (graceful === false) {
+        run.cancel();
+        endChat();
+        endCompany();
+        open = false;
+        owner.cancelMeal();
+        guest?.cancelMeal();
+        phase = 'farewell';
+        timer = 0;
+      }
+      return true;
+    },
+  };
+  (globalThis as any).__promoVisit = __promoVisitApi;
+
+  return {`
+
 function transformSource(code, id) {
   const cleanId = id.split('?')[0].replaceAll('\\', '/')
 
@@ -202,6 +284,45 @@ function transformSource(code, id) {
     const next = code
       .replace(updatePattern, '$1' + weatherUpdateHook)
       .replace(rainPattern, weatherGetterHook)
+    return { code: next, map: null }
+  }
+
+  if (cleanId.endsWith('/src/harbor/interior/scene.ts')) {
+    const ctorPattern = /(this\.angle\s*=\s*BASE_ANGLE\s*\+\s*this\._viewQuarter\s*\*\s*HALF_PI\s*[\r\n]+\s*this\.targetAngle\s*=\s*this\.angle)(?=\s*[\r\n]+\s*this\.interior\s*=\s*snapshotInterior)/
+    const disposePattern = /(dispose\s*\(\s*\)\s*:\s*void\s*\{\s*if\s*\(\s*this\.disposed\s*\)\s*return\s*[\r\n]+\s*this\.disposed\s*=\s*true)/
+    if (!ctorPattern.test(code) || !disposePattern.test(code)) {
+      throw new Error('Failed to inject __promoInterior hooks into src/harbor/interior/scene.ts')
+    }
+    const next = code
+      .replace(ctorPattern, '$1;\n    (globalThis as any).__promoInterior = this;')
+      .replace(
+        disposePattern,
+        '$1;\n    if ((globalThis as any).__promoInterior === this) (globalThis as any).__promoInterior = null;',
+      )
+    return { code: next, map: null }
+  }
+
+  if (cleanId.endsWith('/src/harbor/interior/visit.ts')) {
+    const declPattern = /(let\s+lastJoint\s*:\s*JointKind\s*\|\s*null\s*=\s*null)/
+    const orderPattern = /(if\s*\(\s*lastJoint\s*\)\s*order\.push\(\s*lastJoint\s*\)\s*[\r\n]+\s*)return\s+order/
+    const returnPattern = /return\s*\{(?=\s*[\r\n]+\s*(?:test\s*,\s*[\r\n]+\s*)?get\s+guest\s*\(\s*\))/
+    const disposePattern = /(dispose\s*\(\s*\)\s*\{\s*if\s*\(\s*disposed\s*\)\s*return\s*[\r\n]+\s*cancel\(\)\s*[\r\n]+\s*disposed\s*=\s*true)/
+    if (
+      !declPattern.test(code) ||
+      !orderPattern.test(code) ||
+      !returnPattern.test(code) ||
+      !disposePattern.test(code)
+    ) {
+      throw new Error('Failed to inject __promoVisit hooks into src/harbor/interior/visit.ts')
+    }
+    const next = code
+      .replace(declPattern, '$1;' + visitStateDecls)
+      .replace(orderPattern, '$1' + visitJointOrderHook)
+      .replace(returnPattern, visitApiHook)
+      .replace(
+        disposePattern,
+        '$1;\n      if ((globalThis as any).__promoVisit === __promoVisitApi) (globalThis as any).__promoVisit = null;',
+      )
     return { code: next, map: null }
   }
 
@@ -468,7 +589,7 @@ const server = await createServer({
   configFile: false,
   logLevel: 'warn',
   define: { __DEV_TEST_MODE__: devUi ? 'true' : 'false' },
-  cacheDir: join(tmpdir(), 'idle-farm-record-promo'),
+  cacheDir: join(project, 'promo-work', '.vite-cache'),
   server: { host: '127.0.0.1', port, strictPort: true, watch: null, hmr: false },
   optimizeDeps: { noDiscovery: true, include: [] },
   plugins: [{

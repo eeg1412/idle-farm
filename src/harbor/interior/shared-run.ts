@@ -31,6 +31,8 @@ export type PairSearch = {
   readonly isMounted: (uid: number) => boolean
   // Offered last, so that the same piece does not come up twice in a row.
   readonly lastUid?: number | null
+  // Nothing but that piece, or a sofa in the same room as that television or record player.
+  readonly only?: { readonly uid?: number; readonly companionUid?: number }
 }
 
 export type SharedRun = {
@@ -82,13 +84,14 @@ function seatPairs(id: string, spec: PairSpec, isTable: boolean, rng: () => numb
 
 // Pieces two can share, in the order to try them.
 export function findPairs(kind: PairKind, search: PairSearch): PairChoice[] {
-  const { nav, rng, isMounted, lastUid } = search
+  const { nav, rng, isMounted, lastUid, only } = search
   const placedList = nav.getFurnitureList()
   const found: { choice: PairChoice; rank: number }[] = []
   for (const placed of shuffled(placedList, rng)) {
     if (!Object.hasOwn(furnitureById, placed.id)) continue
     const spec = pairSpec(placed, kind)
     if (!spec || !isMounted(placed.uid)) continue
+    if (only?.uid !== undefined && placed.uid !== only.uid) continue
 
     let companionUid: number | null = null
     const isSofa = furnitureById[placed.id].sub === 'livingSofa'
@@ -96,10 +99,12 @@ export function findPairs(kind: PairKind, search: PairSearch): PairChoice[] {
       const room = nav.getRoomIdAtCell(placed.x, placed.z)
       const devices = placedList.filter((it) =>
         isSofaCompanion(it.id) &&
+        (only?.companionUid === undefined || it.uid === only.companionUid) &&
         nav.getRoomIdAtCell(it.x, it.z) === room &&
         isMounted(it.uid))
       if (devices.length > 0) companionUid = devices[Math.floor(rng() * devices.length)].uid
     }
+    if (only?.companionUid !== undefined && companionUid === null) continue
     // A sofa with nothing to watch or listen to comes after everything else.
     const rank = (placed.uid === lastUid ? 2 : 0) + (kind === 'use' && isSofa && companionUid === null ? 1 : 0)
     for (const slots of seatPairs(placed.id, spec, kind === 'tableTalk', rng)) {

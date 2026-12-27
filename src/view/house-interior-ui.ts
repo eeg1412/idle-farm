@@ -62,6 +62,11 @@ import houseLoadingScenes from '../content/house-loading-scenes.json' with { typ
 import { localeTypography, onLocaleChange, t, tList } from '../i18n/index.ts';
 import { compact } from './numbers.ts';
 
+import type { HouseDevelopmentPanel } from './house-development-panel.ts';
+
+declare const __DEV_TEST_MODE__: boolean;
+const developmentToolsEnabled = typeof __DEV_TEST_MODE__ !== 'undefined' && __DEV_TEST_MODE__;
+
 export type HouseInteriorMountOptions = {
   host: SharedThreeHost;
   instanceId: number;
@@ -971,6 +976,60 @@ export function mountHouseInterior(
   }
   syncEntranceReady();
   const requestFurnitureThumb = obtainFurnitureCards(opts.host);
+
+  // =========================================================================
+  // Development Test Panel
+  // =========================================================================
+
+  let developmentPanel: HouseDevelopmentPanel | undefined;
+  let developmentPanelLoading = false;
+
+  const canUseDevelopmentPanel = (): boolean =>
+    !disposed && isInteractive() && !editState && !paintState && !opts.isDialogOpen() && !opts.isHouseCourseLocked?.();
+
+  async function toggleDevelopmentPanel(): Promise<void> {
+    if (typeof __DEV_TEST_MODE__ !== 'undefined' && __DEV_TEST_MODE__) {
+      if (developmentPanel?.isOpen) {
+        developmentPanel.close();
+        return;
+      }
+      if (developmentPanelLoading || !canUseDevelopmentPanel()) return;
+      developmentPanelLoading = true;
+      try {
+        const { mountHouseDevelopmentPanel } = await import('./house-development-panel.ts');
+        if (!canUseDevelopmentPanel() || !scene.test) return;
+        developmentPanel ??= mountHouseDevelopmentPanel({
+          document: window.document,
+          test: scene.test,
+          guests: () => {
+            const roles = opts.getWorld()?.managers?.roles ?? {};
+            return visitRoles.filter((role) => Object.hasOwn(roles, role)).map((role) => {
+              const gender = roles[role].gender === 'male' ? 'male' : 'female';
+              return {
+                role,
+                label: `${t(`managers.roles.${role}.title`)} ${t(`managers.roles.${role}.${gender}.name`)}`,
+              };
+            });
+          },
+          furnitureName: (id) => t('house.furniture.' + id),
+          onToggle: () => {
+            if (!disposed) rebuildHud();
+          },
+        });
+        developmentPanel.open();
+      } catch (error) {
+        console.error('[house-interior] test panel failed:', error);
+      } finally {
+        developmentPanelLoading = false;
+      }
+    }
+  }
+
+  function updateDevelopmentPanel(): void {
+    if (!developmentPanel?.isOpen) return;
+    if (canUseDevelopmentPanel()) developmentPanel.refresh();
+    else developmentPanel.close();
+  }
 
   function emitSceneFloat(message: string, at?: { x: number; y: number }): void {
     if (opts.sceneFloat) {
@@ -2159,8 +2218,24 @@ export function mountHouseInterior(
       },
     });
 
+    if (developmentToolsEnabled && !opts.isHouseCourseLocked?.()) {
+      toolY += btnH + rowGap;
+      createButton(hudLayer, toolX, toolY, toolW, btnH, {
+        label: 'house-development-test-button',
+        tone: developmentPanel?.isOpen ? 'gold' : 'plain',
+        radius: 10,
+        iconId: 'harbor-test',
+        iconSize: 26,
+        resolveIcon,
+        onTap: () => void toggleDevelopmentPanel(),
+      });
+    }
+
     // Bottom-left circular icon-only "返回庄园" button & Bottom-right "装修" entry button
-    const hideBottomActions = Boolean(editState || paintState || opts.isDialogOpen());
+    // The test panel lies over them.
+    const hideBottomActions = Boolean(
+      editState || paintState || opts.isDialogOpen() || (developmentToolsEnabled && developmentPanel?.isOpen),
+    );
     if (!hideBottomActions) {
       const courseLocked = Boolean(opts.isHouseCourseLocked?.());
       const exitD = 96;
@@ -3084,6 +3159,15 @@ export function mountHouseInterior(
 
   function onKeyDown(e: KeyboardEvent): void {
     if (disposed || !isActive || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (developmentToolsEnabled && developmentPanel?.isOpen) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        developmentPanel.close();
+        return;
+      }
+      if (developmentPanel.contains(e.target)) return;
+    }
     if (opts.isDialogOpen()) return;
     if (isEditableKeyboardTarget(e.target)) return;
 
@@ -3236,6 +3320,7 @@ export function mountHouseInterior(
   function update(now: number, active: boolean): boolean {
     if (disposed) return false;
     isActive = active;
+    if (developmentToolsEnabled) updateDevelopmentPanel();
 
     let animating = false;
 
@@ -3450,6 +3535,10 @@ export function mountHouseInterior(
   function dispose(): void {
     if (disposed) return;
     disposed = true;
+    if (developmentToolsEnabled) {
+      developmentPanel?.destroy();
+      developmentPanel = undefined;
+    }
     stopActiveSliderDrag();
     editState = null;
     paintState = null;

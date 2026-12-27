@@ -51,6 +51,7 @@ const state = {
   },
   activeShot: null,
   cameraAnim: null,
+  interiorCameraAnim: null,
   fadeAnim: null,
 }
 
@@ -523,6 +524,106 @@ export function animateCamera({ to = {}, durationMs = 1500, easing = 'easeInOutC
   })
 }
 
+export function animateInteriorCamera({ to = {}, durationMs = 1500, easing = 'easeInOutCubic' } = {}) {
+  const interior = globalThis.__promoInterior
+  if (!interior || interior.disposed) {
+    throw new Error('HouseInteriorScene instance is not available for interior camera animation')
+  }
+  const ease = EASINGS[easing]
+  if (!ease) {
+    throw new Error(`Unknown camera easing "${easing}". Supported: ${Object.keys(EASINGS).join(', ')}`)
+  }
+
+  if (state.interiorCameraAnim) {
+    state.interiorCameraAnim.cancel()
+    state.interiorCameraAnim = null
+  }
+
+  const from = {
+    cx: interior.cx,
+    cz: interior.cz,
+    zoom: interior.zoom,
+    angle: interior.angle,
+  }
+  const target = {
+    cx: to.cx !== undefined ? to.cx : from.cx,
+    cz: to.cz !== undefined ? to.cz : from.cz,
+    zoom: to.zoom !== undefined ? to.zoom : from.zoom,
+    angle: to.angle !== undefined ? to.angle : from.angle,
+  }
+
+  const snapshot = () => ({
+    cx: interior.cx,
+    cz: interior.cz,
+    zoom: interior.zoom,
+    angle: interior.angle,
+    wallMode: interior.wallMode,
+    lightsOn: interior.lightsOn,
+  })
+
+  if (!durationMs || durationMs <= 0) {
+    const angleChanged = Math.abs(target.angle - interior.angle) > 1e-6
+    interior.cx = target.cx
+    interior.cz = target.cz
+    interior.zoom = target.zoom
+    interior.angle = target.angle
+    interior.targetAngle = target.angle
+    if (angleChanged) interior.applyCutaway()
+    interior.updateCamera()
+    interior.dirty = true
+    return Promise.resolve(snapshot())
+  }
+
+  return new Promise(resolve => {
+    const startMs = performance.now()
+    const ticker = globalThis.__promoGame?.app?.ticker
+    let done = false
+    let rafId = null
+
+    const finish = () => {
+      if (done) return
+      done = true
+      if (ticker) ticker.remove(step, null)
+      if (rafId !== null) cancelAnimationFrame(rafId)
+      if (state.interiorCameraAnim?.cancel === cancel) state.interiorCameraAnim = null
+      resolve(snapshot())
+    }
+
+    const cancel = () => finish()
+
+    const step = () => {
+      if (done) return
+      if (interior.disposed) {
+        finish()
+        return
+      }
+      const t = clamp((performance.now() - startMs) / durationMs, 0, 1)
+      const e = ease(t)
+      const prevAngle = interior.angle
+      interior.cx = from.cx + (target.cx - from.cx) * e
+      interior.cz = from.cz + (target.cz - from.cz) * e
+      interior.zoom = from.zoom + (target.zoom - from.zoom) * e
+      const nextAngle = from.angle + (target.angle - from.angle) * e
+      interior.angle = nextAngle
+      interior.targetAngle = nextAngle
+      if (Math.abs(nextAngle - prevAngle) > 1e-6) {
+        interior.applyCutaway()
+      }
+      interior.updateCamera()
+      interior.dirty = true
+      if (t >= 1) {
+        finish()
+      } else if (!ticker) {
+        rafId = requestAnimationFrame(step)
+      }
+    }
+
+    state.interiorCameraAnim = { cancel }
+    if (ticker) ticker.add(step, null, TICKER_PRIORITY_HIGH)
+    else rafId = requestAnimationFrame(step)
+  })
+}
+
 export function setOverlay(patch = {}) {
   if (patch.fadeAlpha !== undefined) {
     if (state.fadeAnim) {
@@ -608,6 +709,7 @@ globalThis.__promoRecorder = {
   resumeShot,
   stopShot,
   animateCamera,
+  animateInteriorCamera,
   setOverlay,
   fadeTo,
   getState,

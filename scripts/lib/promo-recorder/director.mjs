@@ -81,6 +81,15 @@ export function createDirector({
           h.sampleTime = 0
           h.flag = true
         }
+        const i = globalThis.__promoInterior
+        if (i && !i.disposed) {
+          if (instant) {
+            i.cachedDaylight = null
+            i.sunShadowDirty = true
+          }
+          i.lastDaySampleAt = -Infinity
+          i.dirty = true
+        }
       }, savedClockOverride)
     }
     if (savedWeatherOverride !== null) {
@@ -90,6 +99,11 @@ export function createDirector({
         if (h && instant) {
           h.rain = rain
           h.flag = true
+        }
+        const i = globalThis.__promoInterior
+        if (i && !i.disposed) {
+          if (instant) i.rain = rain
+          i.dirty = true
         }
       }, savedWeatherOverride)
     }
@@ -137,9 +151,14 @@ export function createDirector({
         if (!g) return false
         if (g.problem) return true
         if (g.busy) return false
-        const h = globalThis.__promoHarbor
         const c3d = document.querySelector('canvas[aria-hidden="true"]')
         const mapVisible = Boolean(c3d && getComputedStyle(c3d).display !== 'none')
+        if (location.hash.startsWith('#/house') && mapVisible) {
+          const interior = globalThis.__promoInterior
+          if (!interior || !interior.prepared || interior.disposed) return false
+          return true
+        }
+        const h = globalThis.__promoHarbor
         if (mapVisible && h && h.openingProgress < 1) return false
         return true
       }, undefined, { timeout: LOAD_TIMEOUT_MS, polling: 200 })
@@ -150,16 +169,18 @@ export function createDirector({
     if (problem) throw new Error('The game could not start: ' + problem)
   }
 
-  async function seedSave(mutatorFn, args) {
+  async function seedSave(mutatorFn, args, { settleRewards = true } = {}) {
     await gotoBlank()
     const mutatorSource = typeof mutatorFn === 'function' ? mutatorFn.toString() : null
-    await page.evaluate(async ({ mutatorSource, args, development, enableAudio }) => {
-      const [game, save, objectives, guides, devTools] = await Promise.all([
+    await page.evaluate(async ({ mutatorSource, args, development, enableAudio, settleRewards }) => {
+      const [game, save, objectives, guides, devTools, dailyTasks, market] = await Promise.all([
         import('/src/game/world.ts'),
         import('/src/platform/world-save.ts'),
         import('/src/game/objectives.ts'),
         import('/src/game/play-guides.ts'),
         import('/src/game/development-tools.ts'),
+        import('/src/game/daily-tasks.ts'),
+        import('/src/game/market.ts'),
       ])
       const world = game.newWorld(Date.now(), null)
       save.initializeAccountSeed(world)
@@ -175,7 +196,19 @@ export function createDirector({
 
       if (mutatorSource) {
         const mutator = (0, eval)('(' + mutatorSource + ')')
-        await mutator({ world, game, save, objectives, guides, devTools, args })
+        await mutator({ world, game, save, objectives, guides, devTools, dailyTasks, market, args })
+      }
+
+      if (settleRewards !== false) {
+        for (let pass = 0; pass < 20; pass++) {
+          dailyTasks.settleDailyTasks(world)
+          objectives.settleTaskRewards(world)
+          dailyTasks.synchronizeDailyTasks(world, market.localCalendarDay(world.wallAnchorMs))
+          objectives.settleTaskRewards(world)
+          if (!objectives.hasUnsettledTaskRewards(world) && !dailyTasks.hasUnsettledDailyTasks(world)) {
+            break
+          }
+        }
       }
 
       const db = await save.openWorldSave({ development })
@@ -189,7 +222,7 @@ export function createDirector({
       } finally {
         db.close()
       }
-    }, { mutatorSource, args, development: devUi, enableAudio: audio === 'on' })
+    }, { mutatorSource, args, development: devUi, enableAudio: audio === 'on', settleRewards })
     seeded = true
   }
 
@@ -207,7 +240,7 @@ export function createDirector({
     seeded = false
   }
 
-  async function open(hash = '', { intro = false, fresh = false } = {}) {
+  async function open(hash = '', { intro = false, fresh = false, keepRewards = false } = {}) {
     const normalizedHash = hash && !hash.startsWith('#') ? '#' + hash : hash
     if (fresh) {
       await clearSaveStorage()
@@ -230,6 +263,9 @@ export function createDirector({
       await page.evaluate(() => globalThis.__promoGame?.audio?.unlock?.())
     }
     await settle()
+    if (!keepRewards) {
+      await dismissRewards()
+    }
   }
 
   async function grant({ unlockAll = true, coins, platinum, capsules } = {}) {
@@ -270,6 +306,11 @@ export function createDirector({
         h.sampleTime = 0
         h.flag = true
       }
+      const i = globalThis.__promoInterior
+      if (i && !i.disposed) {
+        i.lastDaySampleAt = -Infinity
+        i.dirty = true
+      }
     })
   }
 
@@ -286,6 +327,8 @@ export function createDirector({
       delete globalThis.__promoWeatherOverride
       const h = globalThis.__promoHarbor
       if (h) h.flag = true
+      const i = globalThis.__promoInterior
+      if (i && !i.disposed) i.dirty = true
     })
   }
 
@@ -354,6 +397,188 @@ export function createDirector({
     },
   }
 
+  const interior = {
+    async waitReady(timeoutMs = 30000) {
+      await page.waitForFunction(() => {
+        const i = globalThis.__promoInterior
+        return Boolean(i && i.prepared && !i.disposed)
+      }, undefined, { timeout: timeoutMs, polling: 100 })
+      return interior.camera.get()
+    },
+    camera: {
+      async get() {
+        return page.evaluate(() => {
+          const i = globalThis.__promoInterior
+          if (!i || i.disposed) throw new Error('HouseInteriorScene is not active')
+          return {
+            cx: i.cx,
+            cz: i.cz,
+            zoom: i.zoom,
+            angle: i.angle,
+            wallMode: i.wallMode,
+            lightsOn: i.lightsOn,
+          }
+        })
+      },
+      async set({ cx, cz, zoom, angle } = {}) {
+        return page.evaluate(({ cx, cz, zoom, angle }) => {
+          const i = globalThis.__promoInterior
+          if (!i || i.disposed) throw new Error('HouseInteriorScene is not active')
+          const prevAngle = i.angle
+          if (cx !== undefined) i.cx = cx
+          if (cz !== undefined) i.cz = cz
+          if (zoom !== undefined) i.zoom = zoom
+          if (angle !== undefined) {
+            i.angle = angle
+            i.targetAngle = angle
+          }
+          if (angle !== undefined && Math.abs(i.angle - prevAngle) > 1e-6) {
+            i.applyCutaway()
+          }
+          i.updateCamera()
+          i.dirty = true
+          return {
+            cx: i.cx,
+            cz: i.cz,
+            zoom: i.zoom,
+            angle: i.angle,
+            wallMode: i.wallMode,
+            lightsOn: i.lightsOn,
+          }
+        }, { cx, cz, zoom, angle })
+      },
+      async reset() {
+        return page.evaluate(() => {
+          const i = globalThis.__promoInterior
+          if (!i || i.disposed) throw new Error('HouseInteriorScene is not active')
+          i.resetView()
+          return {
+            cx: i.cx,
+            cz: i.cz,
+            zoom: i.zoom,
+            angle: i.angle,
+            wallMode: i.wallMode,
+            lightsOn: i.lightsOn,
+          }
+        })
+      },
+      async move({ to, durationMs = 1500, easing = 'easeInOutCubic' } = {}) {
+        if (!opened) throw new Error('Call promo.open() before promo.interior.camera.move()')
+        await ensureRecorder()
+        return page.evaluate(
+          arg => globalThis.__promoRecorder.animateInteriorCamera(arg),
+          { to, durationMs, easing },
+        )
+      },
+    },
+    async setWallMode(mode) {
+      return page.evaluate(next => {
+        const i = globalThis.__promoInterior
+        if (!i || i.disposed) throw new Error('HouseInteriorScene is not active')
+        i.setWallMode(next)
+        return i.wallMode
+      }, mode)
+    },
+    async setLightsOn(on) {
+      return page.evaluate(next => {
+        const i = globalThis.__promoInterior
+        if (!i || i.disposed) throw new Error('HouseInteriorScene is not active')
+        i.setLightsOn(Boolean(next))
+        return i.lightsOn
+      }, on)
+    },
+    async state() {
+      return page.evaluate(() => {
+        const i = globalThis.__promoInterior
+        if (!i || i.disposed) throw new Error('HouseInteriorScene is not active')
+        const wb = i.getWelcomeBubbleState?.() ?? null
+        const mb = i.getMealCallBubbleState?.() ?? null
+        return {
+          owner: i.owner?.getActorState?.() ?? null,
+          robot: i.robot?.getActorState?.() ?? null,
+          welcomeBubble: wb ? { ...wb } : null,
+          mealBubble: mb ? { ...mb } : null,
+          visit: globalThis.__promoVisit?.getState?.() ?? null,
+          guest: i.visit?.guest?.getActorState?.() ?? null,
+        }
+      })
+    },
+    async ownerAct(preferredIds) {
+      return page.evaluate(wantedIds => {
+        const i = globalThis.__promoInterior
+        if (!i || i.disposed || !i.owner) throw new Error('HouseInteriorScene owner is not active')
+        const plans = i.owner.planAlone()
+        if (!plans || plans.length === 0) return { ok: false, id: null, uid: null }
+        let picked = null
+        if (Array.isArray(wantedIds) && wantedIds.length > 0) {
+          for (const wanted of wantedIds) {
+            const found = plans.find(plan => plan.id === wanted)
+            if (found) {
+              picked = found
+              break
+            }
+          }
+        }
+        if (!picked) picked = plans[0]
+        const ok = Boolean(i.owner.goAlone(picked))
+        return { ok, id: picked.id, uid: picked.uid }
+      }, preferredIds)
+    },
+    visit: {
+      async getState() {
+        return page.evaluate(() => globalThis.__promoVisit?.getState?.() ?? null)
+      },
+      async triggerNow(role, gender) {
+        return page.evaluate(({ role, gender }) => {
+          const v = globalThis.__promoVisit
+          if (!v) throw new Error('HouseVisit controller is not active')
+          return v.triggerNow(role, gender)
+        }, { role, gender })
+      },
+      async preferJoint(kind, opts) {
+        return page.evaluate(({ kind, opts }) => {
+          const v = globalThis.__promoVisit
+          if (!v) throw new Error('HouseVisit controller is not active')
+          return v.preferJoint(kind, opts)
+        }, { kind, opts })
+      },
+      async setJointDelay(sec = 0.2) {
+        return page.evaluate(value => {
+          const v = globalThis.__promoVisit
+          if (!v) throw new Error('HouseVisit controller is not active')
+          return v.setJointDelay(value)
+        }, sec)
+      },
+      async triggerFarewell(graceful = true) {
+        return page.evaluate(flag => {
+          const v = globalThis.__promoVisit
+          if (!v) throw new Error('HouseVisit controller is not active')
+          return v.triggerFarewell(flag)
+        }, graceful)
+      },
+      async waitPhase(targetPhases, timeoutMs = 45000) {
+        const isPredicate = typeof targetPhases === 'function'
+        const allowed = isPredicate
+          ? null
+          : new Set(Array.isArray(targetPhases) ? targetPhases : [targetPhases])
+        const deadline = Date.now() + timeoutMs
+        let last = null
+        while (Date.now() <= deadline) {
+          last = await interior.visit.getState()
+          if (last) {
+            const matched = isPredicate ? Boolean(await targetPhases(last)) : allowed.has(last.phase)
+            if (matched) return last
+          }
+          await pause(100)
+        }
+        const desc = isPredicate ? 'predicate' : [...allowed].join(', ')
+        throw new Error(
+          `Timed out after ${timeoutMs}ms waiting for visit phase [${desc}]. Last state: ${JSON.stringify(last)}`,
+        )
+      },
+    },
+  }
+
   async function tap(x, y) {
     await page.mouse.click(x, y)
     await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))))
@@ -401,7 +626,7 @@ export function createDirector({
     }
   }
 
-  async function shot(name, fn, { warmupMs = 200, mimeType } = {}) {
+  async function shot(name, fn, { warmupMs = 200, mimeType, keepRewards = false } = {}) {
     if (!name || !/^[a-z0-9][a-z0-9_-]*$/i.test(name)) {
       throw new Error(`Invalid shot name "${name}". Use letters, digits, hyphens or underscores.`)
     }
@@ -413,6 +638,11 @@ export function createDirector({
     await ensureRecorder()
 
     if (warmupMs > 0) await pause(warmupMs)
+    if (!keepRewards) {
+      const rewardShown = await page.evaluate(() =>
+        Boolean(globalThis.__promoGame?.app.stage.getChildByLabel('reward-notice', true)?.visible))
+      if (rewardShown) await dismissRewards()
+    }
 
     chunkStore.prepareShot(name)
     let started = false
@@ -658,6 +888,7 @@ export function createDirector({
       setOverlay,
       fadeTo,
       camera,
+      interior,
       wait: pause,
       settle,
       tap,

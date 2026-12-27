@@ -52,6 +52,7 @@ import { DoorTriggerTracker, type DoorTriggerActor } from './robot-nav'
 import { createFurnitureShare } from './shared-play'
 import { createSharedRun, findPairs, shuffled, type PairKind } from './shared-run'
 import { createHouseVisit, type HouseVisit, type VisitSource } from './visit'
+import { createHouseTest, type HouseTest } from './house-test'
 import type { RobotActionId } from './robot-interactions'
 import {
   doorClearanceCells,
@@ -70,6 +71,9 @@ import { pottedLight } from './potted-light'
 import { captureSunResponse, liveSunRain } from '../sun-response'
 import type { SharedThreeHost } from '../shared-renderer'
 import { graphicsProfile, onGraphicsChange, type GraphicsProfile } from '../../platform/graphics'
+
+declare const __DEV_TEST_MODE__: boolean
+const development = typeof __DEV_TEST_MODE__ !== 'undefined' && __DEV_TEST_MODE__
 
 export type InteriorEditPreview = {
   furnitureId: string
@@ -1196,6 +1200,8 @@ export class HouseInteriorScene {
   // A manager who drops by now and then.
   private visit: HouseVisit | null = null
   private visitSource: VisitSource | null = null
+  // Development builds only.
+  private houseTest: HouseTest | null = null
   // The owner is one user of a shared piece, the visitor or the robot the other.
   private readonly furnitureShare = createFurnitureShare()
   private indoorShadowOpacity = 0.34
@@ -1597,7 +1603,7 @@ export class HouseInteriorScene {
         rng: this.sceneRng,
         timePeriod: () => this.currentTimePeriod(),
         canRun: () => !this.layoutEditMode && this.qualified && this.welcomePhase === 'none',
-        canStart: () => this.socialPhase === 'none' && !this.visit?.holdsMeals,
+        canStart: () => this.socialPhase === 'none' && !this.visit?.holdsMeals && !this.isTesting,
         onFurnitureShadow: () => {
           this.shadowDirty = true
         },
@@ -1641,6 +1647,21 @@ export class HouseInteriorScene {
         mealBusy: () => this.meal?.busy ?? false,
       })
       this.visit.setSource(this.visitSource)
+    }
+    if (development && !this.houseTest) {
+      const { robot } = this
+      this.houseTest = createHouseTest({
+        owner: this.owner,
+        visit: this.visit,
+        meal: this.meal,
+        furniture: () => this.interior.furniture,
+        readiness: () => {
+          if (!this.qualified) return 'vacant'
+          if (this.welcomePhase !== 'none') return 'welcome'
+          return robot.getActorState().talking ? 'talking' : 'ready'
+        },
+        endSocial: () => this.cancelSocialInteraction(),
+      })
     }
     // The scene now holds every object that can show up later, such as rain, rainwear, manor owner,
     // robot particles and kitchen effects. Link their programs while the loading screen still covers the house.
@@ -1716,6 +1737,15 @@ export class HouseInteriorScene {
     this.visit?.setSource(source)
   }
 
+  // Null until prepared and in the release.
+  get test(): HouseTest | null {
+    return this.houseTest
+  }
+
+  private get isTesting(): boolean {
+    return development && this.houseTest !== null && this.houseTest.active
+  }
+
   setEntranceReady(ready: boolean): void {
     if (this.disposed) return
     const next = Boolean(ready)
@@ -1764,6 +1794,7 @@ export class HouseInteriorScene {
     this.doorTracker.reset()
 
     if (next) {
+      if (development) this.houseTest?.stop()
       this.qualifiedBeforeEdit = this.qualified
       this.meal?.cancel()
       this.cancelSocialInteraction()
@@ -2643,6 +2674,7 @@ export class HouseInteriorScene {
       this.updateWelcomeAndSocial(dt)
       this.visit?.update(dt)
       this.meal?.update(dt, timeSec)
+      if (development) this.houseTest?.update(dt)
 
       this.doorActorsScratch.length = 0
       const robotSnap = this.robot.getActorState()
@@ -2736,6 +2768,7 @@ export class HouseInteriorScene {
     this.unsubscribeGraphics?.()
     this.unsubscribeGraphics = null
     this.surfaceDraft = null
+    this.houseTest = null
 
     // Lets go of the robot, the owner and the counter, so it goes first.
     if (this.meal) {
@@ -4320,7 +4353,7 @@ export class HouseInteriorScene {
     // The robot and the owner do not stop for a chat while there is a meal to cook, eat or clear.
     if (this.meal?.busy) return
     // Nor during a visit: the owner keeps to the visitor.
-    if (this.visit?.directing) return
+    if (this.visit?.directing || this.isTesting) return
 
     // Idle cooldown for triggering occasional social chat
     this.socialCooldown -= dt

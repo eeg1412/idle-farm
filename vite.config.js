@@ -54,9 +54,10 @@ export default defineConfig(({ command, mode, isPreview }) => ({
     apply: 'build',
     generateBundle(_options, bundle) {
       const devModules = ['/src/game/development-tools.ts', '/src/view/estate-development-panel.ts',
-        '/src/harbor/inspection-demo.ts'];
+        '/src/harbor/inspection-demo.ts', '/src/view/house-development-panel.ts',
+        '/src/harbor/interior/house-test.ts'];
       const devEntries = ['grantDevelopmentTools', 'resetAllWishes', 'development-settings-title', 'idle-farm-development',
-        'estate-development-test-button', 'setInspectionPreview'];
+        'estate-development-test-button', 'setInspectionPreview', 'house-development-test-button'];
       for (const output of Object.values(bundle)) {
         if (output.type !== 'chunk') continue;
         const includesModule = Object.keys(output.modules).some((id) => {

@@ -39,6 +39,9 @@ import { shuffled } from './shared-run'
 import type { RobotTimePeriod } from './robot-actor'
 import type { InteriorEditPreview } from './scene'
 
+declare const __DEV_TEST_MODE__: boolean
+const development = typeof __DEV_TEST_MODE__ !== 'undefined' && __DEV_TEST_MODE__
+
 // Bricks of a figure other than the manor owner. Joints as in buildManorOwnerSeatedParts().
 export type HouseFigureSource = {
   readonly key: string
@@ -105,6 +108,7 @@ export type SharedUsePlan = { readonly approachCell: NavCell }
 export type AloneUsePlan = {
   readonly uid: number
   readonly id: string
+  readonly slotIndex: number
   readonly approachCell: NavCell
   readonly useWx: number
   readonly useWz: number
@@ -156,7 +160,8 @@ export type HouseOwnerController = {
   // Every piece the owner could use now, in random order. Empty unless free.
   planAlone: () => readonly AloneUsePlan[]
   // Sets off to use that piece alone. Taken only while free. The task stays 'none'.
-  goAlone: (plan: AloneUsePlan) => boolean
+  // On a sofa `companionUid` settles which television or record player is on.
+  goAlone: (plan: AloneUsePlan, companionUid?: number) => boolean
   // Walks to the point and stands there facing (lookWx, lookWz). Taken only while free, false without a way.
   goAndWait: (point: NavPoint, lookWx: number, lookWz: number) => boolean
   // Way to one slot of a piece for two. `taken` cells are left to the other one.
@@ -185,6 +190,17 @@ export type HouseOwnerController = {
   getActorState: () => OwnerActorState
   getNav: () => InteriorNavigator
   dispose: () => void
+  // Development builds only.
+  readonly test: OwnerTest | null
+}
+
+export type OwnerTest = {
+  // Ways to use that piece alone, one for each spot within reach. Empty unless free.
+  plansFor: (uid: number) => readonly AloneUsePlan[]
+  // Sets off for that bed. Taken only while free and allowed to sleep.
+  goSleep: (uid: number) => boolean
+  // Drops everything at once and stands on a free cell, out of bed as well. Not during a welcome or a farewell.
+  standDown: () => void
 }
 
 type OwnerState =
@@ -249,6 +265,8 @@ type UsePlan = {
   useWx: number
   useWz: number
   useYaw: number
+  // Set when somebody has settled what is playing.
+  companionUid?: number
 }
 
 type CompanionPlan = UseCompanion & {
@@ -1187,6 +1205,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
       const companion = companionAt(placed)
       if (companion) found.push(companion)
     }
+    if (plan.companionUid !== undefined) return found.find((it) => it.uid === plan.companionUid) ?? null
     return found.length > 0 ? found[Math.floor(rng() * found.length)] : null
   }
 
@@ -1338,6 +1357,16 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     }
   }
 
+  function sleepTarget(plan: SleepPlan): OwnerTarget {
+    return {
+      key: `owner:sleep:${plan.bedUid}`,
+      kind: 'sleep',
+      point: { wx: plan.approachWx, wz: plan.approachWz, y: 0, zone: 'indoor', cell: plan.approachCell },
+      faceYaw: plan.approachFaceYaw,
+      sleepPlan: plan,
+    }
+  }
+
   function furnitureCenter(placed: PlacedFurniture): { wx: number; wz: number } {
     const span = furnitureSpan(furnitureById[placed.id], placed.turn)
     return {
@@ -1435,21 +1464,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
       if (!def) continue
       if (def.sub === 'bedroomBed') {
         const plan = isWaitingToEat || !sleepAllowed ? null : buildSleepPlan(placed, reachable, avoid)
-        if (plan) {
-          sleepTargets.push({
-            key: `owner:sleep:${placed.uid}`,
-            kind: 'sleep',
-            point: {
-              wx: plan.approachWx,
-              wz: plan.approachWz,
-              y: 0,
-              zone: 'indoor',
-              cell: plan.approachCell,
-            },
-            faceYaw: plan.approachFaceYaw,
-            sleepPlan: plan,
-          })
-        }
+        if (plan) sleepTargets.push(sleepTarget(plan))
       } else {
         const plan = isWaitingToEat || !soloUseAllowed || isClaimed(placed.uid)
           ? null
@@ -1887,8 +1902,8 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     return shuffled(plans, rng)
   }
 
-  function goAlone(plan: AloneUsePlan): boolean {
-    const usePlan = plan as UsePlan
+  function goAlone(plan: AloneUsePlan, companionUid?: number): boolean {
+    const usePlan: UsePlan = { ...(plan as UsePlan), companionUid }
     if (!isFree() || !isUseStillIntact(usePlan)) return false
     const target: OwnerTarget = {
       key: `owner:use:${usePlan.uid}`,
@@ -3235,6 +3250,62 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
   buildRig(currentAppearance)
   applyPoseAndTransforms(0, 0, 0)
 
+  const test: OwnerTest | null = development
+    ? {
+        plansFor(uid) {
+          const plans: UsePlan[] = []
+          const placed = nav.getFurnitureByUid(uid)
+          const spec = placed ? furnitureUse(placed.id) : null
+          const start = currentIndoorNavPoint()
+          if (!placed || !spec || !isFree() || !start.cell || isClaimed(uid)) return plans
+          const reachable = nav.computeReachable(start)
+          const avoid = cellsToAvoid()
+          for (let i = 0; i < (spec.soloSlots ?? spec.slots.length); i++) {
+            const plan = buildUsePlan(placed, reachable, avoid, null, i)
+            if (plan) plans.push(plan)
+          }
+          return plans
+        },
+        goSleep(uid) {
+          const placed = nav.getFurnitureByUid(uid)
+          const start = currentIndoorNavPoint()
+          if (!placed || !isFree() || !sleepAllowed || !start.cell) return false
+          const plan = buildSleepPlan(placed, nav.computeReachable(start), cellsToAvoid())
+          const target = plan && sleepTarget(plan)
+          const route = target && routeTo(target)
+          if (!target || !route) return false
+          walkTo(target, route)
+          return true
+        },
+        standDown() {
+          if (disposed || !active || layoutHidden || nav.isOutdoor(posX, posZ)) return
+          if (
+            state === 'HIDDEN' ||
+            state === 'WELCOME_WAIT' ||
+            state === 'WELCOME_WALK_IN' ||
+            state === 'WELCOME_GREET' ||
+            state === 'SLIDE_ESCAPE' ||
+            state === 'LEAVE'
+          ) {
+            return
+          }
+          if (shared) shared.broken = true
+          interruptUse()
+          if (activeSleep) {
+            const safe = findSafeIndoorPoint(activeSleep.approachWx, activeSleep.approachWz)
+            posX = safe.wx
+            posZ = safe.wz
+            posY = 0
+            walkAmount = 0
+            relocatePopTimer = RELOCATE_POP_DURATION
+          }
+          dropMeal()
+          enterIdle(0.4, 0.8)
+          applyPoseAndTransforms(lastTimeSec, 0, 0)
+        },
+      }
+    : null
+
   return {
     root,
     isActive,
@@ -3267,5 +3338,6 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     getActorState,
     getNav,
     dispose,
+    test,
   }
 }

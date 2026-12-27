@@ -20,7 +20,7 @@ node scripts/record-promo.mjs promo-work/scripts/<campaign>.mjs --tag <tag> [opt
 | `--audio <on\|off>` | 枚举；默认 `off` | 是否捕获游戏内 Web Audio（BGM 与音效）。后期通过 FFmpeg 铺独立 BGM 时保持 `off`；需要保留游戏原声时设为 `on` |
 | `--dev-ui <off\|on>` | 枚举；默认 `off` | 是否显示开发测试界面元素。默认 `off` 隐藏大地图开发测试扳手按钮，保持正式版界面 |
 | `--allow-sw` | 布尔开关；默认 `false` | 无头硬件 GPU 不可用时默认中止报错；仅本地调试链路时允许传 `--allow-sw` 回退软件渲染，正式出片严禁启用 |
-| `--ffmpeg <path>` | 文件路径；默认未设置 | 显式指定 `ffmpeg` 可执行文件路径。解析优先级：`--ffmpeg` → 环境变量 `FFMPEG_PATH` → 系统 `PATH` |
+| `--ffmpeg <path>` | 文件路径；默认未设置 | 显式指定 `ffmpeg` 可执行文件路径。解析优先级：`--ffmpeg` → 项目本地 `.tools/ffmpeg/bin/` → 环境变量 `FFMPEG_PATH` → 系统 `PATH`。未安装时运行 `node scripts/install-ffmpeg.mjs` 安装至 `.tools/ffmpeg/bin/` |
 
 ## 2. 导演脚本约定
 
@@ -52,12 +52,13 @@ export default async function (promo) {
 
 ### 3.1 存档与开屏
 
-#### `await promo.seedSave(mutatorFn, args)`
+#### `await promo.seedSave(mutatorFn, args, { settleRewards = true } = {})`
 
 构造跳过新手引导与玩法教学的全新存档，并写入当前独立环境对应的 IndexedDB，不影响用户本机正常游玩存档。
 
 - `mutatorFn({ world, game, save, objectives, guides, devTools, args })`：在页面上下文中执行，可对存档状态、大地图布局、建筑、产线与资源做定制修改。
 - `args`：可序列化的参数对象，透传给 `mutatorFn` 的 `args` 字段。
+- `settleRewards`：布尔值，默认 `true`。为 `true` 时，在 `mutatorFn` 执行完毕、写入存档前自动执行任务与成就奖励静默结算（`settleTaskRewards` 与 `settleDailyTasks`），防止批量解锁图鉴、升满科技、建造建筑或摆放家具后把未结算奖励带入录制会话触发「任务奖励 · 成就达成」全屏弹窗（`reward-notice`）；仅当需要测试或拍摄奖励结算弹窗触发链路时显式设为 `false`。
 - 约束：`mutatorFn` 经序列化后在浏览器端运行，不能捕获 Node.js 侧外部闭包变量；所有外部数据必须通过 `args` 传入。
 
 #### `await promo.grant({ unlockAll = true, coins, platinum, capsules } = {})`
@@ -71,7 +72,7 @@ export default async function (promo) {
 | `platinum` | 宿主预设值 | 自定义高级研发点（数值或十进制字符串） |
 | `capsules` | 宿主预设值 | 自定义时空胶囊持有数 |
 
-#### `await promo.open(hash = '', { intro = false, fresh = false } = {})`
+#### `await promo.open(hash = '', { intro = false, fresh = false, keepRewards = false } = {})`
 
 打开指定路由并等待开屏动画与大地图三维场景就绪（`openingReady`）。当 CLI 传入 `--audio on` 时，自动触发页面音频上下文解锁。
 
@@ -80,6 +81,7 @@ export default async function (promo) {
 | `hash` | `''` | 目标页面路由，如 `''`（大地图）、`'#/workshop'`、`'#/orders'` |
 | `intro` | `false` | `false` 跳过开场新手引导；`true` 保留新手引导流程 |
 | `fresh` | `false` | `true` 强制清空已有种子存档，以全新空档启动 |
+| `keepRewards` | `false` | `false` 在场景就绪后自动清理残留的 `reward-notice` 全屏弹窗；仅当专门拍摄奖励弹窗本身时显式设为 `true` |
 
 ### 3.2 环境与叠层控制
 
@@ -133,7 +135,7 @@ export default async function (promo) {
 
 ### 3.5 独立分镜录制
 
-#### `await promo.shot(name, fn, { warmupMs = 200, mimeType } = {})`
+#### `await promo.shot(name, fn, { warmupMs = 200, mimeType, keepRewards = false } = {})`
 
 在页面内激活双画布合成（底层的 Three.js 大地图画布 + 顶层的 `src/gl-ui` 界面画布 + 可选叠层），经 `captureStream(promo.fps)` 与 `MediaRecorder` 流式录制单镜母带至 `promo-work/output/<tag>/raw/<name>.<ext>`。
 
@@ -144,6 +146,7 @@ export default async function (promo) {
   - `elapsed()`：返回当前分镜已录制的有效毫秒时长。
 - `warmupMs`：正式开始录屏前的渲染预热毫秒数，默认 `200`，用于避免首帧着色器编译抖动进入成片。
 - `mimeType`：可选，显式指定 `MediaRecorder` 编码格式（省略时由宿主按浏览器支持度自动选择高码率 WebM/MP4 格式）。
+- `keepRewards`：布尔值，默认 `false`。为 `false` 时，开拍前自动清理残留的 `reward-notice` 全屏弹窗，避免奖励弹窗遮挡镜头；仅当该分镜专门拍摄奖励弹窗本身时显式设为 `true`。
 
 返回值 `ShotResult`：
 
@@ -191,6 +194,42 @@ export default async function (promo) {
 #### `await promo.poster({ input, output = 'poster.png', atSec = 1 })`
 
 从 `input` 指定的视频文件（通常为 `promo.compose()` 输出的最终成片路径）的 `atSec` 秒处抽取单帧封面图，保存至 `promo-work/output/<tag>/<output>`。
+
+### 3.7 别墅室内场景与串门编排（`promo.interior`）
+
+进入别墅室内三维场景后，通过 `promo.interior` 控制室内镜头、墙体剖切、灯具开关、庄园主家具互动及管理员串门节奏。所有方法均需在别墅室内场景已打开或即将挂载时调用。
+
+#### 场景就绪、环境与角色互动
+
+| 接口 | 参数 | 返回值 | 说明 |
+| --- | --- | --- | --- |
+| `await promo.interior.waitReady(opts?)` | 可选超时配置（如 `{ timeout }`） | 就绪后的室内场景状态 | 等待别墅室内三维场景（`HouseInteriorScene`）挂载并完成初始化，进入可交互、可录制状态 |
+| `await promo.interior.setWallMode(mode)` | `mode`: `'half' \| 'full' \| 'low'` | 生效后的墙体模式 | 切换室内墙体剖切模式（`'half'` 半墙、`'full'` 全墙、`'low'` 低墙） |
+| `await promo.interior.setLightsOn(on)` | `on`: `boolean` | 生效后的灯光开关状态 | 控制室内全部灯具总开关（`true` 开灯、`false` 关灯） |
+| `await promo.interior.state()` | 无 | 室内场景状态快照对象 | 读取当前室内场景只读状态（包含镜头状态、墙体模式 `wallMode`、灯光开关 `lightsOn`、角色及串门概览等） |
+| `await promo.interior.ownerAct(preferredIds)` | `preferredIds`: `string[]`（家具目录 ID 列表） | 触发结果对象或布尔状态 | 驱动室内庄园主按 `preferredIds` 顺序优先选取当前室内已摆放且可达的家具执行互动动作 |
+
+#### 室内镜头编排（`promo.interior.camera`）
+
+| 接口 | 参数 | 返回值 | 说明 |
+| --- | --- | --- | --- |
+| `await promo.interior.camera.get()` | 无 | `{ cx, cz, zoom, angle, ... }` | 读取当前室内三维镜头中心坐标、缩放倍率与方位角等视角参数 |
+| `await promo.interior.camera.set(state)` | `{ cx?, cz?, zoom?, angle? }` | 更新后的镜头状态对象 | 瞬切室内镜头参数（仅覆写传入字段），用于分镜开拍前定机位 |
+| `await promo.interior.camera.reset()` | 无 | 复位后的镜头状态对象 | 将室内镜头复位至当前房屋朝向 `houseTurn` 对应的默认初始视角 |
+| `await promo.interior.camera.move(opts)` | `{ to, durationMs = 1500, easing = 'easeInOutCubic' }` | 结束时的镜头状态对象 | 在帧循环中按缓动曲线逐帧平滑过渡室内镜头至目标 `to`；支持 `linear`、`easeInOutCubic`、`easeOutCubic`、`easeInCubic`、`easeInOutSine` |
+
+#### 管理员串门编排（`promo.interior.visit`）
+
+管理员串门状态机阶段包括 `'off'`、`'receive'`、`'door'`、`'enter'`、`'greet'`、`'stay'`、`'farewell'`、`'guestToDoor'`、`'ownerToDoor'`、`'goodbye'`、`'leaving'`；共同互动种类包括 `'use'`（双人共用家具）、`'company'`（庄园主陪伴访客使用单人家具）与 `'talk'`（对话）。
+
+| 接口 | 参数 | 返回值 | 说明 |
+| --- | --- | --- | --- |
+| `await promo.interior.visit.getState()` | 无 | 串门状态快照（含 `phase`、访客与互动信息） | 读取当前别墅串门控制器的实时阶段与访客状态 |
+| `await promo.interior.visit.triggerNow(opts?)` | 可选触发参数（如指定访客角色） | 触发后的串门状态或结果 | 跳过随机等待倒计时，立即触发一名符合条件的管理员上门串门 |
+| `await promo.interior.visit.preferJoint(kind)` | `kind`: `'use' \| 'company' \| 'talk'` | 设置生效状态 | 指定串门停留阶段优先执行的共同互动类型 |
+| `await promo.interior.visit.setJointDelay(sec)` | `sec`: 非负数值（秒） | 设置生效状态 | 覆写串门期间共同互动之间的触发间隔秒数，用于收紧分镜节奏 |
+| `await promo.interior.visit.triggerFarewell()` | 无 | 触发后的串门状态或结果 | 立即结束停留阶段并推进串门进入道别与送客离场流程 |
+| `await promo.interior.visit.waitPhase(targetPhase, opts?)` | `targetPhase`: 阶段字符串或阶段数组；`opts`: 可选超时配置（如 `{ timeout }`） | 进入目标阶段时的串门状态快照 | 等待串门状态机进入指定阶段后返回，用于精准对齐开门、迎客、共同互动与道别分镜节点 |
 
 ## 4. 一次性导演脚本模板
 
@@ -294,7 +333,8 @@ export default async function (promo) {
 
 ### 5.1 二进制解析与编码标准
 
-- `ffmpeg` / `ffprobe` 统一使用本机安装版本，不随仓库提交。查找顺序固定为：CLI `--ffmpeg` → 环境变量 `FFMPEG_PATH` → 系统 `PATH`。
+- `ffmpeg` / `ffprobe` 二进制文件不随仓库提交。解析优先级固定为：CLI `--ffmpeg` → 项目本地 `.tools/ffmpeg/bin/` → 环境变量 `FFMPEG_PATH` → 系统 `PATH`。
+- 环境未安装 FFmpeg 时，按 `farm-install-ffmpeg` 技能运行 `node scripts/install-ffmpeg.mjs`，将静态可执行文件安装至项目本地 `.tools/ffmpeg/bin/`（不占用 C 盘空间，目录已由 `.gitignore` 忽略）。
 - 最终成片封装规范：
   - 容器：MP4（启用 `+faststart` 使 moov atom 前置，支持网页与流媒体即点即播）。
   - 视频流：H.264（`libx264`），像素格式 `yuv420p`，恒定帧率 CFR（与 `--fps` 一致，默认 `60` fps），默认 `crf: 18`、`preset: 'slow'`。
@@ -302,7 +342,7 @@ export default async function (promo) {
 
 ### 5.2 成片核对方法
 
-录制与合成完成后，按以下两项完成验证：
+录制与合成完成后，按以下三项完成验证：
 
 1. **检查分镜帧率清单**：打开 `promo-work/output/<tag>/manifest.json`，逐镜核对 `telemetry.actualFps`、`telemetry.droppedFrames`、`telemetry.dropRatio` 与 `telemetry.maxFrameMs`。
 2. **检查最终 MP4 封装参数**：
@@ -310,3 +350,17 @@ export default async function (promo) {
    ffprobe -v error -show_entries format=duration,size,bit_rate -show_entries stream=codec_type,codec_name,width,height,pix_fmt,r_frame_rate,avg_frame_rate,sample_rate -of json promo-work/output/<tag>/promo.mp4
    ```
    确认视频流 `codec_name` 为 `h264`、`pix_fmt` 为 `yuv420p`、`r_frame_rate` 与 `avg_frame_rate` 均为目标帧率（默认 `60/1`），分辨率与 `--size` 一致；有音轨时确认 `codec_name` 为 `aac`、`sample_rate` 为 `48000`。
+3. **抽取成片关键帧并执行视觉自检**：
+   - 使用项目本地 `ffmpeg` 从最终 MP4 抽取各分镜关键帧静态图至 `promo-work/output/<tag>/review-frames/`（已由 `.gitignore` 忽略）：
+     ```sh
+     # 按固定频率抽取整片关键帧（例：每秒 1 帧，覆盖全片各分镜）
+     .tools/ffmpeg/bin/ffmpeg -y -v error -i promo-work/output/<tag>/promo.mp4 -vf "fps=1" promo-work/output/<tag>/review-frames/frame-%03d.png
+
+     # 定点抽取指定分镜时刻单帧（按需核对临界帧或转场前后）
+     .tools/ffmpeg/bin/ffmpeg -y -v error -ss 4.5 -i promo-work/output/<tag>/promo.mp4 -frames:v 1 promo-work/output/<tag>/review-frames/shot-02.png
+     ```
+   - 使用视觉能力逐张打开审阅 `review-frames/` 中的关键帧，逐项确认：
+     - 无「任务奖励 · 成就达成」（`reward-notice`）全屏弹窗或其他未预期提示遮挡画面；
+     - 镜头构图、主体位置、墙体模式与界面元素层级正确；
+     - 无异常黑帧、裁切错位、贴图缺失或明显渲染瑕疵。
+   - 发现任一问题时，必须修复脚本或参数后换新 `--tag` 或加 `--overwrite` 重拍并重新抽帧复审，全部确认通过后再交付。

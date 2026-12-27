@@ -4,6 +4,11 @@ import { execFileSync, spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { mkdir, rm } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const LOCAL_TOOLS_BIN = fileURLToPath(new URL('../../../.tools/ffmpeg/bin', import.meta.url))
+const LOCAL_FFMPEG = join(LOCAL_TOOLS_BIN, process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg')
+const LOCAL_FFPROBE = join(LOCAL_TOOLS_BIN, process.platform === 'win32' ? 'ffprobe.exe' : 'ffprobe')
 
 function canRunBinary(bin, args = ['-version']) {
   try {
@@ -22,7 +27,7 @@ export function resolveFfmpeg(overridePath) {
     throw new Error(`Specified ffmpeg binary is not runnable: ${overridePath}`)
   }
 
-  const candidates = []
+  const candidates = [LOCAL_FFMPEG]
   if (process.env.FFMPEG_PATH) candidates.push(process.env.FFMPEG_PATH)
   candidates.push('ffmpeg')
   if (process.platform === 'win32') {
@@ -39,17 +44,19 @@ export function resolveFfmpeg(overridePath) {
     if (canRunBinary(candidate)) return candidate
   }
   throw new Error(
-    'FFmpeg not found. Install ffmpeg into PATH, set FFMPEG_PATH, or pass --ffmpeg <path>.',
+    'FFmpeg not found. Run "node scripts/install-ffmpeg.mjs" to install verified FFmpeg into .tools/ffmpeg/, ' +
+    'install ffmpeg into PATH, set FFMPEG_PATH, or pass --ffmpeg <path>.',
   )
 }
 
 export function resolveFfprobe(ffmpegPath) {
   const candidates = []
-  if (process.env.FFPROBE_PATH) candidates.push(process.env.FFPROBE_PATH)
   if (ffmpegPath && (ffmpegPath.includes('/') || ffmpegPath.includes('\\') || ffmpegPath.endsWith('.exe'))) {
     const sibling = ffmpegPath.replace(/ffmpeg(\.exe)?$/i, 'ffprobe$1')
     if (sibling !== ffmpegPath) candidates.push(sibling)
   }
+  if (!candidates.includes(LOCAL_FFPROBE)) candidates.push(LOCAL_FFPROBE)
+  if (process.env.FFPROBE_PATH) candidates.push(process.env.FFPROBE_PATH)
   candidates.push('ffprobe')
   if (process.platform === 'win32') {
     candidates.push(
@@ -65,7 +72,8 @@ export function resolveFfprobe(ffmpegPath) {
     if (canRunBinary(candidate)) return candidate
   }
   throw new Error(
-    'FFprobe not found. Ensure ffprobe is alongside ffmpeg, in PATH, or set FFPROBE_PATH.',
+    'FFprobe not found. Run "node scripts/install-ffmpeg.mjs" to install verified FFmpeg/FFprobe into .tools/ffmpeg/, ' +
+    'ensure ffprobe is alongside ffmpeg or in PATH, or set FFPROBE_PATH.',
   )
 }
 

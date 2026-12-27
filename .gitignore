@@ -100,3 +100,6 @@ assets/source/ui-reviews/
 
 # 宣传片临时导演脚本（promo-work/scripts/）与录制母带/成片输出（promo-work/output/）仅本地保存，不入库。
 promo-work/
+
+# 项目本地工具二进制（如 .tools/ffmpeg/）与临时下载缓存（.tools/.tmp/）仅本地保存，不入库。
+.tools/

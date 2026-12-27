@@ -7,7 +7,10 @@ import { pairUse } from './owner-use'
 import type { HouseRobotController } from './robot-actor'
 import type { InteriorNavigator, NavCell, NavPoint } from './robot-nav'
 import type { InteriorEditPreview } from './scene'
-import { createSharedRun, findPairs, shuffled, type PairKind } from './shared-run'
+import { createSharedRun, findPairs, shuffled, type PairKind, type PairSearch } from './shared-run'
+
+declare const __DEV_TEST_MODE__: boolean
+const development = typeof __DEV_TEST_MODE__ !== 'undefined' && __DEV_TEST_MODE__
 
 export type VisitRole = Exclude<ManagerRoleId, 'robot'>
 export type VisitCandidate = { readonly role: VisitRole; readonly gender: ManagerGender }
@@ -53,6 +56,28 @@ export type HouseVisit = {
   // Sends the visitor away at once.
   cancel(): void
   dispose(): void
+  // Development builds only.
+  readonly test: VisitTest | null
+}
+
+export type VisitTest = {
+  // 'coming' lasts until the two have greeted each other, 'leaving' begins with the farewell.
+  readonly stage: 'away' | 'coming' | 'here' | 'leaving'
+  // The two are doing something together.
+  readonly engaged: boolean
+  // While held nobody drops by unasked and the two start nothing by themselves.
+  hold(held: boolean): void
+  // Has that manager come over, or anyone. Sets off as soon as the owner is free. False when nobody can.
+  call(role: VisitRole | null): boolean
+  // Ends what the two are doing.
+  stop(): void
+  // The visit lasts its full time from now on.
+  extend(): void
+  pair(kind: PairKind, only: PairSearch['only']): boolean
+  // The visitor uses a piece alone with the owner beside.
+  keepCompany(plan: AloneUsePlan, companionUid?: number): boolean
+  // Begins the farewell.
+  dismiss(): boolean
 }
 
 type Phase =
@@ -153,6 +178,9 @@ export function createHouseVisit(opts: HouseVisitOptions): HouseVisit {
   let serial = 0
   let loading = false
   let figure: HouseFigureSource | null = null
+  // Only while testing.
+  let isHeld = false
+  let isCalled = false
 
   let guest: HouseOwnerController | null = null
   let ownerGreets = false
@@ -199,6 +227,7 @@ export function createHouseVisit(opts: HouseVisitOptions): HouseVisit {
   function updateOff(dt: number): void {
     if (!waiting || loading) return
     if (figure) {
+      if (isHeld && !isCalled) return
       if (!opts.canStart() || !isFree(owner)) return
       if (!source || source.candidates().length === 0) {
         figure = null
@@ -208,6 +237,7 @@ export function createHouseVisit(opts: HouseVisitOptions): HouseVisit {
       receive(figure)
       return
     }
+    if (isHeld) return
     rollIn -= dt
     if (rollIn > 0) return
     const candidates = source ? source.candidates() : []
@@ -226,8 +256,9 @@ export function createHouseVisit(opts: HouseVisitOptions): HouseVisit {
   }
 
   // The managers' models are only fetched once somebody is about to come.
-  async function load({ role, gender }: VisitCandidate): Promise<void> {
+  async function load({ role, gender }: VisitCandidate, called = false): Promise<void> {
     const token = ++serial
+    isCalled = called
     loading = true
     try {
       const { visitorFigure } = await import('../figures/visitor')
@@ -337,9 +368,9 @@ export function createHouseVisit(opts: HouseVisitOptions): HouseVisit {
     jointIn = JOINT_MIN_SEC + rng() * JOINT_RANGE_SEC
   }
 
-  function startPair(kind: PairKind): boolean {
+  function startPair(kind: PairKind, only?: PairSearch['only']): boolean {
     return run.start(owner, guest!, findPairs(kind, {
-      nav: owner.getNav(), rng, isMounted: opts.isMounted, lastUid: run.uid,
+      nav: owner.getNav(), rng, isMounted: opts.isMounted, lastUid: run.uid, only,
     }))
   }
 
@@ -624,6 +655,7 @@ export function createHouseVisit(opts: HouseVisitOptions): HouseVisit {
       timer = 0
       return
     }
+    if (isHeld) return
     jointIn -= dt
     if (jointIn > 0 || !isFree(guest!)) return
     if (isFree(owner)) {
@@ -782,7 +814,61 @@ export function createHouseVisit(opts: HouseVisitOptions): HouseVisit {
     endVisit()
   }
 
+  const test: VisitTest | null = development
+    ? {
+        get stage() {
+          if (phase === 'off') return isCalled && (loading || figure !== null) ? 'coming' : 'away'
+          if (phase === 'stay') return 'here'
+          return phase === 'receive' || phase === 'door' || phase === 'enter' || phase === 'greet'
+            ? 'coming'
+            : 'leaving'
+        },
+        get engaged() {
+          return run.active || chat !== 'none' || company !== null
+        },
+        hold(held) {
+          isHeld = held
+        },
+        call(role) {
+          if (disposed || hidden || !waiting || phase !== 'off') return false
+          const candidates = (source?.candidates() ?? []).filter((it) => role === null || it.role === role)
+          if (candidates.length === 0) return false
+          figure = null
+          isFirstRoll = false
+          isExpecting = false
+          void load(candidates[Math.floor(rng() * candidates.length)], true)
+          return true
+        },
+        stop() {
+          run.cancel()
+          endChat()
+          endCompany()
+        },
+        extend() {
+          if (phase === 'stay') endsAt = performance.now() + VISIT_MS
+        },
+        pair: (kind, only) => phase === 'stay' && isFree(owner) && isFree(guest!) && startPair(kind, only),
+        keepCompany(plan, companionUid) {
+          if (phase !== 'stay' || !goBeside(plan)) return false
+          if (guest!.goAlone(plan, companionUid)) {
+            beginCompany(plan)
+            return true
+          }
+          owner.cancelTask()
+          return false
+        },
+        dismiss() {
+          if (phase !== 'stay') return false
+          this.stop()
+          phase = 'farewell'
+          timer = 0
+          return true
+        },
+      }
+    : null
+
   return {
+    test,
     get guest() {
       return guest
     },

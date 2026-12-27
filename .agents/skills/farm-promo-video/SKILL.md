@@ -21,13 +21,16 @@ description: 为《放置庄园》制作高画质 60fps 游戏内宣传片与实
    - 无头环境无法启用硬件 GPU（回退到 SwiftShader 软件渲染）时，宿主默认中止并报错退出，不静默产出低帧率卡顿视频。`--allow-sw` 仅限本地调试功能链路时显式启用，正式出片严禁启用。
 4. **工具、依赖与脚本语言边界**
    - 不新增任何 npm 依赖包，复用仓库已有的 `vite`、`playwright-core` 与本机 Chrome。
-   - 后期剪辑、分镜拼接、转场、混音、标准 MP4 封装与封面抽取统一调用本机 `ffmpeg` / `ffprobe`。二进制文件不提交进仓库，按 `--ffmpeg` → 环境变量 `FFMPEG_PATH` → `PATH` 的顺序解析。
+   - 后期剪辑、分镜拼接、转场、混音、标准 MP4 封装与封面抽取统一调用本机 `ffmpeg` / `ffprobe`。二进制文件不提交进仓库，解析优先级固定为 `--ffmpeg` → 项目本地 `.tools/ffmpeg/bin/` → 环境变量 `FFMPEG_PATH` → 系统 `PATH`。未安装时使用 `farm-install-ffmpeg` 技能运行 `node scripts/install-ffmpeg.mjs` 安装至项目目录 `.tools/ffmpeg/bin/`（不占用 C 盘空间且已被 `.gitignore` 忽略）。
    - 仓库禁止新增 `.py` 文件；通用录制宿主与一次性宣传片导演脚本一律使用 Node.js `.mjs`。
 5. **代码二分与 Git 隔离铁律**
    - **通用代码（入库）**：`scripts/record-promo.mjs` 与 `scripts/lib/promo-recorder/`（`client.mjs`、`director.mjs`、`ffmpeg.mjs`），承载所有宣传片共用的无头录制宿主、游戏内双画布合成录制器、平滑运镜／时间／天气控制与 FFmpeg 后期合成能力。只有跨宣传片复用的能力才写入通用代码。
    - **本次宣传片专用代码（用完即删，不入库）**：具体某支宣传片的分镜脚本、镜头坐标、定制存档布局、字幕文案、BGM 混音配置，必须写入 `promo-work/scripts/<campaign>.mjs`（已由 `.gitignore` 忽略），严禁放入 `scripts/` 或提交到 git；出片完成后可随时删除。
    - **成片与录制母带（不入库）**：分镜母带 `promo-work/output/<tag>/raw/`、最终 MP4 成片 `promo-work/output/<tag>/*.mp4`、封面图与录制帧率清单 `promo-work/output/<tag>/manifest.json`，全部输出至 `promo-work/`（已由 `.gitignore` 忽略），严禁提交到 git。
    - **零侵入游戏源码**：录制钩子仅通过 `scripts/record-promo.mjs` 的内存 Vite 插件在运行期注入，禁止为制作宣传片直接修改 `src/` 业务逻辑或正式构建产物。
+6. **清屏与防弹窗遮挡**
+   - 通过 `promo.seedSave` / `promo.grant` 批量解锁图鉴、升满科技、建造建筑或摆放家具时，必须在写档前完成任务与成就奖励静默结算（`settleTaskRewards` 与 `settleDailyTasks`；`promo.seedSave` 默认 `settleRewards: true` 自动执行），禁止将未结算奖励带入录制会话触发「任务奖励 · 成就达成」全屏弹窗（`reward-notice`）遮挡画面。
+   - `promo.open()` 与 `promo.shot()` 默认启用 `keepRewards: false`，自动清理残留的 `reward-notice` 弹窗；仅当某分镜专门拍摄奖励弹窗本身时才显式传入 `{ keepRewards: true }`。
 
 ## 目录与所有权边界
 
@@ -39,7 +42,7 @@ description: 为《放置庄园》制作高画质 60fps 游戏内宣传片与实
 | `scripts/lib/promo-recorder/ffmpeg.mjs` | 通用模块 | 入库 | 分镜 CFR 标准化、`xfade`/硬切拼接、BGM 与原声混音、MP4 封装与封面抽取 |
 | `promo-work/scripts/<campaign>.mjs` | 本次专用 | 忽略 | 单支宣传片的一次性导演脚本、镜头坐标、定制存档与剪辑配置 |
 | `promo-work/output/<tag>/raw/` | 录制母带 | 忽略 | 各分镜原始流式录制文件（`<shot>.<ext>`） |
-| `promo-work/output/<tag>/` | 成片与清单 | 忽略 | 最终成片 `*.mp4`、封面图 `poster.png` 与录制清单 `manifest.json` |
+| `promo-work/output/<tag>/` | 成片与清单 | 忽略 | 最终成片 `*.mp4`、封面图 `poster.png`、录制清单 `manifest.json` 与关键帧自检图 `review-frames/` |
 
 ## 制作标准工作流
 
@@ -59,6 +62,7 @@ description: 为《放置庄园》制作高画质 60fps 游戏内宣传片与实
    ```
    - 运行结束后读取 `promo-work/output/<tag>/manifest.json`，逐镜核对 `telemetry`：确认 `actualFps` 接近目标 `targetFps`（默认 60）、无高 `dropRatio` 与异常长帧（`maxFrameMs`）。
    - 对最终 MP4 运行 `ffprobe` 核对分辨率、恒定帧率（CFR 60fps）、像素格式（`yuv420p`）、视频编码（H.264）、音频采样率（48kHz AAC）及总时长。
+   - **成片关键帧视觉自检**：合成成片后，必须使用项目本地 `ffmpeg` 从最终 MP4 抽取各分镜关键帧静态图输出至 `promo-work/output/<tag>/review-frames/`（已被 `.gitignore` 忽略），再用视觉能力逐张审阅，逐项确认无奖励弹窗／提示遮挡、镜头构图正确、无黑帧或明显瑕疵后再交付；发现问题须修复后换新 `--tag` 或显式加 `--overwrite` 重拍并复审。
 5. **局部返工与交付收尾**
    - 局部调整镜头时，仅修改对应分镜段落或 `promo.compose()` 剪辑与混音参数，换新 `--tag` 或显式加 `--overwrite` 重跑。
    - 交付给用户成片路径与核对数据后，保留或删除 `promo-work/` 下的本地文件；禁止强制向 git 添加 `promo-work/` 下的任何脚本、母带或成片。
@@ -83,9 +87,10 @@ node scripts/record-promo.mjs promo-work/scripts/launch-trailer.mjs --tag launch
 | 分组 | 接口 | 职责 |
 | --- | --- | --- |
 | 只读属性 | `promo.page`、`promo.size`、`promo.fps`、`promo.locale`、`promo.tag`、`promo.outputDir`、`promo.rawDir`、`promo.shots` | 访问当前页面实例、分辨率、帧率、语言、输出目录与已录制分镜列表 |
-| 存档与开屏 | `promo.seedSave(mutatorFn, args)`、`promo.grant(opts)`、`promo.open(hash, opts)` | 写入跳过引导的隔离存档、构造满解锁存档、打开页面并等待 `openingReady` |
+| 存档与开屏 | `promo.seedSave(mutatorFn, args, opts)`、`promo.grant(opts)`、`promo.open(hash, opts)` | 写入跳过引导并默认静默结算奖励的隔离存档、构造满解锁存档、打开页面并等待 `openingReady` |
 | 环境与叠层 | `promo.setTime(hour, opts)`、`promo.clearTime()`、`promo.setWeather(rain)`、`promo.clearWeather()`、`promo.setOverlay(opts)`、`promo.fadeTo(alpha, durationMs)` | 锁定或推进昼夜日照、设置晴雨、控制黑场淡入淡出与叠层字幕 |
 | 镜头编排 | `promo.camera.get()`、`promo.camera.set(state)`、`promo.camera.home()`、`promo.camera.focus(x, z)`、`promo.camera.move({ to, durationMs, easing })` | 读取、瞬切与 60fps 逐帧缓动控制大地图三维镜头 |
+| 室内编排 | `promo.interior.waitReady()`、`promo.interior.camera.{get,set,reset,move}`、`promo.interior.setWallMode(mode)`、`promo.interior.setLightsOn(on)`、`promo.interior.state()`、`promo.interior.ownerAct(preferredIds)`、`promo.interior.visit.{getState,triggerNow,preferJoint,setJointDelay,triggerFarewell,waitPhase}` | 等待别墅室内三维场景就绪、控制室内镜头／墙体模式／灯光开关、读取室内状态、触发庄园主互动及编排管理员串门流程 |
 | 界面交互 | `promo.wait(ms)`、`promo.settle(opts)`、`promo.tap(x, y)`、`promo.tapText(wanted, opts)`、`promo.texts()`、`promo.t(key, params)`、`promo.dismissRewards()` | 等待画面稳定、按文字或坐标点击画布控件、关闭奖励弹窗 |
 | 分镜录制 | `promo.shot(name, fn, opts)` | 游戏内双画布流式录制单镜母带并输出帧率遥测 |
 | 后期合成 | `promo.compose(opts)`、`promo.poster(opts)` | 标准化 CFR 60fps、拼接转场、混入 BGM、封装 MP4 与抽取封面图 |

@@ -18,6 +18,9 @@ import type {
 } from './robot-actor'
 import type { InteriorNavigator, ReachableSet } from './robot-nav'
 
+declare const __DEV_TEST_MODE__: boolean
+const development = typeof __DEV_TEST_MODE__ !== 'undefined' && __DEV_TEST_MODE__
+
 export type MealServiceOptions = {
   layout: HouseLayoutDef
   robot: HouseRobotController
@@ -46,6 +49,14 @@ export type MealCallout = {
   readonly alpha: number
 }
 
+// A meal to be made at once. Without a counter or a table any will do.
+export type MealOrder = {
+  readonly counterUid?: number
+  readonly tableUid?: number
+  // For the manor owner only, or for the owner and the visitor and nothing less.
+  readonly forTwo: boolean
+}
+
 export type MealService = {
   // Lives in world space. Holds the tray and the kitchen effects.
   readonly root: T.Group
@@ -62,6 +73,8 @@ export type MealService = {
   // Drops everything at once. Does nothing between meals.
   cancel(): void
   dispose(): void
+  // Development builds only. False while a meal is under way or when the robot cannot begin now.
+  readonly test: { order(order: MealOrder): boolean } | null
 }
 
 // 'fetch' brings the second tray from the counter, 'stow' takes the first one back to it.
@@ -626,21 +639,26 @@ export function createMealService(opts: MealServiceOptions): MealService {
     }
   }
 
-  function makePlan(): Plan | null {
+  function makePlan(order?: MealOrder): Plan | null {
     const nav = robot.getNav()
     const furniture = nav.getFurnitureList()
     const robotReach = reachableFrom(nav, robot.getActorState())
     const counters: { placed: PlacedFurniture; stand: Stand }[] = []
     for (const placed of furniture) {
       if (!Object.hasOwn(COOKING, placed.id) || !opts.furniturePlay(placed.uid)) continue
+      if (order?.counterUid !== undefined && placed.uid !== order.counterUid) continue
       for (const stand of cookStands(nav, robotReach, placed)) counters.push({ placed, stand })
     }
     if (counters.length === 0) return null
 
-    const tables = furniture.filter((it) => Object.hasOwn(DINING, it.id) && opts.furniturePlay(it.uid))
-    const visitor = opts.guest()
+    const tables = furniture.filter((it) =>
+      Object.hasOwn(DINING, it.id) &&
+      (order?.tableUid === undefined || it.uid === order.tableUid) &&
+      opts.furniturePlay(it.uid))
+    const visitor = order && !order.forTwo ? null : opts.guest()
     const guest = visitor?.getActorState().active ? visitor : null
     const pair = guest ? pairSeats(nav, robotReach, tables, guest) : null
+    if (order?.forTwo && !pair) return null
     const seats: SeatChoice[] = []
     if (!pair) {
       const ownerNav = owner.getNav()
@@ -907,9 +925,9 @@ export function createMealService(opts: MealServiceOptions): MealService {
 
   // --- Steps ---
 
-  function begin(): boolean {
+  function begin(order?: MealOrder): boolean {
     if (!owner.getActorState().active || !robot.getActorState().freeForSocial) return false
-    plan = makePlan()
+    plan = makePlan(order)
     if (!plan) return false
     cookSec = COOK_MIN_SEC + rng() * COOK_RANGE_SEC
     const errand = makeErrand(plan.cook, plan.cooking.act, cookSec)
@@ -1210,5 +1228,10 @@ export function createMealService(opts: MealServiceOptions): MealService {
       effects.dispose()
       root.removeFromParent()
     },
+    test: development
+      ? {
+          order: (order) => !disposed && step === 'wait' && opts.canRun() && begin(order),
+        }
+      : null,
   }
 }
