@@ -63,7 +63,7 @@ export default {
     // 用途：棋盘操作区提示条：轮到玩家掷骰（宽 220px，13px 字）｜上限：全角 16／半角 30
     yourTurnRoll: 'À toi de lancer le dé',
     // 用途：棋盘操作区提示条：轮到玩家选择要移动的飞机（宽 220px，13px 字）｜上限：全角 16／半角 30
-    yourTurnMove: 'Choisis l’avion à déplacer',
+    yourTurnMove: 'Je déplace quel avion ?',
     // 用途：棋盘操作区提示条：对手回合，{name} 为角色名（宽 220px，13px 字）｜上限：全角 16／半角 30
     aiTurn: '{name} joue',
     // 用途：棋盘底部掷骰主按钮（宽 96px，15px 字）｜上限：全角 6／半角 11
@@ -71,11 +71,11 @@ export default {
     // 用途：棋盘骰子结果提示，{n} 为 1–6 点数（宽 160px，13px 字）｜上限：全角 12／半角 22
     rolled: 'Dé : {n}',
     // 用途：棋盘掷出 6 点获得连掷奖励提示（宽 220px，13px 字）｜上限：全角 16／半角 30
-    bonusRoll: 'Un 6 ! Tu rejoues !',
+    bonusRoll: 'Un 6 ! Je relance le dé !',
     // 用途：棋盘连续三次掷出 6 点本回合作废提示（宽 220px，13px 字）｜上限：全角 16／半角 30
-    tripleSix: 'Trois 6 de suite : tour annulé',
+    tripleSix: 'Aïe, trois 6 de suite, mon tour saute.',
     // 用途：棋盘无合法走步自动换手提示（宽 220px，13px 字）｜上限：全角 16／半角 30
-    noMove: 'Aucun coup possible, suivant',
+    noMove: 'Je n’ai aucun coup, je passe.',
     // 用途：棋盘控制栏 1 倍速切换按钮（宽 48px，12px 字）｜上限：全角 4／半角 7
     speed1x: '1×',
     // 用途：棋盘控制栏 2 倍速切换按钮（宽 48px，12px 字）｜上限：全角 4／半角 7

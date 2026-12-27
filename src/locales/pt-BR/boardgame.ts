@@ -63,7 +63,7 @@ export default {
     // 用途：棋盘操作区提示条：轮到玩家掷骰（宽 220px，13px 字）｜上限：全角 16／半角 30
     yourTurnRoll: 'Sua vez de rolar o dado',
     // 用途：棋盘操作区提示条：轮到玩家选择要移动的飞机（宽 220px，13px 字）｜上限：全角 16／半角 30
-    yourTurnMove: 'Toque no avião para mover',
+    yourTurnMove: 'Qual avião eu movo agora?',
     // 用途：棋盘操作区提示条：对手回合，{name} 为角色名（宽 220px，13px 字）｜上限：全角 16／半角 30
     aiTurn: 'Vez de {name}',
     // 用途：棋盘底部掷骰主按钮（宽 96px，15px 字）｜上限：全角 6／半角 11
@@ -71,11 +71,11 @@ export default {
     // 用途：棋盘骰子结果提示，{n} 为 1–6 点数（宽 160px，13px 字）｜上限：全角 12／半角 22
     rolled: 'Tirou {n}',
     // 用途：棋盘掷出 6 点获得连掷奖励提示（宽 220px，13px 字）｜上限：全角 16／半角 30
-    bonusRoll: 'Tirou 6! Role de novo!',
+    bonusRoll: 'Oba, tirei 6! Vou rolar de novo!',
     // 用途：棋盘连续三次掷出 6 点本回合作废提示（宽 220px，13px 字）｜上限：全角 16／半角 30
-    tripleSix: 'Três 6 seguidos: turno anulado',
+    tripleSix: 'Eita, três 6 seguidos! Perdi a vez.',
     // 用途：棋盘无合法走步自动换手提示（宽 220px，13px 字）｜上限：全角 16／半角 30
-    noMove: 'Sem jogada, passa a vez',
+    noMove: 'Não tenho jogada, passo a vez.',
     // 用途：棋盘控制栏 1 倍速切换按钮（宽 48px，12px 字）｜上限：全角 4／半角 7
     speed1x: '1×',
     // 用途：棋盘控制栏 2 倍速切换按钮（宽 48px，12px 字）｜上限：全角 4／半角 7

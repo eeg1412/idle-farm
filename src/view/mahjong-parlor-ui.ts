@@ -422,6 +422,11 @@ export function mountMahjongParlor(
   screenLayer.label = 'mahjong-screen-layer';
   root.addChild(screenLayer);
 
+  const tenpaiPopupLayer = new Container();
+  tenpaiPopupLayer.label = 'mahjong-tenpai-popup-layer';
+  tenpaiPopupLayer.eventMode = 'none';
+  root.addChild(tenpaiPopupLayer);
+
   const roundBannerLayer = new Container();
   roundBannerLayer.label = 'mahjong-round-banner-layer';
   roundBannerLayer.eventMode = 'none';
@@ -678,6 +683,11 @@ export function mountMahjongParlor(
   let comboPicker: ComboPickerState = null;
   let winnerTabIndex = 0;
   let tenpaiPanelOpen = false;
+  let tenpaiHoldContext: {
+    btnBounds: { x: number; y: number; w: number; h: number };
+    waitHints: WaitHint[];
+  } | null = null;
+  let tenpaiPopupDoraShimmers: DoraShimmerHandle[] = [];
 
   // Hand animation state (persists across rebuildScreen() until completion or reset)
   let drawAnim: DrawAnimState | null = null;
@@ -698,6 +708,7 @@ export function mountMahjongParlor(
   let aiNextStepAt = 0;
   let autoActionAt = 0;
   let lastDiscardRef: { seat: number; discardIndex: number } | null = null;
+  let lastHandledEvent: { match: MahjongMatch; seq: number } | null = null;
   const seatExpressions = new Map<number, MahjongExpression>();
   const tempReactionExpressions = new Set<number>();
   const speechBubbles = new Map<number, SpeechBubbleState>();
@@ -824,6 +835,307 @@ export function mountMahjongParlor(
     }
   }
 
+  function clearTenpaiHoldPopupLayer(): void {
+    tenpaiPopupDoraShimmers = [];
+    clearContainer(tenpaiPopupLayer);
+  }
+
+  function hideTenpaiHoldPopup(shouldMarkDirty = true): void {
+    const hadState =
+      tenpaiPanelOpen ||
+      tenpaiPopupLayer.children.length > 0 ||
+      tenpaiPopupDoraShimmers.length > 0;
+    tenpaiPanelOpen = false;
+    clearTenpaiHoldPopupLayer();
+    if (shouldMarkDirty && hadState && !disposed) {
+      opts.markDirty();
+    }
+  }
+
+  type TenpaiCardAnchor =
+    | {
+        kind: 'aboveButton';
+        btnBounds: { x: number; y: number; w: number; h: number };
+        minX: number;
+        maxRightX: number;
+        minY: number;
+      }
+    | {
+        kind: 'centeredAboveHand';
+        fieldX: number;
+        fieldW: number;
+        bottomY: number;
+        minY: number;
+      };
+
+  function renderTenpaiWaitCard(cardOpts: {
+    targetLayer: Container;
+    waitHints: readonly WaitHint[];
+    isDoraTileType: (type: TileType) => boolean;
+    shimmerOut: DoraShimmerHandle[];
+    shimmerPhase: { count: number };
+    maxWidth: number;
+    anchor: TenpaiCardAnchor;
+    interactiveBg: boolean;
+  }): { x: number; y: number; w: number; h: number } {
+    const {
+      targetLayer,
+      waitHints,
+      isDoraTileType,
+      shimmerOut,
+      shimmerPhase,
+      maxWidth,
+      anchor,
+      interactiveBg,
+    } = cardOpts;
+    const { isPortrait, sc, fs } = computeTableUiScale();
+
+    const totalRemaining = waitHints.reduce((acc, h) => acc + h.remaining, 0);
+    const anyFuriten = waitHints.some((h) => h.furiten);
+
+    const wtW = sc(isPortrait ? 20 : 24);
+    const wtH = Math.round(wtW / MAHJONG_TILE_RATIO);
+    const cellW = sc(isPortrait ? 58 : 68);
+    const cellH = Math.max(wtH + sc(8), sc(isPortrait ? 38 : 42));
+    const gapX = sc(isPortrait ? 5 : 6);
+    const gapY = sc(isPortrait ? 5 : 6);
+    const padX = sc(10);
+    const padTop = sc(4);
+    const padBottom = sc(8);
+    const headerH = sc(22);
+    const headerGap = sc(6);
+
+    const tenpaiTitle = makeText(t('mahjong.table.tenpai'), fs(isPortrait ? 11 : 12), MJ_PALETTE.goldBright, {
+      bold: true,
+    });
+    const totalText = makeText(
+      t('mahjong.table.waitTotal', { n: totalRemaining }),
+      fs(isPortrait ? 11 : 12),
+      totalRemaining > 0 ? MJ_PALETTE.ivory : MJ_PALETTE.muted,
+      { bold: true },
+    );
+    const furitenPill = anyFuriten
+      ? createPill(t('mahjong.table.furiten'), MJ_PALETTE.crimson, MJ_PALETTE.ivory, {
+          borderColor: MJ_PALETTE.goldBright,
+          fontSize: fs(9.5),
+          height: sc(17),
+          padX: sc(5),
+        })
+      : null;
+
+    const headerContentW =
+      Math.ceil(tenpaiTitle.width) +
+      sc(8) +
+      Math.ceil(totalText.width) +
+      (furitenPill ? sc(10) + furitenPill.width : 0);
+
+    const maxPanelW = Math.min(maxWidth, isPortrait ? maxWidth : Math.min(maxWidth, sc(560)));
+    const maxCols = Math.max(2, Math.floor((maxPanelW - padX * 2 + gapX) / (cellW + gapX)));
+    const cols = Math.min(waitHints.length, maxCols);
+    const rows = Math.ceil(waitHints.length / cols);
+    const gridW = cols * cellW + (cols - 1) * gapX;
+
+    const panelW = Math.min(maxWidth, Math.max(gridW + padX * 2, headerContentW + padX * 2));
+    const panelH = padTop + headerH + headerGap + rows * cellH + (rows - 1) * gapY + padBottom;
+
+    let panelX: number;
+    let panelY: number;
+    if (anchor.kind === 'aboveButton') {
+      const rawX = anchor.btnBounds.x + anchor.btnBounds.w - panelW;
+      const clampedMaxX = Math.max(anchor.minX, anchor.maxRightX - panelW);
+      panelX = Math.round(Math.max(anchor.minX, Math.min(clampedMaxX, rawX)));
+      panelY = Math.round(Math.max(anchor.minY, anchor.btnBounds.y - sc(8) - panelH));
+    } else {
+      panelX = Math.round(anchor.fieldX + (anchor.fieldW - panelW) * 0.5);
+      panelY = Math.round(Math.max(anchor.minY, anchor.bottomY - panelH));
+    }
+
+    const wBg = new Graphics();
+    if (!interactiveBg) {
+      wBg
+        .roundRect(panelX, panelY + sc(3), panelW, panelH, sc(11))
+        .fill({ color: 0x050302, alpha: 0.48 });
+    }
+    wBg
+      .roundRect(panelX, panelY, panelW, panelH, sc(11))
+      .fill({ color: MJ_PALETTE.panelBg, alpha: 0.96 })
+      .stroke({ color: MJ_PALETTE.goldMuted, width: 1.4 });
+    wBg
+      .rect(panelX + padX, panelY + padTop + headerH + sc(2), panelW - padX * 2, 1)
+      .fill({ color: MJ_PALETTE.goldDark, alpha: 0.55 });
+    if (interactiveBg) {
+      wBg.eventMode = 'static';
+      wBg.hitArea = new Rectangle(panelX, panelY, panelW, panelH);
+      wBg.on('pointertap', (ev: FederatedPointerEvent) => {
+        ev.stopPropagation();
+      });
+    } else {
+      wBg.eventMode = 'none';
+    }
+    targetLayer.addChild(wBg);
+
+    // Compact header row
+    const headerTopY = panelY + padTop;
+    tenpaiTitle.position.set(panelX + padX, headerTopY + Math.round((headerH - tenpaiTitle.height) * 0.5));
+    targetLayer.addChild(tenpaiTitle);
+
+    const maxTotalW = Math.max(
+      sc(36),
+      panelW - padX * 2 - Math.ceil(tenpaiTitle.width) - sc(8) - (furitenPill ? furitenPill.width + sc(6) : 0),
+    );
+    if (totalText.width > maxTotalW) {
+      totalText.scale.set(maxTotalW / totalText.width);
+    }
+    totalText.position.set(
+      panelX + padX + Math.ceil(tenpaiTitle.width) + sc(8),
+      headerTopY + Math.round((headerH - totalText.height) * 0.5),
+    );
+    targetLayer.addChild(totalText);
+
+    if (furitenPill) {
+      furitenPill.container.position.set(
+        panelX + panelW - padX - furitenPill.width,
+        headerTopY + Math.round((headerH - furitenPill.height) * 0.5),
+      );
+      targetLayer.addChild(furitenPill.container);
+    }
+
+    // Multi-row wait tile grid (shows all waits without truncation)
+    const gridStartX = panelX + Math.round((panelW - gridW) * 0.5);
+    const gridStartY = panelY + padTop + headerH + headerGap;
+
+    for (let i = 0; i < waitHints.length; i++) {
+      const h = waitHints[i];
+      const rowIdx = Math.floor(i / cols);
+      const colIdx = i % cols;
+      const cxCell = gridStartX + colIdx * (cellW + gapX);
+      const cyCell = gridStartY + rowIdx * (cellH + gapY);
+
+      const cellBg = new Graphics();
+      cellBg
+        .roundRect(cxCell, cyCell, cellW, cellH, sc(6))
+        .fill({ color: MJ_PALETTE.panelCard, alpha: h.remaining === 0 ? 0.5 : 0.86 })
+        .stroke({ color: MJ_PALETTE.goldDark, width: 0.8, alpha: 0.65 });
+      targetLayer.addChild(cellBg);
+
+      const tileX = cxCell + sc(4);
+      const tileY = cyCell + Math.round((cellH - wtH) * 0.5);
+      const spr = createTileSprite(atlas, h.tile, false, wtW);
+      spr.node.position.set(tileX, tileY);
+      if (h.remaining === 0) {
+        spr.node.alpha = 0.45;
+      }
+      targetLayer.addChild(spr.node);
+      if (isDoraTileType(h.tile)) {
+        shimmerOut.push(
+          attachDoraShimmer(targetLayer, tileX, tileY, wtW, wtH, shimmerPhase.count++ * 0.18),
+        );
+      }
+
+      const infoX = tileX + wtW + sc(4);
+      const infoW = Math.max(sc(22), cellW - wtW - sc(10));
+
+      const remText = makeText(
+        t('mahjong.table.waitRemain', { n: h.remaining }),
+        fs(isPortrait ? 9.5 : 10.5),
+        h.remaining === 0 ? 0xd9756c : MJ_PALETTE.ivorySoft,
+        { bold: true },
+      );
+      if (remText.width > infoW) {
+        remText.scale.set(infoW / remText.width);
+      }
+      remText.position.set(infoX, cyCell + sc(3));
+      targetLayer.addChild(remText);
+
+      let badgeLabel: string;
+      let badgeBg: number;
+      let badgeTextColor: number = MJ_PALETTE.ivory;
+      let badgeBorder: number | undefined;
+      if (!h.hasYaku) {
+        badgeLabel = t('mahjong.table.waitNoYaku');
+        badgeBg = MJ_PALETTE.amber;
+      } else if (h.yakumanCount >= 1) {
+        badgeLabel = limitTierLabel(h.limitTier) ?? t('mahjong.result.yakumanTag');
+        badgeBg = MJ_PALETTE.crimson;
+        badgeTextColor = MJ_PALETTE.goldBright;
+        badgeBorder = MJ_PALETTE.goldBright;
+      } else if (h.limitTier !== 'none') {
+        badgeLabel = limitTierLabel(h.limitTier) ?? t('mahjong.table.waitHan', { n: h.han });
+        badgeBg = 0x9c6512;
+        badgeTextColor = MJ_PALETTE.goldBright;
+        badgeBorder = MJ_PALETTE.gold;
+      } else if (h.han > 0) {
+        badgeLabel = t('mahjong.table.waitHan', { n: h.han });
+        badgeBg = MJ_PALETTE.emeraldDark;
+      } else {
+        badgeLabel = t('mahjong.table.waitHasYaku');
+        badgeBg = MJ_PALETTE.emeraldDark;
+      }
+
+      const badge = createPill(badgeLabel, badgeBg, badgeTextColor, {
+        borderColor: badgeBorder,
+        fontSize: fs(isPortrait ? 8.5 : 9.5),
+        height: sc(isPortrait ? 15 : 16),
+        padX: sc(3),
+        maxWidth: Math.max(sc(24), infoW + sc(2)),
+      });
+      badge.container.position.set(infoX - 1, cyCell + cellH - badge.height - sc(3));
+      targetLayer.addChild(badge.container);
+    }
+
+    return { x: panelX, y: panelY, w: panelW, h: panelH };
+  }
+
+  function syncTenpaiHoldPopup(): void {
+    clearTenpaiHoldPopupLayer();
+    if (
+      disposed ||
+      !tenpaiPanelOpen ||
+      screen !== 'table' ||
+      !match ||
+      overlay !== null ||
+      !tenpaiHoldContext ||
+      tenpaiHoldContext.waitHints.length === 0
+    ) {
+      tenpaiPanelOpen = false;
+      return;
+    }
+
+    const { btnBounds, waitHints } = tenpaiHoldContext;
+    const W = viewport.width;
+    const { inset } = viewport;
+    const { sc } = computeTableUiScale();
+
+    const doraTypes = new Set<TileType>();
+    for (let i = 0; i < match.doraIndicators.length; i++) {
+      doraTypes.add(doraFromIndicator(match.doraIndicators[i], match.mode));
+    }
+    const isDoraTileType = (type: TileType): boolean =>
+      doraTypes.has(type) || (match!.mode === '3p' && type === 30);
+
+    const safeMinX = inset.left + sc(6);
+    const safeMaxRightX = W - inset.right - sc(6);
+    const maxPopupW = Math.max(sc(120), safeMaxRightX - safeMinX);
+    const popupShimmerPhase = { count: 0 };
+
+    renderTenpaiWaitCard({
+      targetLayer: tenpaiPopupLayer,
+      waitHints,
+      isDoraTileType,
+      shimmerOut: tenpaiPopupDoraShimmers,
+      shimmerPhase: popupShimmerPhase,
+      maxWidth: maxPopupW,
+      anchor: {
+        kind: 'aboveButton',
+        btnBounds,
+        minX: safeMinX,
+        maxRightX: safeMaxRightX,
+        minY: inset.top + sc(6),
+      },
+      interactiveBg: false,
+    });
+  }
+
   function clearOverlay(): void {
     if (activeOverlayHandle) {
       activeOverlayHandle.dispose();
@@ -833,6 +1145,7 @@ export function mountMahjongParlor(
   }
 
   function openOverlay(next: Exclude<OverlayState, null>): void {
+    hideTenpaiHoldPopup(false);
     const wasOpen = overlay !== null;
     overlay = next;
     rebuildOverlay();
@@ -2164,16 +2477,26 @@ export function mountMahjongParlor(
     lastFlushedEventSeq = null;
 
     let slowBeat = false;
+    const isDuplicateEvent =
+      ev !== null &&
+      lastHandledEvent !== null &&
+      lastHandledEvent.match === match &&
+      lastHandledEvent.seq === ev.seq;
 
-    if (ev) {
+    if (ev && !isDuplicateEvent) {
+      lastHandledEvent = { match, seq: ev.seq };
       switch (ev.kind) {
         case 'round_start': {
+          autoWin = false;
+          autoNoCall = false;
+          autoTsumogiri = false;
           seatExpressions.clear();
           tempReactionExpressions.clear();
           speechBubbles.clear();
           lastDiscardRef = null;
           winnerTabIndex = 0;
-          tenpaiPanelOpen = false;
+          tenpaiHoldContext = null;
+          hideTenpaiHoldPopup(false);
           pendingRoundOverlayAfterCutIn = false;
           roundResultStage = 'detail';
           scoreFlowAnimSkipped = false;
@@ -2405,7 +2728,9 @@ export function mountMahjongParlor(
     autoWin = false;
     autoNoCall = false;
     autoTsumogiri = false;
-    tenpaiPanelOpen = false;
+    tenpaiHoldContext = null;
+    hideTenpaiHoldPopup(false);
+    lastHandledEvent = null;
     lastSettlement = null;
     settledMatchRef = null;
     pendingRoundOverlayAfterCutIn = false;
@@ -2518,7 +2843,12 @@ export function mountMahjongParlor(
     hoveredTileId = null;
     riichiSelectMode = false;
     comboPicker = null;
-    tenpaiPanelOpen = false;
+    tenpaiHoldContext = null;
+    hideTenpaiHoldPopup(false);
+    autoWin = false;
+    autoNoCall = false;
+    autoTsumogiri = false;
+    lastHandledEvent = null;
     cutIn = null;
     cutInRefs = null;
     pendingRoundOverlayAfterCutIn = false;
@@ -5353,20 +5683,20 @@ export function mountMahjongParlor(
     const bubble = new Container();
     bubble.eventMode = 'none';
 
-    const fontSize = Math.max(9, Math.round((isPortrait ? 11 : 12) * uiScale * 10) / 10);
-    const padX = Math.round((isPortrait ? 9 : 10) * uiScale);
-    const padY = Math.round((isPortrait ? 5 : 6) * uiScale);
+    const fontSize = Math.max(12, Math.round((isPortrait ? 14 : 15.5) * uiScale * 10) / 10);
+    const padX = Math.max(8, Math.round((isPortrait ? 11 : 13) * uiScale));
+    const padY = Math.max(6, Math.round((isPortrait ? 7 : 8) * uiScale));
     const maxW = Math.max(
-      Math.round(76 * uiScale),
-      layout.maxW ?? Math.round((isPortrait ? 180 : 200) * uiScale),
+      Math.round(96 * uiScale),
+      layout.maxW ?? Math.round((isPortrait ? 204 : 248) * uiScale),
     );
 
     const txt = makeText(text, fontSize, 0xfff5e4, {
-      wordWrapWidth: Math.max(48, maxW - padX * 2),
+      wordWrapWidth: Math.max(56, maxW - padX * 2),
       bold: false,
     });
-    const bw = Math.max(36, Math.min(maxW, Math.ceil(txt.width + padX * 2)));
-    const bh = Math.max(24, Math.ceil(txt.height + padY * 2));
+    const bw = Math.max(44, Math.min(maxW, Math.ceil(txt.width + padX * 2)));
+    const bh = Math.max(28, Math.ceil(txt.height + padY * 2));
 
     const rawBx =
       layout.align === 'left'
@@ -5384,9 +5714,9 @@ export function mountMahjongParlor(
 
     bubble.position.set(bx, by);
 
-    const r = Math.min(9, bw * 0.5, bh * 0.5);
-    const tailLen = 6;
-    const tailHalf = 4.5;
+    const r = Math.min(10, bw * 0.5, bh * 0.5);
+    const tailLen = Math.max(6, Math.round(7 * uiScale));
+    const tailHalf = Math.max(4.5, Math.round(5.5 * uiScale * 10) / 10);
 
     // Pre-clamped tail anchors guaranteed strictly inside the straight edge between rounded corners
     const horizTailHalf = Math.min(tailHalf, Math.max(0, (bw - 2 * r) * 0.48));
@@ -5398,59 +5728,99 @@ export function mountMahjongParlor(
     const tx = Math.max(r + horizTailHalf, Math.min(bw - r - horizTailHalf, rawTx));
     const ty = Math.max(r + vertTailHalf, Math.min(bh - r - vertTailHalf, rawTy));
 
-    const drawUnifiedBubblePath = (g: Graphics, ox: number, oy: number): void => {
-      g.moveTo(ox + r, oy);
-      // Top edge
-      if (layout.tailDir === 'up' && horizTailHalf >= 1.5) {
-        g.lineTo(ox + tx - horizTailHalf, oy)
-          .lineTo(ox + tx, oy - tailLen)
-          .lineTo(ox + tx + horizTailHalf, oy);
-      }
-      g.lineTo(ox + bw - r, oy);
-      g.quadraticCurveTo(ox + bw, oy, ox + bw, oy + r);
+    // Pre-composite unified silhouette + soft shadow on a single 2x HD offscreen CanvasSource
+    // so container alpha fade-out never exposes tail-base seams or layered shadow ghosting.
+    const shadowPad = 10;
+    const padL = shadowPad + (layout.tailDir === 'left' ? tailLen : 0);
+    const padR = shadowPad + (layout.tailDir === 'right' ? tailLen : 0);
+    const padT = shadowPad + (layout.tailDir === 'up' ? tailLen : 0);
+    const padB = shadowPad + 3 + (layout.tailDir === 'down' ? tailLen : 0);
+    const texW = Math.ceil(bw + padL + padR);
+    const texH = Math.ceil(bh + padT + padB);
 
-      // Right edge
-      if (layout.tailDir === 'right' && vertTailHalf >= 1.5) {
-        g.lineTo(ox + bw, oy + ty - vertTailHalf)
-          .lineTo(ox + bw + tailLen, oy + ty)
-          .lineTo(ox + bw, oy + ty + vertTailHalf);
-      }
-      g.lineTo(ox + bw, oy + bh - r);
-      g.quadraticCurveTo(ox + bw, oy + bh, ox + bw - r, oy + bh);
-
-      // Bottom edge
-      if (layout.tailDir === 'down' && horizTailHalf >= 1.5) {
-        g.lineTo(ox + tx + horizTailHalf, oy + bh)
-          .lineTo(ox + tx, oy + bh + tailLen)
-          .lineTo(ox + tx - horizTailHalf, oy + bh);
-      }
-      g.lineTo(ox + r, oy + bh);
-      g.quadraticCurveTo(ox, oy + bh, ox, oy + bh - r);
-
-      // Left edge
-      if (layout.tailDir === 'left' && vertTailHalf >= 1.5) {
-        g.lineTo(ox, oy + ty + vertTailHalf)
-          .lineTo(ox - tailLen, oy + ty)
-          .lineTo(ox, oy + ty - vertTailHalf);
-      }
-      g.lineTo(ox, oy + r);
-      g.quadraticCurveTo(ox, oy, ox + r, oy);
-      g.closePath();
-    };
-
-    const bg = new Graphics();
-    // Subtle grounding shadow (unified silhouette)
-    drawUnifiedBubblePath(bg, 0, 1.5);
-    bg.fill({ color: 0x050302, alpha: 0.32 });
-    // Single continuous closed path for body + pointer: dark walnut translucent + warm brass border (Ref Image 4)
-    drawUnifiedBubblePath(bg, 0, 0);
-    bg.fill({ color: 0x241810, alpha: 0.92 }).stroke({
-      color: 0x9e7d4b,
-      width: 1.2,
-      alpha: 0.94,
+    const res = 2;
+    const source = new CanvasSource({
+      width: texW,
+      height: texH,
+      resolution: res,
+      transparent: true,
+      scaleMode: 'linear',
+      label: `mj-speech-bubble-${seatIdx}`,
     });
+    const ctx = source.context2D;
+    ctx.save();
+    ctx.scale(res, res);
+    ctx.clearRect(0, 0, texW, texH);
 
-    bubble.addChild(bg);
+    const ox = padL;
+    const oy = padT;
+    ctx.beginPath();
+    ctx.moveTo(ox + r, oy);
+    // Top edge
+    if (layout.tailDir === 'up' && horizTailHalf >= 1.5) {
+      ctx.lineTo(ox + tx - horizTailHalf, oy);
+      ctx.lineTo(ox + tx, oy - tailLen);
+      ctx.lineTo(ox + tx + horizTailHalf, oy);
+    }
+    ctx.lineTo(ox + bw - r, oy);
+    ctx.quadraticCurveTo(ox + bw, oy, ox + bw, oy + r);
+
+    // Right edge
+    if (layout.tailDir === 'right' && vertTailHalf >= 1.5) {
+      ctx.lineTo(ox + bw, oy + ty - vertTailHalf);
+      ctx.lineTo(ox + bw + tailLen, oy + ty);
+      ctx.lineTo(ox + bw, oy + ty + vertTailHalf);
+    }
+    ctx.lineTo(ox + bw, oy + bh - r);
+    ctx.quadraticCurveTo(ox + bw, oy + bh, ox + bw - r, oy + bh);
+
+    // Bottom edge
+    if (layout.tailDir === 'down' && horizTailHalf >= 1.5) {
+      ctx.lineTo(ox + tx + horizTailHalf, oy + bh);
+      ctx.lineTo(ox + tx, oy + bh + tailLen);
+      ctx.lineTo(ox + tx - horizTailHalf, oy + bh);
+    }
+    ctx.lineTo(ox + r, oy + bh);
+    ctx.quadraticCurveTo(ox, oy + bh, ox, oy + bh - r);
+
+    // Left edge
+    if (layout.tailDir === 'left' && vertTailHalf >= 1.5) {
+      ctx.lineTo(ox, oy + ty + vertTailHalf);
+      ctx.lineTo(ox - tailLen, oy + ty);
+      ctx.lineTo(ox, oy + ty - vertTailHalf);
+    }
+    ctx.lineTo(ox, oy + r);
+    ctx.quadraticCurveTo(ox, oy, ox + r, oy);
+    ctx.closePath();
+
+    // Single pass fill with soft drop shadow along the unified closed silhouette
+    ctx.save();
+    ctx.shadowColor = 'rgba(5, 3, 2, 0.42)';
+    ctx.shadowBlur = 7;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = 2;
+    ctx.fillStyle = 'rgba(36, 24, 16, 0.92)';
+    ctx.fill();
+    ctx.restore();
+
+    // Crisp warm brass outer border along the exact same unified path
+    ctx.strokeStyle = 'rgba(158, 125, 75, 0.94)';
+    ctx.lineWidth = 1.3;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    ctx.restore();
+    source.update();
+
+    const bgTex = new Texture({ source, label: `mj-speech-bubble-${seatIdx}` });
+    lobbyDynamicTextures.push(bgTex);
+
+    const bgSpr = new Sprite({ texture: bgTex, roundPixels: true });
+    bgSpr.width = texW;
+    bgSpr.height = texH;
+    bgSpr.position.set(-padL, -padT);
+    bgSpr.eventMode = 'none';
+    bubble.addChild(bgSpr);
 
     txt.position.set(padX, padY);
     bubble.addChild(txt);
@@ -5519,6 +5889,7 @@ export function mountMahjongParlor(
     isTurn: boolean,
     uiScale = 1,
     seatArrowDir?: 'left' | 'right' | 'top',
+    avatarSizeOverride?: number,
   ): {
     container: Container;
     width: number;
@@ -5539,18 +5910,29 @@ export function mountMahjongParlor(
     // - Default: refined thin gold portrait border
     // - isTurn: warm-gold breathing glow ring around avatar frame
     // - seat.isRiichi: soft crimson thin border on avatar frame
-    const pSize = Math.round((isPortrait ? 42 : 52) * uiScale);
-    const arrowBase = Math.round(Math.max(12, Math.min(16, pSize * 0.34)));
-    const arrowDepth = Math.round(Math.max(8, Math.min(11, pSize * 0.23)));
+    const defaultPSize = Math.round((isPortrait ? 54 : 68) * uiScale);
+    const pSize =
+      avatarSizeOverride !== undefined
+        ? Math.max(Math.round(36 * uiScale), Math.round(avatarSizeOverride))
+        : defaultPSize;
+    const arrowBase = Math.round(Math.max(12, Math.min(18, pSize * 0.30)));
+    const arrowDepth = Math.round(Math.max(8, Math.min(12, pSize * 0.20)));
     const hasSideArrow = seatArrowDir === 'left' || seatArrowDir === 'right';
     const hasTopArrow = seatArrowDir === 'top';
-    const basePlateW = Math.round((isPortrait ? 60 : 72) * uiScale);
+    const defaultBasePlateW = Math.round((isPortrait ? 72 : 88) * uiScale);
+    const basePlateW =
+      avatarSizeOverride !== undefined
+        ? Math.min(defaultBasePlateW, Math.max(Math.round(62 * uiScale), pSize + Math.round(16 * uiScale)))
+        : defaultBasePlateW;
     const plateW = hasSideArrow ? Math.max(basePlateW, pSize + (arrowDepth + 4) * 2) : basePlateW;
     const avatarX = Math.round((plateW - pSize) * 0.5);
     const baseAvatarY = Math.max(2, Math.round(2 * uiScale));
     const avatarY = hasTopArrow ? baseAvatarY + arrowDepth + 2 : baseAvatarY;
-    const nameGap = Math.max(2, Math.round((isPortrait ? 2 : 3) * uiScale));
-    const nameFont = Math.max(9, Math.round((isPortrait ? 11 : 12) * uiScale * 10) / 10);
+    const nameGap = Math.max(2, Math.round((isPortrait ? 2.5 : 3.5) * uiScale));
+    const nameFont = isPortrait
+      ? Math.max(10, Math.round(12.5 * uiScale * 10) / 10)
+      : Math.max(10.5, Math.round(13.5 * uiScale * 10) / 10);
+    const avatarRadius = Math.round((isPortrait ? 10 : 12) * uiScale);
 
     const softCrimson = 0xe04a42;
     const avatarBorderCol = seat.isRiichi
@@ -5561,27 +5943,26 @@ export function mountMahjongParlor(
     const avatarBorderW = isTurn
       ? isPortrait
         ? 2.2
-        : 2.4
+        : 2.5
       : seat.isRiichi
         ? isPortrait
           ? 2.0
-          : 2.2
+          : 2.3
         : isPortrait
-          ? 1.8
-          : 2.0;
+          ? 1.9
+          : 2.1;
 
     if (isTurn) {
       const turnGlow = new Graphics();
       const outerPad = Math.max(4, Math.round(5.5 * uiScale));
       const innerPad = Math.max(2, Math.round(3 * uiScale));
-      const baseR = Math.round((isPortrait ? 9 : 11) * uiScale);
       turnGlow
         .roundRect(
           avatarX - outerPad,
           avatarY - outerPad,
           pSize + outerPad * 2,
           pSize + outerPad * 2,
-          baseR + outerPad,
+          avatarRadius + outerPad,
         )
         .fill({ color: MJ_PALETTE.goldBright, alpha: 0.14 })
         .roundRect(
@@ -5589,7 +5970,7 @@ export function mountMahjongParlor(
           avatarY - innerPad,
           pSize + innerPad * 2,
           pSize + innerPad * 2,
-          baseR + innerPad,
+          avatarRadius + innerPad,
         )
         .fill({ color: MJ_PALETTE.goldBright, alpha: 0.24 });
       root.addChild(turnGlow);
@@ -5599,7 +5980,7 @@ export function mountMahjongParlor(
     if (seat.isHuman || profile) {
       const avatarShadow = new Graphics();
       avatarShadow
-        .roundRect(avatarX - 1, avatarY + 1, pSize + 2, pSize + 2, Math.round((isPortrait ? 9 : 11) * uiScale))
+        .roundRect(avatarX - 1, avatarY + 1, pSize + 2, pSize + 2, avatarRadius)
         .fill({ color: 0x060b08, alpha: 0.36 });
       root.addChild(avatarShadow);
 
@@ -5659,13 +6040,14 @@ export function mountMahjongParlor(
       strokeColor: 0x120b05,
       strokeWidth: 2.5,
     });
-    const maxNameW = Math.round((isPortrait ? 60 : 72) * uiScale);
+    const maxNameW = Math.round((isPortrait ? 70 : 86) * uiScale);
     if (nameNode.width > maxNameW) {
       nameNode.scale.set(maxNameW / nameNode.width);
     }
-    const namePadX = Math.max(5, Math.round(6 * uiScale));
-    const namePillW = Math.min(Math.round((isPortrait ? 68 : 82) * uiScale), Math.ceil(nameNode.width + namePadX * 2));
-    const namePillH = Math.ceil(nameNode.height + Math.max(3, Math.round(4 * uiScale)));
+    const namePadX = Math.max(5, Math.round(6.5 * uiScale));
+    const maxPillW = Math.max(plateW, Math.round((isPortrait ? 78 : 96) * uiScale));
+    const namePillW = Math.min(maxPillW, Math.ceil(nameNode.width + namePadX * 2));
+    const namePillH = Math.ceil(nameNode.height + Math.max(3, Math.round(4.5 * uiScale)));
     const nameY = avatarY + pSize + nameGap;
 
     const namePillBg = new Graphics();
@@ -5695,12 +6077,17 @@ export function mountMahjongParlor(
   function buildTable(): void {
     clearLobbyScroll();
     clearContainer(screenLayer);
+    clearLobbyDynamicTextures();
     pulseNodes = [];
     doraShimmers = [];
     speechBubbleNodes.clear();
     handTileNodes.clear();
 
-    if (!match) return;
+    if (!match) {
+      tenpaiHoldContext = null;
+      hideTenpaiHoldPopup(false);
+      return;
+    }
 
     const W = viewport.width;
     const H = viewport.height;
@@ -5725,12 +6112,14 @@ export function mountMahjongParlor(
       hitBackdrop.eventMode = 'static';
       hitBackdrop.hitArea = new Rectangle(0, 0, W, H);
       hitBackdrop.on('pointertap', () => {
-        if (selectedTileId !== null || comboPicker !== null || tenpaiPanelOpen) {
+        if (selectedTileId !== null || comboPicker !== null) {
           selectedTileId = null;
           comboPicker = null;
-          tenpaiPanelOpen = false;
           rebuildScreen();
           opts.markDirty();
+        }
+        if (tenpaiPanelOpen) {
+          hideTenpaiHoldPopup();
         }
       });
       screenLayer.addChild(hitBackdrop);
@@ -5740,12 +6129,14 @@ export function mountMahjongParlor(
       feltBase.eventMode = 'static';
       feltBase.hitArea = new Rectangle(0, 0, W, H);
       feltBase.on('pointertap', () => {
-        if (selectedTileId !== null || comboPicker !== null || tenpaiPanelOpen) {
+        if (selectedTileId !== null || comboPicker !== null) {
           selectedTileId = null;
           comboPicker = null;
-          tenpaiPanelOpen = false;
           rebuildScreen();
           opts.markDirty();
+        }
+        if (tenpaiPanelOpen) {
+          hideTenpaiHoldPopup();
         }
       });
       screenLayer.addChild(feltBase);
@@ -6101,7 +6492,7 @@ export function mountMahjongParlor(
         // Left (上家) → upper-left, Across (4P 对家) → upper-right, Right (下家) → lower-right, Self (自家) → lower-left
         const minX = inset.left + sc(4);
         const minY = topReserved + sc(2);
-        const cornerBubbleMaxW = Math.min(sc(168), Math.floor(fieldW * 0.44));
+        const cornerBubbleMaxW = Math.min(sc(204), Math.floor(fieldW * 0.50));
 
         // Left Opponent (上家): upper-left 45° empty felt pocket
         {
@@ -6205,7 +6596,7 @@ export function mountMahjongParlor(
         const safeRightMaxX = fieldX + fieldW;
         const safeTopClearY = toolbarBottom + sc(6);
         let topPlateBounds: { x: number; y: number; w: number; h: number } | null = null;
-        const landBubbleMaxW = sc(200);
+        const landBubbleMaxW = sc(248);
 
         // Top Opponent (4P only): upper-right felt pocket beside across standing hand
         if (match.playerCount === 4) {
@@ -6891,8 +7282,24 @@ export function mountMahjongParlor(
     let portraitPlayerPlateRightX: number | null = null;
     let portraitSelfPlate: ReturnType<typeof build3DSeatPlate> | null = null;
     if (table3d && isPortrait) {
-      portraitSelfPlate = build3DSeatPlate(seat0, 0, true, match.turnSeat === 0, uiScale);
-      portraitPlayerPlateTopY = statusBarY + statusBarH - portraitSelfPlate.height;
+      const portraitSelfAvSize = Math.min(
+        sc(52),
+        Math.max(sc(40), Math.floor(fieldW * 0.19)),
+        Math.max(sc(40), Math.floor(fieldH * 0.15)),
+      );
+      portraitSelfPlate = build3DSeatPlate(
+        seat0,
+        0,
+        true,
+        match.turnSeat === 0,
+        uiScale,
+        undefined,
+        portraitSelfAvSize,
+      );
+      portraitPlayerPlateTopY = Math.max(
+        playTopY + sc(4),
+        statusBarY + statusBarH - portraitSelfPlate.height,
+      );
       portraitPlayerPlateRightX = fieldX + portraitSelfPlate.width;
     }
 
@@ -6950,9 +7357,8 @@ export function mountMahjongParlor(
         const leftPocketW = handBaseX - (fieldX + sc(6));
         const isPlayerTurn = match.turnSeat === 0;
         if (leftPocketW >= sc(56)) {
-          // Minimalist circular manor emblem + clean single-line name anchored bottom-left beside hand
-          const avatarSize = Math.min(sc(50), leftPocketW - sc(6), Math.max(sc(34), Math.round(handTileH * 0.78)));
-          const yName = makeText(playerDisplayName(), fs(12), MJ_PALETTE.ivory, {
+          // Minimalist manor emblem + clean single-line name anchored bottom-left beside hand
+          const yName = makeText(playerDisplayName(), fs(13.5), MJ_PALETTE.ivory, {
             bold: true,
             anchorX: 0.5,
             strokeColor: 0x120b05,
@@ -6961,6 +7367,16 @@ export function mountMahjongParlor(
           const maxNW = Math.max(sc(36), leftPocketW - sc(6));
           if (yName.width > maxNW) yName.scale.set(maxNW / yName.width);
           const nameGap = Math.max(2, sc(3));
+          const maxAvHByStatusBar = Math.max(
+            sc(36),
+            safeBottom - sc(2) - (statusBarY + statusBarH + sc(2)) - nameGap - Math.ceil(yName.height),
+          );
+          const avatarSize = Math.min(
+            sc(68),
+            leftPocketW - sc(6),
+            Math.max(sc(42), Math.round(handTileH * 1.05)),
+            maxAvHByStatusBar,
+          );
           const slotW = Math.min(leftPocketW - sc(4), Math.max(avatarSize + sc(6), Math.ceil(yName.width) + sc(6)));
           const totalH = avatarSize + nameGap + Math.ceil(yName.height);
           const avatarX = fieldX + Math.round((slotW - avatarSize) * 0.5);
@@ -6979,7 +7395,7 @@ export function mountMahjongParlor(
             const turnGlow = new Graphics();
             turnGlow
               .roundRect(avatarX - pad, avatarY - pad, avatarSize + pad * 2, avatarSize + pad * 2, avatarR + pad)
-              .stroke({ color: MJ_PALETTE.goldBright, width: 2, alpha: 0.85 });
+              .stroke({ color: MJ_PALETTE.goldBright, width: 2.2, alpha: 0.85 });
             screenLayer.addChild(turnGlow);
             pulseNodes.push(turnGlow);
           }
@@ -6991,7 +7407,7 @@ export function mountMahjongParlor(
             playerName: playerDisplayName(),
             shape: 'rounded',
             borderColor: isPlayerTurn ? MJ_PALETTE.goldBright : MJ_PALETTE.warmBorder,
-            borderWidth: 2,
+            borderWidth: 2.1,
           });
           pAvatar.position.set(avatarX, avatarY);
           screenLayer.addChild(pAvatar);
@@ -7000,7 +7416,7 @@ export function mountMahjongParlor(
           screenLayer.addChild(yName);
         } else {
           // Compact rounded-square player avatar + name on statusBarY left (tight landscape width)
-          const pAvatarSize = Math.max(sc(22), statusBarH);
+          const pAvatarSize = Math.max(sc(26), statusBarH + sc(2));
           const ax = fieldX;
           const ay = statusBarY + Math.round((statusBarH - pAvatarSize) * 0.5);
           const pAvatarR = Math.round(pAvatarSize * 0.22);
@@ -7033,7 +7449,7 @@ export function mountMahjongParlor(
           pAvatar.position.set(ax, ay);
           screenLayer.addChild(pAvatar);
 
-          const yName = makeText(playerDisplayName(), fs(11), MJ_PALETTE.ivory, {
+          const yName = makeText(playerDisplayName(), fs(12), MJ_PALETTE.ivory, {
             bold: true,
             strokeColor: 0x120b05,
             strokeWidth: 2.5,
@@ -7247,7 +7663,9 @@ export function mountMahjongParlor(
       }
     }
 
-    // 7. Mahjong Soul Style Tenpai UI: Floating "听 · 共N枚" Toggle Button + Multi-Row Wait Panel
+    // 7. Mahjong Soul Style Tenpai UI:
+    // - Mode A: Floating "听 · 共N枚" Hold-to-View Button -> Top-layer popup directly above button (tenpaiPopupLayer)
+    // - Mode B: Discard-preview wait card above player's hand while choosing a tile to discard (screenLayer)
     const canShowCurrentTenpai =
       (!isHumanTurn || seat0.isRiichi) &&
       match.phase !== 'round_end' &&
@@ -7255,17 +7673,12 @@ export function mountMahjongParlor(
     const currentWaitHints: WaitHint[] = canShowCurrentTenpai
       ? match.getCurrentWaitHints(0)
       : [];
-    if (currentWaitHints.length === 0 && tenpaiPanelOpen) {
-      tenpaiPanelOpen = false;
-    }
 
     const activePreviewId = selectedTileId ?? hoveredTileId;
-    let waitHints: WaitHint[] = [];
-    if (isHumanTurn && activePreviewId !== null) {
-      waitHints = match.getWaitHintsForDiscard(0, activePreviewId, riichiSelectMode);
-    } else if (canShowCurrentTenpai && tenpaiPanelOpen && currentWaitHints.length > 0) {
-      waitHints = currentWaitHints;
-    }
+    const discardPreviewHints: WaitHint[] =
+      isHumanTurn && activePreviewId !== null
+        ? match.getWaitHintsForDiscard(0, activePreviewId, riichiSelectMode)
+        : [];
 
     let floatBarBottomY = statusBarY - sc(8);
     if (!inlineMelds && meldsTotalW > 0) {
@@ -7278,7 +7691,7 @@ export function mountMahjongParlor(
       floatBarBottomY = Math.min(floatBarBottomY, portraitPlayerPlateTopY - sc(6));
     }
 
-    // Persistent floating "听 · 共N枚" badge button above-right of status bar (never crowds status bar or bottom-right toggles)
+    // Persistent floating "听 · 共N枚" badge button above-right of status bar (hold to view waits, release to hide)
     let tenpaiBtnBounds: { x: number; y: number; w: number; h: number } | null = null;
     if (canShowCurrentTenpai && currentWaitHints.length > 0) {
       const totalCurRem = currentWaitHints.reduce((acc, h) => acc + h.remaining, 0);
@@ -7303,206 +7716,76 @@ export function mountMahjongParlor(
         width: tbW,
         height: tbH,
         label: badgeLabel,
-        bgColor: curAnyFuriten ? 0x5c1d1d : tenpaiPanelOpen ? 0x6b4b16 : 0x1c4f36,
-        bgHoverColor: curAnyFuriten ? 0x732424 : tenpaiPanelOpen ? 0x825b1c : 0x246345,
-        lipColor: curAnyFuriten ? 0x360e0e : tenpaiPanelOpen ? 0x422d0b : 0x103020,
+        bgColor: curAnyFuriten ? 0x5c1d1d : 0x1c4f36,
+        bgHoverColor: curAnyFuriten ? 0x732424 : 0x246345,
+        lipColor: curAnyFuriten ? 0x360e0e : 0x103020,
         borderColor: curAnyFuriten ? 0xd9665c : MJ_PALETTE.goldBright,
         borderWidth: 1.2,
         textColor: 0xfff8eb,
         fontSize: tbFont,
         radius: Math.round(tbH * 0.5),
         bold: true,
-        onTap: () => {
-          tenpaiPanelOpen = !tenpaiPanelOpen;
-          rebuildScreen();
-          opts.markDirty();
-        },
         markDirty: opts.markDirty,
       });
       tenpaiBtn.position.set(tbX, tbY);
-      screenLayer.addChild(tenpaiBtn);
       tenpaiBtnBounds = { x: tbX, y: tbY, w: tbW, h: tbH };
+
+      tenpaiBtn.on('pointerdown', (ev: FederatedPointerEvent) => {
+        ev.stopPropagation();
+        if (disposed || screen !== 'table' || !match || overlay !== null) return;
+        tenpaiPanelOpen = true;
+        syncTenpaiHoldPopup();
+        opts.markDirty();
+      });
+      const onTenpaiBtnRelease = (ev: FederatedPointerEvent) => {
+        ev.stopPropagation();
+        if (tenpaiPanelOpen) {
+          hideTenpaiHoldPopup();
+        }
+      };
+      tenpaiBtn.on('pointerup', onTenpaiBtnRelease);
+      tenpaiBtn.on('pointerupoutside', onTenpaiBtnRelease);
+      tenpaiBtn.on('pointercancel', onTenpaiBtnRelease);
+
+      screenLayer.addChild(tenpaiBtn);
+
+      tenpaiHoldContext = {
+        btnBounds: tenpaiBtnBounds,
+        waitHints: currentWaitHints,
+      };
+      if (tenpaiPanelOpen) {
+        syncTenpaiHoldPopup();
+      } else if (tenpaiPopupLayer.children.length > 0) {
+        clearTenpaiHoldPopupLayer();
+      }
+    } else {
+      tenpaiHoldContext = null;
+      if (tenpaiPanelOpen || tenpaiPopupLayer.children.length > 0) {
+        hideTenpaiHoldPopup(false);
+      }
     }
 
-    if (waitHints.length > 0 && comboPicker === null) {
-      const totalRemaining = waitHints.reduce((acc, h) => acc + h.remaining, 0);
-      const anyFuriten = waitHints.some((h) => h.furiten);
-
-      const wtW = sc(isPortrait ? 20 : 24);
-      const wtH = Math.round(wtW / MAHJONG_TILE_RATIO);
-      const cellW = sc(isPortrait ? 58 : 68);
-      const cellH = Math.max(wtH + sc(8), sc(isPortrait ? 38 : 42));
-      const gapX = sc(isPortrait ? 5 : 6);
-      const gapY = sc(isPortrait ? 5 : 6);
-      const padX = sc(10);
-      const padTop = sc(4);
-      const padBottom = sc(8);
-      const headerH = sc(22);
-      const headerGap = sc(6);
-
-      const tenpaiTitle = makeText(t('mahjong.table.tenpai'), fs(isPortrait ? 11 : 12), MJ_PALETTE.goldBright, {
-        bold: true,
-      });
-      const totalText = makeText(
-        t('mahjong.table.waitTotal', { n: totalRemaining }),
-        fs(isPortrait ? 11 : 12),
-        totalRemaining > 0 ? MJ_PALETTE.ivory : MJ_PALETTE.muted,
-        { bold: true },
-      );
-      const furitenPill = anyFuriten
-        ? createPill(t('mahjong.table.furiten'), MJ_PALETTE.crimson, MJ_PALETTE.ivory, {
-            borderColor: MJ_PALETTE.goldBright,
-            fontSize: fs(9.5),
-            height: sc(17),
-            padX: sc(5),
-          })
-        : null;
-
-      const headerContentW =
-        Math.ceil(tenpaiTitle.width) +
-        sc(8) +
-        Math.ceil(totalText.width) +
-        (furitenPill ? sc(10) + furitenPill.width : 0);
-
-      const maxPanelW = Math.min(fieldW, isPortrait ? fieldW : Math.min(fieldW, sc(560)));
-      const maxCols = Math.max(2, Math.floor((maxPanelW - padX * 2 + gapX) / (cellW + gapX)));
-      const cols = Math.min(waitHints.length, maxCols);
-      const rows = Math.ceil(waitHints.length / cols);
-      const gridW = cols * cellW + (cols - 1) * gapX;
-
-      const panelW = Math.min(fieldW, Math.max(gridW + padX * 2, headerContentW + padX * 2));
-      const panelH = padTop + headerH + headerGap + rows * cellH + (rows - 1) * gapY + padBottom;
-      const panelX = Math.round(fieldX + (fieldW - panelW) * 0.5);
+    if (discardPreviewHints.length > 0 && comboPicker === null) {
       const panelBottomY = tenpaiBtnBounds
         ? Math.min(floatBarBottomY, tenpaiBtnBounds.y - sc(6))
         : floatBarBottomY;
-      const panelY = Math.max(playTopY + sc(4), panelBottomY - panelH);
-
-      const wBg = new Graphics();
-      wBg
-        .roundRect(panelX, panelY, panelW, panelH, sc(11))
-        .fill({ color: MJ_PALETTE.panelBg, alpha: 0.95 })
-        .stroke({ color: MJ_PALETTE.goldMuted, width: 1.4 });
-      wBg
-        .rect(panelX + padX, panelY + padTop + headerH + sc(2), panelW - padX * 2, 1)
-        .fill({ color: MJ_PALETTE.goldDark, alpha: 0.55 });
-      wBg.eventMode = 'static';
-      wBg.hitArea = new Rectangle(panelX, panelY, panelW, panelH);
-      wBg.on('pointertap', (ev: FederatedPointerEvent) => {
-        ev.stopPropagation();
+      const previewCardBounds = renderTenpaiWaitCard({
+        targetLayer: screenLayer,
+        waitHints: discardPreviewHints,
+        isDoraTileType,
+        shimmerOut: doraShimmers,
+        shimmerPhase,
+        maxWidth: fieldW,
+        anchor: {
+          kind: 'centeredAboveHand',
+          fieldX,
+          fieldW,
+          bottomY: panelBottomY,
+          minY: playTopY + sc(4),
+        },
+        interactiveBg: true,
       });
-      screenLayer.addChild(wBg);
-
-      // Compact header row
-      const headerTopY = panelY + padTop;
-      tenpaiTitle.position.set(panelX + padX, headerTopY + Math.round((headerH - tenpaiTitle.height) * 0.5));
-      screenLayer.addChild(tenpaiTitle);
-
-      const maxTotalW = Math.max(
-        sc(36),
-        panelW - padX * 2 - Math.ceil(tenpaiTitle.width) - sc(8) - (furitenPill ? furitenPill.width + sc(6) : 0),
-      );
-      if (totalText.width > maxTotalW) {
-        totalText.scale.set(maxTotalW / totalText.width);
-      }
-      totalText.position.set(
-        panelX + padX + Math.ceil(tenpaiTitle.width) + sc(8),
-        headerTopY + Math.round((headerH - totalText.height) * 0.5),
-      );
-      screenLayer.addChild(totalText);
-
-      if (furitenPill) {
-        furitenPill.container.position.set(
-          panelX + panelW - padX - furitenPill.width,
-          headerTopY + Math.round((headerH - furitenPill.height) * 0.5),
-        );
-        screenLayer.addChild(furitenPill.container);
-      }
-
-      // Multi-row wait tile grid (shows all waits without truncation)
-      const gridStartX = panelX + Math.round((panelW - gridW) * 0.5);
-      const gridStartY = panelY + padTop + headerH + headerGap;
-
-      for (let i = 0; i < waitHints.length; i++) {
-        const h = waitHints[i];
-        const rowIdx = Math.floor(i / cols);
-        const colIdx = i % cols;
-        const cxCell = gridStartX + colIdx * (cellW + gapX);
-        const cyCell = gridStartY + rowIdx * (cellH + gapY);
-
-        const cellBg = new Graphics();
-        cellBg
-          .roundRect(cxCell, cyCell, cellW, cellH, sc(6))
-          .fill({ color: MJ_PALETTE.panelCard, alpha: h.remaining === 0 ? 0.5 : 0.86 })
-          .stroke({ color: MJ_PALETTE.goldDark, width: 0.8, alpha: 0.65 });
-        screenLayer.addChild(cellBg);
-
-        const tileX = cxCell + sc(4);
-        const tileY = cyCell + Math.round((cellH - wtH) * 0.5);
-        const spr = createTileSprite(atlas, h.tile, false, wtW);
-        spr.node.position.set(tileX, tileY);
-        if (h.remaining === 0) {
-          spr.node.alpha = 0.45;
-        }
-        screenLayer.addChild(spr.node);
-        if (isDoraTileType(h.tile)) {
-          doraShimmers.push(
-            attachDoraShimmer(screenLayer, tileX, tileY, wtW, wtH, shimmerPhase.count++ * 0.18),
-          );
-        }
-
-        const infoX = tileX + wtW + sc(4);
-        const infoW = Math.max(sc(22), cellW - wtW - sc(10));
-
-        const remText = makeText(
-          t('mahjong.table.waitRemain', { n: h.remaining }),
-          fs(isPortrait ? 9.5 : 10.5),
-          h.remaining === 0 ? 0xd9756c : MJ_PALETTE.ivorySoft,
-          { bold: true },
-        );
-        if (remText.width > infoW) {
-          remText.scale.set(infoW / remText.width);
-        }
-        remText.position.set(infoX, cyCell + sc(3));
-        screenLayer.addChild(remText);
-
-        let badgeLabel: string;
-        let badgeBg: number;
-        let badgeTextColor: number = MJ_PALETTE.ivory;
-        let badgeBorder: number | undefined;
-        if (!h.hasYaku) {
-          badgeLabel = t('mahjong.table.waitNoYaku');
-          badgeBg = MJ_PALETTE.amber;
-        } else if (h.yakumanCount >= 1) {
-          badgeLabel = limitTierLabel(h.limitTier) ?? t('mahjong.result.yakumanTag');
-          badgeBg = MJ_PALETTE.crimson;
-          badgeTextColor = MJ_PALETTE.goldBright;
-          badgeBorder = MJ_PALETTE.goldBright;
-        } else if (h.limitTier !== 'none') {
-          badgeLabel = limitTierLabel(h.limitTier) ?? t('mahjong.table.waitHan', { n: h.han });
-          badgeBg = 0x9c6512;
-          badgeTextColor = MJ_PALETTE.goldBright;
-          badgeBorder = MJ_PALETTE.gold;
-        } else if (h.han > 0) {
-          badgeLabel = t('mahjong.table.waitHan', { n: h.han });
-          badgeBg = MJ_PALETTE.emeraldDark;
-        } else {
-          badgeLabel = t('mahjong.table.waitHasYaku');
-          badgeBg = MJ_PALETTE.emeraldDark;
-        }
-
-        const badge = createPill(badgeLabel, badgeBg, badgeTextColor, {
-          borderColor: badgeBorder,
-          fontSize: fs(isPortrait ? 8.5 : 9.5),
-          height: sc(isPortrait ? 15 : 16),
-          padX: sc(3),
-          maxWidth: Math.max(sc(24), infoW + sc(2)),
-        });
-        badge.container.position.set(infoX - 1, cyCell + cellH - badge.height - sc(3));
-        screenLayer.addChild(badge.container);
-      }
-
-      floatBarBottomY = panelY - sc(8);
+      floatBarBottomY = previewCardBounds.y - sc(8);
     }
 
     // 8. Riichi Selection Banner OR Contextual Action Call Bar
@@ -7949,6 +8232,8 @@ export function mountMahjongParlor(
 
   function rebuildScreen(): void {
     if (screen === 'lobby') {
+      tenpaiHoldContext = null;
+      hideTenpaiHoldPopup(false);
       buildLobby();
     } else {
       clearContainer(screenLayer);
@@ -7992,8 +8277,15 @@ export function mountMahjongParlor(
       }
     }
   };
+  const onGlobalTenpaiRelease = () => {
+    if (disposed || !tenpaiPanelOpen) return;
+    hideTenpaiHoldPopup();
+  };
   if (typeof window !== 'undefined') {
     window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('pointerup', onGlobalTenpaiRelease, true);
+    window.addEventListener('pointercancel', onGlobalTenpaiRelease, true);
+    window.addEventListener('blur', onGlobalTenpaiRelease);
   }
 
   const offLocale = onLocaleChange(() => {
@@ -8042,7 +8334,8 @@ export function mountMahjongParlor(
           lastDiscardRef = { seat: restored.lastEvent.seat, discardIndex: dSeat.discards.length - 1 };
         }
       }
-      // Static restore from saved match should not trigger draw-entry animation
+      // Static restore from saved match should not trigger draw-entry animation or replay saved event
+      lastHandledEvent = restored.lastEvent ? { match: restored, seq: restored.lastEvent.seq } : null;
       lastObservedDrawnTileId = restored.seats[0]?.drawnTile?.id ?? null;
       scheduleNextStepFromState(performance.now(), false);
     } catch (err) {
@@ -8252,13 +8545,16 @@ export function mountMahjongParlor(
 
           // 5b. Continuous dora shimmer on table tiles (zero per-frame allocation)
           if (
-            doraShimmers.length > 0 &&
+            (doraShimmers.length > 0 || tenpaiPopupDoraShimmers.length > 0) &&
             overlay === null &&
             match.phase !== 'round_end' &&
             match.phase !== 'match_end'
           ) {
             for (let i = 0; i < doraShimmers.length; i++) {
               doraShimmers[i].update(now);
+            }
+            for (let i = 0; i < tenpaiPopupDoraShimmers.length; i++) {
+              tenpaiPopupDoraShimmers[i].update(now);
             }
             dirty = true;
           }
@@ -8386,9 +8682,7 @@ export function mountMahjongParlor(
           return true;
         }
         if (tenpaiPanelOpen) {
-          tenpaiPanelOpen = false;
-          rebuildScreen();
-          opts.markDirty();
+          hideTenpaiHoldPopup();
           return true;
         }
         // Leave parlor to estate map without abandoning the match
@@ -8435,11 +8729,16 @@ export function mountMahjongParlor(
       offGraphics();
       if (typeof window !== 'undefined') {
         window.removeEventListener('keydown', onKeyDown);
+        window.removeEventListener('pointerup', onGlobalTenpaiRelease, true);
+        window.removeEventListener('pointercancel', onGlobalTenpaiRelease, true);
+        window.removeEventListener('blur', onGlobalTenpaiRelease);
       }
       table3d?.dispose();
       clearLobbyScroll();
       clearOverlay();
       clearDealInStrike();
+      tenpaiHoldContext = null;
+      hideTenpaiHoldPopup(false);
       clearContainer(roundBannerLayer);
       clearContainer(cutInLayer);
       clearContainer(screenLayer);

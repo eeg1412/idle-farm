@@ -57,40 +57,14 @@ function resolveExpression(expression?: ManorExpressionId): ManorExpressionId {
 function createCanvas2D(
   width: number,
   height: number,
-  smooth = false,
 ): { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D } {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   const ctx = persistentContext2D(canvas);
   if (!ctx) throw new Error('Unable to acquire 2D context for manor owner compositor');
-  ctx.imageSmoothingEnabled = smooth;
-  if (smooth) ctx.imageSmoothingQuality = 'high';
+  ctx.imageSmoothingEnabled = false;
   return { canvas, ctx };
-}
-
-// Multi-step high-quality downsampling (at most 0.5x per pass) to prevent aliasing/jaggies
-// when scaling the 470x1020 portrait down to preview stage or HUD avatar sizes.
-function downsampleCanvasSmooth(
-  source: HTMLCanvasElement,
-  targetW: number,
-  targetH: number,
-): HTMLCanvasElement {
-  const w = Math.max(1, Math.round(targetW));
-  const h = Math.max(1, Math.round(targetH));
-  if (w >= source.width && h >= source.height) return source;
-  let current = source;
-  while (current.width * 0.5 > w && current.height * 0.5 > h) {
-    const nextW = Math.max(w, Math.round(current.width * 0.5));
-    const nextH = Math.max(h, Math.round(current.height * 0.5));
-    const step = createCanvas2D(nextW, nextH, true);
-    step.ctx.drawImage(current, 0, 0, nextW, nextH);
-    current = step.canvas;
-  }
-  if (current.width === w && current.height === h) return current;
-  const finalStep = createCanvas2D(w, h, true);
-  finalStep.ctx.drawImage(current, 0, 0, w, h);
-  return finalStep.canvas;
 }
 
 function removeFloatingHairIslands(
@@ -501,8 +475,8 @@ function wrapCanvasTexture(canvas: HTMLCanvasElement): { texture: Texture; destr
     resolution: 1,
     transparent: true,
     alphaMode: 'premultiply-alpha-on-upload',
-    scaleMode: 'linear',
-    autoGenerateMipmaps: true,
+    scaleMode: 'nearest',
+    autoGenerateMipmaps: false,
   });
   source.update();
   const texture = new Texture({ source });
@@ -520,59 +494,36 @@ function wrapCanvasTexture(canvas: HTMLCanvasElement): { texture: Texture; destr
 export async function createManorOwnerBodyThumbTexture(
   bodyType: ManorBodyType,
   skin: ManorSkinId,
-  targetW: number,
-  targetH: number,
+  _targetW: number,
+  _targetH: number,
 ): Promise<{ texture: Texture; destroy: () => void }> {
   const skinDef = skinById.get(skin) ?? manorOwnerCatalog.skins[0];
   const safeBody: ManorBodyType = bodyType === 'body_b' ? 'body_b' : 'body_a';
   const bodyImg = await loadLayerImage(skinDef[safeBody]);
   const srcW = bodyImg.naturalWidth || CANVAS_WIDTH;
   const srcH = bodyImg.naturalHeight || CANVAS_HEIGHT;
-  const { canvas: srcCanvas, ctx } = createCanvas2D(srcW, srcH, false);
+  const { canvas: srcCanvas, ctx } = createCanvas2D(srcW, srcH);
   ctx.drawImage(bodyImg, 0, 0, srcW, srcH);
-  let outputCanvas = srcCanvas;
-  if (targetW > 0 && targetH > 0) {
-    const scale = Math.min(1, targetW / srcW, targetH / srcH);
-    if (scale < 0.98) {
-      outputCanvas = downsampleCanvasSmooth(
-        srcCanvas,
-        Math.max(1, Math.round(srcW * scale)),
-        Math.max(1, Math.round(srcH * scale)),
-      );
-    }
-  }
-  return wrapCanvasTexture(outputCanvas);
+  return wrapCanvasTexture(srcCanvas);
 }
 
 export async function createManorOwnerFullTexture(
   appearance: ManorOwnerAppearance,
   expression: ManorExpressionId = 'smile',
-  targetW?: number,
-  targetH?: number,
+  _targetW?: number,
+  _targetH?: number,
 ): Promise<{ texture: Texture; destroy: () => void }> {
   const fullCanvas = await renderManorOwner2D(appearance, expression);
-  let outputCanvas = fullCanvas;
-  if (targetW && targetH && targetW > 0 && targetH > 0) {
-    const scale = Math.min(1, targetW / fullCanvas.width, targetH / fullCanvas.height);
-    if (scale < 0.98) {
-      outputCanvas = downsampleCanvasSmooth(
-        fullCanvas,
-        Math.max(1, Math.round(fullCanvas.width * scale)),
-        Math.max(1, Math.round(fullCanvas.height * scale)),
-      );
-    }
-  }
-  return wrapCanvasTexture(outputCanvas);
+  return wrapCanvasTexture(fullCanvas);
 }
 
 export async function createManorOwnerAvatarTexture(
   appearance: ManorOwnerAppearance,
   expression: ManorExpressionId = 'smile',
-  size = 128,
+  _size = 128,
 ): Promise<{ texture: Texture; destroy: () => void }> {
-  const targetSize = Math.max(1, Math.round(size));
   const fullCanvas = await renderManorOwner2D(appearance, expression);
-  const cropStage = createCanvas2D(AVATAR_CROP.width, AVATAR_CROP.height, true);
+  const cropStage = createCanvas2D(AVATAR_CROP.width, AVATAR_CROP.height);
   cropStage.ctx.drawImage(
     fullCanvas,
     AVATAR_CROP.x,
@@ -584,6 +535,5 @@ export async function createManorOwnerAvatarTexture(
     AVATAR_CROP.width,
     AVATAR_CROP.height,
   );
-  const smoothAvatar = downsampleCanvasSmooth(cropStage.canvas, targetSize, targetSize);
-  return wrapCanvasTexture(smoothAvatar);
+  return wrapCanvasTexture(cropStage.canvas);
 }

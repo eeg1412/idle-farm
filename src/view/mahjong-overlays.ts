@@ -986,9 +986,11 @@ export function createPlayerAvatarFrame(opts: PlayerAvatarFrameOptions): Contain
   if (tex && !tex.destroyed) {
     const spr = new Sprite({ texture: tex, roundPixels: true });
     spr.eventMode = 'none';
-    spr.width = size;
-    spr.height = size;
-    spr.position.set(0, 0);
+    const zoom = 1.26;
+    spr.width = Math.round(size * zoom);
+    spr.height = Math.round(size * zoom);
+    spr.x = Math.round((size - spr.width) * 0.5);
+    spr.y = Math.round(-size * 0.13);
     clipped.addChild(spr);
   }
 

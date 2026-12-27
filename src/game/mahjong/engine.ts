@@ -1532,6 +1532,7 @@ export class MahjongMatch implements AiEngineView {
     const win = this.pendingWindow;
     if (!win) return null;
     this.pendingWindow = null;
+    const prevEventSeq = this.lastEvent?.seq ?? -1;
 
     const decisions = new Map<number, AiReactionDecision>(win.aiDecisions);
     if (humanDecision && humanDecision.kind !== 'pass') {
@@ -1561,7 +1562,7 @@ export class MahjongMatch implements AiEngineView {
 
     if (win.kind === 'chankan') {
       this.finishKanOrKitaAfterNoChankan(win.fromSeat, win.chankanSource!);
-      return this.lastEvent;
+      return this.lastEvent && this.lastEvent.seq !== prevEventSeq ? this.lastEvent : null;
     }
 
     // 2. Check Daiminkan / Pon (priority over Chi)
@@ -1587,7 +1588,7 @@ export class MahjongMatch implements AiEngineView {
 
     // 4. Everyone passed
     this.finishDiscardWithNoCall(win.fromSeat);
-    return this.lastEvent;
+    return this.lastEvent && this.lastEvent.seq !== prevEventSeq ? this.lastEvent : null;
   }
 
   private performDiscard(seatIdx: number, tileId: number, declareRiichi: boolean): MahjongEvent {

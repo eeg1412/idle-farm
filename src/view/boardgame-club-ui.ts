@@ -4,6 +4,8 @@ import {
   Graphics,
   Rectangle,
   Sprite,
+  Text,
+  TextStyle,
   Texture,
   type FederatedPointerEvent,
 } from '../gl-ui/index.ts';
@@ -49,6 +51,7 @@ import {
   createPortraitFrame,
   createScrollContainer,
   makeText,
+  mjFontFamily,
   type ScrollContainerHandle,
 } from './mahjong-overlays.ts';
 
@@ -156,12 +159,6 @@ type SpeechBubbleState = {
   alpha: number;
 };
 
-type StatusBannerState = {
-  text: string;
-  accentColor: number;
-  expiresAt: number;
-};
-
 type ButtonState = 'normal' | 'hover' | 'pressed' | 'disabled';
 
 // ── Small pure helpers ───────────────────────────────────────────────────────
@@ -256,6 +253,11 @@ export function mountBoardGameClub(
   const screenLayer = new Container();
   screenLayer.label = 'boardgame-screen-layer';
   root.addChild(screenLayer);
+
+  const tableControlsLayer = new Container();
+  tableControlsLayer.label = 'boardgame-table-controls-layer';
+  tableControlsLayer.visible = false;
+  root.addChild(tableControlsLayer);
 
   const overlayLayer = new Container();
   overlayLayer.label = 'boardgame-overlay-layer';
@@ -1016,6 +1018,7 @@ export function mountBoardGameClub(
     playerFullFailed.clear();
     playerAvatarTexture('smile');
     playerAvatarTexture('happy');
+    playerAvatarTexture('sad');
     playerFullPortraitTexture('happy');
     if (!activeMatch) return;
     const snap = activeMatch.getSnapshot();
@@ -1056,12 +1059,11 @@ export function mountBoardGameClub(
   let pendingPostMoveEvent: LudoEvent | null = null;
   let hoveredPieceId: number | null = null;
   let nextStepAt = 0;
-  let statusBanner: StatusBannerState | null = null;
 
   // Speech & expression state
   const seatExpressions = new Map<number, LudoExpression>();
-  let activeSpeech: SpeechBubbleState | null = null;
-  let activeSpeechNode: Container | null = null;
+  const activeSpeeches = new Map<number, SpeechBubbleState>();
+  const activeSpeechNodes = new Map<number, Container>();
 
   // Pulse animation nodes (active seat golden breathing ring + clickable dice pad aura)
   let pulseNodes: Graphics[] = [];
@@ -1242,13 +1244,86 @@ export function mountBoardGameClub(
     return t(`boardgame.lines.${profile.role}.${profile.gender}.${event}`);
   }
 
-  // ── Speech bubble & transient toast helpers ──────────────────────────────
+  // ── Speech bubble helpers ────────────────────────────────────────────────
+
+  function clearSpeech(seatIdx?: number): void {
+    if (seatIdx !== undefined) {
+      activeSpeeches.delete(seatIdx);
+      const node = activeSpeechNodes.get(seatIdx);
+      if (node && !node.destroyed) {
+        node.visible = false;
+        node.eventMode = 'none';
+      }
+      activeSpeechNodes.delete(seatIdx);
+      seatExpressions.delete(seatIdx);
+      if (activeSpeeches.size === 0) {
+        seatExpressions.clear();
+      }
+      return;
+    }
+
+    activeSpeeches.clear();
+    for (const node of activeSpeechNodes.values()) {
+      if (node && !node.destroyed) {
+        node.visible = false;
+        node.eventMode = 'none';
+      }
+    }
+    activeSpeechNodes.clear();
+    seatExpressions.clear();
+  }
+
+  function pruneExpiredSpeeches(now: number): void {
+    if (activeSpeeches.size === 0) return;
+    for (const [seatIdx, speech] of activeSpeeches) {
+      if (now >= speech.expiresAt) {
+        clearSpeech(seatIdx);
+      }
+    }
+  }
+
+  function isHumanMultiChoice(snap: LudoMatchSnapshot): boolean {
+    const currentSeat = snap.seats[snap.turnSeat];
+    return (
+      animPhase === 'idle' &&
+      snap.phase === 'awaiting_move' &&
+      Boolean(currentSeat?.isHuman) &&
+      !autoPlay &&
+      snap.legalMoves.length > 1
+    );
+  }
+
+  function triggerSpeechText(
+    seatIdx: number,
+    text: string,
+    expr: LudoExpression,
+    now: number,
+    durationMs = 2600,
+    preserveOthers = false,
+  ): void {
+    if (!match || !text) return;
+    const seat = match.getSnapshot().seats[seatIdx];
+    if (!seat) return;
+
+    if (!preserveOthers) {
+      clearSpeech();
+    }
+    seatExpressions.set(seatIdx, expr);
+    activeSpeeches.set(seatIdx, {
+      seat: seatIdx,
+      text,
+      expiresAt: now + durationMs,
+      lastTickAt: now,
+      alpha: 1,
+    });
+  }
 
   function triggerSpeech(
     seatIdx: number,
     event: LudoSpeechEvent,
     expr: LudoExpression,
     now: number,
+    preserveOthers = false,
   ): void {
     if (!match) return;
     const seat = match.getSnapshot().seats[seatIdx];
@@ -1256,23 +1331,7 @@ export function mountBoardGameClub(
     const text = speechTextFor(seat.profile, event);
     if (!text) return;
 
-    seatExpressions.clear();
-    seatExpressions.set(seatIdx, expr);
-    activeSpeech = {
-      seat: seatIdx,
-      text,
-      expiresAt: now + 2600,
-      lastTickAt: now,
-      alpha: 1,
-    };
-  }
-
-  function setStatusBanner(text: string, accentColor: number, durationMs: number, now: number): void {
-    statusBanner = {
-      text,
-      accentColor,
-      expiresAt: now + durationMs,
-    };
+    triggerSpeechText(seatIdx, text, expr, now, 2600, preserveOthers);
   }
 
   // ── 3D board state synchronization ───────────────────────────────────────
@@ -1287,10 +1346,349 @@ export function mountBoardGameClub(
     const humanChoosing =
       animPhase === 'idle' &&
       snap.phase === 'awaiting_move' &&
-      Boolean(snap.seats[snap.turnSeat]?.isHuman);
+      Boolean(snap.seats[snap.turnSeat]?.isHuman) &&
+      !autoPlay;
     const shownMoves: readonly LudoMovePreview[] = humanChoosing ? snap.legalMoves : [];
     const hovered = humanChoosing ? hoveredPieceId : null;
     table3d.setState(snap, shownMoves, hovered, snap.turnSeat);
+  }
+
+  // ── Persistent Table Controls (Speed & Auto-Play, never rebuilt per turn) ─
+
+  type PersistentTogglePill = {
+    root: Container;
+    update: (params: {
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+      fontSize: number;
+      label: string;
+      active: boolean;
+      hitPadLeft: number;
+      hitPadRight: number;
+      hitPadTop: number;
+      hitPadBottom: number;
+    }) => void;
+    resetPointerState: () => void;
+  };
+
+  let speedControl: PersistentTogglePill | null = null;
+  let autoControl: PersistentTogglePill | null = null;
+  let lastTableSeat0Bounds: { x: number; y: number; w: number; h: number } | null = null;
+  let lastTableSeat3Bounds: { x: number; y: number; w: number; h: number } | null = null;
+
+  function createPersistentTogglePill(onTap: () => void): PersistentTogglePill {
+    const pill = new Container();
+    pill.eventMode = 'static';
+    pill.cursor = 'pointer';
+
+    const bg = new Graphics();
+    bg.eventMode = 'none';
+    pill.addChild(bg);
+
+    const lbl = makeText('', 11, BG_PALETTE.ivoryBright, { bold: true });
+    lbl.eventMode = 'none';
+    pill.addChild(lbl);
+
+    let curW = 50;
+    let curH = 24;
+    let curFontSize = 11;
+    let curLabel = '';
+    let curActive = false;
+    let hovered = false;
+    let pressed = false;
+
+    const redraw = (): void => {
+      if (pill.destroyed || bg.destroyed) return;
+      const tw = curW;
+      const th = curH;
+      const rad = Math.round(th * 0.5);
+      const yOff = pressed ? 1 : 0;
+
+      bg.clear();
+      const fill = pressed
+        ? 0x1c140e
+        : hovered
+          ? 0x3b2b1e
+          : curActive
+            ? 0x322419
+            : 0x241911;
+      const border = curActive ? BG_PALETTE.goldWarm : hovered ? 0x9c7b4a : 0x7a5e39;
+      bg.roundRect(0, 1.5, tw, th, rad).fill({ color: 0x050302, alpha: 0.36 });
+      bg.roundRect(0, yOff, tw, th, rad)
+        .fill({ color: fill, alpha: 0.92 })
+        .stroke({ color: border, width: curActive ? 1.35 : 1.0, alpha: 0.94 });
+
+      const dotX = 11;
+      const dotY = Math.round(th * 0.5) + yOff;
+      if (curActive) {
+        bg.circle(dotX, dotY, 5).fill({ color: BG_PALETTE.goldBright, alpha: 0.28 });
+        bg.circle(dotX, dotY, 3.1).fill({ color: BG_PALETTE.goldWarm, alpha: 1 });
+      } else {
+        bg.circle(dotX, dotY, 2.9).fill({ color: 0x746a60, alpha: 0.9 });
+      }
+
+      if (!lbl.destroyed) {
+        const textStartX = 18;
+        const maxW = Math.max(18, tw - textStartX - 6);
+        lbl.position.set(
+          textStartX + Math.round((maxW - lbl.width) * 0.5),
+          Math.round((th - lbl.height) * 0.5) + yOff,
+        );
+      }
+    };
+
+    pill.on('pointerover', () => {
+      if (!hovered) {
+        hovered = true;
+        redraw();
+        opts.markDirty();
+      }
+    });
+    pill.on('pointerout', () => {
+      if (hovered || pressed) {
+        hovered = false;
+        pressed = false;
+        redraw();
+        opts.markDirty();
+      }
+    });
+    pill.on('pointerdown', (ev: FederatedPointerEvent) => {
+      ev.stopPropagation();
+      if (!pressed) {
+        pressed = true;
+        redraw();
+        opts.markDirty();
+      }
+    });
+    pill.on('pointerup', () => {
+      if (pressed) {
+        pressed = false;
+        redraw();
+        opts.markDirty();
+      }
+    });
+    pill.on('pointerupoutside', () => {
+      if (pressed || hovered) {
+        pressed = false;
+        hovered = false;
+        redraw();
+        opts.markDirty();
+      }
+    });
+    pill.on('pointertap', (ev: FederatedPointerEvent) => {
+      ev.stopPropagation();
+      pressed = false;
+      onTap();
+    });
+
+    return {
+      root: pill,
+      update(params) {
+        if (pill.destroyed || lbl.destroyed) return;
+        pill.position.set(params.x, params.y);
+        curW = params.width;
+        curH = params.height;
+        curActive = params.active;
+        pill.hitArea = new Rectangle(
+          -params.hitPadLeft,
+          -params.hitPadTop,
+          params.width + params.hitPadLeft + params.hitPadRight,
+          params.height + params.hitPadTop + params.hitPadBottom,
+        );
+
+        const fontFamily = mjFontFamily();
+        const nextFill = params.active ? BG_PALETTE.ivoryBright : 0xd8cbb6;
+        if (
+          curLabel !== params.label ||
+          curFontSize !== params.fontSize ||
+          lbl.style.fontFamily !== fontFamily ||
+          lbl.style.fill !== nextFill
+        ) {
+          curLabel = params.label;
+          curFontSize = params.fontSize;
+          lbl.style.fontFamily = fontFamily;
+          lbl.style.fontSize = params.fontSize;
+          lbl.style.fill = nextFill;
+          lbl.text = params.label;
+        }
+        const textStartX = 18;
+        const maxW = Math.max(18, params.width - textStartX - 6);
+        lbl.scale.set(1);
+        if (lbl.width > maxW) {
+          lbl.scale.set(maxW / lbl.width);
+        }
+        redraw();
+      },
+      resetPointerState() {
+        if (hovered || pressed) {
+          hovered = false;
+          pressed = false;
+          redraw();
+        }
+      },
+    };
+  }
+
+  function resetTableControlsPointerState(): void {
+    speedControl?.resetPointerState();
+    autoControl?.resetPointerState();
+  }
+
+  function handleToggleSpeed(): void {
+    if (disposed || screen !== 'table' || !match || overlay !== null) return;
+    opts.playSfx?.('click');
+    const prevSpeed = speedMultiplier;
+    const nextSpeed: 1 | 2 = prevSpeed === 2 ? 1 : 2;
+    speedMultiplier = nextSpeed;
+    const now = performance.now();
+    if (nextStepAt > now) {
+      const remaining = nextStepAt - now;
+      nextStepAt = now + Math.max(0, Math.round((remaining * prevSpeed) / nextSpeed));
+    }
+    syncTableControls();
+    opts.markDirty();
+  }
+
+  function handleToggleAutoPlay(): void {
+    if (disposed || screen !== 'table' || !match || overlay !== null) return;
+    opts.playSfx?.('click');
+    autoPlay = !autoPlay;
+    hoveredPieceId = null;
+    syncTableControls();
+
+    if (animPhase === 'idle') {
+      const snap = match.getSnapshot();
+      const now = performance.now();
+      const isHumanTurn = Boolean(snap.seats[snap.turnSeat]?.isHuman);
+      if (isHumanTurn) {
+        if (autoPlay) {
+          const seat0Speech = activeSpeeches.get(0);
+          if (seat0Speech && seat0Speech.text === t('boardgame.table.yourTurnMove')) {
+            clearSpeech(0);
+          }
+        } else if (isHumanMultiChoice(snap)) {
+          triggerSpeechText(0, t('boardgame.table.yourTurnMove'), 'smile', now, 2800);
+        }
+        scheduleNextStepFromSnapshot(snap, now);
+        syncTable3dState();
+        rebuildScreen();
+      } else if (nextStepAt === 0 && snap.phase !== 'match_end') {
+        scheduleNextStepFromSnapshot(snap, now);
+      }
+    }
+
+    opts.markDirty();
+  }
+
+  function ensureTableControls(): void {
+    if (!speedControl || speedControl.root.destroyed) {
+      speedControl = createPersistentTogglePill(handleToggleSpeed);
+      tableControlsLayer.addChild(speedControl.root);
+    }
+    if (!autoControl || autoControl.root.destroyed) {
+      autoControl = createPersistentTogglePill(handleToggleAutoPlay);
+      tableControlsLayer.addChild(autoControl.root);
+    }
+  }
+
+  function syncTableControls(): void {
+    if (disposed || screen !== 'table' || !match) {
+      tableControlsLayer.visible = false;
+      resetTableControlsPointerState();
+      return;
+    }
+
+    ensureTableControls();
+    tableControlsLayer.visible = true;
+
+    const snap = match.getSnapshot();
+    const { W, H, inset, isLandscape } = computeLayoutMetrics();
+    const togglePillH = isLandscape ? 26 : 24;
+    const toggleFont = isLandscape ? 11.5 : 11;
+    const speedPillW = isLandscape ? 52 : 50;
+    const autoPillW = isLandscape ? 62 : 58;
+    const toggleGap = 6;
+    const pillsBottomY = H - inset.bottom - (isLandscape ? 12 : 4) - togglePillH;
+
+    let speedX: number;
+    let speedY: number;
+    let autoX: number;
+    let autoY: number;
+    let speedPadL: number;
+    let speedPadR: number;
+    let autoPadL: number;
+    let autoPadR: number;
+
+    if (isLandscape) {
+      const px = inset.left + 12;
+      speedX = px;
+      speedY = pillsBottomY;
+      autoX = px + speedPillW + toggleGap;
+      autoY = pillsBottomY;
+      speedPadL = 6;
+      speedPadR = 3;
+      autoPadL = 3;
+      autoPadR = 6;
+    } else if (snap.playerCount === 4) {
+      const seat0Bounds = lastTableSeat0Bounds;
+      const seat3Bounds = lastTableSeat3Bounds;
+      speedX = seat0Bounds
+        ? Math.max(inset.left + 6, Math.round(seat0Bounds.x + (seat0Bounds.w - speedPillW) * 0.5))
+        : inset.left + 10;
+      speedY = pillsBottomY;
+      autoX = seat3Bounds
+        ? Math.min(
+            W - inset.right - 6 - autoPillW,
+            Math.round(seat3Bounds.x + (seat3Bounds.w - autoPillW) * 0.5),
+          )
+        : W - inset.right - 10 - autoPillW;
+      autoY = pillsBottomY;
+      speedPadL = 6;
+      speedPadR = 6;
+      autoPadL = 6;
+      autoPadR = 6;
+    } else {
+      const totalW = speedPillW + toggleGap + autoPillW;
+      const rx = W - inset.right - 10 - totalW;
+      const py = H - inset.bottom - 14 - togglePillH;
+      speedX = rx;
+      speedY = py;
+      autoX = rx + speedPillW + toggleGap;
+      autoY = py;
+      speedPadL = 6;
+      speedPadR = 3;
+      autoPadL = 3;
+      autoPadR = 6;
+    }
+
+    speedControl!.update({
+      x: speedX,
+      y: speedY,
+      width: speedPillW,
+      height: togglePillH,
+      fontSize: toggleFont,
+      label: speedMultiplier === 2 ? t('boardgame.table.speed2x') : t('boardgame.table.speed1x'),
+      active: speedMultiplier === 2,
+      hitPadLeft: speedPadL,
+      hitPadRight: speedPadR,
+      hitPadTop: 8,
+      hitPadBottom: 8,
+    });
+    autoControl!.update({
+      x: autoX,
+      y: autoY,
+      width: autoPillW,
+      height: togglePillH,
+      fontSize: toggleFont,
+      label: t('boardgame.table.autoPlay'),
+      active: autoPlay,
+      hitPadLeft: autoPadL,
+      hitPadRight: autoPadR,
+      hitPadTop: 8,
+      hitPadBottom: 8,
+    });
   }
 
   // ── Overlay lifecycle ────────────────────────────────────────────────────
@@ -1298,6 +1696,7 @@ export function mountBoardGameClub(
   function openOverlay(next: Exclude<OverlayState, null>): void {
     const wasOpen = overlay !== null;
     overlay = next;
+    resetTableControlsPointerState();
     rebuildOverlay();
     opts.markDirty();
     if (!wasOpen) opts.onOverlayChange?.(true);
@@ -1314,16 +1713,18 @@ export function mountBoardGameClub(
   // ── Match lifecycle actions ──────────────────────────────────────────────
 
   function resetTableRuntimeState(): void {
+    autoPlay = false;
     animPhase = 'idle';
     animFallbackEndAt = 0;
     pendingPostDiceEvent = null;
     pendingPostMoveEvent = null;
     hoveredPieceId = null;
     nextStepAt = 0;
-    statusBanner = null;
     seatExpressions.clear();
-    activeSpeech = null;
-    activeSpeechNode = null;
+    activeSpeeches.clear();
+    activeSpeechNodes.clear();
+    lastTableSeat0Bounds = null;
+    lastTableSeat3Bounds = null;
     lastFlushedSeq = null;
   }
 
@@ -1388,6 +1789,8 @@ export function mountBoardGameClub(
         snap.lastEvent.expression ?? 'smile',
         now,
       );
+    } else if (!isFreshStart && isHumanMultiChoice(snap)) {
+      triggerSpeechText(0, t('boardgame.table.yourTurnMove'), 'smile', now, 2800);
     }
 
     if (snap.phase === 'match_end') {
@@ -1507,6 +1910,11 @@ export function mountBoardGameClub(
 
     const rollerSeat = snap.turnSeat;
     const rollerColor = seatColorIndexFor(snap.playerCount, rollerSeat);
+    if (snap.seats[rollerSeat]?.isHuman && !autoPlay) {
+      clearSpeech();
+    } else {
+      pruneExpiredSpeeches(now);
+    }
     const ev = match.rollDice();
     const afterSnap = match.getSnapshot();
 
@@ -1536,23 +1944,35 @@ export function mountBoardGameClub(
 
     if (!match || !ev) return;
     const snap = match.getSnapshot();
-    const rollerColor = seatColorIndexFor(snap.playerCount, ev.seat);
-    const accent = teamStyleOf(rollerColor).main;
 
     opts.playSfx?.('diceLand');
 
     if (ev.kind === 'triple_six') {
-      setStatusBanner(t('boardgame.table.tripleSix'), accent, Math.round(1450 / speedMultiplier), now);
+      triggerSpeechText(
+        ev.seat,
+        t('boardgame.table.tripleSix'),
+        'sad',
+        now,
+        Math.round(2100 / speedMultiplier),
+      );
       syncTable3dState();
       queueSave(snap);
       nextStepAt = now + Math.round(920 / speedMultiplier);
     } else if (ev.kind === 'no_move') {
-      setStatusBanner(t('boardgame.table.noMove'), accent, Math.round(1200 / speedMultiplier), now);
+      triggerSpeechText(
+        ev.seat,
+        t('boardgame.table.noMove'),
+        'sad',
+        now,
+        Math.round(1800 / speedMultiplier),
+      );
       syncTable3dState();
       queueSave(snap);
       nextStepAt = now + Math.round(760 / speedMultiplier);
     } else {
-      if (ev.speechSeat !== undefined && ev.speechEvent) {
+      if (isHumanMultiChoice(snap)) {
+        triggerSpeechText(0, t('boardgame.table.yourTurnMove'), 'smile', now, 2800);
+      } else if (ev.speechSeat !== undefined && ev.speechEvent) {
         triggerSpeech(ev.speechSeat, ev.speechEvent, ev.expression ?? 'happy', now);
       }
       syncTable3dState();
@@ -1572,6 +1992,11 @@ export function mountBoardGameClub(
 
     const moverSeat = snap.turnSeat;
     const moverColor = seatColorIndexFor(snap.playerCount, moverSeat);
+    if (snap.seats[moverSeat]?.isHuman && !autoPlay) {
+      clearSpeech();
+    } else {
+      pruneExpiredSpeeches(now);
+    }
     const ev = match.applyMove(pieceId);
     const afterSnap = match.getSnapshot();
     const move = ev.move;
@@ -1614,8 +2039,6 @@ export function mountBoardGameClub(
     if (!match || !ev) return;
     const snap = match.getSnapshot();
     const move = ev.move;
-    const moverColor = seatColorIndexFor(snap.playerCount, ev.seat);
-    const accent = teamStyleOf(moverColor).main;
 
     if (move && move.bumpedTargets.length > 0) {
       opts.playSfx?.('bump');
@@ -1640,12 +2063,52 @@ export function mountBoardGameClub(
       return;
     }
 
-    if (ev.speechSeat !== undefined && ev.speechEvent) {
-      triggerSpeech(ev.speechSeat, ev.speechEvent, ev.expression ?? 'smile', now);
+    const hasPrimarySpeech = ev.speechSeat !== undefined && Boolean(ev.speechEvent);
+    const bumpedSeats = new Set<number>();
+    let hasBumpedAi = false;
+    if (move && move.bumpedTargets.length > 0) {
+      for (let i = 0; i < move.bumpedTargets.length; i++) {
+        const victimSeat = move.bumpedTargets[i].seat;
+        if (!bumpedSeats.has(victimSeat)) {
+          bumpedSeats.add(victimSeat);
+          if (!snap.seats[victimSeat]?.isHuman) {
+            hasBumpedAi = true;
+          }
+        }
+      }
     }
+    const hasHumanBonusRoll = Boolean(move?.grantsBonusRoll && ev.seat === 0);
 
-    if (move?.grantsBonusRoll) {
-      setStatusBanner(t('boardgame.table.bonusRoll'), accent, Math.round(1350 / speedMultiplier), now);
+    if (hasPrimarySpeech || hasBumpedAi || hasHumanBonusRoll) {
+      clearSpeech();
+
+      if (ev.speechSeat !== undefined && ev.speechEvent) {
+        triggerSpeech(ev.speechSeat, ev.speechEvent, ev.expression ?? 'smile', now, true);
+      }
+
+      if (move && bumpedSeats.size > 0) {
+        for (const victimSeat of bumpedSeats) {
+          const victim = snap.seats[victimSeat];
+          if (!victim) continue;
+          if (!victim.isHuman) {
+            if (ev.speechSeat === victimSeat && ev.speechEvent === 'bumped') continue;
+            triggerSpeech(victimSeat, 'bumped', 'angry', now, true);
+          } else if (victimSeat === 0) {
+            seatExpressions.set(0, 'sad');
+          }
+        }
+      }
+
+      if (hasHumanBonusRoll) {
+        triggerSpeechText(
+          0,
+          t('boardgame.table.bonusRoll'),
+          'happy',
+          now,
+          Math.round(2000 / speedMultiplier),
+          true,
+        );
+      }
     }
 
     syncTable3dState();
@@ -2207,13 +2670,12 @@ export function mountBoardGameClub(
   function buildTableScreen(): void {
     if (!match) return;
     const snap = match.getSnapshot();
-    const { W, H, inset, usableW, isLandscape, sc, fs } = computeLayoutMetrics();
-    const now = performance.now();
+    const { W, H, inset, usableW, isLandscape, uiScale, sc, fs } = computeLayoutMetrics();
     const shortL = isLandscape && H < 460;
     const compactToolbar = W < 620;
 
     pulseNodes = [];
-    activeSpeechNode = null;
+    activeSpeechNodes.clear();
 
     // 1. Transparent 3D Board Raycast Capture Layer (underneath all floating HUD controls)
     const boardHitLayer = new Container();
@@ -2242,24 +2704,32 @@ export function mountBoardGameClub(
       }
     });
     boardHitLayer.on('pointertap', (ev: FederatedPointerEvent) => {
-      if (disposed || !match || !table3d || animPhase !== 'idle' || overlay !== null || pendingMatchAction) {
+      if (disposed || !match || overlay !== null) {
         return;
       }
-      const cur = match.getSnapshot();
-      const isHumanTurn = Boolean(cur.seats[cur.turnSeat]?.isHuman);
-      if (!isHumanTurn || autoPlay) return;
-
-      if (cur.phase === 'awaiting_roll') {
-        if (table3d.pickDice(ev.global.x, ev.global.y)) {
-          ev.stopPropagation();
-          triggerRollDice(performance.now());
+      if (table3d && animPhase === 'idle' && !pendingMatchAction) {
+        const cur = match.getSnapshot();
+        const isHumanTurn = Boolean(cur.seats[cur.turnSeat]?.isHuman);
+        if (isHumanTurn && !autoPlay) {
+          if (cur.phase === 'awaiting_roll') {
+            if (table3d.pickDice(ev.global.x, ev.global.y)) {
+              ev.stopPropagation();
+              triggerRollDice(performance.now());
+              return;
+            }
+          } else if (cur.phase === 'awaiting_move') {
+            const picked = table3d.pickSelectablePiece(ev.global.x, ev.global.y);
+            if (picked !== null) {
+              ev.stopPropagation();
+              triggerApplyMove(picked, performance.now());
+              return;
+            }
+          }
         }
-      } else if (cur.phase === 'awaiting_move') {
-        const picked = table3d.pickSelectablePiece(ev.global.x, ev.global.y);
-        if (picked !== null) {
-          ev.stopPropagation();
-          triggerApplyMove(picked, performance.now());
-        }
+      }
+      if (activeSpeeches.size > 0) {
+        clearSpeech();
+        opts.markDirty();
       }
     });
     screenLayer.addChild(boardHitLayer);
@@ -2351,67 +2821,8 @@ export function mountBoardGameClub(
     screenLayer.addChild(rulesBtn);
 
     const toolbarBottom = toolTopY + toolBtnH;
-    const toolbarLeftX = tx;
 
-    // 3. Transient Minimal Dark Toast Pill (ONLY for transient events or human multi-piece choice!)
-    const activeBanner = statusBanner && now < statusBanner.expiresAt ? statusBanner : null;
-    const currentSeat = snap.seats[snap.turnSeat] ?? snap.seats[0];
-    const humanMultiChoice =
-      !activeBanner &&
-      animPhase === 'idle' &&
-      snap.phase === 'awaiting_move' &&
-      Boolean(currentSeat?.isHuman) &&
-      !autoPlay &&
-      snap.legalMoves.length > 1;
-
-    if (activeBanner || humanMultiChoice) {
-      const toastStr = activeBanner ? activeBanner.text : t('boardgame.table.yourTurnMove');
-      const toastDotCol = activeBanner
-        ? activeBanner.accentColor
-        : teamStyleOf(currentSeat.colorIndex).main;
-      const toastH = 28;
-      const toastMaxW = isLandscape
-        ? Math.min(300, Math.max(150, usableW - 220))
-        : Math.min(256, usableW - 24);
-      const toastTxt = makeText(toastStr, isLandscape ? 13 : 12.5, BG_PALETTE.ivoryBright, {
-        bold: true,
-      });
-      const maxTxtW = Math.max(60, toastMaxW - 34);
-      if (toastTxt.width > maxTxtW) toastTxt.scale.set(maxTxtW / toastTxt.width);
-
-      const toastW = Math.ceil(toastTxt.width + 32);
-      const toastCenterX = inset.left + Math.round(usableW * 0.5);
-      let toastX = Math.round(toastCenterX - toastW * 0.5);
-      let toastY = inset.top + 11;
-
-      // Avoid overlapping the top-right 3 floating buttons
-      if (toastX + toastW > toolbarLeftX - 8) {
-        if (isLandscape) {
-          toastX = Math.max(inset.left + 10, toolbarLeftX - toastW - 10);
-        } else if (toastW <= toolbarLeftX - inset.left - 16) {
-          toastX = inset.left + 8;
-          toastY = toolTopY + Math.round((toolBtnH - toastH) * 0.5);
-        } else {
-          toastY = toolbarBottom + 14;
-        }
-      }
-
-      const toastBg = new Graphics();
-      toastBg
-        .roundRect(toastX, toastY, toastW, toastH, Math.round(toastH * 0.5))
-        .fill({ color: 0x120b06, alpha: 0.84 })
-        .stroke({ color: toastDotCol, width: 1.2, alpha: 0.88 });
-      toastBg
-        .circle(toastX + 13, toastY + Math.round(toastH * 0.5), 3.8)
-        .fill({ color: toastDotCol });
-      toastBg.eventMode = 'none';
-      screenLayer.addChild(toastBg);
-
-      toastTxt.position.set(toastX + 22, toastY + Math.round((toastH - toastTxt.height) * 0.5));
-      screenLayer.addChild(toastTxt);
-    }
-
-    // 4. Dice Pad Size & Position (Circular Green-Felt Brass Compass Button)
+    // 3. Dice Pad Size & Position (Circular Green-Felt Brass Compass Button)
     const dicePadSize = isLandscape
       ? shortL
         ? 76
@@ -2426,128 +2837,8 @@ export function mountBoardGameClub(
       ? H - inset.bottom - (shortL ? 10 : 14) - dicePadSize
       : H - inset.bottom - 10 - dicePadSize;
 
-    // 5. Minimalist Bottom Toggle Pills: 「2×」 & 「托管」 (26px high dark walnut pills with status dot)
+    // 5. Persistent Bottom Toggle Pills live on tableControlsLayer (synced after seat bounds)
     const togglePillH = isLandscape ? 26 : 24;
-    const toggleFont = isLandscape ? 11.5 : 11;
-    const speedPillW = isLandscape ? 52 : 50;
-    const autoPillW = isLandscape ? 62 : 58;
-    const toggleGap = 6;
-
-    const buildTogglePill = (params: {
-      width: number;
-      height: number;
-      label: string;
-      active: boolean;
-      disabled?: boolean;
-      onTap: () => void;
-    }): Container => {
-      const pill = new Container();
-      const { width: tw, height: th, active, disabled } = params;
-      const rad = Math.round(th * 0.5);
-      const bg = new Graphics();
-      bg.eventMode = 'none';
-      pill.addChild(bg);
-
-      let hovered = false;
-      const redraw = () => {
-        bg.clear();
-        const fill = disabled
-          ? 0x1c1510
-          : hovered
-            ? 0x3b2b1e
-            : active
-              ? 0x322419
-              : 0x241911;
-        const border = disabled
-          ? 0x524436
-          : active
-            ? BG_PALETTE.goldWarm
-            : 0x7a5e39;
-        bg.roundRect(0, 1.5, tw, th, rad).fill({ color: 0x050302, alpha: 0.34 });
-        bg.roundRect(0, 0, tw, th, rad)
-          .fill({ color: fill, alpha: disabled ? 0.65 : 0.90 })
-          .stroke({ color: border, width: active ? 1.25 : 1.0, alpha: 0.92 });
-
-        const dotX = 11;
-        const dotY = Math.round(th * 0.5);
-        if (active && !disabled) {
-          bg.circle(dotX, dotY, 5).fill({ color: BG_PALETTE.goldBright, alpha: 0.28 });
-          bg.circle(dotX, dotY, 3.1).fill({ color: BG_PALETTE.goldWarm, alpha: 1 });
-        } else {
-          bg.circle(dotX, dotY, 2.9).fill({ color: 0x746a60, alpha: 0.9 });
-        }
-      };
-      redraw();
-
-      const lbl = makeText(
-        params.label,
-        toggleFont,
-        disabled ? 0x807468 : active ? BG_PALETTE.ivoryBright : 0xd8cbb6,
-        { bold: true },
-      );
-      const textStartX = 18;
-      const maxW = Math.max(18, tw - textStartX - 6);
-      if (lbl.width > maxW) lbl.scale.set(maxW / lbl.width);
-      lbl.position.set(
-        textStartX + Math.round((maxW - lbl.width) * 0.5),
-        Math.round((th - lbl.height) * 0.5),
-      );
-      pill.addChild(lbl);
-
-      if (!disabled) {
-        pill.eventMode = 'static';
-        pill.cursor = 'pointer';
-        pill.hitArea = new Rectangle(0, 0, tw, th);
-        pill.on('pointerover', () => {
-          hovered = true;
-          redraw();
-          opts.markDirty();
-        });
-        pill.on('pointerout', () => {
-          hovered = false;
-          redraw();
-          opts.markDirty();
-        });
-        pill.on('pointertap', (ev: FederatedPointerEvent) => {
-          ev.stopPropagation();
-          params.onTap();
-        });
-      } else {
-        pill.eventMode = 'none';
-      }
-      return pill;
-    };
-
-    const speedPill = buildTogglePill({
-      width: speedPillW,
-      height: togglePillH,
-      label: t('boardgame.table.speed2x'),
-      active: speedMultiplier === 2,
-      onTap: () => {
-        opts.playSfx?.('click');
-        speedMultiplier = speedMultiplier === 2 ? 1 : 2;
-        rebuildScreen();
-        opts.markDirty();
-      },
-    });
-
-    const autoPill = buildTogglePill({
-      width: autoPillW,
-      height: togglePillH,
-      label: t('boardgame.table.autoPlay'),
-      active: autoPlay,
-      disabled: snap.phase === 'match_end',
-      onTap: () => {
-        opts.playSfx?.('click');
-        autoPlay = !autoPlay;
-        if (autoPlay && animPhase === 'idle' && overlay === null) {
-          scheduleNextStepFromSnapshot(match!.getSnapshot(), performance.now());
-        }
-        rebuildScreen();
-        opts.markDirty();
-      },
-    });
-
     const pillsBottomY = H - inset.bottom - (isLandscape ? 12 : 4) - togglePillH;
 
     // 6. Four-Corner Minimalist Floating Avatars (generous rounded 2D avatar + dark name pill)
@@ -2581,51 +2872,35 @@ export function mountBoardGameClub(
       plateBoundsMap.set(i, { x: pos.x, y: pos.y, w: built.width, h: built.height });
     }
 
-    // Place the 2 minimalist toggle pills cleanly away from avatars & 3D board
-    if (isLandscape) {
-      const px = inset.left + 12;
-      speedPill.position.set(px, pillsBottomY);
-      autoPill.position.set(px + speedPillW + toggleGap, pillsBottomY);
-    } else if (snap.playerCount === 4) {
-      // Portrait 4P: tuck 2× neatly below bottom-left Seat 0 and 托管 below bottom-right Seat 3
-      const seat0Bounds = plateBoundsMap.get(0);
-      const seat3Bounds = plateBoundsMap.get(3);
-      const sx = seat0Bounds
-        ? Math.max(inset.left + 6, Math.round(seat0Bounds.x + (seat0Bounds.w - speedPillW) * 0.5))
-        : inset.left + 10;
-      const ax = seat3Bounds
-        ? Math.min(
-            W - inset.right - 6 - autoPillW,
-            Math.round(seat3Bounds.x + (seat3Bounds.w - autoPillW) * 0.5),
-          )
-        : W - inset.right - 10 - autoPillW;
-      speedPill.position.set(sx, pillsBottomY);
-      autoPill.position.set(ax, pillsBottomY);
-    } else {
-      // Portrait 2P: both pills tucked neatly in bottom-right corner
-      const totalW = speedPillW + toggleGap + autoPillW;
-      const rx = W - inset.right - 10 - totalW;
-      const py = H - inset.bottom - 14 - togglePillH;
-      speedPill.position.set(rx, py);
-      autoPill.position.set(rx + speedPillW + toggleGap, py);
-    }
-    screenLayer.addChild(speedPill, autoPill);
+    lastTableSeat0Bounds = plateBoundsMap.get(0) ?? null;
+    lastTableSeat3Bounds = plateBoundsMap.get(3) ?? null;
+    syncTableControls();
 
-    // 7. Live Speech Bubble (rendered above avatars so never covered)
-    if (activeSpeech && activeSpeech.alpha > 0.01) {
-      const bounds = plateBoundsMap.get(activeSpeech.seat);
-      if (bounds) {
-        activeSpeechNode = buildSpeechBubble(
-          activeSpeech.text,
+    // 7. Live Speech Bubbles (rendered above avatars so never covered, with overlap avoidance)
+    if (activeSpeeches.size > 0) {
+      const placedBubbleRects: Array<{ x: number; y: number; w: number; h: number }> = [];
+      for (const [seatIdx, speech] of activeSpeeches) {
+        if (speech.alpha <= 0.01) continue;
+        const bounds = plateBoundsMap.get(seatIdx);
+        if (!bounds) continue;
+        const node = buildSpeechBubble(
+          seatIdx,
+          speech.text,
           bounds,
           W,
           H,
           inset,
           toolbarBottom + 6,
           isLandscape,
+          shortL,
+          uiScale,
+          dicePadY,
+          pillsBottomY,
+          placedBubbleRects,
         );
-        activeSpeechNode.alpha = activeSpeech.alpha;
-        screenLayer.addChild(activeSpeechNode);
+        node.alpha = speech.alpha;
+        activeSpeechNodes.set(seatIdx, node);
+        screenLayer.addChild(node);
       }
     }
 
@@ -2670,15 +2945,17 @@ export function mountBoardGameClub(
     const avY = 2;
     const avRadius = Math.round(avSize * 0.22);
 
-    // Gentle warm-gold breathing pulse halo when it's this seat's turn
+    // Crisp dark-outlined golden breathing pulse halo when it's this seat's turn
     if (isActive) {
       const turnGlow = new Graphics();
       turnGlow
         .roundRect(avX - 5, avY - 5, avSize + 10, avSize + 10, avRadius + 5)
-        .fill({ color: BG_PALETTE.goldBright, alpha: 0.16 })
-        .roundRect(avX - 2.5, avY - 2.5, avSize + 5, avSize + 5, avRadius + 2.5)
-        .fill({ color: BG_PALETTE.goldBright, alpha: 0.30 })
-        .stroke({ color: BG_PALETTE.goldBright, width: 1.8, alpha: 0.92 });
+        .fill({ color: BG_PALETTE.goldWarm, alpha: 0.18 })
+        .roundRect(avX - 3, avY - 3, avSize + 6, avSize + 6, avRadius + 3)
+        .fill({ color: BG_PALETTE.goldWarm, alpha: 0.24 })
+        .stroke({ color: 0x241205, width: 4.4, alpha: 0.84 })
+        .roundRect(avX - 3, avY - 3, avSize + 6, avSize + 6, avRadius + 3)
+        .stroke({ color: 0xffd24c, width: 2.2, alpha: 0.98 });
       holder.addChild(turnGlow);
       pulseNodes.push(turnGlow);
     }
@@ -2842,6 +3119,7 @@ export function mountBoardGameClub(
   }
 
   function buildSpeechBubble(
+    seatIdx: number,
     text: string,
     anchorBounds: { x: number; y: number; w: number; h: number },
     W: number,
@@ -2849,48 +3127,129 @@ export function mountBoardGameClub(
     inset: BoardGameClubViewport['inset'],
     minTopY: number,
     isLandscape: boolean,
+    shortL: boolean,
+    uiScale: number,
+    dicePadY: number,
+    pillsBottomY: number,
+    placedBubbleRects: Array<{ x: number; y: number; w: number; h: number }>,
   ): Container {
     const bubble = new Container();
-    bubble.eventMode = 'none';
 
-    const maxBubbleW = isLandscape ? 204 : Math.min(212, W - inset.left - inset.right - 20);
-    const padX = 11;
-    const padY = 6;
-    const txt = makeText(text, 12.5, BG_PALETTE.bubbleInk, {
-      bold: true,
-      wordWrapWidth: maxBubbleW - padX * 2,
+    const bubbleFont = isLandscape
+      ? shortL
+        ? 15
+        : clamp(Math.round(16.5 * uiScale * 2) / 2, 16, 18)
+      : clamp(Math.round(15.5 * uiScale * 2) / 2, 15, 16.5);
+    const maxBubbleW = isLandscape
+      ? Math.min(shortL ? 248 : 276, Math.max(160, W - inset.left - inset.right - 24))
+      : Math.min(264, W - inset.left - inset.right - 20);
+    const padX = 13;
+    const padY = 8;
+    const txtStyle = new TextStyle({
+      fontFamily: mjFontFamily(),
+      fontSize: bubbleFont,
+      fontWeight: '700',
+      fill: BG_PALETTE.bubbleInk,
+      align: 'left',
+      wordWrap: true,
+      wordWrapWidth: Math.max(80, maxBubbleW - padX * 2),
+      breakWords: true,
+      lineHeight: Math.round(bubbleFont * 1.38),
     });
-    const bw = Math.max(40, Math.min(maxBubbleW, Math.ceil(txt.width + padX * 2)));
-    const bh = Math.max(26, Math.ceil(txt.height + padY * 2));
+    const txt = new Text({ text, style: txtStyle, roundPixels: true });
+    txt.eventMode = 'none';
+
+    const bw = Math.max(48, Math.min(maxBubbleW, Math.ceil(txt.width + padX * 2)));
+    const bh = Math.max(34, Math.ceil(txt.height + padY * 2));
 
     const isRightSide = anchorBounds.x + anchorBounds.w * 0.5 > W * 0.5;
     const isTopHalf = anchorBounds.y < H * 0.46;
 
+    const r = Math.min(11, bw * 0.5, bh * 0.5);
+    const tailLen = 8;
+    const tailHalf = 6;
+    const tailGap = tailLen + 2;
+
     let bx: number;
     let by: number;
     let tailSide: 'left' | 'right' | 'up' | 'down';
+    let maxBotY = H - inset.bottom - bh - 10;
 
     if (isLandscape) {
       // Point horizontally inward beside the avatar
-      bx = isRightSide ? anchorBounds.x - bw - 10 : anchorBounds.x + anchorBounds.w + 10;
+      bx = isRightSide ? anchorBounds.x - bw - tailGap : anchorBounds.x + anchorBounds.w + tailGap;
       by = anchorBounds.y + Math.round((anchorBounds.h - bh) * 0.35);
       tailSide = isRightSide ? 'right' : 'left';
+      if (!isTopHalf && !isRightSide) {
+        // Keep Seat 0 (bottom-left) bubble clear of bottom-left 2× / 托管 toggle pills
+        maxBotY = Math.min(maxBotY, pillsBottomY - bh - 6);
+      } else if (!isTopHalf && isRightSide) {
+        // Keep bottom-right bubble clear of bottom-right dice pad
+        maxBotY = Math.min(maxBotY, dicePadY - bh - 6);
+      }
     } else {
-      // Portrait: neatly below top avatars or above bottom avatars
+      // Portrait: neatly below top avatars or above bottom avatars (and clear of bottom dice pad)
       bx = isRightSide ? anchorBounds.x + anchorBounds.w - bw : anchorBounds.x;
-      by = isTopHalf ? anchorBounds.y + anchorBounds.h + 8 : anchorBounds.y - bh - 8;
+      by = isTopHalf
+        ? anchorBounds.y + anchorBounds.h + tailGap
+        : Math.min(anchorBounds.y - bh - tailGap, dicePadY - bh - 6);
       tailSide = isTopHalf ? 'up' : 'down';
     }
 
+    const safeMaxBotY = Math.max(minTopY, maxBotY);
     bx = Math.round(clamp(bx, inset.left + 8, W - inset.right - bw - 8));
-    by = Math.round(clamp(by, minTopY, H - inset.bottom - bh - 8));
+    by = Math.round(clamp(by, minTopY, safeMaxBotY));
+
+    // Gently stagger vertically when overlapping already-placed bubbles (top half down, bottom half up)
+    if (placedBubbleRects.length > 0) {
+      const horizGap = 4;
+      const vertGap = 10;
+      const findOverlap = (candY: number) => {
+        for (let i = 0; i < placedBubbleRects.length; i++) {
+          const placed = placedBubbleRects[i];
+          if (
+            bx < placed.x + placed.w + horizGap &&
+            bx + bw + horizGap > placed.x &&
+            candY < placed.y + placed.h + vertGap &&
+            candY + bh + vertGap > placed.y
+          ) {
+            return placed;
+          }
+        }
+        return null;
+      };
+
+      if (findOverlap(by) !== null) {
+        const tryShift = (dir: 1 | -1): number | null => {
+          let candY = by;
+          for (let step = 0; step < placedBubbleRects.length + 2; step++) {
+            const hit = findOverlap(candY);
+            if (!hit) return candY;
+            candY = dir > 0 ? hit.y + hit.h + vertGap : hit.y - bh - vertGap;
+            if (candY < minTopY || candY > safeMaxBotY) return null;
+          }
+          return findOverlap(candY) ? null : candY;
+        };
+
+        const primaryDir: 1 | -1 = isTopHalf ? 1 : -1;
+        const resolved = tryShift(primaryDir) ?? tryShift(primaryDir === 1 ? -1 : 1);
+        if (resolved !== null) {
+          by = Math.round(clamp(resolved, minTopY, safeMaxBotY));
+        } else {
+          const hit = findOverlap(by);
+          if (hit) {
+            const fallbackY = primaryDir > 0 ? hit.y + hit.h + vertGap : hit.y - bh - vertGap;
+            by = Math.round(clamp(fallbackY, minTopY, safeMaxBotY));
+          }
+        }
+      }
+    }
+
+    placedBubbleRects.push({ x: bx, y: by, w: bw, h: bh });
     bubble.position.set(bx, by);
 
     // Single continuous closed path (body + triangular pointer) pre-composited onto ONE 2× HD
     // RGBA sprite so fading `bubble.alpha` from 1 -> 0 NEVER exposes a tail seam or shadow bleed.
-    const r = Math.min(9, bw * 0.5, bh * 0.5);
-    const tailLen = 7;
-    const tailHalf = 5;
     const horizTailHalf = Math.min(tailHalf, Math.max(0, (bw - 2 * r) * 0.48));
     const vertTailHalf = Math.min(tailHalf, Math.max(0, (bh - 2 * r) * 0.48));
     const acx = anchorBounds.x + anchorBounds.w * 0.5;
@@ -2898,10 +3257,15 @@ export function mountBoardGameClub(
     const tx = Math.round(clamp(acx - bx, r + horizTailHalf, bw - r - horizTailHalf));
     const ty = Math.round(clamp(acy - by, r + vertTailHalf, bh - r - vertTailHalf));
 
-    const canvasPad = tailLen + 8;
+    const canvasPad = tailLen + 10;
     const texW = bw + canvasPad * 2;
     const texH = bh + canvasPad * 2;
-    const bubbleTex = createDynamicCanvasTex(lobbyDynamicTextures, texW, texH, 'bg-speech-bubble', (ctx) => {
+    const bubbleTex = createDynamicCanvasTex(
+      lobbyDynamicTextures,
+      texW,
+      texH,
+      `bg-speech-bubble-${seatIdx}`,
+      (ctx) => {
       const ox = canvasPad;
       const oy = canvasPad;
 
@@ -2958,7 +3322,7 @@ export function mountBoardGameClub(
       ctx.restore();
 
       traceUnifiedPath();
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.6;
       ctx.lineJoin = 'round';
       ctx.strokeStyle = '#997335';
       ctx.stroke();
@@ -2971,6 +3335,17 @@ export function mountBoardGameClub(
 
     txt.position.set(padX, padY);
     bubble.addChild(txt);
+
+    bubble.eventMode = 'static';
+    bubble.cursor = 'pointer';
+    bubble.hitArea = new Rectangle(0, 0, bw, bh);
+    bubble.on('pointerdown', (ev: FederatedPointerEvent) => {
+      ev.stopPropagation();
+      if (disposed || overlay !== null) return;
+      clearSpeech(seatIdx);
+      opts.markDirty();
+    });
+
     return bubble;
   }
 
@@ -2979,13 +3354,19 @@ export function mountBoardGameClub(
     holder.position.set(x, y);
     screenLayer.addChild(holder);
 
-    // Gentle golden breathing pulse ring when it's player's turn to roll
+    // Crisp dark-outlined golden breathing pulse ring when it's player's turn to roll
     if (enabled) {
       const aura = new Graphics();
+      const cx = size * 0.5;
+      const cy = size * 0.5;
+      const ringR = size * 0.5 + 4.5;
       aura
-        .circle(size * 0.5, size * 0.5, size * 0.5 + 5)
-        .fill({ color: BG_PALETTE.goldWarm, alpha: 0.20 })
-        .stroke({ color: BG_PALETTE.goldBright, width: 2.4, alpha: 0.94 });
+        .circle(cx, cy, ringR + 2.5)
+        .fill({ color: BG_PALETTE.goldWarm, alpha: 0.16 })
+        .circle(cx, cy, ringR)
+        .stroke({ color: 0x241205, width: 5.2, alpha: 0.86 })
+        .circle(cx, cy, ringR)
+        .stroke({ color: 0xffd24c, width: 2.6, alpha: 0.98 });
       aura.eventMode = 'none';
       holder.addChild(aura);
       pulseNodes.push(aura);
@@ -3862,10 +4243,11 @@ export function mountBoardGameClub(
     clearContainer(screenLayer);
     clearDynamicTextures(lobbyDynamicTextures);
     pulseNodes = [];
-    activeSpeechNode = null;
+    activeSpeechNodes.clear();
 
     if (screen === 'lobby') {
       buildLobbyScreen();
+      syncTableControls();
     } else {
       buildTableScreen();
     }
@@ -4031,39 +4413,50 @@ export function mountBoardGameClub(
           }
         }
 
-        if (statusBanner && now >= statusBanner.expiresAt) {
-          statusBanner = null;
-          rebuildScreen();
-          dirty = true;
-        }
-
-        if (activeSpeech) {
+        if (activeSpeeches.size > 0) {
           const FADE_MS = 400;
-          const prevTick = activeSpeech.lastTickAt ?? now;
-          const dt = Math.min(120, Math.max(0, now - prevTick));
-          activeSpeech.lastTickAt = now;
-          const remaining = activeSpeech.expiresAt - now;
+          let needsRebuild = false;
+          let expiredAny = false;
 
-          if (overlay !== null && activeSpeech.alpha >= 1 && remaining >= FADE_MS) {
-            activeSpeech.expiresAt += dt;
-          } else if (remaining <= 0) {
-            activeSpeech = null;
-            if (activeSpeechNode && !activeSpeechNode.destroyed) {
-              activeSpeechNode.visible = false;
-            }
-            activeSpeechNode = null;
-            if (seatExpressions.size > 0) {
-              seatExpressions.clear();
-              rebuildScreen();
-            }
-            dirty = true;
-          } else if (remaining < FADE_MS) {
-            const nextAlpha = clamp(remaining / FADE_MS, 0, 1);
-            activeSpeech.alpha = nextAlpha;
-            if (activeSpeechNode && !activeSpeechNode.destroyed && activeSpeechNode.alpha !== nextAlpha) {
-              activeSpeechNode.alpha = nextAlpha;
+          for (const [seatIdx, speech] of activeSpeeches) {
+            const prevTick = speech.lastTickAt ?? now;
+            const dt = Math.min(120, Math.max(0, now - prevTick));
+            speech.lastTickAt = now;
+            const remaining = speech.expiresAt - now;
+
+            if (overlay !== null && speech.alpha >= 1 && remaining >= FADE_MS) {
+              speech.expiresAt += dt;
+            } else if (remaining <= 0) {
+              activeSpeeches.delete(seatIdx);
+              const node = activeSpeechNodes.get(seatIdx);
+              if (node && !node.destroyed) {
+                node.visible = false;
+                node.eventMode = 'none';
+              }
+              activeSpeechNodes.delete(seatIdx);
+              if (seatExpressions.delete(seatIdx)) {
+                needsRebuild = true;
+              }
+              expiredAny = true;
               dirty = true;
+            } else if (remaining < FADE_MS) {
+              const nextAlpha = clamp(remaining / FADE_MS, 0, 1);
+              speech.alpha = nextAlpha;
+              const node = activeSpeechNodes.get(seatIdx);
+              if (node && !node.destroyed && node.alpha !== nextAlpha) {
+                node.alpha = nextAlpha;
+                dirty = true;
+              }
             }
+          }
+
+          if (expiredAny && activeSpeeches.size === 0 && seatExpressions.size > 0) {
+            seatExpressions.clear();
+            needsRebuild = true;
+          }
+
+          if (needsRebuild) {
+            rebuildScreen();
           }
         }
 
@@ -4211,6 +4604,9 @@ export function mountBoardGameClub(
       clearScrollHandles();
       clearOverlayScrollHandles();
       clearContainer(overlayLayer);
+      clearContainer(tableControlsLayer);
+      speedControl = null;
+      autoControl = null;
       clearContainer(screenLayer);
       clearDynamicTextures(overlayDynamicTextures);
       clearDynamicTextures(lobbyDynamicTextures);

@@ -123,6 +123,22 @@ const TRAIL_ORB_COUNT = 10;
 const PREVIEW_ARC_ORB_COUNT = 12;
 const BUMP_RING_POOL_SIZE = 4;
 
+// High-contrast indicator palette (normal blending + crisp black outline backing)
+const INDICATOR_OUTLINE_COLOR = 0x111111;
+const SELECT_RING_NORMAL_COLOR = 0xffd54a;
+const SELECT_RING_HOVER_COLOR = 0xffe875;
+// Selectable plane ring synchronous breathing cycle (ms)
+const SELECT_RING_BREATH_PERIOD_MS = 1200;
+const PREVIEW_MAIN_RING_COLOR = 0xffd038;
+const PREVIEW_PILLAR_COLOR = 0xf59e0b;
+const PREVIEW_BEACON_COLOR = 0xffc820;
+const PREVIEW_STEP_RING_COLOR = 0x29b6f6;
+const PREVIEW_BUMP_RING_COLOR = 0xef233c;
+const PREVIEW_ARC_ORB_COLOR = 0xffcc22;
+const DICE_PULSE_RING_COLOR = 0xf59e0b;
+const TRAIL_ORB_COLOR = 0xffc820;
+const IMPACT_FLASH_COLOR = 0xe11d48;
+
 type TeamPalette = {
   readonly primary: number;
   readonly light: number;
@@ -154,7 +170,7 @@ const TEAM_PALETTES: readonly TeamPalette[] = [
     light: 0xffdc64,
     dark: 0xb68008,
     pastel: 0xfef4d2,
-    glow: 0xffd24d,
+    glow: 0xffc820,
     fillHex: '#f4bc1e',
     lightHex: '#ffdc64',
     darkHex: '#b68008',
@@ -276,6 +292,8 @@ type PlaneSlot = {
   readonly propeller: T.Group;
   readonly shadow: T.Mesh;
   readonly hitMesh: T.Mesh;
+  readonly selectOutlineRing: T.Mesh;
+  readonly selectOutlineMat: T.MeshBasicMaterial;
   readonly selectRing: T.Mesh;
   readonly selectRingMat: T.MeshBasicMaterial;
   restX: number;
@@ -350,6 +368,7 @@ type ActiveBumpFlight = {
 type ImpactFlash = {
   readonly mesh: T.Mesh;
   readonly mat: T.MeshBasicMaterial;
+  readonly outlineMat: T.MeshBasicMaterial;
   active: boolean;
   startMs: number;
   durationMs: number;
@@ -1312,8 +1331,12 @@ export class LudoBoard3DScene {
   private readonly diceBody = new T.Group();
   private readonly diceShadow: T.Mesh;
   private readonly diceHitMesh: T.Mesh;
+  private readonly diceHaloOutlineRing: T.Mesh;
+  private readonly diceHaloOutlineMat: T.MeshBasicMaterial;
   private readonly diceHaloRing: T.Mesh;
   private readonly diceHaloMat: T.MeshBasicMaterial;
+  private readonly dicePulseOutlineRing: T.Mesh;
+  private readonly dicePulseOutlineMat: T.MeshBasicMaterial;
   private readonly dicePulseRing: T.Mesh;
   private readonly dicePulseMat: T.MeshBasicMaterial;
   private dicePulseStartMs = -1;
@@ -1322,6 +1345,8 @@ export class LudoBoard3DScene {
 
   // 3D Landing preview markers (pre-allocated pool, zero runtime allocation)
   private readonly previewGroup = new T.Group();
+  private readonly previewMainOutlineRing: T.Mesh;
+  private readonly previewMainOutlineMat: T.MeshBasicMaterial;
   private readonly previewMainRing: T.Mesh;
   private readonly previewMainRingMat: T.MeshBasicMaterial;
   private readonly previewPillar: T.Mesh;
@@ -1329,9 +1354,9 @@ export class LudoBoard3DScene {
   private readonly previewBeacon: T.Mesh;
   private readonly previewBeaconMat: T.MeshBasicMaterial;
   private readonly previewStepRings: T.Mesh[] = [];
-  private readonly previewStepRingMats: T.MeshBasicMaterial[] = [];
   private readonly previewBumpRings: T.Mesh[] = [];
   private readonly previewBumpRingMats: T.MeshBasicMaterial[] = [];
+  private readonly previewBumpOutlineMats: T.MeshBasicMaterial[] = [];
   private readonly previewArcOrbs: T.Mesh[] = [];
   private readonly previewArcOrbMat: T.MeshBasicMaterial;
   private previewVisible = false;
@@ -1340,6 +1365,7 @@ export class LudoBoard3DScene {
   // Shortcut flight light-trail orbs & bump impact flashes (pre-allocated pools)
   private readonly trailOrbs: T.Mesh[] = [];
   private readonly trailOrbMats: T.MeshBasicMaterial[] = [];
+  private readonly trailOrbOutlineMats: T.MeshBasicMaterial[] = [];
   private readonly impactFlashes: ImpactFlash[] = [];
 
   // Viewport & lifecycle state
@@ -1507,13 +1533,19 @@ export class LudoBoard3DScene {
     const diceParts = this.buildDice();
     this.diceShadow = diceParts.shadow;
     this.diceHitMesh = diceParts.hitMesh;
+    this.diceHaloOutlineRing = diceParts.haloOutlineRing;
+    this.diceHaloOutlineMat = diceParts.haloOutlineMat;
     this.diceHaloRing = diceParts.haloRing;
     this.diceHaloMat = diceParts.haloMat;
+    this.dicePulseOutlineRing = diceParts.pulseOutlineRing;
+    this.dicePulseOutlineMat = diceParts.pulseOutlineMat;
     this.dicePulseRing = diceParts.pulseRing;
     this.dicePulseMat = diceParts.pulseMat;
 
     // 7. Build 3D landing preview markers, trail orbs & impact flashes
     const previewParts = this.buildPreviewMarkers();
+    this.previewMainOutlineRing = previewParts.mainOutlineRing;
+    this.previewMainOutlineMat = previewParts.mainOutlineMat;
     this.previewMainRing = previewParts.mainRing;
     this.previewMainRingMat = previewParts.mainRingMat;
     this.previewPillar = previewParts.pillar;
@@ -1643,12 +1675,13 @@ export class LudoBoard3DScene {
         slot.selectable = false;
         slot.hovered = false;
         slot.root.visible = false;
-        slot.selectRing.visible = false;
+        this.setSlotSelectionVisible(slot, false);
       }
       this.selectableHitTargets.length = 0;
       this.previewGroup.visible = false;
       this.previewVisible = false;
       this.diceIdleActive = false;
+      this.diceHaloOutlineRing.visible = false;
       this.diceHaloRing.visible = false;
       this.needsRender = true;
       return;
@@ -1667,8 +1700,10 @@ export class LudoBoard3DScene {
       this.applyDiceRestTransform(this.lastDiceFace);
       if (this.diceIdleActive) {
         this.diceHaloMat.color.setHex(TEAM_PALETTES[activeColor].glow);
+        this.diceHaloOutlineRing.visible = true;
         this.diceHaloRing.visible = true;
       } else {
+        this.diceHaloOutlineRing.visible = false;
         this.diceHaloRing.visible = false;
       }
     }
@@ -1713,7 +1748,9 @@ export class LudoBoard3DScene {
     this.diceAnim.impactFired = false;
 
     this.diceIdleActive = false;
+    this.diceHaloOutlineRing.visible = false;
     this.diceHaloRing.visible = false;
+    this.dicePulseOutlineRing.visible = false;
     this.dicePulseRing.visible = false;
     this.dicePulseStartMs = -1;
 
@@ -1890,15 +1927,18 @@ export class LudoBoard3DScene {
     this.moveAnim.pendingBumps = pendingBumps;
     this.moveAnim.activeBumps = [];
 
-    // Hide landing preview and selection rings while flying
+    // Hide landing preview and all selection indicators while flying
     this.previewGroup.visible = false;
     this.previewVisible = false;
     this.hideTrailOrbs();
+    for (let k = 0; k < this.planeSlots.length; k++) {
+      this.setSlotSelectionVisible(this.planeSlots[k], false);
+    }
 
     // Immediately position plane at segment 0 start
     const first = segments[0];
     slot.root.visible = true;
-    slot.selectRing.visible = false;
+    this.setSlotSelectionVisible(slot, false);
     slot.root.position.set(first.fromX, first.fromY, first.fromZ);
     slot.body.position.y = 0;
     slot.body.scale.setScalar(1);
@@ -1931,14 +1971,19 @@ export class LudoBoard3DScene {
       const elapsed = Math.max(0, now - this.dicePulseStartMs);
       const dur = 480;
       if (elapsed >= dur) {
+        this.dicePulseOutlineRing.visible = false;
         this.dicePulseRing.visible = false;
         this.dicePulseStartMs = -1;
       } else {
         const t = elapsed / dur;
         const eased = 1 - (1 - t) * (1 - t);
+        const pulseScale = 0.85 + eased * 1.45;
+        this.dicePulseOutlineRing.visible = true;
+        this.dicePulseOutlineRing.scale.setScalar(pulseScale);
+        this.dicePulseOutlineMat.opacity = 0.88 * (1 - t);
         this.dicePulseRing.visible = true;
-        this.dicePulseRing.scale.setScalar(0.85 + eased * 1.45);
-        this.dicePulseMat.opacity = 0.85 * (1 - t);
+        this.dicePulseRing.scale.setScalar(pulseScale);
+        this.dicePulseMat.opacity = 0.94 * (1 - t);
       }
       changed = true;
     }
@@ -1961,7 +2006,8 @@ export class LudoBoard3DScene {
         const t = elapsed / f.durationMs;
         const eased = 1 - (1 - t) * (1 - t);
         f.mesh.scale.setScalar(0.6 + eased * 1.35);
-        f.mat.opacity = 0.92 * (1 - t);
+        f.mat.opacity = 0.96 * (1 - t);
+        f.outlineMat.opacity = 0.90 * (1 - t);
       }
       changed = true;
     }
@@ -2122,8 +2168,14 @@ export class LudoBoard3DScene {
 
     this.planeSlots.length = 0;
     this.selectableHitTargets.length = 0;
+    this.previewStepRings.length = 0;
+    this.previewBumpRings.length = 0;
+    this.previewBumpRingMats.length = 0;
+    this.previewBumpOutlineMats.length = 0;
+    this.previewArcOrbs.length = 0;
     this.trailOrbs.length = 0;
     this.trailOrbMats.length = 0;
+    this.trailOrbOutlineMats.length = 0;
     this.impactFlashes.length = 0;
     this.scene.clear();
   }
@@ -2512,7 +2564,9 @@ export class LudoBoard3DScene {
     const shadowGeo = this.trackGeo(new T.PlaneGeometry(0.68, 0.68));
     shadowGeo.rotateX(-Math.PI * 0.5);
     const hitGeo = this.trackGeo(new T.CylinderGeometry(0.50, 0.50, 0.86, 14));
-    const selectRingGeo = this.trackGeo(new T.RingGeometry(0.32, 0.44, 32));
+    const selectOutlineGeo = this.trackGeo(new T.RingGeometry(0.29, 0.475, 32));
+    selectOutlineGeo.rotateX(-Math.PI * 0.5);
+    const selectRingGeo = this.trackGeo(new T.RingGeometry(0.32, 0.445, 32));
     selectRingGeo.rotateX(-Math.PI * 0.5);
 
     const whiteStripeMat = this.trackMat(
@@ -2558,20 +2612,35 @@ export class LudoBoard3DScene {
         shadow.position.y = 0.008;
         root.add(shadow);
 
-        const selectRingMat = this.trackMat(
+        const selectOutlineMat = this.trackMat(
           new T.MeshBasicMaterial({
-            color: 0xffdf5e,
+            color: INDICATOR_OUTLINE_COLOR,
             transparent: true,
             opacity: 0.88,
-            blending: T.AdditiveBlending,
+            blending: T.NormalBlending,
+            depthWrite: false,
+          }),
+        );
+        const selectOutlineRing = new T.Mesh(selectOutlineGeo, selectOutlineMat);
+        selectOutlineRing.position.y = 0.015;
+        selectOutlineRing.visible = false;
+        selectOutlineRing.renderOrder = 3;
+        root.add(selectOutlineRing);
+
+        const selectRingMat = this.trackMat(
+          new T.MeshBasicMaterial({
+            color: SELECT_RING_NORMAL_COLOR,
+            transparent: true,
+            opacity: 0.92,
+            blending: T.NormalBlending,
             depthWrite: false,
             toneMapped: false,
           }),
         );
         const selectRing = new T.Mesh(selectRingGeo, selectRingMat);
-        selectRing.position.y = 0.016;
+        selectRing.position.y = 0.018;
         selectRing.visible = false;
-        selectRing.renderOrder = 3;
+        selectRing.renderOrder = 4;
         root.add(selectRing);
 
         const body = new T.Group();
@@ -2658,6 +2727,8 @@ export class LudoBoard3DScene {
           propeller,
           shadow,
           hitMesh,
+          selectOutlineRing,
+          selectOutlineMat,
           selectRing,
           selectRingMat,
           restX: boardToWorldX(hangarPt.x),
@@ -2676,8 +2747,12 @@ export class LudoBoard3DScene {
   private buildDice(): {
     shadow: T.Mesh;
     hitMesh: T.Mesh;
+    haloOutlineRing: T.Mesh;
+    haloOutlineMat: T.MeshBasicMaterial;
     haloRing: T.Mesh;
     haloMat: T.MeshBasicMaterial;
+    pulseOutlineRing: T.Mesh;
+    pulseOutlineMat: T.MeshBasicMaterial;
     pulseRing: T.Mesh;
     pulseMat: T.MeshBasicMaterial;
   } {
@@ -2728,48 +2803,95 @@ export class LudoBoard3DScene {
     shadow.position.set(0, CENTER_RING_TOP_Y + 0.008, 0);
     this.scene.add(shadow);
 
-    // Idle clickable dice glow halo
+    // Idle clickable dice halo with crisp black outline backing
+    const haloOutlineGeo = this.trackGeo(new T.RingGeometry(0.385, 0.615, 36));
+    haloOutlineGeo.rotateX(-Math.PI * 0.5);
+    const haloOutlineMat = this.trackMat(
+      new T.MeshBasicMaterial({
+        color: INDICATOR_OUTLINE_COLOR,
+        transparent: true,
+        opacity: 0.88,
+        blending: T.NormalBlending,
+        depthWrite: false,
+      }),
+    );
+    const haloOutlineRing = new T.Mesh(haloOutlineGeo, haloOutlineMat);
+    haloOutlineRing.position.set(0, CENTER_RING_TOP_Y + 0.012, 0);
+    haloOutlineRing.visible = false;
+    haloOutlineRing.renderOrder = 2;
+    this.scene.add(haloOutlineRing);
+
     const haloGeo = this.trackGeo(new T.RingGeometry(0.42, 0.58, 36));
     haloGeo.rotateX(-Math.PI * 0.5);
     const haloMat = this.trackMat(
       new T.MeshBasicMaterial({
-        color: 0xffe066,
+        color: TEAM_PALETTES[0].glow,
         transparent: true,
-        opacity: 0.65,
-        blending: T.AdditiveBlending,
+        opacity: 0.92,
+        blending: T.NormalBlending,
         depthWrite: false,
         toneMapped: false,
       }),
     );
     const haloRing = new T.Mesh(haloGeo, haloMat);
-    haloRing.position.set(0, CENTER_RING_TOP_Y + 0.014, 0);
+    haloRing.position.set(0, CENTER_RING_TOP_Y + 0.015, 0);
     haloRing.visible = false;
     haloRing.renderOrder = 3;
     this.scene.add(haloRing);
 
-    // Touchdown expanding pulse ring
+    // Touchdown expanding pulse ring with black outline backing
+    const pulseOutlineGeo = this.trackGeo(new T.RingGeometry(0.365, 0.575, 36));
+    pulseOutlineGeo.rotateX(-Math.PI * 0.5);
+    const pulseOutlineMat = this.trackMat(
+      new T.MeshBasicMaterial({
+        color: INDICATOR_OUTLINE_COLOR,
+        transparent: true,
+        opacity: 0,
+        blending: T.NormalBlending,
+        depthWrite: false,
+      }),
+    );
+    const pulseOutlineRing = new T.Mesh(pulseOutlineGeo, pulseOutlineMat);
+    pulseOutlineRing.position.set(0, CENTER_RING_TOP_Y + 0.017, 0);
+    pulseOutlineRing.visible = false;
+    pulseOutlineRing.renderOrder = 3;
+    this.scene.add(pulseOutlineRing);
+
     const pulseGeo = this.trackGeo(new T.RingGeometry(0.40, 0.54, 36));
     pulseGeo.rotateX(-Math.PI * 0.5);
     const pulseMat = this.trackMat(
       new T.MeshBasicMaterial({
-        color: 0xfff0a0,
+        color: DICE_PULSE_RING_COLOR,
         transparent: true,
         opacity: 0,
-        blending: T.AdditiveBlending,
+        blending: T.NormalBlending,
         depthWrite: false,
         toneMapped: false,
       }),
     );
     const pulseRing = new T.Mesh(pulseGeo, pulseMat);
-    pulseRing.position.set(0, CENTER_RING_TOP_Y + 0.018, 0);
+    pulseRing.position.set(0, CENTER_RING_TOP_Y + 0.020, 0);
     pulseRing.visible = false;
     pulseRing.renderOrder = 4;
     this.scene.add(pulseRing);
 
-    return { shadow, hitMesh, haloRing, haloMat, pulseRing, pulseMat };
+    return {
+      shadow,
+      hitMesh,
+      haloOutlineRing,
+      haloOutlineMat,
+      haloRing,
+      haloMat,
+      pulseOutlineRing,
+      pulseOutlineMat,
+      pulseRing,
+      pulseMat,
+    };
   }
 
   private buildPreviewMarkers(): {
+    mainOutlineRing: T.Mesh;
+    mainOutlineMat: T.MeshBasicMaterial;
     mainRing: T.Mesh;
     mainRingMat: T.MeshBasicMaterial;
     pillar: T.Mesh;
@@ -2781,14 +2903,28 @@ export class LudoBoard3DScene {
     this.previewGroup.visible = false;
     this.scene.add(this.previewGroup);
 
+    const mainOutlineGeo = this.trackGeo(new T.RingGeometry(0.24, 0.48, 32));
+    mainOutlineGeo.rotateX(-Math.PI * 0.5);
+    const mainOutlineMat = this.trackMat(
+      new T.MeshBasicMaterial({
+        color: INDICATOR_OUTLINE_COLOR,
+        transparent: true,
+        opacity: 0.92,
+        blending: T.NormalBlending,
+        depthWrite: false,
+      }),
+    );
+    const mainOutlineRing = new T.Mesh(mainOutlineGeo, mainOutlineMat);
+    mainOutlineRing.renderOrder = 4;
+
     const mainRingGeo = this.trackGeo(new T.RingGeometry(0.28, 0.44, 32));
     mainRingGeo.rotateX(-Math.PI * 0.5);
     const mainRingMat = this.trackMat(
       new T.MeshBasicMaterial({
-        color: 0xffe46b,
+        color: PREVIEW_MAIN_RING_COLOR,
         transparent: true,
-        opacity: 0.92,
-        blending: T.AdditiveBlending,
+        opacity: 0.96,
+        blending: T.NormalBlending,
         depthWrite: false,
         toneMapped: false,
       }),
@@ -2799,64 +2935,92 @@ export class LudoBoard3DScene {
     const pillarGeo = this.trackGeo(new T.CylinderGeometry(0.22, 0.34, 1.35, 24, 1, true));
     const pillarMat = this.trackMat(
       new T.MeshBasicMaterial({
-        color: 0xffe46b,
+        color: PREVIEW_PILLAR_COLOR,
         transparent: true,
-        opacity: 0.24,
+        opacity: 0.30,
         side: T.DoubleSide,
-        blending: T.AdditiveBlending,
+        blending: T.NormalBlending,
         depthWrite: false,
         toneMapped: false,
       }),
     );
     const pillar = new T.Mesh(pillarGeo, pillarMat);
-    pillar.renderOrder = 5;
+    pillar.renderOrder = 6;
 
     const beaconGeo = this.trackGeo(new T.OctahedronGeometry(0.16, 0));
     const beaconMat = this.trackMat(
       new T.MeshBasicMaterial({
-        color: 0xfff3b0,
-        transparent: true,
-        opacity: 0.92,
+        color: PREVIEW_BEACON_COLOR,
+        opacity: 1.0,
+        blending: T.NormalBlending,
         toneMapped: false,
       }),
     );
     const beacon = new T.Mesh(beaconGeo, beaconMat);
     beacon.renderOrder = 6;
 
-    this.previewGroup.add(mainRing, pillar, beacon);
+    const beaconOutlineMat = this.trackMat(
+      new T.MeshBasicMaterial({
+        color: INDICATOR_OUTLINE_COLOR,
+        side: T.BackSide,
+        blending: T.NormalBlending,
+      }),
+    );
+    const previewBeaconOutline = new T.Mesh(beaconGeo, beaconOutlineMat);
+    previewBeaconOutline.scale.setScalar(1.16);
+    previewBeaconOutline.renderOrder = 6;
+    beacon.add(previewBeaconOutline);
 
-    // 2 intermediate step rings (e.g. jump source / shortcut takeoff)
+    this.previewGroup.add(mainOutlineRing, mainRing, pillar, beacon);
+
+    // 2 intermediate step rings (e.g. jump source / shortcut takeoff) with black outline backing
+    const stepOutlineGeo = this.trackGeo(new T.RingGeometry(0.20, 0.40, 28));
+    stepOutlineGeo.rotateX(-Math.PI * 0.5);
+    const stepOutlineMat = this.trackMat(
+      new T.MeshBasicMaterial({
+        color: INDICATOR_OUTLINE_COLOR,
+        transparent: true,
+        opacity: 0.90,
+        blending: T.NormalBlending,
+        depthWrite: false,
+      }),
+    );
     const stepRingGeo = this.trackGeo(new T.RingGeometry(0.24, 0.36, 28));
     stepRingGeo.rotateX(-Math.PI * 0.5);
+    const stepRingMat = this.trackMat(
+      new T.MeshBasicMaterial({
+        color: PREVIEW_STEP_RING_COLOR,
+        transparent: true,
+        opacity: 0.95,
+        blending: T.NormalBlending,
+        depthWrite: false,
+        toneMapped: false,
+      }),
+    );
     for (let i = 0; i < 2; i++) {
-      const mat = this.trackMat(
-        new T.MeshBasicMaterial({
-          color: 0x7be0ff,
-          transparent: true,
-          opacity: 0.72,
-          blending: T.AdditiveBlending,
-          depthWrite: false,
-          toneMapped: false,
-        }),
-      );
-      const mesh = new T.Mesh(stepRingGeo, mat);
+      const mesh = new T.Mesh(stepRingGeo, stepRingMat);
       mesh.visible = false;
       mesh.renderOrder = 4;
+      const outline = new T.Mesh(stepOutlineGeo, stepOutlineMat);
+      outline.position.y = -0.003;
+      outline.renderOrder = 3;
+      mesh.add(outline);
       this.previewStepRings.push(mesh);
-      this.previewStepRingMats.push(mat);
       this.previewGroup.add(mesh);
     }
 
-    // 4 crimson bump-target warning rings
+    // 4 high-contrast crimson bump-target warning rings with black outline backing
+    const bumpOutlineGeo = this.trackGeo(new T.RingGeometry(0.26, 0.50, 32));
+    bumpOutlineGeo.rotateX(-Math.PI * 0.5);
     const bumpRingGeo = this.trackGeo(new T.RingGeometry(0.30, 0.46, 32));
     bumpRingGeo.rotateX(-Math.PI * 0.5);
     for (let i = 0; i < BUMP_RING_POOL_SIZE; i++) {
       const mat = this.trackMat(
         new T.MeshBasicMaterial({
-          color: 0xff3b3b,
+          color: PREVIEW_BUMP_RING_COLOR,
           transparent: true,
-          opacity: 0.92,
-          blending: T.AdditiveBlending,
+          opacity: 0.96,
+          blending: T.NormalBlending,
           depthWrite: false,
           toneMapped: false,
         }),
@@ -2864,66 +3028,125 @@ export class LudoBoard3DScene {
       const mesh = new T.Mesh(bumpRingGeo, mat);
       mesh.visible = false;
       mesh.renderOrder = 6;
+
+      const outlineMat = this.trackMat(
+        new T.MeshBasicMaterial({
+          color: INDICATOR_OUTLINE_COLOR,
+          transparent: true,
+          opacity: 0.92,
+          blending: T.NormalBlending,
+          depthWrite: false,
+        }),
+      );
+      const outline = new T.Mesh(bumpOutlineGeo, outlineMat);
+      outline.position.y = -0.003;
+      outline.renderOrder = 5;
+      mesh.add(outline);
+
       this.previewBumpRings.push(mesh);
       this.previewBumpRingMats.push(mat);
+      this.previewBumpOutlineMats.push(outlineMat);
       this.previewGroup.add(mesh);
     }
 
-    // 12 preview arc orbs tracing jump/shortcut trajectory
+    // 12 preview arc orbs tracing jump/shortcut trajectory with BackSide black outline shell
     const orbGeo = this.trackGeo(new T.SphereGeometry(0.085, 10, 8));
     const arcOrbMat = this.trackMat(
       new T.MeshBasicMaterial({
-        color: 0xffe46b,
+        color: PREVIEW_ARC_ORB_COLOR,
         transparent: true,
-        opacity: 0.85,
-        blending: T.AdditiveBlending,
-        depthWrite: false,
+        opacity: 0.98,
+        blending: T.NormalBlending,
+        depthWrite: true,
         toneMapped: false,
+      }),
+    );
+    const arcOrbOutlineMat = this.trackMat(
+      new T.MeshBasicMaterial({
+        color: INDICATOR_OUTLINE_COLOR,
+        side: T.BackSide,
+        transparent: true,
+        opacity: 0.95,
+        blending: T.NormalBlending,
+        depthWrite: false,
       }),
     );
     for (let i = 0; i < PREVIEW_ARC_ORB_COUNT; i++) {
       const orb = new T.Mesh(orbGeo, arcOrbMat);
       orb.visible = false;
       orb.renderOrder = 5;
+      const orbOutline = new T.Mesh(orbGeo, arcOrbOutlineMat);
+      orbOutline.scale.setScalar(1.28);
+      orbOutline.renderOrder = 6;
+      orb.add(orbOutline);
       this.previewArcOrbs.push(orb);
       this.previewGroup.add(orb);
     }
 
-    return { mainRing, mainRingMat, pillar, pillarMat, beacon, beaconMat, arcOrbMat };
+    return {
+      mainOutlineRing,
+      mainOutlineMat,
+      mainRing,
+      mainRingMat,
+      pillar,
+      pillarMat,
+      beacon,
+      beaconMat,
+      arcOrbMat,
+    };
   }
 
   private buildEffectPools(): void {
-    // Shortcut light-trail orbs
+    // Shortcut light-trail orbs with crisp black BackSide outline shell
     const orbGeo = this.trackGeo(new T.SphereGeometry(0.11, 10, 8));
     for (let i = 0; i < TRAIL_ORB_COUNT; i++) {
       const mat = this.trackMat(
         new T.MeshBasicMaterial({
-          color: 0xfff0a0,
+          color: TRAIL_ORB_COLOR,
           transparent: true,
           opacity: 0,
-          blending: T.AdditiveBlending,
-          depthWrite: false,
+          blending: T.NormalBlending,
+          depthWrite: true,
           toneMapped: false,
         }),
       );
       const orb = new T.Mesh(orbGeo, mat);
       orb.visible = false;
       orb.renderOrder = 6;
+
+      const outlineMat = this.trackMat(
+        new T.MeshBasicMaterial({
+          color: INDICATOR_OUTLINE_COLOR,
+          side: T.BackSide,
+          transparent: true,
+          opacity: 0,
+          blending: T.NormalBlending,
+          depthWrite: false,
+        }),
+      );
+      const outline = new T.Mesh(orbGeo, outlineMat);
+      outline.scale.setScalar(1.24);
+      outline.renderOrder = 7;
+      orb.add(outline);
+
       this.trailOrbs.push(orb);
       this.trailOrbMats.push(mat);
+      this.trailOrbOutlineMats.push(outlineMat);
       this.scene.add(orb);
     }
 
-    // Bump impact crimson flash rings
+    // Bump impact crimson flash rings with black outline backing
+    const flashOutlineGeo = this.trackGeo(new T.RingGeometry(0.20, 0.48, 28));
+    flashOutlineGeo.rotateX(-Math.PI * 0.5);
     const flashGeo = this.trackGeo(new T.RingGeometry(0.24, 0.44, 28));
     flashGeo.rotateX(-Math.PI * 0.5);
     for (let i = 0; i < BUMP_RING_POOL_SIZE; i++) {
       const mat = this.trackMat(
         new T.MeshBasicMaterial({
-          color: 0xff4040,
+          color: IMPACT_FLASH_COLOR,
           transparent: true,
           opacity: 0,
-          blending: T.AdditiveBlending,
+          blending: T.NormalBlending,
           depthWrite: false,
           toneMapped: false,
         }),
@@ -2931,10 +3154,26 @@ export class LudoBoard3DScene {
       const mesh = new T.Mesh(flashGeo, mat);
       mesh.visible = false;
       mesh.renderOrder = 7;
+
+      const outlineMat = this.trackMat(
+        new T.MeshBasicMaterial({
+          color: INDICATOR_OUTLINE_COLOR,
+          transparent: true,
+          opacity: 0,
+          blending: T.NormalBlending,
+          depthWrite: false,
+        }),
+      );
+      const outline = new T.Mesh(flashOutlineGeo, outlineMat);
+      outline.position.y = -0.003;
+      outline.renderOrder = 6;
+      mesh.add(outline);
+
       this.scene.add(mesh);
       this.impactFlashes.push({
         mesh,
         mat,
+        outlineMat,
         active: false,
         startMs: 0,
         durationMs: 420,
@@ -2943,6 +3182,17 @@ export class LudoBoard3DScene {
   }
 
   // ── Snapshot synchronization ───────────────────────────────────────────────
+
+  private setSlotSelectionVisible(slot: PlaneSlot, visible: boolean): void {
+    slot.selectOutlineRing.visible = visible;
+    slot.selectRing.visible = visible;
+  }
+
+  private applySlotSelectionColors(slot: PlaneSlot): void {
+    slot.selectRingMat.color.setHex(
+      slot.hovered ? SELECT_RING_HOVER_COLOR : SELECT_RING_NORMAL_COLOR,
+    );
+  }
 
   private isSlotControlledByMoveAnim(slotKey: number): boolean {
     if (!this.moveAnim.active) return false;
@@ -3047,11 +3297,14 @@ export class LudoBoard3DScene {
     // Commit transforms for all slots not currently driven by moveAnim
     for (let k = 0; k < this.planeSlots.length; k++) {
       const slot = this.planeSlots[k];
-      if (this.isSlotControlledByMoveAnim(k)) continue;
+      if (this.isSlotControlledByMoveAnim(k)) {
+        this.setSlotSelectionVisible(slot, false);
+        continue;
+      }
 
       slot.root.visible = slot.visible;
       if (!slot.visible) {
-        slot.selectRing.visible = false;
+        this.setSlotSelectionVisible(slot, false);
         continue;
       }
 
@@ -3061,8 +3314,10 @@ export class LudoBoard3DScene {
       const scale = slot.hovered ? Math.max(1.12, slot.restScale * 1.18) : slot.restScale;
       slot.body.scale.setScalar(scale);
       slot.shadow.scale.setScalar(slot.hovered ? 0.84 : slot.restScale);
-      slot.selectRing.visible = slot.selectable;
-      slot.selectRingMat.color.setHex(slot.hovered ? 0xfff4a3 : 0xffd54a);
+      this.setSlotSelectionVisible(slot, slot.selectable);
+      if (slot.selectable) {
+        this.applySlotSelectionColors(slot);
+      }
     }
   }
 
@@ -3086,19 +3341,19 @@ export class LudoBoard3DScene {
     }
 
     const activeColor = seatColorFor(this.snapshot, this.activeSeat);
-    const pal = TEAM_PALETTES[activeColor];
     const finalPt = pieceBoardWorldXZ(activeColor, move.pieceId, move.finalStep);
     const fx = boardToWorldX(finalPt.x);
     const fy = surfaceYForStep(move.finalStep);
     const fz = boardToWorldZ(finalPt.z);
 
     this.previewTargetY = fy;
+    this.previewMainOutlineRing.position.set(fx, fy + 0.021, fz);
     this.previewMainRing.position.set(fx, fy + 0.024, fz);
-    this.previewMainRingMat.color.setHex(pal.glow);
+    this.previewMainRingMat.color.setHex(PREVIEW_MAIN_RING_COLOR);
     this.previewPillar.position.set(fx, fy + 0.68, fz);
-    this.previewPillarMat.color.setHex(pal.glow);
+    this.previewPillarMat.color.setHex(PREVIEW_PILLAR_COLOR);
     this.previewBeacon.position.set(fx, fy + 1.18, fz);
-    this.previewBeaconMat.color.setHex(0xfff4b0);
+    this.previewBeaconMat.color.setHex(PREVIEW_BEACON_COLOR);
 
     // Hide optional intermediate rings & arc orbs first
     for (const r of this.previewStepRings) r.visible = false;
@@ -3145,7 +3400,7 @@ export class LudoBoard3DScene {
         arcFromStep === LUDO_SHORTCUT_START_STEP &&
         arcToStep === LUDO_SHORTCUT_END_STEP;
       const peak = isShortcut || move.shortcutToStep !== undefined ? 2.15 : 1.25;
-      this.previewArcOrbMat.color.setHex(pal.glow);
+      this.previewArcOrbMat.color.setHex(PREVIEW_ARC_ORB_COLOR);
 
       for (let i = 0; i < PREVIEW_ARC_ORB_COUNT; i++) {
         const u = (i + 1) / (PREVIEW_ARC_ORB_COUNT + 1);
@@ -3238,8 +3493,10 @@ export class LudoBoard3DScene {
     if (!anim.impactFired && t >= 0.80) {
       anim.impactFired = true;
       this.dicePulseStartMs = now;
-      this.dicePulseMat.color.setHex(TEAM_PALETTES[anim.colorIndex].glow);
-      this.dicePulseRing.position.set(0, CENTER_RING_TOP_Y + 0.018, 0);
+      this.dicePulseMat.color.setHex(DICE_PULSE_RING_COLOR);
+      this.dicePulseOutlineRing.position.set(0, CENTER_RING_TOP_Y + 0.017, 0);
+      this.dicePulseOutlineRing.visible = true;
+      this.dicePulseRing.position.set(0, CENTER_RING_TOP_Y + 0.020, 0);
       this.dicePulseRing.visible = true;
     }
 
@@ -3321,7 +3578,7 @@ export class LudoBoard3DScene {
         roll = Math.sin(segT * Math.PI * 2) * 0.34;
         showShortcutTrail = segT > 0.03 && segT < 0.97;
         if (showShortcutTrail) {
-          this.updateShortcutTrail(activeSeg, segT, anim.colorIndex);
+          this.updateShortcutTrail(activeSeg, segT);
         }
       } else if (activeSeg.kind === 'arrival') {
         const spiralRadius = (1 - segT) * 0.44 * Math.sin(segT * Math.PI);
@@ -3334,6 +3591,7 @@ export class LudoBoard3DScene {
       }
 
       slot.root.visible = true;
+      this.setSlotSelectionVisible(slot, false);
       slot.root.position.set(px, baseY, pz);
       slot.body.position.y = arc;
       slot.body.rotation.set(pitch, yaw, roll);
@@ -3358,7 +3616,7 @@ export class LudoBoard3DScene {
       const bArc = 4 * bt * (1 - bt) * 2.65;
 
       vSlot.root.visible = true;
-      vSlot.selectRing.visible = false;
+      this.setSlotSelectionVisible(vSlot, false);
       vSlot.root.position.set(bx, by, bz);
       vSlot.body.position.y = bArc;
       vSlot.body.rotation.set(
@@ -3382,14 +3640,14 @@ export class LudoBoard3DScene {
     }
   }
 
-  private updateShortcutTrail(seg: MoveSegment, segT: number, colorIndex: LudoColorIndex): void {
-    const glowHex = TEAM_PALETTES[colorIndex].glow;
+  private updateShortcutTrail(seg: MoveSegment, segT: number): void {
     const dx = seg.toX - seg.fromX;
     const dz = seg.toZ - seg.fromZ;
     for (let i = 0; i < TRAIL_ORB_COUNT; i++) {
       const lagT = segT - (i + 1) * 0.042;
       const orb = this.trailOrbs[i];
       const mat = this.trailOrbMats[i];
+      const outlineMat = this.trailOrbOutlineMats[i];
       if (lagT <= 0.01) {
         orb.visible = false;
         continue;
@@ -3402,8 +3660,9 @@ export class LudoBoard3DScene {
       orb.visible = true;
       orb.position.set(lx, ly, lz);
       orb.scale.setScalar(0.55 + fade * 0.75);
-      mat.color.setHex(glowHex);
-      mat.opacity = 0.72 * fade;
+      mat.color.setHex(TRAIL_ORB_COLOR);
+      mat.opacity = 0.94 * fade;
+      outlineMat.opacity = 0.90 * fade;
     }
   }
 
@@ -3422,7 +3681,8 @@ export class LudoBoard3DScene {
         f.mesh.visible = true;
         f.mesh.position.set(x, y, z);
         f.mesh.scale.setScalar(0.6);
-        f.mat.opacity = 0.92;
+        f.mat.opacity = 0.96;
+        f.outlineMat.opacity = 0.90;
         return;
       }
     }
@@ -3432,19 +3692,34 @@ export class LudoBoard3DScene {
     const pulse = animated ? 0.5 + 0.5 * Math.sin(now * 0.0052) : 0.8;
     const fastPulse = animated ? 0.5 + 0.5 * Math.sin(now * 0.0085) : 0.8;
 
-    // 1. Clickable center die breathing halo
+    // 1. Clickable center die breathing halo with black outline backing
     if (this.diceIdleActive && !this.diceAnim.active) {
+      const s = 0.96 + 0.08 * pulse;
+      this.diceHaloOutlineRing.visible = true;
+      this.diceHaloOutlineRing.scale.setScalar(s);
+      this.diceHaloOutlineMat.opacity = 0.80 + 0.14 * pulse;
       this.diceHaloRing.visible = true;
       this.diceHaloMat.color.setHex(TEAM_PALETTES[this.diceIdleColor].glow);
-      this.diceHaloMat.opacity = 0.42 + 0.42 * pulse;
-      const s = 0.96 + 0.08 * pulse;
+      this.diceHaloMat.opacity = 0.84 + 0.14 * pulse;
       this.diceHaloRing.scale.setScalar(s);
     }
 
-    // 2. Selectable planes cheerful hover bob & pulsing gold ring
+    // 2. Selectable planes cheerful hover bob & synchronous breathing warm-gold ring with black outline
+    let breath = 1;
+    if (animated) {
+      const breathPhase =
+        (((now % SELECT_RING_BREATH_PERIOD_MS) + SELECT_RING_BREATH_PERIOD_MS) %
+          SELECT_RING_BREATH_PERIOD_MS) /
+        SELECT_RING_BREATH_PERIOD_MS;
+      breath = 0.5 - 0.5 * Math.cos(breathPhase * Math.PI * 2);
+    }
+
     for (let k = 0; k < this.planeSlots.length; k++) {
       const slot = this.planeSlots[k];
-      if (!slot.visible || !slot.selectable || this.isSlotControlledByMoveAnim(k)) continue;
+      if (!slot.visible || !slot.selectable || this.isSlotControlledByMoveAnim(k)) {
+        this.setSlotSelectionVisible(slot, false);
+        continue;
+      }
 
       const phase = now * 0.0055 + slot.pieceId * 1.1;
       const bob = animated ? 0.5 + 0.5 * Math.sin(phase) : 0.6;
@@ -3459,25 +3734,47 @@ export class LudoBoard3DScene {
         slot.propeller.rotation.z = (now * 0.018 + slot.pieceId) % (Math.PI * 2);
       }
 
-      slot.selectRing.visible = true;
-      slot.selectRingMat.opacity = (slot.hovered ? 0.72 : 0.48) + 0.40 * fastPulse;
-      const ringScale = (slot.hovered ? 1.10 : 0.96) + 0.10 * pulse;
-      slot.selectRing.scale.setScalar(ringScale);
+      const baseRingScale = Math.max(0.82, slot.restScale);
+      this.setSlotSelectionVisible(slot, true);
+      this.applySlotSelectionColors(slot);
+      if (slot.hovered) {
+        const hoverScale = baseRingScale * 1.08;
+        slot.selectOutlineRing.scale.setScalar(hoverScale);
+        slot.selectOutlineMat.opacity = 0.98;
+        slot.selectRing.scale.setScalar(hoverScale);
+        slot.selectRingMat.opacity = 1.0;
+      } else if (!animated) {
+        const staticScale = baseRingScale * 1.02;
+        slot.selectOutlineRing.scale.setScalar(staticScale);
+        slot.selectOutlineMat.opacity = 0.90;
+        slot.selectRing.scale.setScalar(staticScale);
+        slot.selectRingMat.opacity = 0.96;
+      } else {
+        const breathScale = baseRingScale * (0.96 + 0.08 * breath);
+        slot.selectOutlineRing.scale.setScalar(breathScale);
+        slot.selectOutlineMat.opacity = 0.06 + 0.88 * breath;
+        slot.selectRing.scale.setScalar(breathScale);
+        slot.selectRingMat.opacity = 0.08 + 0.92 * breath;
+      }
     }
 
     // 3. Landing preview beacon & bump rings pulse
     if (this.previewVisible) {
-      this.previewMainRingMat.opacity = 0.58 + 0.36 * fastPulse;
-      this.previewMainRing.scale.setScalar(0.92 + 0.14 * pulse);
-      this.previewPillarMat.opacity = 0.16 + 0.14 * pulse;
+      const mainScale = 0.92 + 0.14 * pulse;
+      this.previewMainOutlineRing.scale.setScalar(mainScale);
+      this.previewMainOutlineMat.opacity = 0.88 + 0.08 * fastPulse;
+      this.previewMainRing.scale.setScalar(mainScale);
+      this.previewMainRingMat.opacity = 0.92 + 0.08 * fastPulse;
+      this.previewPillarMat.opacity = 0.24 + 0.14 * pulse;
       this.previewBeacon.position.y = this.previewTargetY + 1.10 + 0.18 * pulse;
       if (animated) {
         this.previewBeacon.rotation.y = (now * 0.003) % (Math.PI * 2);
       }
       for (let i = 0; i < this.previewBumpRings.length; i++) {
         if (!this.previewBumpRings[i].visible) continue;
-        this.previewBumpRingMats[i].opacity = 0.56 + 0.40 * fastPulse;
-        this.previewBumpRings[i].scale.setScalar(0.95 + 0.16 * fastPulse);
+        this.previewBumpRingMats[i].opacity = 0.90 + 0.08 * fastPulse;
+        this.previewBumpOutlineMats[i].opacity = 0.86 + 0.08 * fastPulse;
+        this.previewBumpRings[i].scale.setScalar(0.95 + 0.14 * fastPulse);
       }
     }
   }

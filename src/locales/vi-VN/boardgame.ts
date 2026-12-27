@@ -63,7 +63,7 @@ export default {
     // 用途：棋盘操作区提示条：轮到玩家掷骰（宽 220px，13px 字）｜上限：全角 16／半角 30
     yourTurnRoll: 'Đến lượt bạn đổ xúc xắc',
     // 用途：棋盘操作区提示条：轮到玩家选择要移动的飞机（宽 220px，13px 字）｜上限：全角 16／半角 30
-    yourTurnMove: 'Chạm chọn máy bay muốn đi',
+    yourTurnMove: 'Mình nên đi máy bay nào nhỉ?',
     // 用途：棋盘操作区提示条：对手回合，{name} 为角色名（宽 220px，13px 字）｜上限：全角 16／半角 30
     aiTurn: 'Lượt của {name}',
     // 用途：棋盘底部掷骰主按钮（宽 96px，15px 字）｜上限：全角 6／半角 11
@@ -71,11 +71,11 @@ export default {
     // 用途：棋盘骰子结果提示，{n} 为 1–6 点数（宽 160px，13px 字）｜上限：全角 12／半角 22
     rolled: 'Đổ được {n} nút',
     // 用途：棋盘掷出 6 点获得连掷奖励提示（宽 220px，13px 字）｜上限：全角 16／半角 30
-    bonusRoll: 'Ra 6 nút, được đổ thêm lượt!',
+    bonusRoll: 'Ồ, 6 nút! Mình đổ thêm lượt nữa!',
     // 用途：棋盘连续三次掷出 6 点本回合作废提示（宽 220px，13px 字）｜上限：全角 16／半角 30
-    tripleSix: 'Ba lần 6 liên tiếp, hủy lượt',
+    tripleSix: 'Ôi, ba lần 6 liền, mình mất lượt rồi.',
     // 用途：棋盘无合法走步自动换手提示（宽 220px，13px 字）｜上限：全角 16／半角 30
-    noMove: 'Không có nước đi, chuyển lượt',
+    noMove: 'Mình không đi được, nhường lượt nhé.',
     // 用途：棋盘控制栏 1 倍速切换按钮（宽 48px，12px 字）｜上限：全角 4／半角 7
     speed1x: '1×',
     // 用途：棋盘控制栏 2 倍速切换按钮（宽 48px，12px 字）｜上限：全角 4／半角 7
