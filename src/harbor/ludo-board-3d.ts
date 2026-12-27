@@ -8,7 +8,6 @@ import {
   onGraphicsChange,
   type GraphicsProfile,
 } from '../platform/graphics.ts';
-import { mapPerformanceSession } from '../platform/graphics-detect.ts';
 import { loadTexture } from './asset-texture.ts';
 import {
   LUDO_BOARD_SPAN,
@@ -2357,30 +2356,7 @@ export class LudoBoard3DScene {
     r.shadowMap.enabled = false;
     r.setClearColor(this.clearColor, 1);
 
-    const session = mapPerformanceSession();
-    if (session) {
-      const info = r.info.render;
-      // With autoReset on, Three zeroes the counters itself when the render starts
-      const keep = r.info.autoReset ? 0 : 1;
-      const calls = info.calls * keep;
-      const triangles = info.triangles * keep;
-      const points = info.points * keep;
-      const lines = info.lines * keep;
-      const start = performance.now();
-      r.render(this.scene, this.camera);
-      const cpuMs = performance.now() - start;
-      if (session === mapPerformanceSession()) {
-        session.listener.frame(
-          cpuMs,
-          info.calls - calls,
-          info.triangles - triangles,
-          info.points - points,
-          info.lines - lines,
-        );
-      }
-    } else {
-      r.render(this.scene, this.camera);
-    }
+    r.render(this.scene, this.camera);
 
     r.toneMapping = prevToneMapping;
     r.toneMappingExposure = prevExposure;

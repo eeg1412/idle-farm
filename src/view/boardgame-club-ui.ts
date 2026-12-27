@@ -61,8 +61,6 @@ import {
 } from './entertainment-result-stage.ts';
 
 export type { BoardGameSfxKind } from '../platform/farm-audio.ts';
-// A direct link opens the club without the map module that normally provides the monitor.
-export { createPerformanceHud } from './performance-hud.ts';
 
 export type BoardGameClubViewport = {
   width: number;
@@ -90,8 +88,6 @@ export type BoardGameClubOptions = {
 };
 
 export type BoardGameClubController = {
-  /** Holds the performance monitor above the screen and below the dialogs. */
-  readonly hudLayer: Container;
   resize(viewport: BoardGameClubViewport): void;
   update(now: number, active: boolean): boolean;
   sync(world: any): void;
@@ -301,11 +297,6 @@ export function mountBoardGameClub(
   tableControlsLayer.label = 'boardgame-table-controls-layer';
   tableControlsLayer.visible = false;
   root.addChild(tableControlsLayer);
-
-  const hudLayer = new Container();
-  hudLayer.label = 'boardgame-hud-layer';
-  hudLayer.eventMode = 'none';
-  root.addChild(hudLayer);
 
   const overlayLayer = new Container();
   overlayLayer.label = 'boardgame-overlay-layer';
@@ -1515,7 +1506,7 @@ export function mountBoardGameClub(
     table3d.setState(snap, shownMoves, hovered, snap.turnSeat);
   }
 
-  // ── Persistent Table Controls (Speed & Auto-Play, never rebuilt per turn) ─
+  // ── Persistent Table Controls (Toolbar & Speed/Auto-Play, never rebuilt per turn) ─
 
   type PersistentTogglePill = {
     root: Container;
@@ -1535,10 +1526,332 @@ export function mountBoardGameClub(
     resetPointerState: () => void;
   };
 
+  type PersistentCanvasBtnParams = {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    radius: number;
+    kind: 'gold' | 'walnut' | 'crimson';
+    label?: string;
+    icon?: Texture;
+    iconSize?: number;
+    fontSize: number;
+    textColor: number;
+    disabled?: boolean;
+    withDisabled?: boolean;
+    hitPadLeft: number;
+    hitPadRight: number;
+    hitPadTop: number;
+    hitPadBottom: number;
+  };
+
+  type PersistentCanvasBtn = {
+    root: Container;
+    update: (params: PersistentCanvasBtnParams) => void;
+    resetPointerState: () => void;
+    disposeTextures: () => void;
+  };
+
   let speedControl: PersistentTogglePill | null = null;
   let autoControl: PersistentTogglePill | null = null;
+  let rulesControl: PersistentCanvasBtn | null = null;
+  let abandonControl: PersistentCanvasBtn | null = null;
+  let exitControl: PersistentCanvasBtn | null = null;
   let lastTableSeat0Bounds: { x: number; y: number; w: number; h: number } | null = null;
   let lastTableSeat3Bounds: { x: number; y: number; w: number; h: number } | null = null;
+
+  function computeTableToolbarLayout(metrics: {
+    W: number;
+    inset: BoardGameClubViewport['inset'];
+    isLandscape: boolean;
+    sc: (v: number) => number;
+    fs: (v: number) => number;
+  }): {
+    compactToolbar: boolean;
+    toolTopY: number;
+    toolBtnH: number;
+    toolRadius: number;
+    toolGap: number;
+    toolIconSz: number;
+    toolFont: number;
+    exitW: number;
+    abandonW: number;
+    rulesW: number;
+    exitX: number;
+    abandonX: number;
+    rulesX: number;
+    toolbarBottom: number;
+  } {
+    const { W, inset, isLandscape, sc, fs } = metrics;
+    const compactToolbar = W < 620;
+    const toolTopY = inset.top + (compactToolbar ? 6 : 8);
+    const toolRightX = W - inset.right - 8;
+    const toolBtnH = compactToolbar ? 36 : 34;
+    const toolRadius = compactToolbar ? 10 : Math.round(toolBtnH * 0.5);
+    const toolGap = compactToolbar ? 6 : 7;
+    const toolIconSz = compactToolbar ? 19 : 16;
+    const toolFont = isLandscape ? fs(12.5) : 12;
+
+    const exitW = compactToolbar ? 36 : Math.max(92, sc(98));
+    const abandonW = compactToolbar ? 36 : Math.max(70, sc(74));
+    const rulesW = compactToolbar ? 36 : Math.max(70, sc(74));
+
+    const exitX = toolRightX - exitW;
+    const abandonX = exitX - toolGap - abandonW;
+    const rulesX = abandonX - toolGap - rulesW;
+    const toolbarBottom = toolTopY + toolBtnH;
+
+    return {
+      compactToolbar,
+      toolTopY,
+      toolBtnH,
+      toolRadius,
+      toolGap,
+      toolIconSz,
+      toolFont,
+      exitW,
+      abandonW,
+      rulesW,
+      exitX,
+      abandonX,
+      rulesX,
+      toolbarBottom,
+    };
+  }
+
+  function createPersistentCanvasBtn(onTap: () => void): PersistentCanvasBtn {
+    const btnRoot = new Container();
+    btnRoot.eventMode = 'static';
+    btnRoot.cursor = 'pointer';
+
+    const bgSpr = new Sprite({ texture: Texture.EMPTY, roundPixels: true });
+    bgSpr.eventMode = 'none';
+    btnRoot.addChild(bgSpr);
+
+    const content = new Container();
+    content.eventMode = 'none';
+    btnRoot.addChild(content);
+
+    const iconSpr = new Sprite({ texture: Texture.EMPTY, roundPixels: true });
+    iconSpr.eventMode = 'none';
+    iconSpr.visible = false;
+    content.addChild(iconSpr);
+
+    const labelNode = makeText('', 12, BG_PALETTE.ivory, { bold: true });
+    labelNode.eventMode = 'none';
+    labelNode.visible = false;
+    content.addChild(labelNode);
+
+    let texBucket: Texture[] = [];
+    let textures: ButtonTexTriplet | null = null;
+    let curTexKey = '';
+    let curDisabled = false;
+    let curLabel: string | undefined = undefined;
+    let curFontSize = 12;
+    let curTextColor: number = BG_PALETTE.ivory;
+    let curFontFamily = '';
+    let hovered = false;
+    let pressed = false;
+
+    const syncVisual = (): void => {
+      if (btnRoot.destroyed || bgSpr.destroyed || !textures) return;
+      if (curDisabled) {
+        bgSpr.texture = textures.disabled ?? textures.normal;
+        content.y = 0;
+        content.alpha = 0.65;
+      } else {
+        bgSpr.texture = pressed ? textures.pressed : hovered ? textures.hover : textures.normal;
+        content.y = pressed ? 1.4 : 0;
+        content.alpha = 1;
+      }
+    };
+
+    btnRoot.on('pointerover', () => {
+      if (curDisabled) return;
+      if (!hovered) {
+        hovered = true;
+        syncVisual();
+        opts.markDirty();
+      }
+    });
+    btnRoot.on('pointerout', () => {
+      if (hovered || pressed) {
+        hovered = false;
+        pressed = false;
+        syncVisual();
+        opts.markDirty();
+      }
+    });
+    btnRoot.on('pointerdown', (ev: FederatedPointerEvent) => {
+      if (curDisabled) return;
+      ev.stopPropagation();
+      if (!pressed) {
+        pressed = true;
+        syncVisual();
+        opts.markDirty();
+      }
+    });
+    btnRoot.on('pointerup', () => {
+      if (pressed) {
+        pressed = false;
+        syncVisual();
+        opts.markDirty();
+      }
+    });
+    btnRoot.on('pointerupoutside', () => {
+      if (pressed || hovered) {
+        pressed = false;
+        hovered = false;
+        syncVisual();
+        opts.markDirty();
+      }
+    });
+    btnRoot.on('pointertap', (ev: FederatedPointerEvent) => {
+      if (curDisabled) return;
+      ev.stopPropagation();
+      if (pressed) {
+        pressed = false;
+        syncVisual();
+        opts.markDirty();
+      }
+      onTap();
+    });
+
+    return {
+      root: btnRoot,
+      update(params) {
+        if (btnRoot.destroyed || bgSpr.destroyed || iconSpr.destroyed || labelNode.destroyed) {
+          return;
+        }
+        btnRoot.position.set(params.x, params.y);
+
+        const nextDisabled = Boolean(params.disabled);
+        const needDisabled = Boolean(params.withDisabled || nextDisabled);
+        const nextTexKey = `${params.kind}|${params.width}|${params.height}|${params.radius}|${needDisabled ? 1 : 0}`;
+        if (nextTexKey !== curTexKey || !textures) {
+          const prevBucket = texBucket;
+          const nextBucket: Texture[] = [];
+          textures = makeBtnTriplet(
+            nextBucket,
+            params.kind,
+            params.width,
+            params.height,
+            params.radius,
+            needDisabled,
+          );
+          texBucket = nextBucket;
+          curTexKey = nextTexKey;
+          // Switch bgSpr away from previous textures before destroying them.
+          bgSpr.texture = nextDisabled
+            ? (textures.disabled ?? textures.normal)
+            : pressed
+              ? textures.pressed
+              : hovered
+                ? textures.hover
+                : textures.normal;
+          clearDynamicTextures(prevBucket);
+        }
+        bgSpr.width = params.width;
+        bgSpr.height = params.height;
+
+        if (nextDisabled !== curDisabled) {
+          curDisabled = nextDisabled;
+          if (curDisabled) {
+            hovered = false;
+            pressed = false;
+          }
+        }
+        if (curDisabled) {
+          btnRoot.eventMode = 'none';
+          btnRoot.cursor = 'default';
+        } else {
+          btnRoot.eventMode = 'static';
+          btnRoot.cursor = 'pointer';
+        }
+        btnRoot.hitArea = new Rectangle(
+          -params.hitPadLeft,
+          -params.hitPadTop,
+          params.width + params.hitPadLeft + params.hitPadRight,
+          params.height + params.hitPadTop + params.hitPadBottom,
+        );
+
+        const hasTexIcon = Boolean(params.icon && !params.icon.destroyed);
+        const iconSz = hasTexIcon ? (params.iconSize ?? Math.round(params.height * 0.48)) : 0;
+        const hasLabel = Boolean(params.label);
+        const iconGap = hasTexIcon && hasLabel ? 5 : 0;
+
+        if (hasLabel && params.label) {
+          const fontFamily = mjFontFamily();
+          const nextFill = curDisabled ? 0x9c9082 : params.textColor;
+          if (
+            curLabel !== params.label ||
+            curFontSize !== params.fontSize ||
+            curTextColor !== nextFill ||
+            curFontFamily !== fontFamily
+          ) {
+            curLabel = params.label;
+            curFontSize = params.fontSize;
+            curTextColor = nextFill;
+            curFontFamily = fontFamily;
+            labelNode.style.fontFamily = fontFamily;
+            labelNode.style.fontSize = params.fontSize;
+            labelNode.style.fill = nextFill;
+            labelNode.text = params.label;
+          }
+          labelNode.visible = true;
+          labelNode.scale.set(1);
+          const maxLabelW = Math.max(20, params.width - iconSz - iconGap - 14);
+          if (labelNode.width > maxLabelW) {
+            labelNode.scale.set(maxLabelW / labelNode.width);
+          }
+        } else {
+          curLabel = undefined;
+          labelNode.visible = false;
+        }
+
+        const totalW = iconSz + iconGap + (hasLabel ? labelNode.width : 0);
+        const startX = Math.round((params.width - totalW) * 0.5);
+        const shiftY = -1;
+
+        if (hasTexIcon && params.icon) {
+          if (iconSpr.texture !== params.icon) {
+            iconSpr.texture = params.icon;
+          }
+          iconSpr.width = iconSz;
+          iconSpr.height = iconSz;
+          iconSpr.position.set(startX, Math.round((params.height - iconSz) * 0.5) + shiftY);
+          iconSpr.visible = true;
+        } else {
+          if (iconSpr.texture !== Texture.EMPTY) {
+            iconSpr.texture = Texture.EMPTY;
+          }
+          iconSpr.visible = false;
+        }
+
+        if (hasLabel) {
+          labelNode.position.set(
+            startX + iconSz + iconGap,
+            Math.round((params.height - labelNode.height) * 0.5) + shiftY,
+          );
+        }
+
+        syncVisual();
+      },
+      resetPointerState() {
+        if (hovered || pressed) {
+          hovered = false;
+          pressed = false;
+          syncVisual();
+        }
+      },
+      disposeTextures() {
+        textures = null;
+        curTexKey = '';
+        clearDynamicTextures(texBucket);
+      },
+    };
+  }
 
   function createPersistentTogglePill(onTap: () => void): PersistentTogglePill {
     const pill = new Container();
@@ -1696,6 +2009,30 @@ export function mountBoardGameClub(
   function resetTableControlsPointerState(): void {
     speedControl?.resetPointerState();
     autoControl?.resetPointerState();
+    rulesControl?.resetPointerState();
+    abandonControl?.resetPointerState();
+    exitControl?.resetPointerState();
+  }
+
+  function handleOpenRules(): void {
+    if (disposed || screen !== 'table' || !match || overlay !== null) return;
+    opts.playSfx?.('click');
+    openOverlay({ kind: 'rules' });
+  }
+
+  function handleRequestAbandon(): void {
+    if (disposed || screen !== 'table' || !match || overlay !== null || pendingMatchAction) return;
+    if (match.getSnapshot().phase === 'match_end') return;
+    opts.playSfx?.('click');
+    openOverlay({ kind: 'quitConfirm' });
+  }
+
+  function handleExitFromTable(): void {
+    if (disposed || screen !== 'table' || !match || overlay !== null) return;
+    opts.playSfx?.('click');
+    clearAllPresentations(true);
+    flushBeforeExit();
+    opts.onExit();
   }
 
   function handleToggleSpeed(): void {
@@ -1753,6 +2090,21 @@ export function mountBoardGameClub(
       autoControl = createPersistentTogglePill(handleToggleAutoPlay);
       tableControlsLayer.addChild(autoControl.root);
     }
+    if (!rulesControl || rulesControl.root.destroyed) {
+      rulesControl?.disposeTextures();
+      rulesControl = createPersistentCanvasBtn(handleOpenRules);
+      tableControlsLayer.addChild(rulesControl.root);
+    }
+    if (!abandonControl || abandonControl.root.destroyed) {
+      abandonControl?.disposeTextures();
+      abandonControl = createPersistentCanvasBtn(handleRequestAbandon);
+      tableControlsLayer.addChild(abandonControl.root);
+    }
+    if (!exitControl || exitControl.root.destroyed) {
+      exitControl?.disposeTextures();
+      exitControl = createPersistentCanvasBtn(handleExitFromTable);
+      tableControlsLayer.addChild(exitControl.root);
+    }
   }
 
   function syncTableControls(): void {
@@ -1766,7 +2118,8 @@ export function mountBoardGameClub(
     tableControlsLayer.visible = true;
 
     const snap = match.getSnapshot();
-    const { W, H, inset, isLandscape } = computeLayoutMetrics();
+    const metrics = computeLayoutMetrics();
+    const { W, H, inset, isLandscape } = metrics;
     const togglePillH = isLandscape ? 26 : 24;
     const toggleFont = isLandscape ? 11.5 : 11;
     const speedPillW = isLandscape ? 52 : 50;
@@ -1850,6 +2203,68 @@ export function mountBoardGameClub(
       hitPadRight: autoPadR,
       hitPadTop: 8,
       hitPadBottom: 8,
+    });
+
+    const toolbar = computeTableToolbarLayout(metrics);
+    const halfGap = Math.floor(toolbar.toolGap * 0.5);
+    const abandonDisabled = snap.phase === 'match_end' || pendingMatchAction;
+
+    rulesControl!.update({
+      x: toolbar.rulesX,
+      y: toolbar.toolTopY,
+      width: toolbar.rulesW,
+      height: toolbar.toolBtnH,
+      radius: toolbar.toolRadius,
+      kind: 'walnut',
+      label: toolbar.compactToolbar ? undefined : t('boardgame.rules'),
+      icon: opts.uiIcon('boardgame-rules'),
+      iconSize: toolbar.toolIconSz,
+      fontSize: toolbar.toolFont,
+      textColor: BG_PALETTE.ivory,
+      disabled: false,
+      withDisabled: false,
+      hitPadLeft: 6,
+      hitPadRight: halfGap,
+      hitPadTop: 6,
+      hitPadBottom: 4,
+    });
+    abandonControl!.update({
+      x: toolbar.abandonX,
+      y: toolbar.toolTopY,
+      width: toolbar.abandonW,
+      height: toolbar.toolBtnH,
+      radius: toolbar.toolRadius,
+      kind: 'crimson',
+      label: toolbar.compactToolbar ? undefined : t('boardgame.table.abandon'),
+      icon: opts.uiIcon('boardgame-abandon'),
+      iconSize: toolbar.toolIconSz,
+      fontSize: toolbar.toolFont,
+      textColor: 0xfff0e6,
+      disabled: abandonDisabled,
+      withDisabled: true,
+      hitPadLeft: halfGap,
+      hitPadRight: halfGap,
+      hitPadTop: 6,
+      hitPadBottom: 4,
+    });
+    exitControl!.update({
+      x: toolbar.exitX,
+      y: toolbar.toolTopY,
+      width: toolbar.exitW,
+      height: toolbar.toolBtnH,
+      radius: toolbar.toolRadius,
+      kind: 'walnut',
+      label: toolbar.compactToolbar ? undefined : t('boardgame.exit'),
+      icon: opts.uiIcon('house-exit'),
+      iconSize: toolbar.toolIconSz,
+      fontSize: toolbar.toolFont,
+      textColor: BG_PALETTE.ivory,
+      disabled: false,
+      withDisabled: false,
+      hitPadLeft: halfGap,
+      hitPadRight: 6,
+      hitPadTop: 6,
+      hitPadBottom: 4,
     });
   }
 
@@ -2617,6 +3032,7 @@ export function mountBoardGameClub(
     }
 
     pendingMatchAction = true;
+    syncTableControls();
     rebuildOverlay();
     opts.markDirty();
 
@@ -3467,9 +3883,9 @@ export function mountBoardGameClub(
   function buildTableScreen(): void {
     if (!match) return;
     const snap = match.getSnapshot();
-    const { W, H, inset, usableW, isLandscape, uiScale, sc, fs } = computeLayoutMetrics();
+    const metrics = computeLayoutMetrics();
+    const { W, H, inset, usableW, isLandscape, uiScale, sc } = metrics;
     const shortL = isLandscape && H < 460;
-    const compactToolbar = W < 620;
 
     pulseNodes = [];
     activeSpeechNodes.clear();
@@ -3541,94 +3957,8 @@ export function mountBoardGameClub(
     });
     screenLayer.addChild(boardHitLayer);
 
-    // 2. Top-Right 3 Lightweight Floating Buttons: [规则] [放弃] [返回庄园]
-    //    (Collapses cleanly to 36×36 icon-only rounded buttons when W < 620)
-    const toolTopY = inset.top + (compactToolbar ? 6 : 8);
-    const toolRightX = W - inset.right - 8;
-    const toolBtnH = compactToolbar ? 36 : 34;
-    const toolRadius = compactToolbar ? 10 : Math.round(toolBtnH * 0.5);
-    const toolGap = compactToolbar ? 6 : 7;
-    const toolIconSz = compactToolbar ? 19 : 16;
-    const toolFont = isLandscape ? fs(12.5) : 12;
-
-    const exitW = compactToolbar ? 36 : Math.max(92, sc(98));
-    const abandonW = compactToolbar ? 36 : Math.max(70, sc(74));
-    const rulesW = compactToolbar ? 36 : Math.max(70, sc(74));
-
-    let tx = toolRightX;
-
-    // Rightmost: 返回庄园 (house-exit)
-    tx -= exitW;
-    const exitTriplet = makeBtnTriplet(lobbyDynamicTextures, 'walnut', exitW, toolBtnH, toolRadius);
-    const exitBtn = createCanvasBtn({
-      width: exitW,
-      height: toolBtnH,
-      textures: exitTriplet,
-      label: compactToolbar ? undefined : t('boardgame.exit'),
-      icon: opts.uiIcon('house-exit'),
-      iconSize: toolIconSz,
-      fontSize: toolFont,
-      textColor: BG_PALETTE.ivory,
-      onTap: () => {
-        opts.playSfx?.('click');
-        clearAllPresentations(true);
-        flushBeforeExit();
-        opts.onExit();
-      },
-    });
-    exitBtn.position.set(tx, toolTopY);
-    screenLayer.addChild(exitBtn);
-
-    // Middle: 放弃 (boardgame-abandon, deep crimson)
-    tx -= toolGap + abandonW;
-    const abandonDisabled = snap.phase === 'match_end' || pendingMatchAction;
-    const abandonTriplet = makeBtnTriplet(
-      lobbyDynamicTextures,
-      'crimson',
-      abandonW,
-      toolBtnH,
-      toolRadius,
-      abandonDisabled,
-    );
-    const abandonBtn = createCanvasBtn({
-      width: abandonW,
-      height: toolBtnH,
-      textures: abandonTriplet,
-      label: compactToolbar ? undefined : t('boardgame.table.abandon'),
-      icon: opts.uiIcon('boardgame-abandon'),
-      iconSize: toolIconSz,
-      fontSize: toolFont,
-      textColor: 0xfff0e6,
-      disabled: abandonDisabled,
-      onTap: () => {
-        opts.playSfx?.('click');
-        openOverlay({ kind: 'quitConfirm' });
-      },
-    });
-    abandonBtn.position.set(tx, toolTopY);
-    screenLayer.addChild(abandonBtn);
-
-    // Leftmost: 规则 (boardgame-rules, walnut)
-    tx -= toolGap + rulesW;
-    const rulesTriplet = makeBtnTriplet(lobbyDynamicTextures, 'walnut', rulesW, toolBtnH, toolRadius);
-    const rulesBtn = createCanvasBtn({
-      width: rulesW,
-      height: toolBtnH,
-      textures: rulesTriplet,
-      label: compactToolbar ? undefined : t('boardgame.rules'),
-      icon: opts.uiIcon('boardgame-rules'),
-      iconSize: toolIconSz,
-      fontSize: toolFont,
-      textColor: BG_PALETTE.ivory,
-      onTap: () => {
-        opts.playSfx?.('click');
-        openOverlay({ kind: 'rules' });
-      },
-    });
-    rulesBtn.position.set(tx, toolTopY);
-    screenLayer.addChild(rulesBtn);
-
-    const toolbarBottom = toolTopY + toolBtnH;
+    // 2. Top-Right 3 Persistent Floating Buttons ([规则] [放弃] [返回庄园]) live on tableControlsLayer
+    const { toolbarBottom } = computeTableToolbarLayout(metrics);
 
     // 3. Dice Pad Size & Position (Circular Green-Felt Brass Compass Button)
     const dicePadSize = isLandscape
@@ -5010,8 +5340,6 @@ export function mountBoardGameClub(
   // ── Exported Controller ──────────────────────────────────────────────────
 
   return {
-    hudLayer,
-
     resize(nextViewport: BoardGameClubViewport) {
       if (disposed) return;
       viewport = {
@@ -5310,6 +5638,12 @@ export function mountBoardGameClub(
       clearContainer(tableControlsLayer);
       speedControl = null;
       autoControl = null;
+      rulesControl?.disposeTextures();
+      abandonControl?.disposeTextures();
+      exitControl?.disposeTextures();
+      rulesControl = null;
+      abandonControl = null;
+      exitControl = null;
       clearContainer(screenLayer);
       clearDynamicTextures(overlayDynamicTextures);
       clearDynamicTextures(presentationDynamicTextures);

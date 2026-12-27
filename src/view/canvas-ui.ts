@@ -582,7 +582,6 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let estateDevelopmentPanel;
   let developmentPanelRequest;
   let performanceHud: ReturnType<typeof createPerformanceHud> | undefined;
-  let boardGameHudFactory: typeof createPerformanceHud | undefined;
   const root = new Container();
   const clip = inkGraphics();
   app.stage.addChild(root, clip);
@@ -9277,8 +9276,6 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       else confirmEntry = undefined;
     }
     backgroundedInHouse ||= document.hidden;
-    // The map reuses the monitor, so it must leave before the club destroys its children.
-    performanceHud?.layer.removeFromParent();
     closing.controller.dispose();
     boardGamePortraits.clear();
     closing.layer.removeFromParent();
@@ -9359,7 +9356,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     boardGameOpening = true;
     let mountBoardGameClub;
     try {
-      ({ mountBoardGameClub, createPerformanceHud: boardGameHudFactory } = await import('./boardgame-club-ui.ts'));
+      ({ mountBoardGameClub } = await import('./boardgame-club-ui.ts'));
     } catch (error) {
       console.error('[boardgame-club] load failed:', error);
       if (request === boardGameOpenRequest) {
@@ -11021,20 +11018,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       releasePerformanceHud();
       return;
     }
-    const club = activeBoardGame?.controller;
-    if (!club && (!menu || !estateMap)) return;
-    const options = { app, panel, textNode, markDirty };
-    const hud = performanceHud ??= harborMountFn
-      ? harborMountFn.createPerformanceHud(options)
-      : boardGameHudFactory({ ...options, getHost: () => sharedHost });
-    const right = club ? frame.width - layout.inset.right - 8 : menu.right;
-    // Lobby and table switch without a build: 73 clears the buttons of both, which end at most 65 down.
-    const top = club ? layout.inset.top + 73 : menu.y;
-    hud.layout(right, top, Math.max(1, right - left), Math.max(1, frame.height - bottomInset - 8 - top));
-    if (club) {
-      club.hudLayer.addChild(hud.layer);
-      return;
-    }
+    if (!menu || !estateMap) return;
+    const hud = performanceHud ??= harborMountFn.createPerformanceHud({ app, panel, textNode, markDirty });
+    hud.layout(menu.right, menu.y, Math.max(1, menu.right - left),
+      Math.max(1, frame.height - bottomInset - 8 - menu.y));
     return hud.layer;
   }
 
