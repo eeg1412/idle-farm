@@ -1252,7 +1252,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (manorAvatarCache.loadingKey !== key) {
       const reqId = ++manorAvatarCache.requestId;
       manorAvatarCache.loadingKey = key;
-      void createManorOwnerAvatarTexture(safe, 'smile', targetPx).then((created) => {
+      void createManorOwnerAvatarTexture(safe, 'smile', targetPx, { smooth: true }).then((created) => {
         if (manorAvatarCache.requestId !== reqId || root.destroyed) {
           created.destroy();
           return;

@@ -165,11 +165,13 @@
 
 #### 图像与头像缩放规范
 
-全仓所有角色立绘、角色头像（包括大地图 HUD、庄园主资料与换装预览、麻将馆、桌游社及后续全部场景的管理员与庄园主贴图）及像素风贴图，均须遵守以下邻近采样缩放设定：
+全仓角色立绘、角色头像及像素风贴图的缩放规则按位置区分如下：
 
-1. **贴图采样参数**：纹理源固定设置 `scaleMode: 'nearest'` 且 `autoGenerateMipmaps: false`（与 `src/view/canvas-ui.ts` 加载管理员立绘贴图及 `src/view/manor-owner-2d.ts` 的 `wrapCanvasTexture` 一致），由 GPU 邻近采样直接缩放到目标显示框。
-2. **离屏合成与裁剪**：离屏 Canvas 执行像素图层叠画、头像区域裁剪与贴图封装时，上下文固定关闭平滑插值（`ctx.imageSmoothingEnabled = false`），直接输出原图像素分辨率画布，不经多步平滑降采样预处理。
-3. **禁止擅自启用抗锯齿缩放**：除非用户在当前需求中明确指示对特定图片或场景采用抗锯齿缩放，禁止擅自开启 `imageSmoothingEnabled = true`、多步平滑降采样、`scaleMode: 'linear'` 或 `autoGenerateMipmaps: true` 等抗锯齿缩放方案。
+1. **默认邻近采样范围**：除第 2 条明确列出的例外位置外，全仓全部角色立绘、角色头像（包括庄园主资料与换装预览、麻将馆、桌游社及后续全部场景的管理员与庄园主贴图）及像素风贴图均采用邻近采样缩放：
+   - **贴图采样参数**：纹理源固定设置 `scaleMode: 'nearest'` 且 `autoGenerateMipmaps: false`（与 `src/view/canvas-ui.ts` 加载管理员立绘贴图及 `src/view/manor-owner-2d.ts` 的 `wrapCanvasTexture` 默认路径一致），由 GPU 邻近采样直接缩放到目标显示框。
+   - **离屏合成与裁剪**：离屏 Canvas 执行像素图层叠画、头像区域裁剪与贴图封装时，上下文固定关闭平滑插值（`ctx.imageSmoothingEnabled = false`），直接输出原图像素分辨率画布，不经多步平滑降采样预处理。
+2. **大地图左上角庄园信息圆框头像例外（抗锯齿缩放）**：仅大地图左上角庄园信息圆框内的庄园主头像（`src/view/canvas-ui.ts` 的 `ensureManorAvatarTexture` 调用 `createManorOwnerAvatarTexture(..., { smooth: true })`）采用抗锯齿缩放：像素图层叠画与 310×310 头像区域 1:1 裁切阶段保持 `ctx.imageSmoothingEnabled = false`，裁切完成后按目标像素尺寸执行多步平滑降采样（每步至多缩至 0.5 倍，`ctx.imageSmoothingEnabled = true`、`ctx.imageSmoothingQuality = 'high'`），并以 `scaleMode: 'linear'`、`autoGenerateMipmaps: true` 封装纹理。
+3. **禁止擅自扩大抗锯齿范围**：上述例外仅限于大地图左上角庄园信息圆框头像；除非用户在当前需求中明确指示对其他特定图片或场景采用抗锯齿缩放，禁止擅自对其他位置启用 `imageSmoothingEnabled = true`、多步平滑降采样、`scaleMode: 'linear'` 或 `autoGenerateMipmaps: true`。
 
 #### 产线展示
 
