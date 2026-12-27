@@ -229,6 +229,30 @@ function roundedRect2d(
   ctx.closePath();
 }
 
+function easeOutCubic(t: number): number {
+  const k = clamp(t, 0, 1);
+  const inv = 1 - k;
+  return 1 - inv * inv * inv;
+}
+
+function easeInCubic(t: number): number {
+  const k = clamp(t, 0, 1);
+  return k * k * k;
+}
+
+function easeOutQuad(t: number): number {
+  const k = clamp(t, 0, 1);
+  const inv = 1 - k;
+  return 1 - inv * inv;
+}
+
+function easeOutBack(t: number, overshoot = 1.70158): number {
+  const k = clamp(t, 0, 1);
+  const c3 = overshoot + 1;
+  const x = k - 1;
+  return 1 + c3 * x * x * x + overshoot * x * x;
+}
+
 // ── Main entry point ─────────────────────────────────────────────────────────
 
 export function mountBoardGameClub(
@@ -254,6 +278,11 @@ export function mountBoardGameClub(
   screenLayer.label = 'boardgame-screen-layer';
   root.addChild(screenLayer);
 
+  const presentationLayer = new Container();
+  presentationLayer.label = 'boardgame-presentation-layer';
+  presentationLayer.eventMode = 'none';
+  root.addChild(presentationLayer);
+
   const tableControlsLayer = new Container();
   tableControlsLayer.label = 'boardgame-table-controls-layer';
   tableControlsLayer.visible = false;
@@ -266,7 +295,14 @@ export function mountBoardGameClub(
   // ── 2× HD Canvas2D Procedural Textures (tracked & released on rebuild/dispose) ─
 
   const lobbyDynamicTextures: Texture[] = [];
+  const presentationDynamicTextures: Texture[] = [];
   const overlayDynamicTextures: Texture[] = [];
+
+  function clearPresentationLayer(): void {
+    clearContainer(presentationLayer);
+    clearDynamicTextures(presentationDynamicTextures);
+    presentationLayer.eventMode = 'none';
+  }
 
   function clearDynamicTextures(bucket: Texture[]): void {
     if (bucket.length === 0) return;
@@ -310,6 +346,35 @@ export function mountBoardGameClub(
     const tex = new Texture({ source, label });
     bucket.push(tex);
     return tex;
+  }
+
+  function makeChampagneSheenTex(
+    bucket: Texture[],
+    width: number,
+    height: number,
+    peakAlpha = 0.44,
+    label = 'bg-champagne-sheen',
+  ): Texture {
+    const w = Math.max(24, Math.ceil(width));
+    const h = Math.max(16, Math.ceil(height));
+    const slant = Math.round(Math.min(w * 0.32, h * 0.36));
+    return createDynamicCanvasTex(bucket, w, h, label, (ctx, cw, ch) => {
+      const grad = ctx.createLinearGradient(0, 0, cw, 0);
+      grad.addColorStop(0, 'rgba(255, 236, 178, 0)');
+      grad.addColorStop(0.28, `rgba(255, 228, 148, ${(peakAlpha * 0.48).toFixed(3)})`);
+      grad.addColorStop(0.5, `rgba(255, 248, 220, ${peakAlpha.toFixed(3)})`);
+      grad.addColorStop(0.72, `rgba(255, 228, 148, ${(peakAlpha * 0.48).toFixed(3)})`);
+      grad.addColorStop(1, 'rgba(255, 236, 178, 0)');
+
+      ctx.beginPath();
+      ctx.moveTo(slant, 0);
+      ctx.lineTo(cw, 0);
+      ctx.lineTo(cw - slant, ch);
+      ctx.lineTo(0, ch);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+    });
   }
 
   const PANEL_PAD = 10;
@@ -1060,6 +1125,97 @@ export function mountBoardGameClub(
   let hoveredPieceId: number | null = null;
   let nextStepAt = 0;
 
+  // Presentation & stage animation state
+  type PendingGreetState = {
+    seat: number;
+    event: LudoSpeechEvent;
+    expression: LudoExpression;
+  };
+
+  type OpeningAnimState = {
+    startedAt: number;
+    durationMs: number;
+    scrim: Graphics;
+    bandBg: Graphics;
+    topLine: Graphics;
+    botLine: Graphics;
+    sheenSpr: Sprite | null;
+    sheenStartX: number;
+    sheenEndX: number;
+    titleContainer: Container;
+    subContainer: Container;
+    subBaseY: number;
+  };
+
+  type VictoryCueState = {
+    startedAt: number;
+    durationMs: number;
+    lastTickAt: number;
+    winnerSeat: number;
+    winnerColorIndex: LudoColorIndex;
+    winnerName: string;
+    bannerRoot: Container;
+    bannerBaseY: number;
+    sheenSpr: Sprite | null;
+    sheenStartX: number;
+    sheenEndX: number;
+  };
+
+  type ConfettiPiece = {
+    node: Graphics;
+    startX: number;
+    startY: number;
+    vx: number;
+    vy: number;
+    gravity: number;
+    swayAmp: number;
+    swayFreq: number;
+    phase: number;
+    rotSpeed: number;
+    delayMs: number;
+    lifeMs: number;
+  };
+
+  type FinalResultRowAnim = {
+    rank: number;
+    container: Container;
+    baseX: number;
+    baseY: number;
+    revealAtMs: number;
+    revealDurMs: number;
+    isFirst: boolean;
+    sheen: Sprite | null;
+    sheenStartX: number;
+    sheenEndX: number;
+  };
+
+  type FinalResultAnimRefs = {
+    scrim: Graphics;
+    cardPivot: Container;
+    cardBaseX: number;
+    cardBaseY: number;
+    topSheen: Sprite | null;
+    topSheenStartX: number;
+    topSheenEndX: number;
+    champContainer: Container | null;
+    champBaseX: number;
+    titleContainer: Container;
+    titleBaseY: number;
+    rows: FinalResultRowAnim[];
+    footerContainer: Container;
+    confettiContainer: Container | null;
+    confettiPieces: ConfettiPiece[];
+    totalDurationMs: number;
+  };
+
+  let openingAnim: OpeningAnimState | null = null;
+  let pendingGreet: PendingGreetState | null = null;
+  let victoryCue: VictoryCueState | null = null;
+  let finalResultAnim: FinalResultAnimRefs | null = null;
+  let finalResultAnimStartAt = 0;
+  let finalResultAnimSkipped = false;
+  const finalResultRevealedRanks = new Set<number>();
+
   // Speech & expression state
   const seatExpressions = new Map<number, LudoExpression>();
   const activeSpeeches = new Map<number, SpeechBubbleState>();
@@ -1345,6 +1501,8 @@ export function mountBoardGameClub(
     const snap = match.getSnapshot();
     const humanChoosing =
       animPhase === 'idle' &&
+      openingAnim === null &&
+      victoryCue === null &&
       snap.phase === 'awaiting_move' &&
       Boolean(snap.seats[snap.turnSeat]?.isHuman) &&
       !autoPlay;
@@ -1558,7 +1716,7 @@ export function mountBoardGameClub(
     hoveredPieceId = null;
     syncTableControls();
 
-    if (animPhase === 'idle') {
+    if (animPhase === 'idle' && openingAnim === null && victoryCue === null) {
       const snap = match.getSnapshot();
       const now = performance.now();
       const isHumanTurn = Boolean(snap.seats[snap.turnSeat]?.isHuman);
@@ -1694,6 +1852,9 @@ export function mountBoardGameClub(
   // ── Overlay lifecycle ────────────────────────────────────────────────────
 
   function openOverlay(next: Exclude<OverlayState, null>): void {
+    if (openingAnim !== null) {
+      finishOpeningPresentation(performance.now());
+    }
     const wasOpen = overlay !== null;
     overlay = next;
     resetTableControlsPointerState();
@@ -1708,6 +1869,586 @@ export function mountBoardGameClub(
     rebuildOverlay();
     opts.markDirty();
     if (!fromRoute) opts.onOverlayChange?.(false);
+  }
+
+  // ── Opening & Victory Presentation Sequences ─────────────────────────────
+
+  function clearAllPresentations(stop3d = true): void {
+    openingAnim = null;
+    pendingGreet = null;
+    victoryCue = null;
+    finalResultAnim = null;
+    finalResultAnimStartAt = 0;
+    finalResultAnimSkipped = false;
+    finalResultRevealedRanks.clear();
+    clearPresentationLayer();
+    if (stop3d) {
+      table3d?.stopOpeningAnimation();
+      table3d?.stopVictoryCelebration();
+    }
+  }
+
+  function buildOpeningPresentationNodes(startedAt: number, durationMs: number): OpeningAnimState | null {
+    if (disposed || !match) return null;
+    const snap = match.getSnapshot();
+    const { W, H, inset, usableW, isLandscape, sc, fs } = computeLayoutMetrics();
+
+    clearPresentationLayer();
+    presentationLayer.eventMode = 'passive';
+
+    const scrimTop = inset.top + 48;
+    const scrimH = Math.max(1, H - scrimTop);
+    const scrim = new Graphics();
+    scrim.rect(0, scrimTop, W, scrimH).fill({ color: 0x0b0603, alpha: 1 });
+    scrim.alpha = 0;
+    scrim.eventMode = 'static';
+    scrim.cursor = 'pointer';
+    scrim.hitArea = new Rectangle(0, scrimTop, W, scrimH);
+    scrim.on('pointertap', (ev: FederatedPointerEvent) => {
+      ev.stopPropagation();
+      finishOpeningPresentation(performance.now());
+    });
+    presentationLayer.addChild(scrim);
+
+    const bandH = isLandscape ? clamp(sc(96), 82, 110) : clamp(sc(90), 78, 102);
+    const minCenterY = scrimTop + Math.round(bandH * 0.5) + 10;
+    const maxCenterY = Math.max(minCenterY, H - inset.bottom - Math.round(bandH * 0.5) - 44);
+    const centerY = clamp(Math.round(H * 0.44), minCenterY, maxCenterY);
+
+    const bandBg = new Graphics();
+    bandBg
+      .rect(0, 0, W, bandH)
+      .fill({ color: 0x1c130d, alpha: 0.88 })
+      .rect(0, 3, W, Math.round(bandH * 0.44))
+      .fill({ color: 0x3b2919, alpha: 0.28 });
+    bandBg.pivot.set(0, Math.round(bandH * 0.5));
+    bandBg.position.set(0, centerY);
+    bandBg.scale.set(1, 0.06);
+    bandBg.alpha = 0;
+    bandBg.eventMode = 'none';
+    presentationLayer.addChild(bandBg);
+
+    let sheenSpr: Sprite | null = null;
+    let sheenStartX = -160;
+    let sheenEndX = W + 160;
+    if (pulseFps > 0) {
+      const sheenClip = new Container();
+      sheenClip.position.set(0, centerY - Math.round(bandH * 0.5));
+      sheenClip.eventMode = 'none';
+      presentationLayer.addChild(sheenClip);
+
+      const sheenMask = new Graphics();
+      sheenMask.rect(0, 0, W, bandH).fill({ color: 0xffffff });
+      sheenMask.eventMode = 'none';
+      sheenClip.addChild(sheenMask);
+
+      const sheenWrap = new Container();
+      sheenWrap.mask = sheenMask;
+      sheenWrap.eventMode = 'none';
+      sheenClip.addChild(sheenWrap);
+
+      const sheenW = clamp(Math.round(W * 0.22), 110, 210);
+      const sheenTex = makeChampagneSheenTex(
+        presentationDynamicTextures,
+        sheenW,
+        bandH,
+        0.38,
+        'bg-opening-sheen',
+      );
+      sheenSpr = new Sprite({ texture: sheenTex, roundPixels: true });
+      sheenSpr.width = sheenW;
+      sheenSpr.height = bandH;
+      sheenSpr.alpha = 0;
+      sheenSpr.eventMode = 'none';
+      sheenStartX = -sheenW - 24;
+      sheenEndX = W + 24;
+      sheenSpr.position.set(sheenStartX, 0);
+      sheenWrap.addChild(sheenSpr);
+    }
+
+    const halfW = W * 0.5;
+    const topLine = new Graphics();
+    topLine
+      .moveTo(-halfW, 0)
+      .lineTo(halfW, 0)
+      .stroke({ color: BG_PALETTE.goldBright, width: 1.8, alpha: 0.96 });
+    topLine.position.set(halfW, centerY - Math.round(bandH * 0.5));
+    topLine.scale.set(0, 1);
+    topLine.alpha = 0;
+    topLine.eventMode = 'none';
+    presentationLayer.addChild(topLine);
+
+    const botLine = new Graphics();
+    botLine
+      .moveTo(-halfW, 0)
+      .lineTo(halfW, 0)
+      .stroke({ color: BG_PALETTE.goldBright, width: 1.8, alpha: 0.96 });
+    botLine.position.set(halfW, centerY + Math.round(bandH * 0.5));
+    botLine.scale.set(0, 1);
+    botLine.alpha = 0;
+    botLine.eventMode = 'none';
+    presentationLayer.addChild(botLine);
+
+    // Main title
+    const titleContainer = new Container();
+    titleContainer.position.set(Math.round(W * 0.5), centerY - Math.round(bandH * 0.16));
+    titleContainer.alpha = 0;
+    titleContainer.eventMode = 'none';
+    presentationLayer.addChild(titleContainer);
+
+    const titleFont = isLandscape ? clamp(fs(27), 22, 31) : clamp(fs(23), 20, 27);
+    const titleNode = makeText(t('boardgame.table.matchStartBanner'), titleFont, 0xffe9a8, {
+      bold: true,
+      anchorX: 0.5,
+      anchorY: 0.5,
+      strokeColor: 0x1c0f06,
+      strokeWidth: 3.4,
+    });
+    const maxTitleW = Math.max(160, usableW - 40);
+    if (titleNode.width > maxTitleW) {
+      titleNode.scale.set(maxTitleW / titleNode.width);
+    }
+    titleContainer.addChild(titleNode);
+
+    // Single-line subtitle with refined gold diamonds & hairlines
+    const subBaseY = centerY + Math.round(bandH * 0.24);
+    const subContainer = new Container();
+    subContainer.position.set(Math.round(W * 0.5), subBaseY);
+    subContainer.alpha = 0;
+    subContainer.eventMode = 'none';
+    presentationLayer.addChild(subContainer);
+
+    const modeLabel =
+      snap.playerCount === 2 ? t('boardgame.lobby.mode2p') : t('boardgame.lobby.mode4p');
+    const ruleLabel =
+      snap.takeoffRule === 'sixOnly'
+        ? t('boardgame.lobby.takeoff6')
+        : t('boardgame.lobby.takeoff56');
+    const firstTurnLabel = t('boardgame.table.firstTurnTag', {
+      color: t('boardgame.lobby.seatRed'),
+    });
+    const subStr = `${modeLabel} · ${ruleLabel} · ${firstTurnLabel}`;
+    const subFont = isLandscape ? clamp(fs(13.5), 11.5, 15) : clamp(fs(12.5), 11, 14);
+    const subText = makeText(subStr, subFont, BG_PALETTE.ivoryBright, {
+      bold: true,
+      anchorX: 0.5,
+      anchorY: 0.5,
+      strokeColor: 0x140b05,
+      strokeWidth: 2.0,
+    });
+    const maxSubTextW = Math.max(150, usableW - 96);
+    if (subText.width > maxSubTextW) {
+      subText.scale.set(maxSubTextW / subText.width);
+    }
+    subContainer.addChild(subText);
+
+    const halfTextW = subText.width * 0.5;
+    const ornGap = 10;
+    const diamondR = 3.2;
+    const wingLen = isLandscape ? 32 : 18;
+    const ornament = new Graphics();
+    for (const dir of [-1, 1] as const) {
+      const dx = dir * (halfTextW + ornGap + diamondR);
+      ornament
+        .moveTo(dx, -diamondR)
+        .lineTo(dx + diamondR, 0)
+        .lineTo(dx, diamondR)
+        .lineTo(dx - diamondR, 0)
+        .closePath()
+        .fill({ color: BG_PALETTE.goldBright, alpha: 0.94 });
+      const lineStart = dx + dir * (diamondR + 4);
+      const lineEnd = lineStart + dir * wingLen;
+      ornament
+        .moveTo(lineStart, 0)
+        .lineTo(lineEnd, 0)
+        .stroke({ color: BG_PALETTE.bronzeLine, width: 1.1, alpha: 0.78 });
+    }
+    ornament.eventMode = 'none';
+    subContainer.addChild(ornament);
+
+    return {
+      startedAt,
+      durationMs,
+      scrim,
+      bandBg,
+      topLine,
+      botLine,
+      sheenSpr,
+      sheenStartX,
+      sheenEndX,
+      titleContainer,
+      subContainer,
+      subBaseY,
+    };
+  }
+
+  function applyOpeningPresentationFrame(now: number): void {
+    const st = openingAnim;
+    if (!st) return;
+    const p = clamp((now - st.startedAt) / Math.max(1, st.durationMs), 0, 1);
+
+    if (p >= 1) {
+      finishOpeningPresentation(now);
+      return;
+    }
+
+    const simpleMode = pulseFps === 0;
+    const inEnd = 0.22;
+    const outStart = 0.78;
+
+    if (p < inEnd) {
+      const k = p / inEnd;
+      const eOut = easeOutCubic(k);
+      st.scrim.alpha = 0.34 * easeOutQuad(k);
+      st.bandBg.scale.set(1, simpleMode ? 1 : 0.06 + 0.94 * eOut);
+      st.bandBg.alpha = easeOutQuad(clamp(k * 1.2, 0, 1));
+      st.topLine.scale.set(simpleMode ? 1 : eOut, 1);
+      st.botLine.scale.set(simpleMode ? 1 : eOut, 1);
+      st.topLine.alpha = easeOutQuad(k);
+      st.botLine.alpha = easeOutQuad(k);
+    } else if (p < outStart) {
+      st.scrim.alpha = 0.34;
+      st.bandBg.scale.set(1, 1);
+      st.bandBg.alpha = 1;
+      st.topLine.scale.set(1, 1);
+      st.botLine.scale.set(1, 1);
+      st.topLine.alpha = 1;
+      st.botLine.alpha = 1;
+    } else {
+      const k = (p - outStart) / (1 - outStart);
+      const eIn = easeInCubic(k);
+      st.scrim.alpha = 0.34 * (1 - eIn);
+      st.bandBg.scale.set(1, simpleMode ? 1 : Math.max(0.06, 1 - 0.9 * eIn));
+      st.bandBg.alpha = 1 - eIn;
+      st.topLine.scale.set(simpleMode ? 1 : Math.max(0.01, 1 - eIn), 1);
+      st.botLine.scale.set(simpleMode ? 1 : Math.max(0.01, 1 - eIn), 1);
+      st.topLine.alpha = 1 - eIn;
+      st.botLine.alpha = 1 - eIn;
+    }
+
+    // Title entrance / settle / exit
+    if (p < outStart) {
+      const tk = clamp((p - 0.05) / 0.21, 0, 1);
+      st.titleContainer.alpha = easeOutQuad(tk);
+      const titleScale = simpleMode ? 1 : 1.22 - 0.22 * easeOutBack(tk, 1.1);
+      st.titleContainer.scale.set(titleScale);
+
+      const sk = clamp((p - 0.13) / 0.19, 0, 1);
+      st.subContainer.alpha = easeOutQuad(sk);
+      st.subContainer.y = st.subBaseY + (simpleMode ? 0 : Math.round(6 * (1 - easeOutCubic(sk))));
+    } else {
+      const k = (p - outStart) / (1 - outStart);
+      const fade = 1 - easeOutQuad(k);
+      st.titleContainer.alpha = fade;
+      st.titleContainer.scale.set(1);
+      st.subContainer.alpha = fade;
+      st.subContainer.y = st.subBaseY;
+    }
+
+    // Diagonal champagne-gold sheen sweep during hold phase
+    if (st.sheenSpr && !st.sheenSpr.destroyed) {
+      const sp = (p - 0.24) / 0.5;
+      if (sp >= 0 && sp <= 1) {
+        const eased = easeOutQuad(sp);
+        st.sheenSpr.x = st.sheenStartX + (st.sheenEndX - st.sheenStartX) * eased;
+        const env = Math.sin(sp * Math.PI);
+        st.sheenSpr.alpha = clamp(env * 1.15, 0, 1);
+      } else {
+        st.sheenSpr.alpha = 0;
+      }
+    }
+  }
+
+  function startOpeningPresentation(now: number): void {
+    if (disposed || !match) return;
+    const durationMs = speedMultiplier === 2 ? 950 : 1300;
+    table3d?.startOpeningAnimation(speedMultiplier);
+    opts.playSfx?.('matchStart');
+    openingAnim = buildOpeningPresentationNodes(now, durationMs);
+    applyOpeningPresentationFrame(now);
+  }
+
+  function finishOpeningPresentation(now: number): void {
+    if (!openingAnim) return;
+    openingAnim = null;
+    clearPresentationLayer();
+    table3d?.stopOpeningAnimation();
+
+    const greet = pendingGreet;
+    pendingGreet = null;
+
+    if (match) {
+      const snap = match.getSnapshot();
+      if (greet && snap.phase !== 'match_end') {
+        triggerSpeech(greet.seat, greet.event, greet.expression, now);
+      }
+      syncTable3dState();
+      if (snap.phase !== 'match_end') {
+        scheduleNextStepFromSnapshot(snap, now);
+      }
+      rebuildScreen();
+      opts.markDirty();
+    }
+  }
+
+  function buildVictoryCueNodes(
+    startedAt: number,
+    durationMs: number,
+    lastTickAt: number,
+    winnerSeat: number,
+    winnerColorIndex: LudoColorIndex,
+    winnerName: string,
+  ): VictoryCueState | null {
+    if (disposed || !match) return null;
+    const { W, H, inset, usableW, isLandscape, sc } = computeLayoutMetrics();
+    const tStyle = teamStyleOf(winnerColorIndex);
+
+    clearPresentationLayer();
+    presentationLayer.eventMode = 'passive';
+
+    const scrimTop = inset.top + 48;
+    const scrimH = Math.max(1, H - scrimTop);
+    const clickLayer = new Graphics();
+    clickLayer.rect(0, scrimTop, W, scrimH).fill({ color: 0x000000, alpha: 0.001 });
+    clickLayer.eventMode = 'static';
+    clickLayer.cursor = 'pointer';
+    clickLayer.hitArea = new Rectangle(0, scrimTop, W, scrimH);
+    clickLayer.on('pointertap', (ev: FederatedPointerEvent) => {
+      ev.stopPropagation();
+      finishVictoryCue(performance.now());
+    });
+    presentationLayer.addChild(clickLayer);
+
+    const bw = clamp(isLandscape ? sc(344) : usableW - 32, 248, 396);
+    const bh = isLandscape ? 64 : 60;
+    const minY = scrimTop + Math.round(bh * 0.5) + 8;
+    const maxY = Math.max(minY, H - inset.bottom - Math.round(bh * 0.5) - 56);
+    const bannerBaseY = clamp(Math.round(H * 0.26), minY, maxY);
+
+    const bannerRoot = new Container();
+    bannerRoot.pivot.set(Math.round(bw * 0.5), Math.round(bh * 0.5));
+    bannerRoot.position.set(Math.round(W * 0.5), bannerBaseY);
+    bannerRoot.alpha = 0;
+    bannerRoot.eventMode = 'none';
+    presentationLayer.addChild(bannerRoot);
+
+    const panel = makePanelTex(presentationDynamicTextures, bw, bh, {
+      radius: 13,
+      subCard: true,
+      pad: 8,
+      warmHighlight: true,
+    });
+    const panelSpr = new Sprite({ texture: panel.tex, roundPixels: true });
+    panelSpr.position.set(-panel.pad, -panel.pad);
+    panelSpr.eventMode = 'none';
+    bannerRoot.addChild(panelSpr);
+
+    let sheenSpr: Sprite | null = null;
+    let sheenStartX = -100;
+    let sheenEndX = bw + 100;
+    if (pulseFps > 0) {
+      const sheenMask = new Graphics();
+      sheenMask.roundRect(2, 2, bw - 4, bh - 4, 11).fill({ color: 0xffffff });
+      sheenMask.eventMode = 'none';
+      bannerRoot.addChild(sheenMask);
+
+      const sheenWrap = new Container();
+      sheenWrap.mask = sheenMask;
+      sheenWrap.eventMode = 'none';
+      bannerRoot.addChild(sheenWrap);
+
+      const sheenW = Math.round(bw * 0.34);
+      const sheenTex = makeChampagneSheenTex(
+        presentationDynamicTextures,
+        sheenW,
+        bh,
+        0.46,
+        'bg-victory-sheen',
+      );
+      sheenSpr = new Sprite({ texture: sheenTex, roundPixels: true });
+      sheenSpr.width = sheenW;
+      sheenSpr.height = bh;
+      sheenSpr.alpha = 0;
+      sheenSpr.eventMode = 'none';
+      sheenStartX = -sheenW - 12;
+      sheenEndX = bw + 12;
+      sheenSpr.position.set(sheenStartX, 0);
+      sheenWrap.addChild(sheenSpr);
+    }
+
+    // Team color badge + subtle trophy accent on the left
+    const badgeR = 16;
+    const badgeCx = 28;
+    const badgeCy = Math.round(bh * 0.5);
+    const badge = new Graphics();
+    badge
+      .circle(badgeCx, badgeCy, badgeR + 2)
+      .fill({ color: BG_PALETTE.goldWarm, alpha: 0.25 })
+      .circle(badgeCx, badgeCy, badgeR)
+      .fill({ color: tStyle.main, alpha: 1 })
+      .stroke({ color: BG_PALETTE.goldBright, width: 2.0, alpha: 0.96 });
+    badge.eventMode = 'none';
+    bannerRoot.addChild(badge);
+
+    const trophyTex = opts.uiIcon('boardgame-trophy');
+    if (trophyTex && !trophyTex.destroyed) {
+      const tr = new Sprite({ texture: trophyTex, roundPixels: true });
+      tr.width = 18;
+      tr.height = 18;
+      tr.position.set(badgeCx - 9, badgeCy - 9);
+      tr.eventMode = 'none';
+      bannerRoot.addChild(tr);
+    } else {
+      const innerDot = new Graphics();
+      innerDot.circle(badgeCx, badgeCy, 5).fill({ color: tStyle.light, alpha: 0.95 });
+      innerDot.eventMode = 'none';
+      bannerRoot.addChild(innerDot);
+    }
+
+    // Centered text stack in remaining area
+    const textLeft = badgeCx + badgeR + 14;
+    const textW = Math.max(120, bw - textLeft - 16);
+    const textCenterX = textLeft + Math.round(textW * 0.5);
+
+    const titleNode = makeText(
+      t('boardgame.result.victoryBanner'),
+      isLandscape ? 19 : 17.5,
+      0xffe9a8,
+      {
+        bold: true,
+        anchorX: 0.5,
+        anchorY: 0.5,
+        strokeColor: 0x1c0f06,
+        strokeWidth: 2.6,
+      },
+    );
+    if (titleNode.width > textW) titleNode.scale.set(textW / titleNode.width);
+    titleNode.position.set(textCenterX, Math.round(bh * 0.36));
+    bannerRoot.addChild(titleNode);
+
+    const winnerNode = makeText(winnerName, isLandscape ? 13.5 : 12.5, BG_PALETTE.ivoryBright, {
+      bold: true,
+      anchorX: 0.5,
+      anchorY: 0.5,
+      strokeColor: 0x140b05,
+      strokeWidth: 1.8,
+    });
+    if (winnerNode.width > textW) winnerNode.scale.set(textW / winnerNode.width);
+    winnerNode.position.set(textCenterX, Math.round(bh * 0.72));
+    bannerRoot.addChild(winnerNode);
+
+    return {
+      startedAt,
+      durationMs,
+      lastTickAt,
+      winnerSeat,
+      winnerColorIndex,
+      winnerName,
+      bannerRoot,
+      bannerBaseY,
+      sheenSpr,
+      sheenStartX,
+      sheenEndX,
+    };
+  }
+
+  function applyVictoryCueFrame(now: number): void {
+    const vc = victoryCue;
+    if (!vc) return;
+    vc.lastTickAt = now;
+    const p = clamp((now - vc.startedAt) / Math.max(1, vc.durationMs), 0, 1);
+
+    if (p >= 1) {
+      finishVictoryCue(now);
+      return;
+    }
+
+    const simpleMode = pulseFps === 0;
+    if (p < 0.22) {
+      const k = p / 0.22;
+      vc.bannerRoot.alpha = easeOutQuad(k);
+      const s = simpleMode ? 1 : 0.86 + 0.14 * easeOutBack(k, 1.35);
+      vc.bannerRoot.scale.set(s);
+      vc.bannerRoot.y = vc.bannerBaseY - (simpleMode ? 0 : Math.round(10 * (1 - easeOutCubic(k))));
+    } else if (p < 0.82) {
+      vc.bannerRoot.alpha = 1;
+      vc.bannerRoot.scale.set(1);
+      vc.bannerRoot.y = vc.bannerBaseY;
+    } else {
+      const k = (p - 0.82) / 0.18;
+      vc.bannerRoot.alpha = 1 - easeInCubic(k);
+      vc.bannerRoot.scale.set(1);
+      vc.bannerRoot.y = vc.bannerBaseY - (simpleMode ? 0 : Math.round(6 * easeOutQuad(k)));
+    }
+
+    if (vc.sheenSpr && !vc.sheenSpr.destroyed) {
+      const sp = (p - 0.16) / 0.6;
+      if (sp >= 0 && sp <= 1) {
+        vc.sheenSpr.x = vc.sheenStartX + (vc.sheenEndX - vc.sheenStartX) * easeOutQuad(sp);
+        vc.sheenSpr.alpha = clamp(Math.sin(sp * Math.PI) * 1.15, 0, 1);
+      } else {
+        vc.sheenSpr.alpha = 0;
+      }
+    }
+  }
+
+  function startVictoryCue(
+    winnerSeat: number,
+    winnerColorIndex: LudoColorIndex,
+    winnerName: string,
+    now: number,
+  ): void {
+    if (disposed || !match) return;
+    const durationMs = speedMultiplier === 2 ? 850 : 1150;
+    victoryCue = buildVictoryCueNodes(
+      now,
+      durationMs,
+      now,
+      winnerSeat,
+      winnerColorIndex,
+      winnerName,
+    );
+    applyVictoryCueFrame(now);
+  }
+
+  function finishVictoryCue(now: number): void {
+    if (!victoryCue) return;
+    victoryCue = null;
+    clearPresentationLayer();
+    // Keep 3D winner celebration hopping as background ambiance until returnToLobby / startNewMatch
+    finalResultAnimStartAt = now;
+    finalResultAnimSkipped = false;
+    finalResultRevealedRanks.clear();
+    openOverlay({ kind: 'finalResult' });
+  }
+
+  function rebuildPresentation(): void {
+    if (disposed) return;
+    const now = performance.now();
+    if (openingAnim !== null) {
+      const { startedAt, durationMs } = openingAnim;
+      openingAnim = buildOpeningPresentationNodes(startedAt, durationMs);
+      applyOpeningPresentationFrame(now);
+    } else if (victoryCue !== null) {
+      const { startedAt, durationMs, lastTickAt, winnerSeat, winnerColorIndex } = victoryCue;
+      let winnerName = victoryCue.winnerName;
+      if (match) {
+        const snap = match.getSnapshot();
+        const curSeat = snap.seats[winnerSeat];
+        if (curSeat) winnerName = seatDisplayName(curSeat);
+      }
+      victoryCue = buildVictoryCueNodes(
+        startedAt,
+        durationMs,
+        lastTickAt,
+        winnerSeat,
+        winnerColorIndex,
+        winnerName,
+      );
+      applyVictoryCueFrame(now);
+    } else {
+      clearPresentationLayer();
+    }
   }
 
   // ── Match lifecycle actions ──────────────────────────────────────────────
@@ -1726,6 +2467,7 @@ export function mountBoardGameClub(
     lastTableSeat0Bounds = null;
     lastTableSeat3Bounds = null;
     lastFlushedSeq = null;
+    clearAllPresentations(true);
   }
 
   function scheduleNextStepFromSnapshot(snap: LudoMatchSnapshot, now: number): void {
@@ -1778,24 +2520,30 @@ export function mountBoardGameClub(
 
     table3d?.setVisible(true);
     syncTable3dViewport();
-    syncTable3dState();
     prewarmMatchPortraits(loadedMatch);
 
     const now = performance.now();
-    if (isFreshStart && snap.lastEvent?.speechSeat !== undefined && snap.lastEvent.speechEvent) {
-      triggerSpeech(
-        snap.lastEvent.speechSeat,
-        snap.lastEvent.speechEvent,
-        snap.lastEvent.expression ?? 'smile',
-        now,
-      );
-    } else if (!isFreshStart && isHumanMultiChoice(snap)) {
-      triggerSpeechText(0, t('boardgame.table.yourTurnMove'), 'smile', now, 2800);
-    }
-
-    if (snap.phase === 'match_end') {
+    if (isFreshStart && snap.phase !== 'match_end') {
+      if (snap.lastEvent?.speechSeat !== undefined && snap.lastEvent.speechEvent) {
+        pendingGreet = {
+          seat: snap.lastEvent.speechSeat,
+          event: snap.lastEvent.speechEvent,
+          expression: snap.lastEvent.expression ?? 'smile',
+        };
+      }
+      syncTable3dState();
+      startOpeningPresentation(now);
+    } else if (snap.phase === 'match_end') {
+      syncTable3dState();
+      finalResultAnimStartAt = 0;
+      finalResultAnimSkipped = true;
+      finalResultRevealedRanks.clear();
       openOverlay({ kind: 'finalResult' });
     } else {
+      syncTable3dState();
+      if (isHumanMultiChoice(snap)) {
+        triggerSpeechText(0, t('boardgame.table.yourTurnMove'), 'smile', now, 2800);
+      }
       scheduleNextStepFromSnapshot(snap, now);
     }
 
@@ -1807,6 +2555,8 @@ export function mountBoardGameClub(
   function startNewMatch(): void {
     if (pendingMatchAction) return;
     opts.playSfx?.('click');
+    table3d?.stopOpeningAnimation();
+    table3d?.stopVictoryCelebration();
     const opponents = activeOpponentsForMode();
     const seed = ((Math.random() * 0x100000000) >>> 0) || 1;
 
@@ -1904,7 +2654,16 @@ export function mountBoardGameClub(
   // ── Core Gameplay: Roll Dice & Apply Move ────────────────────────────────
 
   function triggerRollDice(now: number): void {
-    if (!match || pendingMatchAction || animPhase !== 'idle' || overlay !== null) return;
+    if (
+      !match ||
+      pendingMatchAction ||
+      animPhase !== 'idle' ||
+      openingAnim !== null ||
+      victoryCue !== null ||
+      overlay !== null
+    ) {
+      return;
+    }
     const snap = match.getSnapshot();
     if (snap.phase !== 'awaiting_roll') return;
 
@@ -1985,7 +2744,16 @@ export function mountBoardGameClub(
   }
 
   function triggerApplyMove(pieceId: number, now: number): void {
-    if (!match || pendingMatchAction || animPhase !== 'idle' || overlay !== null) return;
+    if (
+      !match ||
+      pendingMatchAction ||
+      animPhase !== 'idle' ||
+      openingAnim !== null ||
+      victoryCue !== null ||
+      overlay !== null
+    ) {
+      return;
+    }
     const snap = match.getSnapshot();
     if (snap.phase !== 'awaiting_move') return;
     if (!snap.legalMoves.some((m) => m.pieceId === pieceId)) return;
@@ -2049,7 +2817,6 @@ export function mountBoardGameClub(
 
     if (ev.kind === 'match_end' || snap.phase === 'match_end') {
       syncTable3dState();
-      opts.playSfx?.('win');
       queuedSaveSnapshot = null;
       if (opts.dispatchAction) {
         const finalSnap = snap;
@@ -2057,7 +2824,32 @@ export function mountBoardGameClub(
           await opts.dispatchAction!('completeBoardGameMatch', finalSnap);
         }, true);
       }
-      openOverlay({ kind: 'finalResult' });
+      opts.playSfx?.('win');
+
+      const rankings = snap.rankings ?? [];
+      const champ = rankings[0];
+      const winnerSeat = champ?.seat ?? ev.seat;
+      const winnerColorIndex: LudoColorIndex = champ
+        ? COLOR_TO_INDEX[champ.color]
+        : seatColorIndexFor(snap.playerCount, winnerSeat);
+      const winnerSeatState = snap.seats[winnerSeat];
+
+      table3d?.startVictoryCelebration(winnerColorIndex, speedMultiplier);
+
+      if (winnerSeatState && !winnerSeatState.isHuman && winnerSeatState.profile) {
+        triggerSpeech(winnerSeat, 'matchWin', 'happy', now);
+      } else {
+        clearSpeech();
+        seatExpressions.set(winnerSeat, 'happy');
+      }
+
+      const winnerName = champ
+        ? seatDisplayName(champ)
+        : winnerSeatState
+          ? seatDisplayName(winnerSeatState)
+          : t(teamStyleOf(winnerColorIndex).labelKey);
+
+      startVictoryCue(winnerSeat, winnerColorIndex, winnerName, now);
       rebuildScreen();
       opts.markDirty();
       return;
@@ -2682,7 +3474,17 @@ export function mountBoardGameClub(
     boardHitLayer.eventMode = 'static';
     boardHitLayer.hitArea = new Rectangle(0, 0, W, H);
     boardHitLayer.on('pointermove', (ev: FederatedPointerEvent) => {
-      if (disposed || !match || !table3d || animPhase !== 'idle' || overlay !== null) return;
+      if (
+        disposed ||
+        !match ||
+        !table3d ||
+        animPhase !== 'idle' ||
+        openingAnim !== null ||
+        victoryCue !== null ||
+        overlay !== null
+      ) {
+        return;
+      }
       const cur = match.getSnapshot();
       const isHumanTurn = Boolean(cur.seats[cur.turnSeat]?.isHuman);
       if (!isHumanTurn || autoPlay) {
@@ -2704,7 +3506,7 @@ export function mountBoardGameClub(
       }
     });
     boardHitLayer.on('pointertap', (ev: FederatedPointerEvent) => {
-      if (disposed || !match || overlay !== null) {
+      if (disposed || !match || overlay !== null || openingAnim !== null || victoryCue !== null) {
         return;
       }
       if (table3d && animPhase === 'idle' && !pendingMatchAction) {
@@ -2764,6 +3566,7 @@ export function mountBoardGameClub(
       textColor: BG_PALETTE.ivory,
       onTap: () => {
         opts.playSfx?.('click');
+        clearAllPresentations(true);
         flushBeforeExit();
         opts.onExit();
       },
@@ -2848,7 +3651,11 @@ export function mountBoardGameClub(
 
     for (let i = 0; i < snap.seats.length; i++) {
       const seat = snap.seats[i];
-      const isActive = snap.turnSeat === i && snap.phase !== 'match_end';
+      const isActive =
+        snap.turnSeat === i &&
+        snap.phase !== 'match_end' &&
+        openingAnim === null &&
+        victoryCue === null;
       const built = buildMinimalSeatAvatar(seat, avSize, isActive);
 
       const pos = resolveMinimalSeatPosition({
@@ -2909,6 +3716,8 @@ export function mountBoardGameClub(
       snap.phase === 'awaiting_roll' &&
       Boolean(snap.seats[snap.turnSeat]?.isHuman) &&
       animPhase === 'idle' &&
+      openingAnim === null &&
+      victoryCue === null &&
       !autoPlay &&
       overlay === null &&
       !pendingMatchAction;
@@ -3903,79 +4712,316 @@ export function mountBoardGameClub(
     frame.card.addChild(confirmBtn);
   }
 
-  // ── Modal 4: Final Result & Rankings (All 4 Ranks Visible on One Screen) ─
+  // ── Modal 4: Final Result & Rankings Stage (2-Col Landscape / Stacked Portrait) ─
+
+  function isFinalResultAnimating(now: number): boolean {
+    if (overlay?.kind !== 'finalResult' || finalResultAnimSkipped || !finalResultAnim) return false;
+    return now - finalResultAnimStartAt < finalResultAnim.totalDurationMs;
+  }
+
+  function applyFinalResultAnimFrame(now: number, silent: boolean): void {
+    const anim = finalResultAnim;
+    if (!anim) return;
+
+    const skipped = finalResultAnimSkipped;
+    const elapsed = skipped ? anim.totalDurationMs : Math.max(0, now - finalResultAnimStartAt);
+    const simpleMode = pulseFps === 0;
+
+    // 1. Scrim + Walnut Stage Card (0–240ms)
+    if (skipped || elapsed >= 240) {
+      anim.scrim.alpha = 0.72;
+      anim.cardPivot.alpha = 1;
+      anim.cardPivot.scale.set(1);
+      anim.cardPivot.y = anim.cardBaseY;
+    } else {
+      const k = elapsed / 240;
+      anim.scrim.alpha = 0.72 * easeOutQuad(clamp(elapsed / 210, 0, 1));
+      anim.cardPivot.alpha = easeOutQuad(clamp(elapsed / 120, 0, 1));
+      const s = simpleMode ? 1 : 0.94 + 0.06 * easeOutBack(k, 1.15);
+      anim.cardPivot.scale.set(s);
+      anim.cardPivot.y = anim.cardBaseY + (simpleMode ? 0 : Math.round(12 * (1 - easeOutCubic(k))));
+    }
+
+    // Top champagne-gold highlight sweep (40–320ms)
+    if (anim.topSheen && !anim.topSheen.destroyed) {
+      if (skipped || simpleMode) {
+        anim.topSheen.alpha = 0;
+      } else {
+        const sp = (elapsed - 40) / 280;
+        if (sp >= 0 && sp <= 1) {
+          anim.topSheen.x =
+            anim.topSheenStartX + (anim.topSheenEndX - anim.topSheenStartX) * easeOutQuad(sp);
+          anim.topSheen.alpha = clamp(Math.sin(sp * Math.PI) * 1.1, 0, 1);
+        } else {
+          anim.topSheen.alpha = 0;
+        }
+      }
+    }
+
+    // Champion showcase slide-in (50–260ms)
+    if (anim.champContainer && !anim.champContainer.destroyed) {
+      if (skipped || elapsed >= 260) {
+        anim.champContainer.alpha = 1;
+        anim.champContainer.x = anim.champBaseX;
+      } else {
+        const ck = clamp((elapsed - 50) / 210, 0, 1);
+        anim.champContainer.alpha = easeOutQuad(ck);
+        anim.champContainer.x =
+          anim.champBaseX - (simpleMode ? 0 : Math.round(16 * (1 - easeOutCubic(ck))));
+      }
+    }
+
+    // Stage title settle (30–220ms)
+    if (skipped || elapsed >= 220) {
+      anim.titleContainer.alpha = 1;
+      anim.titleContainer.y = anim.titleBaseY;
+    } else {
+      const tk = clamp((elapsed - 30) / 190, 0, 1);
+      anim.titleContainer.alpha = easeOutQuad(tk);
+      anim.titleContainer.y =
+        anim.titleBaseY - (simpleMode ? 0 : Math.round(6 * (1 - easeOutCubic(tk))));
+    }
+
+    // 2. Reverse-order ranking reveal (220–880ms)
+    for (let i = 0; i < anim.rows.length; i++) {
+      const row = anim.rows[i];
+      if (row.container.destroyed) continue;
+
+      if (skipped) {
+        row.container.alpha = 1;
+        row.container.x = row.baseX;
+        row.container.y = row.baseY;
+        row.container.scale.set(1);
+        if (row.sheen && !row.sheen.destroyed) row.sheen.alpha = 0;
+        continue;
+      }
+
+      if (elapsed < row.revealAtMs) {
+        row.container.alpha = 0;
+        row.container.x = row.isFirst || simpleMode ? row.baseX : row.baseX + 20;
+        row.container.scale.set(row.isFirst && !simpleMode ? 0.9 : 1);
+        if (row.sheen && !row.sheen.destroyed) row.sheen.alpha = 0;
+      } else {
+        if (!silent && !finalResultRevealedRanks.has(row.rank)) {
+          finalResultRevealedRanks.add(row.rank);
+          opts.playSfx?.('rankReveal');
+        }
+        const rk = clamp((elapsed - row.revealAtMs) / row.revealDurMs, 0, 1);
+        if (row.isFirst) {
+          row.container.alpha = easeOutQuad(clamp(rk * 1.45, 0, 1));
+          row.container.x = row.baseX;
+          row.container.scale.set(simpleMode ? 1 : 0.9 + 0.1 * easeOutBack(rk, 1.45));
+          if (row.sheen && !row.sheen.destroyed) {
+            if (simpleMode) {
+              row.sheen.alpha = 0;
+            } else {
+              const sp = (elapsed - (row.revealAtMs + 40)) / 340;
+              if (sp >= 0 && sp <= 1) {
+                row.sheen.x =
+                  row.sheenStartX + (row.sheenEndX - row.sheenStartX) * easeOutQuad(sp);
+                row.sheen.alpha = clamp(Math.sin(sp * Math.PI) * 1.15, 0, 1);
+              } else {
+                row.sheen.alpha = 0;
+              }
+            }
+          }
+        } else {
+          row.container.alpha = easeOutQuad(rk);
+          row.container.x = row.baseX + (simpleMode ? 0 : Math.round(20 * (1 - easeOutCubic(rk))));
+          row.container.scale.set(1);
+        }
+      }
+    }
+
+    // 3. Footer buttons brighten smoothly (920–1200ms) while remaining clickable throughout
+    if (skipped || elapsed >= 1200) {
+      anim.footerContainer.alpha = 1;
+    } else if (elapsed <= 920) {
+      anim.footerContainer.alpha = 0.55;
+    } else {
+      const fk = clamp((elapsed - 920) / 280, 0, 1);
+      anim.footerContainer.alpha = 0.55 + 0.45 * easeOutQuad(fk);
+    }
+
+    // 4. Human champion celebratory confetti (780–4000ms, only when pulseFps > 0 and not skipped)
+    if (anim.confettiContainer && !anim.confettiContainer.destroyed) {
+      if (skipped || simpleMode || elapsed < 780 || elapsed >= 4000) {
+        anim.confettiContainer.visible = false;
+      } else {
+        anim.confettiContainer.visible = true;
+        const cElapsed = elapsed - 780;
+        for (let i = 0; i < anim.confettiPieces.length; i++) {
+          const p = anim.confettiPieces[i];
+          if (p.node.destroyed) continue;
+          const localMs = cElapsed - p.delayMs;
+          if (localMs <= 0 || localMs >= p.lifeMs) {
+            p.node.visible = false;
+            continue;
+          }
+          p.node.visible = true;
+          const sec = localMs * 0.001;
+          const ratio = localMs / p.lifeMs;
+          p.node.x =
+            p.startX + p.vx * sec + Math.sin(sec * p.swayFreq + p.phase) * p.swayAmp;
+          p.node.y = p.startY + p.vy * sec + 0.5 * p.gravity * sec * sec;
+          p.node.rotation = p.phase + p.rotSpeed * sec;
+          p.node.scale.set(1, 0.35 + 0.65 * Math.abs(Math.cos(sec * p.swayFreq * 1.4 + p.phase)));
+          const fadeIn = clamp(localMs / 160, 0, 1);
+          const fadeOut = ratio > 0.72 ? clamp((1 - ratio) / 0.28, 0, 1) : 1;
+          p.node.alpha = fadeIn * fadeOut * 0.94;
+        }
+      }
+    }
+
+    if (!skipped && elapsed >= anim.totalDurationMs) {
+      finalResultAnimSkipped = true;
+    }
+  }
+
+  function skipFinalResultAnim(): void {
+    if (overlay?.kind !== 'finalResult' || finalResultAnimSkipped) return;
+    finalResultAnimSkipped = true;
+    if (finalResultAnim) {
+      for (let i = 0; i < finalResultAnim.rows.length; i++) {
+        finalResultRevealedRanks.add(finalResultAnim.rows[i].rank);
+      }
+      applyFinalResultAnimFrame(performance.now(), true);
+    }
+    opts.markDirty();
+  }
 
   function buildFinalResultModal(): void {
     if (!match) return;
     const snap = match.getSnapshot();
     const rankings: readonly LudoRankingEntry[] = snap.rankings ?? [];
     const champ = rankings[0];
-    const { isLandscape } = computeLayoutMetrics();
+    const { W, H, inset, isLandscape } = computeLayoutMetrics();
 
-    const frame = createBoardModalFrame({
-      maxWidth: isLandscape ? 540 : 376,
-      maxHeight: 448,
-      title: t('boardgame.result.finalTitle'),
-      closeOnScrim: false,
+    const scrim = new Graphics();
+    scrim.rect(0, 0, W, H).fill({ color: 0x090503, alpha: 1 });
+    scrim.alpha = 0.72;
+    scrim.eventMode = 'static';
+    scrim.hitArea = new Rectangle(0, 0, W, H);
+    scrim.on('pointertap', (ev: FederatedPointerEvent) => {
+      ev.stopPropagation();
+      if (isFinalResultAnimating(performance.now())) {
+        skipFinalResultAnim();
+      }
     });
+    overlayLayer.addChild(scrim);
 
-    const footerH = 40;
-    const scrollH = Math.max(120, frame.bodyH - footerH - 10);
-    const scroll = createScrollContainer({
-      width: frame.bodyW,
-      height: scrollH,
-      markDirty: opts.markDirty,
+    const availW = Math.max(280, W - inset.left - inset.right - 20);
+    const availH = Math.max(240, H - inset.top - inset.bottom - 20);
+    const cardW = Math.min(isLandscape ? 740 : 376, availW);
+    const cardH = Math.min(isLandscape ? 446 : 496, availH);
+    const cardX = Math.round(inset.left + (W - inset.left - inset.right - cardW) * 0.5);
+    const cardY = Math.round(inset.top + (H - inset.top - inset.bottom - cardH) * 0.5);
+
+    const cardPivot = new Container();
+    const halfCardW = Math.round(cardW * 0.5);
+    const halfCardH = Math.round(cardH * 0.5);
+    const cardBaseX = cardX + halfCardW;
+    const cardBaseY = cardY + halfCardH;
+    cardPivot.pivot.set(halfCardW, halfCardH);
+    cardPivot.position.set(cardBaseX, cardBaseY);
+    cardPivot.eventMode = 'static';
+    cardPivot.hitArea = new Rectangle(0, 0, cardW, cardH);
+    cardPivot.on('pointertap', (ev: FederatedPointerEvent) => {
+      ev.stopPropagation();
+      if (isFinalResultAnimating(performance.now())) {
+        skipFinalResultAnim();
+      }
     });
-    scroll.root.position.set(frame.bodyX, frame.bodyY);
-    frame.card.addChild(scroll.root);
-    overlayScrollHandles.push(scroll);
+    overlayLayer.addChild(cardPivot);
 
-    const sidePad = 6;
-    const innerW = frame.bodyW - sidePad * 2;
-    let curY = 6;
+    // 2× HD Deep Walnut + Antique Bronze Stage Surface
+    const panel = makePanelTex(overlayDynamicTextures, cardW, cardH, { radius: 14, pad: 12 });
+    const panelSpr = new Sprite({ texture: panel.tex, roundPixels: true });
+    panelSpr.position.set(-panel.pad, -panel.pad);
+    panelSpr.eventMode = 'none';
+    cardPivot.addChild(panelSpr);
 
-    // 1. Warm-Gold Highlighted Champion Stage Card
-    if (champ) {
-      const heroH = 104;
-      const heroPanel = makePanelTex(overlayDynamicTextures, innerW, heroH, {
-        radius: 12,
-        subCard: true,
-        pad: 6,
-        warmHighlight: true,
-      });
-      const heroSpr = new Sprite({ texture: heroPanel.tex, roundPixels: true });
-      heroSpr.position.set(sidePad - heroPanel.pad, curY - heroPanel.pad);
-      heroSpr.eventMode = 'none';
-      scroll.content.addChild(heroSpr);
+    // Top subtle champagne-gold highlight sweep clipped to stage panel
+    let topSheen: Sprite | null = null;
+    let topSheenStartX = -140;
+    let topSheenEndX = cardW + 140;
+    if (pulseFps > 0 && !finalResultAnimSkipped) {
+      const topMask = new Graphics();
+      topMask.roundRect(2, 2, cardW - 4, Math.min(72, cardH - 4), 12).fill({ color: 0xffffff });
+      topMask.eventMode = 'none';
+      cardPivot.addChild(topMask);
 
-      // Left clipped full portrait area (fallback to rounded avatar)
-      const portW = isLandscape ? 92 : 84;
-      const portH = heroH - 12;
-      const portBox = new Container();
-      portBox.position.set(sidePad + 8, curY + 6);
-      portBox.eventMode = 'none';
-      scroll.content.addChild(portBox);
+      const topSheenWrap = new Container();
+      topSheenWrap.mask = topMask;
+      topSheenWrap.eventMode = 'none';
+      cardPivot.addChild(topSheenWrap);
 
+      const sheenW = Math.round(cardW * 0.28);
+      const sheenTex = makeChampagneSheenTex(
+        overlayDynamicTextures,
+        sheenW,
+        72,
+        0.34,
+        'bg-stage-top-sheen',
+      );
+      topSheen = new Sprite({ texture: sheenTex, roundPixels: true });
+      topSheen.width = sheenW;
+      topSheen.height = 72;
+      topSheen.alpha = 0;
+      topSheen.eventMode = 'none';
+      topSheenStartX = -sheenW - 16;
+      topSheenEndX = cardW + 16;
+      topSheen.position.set(topSheenStartX, 0);
+      topSheenWrap.addChild(topSheen);
+    }
+
+    const trophyTex = opts.uiIcon('boardgame-trophy');
+
+    const padX = isLandscape ? 16 : 14;
+    const padY = isLandscape ? 16 : 12;
+
+    let champContainer: Container | null = null;
+    let champBaseX = padX;
+
+    const titleContainer = new Container();
+    titleContainer.eventMode = 'none';
+    cardPivot.addChild(titleContainer);
+    let titleBaseY = padY;
+
+    let rankAreaX = padX;
+    let rankAreaY = padY;
+    let rankAreaW = cardW - padX * 2;
+    let rankAreaH = 200;
+
+    let footerAreaX = padX;
+    let footerAreaY = cardH - padY - 40;
+    let footerAreaW = cardW - padX * 2;
+    const footerBtnH = isLandscape ? 40 : cardH < 440 ? 36 : 40;
+
+    const buildChampionPortrait = (portBox: Container, portW: number, portH: number): void => {
+      if (!champ) return;
       const portMask = new Graphics();
-      portMask.roundRect(0, 0, portW, portH, 9).fill({ color: 0xffffff });
+      portMask.roundRect(0, 0, portW, portH, 10).fill({ color: 0xffffff });
+      portMask.eventMode = 'none';
       portBox.addChild(portMask);
 
       const portClipped = new Container();
       portClipped.mask = portMask;
+      portClipped.eventMode = 'none';
       portBox.addChild(portClipped);
 
       const portBackdrop = new Graphics();
       portBackdrop
-        .roundRect(0, 0, portW, portH, 9)
+        .roundRect(0, 0, portW, portH, 10)
         .fill({ color: 0x241a12, alpha: 0.96 })
-        .stroke({ color: 0xc99c4a, width: 1.2, alpha: 0.8 });
+        .stroke({ color: 0xc99c4a, width: 1.3, alpha: 0.85 });
       portClipped.addChild(portBackdrop);
 
       if (champ.isHuman) {
         const fullTex = playerFullPortraitFailed() ? undefined : playerFullPortraitTexture('happy');
         if (fullTex && !fullTex.destroyed) {
           const spr = new Sprite({ texture: fullTex, roundPixels: true });
-          const targetH = Math.round(portH * 1.48);
+          const targetH = Math.round(portH * 1.46);
           const targetW = Math.round(fullTex.width * (targetH / Math.max(1, fullTex.height)));
           spr.anchor.set(0.5, 0);
           spr.width = targetW;
@@ -3983,14 +5029,14 @@ export function mountBoardGameClub(
           spr.position.set(Math.round(portW * 0.5), 2);
           portClipped.addChild(spr);
         } else {
-          const avSize = Math.min(portW - 10, portH - 10);
+          const avSize = Math.min(portW - 14, portH - 14);
           const av = createPlayerAvatarFrame({
             size: avSize,
             playerAvatarTexture,
             expression: 'happy',
             shape: 'rounded',
             borderColor: BG_PALETTE.goldWarm,
-            borderWidth: 2,
+            borderWidth: 2.2,
             bgColor: BG_PALETTE.plateBg,
           });
           av.position.set(Math.round((portW - avSize) * 0.5), Math.round((portH - avSize) * 0.5));
@@ -4011,7 +5057,7 @@ export function mountBoardGameClub(
           spr.position.set(Math.round(portW * 0.5), 2);
           portClipped.addChild(spr);
         } else {
-          const avSize = Math.min(portW - 10, portH - 10);
+          const avSize = Math.min(portW - 14, portH - 14);
           const av = createPortraitFrame({
             size: avSize,
             role: champ.profile.role,
@@ -4020,91 +5066,377 @@ export function mountBoardGameClub(
             portraitTexture: opts.portraitTexture,
             shape: 'rounded',
             borderColor: BG_PALETTE.goldWarm,
-            borderWidth: 2,
+            borderWidth: 2.2,
             bgColor: BG_PALETTE.plateBg,
           });
           av.position.set(Math.round((portW - avSize) * 0.5), Math.round((portH - avSize) * 0.5));
           portClipped.addChild(av);
         }
       }
+    };
 
-      // Right column: Trophy + Champion Tag + Name + Win Quote / Arrived Count
-      const rx = sidePad + 8 + portW + 12;
-      const rw = Math.max(100, sidePad + innerW - rx - 10);
-      let ry = curY + 10;
+    if (isLandscape) {
+      // Landscape 2-column stage: Left ~37% Champion Showcase, Right ~63% Header + Rankings + Footer
+      const colGap = 14;
+      const innerW = cardW - padX * 2;
+      const innerH = cardH - padY * 2;
+      const leftW = Math.round((innerW - colGap) * 0.37);
+      const rightX = padX + leftW + colGap;
+      const rightW = innerW - leftW - colGap;
 
-      const trophyTex = opts.uiIcon('boardgame-trophy');
-      let tagX = rx;
+      if (champ) {
+        champBaseX = padX;
+        champContainer = new Container();
+        champContainer.position.set(champBaseX, padY);
+        champContainer.eventMode = 'none';
+        cardPivot.addChild(champContainer);
+
+        const heroPanel = makePanelTex(overlayDynamicTextures, leftW, innerH, {
+          radius: 12,
+          subCard: true,
+          pad: 6,
+          warmHighlight: true,
+        });
+        const heroSpr = new Sprite({ texture: heroPanel.tex, roundPixels: true });
+        heroSpr.position.set(-heroPanel.pad, -heroPanel.pad);
+        heroSpr.eventMode = 'none';
+        champContainer.addChild(heroSpr);
+
+        const portPad = 10;
+        const portW = leftW - portPad * 2;
+        const infoReservedH = clamp(Math.round(innerH * 0.36), 112, 144);
+        const portH = Math.max(108, innerH - infoReservedH - portPad * 2);
+
+        const portBox = new Container();
+        portBox.position.set(portPad, portPad);
+        portBox.eventMode = 'none';
+        champContainer.addChild(portBox);
+        buildChampionPortrait(portBox, portW, portH);
+
+        // Bottom info block centered inside showcase
+        let infoY = portPad + portH + 10;
+        const badgeRow = new Container();
+        badgeRow.eventMode = 'none';
+        let bx = 0;
+        if (trophyTex && !trophyTex.destroyed) {
+          const tr = new Sprite({ texture: trophyTex, roundPixels: true });
+          tr.width = 20;
+          tr.height = 20;
+          tr.position.set(0, 0);
+          badgeRow.addChild(tr);
+          bx += 24;
+        }
+        const champPill = createPill(
+          t('boardgame.result.championTag'),
+          0xc88d22,
+          BG_PALETTE.ivoryBright,
+          {
+            borderColor: BG_PALETTE.goldBright,
+            fontSize: 11,
+            height: 20,
+            padX: 9,
+          },
+        );
+        champPill.container.position.set(bx, 0);
+        badgeRow.addChild(champPill.container);
+        const badgeW = bx + champPill.width;
+        badgeRow.position.set(Math.round((leftW - badgeW) * 0.5), infoY);
+        champContainer.addChild(badgeRow);
+        infoY += 25;
+
+        const nameMaxW = leftW - 20;
+        const champName = makeText(seatDisplayName(champ), 17.5, BG_PALETTE.goldBright, {
+          bold: true,
+          anchorX: 0.5,
+          strokeColor: 0x170d06,
+          strokeWidth: 2,
+        });
+        if (champName.width > nameMaxW) champName.scale.set(nameMaxW / champName.width);
+        champName.position.set(Math.round(leftW * 0.5), infoY);
+        champContainer.addChild(champName);
+        infoY += Math.ceil(champName.height) + 6;
+
+        const maxQuoteH = Math.max(22, innerH - infoY - 10);
+        if (!champ.isHuman && champ.profile) {
+          const quoteStr = speechTextFor(champ.profile, 'matchWin');
+          const quoteNode = makeText(quoteStr, 12, BG_PALETTE.ivorySoft, {
+            align: 'center',
+            wordWrapWidth: nameMaxW,
+            anchorX: 0.5,
+          });
+          if (quoteNode.height > maxQuoteH) {
+            quoteNode.scale.set(maxQuoteH / quoteNode.height);
+          }
+          quoteNode.position.set(Math.round(leftW * 0.5), infoY);
+          champContainer.addChild(quoteNode);
+        } else {
+          const arrivedNode = makeText(
+            t('boardgame.result.arrivedUnit', { n: champ.arrivedCount }),
+            13,
+            BG_PALETTE.ivorySoft,
+            { bold: true, anchorX: 0.5 },
+          );
+          arrivedNode.position.set(Math.round(leftW * 0.5), infoY + 4);
+          champContainer.addChild(arrivedNode);
+        }
+      }
+
+      // Right column header: Trophy + Title + divider
+      const headerH = 40;
+      titleBaseY = padY;
+      titleContainer.position.set(rightX, titleBaseY);
+
+      const titleRow = new Container();
+      titleRow.eventMode = 'none';
+      let tx = 0;
+      if (trophyTex && !trophyTex.destroyed) {
+        const tr = new Sprite({ texture: trophyTex, roundPixels: true });
+        tr.width = 22;
+        tr.height = 22;
+        tr.position.set(0, 1);
+        titleRow.addChild(tr);
+        tx += 28;
+      }
+      const titleNode = makeText(t('boardgame.result.finalTitle'), 18.5, BG_PALETTE.goldBright, {
+        bold: true,
+        strokeColor: 0x170d06,
+        strokeWidth: 2.2,
+      });
+      const maxTitleW = Math.max(120, rightW - tx - 8);
+      if (titleNode.width > maxTitleW) titleNode.scale.set(maxTitleW / titleNode.width);
+      titleNode.position.set(tx, Math.round((24 - titleNode.height) * 0.5));
+      titleRow.addChild(titleNode);
+      const titleRowW = tx + titleNode.width;
+      titleRow.position.set(Math.round((rightW - titleRowW) * 0.5), 4);
+      titleContainer.addChild(titleRow);
+
+      const headerDiv = new Graphics();
+      headerDiv
+        .moveTo(0, headerH - 4)
+        .lineTo(rightW, headerH - 4)
+        .stroke({ color: BG_PALETTE.bronzeLine, width: 1, alpha: 0.38 });
+      titleContainer.addChild(headerDiv);
+
+      rankAreaX = rightX;
+      rankAreaY = padY + headerH + 6;
+      rankAreaW = rightW;
+      footerAreaX = rightX;
+      footerAreaW = rightW;
+      footerAreaY = cardH - padY - footerBtnH;
+      rankAreaH = Math.max(120, footerAreaY - rankAreaY - 12);
+    } else {
+      // Portrait stacked stage: Header -> Compact Champion Card -> All Ranking Rows -> Footer
+      const innerW = cardW - padX * 2;
+      const headerH = 38;
+      titleBaseY = padY;
+      titleContainer.position.set(padX, titleBaseY);
+
+      const titleRow = new Container();
+      titleRow.eventMode = 'none';
+      let tx = 0;
       if (trophyTex && !trophyTex.destroyed) {
         const tr = new Sprite({ texture: trophyTex, roundPixels: true });
         tr.width = 20;
         tr.height = 20;
-        tr.position.set(rx, ry);
-        scroll.content.addChild(tr);
-        tagX += 24;
+        tr.position.set(0, 1);
+        titleRow.addChild(tr);
+        tx += 25;
       }
+      const titleNode = makeText(
+        t('boardgame.result.finalTitle'),
+        cardW < 340 ? 16 : 17.5,
+        BG_PALETTE.goldBright,
+        {
+          bold: true,
+          strokeColor: 0x170d06,
+          strokeWidth: 2.2,
+        },
+      );
+      const maxTitleW = Math.max(120, innerW - tx - 8);
+      if (titleNode.width > maxTitleW) titleNode.scale.set(maxTitleW / titleNode.width);
+      titleNode.position.set(tx, Math.round((22 - titleNode.height) * 0.5));
+      titleRow.addChild(titleNode);
+      const titleRowW = tx + titleNode.width;
+      titleRow.position.set(Math.round((innerW - titleRowW) * 0.5), 4);
+      titleContainer.addChild(titleRow);
 
-      const champPill = createPill(t('boardgame.result.championTag'), 0xc88d22, BG_PALETTE.ivoryBright, {
-        borderColor: BG_PALETTE.goldBright,
-        fontSize: 11,
-        height: 20,
-        padX: 8,
-      });
-      champPill.container.position.set(tagX, ry);
-      scroll.content.addChild(champPill.container);
+      const headerDiv = new Graphics();
+      headerDiv
+        .moveTo(0, headerH - 4)
+        .lineTo(innerW, headerH - 4)
+        .stroke({ color: BG_PALETTE.bronzeLine, width: 1, alpha: 0.38 });
+      titleContainer.addChild(headerDiv);
 
-      ry += 24;
-      const champName = makeText(seatDisplayName(champ), isLandscape ? 17 : 15.5, BG_PALETTE.goldBright, {
-        bold: true,
-      });
-      if (champName.width > rw) champName.scale.set(rw / champName.width);
-      champName.position.set(rx, ry);
-      scroll.content.addChild(champName);
-      ry += champName.height + 4;
+      let curY = padY + headerH + 6;
+      if (champ) {
+        const heroH = cardH < 440 ? 92 : 106;
+        champBaseX = padX;
+        champContainer = new Container();
+        champContainer.position.set(champBaseX, curY);
+        champContainer.eventMode = 'none';
+        cardPivot.addChild(champContainer);
 
-      if (!champ.isHuman && champ.profile) {
-        const quoteStr = speechTextFor(champ.profile, 'matchWin');
-        const quoteNode = makeText(quoteStr, 11.5, BG_PALETTE.ivorySoft, {
-          wordWrapWidth: rw,
+        const heroPanel = makePanelTex(overlayDynamicTextures, innerW, heroH, {
+          radius: 12,
+          subCard: true,
+          pad: 6,
+          warmHighlight: true,
         });
-        const maxQuoteH = Math.max(22, curY + heroH - ry - 6);
-        if (quoteNode.height > maxQuoteH) {
-          quoteNode.scale.set(maxQuoteH / quoteNode.height);
+        const heroSpr = new Sprite({ texture: heroPanel.tex, roundPixels: true });
+        heroSpr.position.set(-heroPanel.pad, -heroPanel.pad);
+        heroSpr.eventMode = 'none';
+        champContainer.addChild(heroSpr);
+
+        const portW = 82;
+        const portH = heroH - 12;
+        const portBox = new Container();
+        portBox.position.set(8, 6);
+        portBox.eventMode = 'none';
+        champContainer.addChild(portBox);
+        buildChampionPortrait(portBox, portW, portH);
+
+        const rx = 8 + portW + 12;
+        const rw = Math.max(100, innerW - rx - 10);
+        let ry = 10;
+
+        let tagX = rx;
+        if (trophyTex && !trophyTex.destroyed) {
+          const tr = new Sprite({ texture: trophyTex, roundPixels: true });
+          tr.width = 18;
+          tr.height = 18;
+          tr.position.set(rx, ry + 1);
+          champContainer.addChild(tr);
+          tagX += 22;
         }
-        quoteNode.position.set(rx, ry);
-        scroll.content.addChild(quoteNode);
-      } else {
-        const arrivedNode = makeText(
-          t('boardgame.result.arrivedUnit', { n: champ.arrivedCount }),
-          12.5,
-          BG_PALETTE.ivorySoft,
-          { bold: true },
+        const champPill = createPill(
+          t('boardgame.result.championTag'),
+          0xc88d22,
+          BG_PALETTE.ivoryBright,
+          {
+            borderColor: BG_PALETTE.goldBright,
+            fontSize: 10.5,
+            height: 20,
+            padX: 8,
+          },
         );
-        arrivedNode.position.set(rx, ry + 2);
-        scroll.content.addChild(arrivedNode);
+        champPill.container.position.set(tagX, ry);
+        champContainer.addChild(champPill.container);
+
+        ry += 23;
+        const champName = makeText(seatDisplayName(champ), 15.5, BG_PALETTE.goldBright, {
+          bold: true,
+        });
+        if (champName.width > rw) champName.scale.set(rw / champName.width);
+        champName.position.set(rx, ry);
+        champContainer.addChild(champName);
+        ry += Math.ceil(champName.height) + 4;
+
+        if (!champ.isHuman && champ.profile) {
+          const quoteStr = speechTextFor(champ.profile, 'matchWin');
+          const quoteNode = makeText(quoteStr, 11.5, BG_PALETTE.ivorySoft, {
+            wordWrapWidth: rw,
+          });
+          const maxQuoteH = Math.max(20, heroH - ry - 6);
+          if (quoteNode.height > maxQuoteH) {
+            quoteNode.scale.set(maxQuoteH / quoteNode.height);
+          }
+          quoteNode.position.set(rx, ry);
+          champContainer.addChild(quoteNode);
+        } else {
+          const arrivedNode = makeText(
+            t('boardgame.result.arrivedUnit', { n: champ.arrivedCount }),
+            12.5,
+            BG_PALETTE.ivorySoft,
+            { bold: true },
+          );
+          arrivedNode.position.set(rx, ry + 2);
+          champContainer.addChild(arrivedNode);
+        }
+
+        curY += heroH + 10;
       }
 
-      curY += heroH + 8;
+      rankAreaX = padX;
+      rankAreaY = curY;
+      rankAreaW = innerW;
+      footerAreaX = padX;
+      footerAreaW = innerW;
+      footerAreaY = cardH - padY - footerBtnH;
+      rankAreaH = Math.max(100, footerAreaY - rankAreaY - 10);
     }
 
-    // 2. All 4 Ranking Rows (compact deep walnut rows fitting in one screen without scroll)
-    const rowH = 42;
-    const rowGap = 5;
-    for (let i = 0; i < rankings.length; i++) {
+    // All Ranking Rows (fitting on one screen without scrolling)
+    const count = rankings.length;
+    const rowGap = isLandscape ? 8 : 6;
+    const maxRowH = isLandscape ? (count <= 2 ? 66 : 60) : count <= 2 ? 56 : 50;
+    const minRowH = 34;
+    const computedRowH =
+      count > 0
+        ? clamp(Math.floor((rankAreaH - rowGap * Math.max(0, count - 1)) / count), minRowH, maxRowH)
+        : 44;
+    const totalRowsH = count * computedRowH + Math.max(0, count - 1) * rowGap;
+    const rowsStartY = rankAreaY + Math.max(0, Math.round((rankAreaH - totalRowsH) * 0.5));
+
+    const rowAnims: FinalResultRowAnim[] = [];
+    for (let i = 0; i < count; i++) {
       const entry = rankings[i];
       const tStyle = teamStyleByColor(entry.color);
       const isFirst = entry.rank === 1;
+      const rowY = rowsStartY + i * (computedRowH + rowGap);
 
       const row = new Container();
-      row.position.set(sidePad, curY);
-      scroll.content.addChild(row);
+      row.eventMode = 'none';
+      const baseX = isFirst ? rankAreaX + Math.round(rankAreaW * 0.5) : rankAreaX;
+      const baseY = isFirst ? rowY + Math.round(computedRowH * 0.5) : rowY;
+      if (isFirst) {
+        row.pivot.set(Math.round(rankAreaW * 0.5), Math.round(computedRowH * 0.5));
+      }
+      row.position.set(baseX, baseY);
+      cardPivot.addChild(row);
 
       const rowBg = new Graphics();
       rowBg
-        .roundRect(0, 0, innerW, rowH, 9)
-        .fill({ color: isFirst ? 0x3b2c19 : 0x291f17, alpha: 0.96 })
-        .stroke({ color: isFirst ? 0xd9a13b : 0x61492d, width: isFirst ? 1.5 : 1.0 });
+        .roundRect(0, 0, rankAreaW, computedRowH, 10)
+        .fill({ color: isFirst ? 0x3d2d19 : 0x291f17, alpha: 0.96 })
+        .stroke({ color: isFirst ? 0xe5b24c : 0x61492d, width: isFirst ? 1.6 : 1.0 });
+      // Subtle left team-color accent bar
+      rowBg
+        .roundRect(3, 6, 3.5, Math.max(12, computedRowH - 12), 2)
+        .fill({ color: tStyle.main, alpha: 0.96 });
       row.addChild(rowBg);
+
+      let rowSheen: Sprite | null = null;
+      let rowSheenStartX = -100;
+      let rowSheenEndX = rankAreaW + 100;
+      if (isFirst && pulseFps > 0 && !finalResultAnimSkipped) {
+        const sMask = new Graphics();
+        sMask.roundRect(1, 1, rankAreaW - 2, computedRowH - 2, 9).fill({ color: 0xffffff });
+        sMask.eventMode = 'none';
+        row.addChild(sMask);
+
+        const sWrap = new Container();
+        sWrap.mask = sMask;
+        sWrap.eventMode = 'none';
+        row.addChild(sWrap);
+
+        const sW = Math.round(rankAreaW * 0.34);
+        const sTex = makeChampagneSheenTex(
+          overlayDynamicTextures,
+          sW,
+          computedRowH,
+          0.48,
+          'bg-rank1-sheen',
+        );
+        rowSheen = new Sprite({ texture: sTex, roundPixels: true });
+        rowSheen.width = sW;
+        rowSheen.height = computedRowH;
+        rowSheen.alpha = 0;
+        rowSheen.eventMode = 'none';
+        rowSheenStartX = -sW - 12;
+        rowSheenEndX = rankAreaW + 12;
+        rowSheen.position.set(rowSheenStartX, 0);
+        sWrap.addChild(rowSheen);
+      }
 
       const rankPill = createPill(
         t('boardgame.result.rankLabel', { n: entry.rank }),
@@ -4112,17 +5444,17 @@ export function mountBoardGameClub(
         BG_PALETTE.ivoryBright,
         {
           borderColor: isFirst ? BG_PALETTE.goldBright : 0x7a5e39,
-          fontSize: 11,
-          height: 20,
-          padX: 7,
+          fontSize: computedRowH >= 46 ? 11.5 : 10.5,
+          height: computedRowH >= 46 ? 22 : 20,
+          padX: 8,
         },
       );
-      rankPill.container.position.set(8, Math.round((rowH - rankPill.height) * 0.5));
+      rankPill.container.position.set(12, Math.round((computedRowH - rankPill.height) * 0.5));
       row.addChild(rankPill.container);
 
-      const avSize = 30;
-      const avX = 8 + rankPill.width + 8;
-      const avY = Math.round((rowH - avSize) * 0.5);
+      const avSize = clamp(computedRowH - 12, 26, 40);
+      const avX = 12 + rankPill.width + 9;
+      const avY = Math.round((computedRowH - avSize) * 0.5);
       if (entry.isHuman) {
         const av = createPlayerAvatarFrame({
           size: avSize,
@@ -4130,7 +5462,7 @@ export function mountBoardGameClub(
           expression: isFirst ? 'happy' : 'smile',
           shape: 'rounded',
           borderColor: tStyle.main,
-          borderWidth: 1.8,
+          borderWidth: 1.9,
           bgColor: BG_PALETTE.plateBg,
         });
         av.position.set(avX, avY);
@@ -4144,7 +5476,7 @@ export function mountBoardGameClub(
           portraitTexture: opts.portraitTexture,
           shape: 'rounded',
           borderColor: tStyle.main,
-          borderWidth: 1.8,
+          borderWidth: 1.9,
           bgColor: BG_PALETTE.plateBg,
         });
         av.position.set(avX, avY);
@@ -4153,53 +5485,81 @@ export function mountBoardGameClub(
 
       const arrivedText = makeText(
         t('boardgame.result.arrivedUnit', { n: entry.arrivedCount }),
-        12,
+        isLandscape ? 12.5 : 12,
         isFirst ? BG_PALETTE.goldBright : BG_PALETTE.ivorySoft,
         { bold: true },
       );
       arrivedText.position.set(
-        innerW - arrivedText.width - 10,
-        Math.round((rowH - arrivedText.height) * 0.5),
+        rankAreaW - arrivedText.width - 12,
+        Math.round((computedRowH - arrivedText.height) * 0.5),
       );
       row.addChild(arrivedText);
 
       const nameX = avX + avSize + 10;
-      const maxNameW = Math.max(48, innerW - arrivedText.width - 18 - nameX);
+      const maxNameW = Math.max(48, rankAreaW - arrivedText.width - 22 - nameX);
       const nameNode = makeText(
         seatDisplayName(entry),
-        13.5,
+        isLandscape ? 14.5 : 13.5,
         isFirst ? BG_PALETTE.goldBright : BG_PALETTE.ivoryBright,
         { bold: true },
       );
       if (nameNode.width > maxNameW) nameNode.scale.set(maxNameW / nameNode.width);
-      nameNode.position.set(nameX, Math.round((rowH - nameNode.height) * 0.5));
+      nameNode.position.set(nameX, Math.round((computedRowH - nameNode.height) * 0.5));
       row.addChild(nameNode);
 
-      curY += rowH + rowGap;
+      // Reverse reveal timing: 4->3->2->1 (220..880ms) or 2->1 (260..780ms)
+      let revealAtMs = 240;
+      let revealDurMs = 190;
+      if (isFirst) {
+        revealAtMs = count <= 1 ? 240 : count === 2 ? 560 : 680;
+        revealDurMs = 200;
+      } else if (count === 2) {
+        revealAtMs = 260;
+        revealDurMs = 200;
+      } else {
+        const nonFirstCount = count - 1;
+        const revIdx = count - 1 - i; // 0 for last place, nonFirstCount - 1 for 2nd place
+        const step = nonFirstCount > 1 ? Math.round(300 / (nonFirstCount - 1)) : 0;
+        revealAtMs = 220 + revIdx * step;
+        revealDurMs = 190;
+      }
+
+      rowAnims.push({
+        rank: entry.rank,
+        container: row,
+        baseX,
+        baseY,
+        revealAtMs,
+        revealDurMs,
+        isFirst,
+        sheen: rowSheen,
+        sheenStartX: rowSheenStartX,
+        sheenEndX: rowSheenEndX,
+      });
     }
 
-    scroll.setContentHeight(curY);
+    // Footer Dual Buttons (Walnut 「返回大厅」 + Champagne-Gold 「再来一局」, clickable throughout)
+    const footerContainer = new Container();
+    footerContainer.position.set(footerAreaX, footerAreaY);
+    cardPivot.addChild(footerContainer);
 
-    // 3. Footer Dual Buttons: Walnut 「返回大厅」 + Champagne-Gold 「再来一局」
     const btnGap = 12;
-    const btnW = Math.min(168, Math.floor((frame.bodyW - btnGap) * 0.5));
-    const btnH = 40;
-    const btnR = Math.round(btnH * 0.48);
-    const totalW = btnW * 2 + btnGap;
-    const startX = frame.bodyX + Math.round((frame.bodyW - totalW) * 0.5);
-    const btnY = frame.bodyY + scrollH + 10;
+    const btnW = Math.min(isLandscape ? 196 : 168, Math.floor((footerAreaW - btnGap) * 0.5));
+    const btnR = Math.round(footerBtnH * 0.48);
+    const totalBtnW = btnW * 2 + btnGap;
+    const btnStartX = Math.round((footerAreaW - totalBtnW) * 0.5);
 
     const backTriplet = makeBtnTriplet(
       overlayDynamicTextures,
       'walnut',
       btnW,
-      btnH,
+      footerBtnH,
       btnR,
       pendingMatchAction,
     );
     const backBtn = createCanvasBtn({
       width: btnW,
-      height: btnH,
+      height: footerBtnH,
       textures: backTriplet,
       label: t('boardgame.result.backLobby'),
       fontSize: 14,
@@ -4210,20 +5570,20 @@ export function mountBoardGameClub(
         returnToLobby(false);
       },
     });
-    backBtn.position.set(startX, btnY);
-    frame.card.addChild(backBtn);
+    backBtn.position.set(btnStartX, 0);
+    footerContainer.addChild(backBtn);
 
     const againTriplet = makeBtnTriplet(
       overlayDynamicTextures,
       'gold',
       btnW,
-      btnH,
+      footerBtnH,
       btnR,
       pendingMatchAction,
     );
     const playAgainBtn = createCanvasBtn({
       width: btnW,
-      height: btnH,
+      height: footerBtnH,
       textures: againTriplet,
       label: t('boardgame.result.playAgain'),
       fontSize: 14.5,
@@ -4231,8 +5591,97 @@ export function mountBoardGameClub(
       disabled: pendingMatchAction,
       onTap: startNewMatch,
     });
-    playAgainBtn.position.set(startX + btnW + btnGap, btnY);
-    frame.card.addChild(playAgainBtn);
+    playAgainBtn.position.set(btnStartX + btnW + btnGap, 0);
+    footerContainer.addChild(playAgainBtn);
+
+    // Celebratory Confetti Layer (ONLY when human player wins, pulseFps > 0, and not skipped)
+    let confettiContainer: Container | null = null;
+    const confettiPieces: ConfettiPiece[] = [];
+    const wantConfetti = Boolean(champ?.isHuman) && pulseFps > 0 && !finalResultAnimSkipped;
+    if (wantConfetti) {
+      confettiContainer = new Container();
+      confettiContainer.eventMode = 'none';
+      confettiContainer.interactiveChildren = false;
+      confettiContainer.visible = false;
+      overlayLayer.addChild(confettiContainer);
+
+      const confettiColors = [
+        TEAM_STYLES[0].main,
+        TEAM_STYLES[1].main,
+        TEAM_STYLES[2].main,
+        TEAM_STYLES[3].main,
+        BG_PALETTE.goldBright,
+        BG_PALETTE.goldWarm,
+      ];
+      let rng = 0x51a7c3d9;
+      const nextRand = (): number => {
+        rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0;
+        return rng / 0x100000000;
+      };
+
+      const spawnLeft = Math.max(inset.left + 12, cardX - 24);
+      const spawnSpan = Math.min(W - inset.left - inset.right - 24, cardW + 48);
+      const spawnTop = Math.max(inset.top - 10, cardY - 34);
+
+      for (let i = 0; i < 26; i++) {
+        const color = confettiColors[i % confettiColors.length];
+        const shape = i % 3;
+        const piece = new Graphics();
+        if (shape === 0) {
+          piece.rect(-4.5, -2.5, 9, 5).fill({ color });
+        } else if (shape === 1) {
+          piece
+            .moveTo(0, -4.5)
+            .lineTo(4.5, 0)
+            .lineTo(0, 4.5)
+            .lineTo(-4.5, 0)
+            .closePath()
+            .fill({ color });
+        } else {
+          piece.roundRect(-5.5, -1.8, 11, 3.6, 1.5).fill({ color });
+        }
+        piece.eventMode = 'none';
+        piece.visible = false;
+        confettiContainer.addChild(piece);
+
+        const spread = (i + 0.5) / 26;
+        confettiPieces.push({
+          node: piece,
+          startX: spawnLeft + spread * spawnSpan + (nextRand() - 0.5) * 26,
+          startY: spawnTop - nextRand() * 24,
+          vx: (nextRand() - 0.5) * 44,
+          vy: 52 + nextRand() * 72,
+          gravity: 88 + nextRand() * 54,
+          swayAmp: 12 + nextRand() * 18,
+          swayFreq: 3.2 + nextRand() * 2.8,
+          phase: nextRand() * Math.PI * 2,
+          rotSpeed: (nextRand() - 0.5) * 7.5,
+          delayMs: Math.round(nextRand() * 440),
+          lifeMs: Math.round(2350 + nextRand() * 780),
+        });
+      }
+    }
+
+    finalResultAnim = {
+      scrim,
+      cardPivot,
+      cardBaseX,
+      cardBaseY,
+      topSheen,
+      topSheenStartX,
+      topSheenEndX,
+      champContainer,
+      champBaseX,
+      titleContainer,
+      titleBaseY,
+      rows: rowAnims,
+      footerContainer,
+      confettiContainer,
+      confettiPieces,
+      totalDurationMs: wantConfetti ? 4000 : 1220,
+    };
+
+    applyFinalResultAnimFrame(performance.now(), true);
   }
 
   // ── Rebuild orchestration ────────────────────────────────────────────────
@@ -4258,6 +5707,7 @@ export function mountBoardGameClub(
     clearOverlayScrollHandles();
     clearContainer(overlayLayer);
     clearDynamicTextures(overlayDynamicTextures);
+    finalResultAnim = null;
     if (!overlay) return;
 
     if (overlay.kind === 'opponentPicker') {
@@ -4273,31 +5723,53 @@ export function mountBoardGameClub(
 
   function rebuildAll(): void {
     rebuildScreen();
+    rebuildPresentation();
     rebuildOverlay();
   }
 
-  // ── Keyboard shortcut (Space to roll / confirm single move) ──────────────
+  // ── Keyboard shortcut (Space to skip presentations / roll / confirm single move) ─
 
   const onKeyDown = (ev: KeyboardEvent): void => {
-    if (disposed || screen !== 'table' || overlay !== null || animPhase !== 'idle' || pendingMatchAction) {
+    if (disposed || screen !== 'table' || pendingMatchAction) {
       return;
     }
     const target = ev.target as HTMLElement | null;
     if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
       return;
     }
-    if (ev.code === 'Space' && match) {
-      const snap = match.getSnapshot();
-      const isHumanTurn = Boolean(snap.seats[snap.turnSeat]?.isHuman);
-      if (!isHumanTurn || autoPlay) return;
+    if (ev.code !== 'Space') return;
 
-      if (snap.phase === 'awaiting_roll') {
+    const now = performance.now();
+    if (openingAnim !== null && overlay === null) {
+      ev.preventDefault();
+      finishOpeningPresentation(now);
+      return;
+    }
+    if (victoryCue !== null && overlay === null) {
+      ev.preventDefault();
+      finishVictoryCue(now);
+      return;
+    }
+    if (overlay?.kind === 'finalResult') {
+      if (isFinalResultAnimating(now)) {
         ev.preventDefault();
-        triggerRollDice(performance.now());
-      } else if (snap.phase === 'awaiting_move' && snap.legalMoves.length === 1) {
-        ev.preventDefault();
-        triggerApplyMove(snap.legalMoves[0].pieceId, performance.now());
+        skipFinalResultAnim();
       }
+      return;
+    }
+
+    if (overlay !== null || animPhase !== 'idle' || !match) return;
+
+    const snap = match.getSnapshot();
+    const isHumanTurn = Boolean(snap.seats[snap.turnSeat]?.isHuman);
+    if (!isHumanTurn || autoPlay) return;
+
+    if (snap.phase === 'awaiting_roll') {
+      ev.preventDefault();
+      triggerRollDice(now);
+    } else if (snap.phase === 'awaiting_move' && snap.legalMoves.length === 1) {
+      ev.preventDefault();
+      triggerApplyMove(snap.legalMoves[0].pieceId, now);
     }
   };
 
@@ -4315,6 +5787,12 @@ export function mountBoardGameClub(
     if (disposed) return;
     pulseFps = graphicsProfile().mahjongPulseFps;
     lastPulseSlot = -1;
+    if (openingAnim !== null || victoryCue !== null) {
+      rebuildPresentation();
+    }
+    if (overlay?.kind === 'finalResult') {
+      rebuildOverlay();
+    }
     opts.markDirty();
   });
 
@@ -4377,6 +5855,25 @@ export function mountBoardGameClub(
           }
         }
 
+        if (openingAnim !== null) {
+          applyOpeningPresentationFrame(now);
+          dirty = true;
+        } else if (victoryCue !== null) {
+          if (overlay !== null) {
+            const dt = Math.min(120, Math.max(0, now - victoryCue.lastTickAt));
+            victoryCue.startedAt += dt;
+            victoryCue.lastTickAt = now;
+          } else {
+            applyVictoryCueFrame(now);
+            dirty = true;
+          }
+        }
+
+        if (overlay?.kind === 'finalResult' && finalResultAnim !== null && !finalResultAnimSkipped) {
+          applyFinalResultAnimFrame(now, false);
+          dirty = true;
+        }
+
         if (animPhase === 'dice_rolling') {
           const done = table3d ? !table3d.isAnimating() : now >= animFallbackEndAt;
           if (done) {
@@ -4389,7 +5886,14 @@ export function mountBoardGameClub(
             onMoveAnimationComplete(now);
             dirty = true;
           }
-        } else if (overlay === null && !pendingMatchAction && nextStepAt > 0 && now >= nextStepAt) {
+        } else if (
+          overlay === null &&
+          openingAnim === null &&
+          victoryCue === null &&
+          !pendingMatchAction &&
+          nextStepAt > 0 &&
+          now >= nextStepAt
+        ) {
           nextStepAt = 0;
           const snap = match.getSnapshot();
           if (snap.phase === 'awaiting_roll') {
@@ -4460,7 +5964,12 @@ export function mountBoardGameClub(
           }
         }
 
-        if (pulseNodes.length > 0 && overlay === null) {
+        if (
+          pulseNodes.length > 0 &&
+          overlay === null &&
+          openingAnim === null &&
+          victoryCue === null
+        ) {
           const slot = mahjongPulseSlot(now, pulseFps);
           if (pulseFps === 0 || slot !== lastPulseSlot) {
             lastPulseSlot = slot;
@@ -4556,6 +6065,7 @@ export function mountBoardGameClub(
         return true;
       }
       if (screen === 'table') {
+        clearAllPresentations(true);
         flushBeforeExit();
         return false;
       }
@@ -4600,6 +6110,7 @@ export function mountBoardGameClub(
       if (typeof window !== 'undefined') {
         window.removeEventListener('keydown', onKeyDown);
       }
+      clearAllPresentations(true);
       table3d?.dispose();
       clearScrollHandles();
       clearOverlayScrollHandles();
@@ -4609,6 +6120,7 @@ export function mountBoardGameClub(
       autoControl = null;
       clearContainer(screenLayer);
       clearDynamicTextures(overlayDynamicTextures);
+      clearDynamicTextures(presentationDynamicTextures);
       clearDynamicTextures(lobbyDynamicTextures);
       clearPlayerTextureCaches();
       if (root.parent) {

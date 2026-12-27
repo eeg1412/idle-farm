@@ -6,6 +6,7 @@ import {
   Sprite,
   Texture,
   type FederatedPointerEvent,
+  type Text,
 } from '../gl-ui/index.ts';
 import {
   MAHJONG_BUY_IN_4P,
@@ -422,6 +423,11 @@ export function mountMahjongParlor(
   screenLayer.label = 'mahjong-screen-layer';
   root.addChild(screenLayer);
 
+  const tenpaiButtonLayer = new Container();
+  tenpaiButtonLayer.label = 'mahjong-tenpai-button-layer';
+  tenpaiButtonLayer.visible = false;
+  root.addChild(tenpaiButtonLayer);
+
   const tenpaiPopupLayer = new Container();
   tenpaiPopupLayer.label = 'mahjong-tenpai-popup-layer';
   tenpaiPopupLayer.eventMode = 'none';
@@ -683,11 +689,31 @@ export function mountMahjongParlor(
   let comboPicker: ComboPickerState = null;
   let winnerTabIndex = 0;
   let tenpaiPanelOpen = false;
+  let tenpaiHoldPointerId: number | null = null;
   let tenpaiHoldContext: {
     btnBounds: { x: number; y: number; w: number; h: number };
     waitHints: WaitHint[];
   } | null = null;
   let tenpaiPopupDoraShimmers: DoraShimmerHandle[] = [];
+  type TenpaiHoldButtonSpec = {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    label: string;
+    fontSize: number;
+    furiten: boolean;
+  };
+  type TenpaiHoldButtonState = {
+    root: Container;
+    bg: Graphics;
+    content: Container;
+    labelText: Text | null;
+    hovered: boolean;
+    spec: TenpaiHoldButtonSpec;
+  };
+  let tenpaiHoldBtn: TenpaiHoldButtonState | null = null;
+  let tenpaiBtnNeedsTextRefresh = false;
 
   // Hand animation state (persists across rebuildScreen() until completion or reset)
   let drawAnim: DrawAnimState | null = null;
@@ -840,13 +866,185 @@ export function mountMahjongParlor(
     clearContainer(tenpaiPopupLayer);
   }
 
+  function redrawTenpaiHoldButton(): void {
+    if (!tenpaiHoldBtn || tenpaiHoldBtn.root.destroyed) return;
+    const { bg, content, hovered, spec } = tenpaiHoldBtn;
+    const w = spec.width;
+    const h = spec.height;
+    const radius = Math.round(h * 0.5);
+    const lipOffset = h < 22 ? 1.5 : 2.5;
+    const bodyH = Math.max(8, h - lipOffset);
+    const baseFill = spec.furiten ? 0x5c1d1d : 0x1c4f36;
+    const baseHover = spec.furiten ? 0x732424 : 0x246345;
+    const baseLip = spec.furiten ? 0x360e0e : 0x103020;
+    const baseBorder = spec.furiten ? 0xd9665c : MJ_PALETTE.goldBright;
+    const pressed = tenpaiPanelOpen;
+    const fill = pressed
+      ? darkenColor(baseFill, 0.07)
+      : hovered
+        ? baseHover
+        : baseFill;
+    const pressY = pressed ? lipOffset : 0;
+
+    bg.clear();
+    // 1. Solid matte 3D bottom lip
+    bg.roundRect(0, lipOffset, w, bodyH, radius).fill({ color: baseLip, alpha: 1 });
+    // 2. Solid matte main button face
+    bg.roundRect(0, pressY, w, bodyH, radius).fill({ color: fill, alpha: 1 });
+    // 3. Crisp outer stroke (single stroke matching createButton with explicit bgColor)
+    bg.roundRect(0, pressY, w, bodyH, radius).stroke({ color: baseBorder, width: 1.2 });
+
+    content.y = pressY;
+  }
+
+  function updateTenpaiHoldButtonLabel(
+    btn: TenpaiHoldButtonState,
+    spec: TenpaiHoldButtonSpec,
+  ): void {
+    if (btn.labelText) {
+      if (btn.labelText.parent) {
+        btn.labelText.parent.removeChild(btn.labelText);
+      }
+      btn.labelText.destroy();
+      btn.labelText = null;
+    }
+    const lipOffset = spec.height < 22 ? 1.5 : 2.5;
+    const bodyH = Math.max(8, spec.height - lipOffset);
+    const labelText = makeText(spec.label, spec.fontSize, 0xfff8eb, { bold: true });
+    const maxTextW = Math.max(20, spec.width - 14);
+    if (labelText.width > maxTextW) {
+      const scale = maxTextW / labelText.width;
+      labelText.scale.set(scale);
+    }
+    btn.content.addChild(labelText);
+    const curX = Math.round((spec.width - labelText.width) * 0.5);
+    labelText.position.set(curX, Math.round((bodyH - labelText.height) * 0.5));
+    btn.labelText = labelText;
+  }
+
+  function hideTenpaiHoldButton(): void {
+    tenpaiButtonLayer.visible = false;
+    if (tenpaiHoldBtn && !tenpaiHoldBtn.root.destroyed) {
+      tenpaiHoldBtn.hovered = false;
+      tenpaiHoldBtn.root.eventMode = 'none';
+    }
+  }
+
+  function clearTenpaiHoldButton(): void {
+    tenpaiButtonLayer.visible = false;
+    tenpaiHoldBtn = null;
+    tenpaiBtnNeedsTextRefresh = false;
+    clearContainer(tenpaiButtonLayer);
+  }
+
+  function syncTenpaiHoldButton(spec: TenpaiHoldButtonSpec): void {
+    if (disposed) return;
+    if (!tenpaiHoldBtn || tenpaiHoldBtn.root.destroyed) {
+      clearContainer(tenpaiButtonLayer);
+      const btnRoot = new Container();
+      btnRoot.label = 'mahjong-tenpai-hold-btn';
+      btnRoot.eventMode = 'static';
+      btnRoot.cursor = 'pointer';
+
+      const bg = new Graphics();
+      btnRoot.addChild(bg);
+
+      const content = new Container();
+      content.eventMode = 'none';
+      btnRoot.addChild(content);
+
+      const created: TenpaiHoldButtonState = {
+        root: btnRoot,
+        bg,
+        content,
+        labelText: null,
+        hovered: false,
+        spec: { ...spec },
+      };
+      tenpaiHoldBtn = created;
+
+      btnRoot.on('pointerover', () => {
+        if (disposed || !tenpaiHoldBtn) return;
+        if (!tenpaiHoldBtn.hovered) {
+          tenpaiHoldBtn.hovered = true;
+          redrawTenpaiHoldButton();
+          opts.markDirty();
+        }
+      });
+      btnRoot.on('pointerout', () => {
+        if (disposed || !tenpaiHoldBtn) return;
+        // Only clear hover state on pointerout; never cancel tenpaiPanelOpen or pressed visuals.
+        if (tenpaiHoldBtn.hovered) {
+          tenpaiHoldBtn.hovered = false;
+          redrawTenpaiHoldButton();
+          opts.markDirty();
+        }
+      });
+      btnRoot.on('pointerdown', (ev: FederatedPointerEvent) => {
+        ev.stopPropagation();
+        if (disposed || screen !== 'table' || !match || overlay !== null) return;
+        if (!tenpaiHoldContext || tenpaiHoldContext.waitHints.length === 0) return;
+        tenpaiPanelOpen = true;
+        tenpaiHoldPointerId = ev.pointerId;
+        redrawTenpaiHoldButton();
+        syncTenpaiHoldPopup();
+        opts.markDirty();
+      });
+      const onTenpaiBtnRelease = (ev: FederatedPointerEvent) => {
+        ev.stopPropagation();
+        if (disposed || !tenpaiPanelOpen) return;
+        if (tenpaiHoldPointerId !== null && ev.pointerId !== tenpaiHoldPointerId) return;
+        hideTenpaiHoldPopup();
+      };
+      btnRoot.on('pointerup', onTenpaiBtnRelease);
+      btnRoot.on('pointerupoutside', onTenpaiBtnRelease);
+      btnRoot.on('pointercancel', onTenpaiBtnRelease);
+
+      tenpaiButtonLayer.addChild(btnRoot);
+      btnRoot.position.set(spec.x, spec.y);
+      btnRoot.hitArea = new Rectangle(0, 0, spec.width, spec.height);
+      updateTenpaiHoldButtonLabel(created, spec);
+      tenpaiBtnNeedsTextRefresh = false;
+      tenpaiButtonLayer.visible = true;
+      redrawTenpaiHoldButton();
+      return;
+    }
+
+    const prev = tenpaiHoldBtn.spec;
+    const sizeChanged = prev.width !== spec.width || prev.height !== spec.height;
+    const textChanged =
+      tenpaiBtnNeedsTextRefresh ||
+      !tenpaiHoldBtn.labelText ||
+      prev.label !== spec.label ||
+      prev.fontSize !== spec.fontSize ||
+      sizeChanged;
+
+    tenpaiHoldBtn.spec = { ...spec };
+    tenpaiHoldBtn.root.position.set(spec.x, spec.y);
+    tenpaiHoldBtn.root.eventMode = 'static';
+    if (sizeChanged || !tenpaiHoldBtn.root.hitArea) {
+      tenpaiHoldBtn.root.hitArea = new Rectangle(0, 0, spec.width, spec.height);
+    }
+    if (textChanged) {
+      updateTenpaiHoldButtonLabel(tenpaiHoldBtn, spec);
+      tenpaiBtnNeedsTextRefresh = false;
+    }
+    tenpaiButtonLayer.visible = true;
+    redrawTenpaiHoldButton();
+  }
+
   function hideTenpaiHoldPopup(shouldMarkDirty = true): void {
     const hadState =
       tenpaiPanelOpen ||
+      tenpaiHoldPointerId !== null ||
       tenpaiPopupLayer.children.length > 0 ||
       tenpaiPopupDoraShimmers.length > 0;
     tenpaiPanelOpen = false;
+    tenpaiHoldPointerId = null;
     clearTenpaiHoldPopupLayer();
+    if (tenpaiHoldBtn && tenpaiButtonLayer.visible) {
+      redrawTenpaiHoldButton();
+    }
     if (shouldMarkDirty && hadState && !disposed) {
       opts.markDirty();
     }
@@ -1097,7 +1295,12 @@ export function mountMahjongParlor(
       !tenpaiHoldContext ||
       tenpaiHoldContext.waitHints.length === 0
     ) {
+      const wasOpen = tenpaiPanelOpen || tenpaiHoldPointerId !== null;
       tenpaiPanelOpen = false;
+      tenpaiHoldPointerId = null;
+      if (wasOpen && tenpaiHoldBtn && tenpaiButtonLayer.visible) {
+        redrawTenpaiHoldButton();
+      }
       return;
     }
 
@@ -2496,6 +2699,7 @@ export function mountMahjongParlor(
           lastDiscardRef = null;
           winnerTabIndex = 0;
           tenpaiHoldContext = null;
+          hideTenpaiHoldButton();
           hideTenpaiHoldPopup(false);
           pendingRoundOverlayAfterCutIn = false;
           roundResultStage = 'detail';
@@ -2729,6 +2933,7 @@ export function mountMahjongParlor(
     autoNoCall = false;
     autoTsumogiri = false;
     tenpaiHoldContext = null;
+    hideTenpaiHoldButton();
     hideTenpaiHoldPopup(false);
     lastHandledEvent = null;
     lastSettlement = null;
@@ -2844,6 +3049,7 @@ export function mountMahjongParlor(
     riichiSelectMode = false;
     comboPicker = null;
     tenpaiHoldContext = null;
+    hideTenpaiHoldButton();
     hideTenpaiHoldPopup(false);
     autoWin = false;
     autoNoCall = false;
@@ -6085,6 +6291,7 @@ export function mountMahjongParlor(
 
     if (!match) {
       tenpaiHoldContext = null;
+      hideTenpaiHoldButton();
       hideTenpaiHoldPopup(false);
       return;
     }
@@ -7712,47 +7919,20 @@ export function mountMahjongParlor(
         tbY = autoToggleBounds.y - sc(6) - tbH;
       }
 
-      const tenpaiBtn = createButton({
-        width: tbW,
-        height: tbH,
-        label: badgeLabel,
-        bgColor: curAnyFuriten ? 0x5c1d1d : 0x1c4f36,
-        bgHoverColor: curAnyFuriten ? 0x732424 : 0x246345,
-        lipColor: curAnyFuriten ? 0x360e0e : 0x103020,
-        borderColor: curAnyFuriten ? 0xd9665c : MJ_PALETTE.goldBright,
-        borderWidth: 1.2,
-        textColor: 0xfff8eb,
-        fontSize: tbFont,
-        radius: Math.round(tbH * 0.5),
-        bold: true,
-        markDirty: opts.markDirty,
-      });
-      tenpaiBtn.position.set(tbX, tbY);
       tenpaiBtnBounds = { x: tbX, y: tbY, w: tbW, h: tbH };
-
-      tenpaiBtn.on('pointerdown', (ev: FederatedPointerEvent) => {
-        ev.stopPropagation();
-        if (disposed || screen !== 'table' || !match || overlay !== null) return;
-        tenpaiPanelOpen = true;
-        syncTenpaiHoldPopup();
-        opts.markDirty();
-      });
-      const onTenpaiBtnRelease = (ev: FederatedPointerEvent) => {
-        ev.stopPropagation();
-        if (tenpaiPanelOpen) {
-          hideTenpaiHoldPopup();
-        }
-      };
-      tenpaiBtn.on('pointerup', onTenpaiBtnRelease);
-      tenpaiBtn.on('pointerupoutside', onTenpaiBtnRelease);
-      tenpaiBtn.on('pointercancel', onTenpaiBtnRelease);
-
-      screenLayer.addChild(tenpaiBtn);
-
       tenpaiHoldContext = {
         btnBounds: tenpaiBtnBounds,
         waitHints: currentWaitHints,
       };
+      syncTenpaiHoldButton({
+        x: tbX,
+        y: tbY,
+        width: tbW,
+        height: tbH,
+        label: badgeLabel,
+        fontSize: tbFont,
+        furiten: curAnyFuriten,
+      });
       if (tenpaiPanelOpen) {
         syncTenpaiHoldPopup();
       } else if (tenpaiPopupLayer.children.length > 0) {
@@ -7760,7 +7940,12 @@ export function mountMahjongParlor(
       }
     } else {
       tenpaiHoldContext = null;
-      if (tenpaiPanelOpen || tenpaiPopupLayer.children.length > 0) {
+      hideTenpaiHoldButton();
+      if (
+        tenpaiPanelOpen ||
+        tenpaiHoldPointerId !== null ||
+        tenpaiPopupLayer.children.length > 0
+      ) {
         hideTenpaiHoldPopup(false);
       }
     }
@@ -8233,6 +8418,7 @@ export function mountMahjongParlor(
   function rebuildScreen(): void {
     if (screen === 'lobby') {
       tenpaiHoldContext = null;
+      hideTenpaiHoldButton();
       hideTenpaiHoldPopup(false);
       buildLobby();
     } else {
@@ -8277,7 +8463,12 @@ export function mountMahjongParlor(
       }
     }
   };
-  const onGlobalTenpaiRelease = () => {
+  const onGlobalTenpaiRelease = (ev: PointerEvent) => {
+    if (disposed || !tenpaiPanelOpen) return;
+    if (tenpaiHoldPointerId !== null && ev.pointerId !== tenpaiHoldPointerId) return;
+    hideTenpaiHoldPopup();
+  };
+  const onGlobalTenpaiBlur = () => {
     if (disposed || !tenpaiPanelOpen) return;
     hideTenpaiHoldPopup();
   };
@@ -8285,11 +8476,12 @@ export function mountMahjongParlor(
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('pointerup', onGlobalTenpaiRelease, true);
     window.addEventListener('pointercancel', onGlobalTenpaiRelease, true);
-    window.addEventListener('blur', onGlobalTenpaiRelease);
+    window.addEventListener('blur', onGlobalTenpaiBlur);
   }
 
   const offLocale = onLocaleChange(() => {
     if (disposed) return;
+    tenpaiBtnNeedsTextRefresh = true;
     rebuildAll();
     opts.markDirty();
   });
@@ -8731,7 +8923,7 @@ export function mountMahjongParlor(
         window.removeEventListener('keydown', onKeyDown);
         window.removeEventListener('pointerup', onGlobalTenpaiRelease, true);
         window.removeEventListener('pointercancel', onGlobalTenpaiRelease, true);
-        window.removeEventListener('blur', onGlobalTenpaiRelease);
+        window.removeEventListener('blur', onGlobalTenpaiBlur);
       }
       table3d?.dispose();
       clearLobbyScroll();
@@ -8739,6 +8931,7 @@ export function mountMahjongParlor(
       clearDealInStrike();
       tenpaiHoldContext = null;
       hideTenpaiHoldPopup(false);
+      clearTenpaiHoldButton();
       clearContainer(roundBannerLayer);
       clearContainer(cutInLayer);
       clearContainer(screenLayer);

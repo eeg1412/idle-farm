@@ -138,6 +138,9 @@ const PREVIEW_ARC_ORB_COLOR = 0xffcc22;
 const DICE_PULSE_RING_COLOR = 0xf59e0b;
 const TRAIL_ORB_COLOR = 0xffc820;
 const IMPACT_FLASH_COLOR = 0xe11d48;
+const VICTORY_GOLD_RING_COLOR = 0xffd54a;
+const OPENING_WAVE_COLORS_4P: readonly LudoColorIndex[] = [0, 1, 2, 3];
+const OPENING_WAVE_COLORS_2P: readonly LudoColorIndex[] = [0, 2];
 
 type TeamPalette = {
   readonly primary: number;
@@ -372,6 +375,37 @@ type ImpactFlash = {
   active: boolean;
   startMs: number;
   durationMs: number;
+};
+
+type VictoryRing = {
+  readonly mesh: T.Mesh;
+  readonly mat: T.MeshBasicMaterial;
+  readonly outlineMat: T.MeshBasicMaterial;
+};
+
+type OpeningAnimState = {
+  active: boolean;
+  startTime: number;
+  totalMs: number;
+  speedMultiplier: number;
+  waveColors: readonly LudoColorIndex[];
+  waveIntervalMs: number;
+  pieceIntervalMs: number;
+  planeDropMs: number;
+  diceDelayMs: number;
+  diceDropMs: number;
+  dicePulseFired: boolean;
+};
+
+type VictoryAnimState = {
+  active: boolean;
+  startTime: number;
+  winnerColorIndex: LudoColorIndex;
+  speedMultiplier: number;
+  ring1StartMs: number;
+  ring1EndMs: number;
+  ring2StartMs: number;
+  ring2EndMs: number;
 };
 
 type MoveAnimState = {
@@ -1362,11 +1396,12 @@ export class LudoBoard3DScene {
   private previewVisible = false;
   private previewTargetY = TILE_TOP_Y;
 
-  // Shortcut flight light-trail orbs & bump impact flashes (pre-allocated pools)
+  // Shortcut flight light-trail orbs, bump impact flashes & victory celebration rings (pre-allocated pools)
   private readonly trailOrbs: T.Mesh[] = [];
   private readonly trailOrbMats: T.MeshBasicMaterial[] = [];
   private readonly trailOrbOutlineMats: T.MeshBasicMaterial[] = [];
   private readonly impactFlashes: ImpactFlash[] = [];
+  private readonly victoryRings: VictoryRing[] = [];
 
   // Viewport & lifecycle state
   private viewport: LudoBoard3DViewport = {
@@ -1419,6 +1454,31 @@ export class LudoBoard3DScene {
     segments: [],
     pendingBumps: [],
     activeBumps: [],
+  };
+
+  private readonly openingAnim: OpeningAnimState = {
+    active: false,
+    startTime: -1,
+    totalMs: 820,
+    speedMultiplier: 1,
+    waveColors: OPENING_WAVE_COLORS_4P,
+    waveIntervalMs: 85,
+    pieceIntervalMs: 36,
+    planeDropMs: 340,
+    diceDelayMs: 240,
+    diceDropMs: 380,
+    dicePulseFired: false,
+  };
+
+  private readonly victoryAnim: VictoryAnimState = {
+    active: false,
+    startTime: -1,
+    winnerColorIndex: 0,
+    speedMultiplier: 1,
+    ring1StartMs: 0,
+    ring1EndMs: 680,
+    ring2StartMs: 220,
+    ring2EndMs: 940,
   };
 
   // Scratch math objects (zero per-frame allocations)
@@ -1619,9 +1679,17 @@ export class LudoBoard3DScene {
       });
       this.fitBuffer();
       this.needsRender = true;
-    } else if (this.visible) {
-      this.visible = false;
-      this.host.hideCanvas();
+    } else {
+      if (this.openingAnim.active) {
+        this.stopOpeningAnimation();
+      }
+      if (this.victoryAnim.active) {
+        this.stopVictoryCelebration();
+      }
+      if (this.visible) {
+        this.visible = false;
+        this.host.hideCanvas();
+      }
     }
   }
 
@@ -1669,6 +1737,14 @@ export class LudoBoard3DScene {
       this.moveAnim.active = false;
       this.moveAnim.activeBumps.length = 0;
       this.moveAnim.pendingBumps.length = 0;
+      this.openingAnim.active = false;
+      this.openingAnim.startTime = -1;
+      this.openingAnim.dicePulseFired = false;
+      this.diceGroup.visible = true;
+      this.diceShadow.visible = true;
+      this.victoryAnim.active = false;
+      this.victoryAnim.startTime = -1;
+      this.hideVictoryRings();
       this.hideTrailOrbs();
       for (const slot of this.planeSlots) {
         slot.visible = false;
@@ -1697,14 +1773,16 @@ export class LudoBoard3DScene {
       if (snapshot.currentDice !== null && snapshot.currentDice >= 1 && snapshot.currentDice <= 6) {
         this.lastDiceFace = snapshot.currentDice;
       }
-      this.applyDiceRestTransform(this.lastDiceFace);
-      if (this.diceIdleActive) {
-        this.diceHaloMat.color.setHex(TEAM_PALETTES[activeColor].glow);
-        this.diceHaloOutlineRing.visible = true;
-        this.diceHaloRing.visible = true;
-      } else {
-        this.diceHaloOutlineRing.visible = false;
-        this.diceHaloRing.visible = false;
+      if (!this.openingAnim.active) {
+        this.applyDiceRestTransform(this.lastDiceFace);
+        if (this.diceIdleActive) {
+          this.diceHaloMat.color.setHex(TEAM_PALETTES[activeColor].glow);
+          this.diceHaloOutlineRing.visible = true;
+          this.diceHaloRing.visible = true;
+        } else {
+          this.diceHaloOutlineRing.visible = false;
+          this.diceHaloRing.visible = false;
+        }
       }
     }
 
@@ -1950,6 +2028,113 @@ export class LudoBoard3DScene {
     this.needsRender = true;
   }
 
+  startOpeningAnimation(speedMultiplier: 1 | 2 = 1): void {
+    if (this.disposed) return;
+
+    if (this.victoryAnim.active) {
+      this.stopVictoryCelebration();
+    }
+    if (this.openingAnim.active) {
+      this.stopOpeningAnimation();
+    }
+
+    const speed = speedMultiplier === 2 ? 2 : 1;
+    // Ensure rest positions & visibility flags reflect the latest snapshot before starting drop-in
+    if (this.snapshot) {
+      this.syncAirplanesFromSnapshot();
+    }
+
+    this.openingAnim.active = true;
+    this.openingAnim.startTime = -1;
+    this.openingAnim.totalMs = Math.round(820 / speed);
+    this.openingAnim.speedMultiplier = speed;
+    this.openingAnim.waveColors =
+      this.playerCount === 2 ? OPENING_WAVE_COLORS_2P : OPENING_WAVE_COLORS_4P;
+    this.openingAnim.waveIntervalMs = 85 / speed;
+    this.openingAnim.pieceIntervalMs = 36 / speed;
+    this.openingAnim.planeDropMs = 340 / speed;
+    this.openingAnim.diceDelayMs = 240 / speed;
+    this.openingAnim.diceDropMs = 380 / speed;
+    this.openingAnim.dicePulseFired = false;
+
+    this.applyOpeningFrame(0, -1, this.graphics.mahjongPulseFps > 0);
+    this.needsRender = true;
+  }
+
+  stopOpeningAnimation(): void {
+    if (this.disposed) return;
+
+    this.openingAnim.active = false;
+    this.openingAnim.startTime = -1;
+    this.openingAnim.dicePulseFired = false;
+    this.diceGroup.visible = true;
+    this.diceShadow.visible = true;
+
+    if (!this.diceAnim.active) {
+      this.applyDiceRestTransform(this.lastDiceFace);
+      if (this.diceIdleActive) {
+        this.diceHaloMat.color.setHex(TEAM_PALETTES[this.diceIdleColor].glow);
+        this.diceHaloOutlineRing.visible = true;
+        this.diceHaloRing.visible = true;
+      } else {
+        this.diceHaloOutlineRing.visible = false;
+        this.diceHaloRing.visible = false;
+      }
+    }
+
+    this.syncAirplanesFromSnapshot();
+    this.syncLandingPreview();
+    this.needsRender = true;
+  }
+
+  startVictoryCelebration(
+    winnerColorIndex: LudoColorIndex,
+    speedMultiplier: 1 | 2 = 1,
+  ): void {
+    if (this.disposed) return;
+
+    if (this.openingAnim.active) {
+      this.stopOpeningAnimation();
+    }
+    if (this.victoryAnim.active) {
+      this.stopVictoryCelebration();
+    }
+
+    const speed = speedMultiplier === 2 ? 2 : 1;
+    if (this.snapshot) {
+      this.syncAirplanesFromSnapshot();
+    }
+
+    this.victoryAnim.active = true;
+    this.victoryAnim.startTime = -1;
+    this.victoryAnim.winnerColorIndex = winnerColorIndex;
+    this.victoryAnim.speedMultiplier = speed;
+    this.victoryAnim.ring1StartMs = 0;
+    this.victoryAnim.ring1EndMs = Math.round(680 / speed);
+    this.victoryAnim.ring2StartMs = Math.round(220 / speed);
+    this.victoryAnim.ring2EndMs = Math.round(940 / speed);
+
+    if (this.victoryRings[0]) {
+      this.victoryRings[0].mat.color.setHex(TEAM_PALETTES[winnerColorIndex].glow);
+    }
+    if (this.victoryRings[1]) {
+      this.victoryRings[1].mat.color.setHex(VICTORY_GOLD_RING_COLOR);
+    }
+
+    this.applyVictoryFrame(0, this.graphics.mahjongPulseFps > 0);
+    this.needsRender = true;
+  }
+
+  stopVictoryCelebration(): void {
+    if (this.disposed) return;
+
+    this.victoryAnim.active = false;
+    this.victoryAnim.startTime = -1;
+    this.hideVictoryRings();
+    this.syncAirplanesFromSnapshot();
+    this.needsRender = true;
+  }
+
   isAnimating(): boolean {
     return this.diceAnim.active || this.moveAnim.active;
   }
@@ -1958,6 +2143,7 @@ export class LudoBoard3DScene {
     if (this.disposed) return false;
 
     const animActive = this.isAnimating();
+    const pulseFps = this.graphics.mahjongPulseFps;
     let changed = false;
 
     // 1. Advance 3D dice roll physics animation
@@ -2012,12 +2198,21 @@ export class LudoBoard3DScene {
       changed = true;
     }
 
+    // 5. Advance opening drop-in & victory celebration choreography
+    if (this.openingAnim.active) {
+      this.stepOpeningAnim(now, pulseFps > 0);
+      changed = true;
+    }
+    if (this.victoryAnim.active) {
+      this.stepVictoryAnim(now, pulseFps > 0);
+      changed = true;
+    }
+
     if (!this.visible) {
       return false;
     }
 
-    // 5. Idle breathing glows, selectable plane hover bob & preview beacon pulse
-    const pulseFps = this.graphics.mahjongPulseFps;
+    // 6. Idle breathing glows, selectable plane hover bob & preview beacon pulse
     const nextPulseSlot = mahjongPulseSlot(now, pulseFps);
     const hasIdlePulse =
       this.diceIdleActive ||
@@ -2035,7 +2230,13 @@ export class LudoBoard3DScene {
       this.needsRender = true;
     }
 
-    return this.needsRender || animActive || !this.bufferFits();
+    return (
+      this.needsRender ||
+      animActive ||
+      this.openingAnim.active ||
+      this.victoryAnim.active ||
+      !this.bufferFits()
+    );
   }
 
   render(): void {
@@ -2130,6 +2331,13 @@ export class LudoBoard3DScene {
     if (this.disposed) return;
     this.disposed = true;
 
+    this.openingAnim.active = false;
+    this.openingAnim.startTime = -1;
+    this.openingAnim.dicePulseFired = false;
+    this.victoryAnim.active = false;
+    this.victoryAnim.startTime = -1;
+    this.hideVictoryRings();
+
     if (this.visible) {
       this.visible = false;
       this.host.hideCanvas();
@@ -2177,6 +2385,7 @@ export class LudoBoard3DScene {
     this.trailOrbMats.length = 0;
     this.trailOrbOutlineMats.length = 0;
     this.impactFlashes.length = 0;
+    this.victoryRings.length = 0;
     this.scene.clear();
   }
 
@@ -3179,6 +3388,52 @@ export class LudoBoard3DScene {
         durationMs: 420,
       });
     }
+
+    // Dual expanding center victory celebration rings (NormalBlending + black outline backing)
+    const victoryOutlineGeo = this.trackGeo(new T.RingGeometry(0.42, 0.66, 44));
+    victoryOutlineGeo.rotateX(-Math.PI * 0.5);
+    const victoryMainGeo = this.trackGeo(new T.RingGeometry(0.46, 0.62, 44));
+    victoryMainGeo.rotateX(-Math.PI * 0.5);
+    const victoryRingHeights = [CENTER_RING_TOP_Y + 0.025, CENTER_RING_TOP_Y + 0.031];
+    const victoryRingOrders = [6, 8];
+
+    for (let i = 0; i < 2; i++) {
+      const mat = this.trackMat(
+        new T.MeshBasicMaterial({
+          color: i === 0 ? TEAM_PALETTES[0].glow : VICTORY_GOLD_RING_COLOR,
+          transparent: true,
+          opacity: 0,
+          blending: T.NormalBlending,
+          depthWrite: false,
+          toneMapped: false,
+        }),
+      );
+      const mesh = new T.Mesh(victoryMainGeo, mat);
+      mesh.position.set(0, victoryRingHeights[i], 0);
+      mesh.visible = false;
+      mesh.renderOrder = victoryRingOrders[i];
+
+      const outlineMat = this.trackMat(
+        new T.MeshBasicMaterial({
+          color: INDICATOR_OUTLINE_COLOR,
+          transparent: true,
+          opacity: 0,
+          blending: T.NormalBlending,
+          depthWrite: false,
+        }),
+      );
+      const outline = new T.Mesh(victoryOutlineGeo, outlineMat);
+      outline.position.y = -0.003;
+      outline.renderOrder = victoryRingOrders[i] - 1;
+      mesh.add(outline);
+
+      this.scene.add(mesh);
+      this.victoryRings.push({
+        mesh,
+        mat,
+        outlineMat,
+      });
+    }
   }
 
   // ── Snapshot synchronization ───────────────────────────────────────────────
@@ -3294,7 +3549,7 @@ export class LudoBoard3DScene {
       }
     }
 
-    // Commit transforms for all slots not currently driven by moveAnim
+    // Commit transforms for all slots not currently driven by moveAnim / openingAnim / victoryAnim
     for (let k = 0; k < this.planeSlots.length; k++) {
       const slot = this.planeSlots[k];
       if (this.isSlotControlledByMoveAnim(k)) {
@@ -3302,12 +3557,23 @@ export class LudoBoard3DScene {
         continue;
       }
 
-      slot.root.visible = slot.visible;
       if (!slot.visible) {
+        slot.root.visible = false;
         this.setSlotSelectionVisible(slot, false);
         continue;
       }
 
+      if (this.openingAnim.active) {
+        this.setSlotSelectionVisible(slot, false);
+        continue;
+      }
+
+      if (this.victoryAnim.active && slot.colorIndex === this.victoryAnim.winnerColorIndex) {
+        this.setSlotSelectionVisible(slot, false);
+        continue;
+      }
+
+      slot.root.visible = true;
       slot.root.position.set(slot.restX, slot.restY, slot.restZ);
       slot.body.position.y = slot.hovered ? 0.24 : slot.selectable ? 0.12 : 0;
       slot.body.rotation.set(0, slot.restYaw, 0);
@@ -3688,12 +3954,219 @@ export class LudoBoard3DScene {
     }
   }
 
+  private hideVictoryRings(): void {
+    for (let i = 0; i < this.victoryRings.length; i++) {
+      const ring = this.victoryRings[i];
+      ring.mesh.visible = false;
+      ring.mat.opacity = 0;
+      ring.outlineMat.opacity = 0;
+    }
+  }
+
+  private updateVictoryRing(
+    index: number,
+    elapsed: number,
+    startMs: number,
+    endMs: number,
+  ): void {
+    const ring = this.victoryRings[index];
+    if (!ring) return;
+    if (elapsed < startMs || elapsed >= endMs) {
+      ring.mesh.visible = false;
+      return;
+    }
+    const dur = Math.max(1, endMs - startMs);
+    const t = clamp((elapsed - startMs) / dur, 0, 1);
+    const eased = 1 - (1 - t) * (1 - t);
+    const scale = 0.65 + eased * 2.0;
+    const fade = Math.pow(1 - t, 1.15);
+    ring.mesh.visible = true;
+    ring.mesh.scale.setScalar(scale);
+    ring.mat.opacity = 0.94 * fade;
+    ring.outlineMat.opacity = 0.88 * fade;
+  }
+
+  private triggerOpeningDicePulse(now: number): void {
+    this.dicePulseStartMs = now;
+    this.dicePulseMat.color.setHex(DICE_PULSE_RING_COLOR);
+    this.dicePulseOutlineRing.position.set(0, CENTER_RING_TOP_Y + 0.017, 0);
+    this.dicePulseOutlineRing.scale.setScalar(0.85);
+    this.dicePulseOutlineMat.opacity = 0.88;
+    this.dicePulseOutlineRing.visible = true;
+    this.dicePulseRing.position.set(0, CENTER_RING_TOP_Y + 0.020, 0);
+    this.dicePulseRing.scale.setScalar(0.85);
+    this.dicePulseMat.opacity = 0.94;
+    this.dicePulseRing.visible = true;
+  }
+
+  private applyOpeningFrame(elapsed: number, now: number, animated: boolean): void {
+    const anim = this.openingAnim;
+    const waves = anim.waveColors;
+
+    // 1. Staggered wave drop-in for each visible airplane onto its hangar pad
+    for (let w = 0; w < waves.length; w++) {
+      const cIdx = waves[w];
+      for (let p = 0; p < PIECES_PER_COLOR; p++) {
+        const key = slotKeyOf(cIdx, p);
+        const slot = this.planeSlots[key];
+        if (!slot || !slot.visible || this.isSlotControlledByMoveAnim(key)) continue;
+
+        this.setSlotSelectionVisible(slot, false);
+        const planeStartMs = w * anim.waveIntervalMs + p * anim.pieceIntervalMs;
+        if (elapsed < planeStartMs) {
+          slot.root.visible = false;
+          continue;
+        }
+
+        const t = clamp((elapsed - planeStartMs) / anim.planeDropMs, 0, 1);
+        let yOff = 0;
+        let pitch = 0;
+        if (t < 0.78) {
+          const u = t / 0.78;
+          const ease = 1 - Math.pow(1 - u, 2.3);
+          yOff = 1.95 * (1 - ease);
+          pitch = (1 - u) * 0.16;
+        } else if (t < 1) {
+          const u = (t - 0.78) / 0.22;
+          yOff = 4 * u * (1 - u) * 0.14;
+        }
+
+        const heightNorm = clamp(yOff / 1.95, 0, 1);
+        const shadowScale = 0.38 + (slot.restScale - 0.38) * (1 - heightNorm);
+        const scaleIn = 0.76 + 0.24 * clamp(t / 0.16, 0, 1);
+
+        slot.root.visible = true;
+        slot.root.position.set(slot.restX, slot.restY, slot.restZ);
+        slot.body.position.y = yOff;
+        slot.body.rotation.set(pitch, slot.restYaw, 0);
+        slot.body.scale.setScalar(slot.restScale * scaleIn);
+        slot.shadow.scale.setScalar(shadowScale);
+
+        if (animated) {
+          const spinProgress = 1 - Math.pow(1 - t, 3);
+          slot.propeller.rotation.z = (p * 0.8 + spinProgress * Math.PI * 5) % (Math.PI * 2);
+        }
+      }
+    }
+
+    // 2. Center wood dice drop-in with single crisp bounce & touchdown golden ring pulse
+    if (this.diceAnim.active) {
+      this.diceGroup.visible = true;
+      this.diceShadow.visible = true;
+      return;
+    }
+
+    this.diceHaloOutlineRing.visible = false;
+    this.diceHaloRing.visible = false;
+
+    if (elapsed < anim.diceDelayMs) {
+      this.diceGroup.visible = false;
+      this.diceShadow.visible = false;
+      return;
+    }
+
+    const dt = clamp((elapsed - anim.diceDelayMs) / anim.diceDropMs, 0, 1);
+    let lift = 0;
+    if (dt < 0.66) {
+      const u = dt / 0.66;
+      lift = 2.3 * (1 - u * u);
+    } else if (dt < 1) {
+      const u = (dt - 0.66) / 0.34;
+      lift = 4 * u * (1 - u) * 0.42;
+    }
+
+    const settleYaw = this.diceRestYaw + Math.pow(1 - dt, 2.2) * 1.15;
+    setFaceUpQuaternion(this.lastDiceFace, settleYaw, this.tmpQuatA, this.tmpQuatB);
+    this.diceBody.quaternion.copy(this.tmpQuatA);
+    this.diceGroup.visible = true;
+    this.diceGroup.position.set(0, DIE_REST_Y + lift, 0);
+    this.diceShadow.visible = true;
+    this.diceShadow.position.set(0, CENTER_RING_TOP_Y + 0.008, 0);
+    this.diceShadow.scale.setScalar(clamp(1 - lift * 0.26, 0.38, 1.0));
+
+    if (!anim.dicePulseFired && dt >= 0.66 && now >= 0) {
+      anim.dicePulseFired = true;
+      this.triggerOpeningDicePulse(now);
+    }
+  }
+
+  private stepOpeningAnim(now: number, animated: boolean): void {
+    const anim = this.openingAnim;
+    if (anim.startTime < 0) anim.startTime = now;
+    const elapsed = Math.max(0, now - anim.startTime);
+
+    if (elapsed >= anim.totalMs) {
+      if (!anim.dicePulseFired && !this.diceAnim.active) {
+        anim.dicePulseFired = true;
+        this.triggerOpeningDicePulse(now);
+      }
+      this.stopOpeningAnimation();
+      return;
+    }
+
+    this.applyOpeningFrame(elapsed, now, animated);
+  }
+
+  private applyVictoryFrame(elapsed: number, animated: boolean): void {
+    const anim = this.victoryAnim;
+
+    // 1. Dual expanding high-contrast victory ripples from center brass dice ring
+    this.updateVictoryRing(0, elapsed, anim.ring1StartMs, anim.ring1EndMs);
+    this.updateVictoryRing(1, elapsed, anim.ring2StartMs, anim.ring2EndMs);
+
+    // 2. Champion squadron cheerful celebratory bob & propeller spin inside finish arrowhead
+    const burstWindowMs = 1100;
+    const clampedBurst = Math.min(elapsed, burstWindowMs);
+    const burstIntegral = clampedBurst - (clampedBurst * clampedBurst) / (2 * burstWindowMs);
+    const burstEnergy = clamp(1 - elapsed / burstWindowMs, 0, 1);
+
+    const bobIntegral = 0.0058 * elapsed + 0.0036 * burstIntegral;
+    const propIntegral = 0.022 * elapsed + 0.020 * burstIntegral;
+
+    for (let p = 0; p < PIECES_PER_COLOR; p++) {
+      const key = slotKeyOf(anim.winnerColorIndex, p);
+      const slot = this.planeSlots[key];
+      if (!slot || !slot.visible || this.isSlotControlledByMoveAnim(key)) continue;
+
+      slot.root.visible = true;
+      this.setSlotSelectionVisible(slot, false);
+      slot.root.position.set(slot.restX, slot.restY, slot.restZ);
+
+      if (animated) {
+        const phase = bobIntegral + p * 1.15;
+        const wave = 0.5 + 0.5 * Math.sin(phase);
+        const yOff = 0.14 + (0.14 + 0.04 * burstEnergy) * wave;
+        const roll = Math.sin(phase * 0.85 + p * 0.6) * (0.09 + 0.05 * burstEnergy);
+        const pitch = -0.05 - 0.04 * wave;
+        slot.body.position.y = yOff;
+        slot.body.rotation.set(pitch, slot.restYaw, roll);
+        slot.body.scale.setScalar(slot.restScale * (1.06 + 0.04 * wave));
+        slot.shadow.scale.setScalar(
+          clamp(slot.restScale * (1 - yOff * 0.45), 0.38, slot.restScale),
+        );
+        slot.propeller.rotation.z = (p * 0.7 + propIntegral) % (Math.PI * 2);
+      } else {
+        slot.body.position.y = 0.16;
+        slot.body.rotation.set(-0.04, slot.restYaw, 0);
+        slot.body.scale.setScalar(slot.restScale * 1.06);
+        slot.shadow.scale.setScalar(clamp(slot.restScale * 0.90, 0.38, slot.restScale));
+      }
+    }
+  }
+
+  private stepVictoryAnim(now: number, animated: boolean): void {
+    const anim = this.victoryAnim;
+    if (anim.startTime < 0) anim.startTime = now;
+    const elapsed = Math.max(0, now - anim.startTime);
+    this.applyVictoryFrame(elapsed, animated);
+  }
+
   private stepIdleVisuals(now: number, animated: boolean): void {
     const pulse = animated ? 0.5 + 0.5 * Math.sin(now * 0.0052) : 0.8;
     const fastPulse = animated ? 0.5 + 0.5 * Math.sin(now * 0.0085) : 0.8;
 
     // 1. Clickable center die breathing halo with black outline backing
-    if (this.diceIdleActive && !this.diceAnim.active) {
+    if (this.diceIdleActive && !this.diceAnim.active && !this.openingAnim.active) {
       const s = 0.96 + 0.08 * pulse;
       this.diceHaloOutlineRing.visible = true;
       this.diceHaloOutlineRing.scale.setScalar(s);
@@ -3716,7 +4189,13 @@ export class LudoBoard3DScene {
 
     for (let k = 0; k < this.planeSlots.length; k++) {
       const slot = this.planeSlots[k];
-      if (!slot.visible || !slot.selectable || this.isSlotControlledByMoveAnim(k)) {
+      if (
+        !slot.visible ||
+        !slot.selectable ||
+        this.isSlotControlledByMoveAnim(k) ||
+        this.openingAnim.active ||
+        (this.victoryAnim.active && slot.colorIndex === this.victoryAnim.winnerColorIndex)
+      ) {
         this.setSlotSelectionVisible(slot, false);
         continue;
       }

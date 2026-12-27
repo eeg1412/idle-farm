@@ -50,6 +50,8 @@ export type MahjongSfxKind =
   | 'matchEnd';
 
 export type BoardGameSfxKind =
+  | 'matchStart'
+  | 'rankReveal'
   | 'diceRoll'
   | 'diceLand'
   | 'takeoff'
@@ -777,6 +779,46 @@ export function createFarmAudio() {
   function playBoardGame(kind: BoardGameSfxKind) {
     if (!effectsAudible()) return;
     const now = audio.currentTime;
+
+    if (kind === 'matchStart') {
+      // 4 crisp, warm maple piece drops with gently rising pitch + breezy G5 -> C6 -> E6 chime (~420ms).
+      const drops = [
+        { delay: 0.000, scale: 0.94, gain: 0.80 },
+        { delay: 0.042, scale: 1.00, gain: 0.88 },
+        { delay: 0.084, scale: 1.07, gain: 0.94 },
+        { delay: 0.126, scale: 1.15, gain: 1.00 },
+      ];
+      for (const drop of drops) {
+        modalHit(now + drop.delay, [
+          { freq: 560 * drop.scale, q: 6.5, gain: 0.14 * drop.gain, decay: 0.022 },
+          { freq: 1380 * drop.scale, q: 12, gain: 0.20 * drop.gain, decay: 0.019 },
+          { freq: 2760 * drop.scale, q: 11, gain: 0.10 * drop.gain, decay: 0.013 },
+        ], 0.036 * drop.gain, { jitter: 0.025, impulseDur: 0.0022, noiseFreq: 2150, noiseQ: 1.7 });
+      }
+      const notes = [
+        { midi: 79, delay: 0.152, duration: 0.19, level: 0.17 },
+        { midi: 84, delay: 0.198, duration: 0.21, level: 0.19 },
+        { midi: 88, delay: 0.246, duration: 0.24, level: 0.21 },
+      ];
+      for (const item of notes) {
+        mahjongPluck(item.midi, now + item.delay, item.duration, item.level, { lowpass: 4600 });
+      }
+      mahjongBellOvertones(88, now + 0.246, 0.22, 0.042);
+      return;
+    }
+
+    if (kind === 'rankReveal') {
+      // Crisp wooden tap + soft G5 marimba overtone for row-by-row ranking reveal (~120ms).
+      const pitch = hz(79);
+      modalHit(now, [
+        { freq: 680, q: 7.5, gain: 0.13, decay: 0.020 },
+        { freq: 1620, q: 11, gain: 0.16, decay: 0.016 },
+        { freq: 3120, q: 10, gain: 0.08, decay: 0.011 },
+      ], 0.028, { jitter: 0.025, impulseDur: 0.002, noiseFreq: 2300, noiseQ: 1.6 });
+      boardGameTone('sine', pitch * 0.99, pitch, now + 0.003, 0.115, 0.14, 0.0025);
+      boardGameTone('triangle', pitch * 2, pitch * 2, now + 0.003, 0.055, 0.042, 0.002);
+      return;
+    }
 
     if (kind === 'diceRoll') {
       // Warm wooden die tumbling across a hardwood board with light felt brush (~250ms).

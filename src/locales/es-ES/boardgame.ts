@@ -92,6 +92,10 @@ export default {
     quitConfirmBody: '¿Seguro que quieres dejar esta partida y volver al club de juegos?',
     // 用途：放弃对局二次确认弹窗确认按钮（宽 106px，15px 字）｜上限：全角 7／半角 12
     quitConfirmOk: 'Abandonar',
+    // 用途：飞行棋开局仪式横幅主标题（横幅宽 280px，30px 字）｜上限：全角 9／半角 17
+    matchStartBanner: '¡A jugar!',
+    // 用途：飞行棋开局仪式横幅副标题先手标注，{color} 为阵营色标签（横幅宽 280px，13px 字）｜上限：全角 8／半角 15
+    firstTurnTag: '{color} inicia',
   },
   rulesModal: {
     // 用途：飞行棋规则说明弹窗标题（宽 240px，18px 字）｜上限：全角 13／半角 24
@@ -126,6 +130,8 @@ export default {
     playAgain: 'Jugar otra vez',
     // 用途：终局弹窗底部返回桌游社大厅按钮（宽 124px，15px 字）｜上限：全角 8／半角 15
     backLobby: 'Volver al club',
+    // 用途：飞行棋冲线庆祝阶段棋盘上方横幅标题（横幅宽 280px，24px 字）｜上限：全角 11／半角 20
+    victoryBanner: '¡Tenemos campeón!',
   },
   lines: {
     tasks: {
