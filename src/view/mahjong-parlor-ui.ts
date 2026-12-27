@@ -423,6 +423,11 @@ export function mountMahjongParlor(
   screenLayer.label = 'mahjong-screen-layer';
   root.addChild(screenLayer);
 
+  const tableControlsLayer = new Container();
+  tableControlsLayer.label = 'mahjong-table-controls-layer';
+  tableControlsLayer.visible = false;
+  root.addChild(tableControlsLayer);
+
   const tenpaiButtonLayer = new Container();
   tenpaiButtonLayer.label = 'mahjong-tenpai-button-layer';
   tenpaiButtonLayer.visible = false;
@@ -714,6 +719,92 @@ export function mountMahjongParlor(
   };
   let tenpaiHoldBtn: TenpaiHoldButtonState | null = null;
   let tenpaiBtnNeedsTextRefresh = false;
+
+  // Persistent table controls mounted on tableControlsLayer (never destroyed across rebuildScreen())
+  type ToolbarButtonSpec = {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    radius: number;
+    label?: string;
+    icon?: Texture;
+    iconSize: number;
+    skinTexture?: Texture;
+    bgColor: number;
+    bgHoverColor: number;
+    lipColor: number;
+    borderColor: number;
+    borderWidth: number;
+    textColor: number;
+    fontSize: number;
+    bold: boolean;
+    disabled: boolean;
+    hitPadLeft: number;
+    hitPadRight: number;
+    hitPadTop: number;
+    hitPadBottom: number;
+  };
+  type PersistentToolbarButton = {
+    root: Container;
+    skinSpr: Sprite | null;
+    bg: Graphics;
+    content: Container;
+    iconSpr: Sprite | null;
+    labelText: Text | null;
+    hovered: boolean;
+    pressed: boolean;
+    spec: ToolbarButtonSpec | null;
+    lastContentKey: string;
+    lastIconTex: Texture | undefined;
+    redraw: () => void;
+    update: (nextSpec: ToolbarButtonSpec, forceTextRefresh: boolean) => void;
+    setDisabled: (disabled: boolean) => void;
+    resetPointer: () => void;
+    hide: () => void;
+  };
+  type AutoToggleSpec = {
+    visible: boolean;
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    radius: number;
+    label: string;
+    fontSize: number;
+    active: boolean;
+    skinTexture?: Texture;
+    dotX: number;
+    dotR: number;
+    textStartX: number;
+    textPadRight: number;
+    hitPadLeft: number;
+    hitPadRight: number;
+    hitPadTop: number;
+    hitPadBottom: number;
+  };
+  type PersistentAutoToggle = {
+    root: Container;
+    skinSpr: Sprite | null;
+    bg: Graphics;
+    labelText: Text | null;
+    hovered: boolean;
+    pressed: boolean;
+    spec: AutoToggleSpec | null;
+    lastLabelKey: string;
+    redraw: () => void;
+    update: (nextSpec: AutoToggleSpec, forceTextRefresh: boolean) => void;
+    setActive: (active: boolean) => void;
+    resetPointer: () => void;
+    hide: () => void;
+  };
+  let rulesControl: PersistentToolbarButton | null = null;
+  let abandonControl: PersistentToolbarButton | null = null;
+  let exitControl: PersistentToolbarButton | null = null;
+  let autoWinControl: PersistentAutoToggle | null = null;
+  let autoNoCallControl: PersistentAutoToggle | null = null;
+  let autoTsumogiriControl: PersistentAutoToggle | null = null;
+  let tableControlsNeedTextRefresh = false;
 
   // Hand animation state (persists across rebuildScreen() until completion or reset)
   let drawAnim: DrawAnimState | null = null;
@@ -1033,6 +1124,646 @@ export function mountMahjongParlor(
     redrawTenpaiHoldButton();
   }
 
+  function createPersistentToolbarButton(
+    nodeLabel: string,
+    onTap: () => void,
+  ): PersistentToolbarButton {
+    const btnRoot = new Container();
+    btnRoot.label = nodeLabel;
+    btnRoot.visible = false;
+    btnRoot.eventMode = 'none';
+
+    const bg = new Graphics();
+    bg.eventMode = 'none';
+    btnRoot.addChild(bg);
+
+    const content = new Container();
+    content.eventMode = 'none';
+    btnRoot.addChild(content);
+
+    const btn: PersistentToolbarButton = {
+      root: btnRoot,
+      skinSpr: null,
+      bg,
+      content,
+      iconSpr: null,
+      labelText: null,
+      hovered: false,
+      pressed: false,
+      spec: null,
+      lastContentKey: '',
+      lastIconTex: undefined,
+      redraw() {
+        const spec = btn.spec;
+        if (!spec || btn.root.destroyed) return;
+        const skinTex =
+          spec.skinTexture && !spec.skinTexture.destroyed ? spec.skinTexture : undefined;
+        const hasSkin = Boolean(skinTex);
+        const disabled = spec.disabled;
+        const lipOffset = spec.height < 22 ? 1.5 : 2.5;
+        const bodyH = hasSkin ? spec.height : Math.max(8, spec.height - lipOffset);
+
+        if (hasSkin && skinTex) {
+          if (!btn.skinSpr || btn.skinSpr.destroyed) {
+            btn.skinSpr = new Sprite({ texture: skinTex, roundPixels: true });
+            btn.skinSpr.eventMode = 'none';
+            btn.root.addChildAt(btn.skinSpr, 0);
+          } else if (btn.skinSpr.texture !== skinTex) {
+            btn.skinSpr.texture = skinTex;
+          }
+          btn.skinSpr.visible = true;
+          btn.skinSpr.width = spec.width;
+          btn.skinSpr.height = spec.height;
+          const pressY = btn.pressed && !disabled ? 2 : 0;
+          btn.skinSpr.y = pressY;
+          btn.skinSpr.alpha = disabled ? 0.50 : 1;
+          btn.skinSpr.tint = disabled
+            ? 0xa6a098
+            : btn.pressed
+              ? 0xe8e0d5
+              : btn.hovered
+                ? 0xffffff
+                : 0xfaf7f2;
+          btn.bg.clear();
+          btn.bg.visible = false;
+          btn.content.alpha = disabled ? 0.65 : 1;
+          btn.content.y = pressY;
+        } else {
+          if (btn.skinSpr && !btn.skinSpr.destroyed) {
+            btn.skinSpr.visible = false;
+          }
+          btn.bg.visible = true;
+          btn.bg.clear();
+          const fill = disabled
+            ? 0xede5d7
+            : btn.pressed
+              ? darkenColor(spec.bgColor, 0.07)
+              : btn.hovered
+                ? spec.bgHoverColor
+                : spec.bgColor;
+          const lipCol = disabled ? 0xd6cbb8 : spec.lipColor;
+          const strokeCol = disabled ? 0xc8beac : spec.borderColor;
+          const pressY = btn.pressed && !disabled ? lipOffset : 0;
+
+          btn.bg
+            .roundRect(0, lipOffset, spec.width, Math.max(8, spec.height - lipOffset), spec.radius)
+            .fill({ color: lipCol, alpha: 1 });
+          btn.bg
+            .roundRect(0, pressY, spec.width, bodyH, spec.radius)
+            .fill({ color: fill, alpha: 1 });
+          btn.bg
+            .roundRect(0, pressY, spec.width, bodyH, spec.radius)
+            .stroke({ color: strokeCol, width: spec.borderWidth });
+          btn.content.alpha = 1;
+          btn.content.y = pressY;
+        }
+      },
+      update(nextSpec: ToolbarButtonSpec, forceTextRefresh: boolean) {
+        if (btn.root.destroyed) return;
+        const prev = btn.spec;
+        const hitChanged =
+          !prev ||
+          !btn.root.hitArea ||
+          prev.width !== nextSpec.width ||
+          prev.height !== nextSpec.height ||
+          prev.hitPadLeft !== nextSpec.hitPadLeft ||
+          prev.hitPadRight !== nextSpec.hitPadRight ||
+          prev.hitPadTop !== nextSpec.hitPadTop ||
+          prev.hitPadBottom !== nextSpec.hitPadBottom;
+
+        btn.spec = { ...nextSpec };
+        btn.root.visible = true;
+        btn.root.position.set(nextSpec.x, nextSpec.y);
+
+        if (nextSpec.disabled) {
+          btn.hovered = false;
+          btn.pressed = false;
+          btn.root.eventMode = 'none';
+          btn.root.cursor = 'default';
+        } else {
+          btn.root.eventMode = 'static';
+          btn.root.cursor = 'pointer';
+          if (hitChanged) {
+            btn.root.hitArea = new Rectangle(
+              -nextSpec.hitPadLeft,
+              -nextSpec.hitPadTop,
+              nextSpec.width + nextSpec.hitPadLeft + nextSpec.hitPadRight,
+              nextSpec.height + nextSpec.hitPadTop + nextSpec.hitPadBottom,
+            );
+          }
+        }
+
+        const skinTex =
+          nextSpec.skinTexture && !nextSpec.skinTexture.destroyed ? nextSpec.skinTexture : undefined;
+        const hasSkin = Boolean(skinTex);
+        const iconTex = nextSpec.icon && !nextSpec.icon.destroyed ? nextSpec.icon : undefined;
+        const lipOffset = nextSpec.height < 22 ? 1.5 : 2.5;
+        const bodyH = hasSkin ? nextSpec.height : Math.max(8, nextSpec.height - lipOffset);
+        const effectiveTextColor = nextSpec.disabled && !hasSkin ? 0x8c8475 : nextSpec.textColor;
+        const contentKey = `${nextSpec.label ?? ''}|${nextSpec.fontSize}|${nextSpec.bold ? 1 : 0}|${effectiveTextColor}|${nextSpec.width}|${bodyH}|${iconTex ? nextSpec.iconSize : 0}`;
+
+        if (
+          forceTextRefresh ||
+          btn.lastContentKey !== contentKey ||
+          btn.lastIconTex !== iconTex ||
+          (nextSpec.label && (!btn.labelText || btn.labelText.destroyed))
+        ) {
+          if (iconTex) {
+            if (!btn.iconSpr || btn.iconSpr.destroyed) {
+              btn.iconSpr = new Sprite({ texture: iconTex, roundPixels: true });
+              btn.iconSpr.eventMode = 'none';
+              btn.content.addChild(btn.iconSpr);
+            } else if (btn.iconSpr.texture !== iconTex) {
+              btn.iconSpr.texture = iconTex;
+            }
+            btn.iconSpr.visible = true;
+            btn.iconSpr.width = nextSpec.iconSize;
+            btn.iconSpr.height = nextSpec.iconSize;
+          } else if (btn.iconSpr && !btn.iconSpr.destroyed) {
+            btn.iconSpr.visible = false;
+          }
+
+          if (btn.labelText) {
+            if (btn.labelText.parent) btn.labelText.parent.removeChild(btn.labelText);
+            btn.labelText.destroy();
+            btn.labelText = null;
+          }
+
+          const gap = 5;
+          const iconW = iconTex ? nextSpec.iconSize : 0;
+          let totalW = iconW;
+
+          if (nextSpec.label) {
+            const lbl = makeText(nextSpec.label, nextSpec.fontSize, effectiveTextColor, {
+              bold: nextSpec.bold,
+            });
+            const maxTextW = Math.max(20, nextSpec.width - 14 - (iconW > 0 ? iconW + gap : 0));
+            if (lbl.width > maxTextW) {
+              lbl.scale.set(maxTextW / lbl.width);
+            }
+            btn.content.addChild(lbl);
+            btn.labelText = lbl;
+            if (iconW > 0) totalW += gap;
+            totalW += lbl.width;
+          }
+
+          let curX = Math.round((nextSpec.width - totalW) * 0.5);
+          if (btn.iconSpr && iconTex) {
+            btn.iconSpr.position.set(curX, Math.round((bodyH - btn.iconSpr.height) * 0.5));
+            curX += btn.iconSpr.width + gap;
+          }
+          if (btn.labelText) {
+            btn.labelText.position.set(curX, Math.round((bodyH - btn.labelText.height) * 0.5));
+          }
+
+          btn.lastContentKey = contentKey;
+          btn.lastIconTex = iconTex;
+        }
+
+        btn.redraw();
+      },
+      setDisabled(disabled: boolean) {
+        if (!btn.spec || btn.root.destroyed) return;
+        if (btn.spec.disabled === disabled) return;
+        btn.update({ ...btn.spec, disabled }, false);
+      },
+      resetPointer() {
+        if (btn.root.destroyed) return;
+        if (btn.hovered || btn.pressed) {
+          btn.hovered = false;
+          btn.pressed = false;
+          btn.redraw();
+        }
+      },
+      hide() {
+        btn.hovered = false;
+        btn.pressed = false;
+        if (!btn.root.destroyed) {
+          btn.root.visible = false;
+          btn.root.eventMode = 'none';
+        }
+      },
+    };
+
+    btnRoot.on('pointerover', () => {
+      if (disposed || !btn.spec || btn.spec.disabled) return;
+      if (!btn.hovered) {
+        btn.hovered = true;
+        btn.redraw();
+        opts.markDirty();
+      }
+    });
+    btnRoot.on('pointerout', () => {
+      if (disposed || !btn.spec) return;
+      if (btn.hovered || btn.pressed) {
+        btn.hovered = false;
+        btn.pressed = false;
+        btn.redraw();
+        opts.markDirty();
+      }
+    });
+    btnRoot.on('pointerdown', (ev: FederatedPointerEvent) => {
+      ev.stopPropagation();
+      if (disposed || !btn.spec || btn.spec.disabled) return;
+      if (!btn.pressed) {
+        btn.pressed = true;
+        btn.redraw();
+        opts.markDirty();
+      }
+    });
+    btnRoot.on('pointerup', () => {
+      if (disposed || !btn.spec) return;
+      if (btn.pressed) {
+        btn.pressed = false;
+        btn.redraw();
+        opts.markDirty();
+      }
+    });
+    btnRoot.on('pointerupoutside', () => {
+      if (disposed || !btn.spec) return;
+      if (btn.pressed || btn.hovered) {
+        btn.pressed = false;
+        btn.hovered = false;
+        btn.redraw();
+        opts.markDirty();
+      }
+    });
+    btnRoot.on('pointercancel', () => {
+      if (disposed || !btn.spec) return;
+      if (btn.pressed || btn.hovered) {
+        btn.pressed = false;
+        btn.hovered = false;
+        btn.redraw();
+        opts.markDirty();
+      }
+    });
+    btnRoot.on('pointertap', (ev: FederatedPointerEvent) => {
+      ev.stopPropagation();
+      if (disposed || !btn.spec || btn.spec.disabled) return;
+      onTap();
+    });
+
+    tableControlsLayer.addChild(btnRoot);
+    return btn;
+  }
+
+  function createPersistentAutoToggle(
+    nodeLabel: string,
+    onToggle: () => void,
+  ): PersistentAutoToggle {
+    const pillRoot = new Container();
+    pillRoot.label = nodeLabel;
+    pillRoot.visible = false;
+    pillRoot.eventMode = 'none';
+
+    const bg = new Graphics();
+    bg.eventMode = 'none';
+    pillRoot.addChild(bg);
+
+    const syncLabel = (ctrl: PersistentAutoToggle, spec: AutoToggleSpec, forceRefresh: boolean) => {
+      const key = `${spec.label}|${spec.fontSize}|${spec.active ? 1 : 0}|${spec.width}|${spec.height}|${spec.textStartX}|${spec.textPadRight}`;
+      if (!forceRefresh && ctrl.labelText && !ctrl.labelText.destroyed && ctrl.lastLabelKey === key) {
+        return;
+      }
+      if (ctrl.labelText) {
+        if (ctrl.labelText.parent) ctrl.labelText.parent.removeChild(ctrl.labelText);
+        ctrl.labelText.destroy();
+        ctrl.labelText = null;
+      }
+      const lbl = makeText(spec.label, spec.fontSize, spec.active ? 0xfff9eb : 0xede0cc, {
+        bold: true,
+      });
+      const maxLblW = Math.max(20, spec.width - spec.textStartX - spec.textPadRight);
+      if (lbl.width > maxLblW) lbl.scale.set(maxLblW / lbl.width);
+      lbl.position.set(
+        spec.textStartX + Math.round((maxLblW - lbl.width) * 0.5),
+        Math.round((spec.height - lbl.height) * 0.5),
+      );
+      ctrl.root.addChild(lbl);
+      ctrl.labelText = lbl;
+      ctrl.lastLabelKey = key;
+    };
+
+    const ctrl: PersistentAutoToggle = {
+      root: pillRoot,
+      skinSpr: null,
+      bg,
+      labelText: null,
+      hovered: false,
+      pressed: false,
+      spec: null,
+      lastLabelKey: '',
+      redraw() {
+        const spec = ctrl.spec;
+        if (!spec || !spec.visible || ctrl.root.destroyed) return;
+        const skinTex =
+          spec.skinTexture && !spec.skinTexture.destroyed ? spec.skinTexture : undefined;
+        const hasSkin = Boolean(skinTex);
+
+        ctrl.bg.clear();
+        if (hasSkin && skinTex) {
+          if (!ctrl.skinSpr || ctrl.skinSpr.destroyed) {
+            ctrl.skinSpr = new Sprite({ texture: skinTex, roundPixels: true });
+            ctrl.skinSpr.eventMode = 'none';
+            ctrl.root.addChildAt(ctrl.skinSpr, 0);
+          } else if (ctrl.skinSpr.texture !== skinTex) {
+            ctrl.skinSpr.texture = skinTex;
+          }
+          ctrl.skinSpr.visible = true;
+          ctrl.skinSpr.width = spec.width;
+          ctrl.skinSpr.height = spec.height;
+          ctrl.skinSpr.tint = ctrl.pressed
+            ? 0xe6dfd6
+            : ctrl.hovered
+              ? 0xffffff
+              : 0xf4efe8;
+        } else {
+          if (ctrl.skinSpr && !ctrl.skinSpr.destroyed) {
+            ctrl.skinSpr.visible = false;
+          }
+          const fill = spec.active
+            ? ctrl.pressed
+              ? darkenColor(0x1c4f36, 0.07)
+              : ctrl.hovered
+                ? 0x246345
+                : 0x1c4f36
+            : ctrl.pressed
+              ? darkenColor(0x261a12, 0.07)
+              : ctrl.hovered
+                ? 0x36261a
+                : 0x261a12;
+          const stroke = spec.active ? MJ_PALETTE.goldBright : 0x7d623c;
+          ctrl.bg
+            .roundRect(0, 1.5, spec.width, spec.height, spec.radius)
+            .fill({ color: 0x050302, alpha: 0.34 });
+          ctrl.bg
+            .roundRect(0, 0, spec.width, spec.height, spec.radius)
+            .fill({ color: fill, alpha: 0.95 })
+            .stroke({ color: stroke, width: spec.active ? 1.2 : 1, alpha: 0.94 });
+        }
+
+        // Left status indicator dot
+        const dotX = spec.dotX;
+        const dotY = Math.round(spec.height * 0.5);
+        const dotR = spec.dotR;
+        if (spec.active) {
+          ctrl.bg.circle(dotX, dotY, dotR + 2).fill({ color: 0xffe48f, alpha: 0.34 });
+          ctrl.bg.circle(dotX, dotY, dotR).fill({ color: 0x5ef5a8, alpha: 1 });
+        } else {
+          ctrl.bg.circle(dotX, dotY, dotR).fill({ color: 0x7d7265, alpha: 0.92 });
+        }
+      },
+      update(nextSpec: AutoToggleSpec, forceTextRefresh: boolean) {
+        if (ctrl.root.destroyed) return;
+        if (!nextSpec.visible) {
+          ctrl.spec = { ...nextSpec };
+          ctrl.hide();
+          return;
+        }
+        const prev = ctrl.spec;
+        const hitChanged =
+          !prev ||
+          !ctrl.root.hitArea ||
+          prev.width !== nextSpec.width ||
+          prev.height !== nextSpec.height ||
+          prev.hitPadLeft !== nextSpec.hitPadLeft ||
+          prev.hitPadRight !== nextSpec.hitPadRight ||
+          prev.hitPadTop !== nextSpec.hitPadTop ||
+          prev.hitPadBottom !== nextSpec.hitPadBottom;
+
+        ctrl.spec = { ...nextSpec };
+        ctrl.root.visible = true;
+        ctrl.root.position.set(nextSpec.x, nextSpec.y);
+        ctrl.root.eventMode = 'static';
+        ctrl.root.cursor = 'pointer';
+        if (hitChanged) {
+          ctrl.root.hitArea = new Rectangle(
+            -nextSpec.hitPadLeft,
+            -nextSpec.hitPadTop,
+            nextSpec.width + nextSpec.hitPadLeft + nextSpec.hitPadRight,
+            nextSpec.height + nextSpec.hitPadTop + nextSpec.hitPadBottom,
+          );
+        }
+        syncLabel(ctrl, nextSpec, forceTextRefresh);
+        ctrl.redraw();
+      },
+      setActive(active: boolean) {
+        if (!ctrl.spec || ctrl.root.destroyed) return;
+        if (ctrl.spec.active === active) return;
+        ctrl.spec = {
+          ...ctrl.spec,
+          active,
+          skinTexture: getArtTexture(
+            active ? 'art/mahjong/table-btn-active.webp' : 'art/mahjong/table-btn-walnut.webp',
+          ),
+        };
+        if (ctrl.spec.visible) {
+          syncLabel(ctrl, ctrl.spec, true);
+          ctrl.redraw();
+        }
+      },
+      resetPointer() {
+        if (ctrl.root.destroyed) return;
+        if (ctrl.hovered || ctrl.pressed) {
+          ctrl.hovered = false;
+          ctrl.pressed = false;
+          ctrl.redraw();
+        }
+      },
+      hide() {
+        ctrl.hovered = false;
+        ctrl.pressed = false;
+        if (!ctrl.root.destroyed) {
+          ctrl.root.visible = false;
+          ctrl.root.eventMode = 'none';
+        }
+      },
+    };
+
+    pillRoot.on('pointerover', () => {
+      if (disposed || !ctrl.spec || !ctrl.spec.visible) return;
+      if (!ctrl.hovered) {
+        ctrl.hovered = true;
+        ctrl.redraw();
+        opts.markDirty();
+      }
+    });
+    pillRoot.on('pointerout', () => {
+      if (disposed || !ctrl.spec) return;
+      if (ctrl.hovered || ctrl.pressed) {
+        ctrl.hovered = false;
+        ctrl.pressed = false;
+        ctrl.redraw();
+        opts.markDirty();
+      }
+    });
+    pillRoot.on('pointerdown', (ev: FederatedPointerEvent) => {
+      ev.stopPropagation();
+      if (disposed || !ctrl.spec || !ctrl.spec.visible) return;
+      if (!ctrl.pressed) {
+        ctrl.pressed = true;
+        ctrl.redraw();
+        opts.markDirty();
+      }
+    });
+    pillRoot.on('pointerup', () => {
+      if (disposed || !ctrl.spec) return;
+      if (ctrl.pressed) {
+        ctrl.pressed = false;
+        ctrl.redraw();
+        opts.markDirty();
+      }
+    });
+    pillRoot.on('pointerupoutside', () => {
+      if (disposed || !ctrl.spec) return;
+      if (ctrl.pressed || ctrl.hovered) {
+        ctrl.pressed = false;
+        ctrl.hovered = false;
+        ctrl.redraw();
+        opts.markDirty();
+      }
+    });
+    pillRoot.on('pointercancel', () => {
+      if (disposed || !ctrl.spec) return;
+      if (ctrl.pressed || ctrl.hovered) {
+        ctrl.pressed = false;
+        ctrl.hovered = false;
+        ctrl.redraw();
+        opts.markDirty();
+      }
+    });
+    pillRoot.on('pointertap', (ev: FederatedPointerEvent) => {
+      ev.stopPropagation();
+      if (disposed || !ctrl.spec || !ctrl.spec.visible) return;
+      onToggle();
+    });
+
+    tableControlsLayer.addChild(pillRoot);
+    return ctrl;
+  }
+
+  function ensureTableControls(): void {
+    if (disposed) return;
+    if (!rulesControl || rulesControl.root.destroyed) {
+      rulesControl = createPersistentToolbarButton('mahjong-toolbar-rules-btn', () => {
+        if (disposed || screen !== 'table' || !match || overlay !== null) return;
+        openOverlay({ kind: 'yaku' });
+      });
+    }
+    if (!abandonControl || abandonControl.root.destroyed) {
+      abandonControl = createPersistentToolbarButton('mahjong-toolbar-abandon-btn', () => {
+        if (
+          disposed ||
+          screen !== 'table' ||
+          !match ||
+          overlay !== null ||
+          pendingMatchAction ||
+          match.phase === 'match_end'
+        ) {
+          return;
+        }
+        openOverlay({ kind: 'quitConfirm' });
+      });
+    }
+    if (!exitControl || exitControl.root.destroyed) {
+      exitControl = createPersistentToolbarButton('mahjong-toolbar-exit-btn', () => {
+        if (disposed || screen !== 'table' || !match || overlay !== null) return;
+        flushBeforeExit();
+        opts.onExit();
+      });
+    }
+    if (!autoWinControl || autoWinControl.root.destroyed) {
+      autoWinControl = createPersistentAutoToggle('mahjong-toggle-auto-win', () => {
+        if (disposed || screen !== 'table' || !match || overlay !== null) return;
+        autoWin = !autoWin;
+        opts.playSfx?.('select');
+        scheduleNextStepFromState(performance.now(), false);
+        autoWinControl?.setActive(autoWin);
+        opts.markDirty();
+      });
+    }
+    if (!autoNoCallControl || autoNoCallControl.root.destroyed) {
+      autoNoCallControl = createPersistentAutoToggle('mahjong-toggle-auto-no-call', () => {
+        if (disposed || screen !== 'table' || !match || overlay !== null) return;
+        autoNoCall = !autoNoCall;
+        opts.playSfx?.('select');
+        scheduleNextStepFromState(performance.now(), false);
+        autoNoCallControl?.setActive(autoNoCall);
+        opts.markDirty();
+      });
+    }
+    if (!autoTsumogiriControl || autoTsumogiriControl.root.destroyed) {
+      autoTsumogiriControl = createPersistentAutoToggle('mahjong-toggle-auto-tsumogiri', () => {
+        if (disposed || screen !== 'table' || !match || overlay !== null) return;
+        autoTsumogiri = !autoTsumogiri;
+        opts.playSfx?.('select');
+        scheduleNextStepFromState(performance.now(), false);
+        autoTsumogiriControl?.setActive(autoTsumogiri);
+        opts.markDirty();
+      });
+    }
+  }
+
+  function syncTableToolbarControls(specs: {
+    rules: ToolbarButtonSpec;
+    abandon: ToolbarButtonSpec;
+    exit: ToolbarButtonSpec;
+  }): void {
+    if (disposed) return;
+    ensureTableControls();
+    tableControlsLayer.visible = true;
+    rulesControl?.update(specs.rules, tableControlsNeedTextRefresh);
+    abandonControl?.update(specs.abandon, tableControlsNeedTextRefresh);
+    exitControl?.update(specs.exit, tableControlsNeedTextRefresh);
+  }
+
+  function syncAutoToggleControls(
+    specs: readonly [AutoToggleSpec, AutoToggleSpec, AutoToggleSpec],
+  ): void {
+    if (disposed) return;
+    ensureTableControls();
+    tableControlsLayer.visible = true;
+    autoWinControl?.update(specs[0], tableControlsNeedTextRefresh);
+    autoNoCallControl?.update(specs[1], tableControlsNeedTextRefresh);
+    autoTsumogiriControl?.update(specs[2], tableControlsNeedTextRefresh);
+  }
+
+  function syncAbandonControlDisabled(): void {
+    if (!abandonControl || !abandonControl.spec) return;
+    abandonControl.setDisabled(!match || match.phase === 'match_end' || pendingMatchAction);
+  }
+
+  function resetTableControlsPointerState(): void {
+    rulesControl?.resetPointer();
+    abandonControl?.resetPointer();
+    exitControl?.resetPointer();
+    autoWinControl?.resetPointer();
+    autoNoCallControl?.resetPointer();
+    autoTsumogiriControl?.resetPointer();
+  }
+
+  function hideTableControls(): void {
+    tableControlsLayer.visible = false;
+    rulesControl?.hide();
+    abandonControl?.hide();
+    exitControl?.hide();
+    autoWinControl?.hide();
+    autoNoCallControl?.hide();
+    autoTsumogiriControl?.hide();
+  }
+
+  function clearTableControls(): void {
+    tableControlsLayer.visible = false;
+    rulesControl = null;
+    abandonControl = null;
+    exitControl = null;
+    autoWinControl = null;
+    autoNoCallControl = null;
+    autoTsumogiriControl = null;
+    tableControlsNeedTextRefresh = false;
+    clearContainer(tableControlsLayer);
+  }
+
   function hideTenpaiHoldPopup(shouldMarkDirty = true): void {
     const hadState =
       tenpaiPanelOpen ||
@@ -1349,6 +2080,7 @@ export function mountMahjongParlor(
 
   function openOverlay(next: Exclude<OverlayState, null>): void {
     hideTenpaiHoldPopup(false);
+    resetTableControlsPointerState();
     const wasOpen = overlay !== null;
     overlay = next;
     rebuildOverlay();
@@ -3018,6 +3750,7 @@ export function mountMahjongParlor(
     }
     const snap = match.serialize();
     pendingMatchAction = true;
+    syncAbandonControlDisabled();
     rebuildOverlay();
     opts.markDirty();
     void enqueueAction(async () => {
@@ -3051,6 +3784,7 @@ export function mountMahjongParlor(
     tenpaiHoldContext = null;
     hideTenpaiHoldButton();
     hideTenpaiHoldPopup(false);
+    hideTableControls();
     autoWin = false;
     autoNoCall = false;
     autoTsumogiri = false;
@@ -6293,6 +7027,7 @@ export function mountMahjongParlor(
       tenpaiHoldContext = null;
       hideTenpaiHoldButton();
       hideTenpaiHoldPopup(false);
+      hideTableControls();
       return;
     }
 
@@ -6382,78 +7117,86 @@ export function mountMahjongParlor(
     const rulesBtnW = sc(compactToolbar ? 36 : 92);
     const toolIconSize = sc(18);
     const toolRadius = Math.round(toolBtnH * 0.5);
+    const exitBtnX = W - inset.right - exitBtnW - sc(8);
+    const abandonBtnX = exitBtnX - abandonBtnW - toolGap;
+    const rulesBtnX = abandonBtnX - rulesBtnW - toolGap;
+    const toolHitPadX = Math.floor(toolGap * 0.5);
+    const toolHitPadY = Math.max(2, sc(3));
 
-    const exitBtn = createButton({
-      width: exitBtnW,
-      height: toolBtnH,
-      label: compactToolbar ? undefined : t('mahjong.exit'),
-      icon: opts.uiIcon('house-exit'),
-      iconSize: toolIconSize,
-      skinTexture: getArtTexture('art/mahjong/table-btn-walnut.webp'),
-      bgColor: 0x2b1d14,
-      bgHoverColor: 0x3a281c,
-      lipColor: 0x170f0a,
-      borderColor: 0x9e7d4b,
-      borderWidth: 1.3,
-      textColor: 0xfff5e4,
-      fontSize: fs(12),
-      radius: toolRadius,
-      onTap: () => {
-        flushBeforeExit();
-        opts.onExit();
+    syncTableToolbarControls({
+      rules: {
+        x: rulesBtnX,
+        y: toolBtnY,
+        width: rulesBtnW,
+        height: toolBtnH,
+        radius: toolRadius,
+        label: compactToolbar ? undefined : t('mahjong.rules'),
+        icon: opts.uiIcon('mahjong-rules'),
+        iconSize: toolIconSize,
+        skinTexture: getArtTexture('art/mahjong/table-btn-walnut.webp'),
+        bgColor: 0x2b1d14,
+        bgHoverColor: 0x3a281c,
+        lipColor: 0x170f0a,
+        borderColor: 0x9e7d4b,
+        borderWidth: 1.3,
+        textColor: 0xfff5e4,
+        fontSize: fs(12),
+        bold: true,
+        disabled: false,
+        hitPadLeft: toolHitPadX,
+        hitPadRight: toolHitPadX,
+        hitPadTop: toolHitPadY,
+        hitPadBottom: toolHitPadY,
       },
-      markDirty: opts.markDirty,
-    });
-    exitBtn.position.set(W - inset.right - exitBtnW - sc(8), toolBtnY);
-    screenLayer.addChild(exitBtn);
-
-    const abandonBtn = createButton({
-      width: abandonBtnW,
-      height: toolBtnH,
-      label: compactToolbar ? undefined : t('mahjong.table.abandon'),
-      icon: opts.uiIcon('mahjong-abandon'),
-      iconSize: toolIconSize,
-      skinTexture: getArtTexture('art/mahjong/table-btn-forfeit.webp'),
-      bgColor: 0x421c1c,
-      bgHoverColor: 0x542424,
-      lipColor: 0x290e0e,
-      borderColor: 0xa6534b,
-      borderWidth: 1.3,
-      textColor: 0xfff0e6,
-      fontSize: fs(12),
-      bold: true,
-      disabled: match.phase === 'match_end' || pendingMatchAction,
-      radius: toolRadius,
-      onTap: () => {
-        openOverlay({ kind: 'quitConfirm' });
+      abandon: {
+        x: abandonBtnX,
+        y: toolBtnY,
+        width: abandonBtnW,
+        height: toolBtnH,
+        radius: toolRadius,
+        label: compactToolbar ? undefined : t('mahjong.table.abandon'),
+        icon: opts.uiIcon('mahjong-abandon'),
+        iconSize: toolIconSize,
+        skinTexture: getArtTexture('art/mahjong/table-btn-forfeit.webp'),
+        bgColor: 0x421c1c,
+        bgHoverColor: 0x542424,
+        lipColor: 0x290e0e,
+        borderColor: 0xa6534b,
+        borderWidth: 1.3,
+        textColor: 0xfff0e6,
+        fontSize: fs(12),
+        bold: true,
+        disabled: match.phase === 'match_end' || pendingMatchAction,
+        hitPadLeft: toolHitPadX,
+        hitPadRight: toolHitPadX,
+        hitPadTop: toolHitPadY,
+        hitPadBottom: toolHitPadY,
       },
-      markDirty: opts.markDirty,
-    });
-    abandonBtn.position.set(exitBtn.x - abandonBtnW - toolGap, toolBtnY);
-    screenLayer.addChild(abandonBtn);
-
-    const rulesBtn = createButton({
-      width: rulesBtnW,
-      height: toolBtnH,
-      label: compactToolbar ? undefined : t('mahjong.rules'),
-      icon: opts.uiIcon('mahjong-rules'),
-      iconSize: toolIconSize,
-      skinTexture: getArtTexture('art/mahjong/table-btn-walnut.webp'),
-      bgColor: 0x2b1d14,
-      bgHoverColor: 0x3a281c,
-      lipColor: 0x170f0a,
-      borderColor: 0x9e7d4b,
-      borderWidth: 1.3,
-      textColor: 0xfff5e4,
-      fontSize: fs(12),
-      radius: toolRadius,
-      onTap: () => {
-        openOverlay({ kind: 'yaku' });
+      exit: {
+        x: exitBtnX,
+        y: toolBtnY,
+        width: exitBtnW,
+        height: toolBtnH,
+        radius: toolRadius,
+        label: compactToolbar ? undefined : t('mahjong.exit'),
+        icon: opts.uiIcon('house-exit'),
+        iconSize: toolIconSize,
+        skinTexture: getArtTexture('art/mahjong/table-btn-walnut.webp'),
+        bgColor: 0x2b1d14,
+        bgHoverColor: 0x3a281c,
+        lipColor: 0x170f0a,
+        borderColor: 0x9e7d4b,
+        borderWidth: 1.3,
+        textColor: 0xfff5e4,
+        fontSize: fs(12),
+        bold: true,
+        disabled: false,
+        hitPadLeft: toolHitPadX,
+        hitPadRight: toolHitPadX,
+        hitPadTop: toolHitPadY,
+        hitPadBottom: toolHitPadY,
       },
-      markDirty: opts.markDirty,
     });
-    rulesBtn.position.set(abandonBtn.x - rulesBtnW - toolGap, toolBtnY);
-    screenLayer.addChild(rulesBtn);
 
     // Top-left Dora Box (hand-painted deep walnut & brass frame with procedural fallback before load)
     const doraLabel = makeText(t('mahjong.table.dora'), fs(isPortrait ? 10 : 11), 0xfff5e4, {
@@ -6461,7 +7204,7 @@ export function mountMahjongParlor(
     });
     const doraGap = Math.max(2, sc(2));
     const doraTilesSpan = 5 * doraTileW + 4 * doraGap;
-    const maxDoraLabelW = Math.max(sc(24), rulesBtn.x - (inset.left + sc(8)) - sc(6) - doraTilesSpan - sc(22));
+    const maxDoraLabelW = Math.max(sc(24), rulesBtnX - (inset.left + sc(8)) - sc(6) - doraTilesSpan - sc(22));
     if (doraLabel.width > maxDoraLabelW) {
       doraLabel.scale.set(maxDoraLabelW / doraLabel.width);
     }
@@ -6531,7 +7274,7 @@ export function mountMahjongParlor(
 
         const potPillW = potContentW + sc(14);
         const inlinePotX = inset.left + sc(8) + doraBoxW + sc(6);
-        const canInlinePot = inlinePotX + potPillW <= rulesBtn.x - sc(6);
+        const canInlinePot = inlinePotX + potPillW <= rulesBtnX - sc(6);
         const potPillH = sc(canInlinePot ? 24 : 20);
         const potPillX = canInlinePot ? inlinePotX : inset.left + sc(8);
         const potPillY = canInlinePot ? topY + Math.round((hudH - potPillH) * 0.5) : topY + hudH + sc(4);
@@ -6596,7 +7339,7 @@ export function mountMahjongParlor(
       const statusPillW = Math.ceil(statusPillText.width) + sc(18) + (hasRiichiIcon ? stIconSize + sc(4) : 0);
       const statusPillH = sc(24);
       const inlineStatusX = inset.left + sc(8) + doraBoxW + sc(8);
-      const canInlineStatus = inlineStatusX + statusPillW < rulesBtn.x - sc(8);
+      const canInlineStatus = inlineStatusX + statusPillW < rulesBtnX - sc(8);
       const statusPillX = canInlineStatus ? inlineStatusX : inset.left + sc(8);
       const statusPillY = canInlineStatus ? topY + Math.round((hudH - statusPillH) * 0.5) : topY + hudH + sc(4);
 
@@ -6821,7 +7564,7 @@ export function mountMahjongParlor(
             Math.min(safeRightMaxX - topPlate.width, Math.round(ax - topPlate.avatarCenterX)),
           );
           const minY =
-            px + topPlate.width > rulesBtn.x - sc(6)
+            px + topPlate.width > rulesBtnX - sc(6)
               ? safeTopClearY
               : Math.max(topReserved + sc(2), safeTopClearY);
           const maxY = Math.max(minY, statusBarY - topPlate.height - sc(6));
@@ -7683,42 +8426,16 @@ export function mountMahjongParlor(
       }
     }
 
-    // 6b. QoL Auto Toggles (autoWin / autoNoCall / autoTsumogiri)
+    // 6b. QoL Auto Toggles (autoWin / autoNoCall / autoTsumogiri) — persistent on tableControlsLayer
     // Prefer bottom-right corner beside player hand whenever space permits; otherwise fall back to status bar right.
-    const toggles: Array<{ label: string; active: boolean; toggle: () => void }> = [
-      {
-        label: t('mahjong.table.autoWin'),
-        active: autoWin,
-        toggle: () => {
-          autoWin = !autoWin;
-          opts.playSfx?.('select');
-          scheduleNextStepFromState(performance.now(), false);
-          rebuildScreen();
-          opts.markDirty();
-        },
-      },
-      {
-        label: t('mahjong.table.autoNoCall'),
-        active: autoNoCall,
-        toggle: () => {
-          autoNoCall = !autoNoCall;
-          opts.playSfx?.('select');
-          scheduleNextStepFromState(performance.now(), false);
-          rebuildScreen();
-          opts.markDirty();
-        },
-      },
-      {
-        label: t('mahjong.table.autoTsumogiri'),
-        active: autoTsumogiri,
-        toggle: () => {
-          autoTsumogiri = !autoTsumogiri;
-          opts.playSfx?.('select');
-          scheduleNextStepFromState(performance.now(), false);
-          rebuildScreen();
-          opts.markDirty();
-        },
-      },
+    const toggleDefs: readonly [
+      { label: string; active: boolean },
+      { label: string; active: boolean },
+      { label: string; active: boolean },
+    ] = [
+      { label: t('mahjong.table.autoWin'), active: autoWin },
+      { label: t('mahjong.table.autoNoCall'), active: autoNoCall },
+      { label: t('mahjong.table.autoTsumogiri'), active: autoTsumogiri },
     ];
 
     const toggleFont = fs(isPortrait ? 9.5 : table3d ? 10.5 : 10);
@@ -7726,103 +8443,97 @@ export function mountMahjongParlor(
     const pillGap = sc(4);
     const maxToggleW = sc(table3d ? (isPortrait ? 78 : 96) : isPortrait ? 68 : 88);
     const dotReserve = sc(12);
-    const toggleWidths = toggles.map((item) => {
+    const toggleWidths = toggleDefs.map((item) => {
       const probe = makeText(item.label, toggleFont, 0xede0cc, { bold: true });
       const tw = Math.min(maxToggleW, Math.ceil(probe.width + dotReserve + sc(table3d ? 16 : 12)));
       probe.destroy();
       return tw;
     });
     const maxPillW = Math.max(...toggleWidths);
-    const totalToggleRowW = toggleWidths.reduce((a, b) => a + b, 0) + pillGap * (toggles.length - 1);
-    const stackedToggleH = toggles.length * pillH + (toggles.length - 1) * pillGap;
+    const totalToggleRowW = toggleWidths.reduce((a, b) => a + b, 0) + pillGap * (toggleDefs.length - 1);
+    const stackedToggleH = toggleDefs.length * pillH + (toggleDefs.length - 1) * pillGap;
 
-    const createToggleControl = (
-      item: { label: string; active: boolean; toggle: () => void },
-      tw: number,
-      th: number,
-    ): Container => {
-      const pillRoot = new Container();
-      const radius = Math.round(th * 0.5);
-      const skinTex = getArtTexture(
-        item.active ? 'art/mahjong/table-btn-active.webp' : 'art/mahjong/table-btn-walnut.webp',
-      );
-      const hasSkin = Boolean(skinTex && !skinTex.destroyed);
+    const toggleDotX = sc(9);
+    const toggleDotR = Math.max(2.5, sc(3));
+    const toggleTextStartX = sc(16);
+    const toggleTextPadRight = sc(6);
+    const toggleRadius = Math.round(pillH * 0.5);
+    const halfPillGap = Math.floor(pillGap * 0.5);
 
-      let skinSpr: Sprite | null = null;
-      if (hasSkin && skinTex) {
-        skinSpr = new Sprite({ texture: skinTex, roundPixels: true });
-        skinSpr.width = tw;
-        skinSpr.height = th;
-        skinSpr.eventMode = 'none';
-        pillRoot.addChild(skinSpr);
-      }
-
-      const bg = new Graphics();
-      bg.eventMode = 'none';
-      pillRoot.addChild(bg);
-
-      let hovered = false;
-      const drawToggle = () => {
-        bg.clear();
-        if (skinSpr) {
-          skinSpr.tint = hovered ? 0xffffff : 0xf4efe8;
-        } else {
-          const fill = item.active
-            ? hovered
-              ? 0x246345
-              : 0x1c4f36
-            : hovered
-              ? 0x36261a
-              : 0x261a12;
-          const stroke = item.active ? MJ_PALETTE.goldBright : 0x7d623c;
-          bg.roundRect(0, 1.5, tw, th, radius).fill({ color: 0x050302, alpha: 0.34 });
-          bg.roundRect(0, 0, tw, th, radius)
-            .fill({ color: fill, alpha: 0.95 })
-            .stroke({ color: stroke, width: item.active ? 1.2 : 1, alpha: 0.94 });
-        }
-
-        // Left status indicator dot
-        const dotX = sc(9);
-        const dotY = Math.round(th * 0.5);
-        const dotR = Math.max(2.5, sc(3));
-        if (item.active) {
-          bg.circle(dotX, dotY, dotR + 2).fill({ color: 0xffe48f, alpha: 0.34 });
-          bg.circle(dotX, dotY, dotR).fill({ color: 0x5ef5a8, alpha: 1 });
-        } else {
-          bg.circle(dotX, dotY, dotR).fill({ color: 0x7d7265, alpha: 0.92 });
-        }
-      };
-      drawToggle();
-
-      const lbl = makeText(item.label, toggleFont, item.active ? 0xfff9eb : 0xede0cc, { bold: true });
-      const textStartX = sc(16);
-      const maxLblW = Math.max(20, tw - textStartX - sc(6));
-      if (lbl.width > maxLblW) lbl.scale.set(maxLblW / lbl.width);
-      lbl.position.set(
-        textStartX + Math.round((maxLblW - lbl.width) * 0.5),
-        Math.round((th - lbl.height) * 0.5),
-      );
-      pillRoot.addChild(lbl);
-
-      pillRoot.eventMode = 'static';
-      pillRoot.cursor = 'pointer';
-      pillRoot.hitArea = new Rectangle(0, 0, tw, th);
-      pillRoot.on('pointerover', () => {
-        hovered = true;
-        drawToggle();
-        opts.markDirty();
-      });
-      pillRoot.on('pointerout', () => {
-        hovered = false;
-        drawToggle();
-        opts.markDirty();
-      });
-      pillRoot.on('pointertap', (ev: FederatedPointerEvent) => {
-        ev.stopPropagation();
-        item.toggle();
-      });
-      return pillRoot;
-    };
+    const toggleSpecs: [AutoToggleSpec, AutoToggleSpec, AutoToggleSpec] = [
+      {
+        visible: false,
+        x: 0,
+        y: 0,
+        width: 0,
+        height: pillH,
+        radius: toggleRadius,
+        label: toggleDefs[0].label,
+        fontSize: toggleFont,
+        active: toggleDefs[0].active,
+        skinTexture: getArtTexture(
+          toggleDefs[0].active
+            ? 'art/mahjong/table-btn-active.webp'
+            : 'art/mahjong/table-btn-walnut.webp',
+        ),
+        dotX: toggleDotX,
+        dotR: toggleDotR,
+        textStartX: toggleTextStartX,
+        textPadRight: toggleTextPadRight,
+        hitPadLeft: 0,
+        hitPadRight: 0,
+        hitPadTop: 0,
+        hitPadBottom: 0,
+      },
+      {
+        visible: false,
+        x: 0,
+        y: 0,
+        width: 0,
+        height: pillH,
+        radius: toggleRadius,
+        label: toggleDefs[1].label,
+        fontSize: toggleFont,
+        active: toggleDefs[1].active,
+        skinTexture: getArtTexture(
+          toggleDefs[1].active
+            ? 'art/mahjong/table-btn-active.webp'
+            : 'art/mahjong/table-btn-walnut.webp',
+        ),
+        dotX: toggleDotX,
+        dotR: toggleDotR,
+        textStartX: toggleTextStartX,
+        textPadRight: toggleTextPadRight,
+        hitPadLeft: 0,
+        hitPadRight: 0,
+        hitPadTop: 0,
+        hitPadBottom: 0,
+      },
+      {
+        visible: false,
+        x: 0,
+        y: 0,
+        width: 0,
+        height: pillH,
+        radius: toggleRadius,
+        label: toggleDefs[2].label,
+        fontSize: toggleFont,
+        active: toggleDefs[2].active,
+        skinTexture: getArtTexture(
+          toggleDefs[2].active
+            ? 'art/mahjong/table-btn-active.webp'
+            : 'art/mahjong/table-btn-walnut.webp',
+        ),
+        dotX: toggleDotX,
+        dotR: toggleDotR,
+        textStartX: toggleTextStartX,
+        textPadRight: toggleTextPadRight,
+        hitPadLeft: 0,
+        hitPadRight: 0,
+        hitPadTop: 0,
+        hitPadBottom: 0,
+      },
+    ];
 
     const handRowRightX = handBaseX + totalBottomW;
     const rightEdgeX = W - inset.right - sc(8);
@@ -7833,13 +8544,20 @@ export function mountMahjongParlor(
       if (availRightW >= totalToggleRowW && handTileH < stackedToggleH) {
         // Single horizontal row anchored to bottom-right beside hand
         const rowY = handY + handTileH - pillH;
+        const padY = Math.max(2, sc(3));
         let rx = rightEdgeX;
-        for (let i = toggles.length - 1; i >= 0; i--) {
+        for (let i = toggleDefs.length - 1; i >= 0; i--) {
           const tw = toggleWidths[i];
           rx -= tw;
-          const node = createToggleControl(toggles[i], tw, pillH);
-          node.position.set(rx, rowY);
-          screenLayer.addChild(node);
+          const sp = toggleSpecs[i];
+          sp.visible = true;
+          sp.x = rx;
+          sp.y = rowY;
+          sp.width = tw;
+          sp.hitPadLeft = halfPillGap;
+          sp.hitPadRight = halfPillGap;
+          sp.hitPadTop = padY;
+          sp.hitPadBottom = padY;
           rx -= pillGap;
         }
         autoToggleBounds = { x: rightEdgeX - totalToggleRowW, y: rowY, w: totalToggleRowW, h: pillH };
@@ -7848,10 +8566,17 @@ export function mountMahjongParlor(
         const stackW = Math.min(availRightW, maxPillW);
         const stackX = rightEdgeX - stackW;
         const stackTopY = handY + handTileH - stackedToggleH;
-        for (let i = 0; i < toggles.length; i++) {
-          const node = createToggleControl(toggles[i], stackW, pillH);
-          node.position.set(stackX, stackTopY + i * (pillH + pillGap));
-          screenLayer.addChild(node);
+        const padX = Math.max(2, sc(3));
+        for (let i = 0; i < toggleDefs.length; i++) {
+          const sp = toggleSpecs[i];
+          sp.visible = true;
+          sp.x = stackX;
+          sp.y = stackTopY + i * (pillH + pillGap);
+          sp.width = stackW;
+          sp.hitPadLeft = padX;
+          sp.hitPadRight = padX;
+          sp.hitPadTop = halfPillGap;
+          sp.hitPadBottom = halfPillGap;
         }
         autoToggleBounds = { x: stackX, y: stackTopY, w: stackW, h: stackedToggleH };
       }
@@ -7859,16 +8584,26 @@ export function mountMahjongParlor(
       // Fallback: place on right side of status bar when bottom-right lacks space (e.g. narrow portrait)
       let tx = fieldX + fieldW - sc(4);
       const toggleBtnY = statusBarY + Math.round((statusBarH - pillH) * 0.5);
-      for (let i = toggles.length - 1; i >= 0; i--) {
+      const padY = Math.max(1, sc(2));
+      for (let i = toggleDefs.length - 1; i >= 0; i--) {
         const tw = toggleWidths[i];
         if (tx - tw < sx + sc(4)) break;
         tx -= tw;
-        const node = createToggleControl(toggles[i], tw, pillH);
-        node.position.set(tx, toggleBtnY);
-        screenLayer.addChild(node);
+        const sp = toggleSpecs[i];
+        sp.visible = true;
+        sp.x = tx;
+        sp.y = toggleBtnY;
+        sp.width = tw;
+        sp.hitPadLeft = halfPillGap;
+        sp.hitPadRight = halfPillGap;
+        sp.hitPadTop = padY;
+        sp.hitPadBottom = padY;
         tx -= pillGap;
       }
     }
+
+    syncAutoToggleControls(toggleSpecs);
+    tableControlsNeedTextRefresh = false;
 
     // 7. Mahjong Soul Style Tenpai UI:
     // - Mode A: Floating "听 · 共N枚" Hold-to-View Button -> Top-layer popup directly above button (tenpaiPopupLayer)
@@ -8420,6 +9155,7 @@ export function mountMahjongParlor(
       tenpaiHoldContext = null;
       hideTenpaiHoldButton();
       hideTenpaiHoldPopup(false);
+      hideTableControls();
       buildLobby();
     } else {
       clearContainer(screenLayer);
@@ -8482,6 +9218,7 @@ export function mountMahjongParlor(
   const offLocale = onLocaleChange(() => {
     if (disposed) return;
     tenpaiBtnNeedsTextRefresh = true;
+    tableControlsNeedTextRefresh = true;
     rebuildAll();
     opts.markDirty();
   });
@@ -8932,6 +9669,7 @@ export function mountMahjongParlor(
       tenpaiHoldContext = null;
       hideTenpaiHoldPopup(false);
       clearTenpaiHoldButton();
+      clearTableControls();
       clearContainer(roundBannerLayer);
       clearContainer(cutInLayer);
       clearContainer(screenLayer);
