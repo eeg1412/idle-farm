@@ -69,7 +69,7 @@
 - `HouseInteriorScene`：
   - 构造与 `sync` 接收可选 `robotGender?: 'female' | 'male'`（默认 `'female'`）；
   - `prepare` 阶段完成机器人装配并加入场景；
-  - `sync` 与 `setEditPreview` 同步最新家具与编辑预览给机器人（落位覆盖脚下时实时避让，删除/移动互动中家具时平滑收招）；
+  - `sync` 与 `setEditPreview` 同步最新家具与编辑预览给机器人（落位覆盖脚下时实时避让，删除/移动互动中家具时平滑收招）；机器人与庄园主相遇时的让路规则见[人物避让](2026-12-27-living-kitchen-use.md#人物避让)；
   - `frame` 中推进机器人状态机并按阻尼驱动 `shell.setDoorOpen(...)`；仅当可见门扇角度变化超过 `0.08 rad` 且距上次阴影刷新超过 `100ms` 时置 `shadowDirty = true`；
   - `dispose` 完整释放机器人骨骼、材质、道具与接触阴影。
 - `house-interior-ui.ts`：

@@ -12,9 +12,25 @@ export type RobotActionId =
   | 'inspect'
   | 'bow'
   | 'chat'
+  | 'stir'
+  | 'chop'
+  | 'knead'
+  | 'serve'
+  | 'collect'
+  | 'wash'
 
 export type ActionHeight = 'low' | 'mid' | 'high'
-export type ToolId = 'none' | 'broom' | 'cloth' | 'duster' | 'wateringCan' | 'shears'
+export type ToolId =
+  | 'none'
+  | 'broom'
+  | 'cloth'
+  | 'duster'
+  | 'wateringCan'
+  | 'shears'
+  | 'ladle'
+  | 'knife'
+  | 'rollingPin'
+  | 'dough'
 export type ActiveToolId = Exclude<ToolId, 'none'>
 export type ParticleKind = 'none' | 'dust' | 'water' | 'leaf'
 export type ActiveParticleKind = Exclude<ParticleKind, 'none'>
@@ -34,6 +50,8 @@ export type RobotMotionState = {
   particle: ParticleKind
   progress: number
   elapsed: number
+  // Fades the whole action in or out on top of its own envelope. 1 when left out.
+  strength?: number
 }
 
 export type MotionContext = {
@@ -44,6 +62,15 @@ export type MotionContext = {
   progress: number
   elapsed: number
   height: ActionHeight
+  strength: number
+  // Envelope times strength.
+  weight: number
+  // Tool in the right hand and how it is held: turned about the grip, then slid along the handle.
+  tool: ToolId
+  toolShow: number
+  toolTurnX: number
+  toolTurnZ: number
+  toolSlide: number
 }
 
 export type MotionFn = (ctx: MotionContext) => void
@@ -59,6 +86,15 @@ const GRIP_X = 0.046
 const GRIP_Y = -0.655
 const GRIP_Z = 0.231
 
+// Carried tray, in actor space above the hips: middle of its underside. The fingertips reach under both edges.
+const TRAY_Y = 1.012
+const TRAY_Z = 0.87
+const TRAY_LIFT = 1.32
+const TRAY_SPREAD = 0.32
+const SHOULDER_Y = 0.861
+// Raises the arms by as much as a leaning body lowers the shoulders.
+const TRAY_LEAN_LIFT = 1.4
+
 const HALF_PI = Math.PI / 2
 const PARTICLE_COUNT = 6
 
@@ -71,6 +107,15 @@ function smoothstep(x: number, edge0: number, edge1: number): number {
 
 function envelope(progress: number): number {
   return smoothstep(progress, 0, 0.15) * (1 - smoothstep(progress, 0.85, 1))
+}
+
+function mix(a: number, b: number, k: number): number {
+  return a + (b - a) * k
+}
+
+// Rises from 0 to 1 over `ease` after `from` and falls back over `ease` before `to`.
+function during(t: number, from: number, to: number, ease: number): number {
+  return smoothstep(t, from, from + ease) * (1 - smoothstep(t, to - ease, to))
 }
 
 // Place a cylinder centered at (x, y, z) along the local Z axis.
@@ -102,7 +147,7 @@ function cylX(
   k.cyl(x, y - len / 2, z, r, len, c, top, 0, rx)
 }
 
-// --- 5 LEGO Handheld Tools (TOOL_BUILDERS) ---
+// --- 9 LEGO Handheld Tools (TOOL_BUILDERS) ---
 
 function buildBroom(): Kit {
   const k = new Kit()
@@ -275,15 +320,84 @@ function buildShears(): Kit {
   return k
 }
 
+// Cooking tools point along the raised arm: -Y is away from the robot and +Z is up.
+
+function buildLadle(): Kit {
+  const k = new Kit()
+  const wood = 0xb87538
+  const woodDark = 0x7a4820
+  const steel = 0xc3ced8
+  const steelDark = 0x8c9aa8
+  const soup = 0xf09a3e
+
+  k.cyl(0, -0.90, 0, 0.038, 1.02, wood)
+  k.cyl(0, 0.10, 0, 0.054, 0.07, woodDark)
+  k.cyl(0, -0.93, 0, 0.052, 0.12, steelDark)
+  // The bowl hangs below the end of the long handle, so that it clears the rim of the pot.
+  cylZ(k, 0, -0.885, -0.12, 0.032, 0.24, steelDark)
+  cylZ(k, 0, -1.0, -0.28, 0.095, 0.13, steel, 0.14)
+  cylZ(k, 0, -1.0, -0.212, 0.112, 0.024, soup)
+  return k
+}
+
+function buildKnife(): Kit {
+  const k = new Kit()
+  const handle = 0x3a2f2a
+  const brass = 0xf2be42
+  const steelDark = 0x8c9aa8
+  const steel = 0xccd6df
+  const edge = 0xf3f7fa
+
+  k.box(0, -0.10, 0, 0.088, 0.30, 0.10, handle)
+  for (const y of [-0.02, 0.11]) k.box(0, y - 0.02, 0, 0.112, 0.04, 0.04, brass)
+  k.box(0, -0.17, -0.015, 0.068, 0.085, 0.14, steelDark)
+  // Broad blade with the cutting edge on -Z.
+  k.box(0, -0.64, -0.025, 0.036, 0.49, 0.19, steel)
+  k.box(0, -0.73, -0.06, 0.032, 0.11, 0.12, steel)
+  k.flat(0, -0.725, -0.119, 0.016, 0.56, 0.024, edge)
+  return k
+}
+
+function buildRollingPin(): Kit {
+  const k = new Kit()
+  const wood = 0xe0b070
+  const woodLight = 0xefc88c
+  const handle = 0x9a5b2c
+  // Lies across both hands, its middle in front of the chest.
+  const mid = -0.475
+  const across = (x: number, r: number, len: number, c: number): void =>
+    k.cyl(x, -len / 2, 0, r, len, c, r, HALF_PI)
+  across(mid, 0.042, 1.24, handle)
+  across(mid, 0.088, 0.58, wood)
+  for (const s of [-1, 1]) {
+    across(mid + s * 0.24, 0.1, 0.05, woodLight)
+    across(mid + s * 0.61, 0.058, 0.06, handle)
+  }
+  return k
+}
+
+function buildDough(): Kit {
+  const k = new Kit()
+  const dough = 0xfbe8c6
+  const flour = 0xfffaf0
+  k.cyl(-0.25, -0.10, 0.04, 0.205, 0.20, dough)
+  k.cyl(-0.25, -0.145, 0.04, 0.15, 0.29, flour)
+  return k
+}
+
 export const TOOL_BUILDERS: Record<ActiveToolId, () => Kit> = {
   broom: buildBroom,
   cloth: buildCloth,
   duster: buildDuster,
   wateringCan: buildWateringCan,
   shears: buildShears,
+  ladle: buildLadle,
+  knife: buildKnife,
+  rollingPin: buildRollingPin,
+  dough: buildDough,
 }
 
-// --- 8 Standing 6-Bone Actions (MOTION_REGISTRY) ---
+// --- 16 Standing 6-Bone Actions (MOTION_REGISTRY) ---
 
 type PoseDelta = {
   lean?: number
@@ -301,7 +415,7 @@ type PoseDelta = {
 }
 
 function applyPose(ctx: MotionContext, pose: PoseDelta): void {
-  const w = envelope(ctx.progress)
+  const w = ctx.weight
   if (w <= 0) return
   const { body, head, left, right } = ctx
   if (pose.lean) body.rotation.x += pose.lean * w
@@ -525,6 +639,201 @@ function motionChat(ctx: MotionContext): void {
   })
 }
 
+// The kitchen actions fill this one object instead of building a pose every frame.
+const kitchen: Required<PoseDelta> = {
+  lean: 0, turn: 0, tilt: 0, nod: 0, look: 0, headTilt: 0,
+  liftL: 0, liftR: 0, spreadL: 0, spreadR: 0, twistL: 0, twistR: 0,
+}
+
+const STIR_LAP = 9.6
+
+function motionStir(ctx: MotionContext): void {
+  // Stir, taste, nod, season, then stir on. The pace of the circles keeps changing.
+  const t = ctx.elapsed % STIR_LAP
+  const taste = during(t, 2.7, 5.2, 0.55)
+  const season = during(t, 5.6, 7.4, 0.4)
+  const sip = during(t, 3.4, 4.15, 0.25)
+  const nods = during(t, 4.2, 5.1, 0.15) * Math.max(0, Math.sin((t - 4.2) * 14))
+  const angle = ctx.elapsed * 3.7 + 1.2 * Math.sin(ctx.elapsed * 1.1)
+  const size = (1 - taste) * (1 - 0.65 * season)
+  const cx = Math.cos(angle) * size
+  const sy = Math.sin(angle) * size
+  const shake = Math.sin(ctx.elapsed * 17) * season
+
+  kitchen.lean = mix(0.16, 0.08, taste) + 0.055 * sy
+  kitchen.turn = mix(-0.06, -0.1, taste) + 0.02 * cx
+  kitchen.tilt = 0.015 * cx
+  kitchen.nod = mix(0.12, 0.02, taste) - 0.12 * sip + 0.17 * nods
+  kitchen.look = -0.05 * (1 - taste)
+  kitchen.headTilt = -0.10 * sip + 0.05 * season
+  // The extra lift keeps the bowl level while the body rocks to and fro.
+  kitchen.liftR = mix(2.14, 1.30, taste) + 0.058 * sy
+  kitchen.spreadR = mix(-0.34, -0.40, taste) + 0.08 * cx
+  kitchen.liftL = mix(0.62, 2.02, season) + 0.17 * shake
+  kitchen.spreadL = mix(0.14, -0.36, season)
+  applyPose(ctx, kitchen)
+  // For the taste the ladle slides back through the hand and swings round to the mouth.
+  ctx.toolTurnX = -2.1 * taste
+  ctx.toolTurnZ = -0.8 * taste
+  ctx.toolSlide = 0.55 * taste
+}
+
+const CHOP_LAP = 7.4
+
+function chopBeat(t: number, from: number, rate: number): number {
+  return 0.5 - 0.5 * Math.cos((t - from) * rate * Math.PI * 2)
+}
+
+function motionChop(ctx: MotionContext): void {
+  // Quick cuts, sweep the pieces together, slow cuts, sweep again, very quick cuts.
+  const t = ctx.elapsed % CHOP_LAP
+  const quick = during(t, 0.15, 2.5, 0.2)
+  const slow = during(t, 3.3, 4.7, 0.2)
+  const rush = during(t, 5.6, 7.3, 0.2)
+  const sweep = during(t, 2.45, 3.4, 0.3) + during(t, 4.65, 5.7, 0.3)
+  const rise =
+    0.16 * quick * chopBeat(t, 0.15, 4.4) +
+    0.30 * slow * chopBeat(t, 3.3, 2.2) +
+    0.13 * rush * chopBeat(t, 5.6, 5.4)
+  const gather = Math.sin(ctx.elapsed * 6.4) * sweep
+  // The left hand holds the food and backs away from the blade.
+  const retreat = Math.max(
+    quick * smoothstep(t, 0.15, 2.5), slow * smoothstep(t, 3.3, 4.7), rush * smoothstep(t, 5.6, 7.3),
+  )
+
+  kitchen.lean = 0.34
+  kitchen.turn = -0.2 + 0.05 * gather
+  kitchen.tilt = 0
+  kitchen.nod = 0.15 + 0.10 * rise - 0.05 * sweep
+  kitchen.look = 0.08 * gather
+  kitchen.headTilt = 0.07 * slow
+  kitchen.liftR = 2.10 + rise + 0.03 * sweep
+  kitchen.spreadR = -0.60 + 0.07 * gather
+  kitchen.liftL = 2.13 + 0.10 * Math.abs(gather)
+  kitchen.spreadL = -0.52 + 0.20 * retreat - 0.10 * gather
+  applyPose(ctx, kitchen)
+  ctx.toolTurnX = 0.07
+  ctx.toolTurnZ = 0.42
+}
+
+const KNEAD_LAP = 8.4
+const PIN_SPREAD = 0.34
+
+function motionKnead(ctx: MotionContext): void {
+  // Roll the dough out, then take a piece in both hands, pat it and go back to rolling.
+  const t = ctx.elapsed % KNEAD_LAP
+  const hold = during(t, 5.1, 8.2, 0.5)
+  const pin = 1 - during(t, 4.95, 8.35, 0.3)
+  const dough = during(t, 5.35, 7.95, 0.3)
+  const pat = during(t, 5.8, 7.6, 0.2) * Math.pow(Math.max(0, Math.sin((t - 5.8) * 5.2)), 2)
+  const stroke = 0.5 - 0.5 * Math.cos(ctx.elapsed * 5.4 + 0.7 * Math.sin(ctx.elapsed * 0.9))
+
+  kitchen.lean = mix(0.16 + 0.22 * stroke, 0.10, hold)
+  kitchen.turn = -0.05 * hold
+  kitchen.tilt = 0
+  kitchen.nod = mix(0.20 - 0.06 * stroke, 0.24, hold) + 0.05 * pat
+  kitchen.look = 0
+  kitchen.headTilt = 0.08 * hold
+  // Both arms move as one, which keeps the pin level and at the same height.
+  const lift = mix(1.72 + 0.26 * stroke, 1.62, hold)
+  kitchen.liftR = lift + 0.05 * pat
+  kitchen.liftL = lift + 0.05 * pat
+  kitchen.spreadR = mix(-PIN_SPREAD, -0.50, hold)
+  kitchen.spreadL = mix(-PIN_SPREAD, -0.40, hold) - 0.24 * pat
+  applyPose(ctx, kitchen)
+  if (dough > 0) {
+    ctx.tool = 'dough'
+    ctx.toolShow = dough * (1 - 0.10 * pat)
+  } else {
+    ctx.toolShow = pin
+  }
+  // Undoes the spread of the arm, so that the pin lies straight across.
+  ctx.toolTurnZ = -kitchen.spreadR
+}
+
+function motionWash(ctx: MotionContext): void {
+  // Small circles that turn into long strokes. The left hand leans on the worktop.
+  const long = 0.5 - 0.5 * Math.cos(ctx.elapsed * 2.1)
+  const angle = ctx.elapsed * 7.2
+  const across = mix(Math.cos(angle) * 0.6, Math.sin(ctx.elapsed * 4.2), long)
+  const along = mix(Math.sin(angle), 0.4 * Math.sin(angle * 0.5), long)
+
+  kitchen.lean = 0.28 + 0.055 * along
+  kitchen.turn = -0.04 + 0.03 * across
+  kitchen.tilt = 0
+  kitchen.nod = 0.20
+  kitchen.look = 0.14 + 0.10 * across
+  kitchen.headTilt = 0
+  kitchen.liftR = 2.08 + 0.07 * along
+  kitchen.spreadR = -0.28 + 0.20 * across
+  kitchen.liftL = 2.13 + 0.066 * along
+  kitchen.spreadL = 0.04
+  applyPose(ctx, kitchen)
+  // Lay the cloth flat under the hand.
+  ctx.toolTurnX = kitchen.liftR - kitchen.lean
+  ctx.toolTurnZ = -kitchen.spreadR
+}
+
+// `serve` and `collect` move only the body and the head here. The arms belong to poseCarry().
+
+function motionServe(ctx: MotionContext): void {
+  // Lean out over the table, let go, and keep a slight bow for a moment.
+  const p = ctx.progress
+  const reach = smoothstep(p, 0.02, 0.34)
+  const rise = smoothstep(p, 0.72, 0.87)
+  const stay = (1 - smoothstep(p, 0.92, 1)) * ctx.strength
+  ctx.body.rotation.x += mix(0.42 * reach, 0.13, rise) * stay
+  ctx.head.rotation.x += mix(0.06 * reach, 0.20, rise) * stay
+  ctx.head.rotation.y *= 1 - reach * stay
+}
+
+function motionCollect(ctx: MotionContext): void {
+  const p = ctx.progress
+  const bend = smoothstep(p, 0.02, 0.30) * (1 - smoothstep(p, 0.68, 0.98)) * ctx.strength
+  ctx.body.rotation.x += 0.42 * bend
+  ctx.head.rotation.x += 0.08 * bend
+  ctx.head.rotation.y *= 1 - bend
+}
+
+/** How firmly the hands hold the tray in the course of `serve` and `collect`. */
+export function trayGrip(action: 'serve' | 'collect', progress: number): number {
+  return action === 'serve' ? 1 - smoothstep(progress, 0.72, 0.9) : smoothstep(progress, 0.06, 0.32)
+}
+
+const trayPoint = new T.Vector3()
+const trayTurn = new T.Quaternion()
+
+/**
+ * Bends the arms towards holding a tray and puts `anchor`, a child of the body bone, under its middle.
+ * Call after the body has its pose for the frame. The anchor stays level and points where the actor faces.
+ */
+export function poseCarry(
+  bones: { body: T.Bone; left: T.Bone; right: T.Bone },
+  anchor: T.Object3D,
+  weight: number,
+): void {
+  const { body, left, right } = bones
+  if (weight > 0) {
+    const lean = body.rotation.x
+    const lift = TRAY_LIFT + lean + TRAY_LEAN_LIFT * (1 - Math.cos(lean))
+    body.rotation.y *= 1 - weight
+    left.rotation.set(
+      mix(left.rotation.x, -lift, weight),
+      mix(left.rotation.y, 0, weight),
+      mix(left.rotation.z, TRAY_SPREAD, weight),
+    )
+    right.rotation.set(
+      mix(right.rotation.x, -lift, weight),
+      mix(right.rotation.y, 0, weight),
+      mix(right.rotation.z, -TRAY_SPREAD, weight),
+    )
+  }
+  trayTurn.copy(body.quaternion).invert()
+  trayPoint.set(0, TRAY_Y, TRAY_Z + SHOULDER_Y * Math.sin(body.rotation.x))
+  anchor.position.copy(trayPoint.applyQuaternion(trayTurn))
+  anchor.quaternion.copy(trayTurn)
+}
+
 export const MOTION_REGISTRY: Record<RobotActionId, MotionFn> = {
   sweep: motionSweep,
   wipe: motionWipe,
@@ -536,6 +845,12 @@ export const MOTION_REGISTRY: Record<RobotActionId, MotionFn> = {
   inspect: motionInspect,
   bow: motionBow,
   chat: motionChat,
+  stir: motionStir,
+  chop: motionChop,
+  knead: motionKnead,
+  serve: motionServe,
+  collect: motionCollect,
+  wash: motionWash,
 }
 
 // --- 3 Lightweight Voxel Particle Pools (zero runtime GC) ---
@@ -597,6 +912,22 @@ export function createRobotMotion(
   const toolCache = new Map<ActiveToolId, T.Group>()
   let activeToolId: ActiveToolId | null = null
   let activeToolGroup: T.Group | null = null
+  const context: MotionContext = {
+    body: bones.body,
+    head: bones.head,
+    left: bones.left,
+    right: bones.right,
+    progress: 0,
+    elapsed: 0,
+    height: 'mid',
+    strength: 1,
+    weight: 0,
+    tool: 'none',
+    toolShow: 1,
+    toolTurnX: 0,
+    toolTurnZ: 0,
+    toolSlide: 0,
+  }
 
   // Pre-allocated scratch math objects for spout-to-root transform (zero runtime GC).
   const invRootMat = new T.Matrix4()
@@ -848,35 +1179,47 @@ export function createRobotMotion(
       hide()
       return
     }
-    const w = envelope(act.progress)
+    const strength = act.strength ?? 1
+    const w = envelope(act.progress) * strength
     if (w <= 0) {
       hide()
       return
     }
 
-    MOTION_REGISTRY[act.action]({
-      body: bones.body,
-      head: bones.head,
-      left: bones.left,
-      right: bones.right,
-      progress: act.progress,
-      elapsed: act.elapsed,
-      height: act.height,
-    })
+    context.progress = act.progress
+    context.elapsed = act.elapsed
+    context.height = act.height
+    context.strength = strength
+    context.weight = w
+    context.tool = act.tool
+    context.toolShow = 1
+    context.toolTurnX = 0
+    context.toolTurnZ = 0
+    context.toolSlide = 0
+    MOTION_REGISTRY[act.action](context)
 
+    const tool = context.tool
     const toolScale =
-      smoothstep(act.progress, 0.04, 0.14) * (1 - smoothstep(act.progress, 0.86, 0.96))
-    if (act.tool === 'none' || toolScale <= 0) {
+      smoothstep(act.progress, 0.04, 0.14) *
+      (1 - smoothstep(act.progress, 0.86, 0.96)) *
+      strength *
+      context.toolShow
+    if (tool === 'none' || toolScale <= 0) {
       hideTool()
     } else {
-      if (activeToolId !== act.tool) {
+      if (activeToolId !== tool) {
         hideTool()
-        activeToolId = act.tool
-        activeToolGroup = getOrBuildTool(act.tool)
+        activeToolId = tool
+        activeToolGroup = getOrBuildTool(tool)
       }
       if (activeToolGroup) {
         activeToolGroup.visible = true
         activeToolGroup.scale.setScalar(toolScale)
+        activeToolGroup.rotation.set(context.toolTurnX, 0, context.toolTurnZ)
+        activeToolGroup.position.set(0, context.toolSlide, 0).applyEuler(activeToolGroup.rotation)
+        activeToolGroup.position.x += GRIP_X
+        activeToolGroup.position.y += GRIP_Y
+        activeToolGroup.position.z += GRIP_Z
       }
     }
 

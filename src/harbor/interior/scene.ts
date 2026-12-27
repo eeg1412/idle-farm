@@ -5,6 +5,7 @@ import {
   buildHouseShell,
   cellSize,
   cellToWorld,
+  cloneWithHooks,
   createHouseMaterials,
   createInteriorBrickMaterial,
   worldToCell,
@@ -46,6 +47,7 @@ import {
   type HouseOwnerController,
   type OwnerPeerContext,
 } from './owner-actor'
+import { createMealService, type MealService } from './meal-service'
 import { DoorTriggerTracker, type DoorTriggerActor } from './robot-nav'
 import type { RobotActionId } from './robot-interactions'
 import {
@@ -290,14 +292,6 @@ function ceilingBounce(lamp: LampCandidate): number {
   if (!lamp.isCeiling || lamp.factor <= 0) return 0
   const factor = lamp.factor <= 1 ? lamp.factor : 1 + (lamp.factor - 1) * 0.6
   return clamp(lamp.baseIntensity * 0.032 * factor, 0.06, 1.25)
-}
-
-// Material.clone() leaves out the shader hooks.
-function cloneWithHooks<M extends T.Material>(source: M): M {
-  const cloned = source.clone()
-  cloned.onBeforeCompile = source.onBeforeCompile
-  cloned.customProgramCacheKey = () => source.customProgramCacheKey()
-  return cloned
 }
 
 // The water of the shared brick kit. The whole game uses this material, so never change it.
@@ -1087,6 +1081,10 @@ export class HouseInteriorScene {
   // Never drawn. They keep the ghost and lamp shade programs alive while no such object exists.
   private readonly ghostMaterials: T.MeshStandardMaterial[]
   private readonly shadeMaterial = lampShadeMaterial()
+  // Never drawn. It keeps the program of a television picture alive while no set is placed.
+  private readonly pictureMaterial: T.MeshBasicMaterial
+  // An abandoned tray fades out with this one.
+  private readonly trayFadeMaterial: T.MeshStandardMaterial
   private totalActiveLampCount = 0
   private probe: T.WebGLRenderTarget | null = null
 
@@ -1149,6 +1147,7 @@ export class HouseInteriorScene {
   private ownerAppearance: ManorOwner3DAppearance
   private robot: HouseRobotController | null = null
   private owner: HouseOwnerController | null = null
+  private meal: MealService | null = null
   private readonly doorTracker: DoorTriggerTracker
   private readonly sceneRng: () => number
   private layoutEditMode = false
@@ -1172,7 +1171,8 @@ export class HouseInteriorScene {
     moveDz: number
     zone: 'indoor' | 'outdoor'
     cell: { readonly x: number; readonly z: number } | null
-    occupiedFurnitureUid: number | null
+    readonly occupiedFurnitureUids: number[]
+    pathAhead: readonly { x: number; z: number }[]
     busyWithWelcomeOrSocial: boolean
   } = {
     active: false,
@@ -1182,7 +1182,8 @@ export class HouseInteriorScene {
     moveDz: 0,
     zone: 'indoor',
     cell: null,
-    occupiedFurnitureUid: null,
+    occupiedFurnitureUids: [],
+    pathAhead: [],
     busyWithWelcomeOrSocial: false,
   }
   private readonly ownerPeerScratch: {
@@ -1192,6 +1193,7 @@ export class HouseInteriorScene {
     zone: 'indoor' | 'outdoor'
     cell: { readonly x: number; readonly z: number } | null
     talking: boolean
+    yielding: boolean
     busyWithWelcomeOrSocial: boolean
   } = {
     active: false,
@@ -1200,6 +1202,7 @@ export class HouseInteriorScene {
     zone: 'indoor',
     cell: null,
     talking: false,
+    yielding: false,
     busyWithWelcomeOrSocial: false,
   }
   private readonly robotHeadTmp = new T.Vector3()
@@ -1343,6 +1346,8 @@ export class HouseInteriorScene {
     this.plantMaterials = pottedLight(this.interiorFurnitureMat)
     this.ghostMaterials = [this.interiorFurnitureMat, ...this.plantMaterials.all()].map(ghostClone)
     attachRoomLamps(this.shadeMaterial, this.lighting)
+    this.pictureMaterial = new T.MeshBasicMaterial({ map: this.contactShadowTex, toneMapped: false })
+    this.trayFadeMaterial = ghostClone(this.interiorFurnitureMat)
 
     // Keep sunLight first (directionalLights[0]) and rimLight second (directionalLights[1]).
     this.scene.add(this.sunLight, this.sunLight.target, this.rimLight, this.hemiLight)
@@ -1544,8 +1549,26 @@ export class HouseInteriorScene {
       })
       this.scene.add(this.owner.root)
     }
-    // The scene now holds every object that can show up later, such as rain, rainwear, manor owner
-    // and robot particles. Link their programs while the loading screen still covers the house.
+    if (!this.meal) {
+      this.meal = createMealService({
+        layout: this.layout,
+        robot: this.robot,
+        owner: this.owner,
+        material: this.interiorFurnitureMat,
+        fadeMaterial: this.trayFadeMaterial,
+        furniturePlay: (uid) => this.placedEntries.get(uid)?.model.play ?? null,
+        rng: this.sceneRng,
+        timePeriod: () => this.currentTimePeriod(),
+        canRun: () => !this.layoutEditMode && this.qualified && this.welcomePhase === 'none',
+        canStart: () => this.socialPhase === 'none',
+        onFurnitureShadow: () => {
+          this.shadowDirty = true
+        },
+      })
+      this.scene.add(this.meal.root)
+    }
+    // The scene now holds every object that can show up later, such as rain, rainwear, manor owner,
+    // robot particles and kitchen effects. Link their programs while the loading screen still covers the house.
     if (this.probe) this.compilePrograms()
     else this.refreshEnvironment()
     await this.programsReady()
@@ -1641,6 +1664,7 @@ export class HouseInteriorScene {
 
     if (next) {
       this.qualifiedBeforeEdit = this.qualified
+      this.meal?.cancel()
       this.cancelSocialInteraction()
       this.welcomePhase = 'none'
       this.welcomeTimer = 0
@@ -1775,6 +1799,7 @@ export class HouseInteriorScene {
     if (furnitureChanged) {
       this.robot?.syncInterior(this.interior, this.editPreview)
       this.owner?.syncInterior(this.interior, this.editPreview)
+      this.meal?.syncInterior(this.interior)
       if (!this.layoutEditMode) {
         const nowQualified = isQualifiedHouse(this.layout, this.interior)
         if (nowQualified && !this.qualified) {
@@ -1788,6 +1813,7 @@ export class HouseInteriorScene {
           this.welcomePhase = 'none'
           this.welcomeTimer = 0
           this.welcomeBubbleState = null
+          this.meal?.cancel()
           this.cancelSocialInteraction()
           this.robot?.finishWelcome()
           this.owner?.setActive(false)
@@ -1935,6 +1961,7 @@ export class HouseInteriorScene {
       this.updateGridVisibility()
       this.robot?.syncInterior(this.interior, this.editPreview)
       this.owner?.syncInterior(this.interior, this.editPreview)
+      this.meal?.syncInterior(this.interior)
     }
     this.dirty = true
     // The ghost, its pad and the ceiling lamps cast no shadow. Only hiding or restoring the moved
@@ -2320,7 +2347,11 @@ export class HouseInteriorScene {
     const prevY = root.position.y
     root.position.y = def.layer === 'ceiling' ? 0 : 0.14
     root.updateMatrixWorld(true)
-    const box = new T.Box3().setFromObject(root)
+    // The bricks only: the light of a television reaches far across the floor.
+    const box = new T.Box3()
+    root.traverse((node) => {
+      if (node instanceof T.InstancedMesh) box.expandByObject(node)
+    })
     root.position.y = prevY
     root.updateMatrixWorld(true)
     if (box.isEmpty()) return null
@@ -2373,6 +2404,7 @@ export class HouseInteriorScene {
         this.welcomeBubbleState = null
         this.robot?.finishWelcome()
         this.owner?.finishWelcome()
+        this.meal?.arrive()
       }
     }
     this.robot?.setTalking(active, this.camera.position)
@@ -2497,7 +2529,12 @@ export class HouseInteriorScene {
         this.robotPeerScratch.moveDz = ownerSnapBefore.moveDz
         this.robotPeerScratch.zone = ownerSnapBefore.zone
         this.robotPeerScratch.cell = ownerSnapBefore.cell
-        this.robotPeerScratch.occupiedFurnitureUid = ownerSnapBefore.occupiedFurnitureUid
+        const occupied = this.robotPeerScratch.occupiedFurnitureUids
+        occupied.length = 0
+        for (const uid of ownerSnapBefore.occupiedFurnitureUids) occupied.push(uid)
+        const mealTable = this.meal?.tableUid ?? null
+        if (mealTable !== null) occupied.push(mealTable)
+        this.robotPeerScratch.pathAhead = ownerSnapBefore.pathAhead
         this.robotPeerScratch.busyWithWelcomeOrSocial = busyWithWelcomeOrSocial
         robotPeer = this.robotPeerScratch
       }
@@ -2514,6 +2551,7 @@ export class HouseInteriorScene {
           this.ownerPeerScratch.zone = robotSnapAfter.zone
           this.ownerPeerScratch.cell = robotSnapAfter.cell
           this.ownerPeerScratch.talking = robotSnapAfter.talking
+          this.ownerPeerScratch.yielding = robotSnapAfter.yielding
           this.ownerPeerScratch.busyWithWelcomeOrSocial = busyWithWelcomeOrSocial
           ownerPeer = this.ownerPeerScratch
         }
@@ -2521,6 +2559,7 @@ export class HouseInteriorScene {
       }
 
       this.updateWelcomeAndSocial(dt)
+      this.meal?.update(dt, timeSec)
 
       this.doorActorsScratch.length = 0
       const robotSnap = this.robot.getActorState()
@@ -2611,6 +2650,11 @@ export class HouseInteriorScene {
     this.unsubscribeGraphics = null
     this.surfaceDraft = null
 
+    // Lets go of the robot, the owner and the counter, so it goes first.
+    if (this.meal) {
+      this.meal.dispose()
+      this.meal = null
+    }
     if (this.robot) {
       this.robot.dispose()
       this.robot = null
@@ -2700,6 +2744,8 @@ export class HouseInteriorScene {
     for (const material of this.roomLitCopies.values()) material.dispose()
     this.roomLitCopies.clear()
     this.shadeMaterial.dispose()
+    this.pictureMaterial.dispose()
+    this.trayFadeMaterial.dispose()
     this.interiorFurnitureMat.dispose()
     this.atmosphere.dispose()
 
@@ -2748,8 +2794,8 @@ export class HouseInteriorScene {
     this.compilePrograms()
   }
 
-  // Start compiling the furniture body, potted plant, ghost, lamp shade and water shaders before any
-  // such piece is placed, then those of everything in the scene, hidden objects included.
+  // Start compiling the furniture body, potted plant, ghost, lamp shade, water and television shaders
+  // before any such piece is placed, then those of everything in the scene, hidden objects included.
   // The program key covers the lights, environment and renderer state, so match frame() exactly.
   private compilePrograms(): void {
     if (this.contextLost || this.renderer.getContext().isContextLost()) return
@@ -2773,6 +2819,9 @@ export class HouseInteriorScene {
     // Robot particles are single meshes. A gender change disposes all their materials at once, so let
     // the wall surface, which has the same shader, hold the program without instancing.
     proxies.add(new T.Mesh(this.contactShadowGeo, this.houseMaterials.surface))
+    // The glow of a television and the soft shadows of moving parts share the program of the contact shadows.
+    proxies.add(new T.Mesh(this.contactShadowGeo, this.pictureMaterial))
+    proxies.add(new T.Mesh(this.contactShadowGeo, this.contactShadowMat))
 
     const target = r.getRenderTarget()
     const cubeFace = r.getActiveCubeFace()
@@ -3084,6 +3133,7 @@ export class HouseInteriorScene {
     const pct = placed.lightBrightness ?? 100
     const factor = clamp(pct / 100, 0, 2)
     const model = furnitureModel(placed.id, {
+      placed: true,
       lampOn: this._lightsOn && factor > 0,
       lampColor: def.light?.color,
     })
@@ -3749,6 +3799,7 @@ export class HouseInteriorScene {
       const previewPct = preview.lightBrightness ?? 100
       const previewFactor = clamp(previewPct / 100, 0, 2)
       const model = furnitureModel(preview.furnitureId, {
+        placed: true,
         lampOn: Boolean(def.light) && previewFactor > 0,
         lampColor: def.light?.color,
       })
@@ -3959,6 +4010,7 @@ export class HouseInteriorScene {
 
   private stageWelcome(): void {
     if (!this.robot || !this.owner) return
+    this.meal?.cancel()
     this.cancelSocialInteraction()
     this.doorTracker.reset()
     const standby = this.findRobotWelcomeStandbyPos()
@@ -3988,6 +4040,7 @@ export class HouseInteriorScene {
     this.welcomeBubbleState = null
     this.robot?.finishWelcome()
     this.owner?.finishWelcome()
+    this.meal?.arrive()
     this.socialCooldown = SOCIAL_COOLDOWN_MIN_SEC + this.sceneRng() * SOCIAL_COOLDOWN_RANGE_SEC
   }
 
@@ -4087,6 +4140,9 @@ export class HouseInteriorScene {
       }
       return
     }
+
+    // The robot and the owner do not stop for a chat while there is a meal to cook, eat or clear.
+    if (this.meal?.busy) return
 
     // Idle cooldown for triggering occasional social chat
     this.socialCooldown -= dt

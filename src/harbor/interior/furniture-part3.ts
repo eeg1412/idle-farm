@@ -1,8 +1,20 @@
 import type { Kit } from '../bricks'
 
-/** Kit for a piece that can move on its own. Same furniture-local coordinates; (px, py, pz) is its pivot. */
-export type FurniturePart = (name: string, px: number, py: number, pz: number) => Kit
-export type FurnitureBuilder = (k: Kit, lamp: Kit, part: FurniturePart) => void
+export type PartOptions = {
+  /** Never leaves its spot in use, so its shadow stays in the shadow map. */
+  parked?: boolean
+  /** Soft shadow for a part that travels over a surface: height of the surface and radius of the part. */
+  disc?: { y: number; r: number }
+}
+/**
+ * Kit for a piece that can move on its own. Same furniture-local coordinates; (px, py, pz) is its pivot.
+ * The first call for a name sets the options.
+ */
+export type FurniturePart = (name: string, px: number, py: number, pz: number, options?: PartOptions) => Kit
+/** `display` takes loose things on show, such as table settings. A placed piece goes without them. */
+export type FurnitureBuilder = (k: Kit, lamp: Kit, part: FurniturePart, display: Kit) => void
+
+const PARKED: PartOptions = { parked: true }
 
 const { PI, cos, sin } = Math
 
@@ -705,7 +717,7 @@ function hmUprightPiano(k: Kit, _lamp: Kit, part: FurniturePart) {
     k.box(0.26, ny, -0.08, 0.32, 0.06, 0.06, charcoal, 0, -0.16)
   }
   // Chunky matching piano bench (seat top y=1.00; z=0.40..0.94)
-  const bench = part('bench', 0, 0, 0.67)
+  const bench = part('bench', 0, 0, 0.67, PARKED)
   for (const sx of [-0.70, 0.70]) {
     for (const sz of [0.48, 0.86]) bench.box(sx, 0, sz, 0.16, 0.76, 0.16, mahogany)
   }
@@ -767,7 +779,7 @@ function hmGrandPiano(k: Kit, _lamp: Kit, part: FurniturePart) {
   k.box(-0.22, 1.78, 0.48, 1.28, 0.50, 0.08, ebony, 0, -0.18)
   k.box(-0.22, 1.82, 0.53, 1.08, 0.42, 0.07, ivory, 0, -0.18)
   // Velvet concert piano bench (seat top y=1.00; z=1.26..1.84)
-  const bench = part('bench', -0.22, 0, 1.55)
+  const bench = part('bench', -0.22, 0, 1.55, PARKED)
   for (const sx of [-0.96, 0.52]) {
     for (const sz of [1.34, 1.76]) bench.box(sx, 0, sz, 0.16, 0.76, 0.16, ebony)
   }
@@ -861,14 +873,14 @@ function hmPotteryWheel(k: Kit, _lamp: Kit, part: FurniturePart) {
   // Heavy motor body, teal splash pan & spinning chrome wheelhead (top y=1.35)
   k.box(-0.18, 0.84, -0.28, 0.88, 0.26, 0.88, steel)
   k.cyl(-0.18, 1.08, -0.28, 0.54, 0.24, teal, 0.58)
-  const wheel = part('wheel', -0.18, 1.27, -0.28)
+  const wheel = part('wheel', -0.18, 1.27, -0.28, PARKED)
   wheel.cyl(-0.18, 1.27, -0.28, 0.44, 0.08, chrome)
   // Two off-centre clay smears, so the spin shows
   for (const [a, w] of [[0.6, 0.18], [3.2, 0.11]] as const) {
     wheel.box(-0.18 + sin(a) * 0.30, 1.33, -0.28 + cos(a) * 0.30, w, 0.045, 0.09, terracotta, 0, 0, a)
   }
   // Wet terracotta clay amphora being thrown on wheel
-  const clay = part('clay', -0.18, 1.35, -0.28)
+  const clay = part('clay', -0.18, 1.35, -0.28, PARKED)
   clay.cyl(-0.18, 1.35, -0.28, 0.20, 0.18, terracotta, 0.28)
   clay.cyl(-0.18, 1.53, -0.28, 0.28, 0.24, terracotta, 0.16)
   clay.cyl(-0.18, 1.77, -0.28, 0.16, 0.16, terracotta, 0.20)
@@ -881,7 +893,7 @@ function hmPotteryWheel(k: Kit, _lamp: Kit, part: FurniturePart) {
   k.cyl(0.62, 0.50, -0.56, 0.26, 0.08, oakDark)
   k.box(0.78, 0.54, -0.44, 0.16, 0.11, 0.16, yellow)
   // Potter's chunky wooden stool (front, seat top y=0.98)
-  roundStool(part('stool', -0.16, 0, 0.60), -0.16, 0.60, 0.82, 0.32, oakDark, oak, 0.36)
+  roundStool(part('stool', -0.16, 0, 0.60, PARKED), -0.16, 0.60, 0.82, 0.32, oakDark, oak, 0.36)
 }
 
 // =============================================================================
@@ -967,17 +979,19 @@ function hgPoolTable(k: Kit, _lamp: Kit, part: FurniturePart) {
     plum, ebony, coral,
     emerald, burgundy, yellow, royal,
   ]
+  // The balls roll on the felt.
+  const rolls: PartOptions = { disc: { y: 1.54, r: 0.11 } }
   let idx = 0
   for (let row = 0; row < 4; row++) {
     for (let j = 0; j <= row; j++) {
       const bx = 0.68 + row * 0.24
       const bz = (j - row / 2) * 0.26
-      part(`ball${idx}`, bx, 1.54, bz).cyl(bx, 1.54, bz, 0.11, 0.19, ballColors[idx % ballColors.length])
+      part(`ball${idx}`, bx, 1.54, bz, rolls).cyl(bx, 1.54, bz, 0.11, 0.19, ballColors[idx % ballColors.length])
       idx++
     }
   }
   // White cue ball (left)
-  part('cueBall', -1.34, 1.54, 0.08).cyl(-1.34, 1.54, 0.08, 0.11, 0.19, ivory)
+  part('cueBall', -1.34, 1.54, 0.08, rolls).cyl(-1.34, 1.54, 0.08, 0.11, 0.19, ivory)
   // Two chunky pool cues resting along rails & blue chalk cube
   const cue = part('cue', -0.10, 1.74, 1.48)
   cylX(cue, -0.10, 1.74, 1.48, 0.055, 3.00, beech, 0.04)
@@ -1013,7 +1027,7 @@ function hgBoardGameTable(k: Kit, _lamp: Kit, part: FurniturePart) {
     [-0.42, 0.42, red], [0.42, -0.42, royal], [-0.42, -0.42, yellow], [0.42, 0.42, emerald],
   ]
   pawns.forEach(([px, pz, pc], i) => {
-    const pawn = part(`pawn${i}`, px, 1.70, pz)
+    const pawn = part(`pawn${i}`, px, 1.70, pz, { disc: { y: 1.70, r: 0.085 } })
     pawn.cyl(px, 1.70, pz, 0.085, 0.18, pc, 0.05)
     pawn.cyl(px, 1.87, pz, 0.075, 0.09, pc)
   })
@@ -1023,8 +1037,9 @@ function hgBoardGameTable(k: Kit, _lamp: Kit, part: FurniturePart) {
   }
   k.box(-0.74, 1.62, -0.62, 0.24, 0.10, 0.32, ivory)
   k.box(0.74, 1.62, 0.62, 0.24, 0.10, 0.32, burgundy)
-  part('die0', 0.10, 1.755, 0.10).box(0.10, 1.70, 0.10, 0.11, 0.11, 0.11, white)
-  part('die1', -0.10, 1.755, -0.08).box(-0.10, 1.70, -0.08, 0.11, 0.11, 0.11, white)
+  const tumbles: PartOptions = { disc: { y: 1.70, r: 0.075 } }
+  part('die0', 0.10, 1.755, 0.10, tumbles).box(0.10, 1.70, 0.10, 0.11, 0.11, 0.11, white)
+  part('die1', -0.10, 1.755, -0.08, tumbles).box(-0.10, 1.70, -0.08, 0.11, 0.11, 0.11, white)
   // 4 chunky chairs around all 4 sides (seat top y=1.04, outer edge +-1.86)
   const seats: ReadonlyArray<readonly [number, number, number]> = [
     [0, 1.48, 0],
@@ -1033,7 +1048,7 @@ function hgBoardGameTable(k: Kit, _lamp: Kit, part: FurniturePart) {
     [-1.48, 0, -PI / 2],
   ]
   seats.forEach(([sx, sz, rot], i) => {
-    const chair = part(`chair${i}`, sx, 0, sz)
+    const chair = part(`chair${i}`, sx, 0, sz, PARKED)
     const dx = sin(rot), dz = cos(rot)
     const rx = cos(rot), rz = -sin(rot)
     for (const u of [-0.30, 0.30]) {
@@ -1063,7 +1078,7 @@ function hgProjectorScreen(k: Kit, _lamp: Kit, part: FurniturePart) {
   // Matte white projection screen frame (z=-0.75..-0.67)
   k.box(0, 1.85, -0.71, 3.36, 1.14, 0.08, ivory)
   // Bold LEGO-block projected twilight harbor cinema scene (z=-0.70..-0.61)
-  const picture = part('picture', 0, 2.3, -0.67)
+  const picture = part('picture', 0, 2.3, -0.67, PARKED)
   const boat = part('boat', -0.78, 2.2, -0.64)
   picture.box(0, 2.44, -0.67, 3.24, 0.50, 0.06, 0x3b5284)
   picture.box(0, 2.16, -0.67, 3.24, 0.28, 0.06, coral)
@@ -1122,7 +1137,7 @@ function hgMiniBar(k: Kit, lamp: Kit, part: FurniturePart) {
   }
   // Two chunky high barstools (seat top y=1.22, max z=0.94)
   for (const [i, sx] of [[0, -0.92], [1, 0.92]] as const) {
-    const stool = part(`stool${i}`, sx, 0, 0.66)
+    const stool = part(`stool${i}`, sx, 0, 0.66, PARKED)
     stool.cyl(sx, 0, 0.66, 0.26, 0.10, brass)
     stool.cyl(sx, 0.10, 0.66, 0.09, 0.96, brass)
     for (let j = 0; j < 6; j++) {
@@ -1190,7 +1205,7 @@ function hcSpinBike(k: Kit, _lamp: Kit, part: FurniturePart) {
   }
   cylZ(k, 0.50, 0.80, 0, 0.06, 0.44, chrome)
   // Signature crimson-red flywheel (+X) with crossed chrome spokes
-  const flywheel = part('flywheel', 0.50, 0.80, 0)
+  const flywheel = part('flywheel', 0.50, 0.80, 0, PARKED)
   cylZ(flywheel, 0.50, 0.80, 0, 0.40, 0.18, red)
   cylZ(flywheel, 0.50, 0.80, 0, 0.16, 0.22, chrome)
   for (const rz of [-PI / 4, PI / 4]) flywheel.box(0.50, 0.45, 0, 0.07, 0.70, 0.22, chrome, rz)
@@ -1198,7 +1213,7 @@ function hcSpinBike(k: Kit, _lamp: Kit, part: FurniturePart) {
   k.box(0.46, 1.22, 0, 0.16, 0.12, 0.16, charcoal)
   k.cyl(0.55, 1.44, 0, 0.06, 0.11, red)
   // Chunky crankset (radius 0.16) & pedals, left (-Z) up and right (+Z) down
-  const crank = part('crank', -0.10, 1.02, 0)
+  const crank = part('crank', -0.10, 1.02, 0, PARKED)
   cylZ(crank, -0.10, 1.02, 0, 0.18, 0.22, slate)
   cylZ(crank, -0.10, 1.02, 0, 0.05, 0.36, chrome)
   crank.box(-0.10, 0.975, -0.16, 0.07, 0.23, 0.07, chrome)
@@ -1311,7 +1326,7 @@ function hcSewingBench(k: Kit, lamp: Kit, part: FurniturePart) {
   k.cyl(-1.04, 2.44, -0.36, 0.24, 0.22, cream, 0.12)
   lamp.box(-1.04, 2.32, -0.36, 0.26, 0.14, 0.26, warmGlow)
   // Chunky wooden craft stool (seat top y=1.02)
-  roundStool(part('stool', -0.30, 0, 0.60), -0.30, 0.60, 0.86, 0.32, oakDark, cream, 0.38)
+  roundStool(part('stool', -0.30, 0, 0.60, PARKED), -0.30, 0.60, 0.86, 0.32, oakDark, cream, 0.38)
 }
 
 function hcSucculentStand(k: Kit) {

@@ -1,6 +1,6 @@
 import type { FurnitureDef } from '../../game/house-catalog.ts'
 
-export type RobotActionId =
+export type RobotChoreActionId =
   | 'sweep'
   | 'wipe'
   | 'dust'
@@ -10,13 +10,18 @@ export type RobotActionId =
   | 'tinker'
   | 'inspect'
 
+// 按指派执行的厨房差事，不进入日常家务抽选。
+export type RobotErrandAct = 'stir' | 'chop' | 'knead' | 'serve' | 'collect' | 'wash'
+
+export type RobotActionId = RobotChoreActionId | RobotErrandAct
+
 export type ActionHeight = 'low' | 'mid' | 'high'
 export type ApproachMode = 'front' | 'frontOrSides' | 'anySide' | 'onCell'
 export type ToolId = 'none' | 'broom' | 'cloth' | 'duster' | 'wateringCan' | 'shears'
 export type ParticleKind = 'none' | 'dust' | 'water' | 'leaf'
 
 export type InteractionSpec = {
-  readonly action: RobotActionId
+  readonly action: RobotChoreActionId
   readonly height: ActionHeight
   readonly approach: ApproachMode
   readonly tool: ToolId
@@ -26,7 +31,7 @@ export type InteractionSpec = {
 }
 
 const spec = (
-  action: RobotActionId,
+  action: RobotChoreActionId,
   height: ActionHeight,
   approach: ApproachMode,
   tool: ToolId,

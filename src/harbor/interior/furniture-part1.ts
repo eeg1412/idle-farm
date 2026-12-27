@@ -1,6 +1,6 @@
-import type { Kit } from '../bricks'
-
-export type FurnitureBuilder = (k: Kit, lamp: Kit) => void
+import * as T from 'three'
+import { Kit } from '../bricks'
+import type { FurnitureBuilder, FurniturePart, PartOptions } from './furniture-part3'
 
 // Shared LEGO-brick indoor palette harmonized with harbor buildings, park-leisure and line-parts.
 const oak = 0xe89f50
@@ -121,14 +121,16 @@ function fruitBowl(k: Kit, x: number, y: number, z: number, bowl: number, rim: n
   k.cyl(x, y + 0.29, z, 0.095, 0.12, appleRed, 0.085)
 }
 
-function plateSetting(k: Kit, x: number, y: number, z: number, ry: number, rimColor = pureWhite, napkin?: number) {
-  const f = frame(k, x, y, z, ry)
-  f.cyl(0, 0, 0, 0.25, 0.06, rimColor, 0.25)
-  f.cyl(0, 0.035, 0, 0.19, 0.04, pureWhite, 0.19)
-  if (napkin !== undefined) {
-    f.box(0, 0.065, 0, 0.18, 0.055, 0.14, napkin)
+// Rim and contents of a covered pot. `y` is the top of the solid pot; the lid hides all of it.
+function broth(k: Kit, x: number, y: number, z: number, rim: number, soup: number) {
+  for (let i = 0; i < 12; i++) {
+    const a = (i * Math.PI) / 6
+    k.box(x + Math.sin(a) * 0.24, y - 0.02, z + Math.cos(a) * 0.24, 0.14, 0.06, 0.05, rim, 0, 0, a)
   }
-  f.cyl(0.29, 0, -0.18, 0.075, 0.16, glass, 0.085)
+  k.cyl(x, y - 0.03, z, 0.225, 0.05, soup)
+  for (const [dx, dz, c] of [[-0.09, 0.05, orange], [0.08, 0.09, leaf], [0.05, -0.09, lemon]] as const) {
+    k.cyl(x + dx, y - 0.01, z + dz, 0.045, 0.05, c)
+  }
 }
 
 function pottedHerb(k: Kit, x: number, y: number, z: number, pot = brickLight) {
@@ -261,7 +263,7 @@ function barStool(k: Kit, x: number, z: number) {
 // Kitchen — Counters & Stoves (5)
 // ============================================================================
 
-function kcGasStove(k: Kit) {
+function kcGasStove(k: Kit, _lamp: Kit, part: FurniturePart) {
   // LEGO minifigure-scale oak & cream kitchen range (2×1: X ∈ [-1.92, 1.92], Z ∈ [-0.94, 0.88]).
   // Chunky recessed toe-kick plinth & oak lower cabinet body (countertop y = 1.54..1.70).
   k.box(0, 0, -0.10, 3.68, 0.22, 1.46, oakDark)
@@ -325,8 +327,10 @@ function kcGasStove(k: Kit) {
   }
   // Chunky cast-iron Dutch oven on left burner.
   k.cyl(-1.28, 1.82, -0.04, 0.31, 0.36, castIron, 0.31)
-  k.cyl(-1.28, 2.16, -0.04, 0.33, 0.10, iron, 0.25)
-  k.cyl(-1.28, 2.26, -0.04, 0.08, 0.08, gold, 0.07)
+  broth(k, -1.28, 2.18, -0.04, castIron, breadCrust)
+  const lid = part('lid', -1.28, 2.16, -0.04)
+  lid.cyl(-1.28, 2.16, -0.04, 0.33, 0.10, iron, 0.25)
+  lid.cyl(-1.28, 2.26, -0.04, 0.08, 0.08, gold, 0.07)
   k.box(-1.62, 2.04, -0.04, 0.14, 0.09, 0.14, castIron)
   k.box(-0.94, 2.04, -0.04, 0.14, 0.09, 0.14, castIron)
   // Chunky copper skillet on right burner.
@@ -349,7 +353,7 @@ function kcGasStove(k: Kit) {
   k.cyl(1.62, 1.92, -0.44, 0.045, 0.08, pureWhite, 0.045)
 }
 
-function kcBrickHearth(k: Kit) {
+function kcBrickHearth(k: Kit, _lamp: Kit, part: FurniturePart) {
   // LEGO minifigure-scale red-brick country hearth + wood prep counter (2×1: X ∈ [-1.92, 1.92], Z ∈ [-0.86, 0.84]).
   k.box(0, 0, -0.02, 3.82, 0.22, 1.66, slate)
 
@@ -390,8 +394,10 @@ function kcBrickHearth(k: Kit) {
   }
   // Gleaming chunky copper stockpot on left burner.
   k.cyl(-1.24, 1.66, 0.06, 0.32, 0.40, copper, 0.33)
-  k.cyl(-1.24, 2.04, 0.06, 0.34, 0.10, copperLight, 0.25)
-  k.cyl(-1.24, 2.14, 0.06, 0.085, 0.08, brass, 0.08)
+  broth(k, -1.24, 2.06, 0.06, copper, bread)
+  const lid = part('lid', -1.24, 2.04, 0.06)
+  lid.cyl(-1.24, 2.04, 0.06, 0.34, 0.10, copperLight, 0.25)
+  lid.cyl(-1.24, 2.14, 0.06, 0.085, 0.08, brass, 0.08)
   k.box(-1.60, 1.92, 0.06, 0.14, 0.09, 0.14, brass)
   k.box(-0.88, 1.92, 0.06, 0.14, 0.09, 0.14, brass)
   // Chunky iron kettle on right burner.
@@ -419,7 +425,7 @@ function kcBrickHearth(k: Kit) {
   k.box(1.42, 1.72, 0.08, 0.20, 0.08, 0.09, walnut, 0, 0, -0.28)
 }
 
-function kcSteelPrep(k: Kit) {
+function kcSteelPrep(k: Kit, _lamp: Kit, part: FurniturePart) {
   // LEGO minifigure-scale industrial stainless chef prep station (2×1: X ∈ [-1.92, 1.92], Z ∈ [-0.86, 0.84]).
   for (const sx of [-1.72, 1.72]) {
     for (const sz of [-0.66, 0.60]) {
@@ -450,8 +456,9 @@ function kcSteelPrep(k: Kit) {
   // Center-left: thick oak butcher block + chunky chef knife + fresh prep veggies.
   k.box(-0.36, 1.64, 0.10, 1.18, 0.12, 0.84, oak)
   k.box(-0.36, 1.72, 0.10, 1.10, 0.06, 0.16, oakDark)
-  k.box(-0.18, 1.76, 0.18, 0.46, 0.06, 0.12, chrome, 0, 0, 0.32)
-  k.box(0.08, 1.76, 0.08, 0.24, 0.08, 0.10, ironDark, 0, 0, 0.32)
+  const knife = part('knife', 0.08, 1.80, 0.08)
+  knife.box(-0.18, 1.76, 0.18, 0.46, 0.06, 0.12, chrome, 0, 0, 0.32)
+  knife.box(0.08, 1.76, 0.08, 0.24, 0.08, 0.10, ironDark, 0, 0, 0.32)
   k.cyl(-0.70, 1.76, 0.02, 0.11, 0.12, appleRed, 0.10)
   k.cyl(-0.56, 1.76, -0.16, 0.09, 0.08, leaf, 0.09)
   k.cyl(-0.42, 1.76, -0.10, 0.09, 0.08, leafDark, 0.09)
@@ -520,7 +527,7 @@ function kcMarbleIsland(k: Kit) {
   pottedHerb(k, 1.18, 1.66, -0.52, ivory)
 }
 
-function kcBakeryBench(k: Kit) {
+function kcBakeryBench(k: Kit, _lamp: Kit, part: FurniturePart) {
   // LEGO minifigure-scale warm-oak bakery workbench (2×1: X ∈ [-1.92, 1.92], Z ∈ [-0.86, 0.84]).
   for (const sx of [-1.72, 1.72]) {
     for (const sz of [-0.68, 0.62]) {
@@ -568,9 +575,10 @@ function kcBakeryBench(k: Kit) {
   k.box(-0.38, 1.56, 0.06, 1.64, 0.08, 1.20, marble)
   // Chunky rolled dough + wooden rolling pin resting cleanly atop marble.
   k.cyl(-0.42, 1.62, 0.06, 0.36, 0.06, flour, 0.36)
-  k.cyl(-0.36, 1.74 - 0.26, 0.24, 0.08, 0.52, oak, 0.08, Math.PI / 2)
-  k.cyl(-0.70, 1.74 - 0.09, 0.24, 0.055, 0.18, oakDark, 0.055, Math.PI / 2)
-  k.cyl(-0.02, 1.74 - 0.09, 0.24, 0.055, 0.18, oakDark, 0.055, Math.PI / 2)
+  const pin = part('pin', -0.36, 1.74, 0.24)
+  pin.cyl(-0.36, 1.74 - 0.26, 0.24, 0.08, 0.52, oak, 0.08, Math.PI / 2)
+  pin.cyl(-0.70, 1.74 - 0.09, 0.24, 0.055, 0.18, oakDark, 0.055, Math.PI / 2)
+  pin.cyl(-0.02, 1.74 - 0.09, 0.24, 0.055, 0.18, oakDark, 0.055, Math.PI / 2)
 
   // Back-left: chunky flour & sugar canisters.
   k.cyl(-1.48, 1.60, -0.44, 0.17, 0.36, cream, 0.17)
@@ -591,6 +599,13 @@ function kcBakeryBench(k: Kit) {
 // Kitchen — Dining Tables & Chairs (5)
 // ============================================================================
 
+const PARKED: PartOptions = { parked: true }
+
+// Each chair is a part that turns and slides about its centre on the floor. Names follow kitchen-spots.ts.
+function chairKit(part: FurniturePart, index: number, x: number, z: number): Kit {
+  return part(`chair${index}`, x, 0, z, PARKED)
+}
+
 function legoOakChair(k: Kit, x: number, z: number, ry: number) {
   // Chunky LEGO minifigure-scale oak dining chair (seat top y = 1.00, 0.14 legs, thick backrest).
   const f = frame(k, x, 0, z, ry)
@@ -609,15 +624,182 @@ function legoOakChair(k: Kit, x: number, z: number, ry: number) {
   f.box(0, 1.84, -0.30, 0.80, 0.14, 0.16, oak)
 }
 
-function chunkyPlateSetting(k: Kit, x: number, y: number, z: number, ry: number) {
-  const f = frame(k, x, y, z, ry)
-  f.cyl(0, 0, 0, 0.24, 0.055, skyBlue, 0.24)
-  f.cyl(0, 0.035, 0, 0.18, 0.035, pureWhite, 0.18)
-  f.box(0, 0.065, 0, 0.16, 0.05, 0.14, coral)
-  f.cyl(0.28, 0, -0.18, 0.075, 0.16, glass, 0.085)
+// What stands on a dining table: all of it on the catalog card, and the middle with one place setting when
+// the robot has served it. See createTableSet() in meal-props.ts.
+export type PlaceSetting = {
+  // In the frame of the setting: its middle on the table top, the diner on the -Z side.
+  dish(k: Kit): void
+  food: { readonly y: number; readonly w: number; readonly h: number; readonly d: number; readonly color: number } | null
+  // `y` is the bottom of the cup and `rim` the radius at its top.
+  cup: { readonly x: number; readonly y: number; readonly z: number; readonly h: number; readonly rim: number }
+  // Both take the middle of the bottom of the cup.
+  drawCup(k: Kit, x: number, y: number, z: number): void
+  drawDrink: ((k: Kit, x: number, y: number, z: number) => void) | null
+}
+export type TableTop = {
+  middle(k: Kit): void
+  readonly setting: PlaceSetting
+  // In the order of the seats in kitchen-spots.ts.
+  readonly places: readonly { readonly x: number; readonly y: number; readonly z: number; readonly ry: number }[]
 }
 
-function kdOakFour(k: Kit) {
+function dinnerSetting(
+  r: number, h: number, rimColor: number, inner: number, innerH: number, cupX: number, food: PlaceSetting['food'],
+): PlaceSetting {
+  return {
+    dish(k) {
+      k.cyl(0, 0, 0, r, h, rimColor, r)
+      k.cyl(0, 0.035, 0, inner, innerH, pureWhite, inner)
+    },
+    food,
+    cup: { x: cupX, y: 0, z: -0.18, h: 0.16, rim: 0.085 },
+    drawCup: (k, x, y, z) => k.cyl(x, y, z, 0.075, 0.16, glass, 0.085),
+    drawDrink: null,
+  }
+}
+
+const plateSetting = (rimColor: number, food?: number): PlaceSetting =>
+  dinnerSetting(0.25, 0.06, rimColor, 0.19, 0.04, 0.29,
+    food === undefined ? null : { y: 0.065, w: 0.18, h: 0.055, d: 0.14, color: food })
+
+function onFourSides(y: number, r: number): TableTop['places'] {
+  return [
+    { x: 0, y, z: r, ry: Math.PI },
+    { x: 0, y, z: -r, ry: 0 },
+    { x: r, y, z: 0, ry: -Math.PI / 2 },
+    { x: -r, y, z: 0, ry: Math.PI / 2 },
+  ]
+}
+
+function onLongSides(x: number, y: number, z: number): TableTop['places'] {
+  return [
+    { x: -x, y, z, ry: Math.PI },
+    { x, y, z, ry: Math.PI },
+    { x: -x, y, z: -z, ry: 0 },
+    { x, y, z: -z, ry: 0 },
+  ]
+}
+
+export const tableTops = {
+  kdOakFour: {
+    middle(k) {
+      // Bright ceramic flower vase + chunky fresh fruit bowl in center.
+      k.cyl(-0.18, 1.68, -0.06, 0.17, 0.28, sage, 0.13)
+      k.cyl(-0.18, 1.94, -0.06, 0.15, 0.09, mint, 0.17)
+      k.box(-0.18, 2.02, -0.06, 0.24, 0.12, 0.24, leaf, 0, 0, 0.4)
+      k.cyl(-0.26, 2.12, -0.10, 0.10, 0.10, coral, 0.10)
+      k.cyl(-0.10, 2.16, -0.02, 0.10, 0.10, lemon, 0.10)
+      k.cyl(-0.18, 2.10, 0.06, 0.09, 0.09, pureWhite, 0.09)
+      k.cyl(0.22, 1.68, 0.10, 0.18, 0.12, pureWhite, 0.24)
+      k.cyl(0.16, 1.78, 0.06, 0.10, 0.12, appleRed, 0.09)
+      k.cyl(0.29, 1.78, 0.12, 0.095, 0.12, orange, 0.09)
+      k.cyl(0.20, 1.80, 0.18, 0.09, 0.10, lemon, 0.08)
+    },
+    // Chunky dinner plates.
+    setting: dinnerSetting(0.24, 0.055, skyBlue, 0.18, 0.035, 0.28, { y: 0.065, w: 0.16, h: 0.05, d: 0.14, color: coral }),
+    places: onFourSides(1.66, 0.72),
+  },
+  kdRoundCafe: {
+    middle(k) {
+      // Chunky tea service: mint teapot, pastry stand.
+      k.cyl(0, 1.60, -0.04, 0.21, 0.26, mint, 0.17)
+      k.cyl(0, 1.84, -0.04, 0.13, 0.08, mintDark, 0.08)
+      k.cyl(0, 1.92, -0.04, 0.055, 0.055, pureWhite, 0.055)
+      k.box(0.24, 1.72, -0.04, 0.16, 0.08, 0.08, mint, 0.50)
+      k.box(-0.24, 1.68, -0.04, 0.09, 0.18, 0.08, mint)
+      k.cyl(0.24, 1.60, 0.28, 0.19, 0.055, pureWhite, 0.19)
+      k.box(0.24, 1.65, 0.28, 0.18, 0.11, 0.14, bread, 0, 0, 0.3)
+      k.box(0.24, 1.75, 0.28, 0.18, 0.05, 0.14, blush, 0, 0, 0.3)
+    },
+    // Cup & saucer.
+    setting: {
+      dish: k => k.cyl(0, 0, 0, 0.14, 0.045, pureWhite, 0.14),
+      food: null,
+      cup: { x: 0, y: 0.04, z: 0, h: 0.13, rim: 0.10 },
+      drawCup: (k, x, y, z) => k.cyl(x, y, z, 0.09, 0.12, ivory, 0.10),
+      drawDrink: (k, x, y, z) => k.cyl(x, y + 0.10, z, 0.075, 0.03, coffee, 0.075),
+    },
+    places: [
+      { x: 0.52, y: 1.60, z: 0.52, ry: -Math.PI * 0.75 },
+      { x: -0.52, y: 1.60, z: 0.52, ry: Math.PI * 0.75 },
+      { x: 0.52, y: 1.60, z: -0.52, ry: -Math.PI * 0.25 },
+      { x: -0.52, y: 1.60, z: -0.52, ry: Math.PI * 0.25 },
+    ],
+  },
+  kdLongFarm: {
+    middle(k) {
+      // Fruit bowl, ceramic pitcher & rustic loaf board.
+      fruitBowl(k, 0, 1.64, 0, oakLight, oakDark)
+      k.cyl(-1.04, 1.64, 0, 0.16, 0.38, cream, 0.12)
+      k.box(-1.22, 1.78, 0, 0.09, 0.20, 0.09, cream)
+      k.box(1.04, 1.64, 0, 0.68, 0.08, 0.44, birch)
+      k.box(1.04, 1.72, 0, 0.46, 0.22, 0.28, bread)
+    },
+    setting: plateSetting(cream),
+    places: onLongSides(0.96, 1.62, 0.62),
+  },
+  kdFrenchWhite: {
+    middle(k) {
+      // Chunky 3-branch brass candelabra in center.
+      k.cyl(0, 1.64, 0, 0.20, 0.08, gold, 0.14)
+      k.cyl(0, 1.72, 0, 0.08, 0.36, gold, 0.07)
+      k.box(0, 1.94, 0, 0.56, 0.08, 0.08, gold)
+      for (const cx of [-0.24, 0, 0.24]) {
+        const cy = cx === 0 ? 2.06 : 2.00
+        k.cyl(cx, cy, 0, 0.08, 0.06, gold, 0.09)
+        k.cyl(cx, cy + 0.06, 0, 0.055, 0.26, cream, 0.055)
+        k.cyl(cx, cy + 0.32, 0, 0.045, 0.09, lemon, 0.02)
+      }
+    },
+    setting: plateSetting(gold, blush),
+    places: onFourSides(1.64, 0.70),
+  },
+  kdBanquetMarble: {
+    middle(k) {
+      // Grand floral centerpiece + twin chunky gold candlesticks.
+      k.box(0, 1.66, 0, 1.36, 0.12, 0.44, gold)
+      k.box(0, 1.76, 0, 1.24, 0.16, 0.36, leafDark)
+      for (let i = -2; i <= 2; i++) {
+        const fx = i * 0.24
+        const fh = 0.18 - Math.abs(i) * 0.025
+        k.box(fx, 1.88, (i % 2) * 0.06, 0.22, fh, 0.22, i % 2 ? leaf : leafDark, 0, 0, i * 0.2)
+        k.cyl(fx, 1.94 + fh, (i % 2) * 0.05, 0.10, 0.10, i === 0 ? blush : i % 2 ? pureWhite : champagne, 0.095)
+      }
+      for (const cx of [-0.94, 0.94]) {
+        k.cyl(cx, 1.66, 0, 0.12, 0.07, gold, 0.085)
+        k.cyl(cx, 1.73, 0, 0.06, 0.26, gold, 0.055)
+        k.cyl(cx, 1.99, 0, 0.055, 0.24, cream, 0.05)
+        k.cyl(cx, 2.23, 0, 0.045, 0.08, lemon, 0.02)
+      }
+    },
+    setting: plateSetting(gold, champagne),
+    places: [
+      ...onLongSides(1.04, 1.66, 0.62),
+      { x: -1.68, y: 1.66, z: 0, ry: Math.PI / 2 },
+      { x: 1.68, y: 1.66, z: 0, ry: -Math.PI / 2 },
+    ],
+  },
+} satisfies Record<string, TableTop>
+
+// Everything on the table, with a setting at every seat.
+function layAll(k: Kit, { middle, setting, places }: TableTop) {
+  middle(k)
+  for (const { x, y, z, ry } of places) {
+    const place = new T.Matrix4().makeRotationY(ry).setPosition(x, y, z)
+    const own = new Kit()
+    setting.dish(own)
+    const { food, cup } = setting
+    if (food) own.box(0, food.y, 0, food.w, food.h, food.d, food.color)
+    setting.drawCup(own, cup.x, cup.y, cup.z)
+    setting.drawDrink?.(own, cup.x, cup.y, cup.z)
+    for (const [shape, bricks] of own.parts) {
+      if (!k.parts.has(shape)) k.parts.set(shape, [])
+      for (const { color, matrix } of bricks) k.parts.get(shape)!.push({ color, matrix: matrix.premultiply(place) })
+    }
+  }
+}
+
+function kdOakFour(k: Kit, _lamp: Kit, part: FurniturePart, display: Kit) {
   // LEGO minifigure-scale oak 4-seat dining table + 4 chunky chairs (2×2: X,Z ∈ [-1.92, 1.92]).
   // Four 0.20×0.20 chunky legs & thick apron under a 0.18 slab at top y = 1.66.
   for (const sx of [-0.84, 0.84]) {
@@ -632,32 +814,15 @@ function kdOakFour(k: Kit) {
   k.box(0, 1.67, 0, 0.16, 0.03, 1.90, sage)
 
   // Four chunky LEGO oak dining chairs facing the table center.
-  legoOakChair(k, 0, 1.36, Math.PI)
-  legoOakChair(k, 0, -1.36, 0)
-  legoOakChair(k, 1.36, 0, -Math.PI / 2)
-  legoOakChair(k, -1.36, 0, Math.PI / 2)
+  legoOakChair(chairKit(part, 0, 0, 1.36), 0, 1.36, Math.PI)
+  legoOakChair(chairKit(part, 1, 0, -1.36), 0, -1.36, 0)
+  legoOakChair(chairKit(part, 2, 1.36, 0), 1.36, 0, -Math.PI / 2)
+  legoOakChair(chairKit(part, 3, -1.36, 0), -1.36, 0, Math.PI / 2)
 
-  // Bright ceramic flower vase + chunky fresh fruit bowl in center.
-  k.cyl(-0.18, 1.68, -0.06, 0.17, 0.28, sage, 0.13)
-  k.cyl(-0.18, 1.94, -0.06, 0.15, 0.09, mint, 0.17)
-  k.box(-0.18, 2.02, -0.06, 0.24, 0.12, 0.24, leaf, 0, 0, 0.4)
-  k.cyl(-0.26, 2.12, -0.10, 0.10, 0.10, coral, 0.10)
-  k.cyl(-0.10, 2.16, -0.02, 0.10, 0.10, lemon, 0.10)
-  k.cyl(-0.18, 2.10, 0.06, 0.09, 0.09, pureWhite, 0.09)
-
-  k.cyl(0.22, 1.68, 0.10, 0.18, 0.12, pureWhite, 0.24)
-  k.cyl(0.16, 1.78, 0.06, 0.10, 0.12, appleRed, 0.09)
-  k.cyl(0.29, 1.78, 0.12, 0.095, 0.12, orange, 0.09)
-  k.cyl(0.20, 1.80, 0.18, 0.09, 0.10, lemon, 0.08)
-
-  // Four chunky dinner plate settings.
-  chunkyPlateSetting(k, 0, 1.66, 0.72, Math.PI)
-  chunkyPlateSetting(k, 0, 1.66, -0.72, 0)
-  chunkyPlateSetting(k, 0.72, 1.66, 0, -Math.PI / 2)
-  chunkyPlateSetting(k, -0.72, 1.66, 0, Math.PI / 2)
+  layAll(display, tableTops.kdOakFour)
 }
 
-function kdRoundCafe(k: Kit) {
+function kdRoundCafe(k: Kit, _lamp: Kit, part: FurniturePart, display: Kit) {
   // LEGO minifigure-scale white round cafe pedestal table + tea set + 4 X-back bistro chairs (2×2: X,Z ∈ [-1.92, 1.92]).
   k.box(0, 0, 0, 1.14, 0.16, 0.24, pureWhite)
   k.box(0, 0, 0, 0.24, 0.16, 1.14, pureWhite)
@@ -669,30 +834,15 @@ function kdRoundCafe(k: Kit) {
 
   // Four chunky bistro chairs at the four diagonals.
   const d = 1.02
-  cafeChair(k, d, d, -Math.PI * 0.75)
-  cafeChair(k, -d, d, Math.PI * 0.75)
-  cafeChair(k, d, -d, -Math.PI * 0.25)
-  cafeChair(k, -d, -d, Math.PI * 0.25)
+  cafeChair(chairKit(part, 0, d, d), d, d, -Math.PI * 0.75)
+  cafeChair(chairKit(part, 1, -d, d), -d, d, Math.PI * 0.75)
+  cafeChair(chairKit(part, 2, d, -d), d, -d, -Math.PI * 0.25)
+  cafeChair(chairKit(part, 3, -d, -d), -d, -d, Math.PI * 0.25)
 
-  // Chunky tea service: mint teapot, pastry stand, 4 cups & saucers.
-  k.cyl(0, 1.60, -0.04, 0.21, 0.26, mint, 0.17)
-  k.cyl(0, 1.84, -0.04, 0.13, 0.08, mintDark, 0.08)
-  k.cyl(0, 1.92, -0.04, 0.055, 0.055, pureWhite, 0.055)
-  k.box(0.24, 1.72, -0.04, 0.16, 0.08, 0.08, mint, 0.50)
-  k.box(-0.24, 1.68, -0.04, 0.09, 0.18, 0.08, mint)
-  // Pastry plate & cake block.
-  k.cyl(0.24, 1.60, 0.28, 0.19, 0.055, pureWhite, 0.19)
-  k.box(0.24, 1.65, 0.28, 0.18, 0.11, 0.14, bread, 0, 0, 0.3)
-  k.box(0.24, 1.75, 0.28, 0.18, 0.05, 0.14, blush, 0, 0, 0.3)
-
-  for (const [cx, cz] of [[0.52, 0.52], [-0.52, 0.52], [0.52, -0.52], [-0.52, -0.52]] as const) {
-    k.cyl(cx, 1.60, cz, 0.14, 0.045, pureWhite, 0.14)
-    k.cyl(cx, 1.64, cz, 0.09, 0.12, ivory, 0.10)
-    k.cyl(cx, 1.74, cz, 0.075, 0.03, coffee, 0.075)
-  }
+  layAll(display, tableTops.kdRoundCafe)
 }
 
-function kdLongFarm(k: Kit) {
+function kdLongFarm(k: Kit, _lamp: Kit, _part: FurniturePart, display: Kit) {
   // LEGO minifigure-scale long farmhouse trestle table + 2 chunky benches + 2 armchairs (3×2: X ∈ [-2.92, 2.92], Z ∈ [-1.92, 1.92]).
   for (const tx of [-1.42, 1.42]) {
     k.box(tx, 0, 0, 0.24, 0.18, 1.54, walnut)
@@ -723,22 +873,13 @@ function kdLongFarm(k: Kit) {
   oakChair(k, -2.36, 0, Math.PI / 2, true)
   oakChair(k, 2.36, 0, -Math.PI / 2, true)
 
-  // Chunky table runner, fruit bowl, ceramic pitcher & rustic loaf board.
+  // Chunky table runner.
   k.box(0, 1.60, 0, 3.50, 0.05, 0.54, linen)
   k.box(0, 1.63, 0, 3.48, 0.03, 0.14, sage)
-  fruitBowl(k, 0, 1.64, 0, oakLight, oakDark)
-  k.cyl(-1.04, 1.64, 0, 0.16, 0.38, cream, 0.12)
-  k.box(-1.22, 1.78, 0, 0.09, 0.20, 0.09, cream)
-  k.box(1.04, 1.64, 0, 0.68, 0.08, 0.44, birch)
-  k.box(1.04, 1.72, 0, 0.46, 0.22, 0.28, bread)
-
-  for (const px of [-0.96, 0.96]) {
-    plateSetting(k, px, 1.62, 0.62, Math.PI, cream)
-    plateSetting(k, px, 1.62, -0.62, 0, cream)
-  }
+  layAll(display, tableTops.kdLongFarm)
 }
 
-function kdFrenchWhite(k: Kit) {
+function kdFrenchWhite(k: Kit, _lamp: Kit, part: FurniturePart, display: Kit) {
   // LEGO minifigure-scale ivory & gold French dining table + 4 blush chairs + golden candelabra (2×2: X,Z ∈ [-1.92, 1.92]).
   for (const sx of [-0.84, 0.84]) {
     for (const sz of [-0.84, 0.84]) {
@@ -753,29 +894,15 @@ function kdFrenchWhite(k: Kit) {
   k.box(0, 1.50, 0, 2.10, 0.06, 2.10, gold)
 
   // Four chunky French medallion chairs.
-  frenchChair(k, 0, 1.38, Math.PI, blush)
-  frenchChair(k, 0, -1.38, 0, blush)
-  frenchChair(k, 1.38, 0, -Math.PI / 2, blush)
-  frenchChair(k, -1.38, 0, Math.PI / 2, blush)
+  frenchChair(chairKit(part, 0, 0, 1.38), 0, 1.38, Math.PI, blush)
+  frenchChair(chairKit(part, 1, 0, -1.38), 0, -1.38, 0, blush)
+  frenchChair(chairKit(part, 2, 1.38, 0), 1.38, 0, -Math.PI / 2, blush)
+  frenchChair(chairKit(part, 3, -1.38, 0), -1.38, 0, Math.PI / 2, blush)
 
-  // Chunky 3-branch brass candelabra in center.
-  k.cyl(0, 1.64, 0, 0.20, 0.08, gold, 0.14)
-  k.cyl(0, 1.72, 0, 0.08, 0.36, gold, 0.07)
-  k.box(0, 1.94, 0, 0.56, 0.08, 0.08, gold)
-  for (const cx of [-0.24, 0, 0.24]) {
-    const cy = cx === 0 ? 2.06 : 2.00
-    k.cyl(cx, cy, 0, 0.08, 0.06, gold, 0.09)
-    k.cyl(cx, cy + 0.06, 0, 0.055, 0.26, cream, 0.055)
-    k.cyl(cx, cy + 0.32, 0, 0.045, 0.09, lemon, 0.02)
-  }
-
-  plateSetting(k, 0, 1.64, 0.70, Math.PI, gold, blush)
-  plateSetting(k, 0, 1.64, -0.70, 0, gold, blush)
-  plateSetting(k, 0.70, 1.64, 0, -Math.PI / 2, gold, blush)
-  plateSetting(k, -0.70, 1.64, 0, Math.PI / 2, gold, blush)
+  layAll(display, tableTops.kdFrenchWhite)
 }
 
-function kdBanquetMarble(k: Kit) {
+function kdBanquetMarble(k: Kit, _lamp: Kit, part: FurniturePart, display: Kit) {
   // LEGO minifigure-scale white-gold marble banquet table + 6 burgundy velvet chairs (3×2: X ∈ [-2.92, 2.92], Z ∈ [-1.92, 1.92]).
   for (const px of [-1.22, 1.22]) {
     k.box(px, 0, 0, 0.78, 0.20, 1.24, marble)
@@ -794,35 +921,14 @@ function kdBanquetMarble(k: Kit) {
   k.box(1.04, 1.63, 0.24, 1.42, 0.04, 0.08, marbleVein, 0, 0, -0.25)
 
   // Six chunky burgundy velvet high-back banquet chairs.
-  velvetBanquetChair(k, -1.04, 1.38, Math.PI)
-  velvetBanquetChair(k, 1.04, 1.38, Math.PI)
-  velvetBanquetChair(k, -1.04, -1.38, 0)
-  velvetBanquetChair(k, 1.04, -1.38, 0)
-  velvetBanquetChair(k, -2.38, 0, Math.PI / 2)
-  velvetBanquetChair(k, 2.38, 0, -Math.PI / 2)
+  velvetBanquetChair(chairKit(part, 0, -1.04, 1.38), -1.04, 1.38, Math.PI)
+  velvetBanquetChair(chairKit(part, 1, 1.04, 1.38), 1.04, 1.38, Math.PI)
+  velvetBanquetChair(chairKit(part, 2, -1.04, -1.38), -1.04, -1.38, 0)
+  velvetBanquetChair(chairKit(part, 3, 1.04, -1.38), 1.04, -1.38, 0)
+  velvetBanquetChair(chairKit(part, 4, -2.38, 0), -2.38, 0, Math.PI / 2)
+  velvetBanquetChair(chairKit(part, 5, 2.38, 0), 2.38, 0, -Math.PI / 2)
 
-  // Grand floral centerpiece + twin chunky gold candlesticks.
-  k.box(0, 1.66, 0, 1.36, 0.12, 0.44, gold)
-  k.box(0, 1.76, 0, 1.24, 0.16, 0.36, leafDark)
-  for (let i = -2; i <= 2; i++) {
-    const fx = i * 0.24
-    const fh = 0.18 - Math.abs(i) * 0.025
-    k.box(fx, 1.88, (i % 2) * 0.06, 0.22, fh, 0.22, i % 2 ? leaf : leafDark, 0, 0, i * 0.2)
-    k.cyl(fx, 1.94 + fh, (i % 2) * 0.05, 0.10, 0.10, i === 0 ? blush : i % 2 ? pureWhite : champagne, 0.095)
-  }
-  for (const cx of [-0.94, 0.94]) {
-    k.cyl(cx, 1.66, 0, 0.12, 0.07, gold, 0.085)
-    k.cyl(cx, 1.73, 0, 0.06, 0.26, gold, 0.055)
-    k.cyl(cx, 1.99, 0, 0.055, 0.24, cream, 0.05)
-    k.cyl(cx, 2.23, 0, 0.045, 0.08, lemon, 0.02)
-  }
-
-  for (const px of [-1.04, 1.04]) {
-    plateSetting(k, px, 1.66, 0.62, Math.PI, gold, champagne)
-    plateSetting(k, px, 1.66, -0.62, 0, gold, champagne)
-  }
-  plateSetting(k, -1.68, 1.66, 0, Math.PI / 2, gold, champagne)
-  plateSetting(k, 1.68, 1.66, 0, -Math.PI / 2, gold, champagne)
+  layAll(display, tableTops.kdBanquetMarble)
 }
 
 // ============================================================================

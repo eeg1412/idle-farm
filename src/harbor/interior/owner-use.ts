@@ -2,7 +2,11 @@ import * as T from 'three'
 import { Kit, release } from '../bricks'
 import { seatedKneeY } from '../figures/manor-owner'
 import type { FurniturePlay, PartPose } from './furniture'
+import { DINING } from './kitchen-spots'
+import { fadeClone } from './materials'
+import type { MealSet } from './meal-props'
 import { createRobotMotion, type RobotMotionController, type RobotMotionState } from './robot-motion'
+import { TV_PROGRAM_COUNT } from './tv-screen'
 
 export type UsePoint = { readonly x: number; readonly z: number }
 
@@ -51,15 +55,39 @@ export type UseFrame = {
   readonly timeSec: number
 }
 
+// A television or record player running for the owner on the sofa.
+export type UseCompanion = {
+  readonly id: string
+  readonly play: FurniturePlay
+  // Centre of the piece and its rotation, in world coordinates.
+  readonly wx: number
+  readonly wz: number
+  readonly yaw: number
+}
+
+export type UseSetting = {
+  // The owner at the use spot, in world coordinates.
+  readonly wx: number
+  readonly wz: number
+  readonly yaw: number
+  // 0..1, picks the programme and the order of the reactions.
+  readonly pick: number
+  readonly companion: UseCompanion | null
+  // Laid in front of the seat. The furniture is then a dining table.
+  readonly meal: MealSet | null
+}
+
 export type OwnerUseStage = {
   // Call after building or re-dressing the figure. Releases the previous attachments first.
   attach(bones: UseBones): void
-  begin(id: string, slot: number, play: FurniturePlay): void
-  // 0 leaves the seat at rest, 1 has it at the use spot.
-  settle(amount: number): void
+  begin(id: string, slot: number, play: FurniturePlay, setting: UseSetting): void
+  // 0 leaves the seat at rest, 1 has it at the use spot. True when a seat that casts a shadow has moved.
+  settle(amount: number): boolean
   // Call after the base pose has been set.
   pose(frame: UseFrame): void
-  // Puts props, effects and furniture parts away. Safe to repeat.
+  // Carries on without the companion. `mounted` is false when its model is gone.
+  dropCompanion(mounted: boolean): void
+  // Puts props, effects, tableware and furniture parts away. Safe to repeat.
   end(): void
   dispose(): void
 }
@@ -99,6 +127,12 @@ const standing = (minSec: number, maxSec: number, ...slots: UseSlot[]): UseSpec 
 
 const TREADMILL_GAIT = 2.6
 const boardSeat = onSeat(1.04)
+
+// Legs are too short to bend over a sofa's front edge. They lie stretched out with the back against the
+// cushions, so every hip sits 0.30-0.35 ahead of whatever is behind it.
+const sofa = (...slots: UseSlot[]): UseSpec => seated(12, 20, ...slots)
+const SOFA_FRONT_2 = [at(-1, CELL), at(1, CELL), at(-3, 0), at(3, 0)]
+const SOFA_FRONT_3 = [at(0, CELL), at(-2, CELL), at(2, CELL), at(-4, 0), at(4, 0)]
 
 const SPECS: Readonly<Record<string, UseSpec>> = Object.freeze({
   hmUprightPiano: seated(10, 14, spot(0, 0.76, onSeat(1.0), PI, false, at(-1, CELL), at(1, CELL), at(3, 0), at(-3, 0))),
@@ -146,10 +180,45 @@ const SPECS: Readonly<Record<string, UseSpec>> = Object.freeze({
     spot(0, -1.95, 0, 0, true, at(0, -CELL)),
     spot(-1.95, 0, 0, HALF_PI, true, at(-CELL, 0)),
   ),
+  // Between the two pillows.
+  lsCreamLoveseat: sofa(
+    spot(-0.3, 0.16, onSeat(1.02), 0, false, ...SOFA_FRONT_2),
+    spot(0.3, 0.16, onSeat(1.02), 0, false, at(1, CELL), at(-1, CELL), at(3, 0), at(-3, 0)),
+  ),
+  lsCaramelLeather: sofa(
+    spot(0, 0.06, onSeat(1.04), 0, false, ...SOFA_FRONT_3),
+    spot(-1.12, 0.06, onSeat(1.04), 0, false, at(-2, CELL), at(0, CELL), at(-4, 0), at(2, CELL)),
+    spot(1.12, 0.06, onSeat(1.04), 0, false, at(2, CELL), at(0, CELL), at(4, 0), at(-2, CELL)),
+  ),
+  // Two on the long side between the pillows, one on the chaise leaning on its pillows.
+  lsSageSectional: sofa(
+    spot(-0.8, -0.76, onSeat(1.04), 0, false, at(-2, 3), at(0, 3), at(-4, 1), at(-4, -1), at(2, 3)),
+    spot(0.22, -0.76, onSeat(1.04), 0, false, at(0, 3), at(-2, 3), at(2, 3), at(-4, 1), at(4, 1)),
+    spot(1.64, -0.5, onSeat(1.04), 0, false, at(2, 3), at(4, 1), at(0, 3), at(4, -1)),
+  ),
+  // Lengthwise against the bolster, or across the open end.
+  lsVelvetChaise: sofa(
+    spot(-0.45, 0.17, onSeat(1.04), HALF_PI, false, ...SOFA_FRONT_2),
+    spot(0.7, -0.05, onSeat(1.04), 0, false, at(1, CELL), at(-1, CELL), at(3, 0), at(-3, 0)),
+  ),
+  lsGreyArmchair: sofa(spot(0, 0.08, onSeat(1.02), 0, false, at(0, CELL), at(CELL, 0), at(-CELL, 0))),
 })
 
 export function furnitureUse(id: string): UseSpec | null {
   return Object.hasOwn(SPECS, id) ? SPECS[id] : null
+}
+
+const MEAL_SPECS: Readonly<Record<string, UseSpec>> = Object.freeze(Object.fromEntries(
+  Object.entries(DINING).map(([id, table]) => [
+    id,
+    seated(16, 20, ...table.seats.map(seat =>
+      spot(seat.x, seat.z, onSeat(table.seatTop), seat.yaw, false, ...seat.from))),
+  ]),
+))
+
+// Seats of a dining table, for when a meal has been laid. The owner never sits there otherwise.
+export function diningUse(id: string): UseSpec | null {
+  return Object.hasOwn(MEAL_SPECS, id) ? MEAL_SPECS[id] : null
 }
 
 // Seat part and its slide per slot.
@@ -165,6 +234,18 @@ const SEATS: Readonly<Record<string, readonly SeatSlide[]>> = Object.freeze({
   hgMiniBar: [slide('stool0', 0, 0.4), slide('stool1', 0, 0.4)],
   hcSewingBench: [slide('stool', 0, 0.2)],
 })
+
+// What the owner on a sofa watches or listens to, with the height and depth to look at.
+type Device = { readonly kind: 'watch' | 'listen'; readonly y: number; readonly z: number }
+const DEVICES: Readonly<Record<string, Device>> = Object.freeze({
+  ltMinimalTv: { kind: 'watch', y: 2.01, z: -0.225 },
+  ltFireplaceTv: { kind: 'watch', y: 2.38, z: -0.37 },
+  ltVinylConsole: { kind: 'listen', y: 1.55, z: 0 },
+})
+
+export function isSofaCompanion(id: string): boolean {
+  return Object.hasOwn(DEVICES, id)
+}
 
 // =============================================================================
 // Motion helpers
@@ -246,6 +327,10 @@ function bounce(v: number, limit: number): number {
 const SWAP_SEC = 0.6
 const GLASS_SWAP_SEC = 0.8
 const SECOND_SWAP_SEC = 1.2
+// Things too bulky to carry over fade out in one place, then fade in at the other.
+const FADE_FROM = 0.1
+const FADE_MID = 0.4
+const FADE_TO = 0.75
 // Walk-away uses skip the last frame, so every action is finished slightly early.
 const END_PAD = 0.12
 // Time to fit the legs to the furniture when they come in from the plain sitting pose.
@@ -312,19 +397,16 @@ const CUE_STROKE: Keys = [
 const BALLS = ['ball0', 'ball1', 'ball2', 'ball3', 'ball4', 'ball5', 'ball6', 'ball7', 'ball8', 'ball9'] as const
 const RACK_X = [0.68, 0.92, 0.92, 1.16, 1.16, 1.16, 1.4, 1.4, 1.4, 1.4] as const
 const RACK_Z = [0, -0.13, 0.13, -0.26, 0, 0.26, -0.39, -0.13, 0.13, 0.39] as const
-// Travel of each racked ball after the break. Chosen so no two balls ever overlap, also on the way home.
+// Travel of each racked ball after the break. Chosen so no two balls ever overlap.
 const SCATTER_X = [0.58, 0.75, 0.12, 1.2, 0.3, 0.33, 1.24, 1.24, 1.88, 1.18] as const
 const SCATTER_Z = [-0.13, -1.21, 0.34, -0.38, 0.27, 0.97, -0.93, 0.38, 0.68, 1.03] as const
 const BREAK_RUN = 1.811
 const SECOND_RUN = 2.39
 const SECOND_X = 2.18
 const SECOND_Z = -0.29
-// Where the back hand takes the cue from, per slot.
-const CUE_GRAB: readonly (readonly [number, number, number])[] = [
-  [-2.2, 1.78, 1.42],
-  [-1.2, 1.78, 1.52],
-  [-1.05, 1.78, -1.52],
-]
+// Balls that fade back to their places: all of them after a break, otherwise the cue ball alone.
+const ALL_BALLS = ['cueBall', ...BALLS] as const
+const CUE_BALL = ['cueBall'] as const
 
 // --- Board game: seat frame, x across (+ on the right bone's side), r from the table centre ---
 const PAWNS = ['pawn0', 'pawn1', 'pawn2', 'pawn3'] as const
@@ -386,6 +468,80 @@ const DUMBBELL_TWIST: Keys = [
   [SECOND_SWAP_SEC, -1.25],
   [1.8, 0],
 ]
+
+// --- Sofas ---
+// Lean at rest, and how far the lower legs hang below the thighs.
+type SofaSeat = { readonly lean: number; readonly knee: number }
+const lounging = (lean: number, knee = 0): SofaSeat => ({ lean, knee })
+const SOFAS: Readonly<Record<string, readonly SofaSeat[]>> = {
+  lsCreamLoveseat: [lounging(-0.12), lounging(-0.12)],
+  lsCaramelLeather: [lounging(-0.1), lounging(-0.1), lounging(-0.1)],
+  lsSageSectional: [lounging(-0.12), lounging(-0.12), lounging(-0.12)],
+  lsVelvetChaise: [lounging(-0.22), lounging(-0.05)],
+  // Heels on the footrest.
+  lsGreyArmchair: [lounging(-0.08, 0.45)],
+}
+const PILLOW_SOFA = 'lsGreyArmchair'
+// From the seat to the lap, and the turn that straightens it.
+const PILLOW_X = 0.2
+const PILLOW_Y = 0.58
+const PILLOW_Z = 0.73
+const PILLOW_TILT = 0.18
+const PILLOW_TURN = -0.24
+// Pillow on the lap, above and ahead of the hips.
+const PILLOW_UP = 0.52
+const PILLOW_AHEAD = 0.42
+
+// The body and the head turn this far towards a device, 75 degrees together.
+const BODY_TURN = 0.3
+const HEAD_TURN = 1.01
+const EYE_HEIGHT = 2.41
+const CUE_COUNT = 6
+const CUE_FROM = 1.5
+const CUE_SEC = 3
+const LISTEN_BEATS = 1.9
+const SPEAKER_X = 1.34
+const SPEAKER_Y = 2.3
+const SPEAKER_Z = 0.3
+// Tonearm: raised, on the record, and its swing to the outer and the inner groove. At rest its head is
+// 0.405 from the centre of the record. -0.08 brings it to 0.36 and -0.20 to 0.295.
+const ARM_RAISED = -0.16
+const ARM_DOWN = -0.04
+const ARM_OUTER = -0.08
+const ARM_INNER = -0.2
+// Turns per second, 33 rpm.
+const RECORD_SPEED = 0.55
+
+// --- Meals (actor space, unscaled) ---
+const GAZE = 0
+const TAKE = 1
+const CUT = 2
+const BITE = 3
+const SIP = 4
+const DROP = 5
+const REST = 6
+const COURSE_SEC = [1.3, 0.9, 1.2, 1.9, 2.5, 0.8, 1.7] as const
+const TEA_SIP_SEC = 2.9
+const MENU_SHORT = [GAZE, TAKE, BITE, BITE, SIP, BITE, BITE, SIP, DROP, REST] as const
+const MENU_LONG = [GAZE, TAKE, BITE, BITE, BITE, SIP, BITE, BITE, SIP, DROP, REST] as const
+const MENU_STEAK = [GAZE, TAKE, CUT, BITE, BITE, SIP, BITE, BITE, SIP, DROP, REST] as const
+const MENU_TEA = [GAZE, SIP, TAKE, BITE, SIP, BITE, DROP, SIP, REST] as const
+const MENU_DRINK = [GAZE, SIP, REST, SIP, GAZE, SIP, REST] as const
+const LONG_MEAL_SEC = 18.4
+// Grip to working end of the cutlery, as built in meal-props.ts.
+const FORK_REACH = 0.21 * INV
+const CUP_TILT = 0.55
+// The shoulder of the busy arm comes forward by this turn, which keeps the lean small.
+const TABLE_TWIST = 0.35
+const TABLE_ARM = 0.8
+// Mouth in head space.
+const MOUTH_Y = 0.2
+const MOUTH_Z = 0.56
+// Direction from the grip to the working end, x mirrored on the left.
+const FORK_ON_PLATE = [-0.357, -0.816, 0.459] as const
+const FORK_AT_MOUTH = [-0.722, 0.309, -0.619] as const
+const STICKS_AT_MOUTH = [-0.816, -0.408, -0.408] as const
+const FORK_WAITING = [-0.499, -0.555, 0.665] as const
 
 // Radius of the clay at a given height.
 function clayRadius(y: number): number {
@@ -490,14 +646,16 @@ type PropSpec = {
   // Point of the prop that lies in the hand, in kit units.
   readonly grip: readonly [number, number, number]
   readonly kit: () => Kit
+  // Fades over instead of travelling. The same part as above, as a group for fadeParts().
+  readonly fades?: readonly string[]
 }
 
 const PROPS: readonly PropSpec[] = [
   { key: 'palette', part: 'palette', at: [0.54, 0.98, 0.56], hang: 'left', grip: [-0.02, -0.12, 0.02], kit: paletteKit },
   { key: 'brush', part: 'brush', at: [0.7, 1.14, 0.42], hang: 'right', grip: [0.041, -0.106, 0], kit: brushKit },
-  { key: 'guitar', part: 'guitar', at: [0.46, 0.55, 0.36], hang: 'body', grip: [0, 0, 0], kit: guitarKit },
-  { key: 'cue', part: 'cue', at: [-0.1, 1.74, 1.48], hang: 'root', grip: [0, 0, 0], kit: cueKit },
-  { key: 'cueBack', part: 'cueBack', at: [0.36, 1.74, -1.48], hang: 'root', grip: [0, 0, 0], kit: cueBackKit },
+  { key: 'guitar', part: 'guitar', at: [0.46, 0.55, 0.36], hang: 'body', grip: [0, 0, 0], kit: guitarKit, fades: ['guitar'] },
+  { key: 'cue', part: 'cue', at: [-0.1, 1.74, 1.48], hang: 'root', grip: [0, 0, 0], kit: cueKit, fades: ['cue'] },
+  { key: 'cueBack', part: 'cueBack', at: [0.36, 1.74, -1.48], hang: 'root', grip: [0, 0, 0], kit: cueBackKit, fades: ['cueBack'] },
   { key: 'glass0', part: 'glass0', at: [0.56, 1.9, 0.08], hang: 'left', grip: [0, 0.13, 0], kit: () => glassKit(coral) },
   { key: 'glass1', part: 'glass1', at: [1.06, 1.9, 0.08], hang: 'left', grip: [0, 0.13, 0], kit: () => glassKit(mint) },
   { key: 'db1', part: 'db1', at: [-0.96, 1.515, -0.34], hang: 'left', grip: [0, 0, 0], kit: () => dumbbellKit(0.135, sky) },
@@ -509,6 +667,8 @@ type Prop = {
   readonly group: T.Group
   readonly holdPos: T.Vector3
   readonly holdTurn: T.Quaternion
+  // Drawn with the solid material.
+  solid: boolean
 }
 
 // =============================================================================
@@ -588,6 +748,7 @@ const SHRUG = 0.13
 const AXIS_X = new T.Vector3(1, 0, 0)
 const AXIS_Y = new T.Vector3(0, 1, 0)
 const AXIS_Z = new T.Vector3(0, 0, 1)
+const DOWN = new T.Vector3(0, -1, 0)
 // Tipped towards the painter.
 const PALETTE_LEVEL = new T.Quaternion().setFromAxisAngle(AXIS_X, -0.3)
 
@@ -601,6 +762,7 @@ type Action = {
 }
 
 export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
+  const fadeMaterial = fadeClone(propMaterial)
   let bones: UseBones | null = null
   let left: Arm
   let right: Arm
@@ -610,6 +772,30 @@ export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
   let disposed = false
 
   let play: FurniturePlay | null = null
+  let seat: SeatSlide | null = null
+  let settled = 0
+
+  let companion: UseCompanion | null = null
+  // What fills the time on a sofa, and when the companion went missing.
+  let pastime: Device['kind'] | 'rest' = 'rest'
+  let lostAt = Infinity
+  let lastT = 0
+  let pick = 0
+  // The companion seen from the seat: turn, nod, and its two speakers in actor space.
+  let deviceTurn = 0
+  let deviceNod = 0
+  const speakers = [new T.Vector3(), new T.Vector3()]
+  let cueKind = 0
+  let cueTime = 0
+
+  let meal: MealSet | null = null
+  let laid = false
+  let courses: readonly number[] = MENU_SHORT
+  let coursePace = 1
+  let biteCount = 1
+  let sipCount = 1
+  let plateLean = 0
+
   let useId = ''
   let slotIndex = 0
   let place: UseSlot = SPECS.hmUprightPiano.slots[0]
@@ -634,6 +820,14 @@ export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
   const cueAim = new T.Quaternion()
   const legBase = [new T.Quaternion(), new T.Quaternion(), new T.Quaternion(), new T.Quaternion()]
   const euler = new T.Euler()
+  const toSeat = new T.Matrix4()
+  const m1 = new T.Matrix4()
+  const bodyInv = new T.Quaternion()
+  const toolTurn = new T.Quaternion()
+  const forkDir = new T.Vector3()
+  const forkHand = new T.Vector3()
+  const cupHand = new T.Vector3()
+  const plateAt = new T.Vector3()
   const out: number[] = [0, 0, 0, 0, 0, 0]
   const partPose: Required<PartPose> = { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, scale: 1 }
   const wateringState: RobotMotionState = {
@@ -764,14 +958,34 @@ export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
     group.quaternion.copy(q1).slerp(holdTurn, k)
   }
 
+  function dressProp(prop: Prop, solid: boolean): void {
+    if (prop.solid === solid) return
+    prop.solid = solid
+    for (const child of prop.group.children) (child as T.InstancedMesh).material = solid ? propMaterial : fadeMaterial
+  }
+
+  // Fades the part out on the furniture and the prop in at its hold, and the other way round at the end.
+  function fadeOver(prop: Prop, edge: number): void {
+    const { group, spec, holdPos, holdTurn } = prop
+    play!.fadeParts(spec.fades!, 1 - ramp(edge, FADE_FROM, FADE_MID))
+    const shown = ramp(edge, FADE_MID, FADE_TO)
+    group.visible = shown > 0.004
+    dressProp(prop, shown >= 1)
+    if (shown < 1) fadeMaterial.opacity = shown
+    group.position.copy(holdPos)
+    group.quaternion.copy(holdTurn)
+  }
+
   function hideNotes(): void {
     if (!notes || !notes.group.visible) return
     notes.group.visible = false
     for (let i = 0; i < notes.notes.length; i++) notes.notes[i].visible = false
   }
 
-  // Notes rise from an actor-space source, scattered by `spread` across x.
-  function playNotes(t: number, d: number, x: number, y: number, z: number, spread: number): void {
+  // Notes rise from an actor-space source, scattered by `spread` across x. Every other one takes `second`.
+  function playNotes(
+    t: number, d: number, x: number, y: number, z: number, spread: number, second?: T.Vector3,
+  ): void {
     const { group, notes: glyphs, materials } = notes!
     const env = bump(t, 0.7, 1.5, d - 1.1, d - 0.2)
     if (env <= 0) {
@@ -789,10 +1003,11 @@ export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
       if (!note.visible) continue
       materials[i].opacity = alpha
       const seed = NOTE_SEEDS[(i * 3 + life * 5) % NOTE_SEEDS.length]
+      const other = second && i % 2 === 1
       note.position.set(
-        x + seed * spread + 0.12 * sin(u * TAU + i),
-        y + u * 1.25,
-        z + 0.1 * cos(u * 5 + i * 1.7),
+        (other ? second.x : x) + seed * spread + 0.12 * sin(u * TAU + i),
+        (other ? second.y : y) + u * 1.25,
+        (other ? second.z : z) + 0.1 * cos(u * 5 + i * 1.7),
       )
       note.rotation.set(0, seed * 1.2 + 0.7 * sin(u * 4 + i), 0.16 * sin(u * TAU + i * 2))
       note.scale.setScalar(0.62 + 0.42 * ramp(u, 0, 0.4))
@@ -872,25 +1087,23 @@ export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
 
   const guitar: Action = {
     pose(t, d, edge, w) {
-      // Turn back to the stand for it, play with a nod on every beat, and lean back for a solo.
-      const fetch = bump(edge, 0, 0.55, 0.65, 1.3)
-      const on = ramp(edge, 0.9, 1.5)
+      // Play with a nod on every beat, and lean back for a solo.
+      const on = ramp(edge, 0, 0.55)
       const beat = t * 1.9 * TAU
       const sway = sin(t * 1.9 * HALF_PI)
       const solo = bump(t, d * 0.52, d * 0.56, d * 0.74, d * 0.79)
-      bend(w, 0.05 * fetch - (0.02 + 0.12 * solo) * on, 1.2 * fetch + 0.13 * sway * on, 0.05 * sway * on)
+      bend(w, -(0.02 + 0.12 * solo) * on, 0.13 * sway * on, 0.05 * sway * on)
       look(
         w,
         (0.08 + 0.14 * cos(beat) - 0.22 * solo) * on,
-        0.45 * fetch - 0.2 * on,
+        -0.2 * on,
         0.08 * sway * on,
       )
-      reach(right, 0.46, 1.45, 0.3, ramp(edge, 0.05, 0.55), GRIP)
       const strum = cos(beat) * (1 - solo) + cos(beat * 2) * solo
       reachBody(right, v3.set(0.5 + 0.03 * strum, 0.6 + 0.09 * strum, 0.76), on)
       const fret = hop(FRETS, t * 1.1) + 0.06 * solo * sin(t * 9)
       reachBody(left, v3.set(fret, 0.44 + (0.28 - fret) * 0.12, 0.56 + (0.28 - fret) * 0.1), on)
-      carry(props.guitar, edge >= SWAP_SEC, ramp(edge, SWAP_SEC, SWAP_SEC + 0.6))
+      fadeOver(props.guitar, edge)
       playNotes(t, d, -0.2, 1.75, 0.9, 0.7)
     },
   }
@@ -977,13 +1190,12 @@ export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
       } else if (since > -1.55) {
         draw = 0.2 + 0.08 * (1 - cos(((since + 0.35) * TAU) / 0.6))
       }
-      const fetch = bump(edge, 0, 0.55, 0.65, 1.2)
       const watch = 1 - aim
       const cheer = bump(t, 11, 11.3, 11.7, 12.1)
       bend(
         w,
-        0.08 * aim + 0.3 * fetch + 0.04 * watch,
-        -shotSide * (1.3 * aim + (slotIndex === 0 ? 0.7 : 0.1) * fetch),
+        0.08 * aim + 0.04 * watch,
+        -shotSide * 1.3 * aim,
         shotSide * 0.1 * aim,
       )
       look(
@@ -1006,28 +1218,31 @@ export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
       cue.holdPos.copy(v3).lerp(v2, aim).multiplyScalar(INV)
       cue.holdTurn.copy(cueUp).slerp(cueAim, aim)
 
-      const k = ramp(edge, SWAP_SEC, SWAP_SEC + 0.6)
-      const grab = CUE_GRAB[slotIndex]
       const hold = shotRange + draw
       v2.set(-shotSide * 0.72, 1.3, 0.5)
       v3.set(lineX(hold), lineY(hold), -draw)
       v2.lerp(v3, aim).multiplyScalar(INV)
-      reachActor(back, toActor(grab[0], grab[1], grab[2], v1).lerp(v2, k), ramp(edge, 0.05, 0.55), GRIP)
+      reachActor(back, v2, ramp(edge, 0, 0.5), GRIP)
       const rest = shotRange - 0.7
       v1.set(lineX(rest), lineY(rest) - 0.05, 0.7).multiplyScalar(INV)
       reachActor(bridge, v1, aim * w, GRIP)
       raise(bridge, 2.5, 0.2, cheer * w)
 
-      const taken = edge >= SWAP_SEC
-      carry(cue, taken, k)
-      if (taken) cue.group.scale.set(INV * (1 + (held - 1) * k), INV, INV)
+      fadeOver(cue, edge)
+      cue.group.scale.set(INV * held, INV, INV)
       rollBalls(t, d)
     },
   }
 
   function rollBalls(t: number, d: number): void {
     if (t < SHOT_A) return
-    const home = 1 - ramp(t, d - 1.5, d - 0.1)
+    // The balls fade out where they lie and fade in on their spots.
+    const isReset = t >= d - 1
+    const home = isReset ? 0 : 1
+    play!.fadeParts(
+      slotIndex === 0 ? ALL_BALLS : CUE_BALL,
+      isReset ? ramp(t, d - 1, d - 0.55) : 1 - ramp(t, d - 1.5, d - 1.05),
+    )
     const span = hypot(CUE_SPLAY, shotRange)
     const across = (shotSide * CUE_SPLAY) / span
     const ahead = shotRange / span
@@ -1364,6 +1579,516 @@ export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
     },
   }
 
+  // --- Sofas ---
+
+  // Turns the torso and the head outright, unlike bend and look, so one pastime can fade into another.
+  function poseTorso(w: number, lean: number, turn: number, tilt = 0): void {
+    bones!.body.quaternion.slerp(q1.setFromEuler(euler.set(lean, turn, tilt, 'XYZ')), w)
+  }
+
+  function poseHead(w: number, nod: number, turn: number, tilt = 0): void {
+    bones!.head.quaternion.slerp(q1.setFromEuler(euler.set(nod, turn, tilt, 'YXZ')), w)
+  }
+
+  // Faces a bearing. The body takes a small share and comes off the backrest as it turns.
+  function face(w: number, bearing: number, nod: number, lean: number, tilt = 0): void {
+    const turn = clamp(bearing * 0.3, -BODY_TURN, BODY_TURN)
+    poseTorso(w, lean + 0.5 * abs(turn), turn, tilt * 0.4)
+    poseHead(w, nod - lean, clamp(bearing - turn, -HEAD_TURN, HEAD_TURN), tilt)
+  }
+
+  // Splits the time into reactions of about three seconds, starting at a random one.
+  function cue(t: number, d: number): void {
+    const room = d - CUE_FROM - 1.4
+    const n = max(1, round(room / CUE_SEC))
+    const len = room / n
+    const i = clamp(floor((t - CUE_FROM) / len), 0, n - 1)
+    cueKind = (i + floor(pick * 7919)) % CUE_COUNT
+    cueTime = t - CUE_FROM - i * len
+  }
+
+  function onCue(kind: number): number {
+    return cueKind === kind ? bump(cueTime, 0.2, 0.7, 1.7, 2.3) : 0
+  }
+
+  // On the thighs, or on the sides of the pillow.
+  function restHand(arm: Arm, lift: number, w: number): void {
+    reachActor(arm, v1.set(arm.side * (useId === PILLOW_SOFA ? 0.42 : 0.33), 1.43 + lift, 0.47), w)
+  }
+
+  function clapHands(t: number, w: number): void {
+    const apart = 0.17 + 0.16 * abs(sin(t * 12))
+    reachBody(right, v3.set(apart, 0.93, 0.64), w)
+    reachBody(left, v3.set(-apart, 0.93, 0.64), w)
+  }
+
+  // Covers a yawn with the hand on the side the head is turned to.
+  function coverMouth(bearing: number, w: number): void {
+    const arm = bearing < 0 ? left : right
+    const turn = clamp(bearing * 0.7, -HEAD_TURN, HEAD_TURN)
+    reachBody(arm, v3.set(arm.side * 0.28 + 0.3 * sin(turn), 1.1, 0.66), w)
+  }
+
+  // Lifts a leg off the seat from the hip.
+  function liftLeg(leg: T.Bone, lift: number): void {
+    leg.rotation.x -= lift
+  }
+
+  // The pillow lies on the lap and follows the belly.
+  function hugPillow(amount: number): void {
+    const { x, y } = bones!.body.rotation
+    move(
+      'pillow',
+      (PILLOW_X + PILLOW_AHEAD * sin(y)) * amount,
+      PILLOW_Y * amount,
+      (PILLOW_Z + PILLOW_UP * max(0, sin(x))) * amount,
+      (PILLOW_TILT + max(0, x)) * amount,
+      (PILLOW_TURN + y) * amount,
+      PILLOW_TILT * amount,
+    )
+  }
+
+  function relax(t: number, w: number): void {
+    // Stretch, look about, yawn, sink back, pat the thighs, doze off and start.
+    const { lean } = SOFAS[useId][slotIndex]
+    const stretch = onCue(0)
+    const glance = onCue(1)
+    const yawn = onCue(2)
+    const sink = onCue(3)
+    const pat = onCue(4)
+    const doze = onCue(5)
+    const breath = sin(t * 1.3)
+    face(
+      w,
+      0.16 * sin(t * 0.55) * (1 - doze) + 0.75 * glance * sin(cueTime * 2.4),
+      0.03 * breath - 0.2 * stretch - 0.24 * yawn - 0.16 * sink + 0.42 * doze,
+      lean + 0.012 * breath + 0.1 * pat + 0.04 * stretch,
+      0.05 * sin(t * 0.4) + 0.12 * doze,
+    )
+    const beat = 0.09 * abs(sin(cueTime * 7)) * pat
+    restHand(right, beat, w)
+    restHand(left, 0.09 * pat - beat, w)
+    coverMouth(1, w * yawn)
+    raise(right, 2.7 + 0.08 * sin(t * 9), 0.2, w * stretch)
+    raise(left, 2.7 + 0.08 * sin(t * 9 + 1), 0.2, w * max(stretch, 0.75 * yawn))
+    liftLeg(bones!.legR, 0.05 * (0.5 + 0.5 * sin(t * 1.6)) * w)
+  }
+
+  function watch(t: number, w: number): void {
+    // Laugh, edge closer, clap, yawn, cheer, kick the feet with glee.
+    const { lean } = SOFAS[useId][slotIndex]
+    const laugh = onCue(0)
+    const tense = onCue(1)
+    const clap = onCue(2)
+    const yawn = onCue(3)
+    const cheer = onCue(4)
+    const kick = onCue(5)
+    const calm = 1 - max(laugh, tense, clap, yawn, cheer, kick)
+    face(
+      w,
+      deviceTurn + 0.04 * sin(t * 0.7),
+      deviceNod + 0.02 * sin(t * 1.3) - 0.2 * laugh - 0.28 * yawn - 0.06 * cheer + 0.05 * tense * sin(cueTime * 5),
+      lean + 0.04 * laugh * sin(t * 17) + 0.42 * tense + 0.12 * clap + 0.2 * cheer + 0.06 * kick,
+      0.05 * sin(t * 0.45) * calm + 0.09 * laugh * sin(t * 8.5) + 0.07 * kick * sin(t * 6),
+    )
+    // One hand slaps the thigh when laughing, both grip the knees when it gets exciting.
+    restHand(right, 0.2 * laugh * abs(sin(cueTime * 6)), w)
+    restHand(left, 0, w)
+    reachActor(right, v1.set(0.4, 1.46, 0.62), w * tense)
+    reachActor(left, v1.set(-0.4, 1.46, 0.62), w * tense)
+    clapHands(t, w * max(clap, 0.8 * kick))
+    coverMouth(deviceTurn, w * yawn)
+    raise(deviceTurn < 0 ? left : right, 2.4 + 0.35 * sin(cueTime * 11), 0.18, w * cheer)
+    const swing = sin(t * 9)
+    liftLeg(bones!.legL, (0.17 * max(0, swing) * kick + 0.05 * laugh * abs(sin(t * 8.5))) * w)
+    liftLeg(bones!.legR, (0.17 * max(0, -swing) * kick + 0.04 * calm * (0.5 + 0.5 * sin(t * 1.7))) * w)
+  }
+
+  function listen(t: number, d: number, w: number): void {
+    // Savour with the head back, drum on the thighs, conduct, look over at the record, sway, tap along.
+    const { lean } = SOFAS[useId][slotIndex]
+    const savour = onCue(0)
+    const drum = onCue(1)
+    const conduct = onCue(2)
+    const peek = onCue(3)
+    const sway = onCue(4)
+    const beat = t * LISTEN_BEATS
+    const pulse = cos(beat * TAU)
+    const phrase = sin(beat * HALF_PI)
+    face(
+      w,
+      deviceTurn * (0.18 + 0.72 * peek) + 0.1 * phrase * (1 - peek),
+      (0.045 + 0.065 * pulse) * (1 - 0.8 * savour) - 0.3 * savour + deviceNod * peek,
+      lean + 0.01 * pulse + 0.1 * drum + 0.08 * conduct,
+      0.07 * phrase + 0.09 * phrase * sway,
+    )
+    const tap = 0.045 * max(0, pulse)
+    restHand(right, tap + 0.13 * drum * max(0, pulse), w)
+    restHand(left, 0.13 * drum * max(0, -pulse), w)
+    // The armchair has an armrest within reach of the fingers.
+    if (useId === PILLOW_SOFA) reach(right, 0.72, 1.48 + 1.4 * tap, 0.17, w * (1 - drum))
+    raise(right, 1.55 + 0.3 * cos(beat * PI), 0.12 + 0.3 * sin(beat * PI), w * conduct)
+    liftLeg(bones!.legR, 0.09 * max(0, pulse) * w)
+    liftLeg(bones!.legL, 0.09 * max(0, -pulse) * sway * w)
+    if (companion) playNotes(t, d, speakers[0].x, speakers[0].y, speakers[0].z, 0.3, speakers[1])
+  }
+
+  // A kick on every whole beat that dies away before the next.
+  function thump(beat: number): number {
+    const fade = 1 - (beat - floor(beat))
+    return fade * fade
+  }
+
+  function moveDeck(name: string, z: number, rx: number, ry: number, scale = 1): void {
+    partPose.x = 0
+    partPose.y = 0
+    partPose.z = z
+    partPose.rx = rx
+    partPose.ry = ry
+    partPose.rz = 0
+    partPose.scale = scale
+    companion!.play.movePart(name, partPose)
+  }
+
+  function playRecord(t: number, d: number): void {
+    // Lift, swing over, set down, creep inwards, and the same way back.
+    const lift = ARM_RAISED * (ramp(t, 0.6, 0.95) - ramp(t, d - 0.8, d - 0.45))
+      + (ARM_DOWN - ARM_RAISED) * (ramp(t, 1.55, 1.9) - ramp(t, d - 1.75, d - 1.4))
+    const groove = ARM_OUTER + (ARM_INNER - ARM_OUTER) * clamp((t - 1.9) / max(1, d - 3.65), 0, 1)
+    moveDeck('arm', 0, lift, groove * bump(t, 0.95, 1.55, d - 1.4, d - 0.8))
+    // Whole turns, so the marks on the label end where they started.
+    const run = d - 0.7
+    moveDeck('record', 0, 0, -spin(t - 0.4, run, 1.5) * round(RECORD_SPEED * (run - 1.5)) * TAU)
+    const loud = bump(t, 1.9, 2.2, d - 1.75, d - 1.5)
+    const kickL = loud * thump(t * LISTEN_BEATS)
+    const kickR = loud * thump(t * LISTEN_BEATS + 0.5)
+    moveDeck('coneL', 0.03 * kickL, 0, 0, 1 + 0.06 * kickL)
+    moveDeck('coneR', 0.03 * kickR, 0, 0, 1 + 0.06 * kickR)
+  }
+
+  const lounge: Action = {
+    legs() {
+      const { legL, legR, shinL, shinR } = bones!
+      const { knee } = SOFAS[useId][slotIndex]
+      const splay = knee > 0 ? 0.08 : 0.04
+      legL.rotation.set(-HALF_PI - 0.03, 0, -splay)
+      legR.rotation.set(-HALF_PI - 0.03, 0, splay)
+      shinL.rotation.set(knee, 0, 0)
+      shinR.rotation.set(knee, 0, 0)
+    },
+    pose(t, d, _edge, w) {
+      cue(t, d)
+      const on = pastime === 'rest' ? 0 : companion ? 1 : 1 - ramp(t, lostAt, lostAt + 0.7)
+      if (on < 1) relax(t, w)
+      if (on > 0 && pastime === 'watch') watch(t, w * on)
+      if (on > 0 && pastime === 'listen') listen(t, d, w * on)
+      if (companion && pastime === 'watch') {
+        companion.play.showScreen(bump(t, 0.6, 1.1, d - 0.8, d - 0.3), floor(pick * TV_PROGRAM_COUNT), t)
+      }
+      if (companion && pastime === 'listen') playRecord(t, d)
+      if (useId === PILLOW_SOFA) hugPillow(1)
+    },
+  }
+
+  // Companion-local coordinates to actor space at the use spot.
+  function fromDevice(setting: UseSetting, x: number, y: number, z: number, into: T.Vector3): T.Vector3 {
+    const { wx, wz, yaw } = setting.companion!
+    const dx = wx + x * cos(yaw) + z * sin(yaw) - setting.wx
+    const dz = wz - x * sin(yaw) + z * cos(yaw) - setting.wz
+    const cs = cos(setting.yaw)
+    const sn = sin(setting.yaw)
+    return into.set((dx * cs - dz * sn) * INV, (y - place.y) * INV, (dx * sn + dz * cs) * INV)
+  }
+
+  function placeCompanion(setting: UseSetting): void {
+    companion = setting.companion
+    pastime = 'rest'
+    lostAt = Infinity
+    if (!companion) return
+    const device = DEVICES[companion.id]
+    pastime = device.kind
+    fromDevice(setting, 0, device.y, device.z, v1)
+    deviceTurn = clamp(atan2(v1.x, v1.z), -BODY_TURN - HEAD_TURN, BODY_TURN + HEAD_TURN)
+    deviceNod = clamp(atan2(EYE_HEIGHT - v1.y, hypot(v1.x, v1.z)), -0.1, 0.35)
+    fromDevice(setting, -SPEAKER_X, SPEAKER_Y, SPEAKER_Z, speakers[0])
+    fromDevice(setting, SPEAKER_X, SPEAKER_Y, SPEAKER_Z, speakers[1])
+  }
+
+  // --- Meals ---
+
+  // Something on the tray that goes into a hand.
+  type Ware = {
+    arm: Arm
+    // Its place and turn on the tray, in actor space.
+    readonly rest: T.Vector3
+    readonly turn: T.Quaternion
+    held: boolean
+    // Lean of the body that brings the hand to it.
+    lean: number
+  }
+  const ware = (): Ware => ({
+    arm: right, rest: new T.Vector3(), turn: new T.Quaternion(), held: false, lean: 0,
+  })
+  const fork = ware()
+  const cup = ware()
+
+  // Lean that puts a grip point within the arm's length once the body has turned its shoulder forward.
+  function leanFor(arm: Arm, grip: T.Vector3): number {
+    const ahead = abs(arm.rest.x) * sin(TABLE_TWIST)
+    const shoulder = hypot(arm.rest.y, ahead)
+    const y = grip.y - HIP_HEIGHT
+    const far = hypot(y, grip.z)
+    const across = grip.x - arm.rest.x * cos(TABLE_TWIST)
+    const share = (far * far + shoulder * shoulder + across * across - TABLE_ARM * TABLE_ARM) / (2 * shoulder * far)
+    return clamp(atan2(grip.z, y) - acos(clamp(share, -1, 1)) - atan2(ahead, arm.rest.y), 0, 0.5)
+  }
+
+  function isHot(): boolean {
+    return meal!.menu === 'tea' || meal!.menu === 'coffee'
+  }
+
+  function courseSec(kind: number): number {
+    return kind === SIP && isHot() ? TEA_SIP_SEC : COURSE_SEC[kind]
+  }
+
+  function forkAim(aim: readonly [number, number, number], into: T.Vector3): T.Vector3 {
+    return into.set(aim[0] * fork.arm.side, aim[1], aim[2])
+  }
+
+  function layTable(d: number): void {
+    const { root: tray, menu } = meal!
+    bones!.root.updateWorldMatrix(true, false)
+    tray.updateWorldMatrix(true, true)
+    toSeat.copy(bones!.root.matrixWorld).invert()
+    m1.multiplyMatrices(toSeat, meal!.utensil.matrixWorld).decompose(fork.rest, fork.turn, v1)
+    m1.multiplyMatrices(toSeat, meal!.cup.matrixWorld).decompose(cup.rest, cup.turn, v1)
+    plateAt.copy(meal!.plate).applyMatrix4(tray.matrixWorld).applyMatrix4(toSeat)
+    // Each hand takes what lies on its own side.
+    fork.arm = fork.rest.x < 0 ? left : right
+    cup.arm = fork.arm === left ? right : left
+    fork.lean = leanFor(fork.arm, fork.rest)
+    cup.lean = leanFor(cup.arm, cup.rest)
+    plateLean = leanFor(fork.arm, v1.copy(plateAt).addScaledVector(forkAim(FORK_ON_PLATE, v2), -FORK_REACH))
+
+    courses = menu === 'tea' ? MENU_TEA
+      : menu === 'coffee' || menu === 'glass' ? MENU_DRINK
+      : menu === 'steak' ? MENU_STEAK
+        : d > LONG_MEAL_SEC ? MENU_LONG : MENU_SHORT
+    let total = 0
+    biteCount = 0
+    sipCount = 0
+    for (const kind of courses) {
+      total += courseSec(kind)
+      if (kind === BITE) biteCount++
+      if (kind === SIP) sipCount++
+    }
+    coursePace = d / total
+    laid = true
+  }
+
+  // Actor space to body space. Set bodyInv first.
+  function toBody(p: T.Vector3): T.Vector3 {
+    return p.sub(bones!.hips.position).applyQuaternion(bodyInv)
+  }
+
+  // Mouth in body space for the current head pose.
+  function mouth(into: T.Vector3): T.Vector3 {
+    return into.set(0, MOUTH_Y, MOUTH_Z).applyQuaternion(bones!.head.quaternion).add(bones!.head.position)
+  }
+
+  // Hangs a ware on its hand. `k` carries it from the tray into the grip, `turn` is in actor space.
+  function hang(item: Ware, object: T.Group, k: number, turn: T.Quaternion): void {
+    const { bone, side } = item.arm
+    if (!item.held) {
+      item.held = true
+      bone.add(object)
+      object.scale.setScalar(INV)
+    }
+    q2.copy(bone.quaternion).invert()
+    toBody(v1.copy(item.rest)).sub(bone.position).applyQuaternion(q2)
+    object.position.copy(v1).lerp(v2.set(side * GRIP_X, GRIP_Y, GRIP_Z), k)
+    object.quaternion.copy(q2).multiply(bodyInv).multiply(q1.copy(item.turn).slerp(turn, k))
+  }
+
+  const dine: Action = {
+    pose(t, d, _edge, w) {
+      if (!laid) layTable(d)
+      const { menu, rim, showUtensil } = meal!
+      let from = 0
+      let index = 0
+      let bites = 0
+      let sips = 0
+      let inHand = false
+      for (; index < courses.length - 1; index++) {
+        const passed = courses[index]
+        const until = from + courseSec(passed) * coursePace
+        if (t < until) break
+        from = until
+        if (passed === BITE) bites++
+        else if (passed === SIP) sips++
+        else if (passed === TAKE) inHand = true
+        else if (passed === DROP) inHand = false
+      }
+      const kind = courses[index]
+      const s = t - from
+      const u = clamp(s / (courseSec(kind) * coursePace), 0, 1)
+
+      // Cutlery: hand on its way to it, out of the tray, over the plate, at the mouth.
+      let forkReach = inHand ? 1 : 0
+      let forkOut = forkReach
+      let forkTaken = inHand
+      let forkGrab = 0
+      let onPlate = 0
+      let atMouth = 0
+      let saw = 0
+      let chew = 0
+      let sticksUp = 0
+      let cupReach = 0
+      let cupOut = 0
+      let cupTaken = false
+      let cupGrab = 0
+      let cupUp = 0
+      let tilt = 0
+      let blow = 0
+      let gaze = 0
+      let cheer = 0
+      let full = 0
+
+      if (kind === GAZE) {
+        gaze = bump(u, 0, 0.25, 0.4, 0.6)
+        cheer = bump(u, 0.42, 0.55, 0.85, 1)
+      } else if (kind === TAKE) {
+        forkReach = ramp(u, 0, 0.45)
+        forkTaken = u >= 0.45
+        forkOut = ramp(u, 0.45, 1)
+        forkGrab = bump(u, 0, 0.42, 0.5, 1)
+      } else if (kind === DROP) {
+        forkReach = 1 - ramp(u, 0.6, 1)
+        forkTaken = u < 0.55
+        forkOut = 1 - ramp(u, 0, 0.52)
+        forkGrab = bump(u, 0, 0.5, 0.58, 1)
+      } else if (kind === CUT) {
+        onPlate = bump(u, 0, 0.24, 0.84, 1)
+        saw = 0.07 * sin(clamp((u - 0.24) / 0.6, 0, 1) * TAU * 2)
+      } else if (kind === BITE) {
+        onPlate = bump(u, 0, 0.2, 0.32, 0.46)
+        atMouth = bump(u, 0.42, 0.6, 0.72, 0.88)
+        chew = bump(u, 0.68, 0.76, 0.92, 1)
+        saw = 0.05 * sin(clamp((u - 0.18) / 0.16, 0, 1) * PI)
+        if (menu === 'noodles') sticksUp = 0.22 * bump(u, 0.3, 0.44, 0.48, 0.62)
+      } else if (kind === SIP) {
+        const hot = isHot()
+        cupReach = bump(u, 0, 0.16, 0.88, 1)
+        cupTaken = u >= 0.18 && u < 0.87
+        cupOut = bump(u, 0.18, 0.3, 0.74, 0.86)
+        cupGrab = bump(u, 0, 0.16, 0.2, 0.34) + bump(u, 0.72, 0.85, 0.88, 1)
+        cupUp = bump(u, 0.2, 0.36, 0.72, 0.85)
+        if (hot) {
+          // Held short of the lips and blown on first.
+          blow = bump(u, 0.34, 0.38, 0.46, 0.51)
+          cupUp *= 0.86 + 0.14 * ramp(u, 0.47, 0.54)
+        }
+        tilt = bump(u, hot ? 0.52 : 0.4, hot ? 0.58 : 0.48, 0.64, 0.72)
+      } else {
+        full = bump(u, 0.05, 0.4, 0.8, 1)
+      }
+
+      // Nothing to pick up or put down: this fork fades in and out in the hand.
+      if (showUtensil) forkGrab = 0
+
+      const slurp = menu === 'noodles' ? atMouth : 0
+      const atLips = slurp > 0 ? STICKS_AT_MOUTH : FORK_AT_MOUTH
+      const forkSide = fork.arm.side
+      const cupSide = cup.arm.side
+      const base = 0.05 + 0.012 * sin(t * 1.4)
+      const lean = base
+        + (fork.lean - base) * forkGrab
+        + (cup.lean - base) * cupGrab
+        + (plateLean - base) * onPlate
+        + ((slurp > 0 ? 0.36 : 0.18) - base) * atMouth
+        + 0.13 * gaze + 0.03 * cheer * abs(sin(s * 11)) - 0.12 * full + 0.05 * blow - 0.09 * tilt
+      const twist = -TABLE_TWIST * (forkSide * (forkGrab + onPlate) + cupSide * cupGrab)
+      poseTorso(w, lean, twist, 0.03 * sin(t * 0.9) + 0.07 * cheer * sin(s * 8))
+      poseHead(
+        w,
+        0.12 + 0.24 * gaze + 0.2 * (onPlate + forkGrab + cupGrab) - 0.02 * atMouth
+          + (0.14 + 0.03 * sin(s * 16)) * slurp + 0.07 * chew * sin(s * 13) - 0.16 * cheer - 0.12 * full
+          + 0.03 * blow * sin(s * 9) - 0.06 * cupUp,
+        -twist * 0.9 + 0.35 * forkSide * atMouth + 0.42 * cupSide * cupUp + 0.12 * sin(t * 0.8) * chew,
+        0.08 * cheer * sin(s * 8 + 1) + 0.05 * full + 0.03 * chew * sin(s * 6.5),
+      )
+      bodyInv.copy(bones!.body.quaternion).invert()
+
+      reachActor(right, v1.set(0.33, 1.43, 0.47), w)
+      reachActor(left, v1.set(-0.33, 1.43, 0.47), w)
+      const apart = 0.17 + 0.13 * abs(sin(s * 11))
+      reachBody(right, v3.set(apart, 0.82, 0.62), cheer * w)
+      reachBody(left, v3.set(-apart, 0.82, 0.62), cheer * w)
+      // A satisfied pat on the belly.
+      reachBody(fork.arm, v3.set(forkSide * 0.28, 0.38 + 0.03 * sin(s * 8), 0.5), full * w)
+
+      // The tray takes both back together. What is still in use returns to its hand below.
+      if ((fork.held && !forkTaken) || (cup.held && !cupTaken)) {
+        meal!.restore()
+        fork.held = false
+        cup.held = false
+      }
+
+      if (forkReach > 0) {
+        // The plate stays put in actor space. The mouth and the waiting pose move with the body.
+        const waiting = 1 - onPlate - atMouth
+        forkAim(FORK_WAITING, forkDir)
+          .multiplyScalar(waiting)
+          .addScaledVector(forkAim(atLips, v2), atMouth)
+          .applyQuaternion(bones!.body.quaternion)
+          .addScaledVector(forkAim(FORK_ON_PLATE, v2), onPlate)
+          .normalize()
+        forkHand.set(forkSide * 0.42, 0.78 + sticksUp, 0.62).multiplyScalar(waiting)
+        mouth(v3).addScaledVector(forkAim(atLips, v2), -FORK_REACH)
+        forkHand.addScaledVector(v3, atMouth)
+        v3.copy(plateAt).addScaledVector(forkAim(FORK_ON_PLATE, v2), -FORK_REACH)
+        v3.z += saw
+        forkHand.addScaledVector(toBody(v3), onPlate)
+        if (showUtensil) v3.copy(forkHand)
+        else toBody(v3.copy(fork.rest)).lerp(forkHand, forkOut)
+        reachBody(fork.arm, v3, forkReach * w, GRIP)
+        if (forkTaken) {
+          toolTurn.setFromUnitVectors(DOWN, forkDir)
+          hang(fork, meal!.utensil, showUtensil ? 1 : forkOut, toolTurn)
+          showUtensil?.(forkOut)
+        }
+      }
+
+      if (cupReach > 0) {
+        // The near rim meets the lips: back from the mouth along the face, then tipped towards it.
+        const tip = CUP_TILT * tilt
+        const rimY = rim.y * INV
+        const rimR = rim.r * INV
+        const faceX = sin(0.42 * cupSide)
+        const faceZ = cos(0.42 * cupSide)
+        const away = rimY * sin(tip) + rimR * cos(tip)
+        mouth(cupHand)
+        cupHand.x += faceX * away
+        cupHand.y -= rimY * cos(tip) - rimR * sin(tip)
+        cupHand.z += faceZ * away
+        toBody(v3.copy(cup.rest)).lerp(cupHand, cupUp)
+        v3.y += 0.1 * hump(cupUp)
+        reachBody(cup.arm, v3, cupReach * w, GRIP)
+        if (cupTaken) {
+          // Handle outwards, away from the face.
+          toolTurn.setFromAxisAngle(dir.set(faceZ, 0, -faceX), -tip)
+            .multiply(q2.setFromAxisAngle(AXIS_Y, cupSide * HALF_PI))
+          hang(cup, meal!.cup, cupOut, toolTurn)
+        }
+      }
+
+      const eaten = bites + (kind === BITE ? ramp(u, 0.26, 0.34) : 0)
+      const drunk = sips + (kind === SIP ? ramp(u, 0.5, 0.68) : 0)
+      meal!.setFood(1 - eaten / max(1, biteCount))
+      meal!.setDrink(1 - drunk / sipCount)
+    },
+  }
+
   const ACTIONS: Readonly<Record<string, Action>> = {
     hmUprightPiano: uprightPiano,
     hmGrandPiano: grandPiano,
@@ -1380,6 +2105,11 @@ export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
     hcDumbbellRack: dumbbells,
     hcSewingBench: sewing,
     hcSucculentStand: succulents,
+    lsCreamLoveseat: lounge,
+    lsCaramelLeather: lounge,
+    lsSageSectional: lounge,
+    lsVelvetChaise: lounge,
+    lsGreyArmchair: lounge,
   }
 
   // Legs keep their fit to the end, since a faded exit holds the last frame until the owner is unseen.
@@ -1412,13 +2142,14 @@ export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
     group.visible = false
     for (const child of group.children) {
       const mesh = child as T.InstancedMesh
-      mesh.material = propMaterial
+      // Starting see-through also gets that shader compiled along with the scene.
+      mesh.material = spec.fades ? fadeMaterial : propMaterial
       mesh.castShadow = false
       mesh.receiveShadow = true
       mesh.raycast = noPick
     }
     parent.add(group)
-    return { spec, group, holdPos: new T.Vector3(), holdTurn: new T.Quaternion() }
+    return { spec, group, holdPos: new T.Vector3(), holdTurn: new T.Quaternion(), solid: !spec.fades }
   }
 
   function detach(): void {
@@ -1472,10 +2203,10 @@ export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
     posed.forEach((bone, i) => bone.quaternion.copy(turns[i]))
   }
 
-  function begin(id: string, slot: number, nextPlay: FurniturePlay): void {
+  function begin(id: string, slot: number, nextPlay: FurniturePlay, setting: UseSetting): void {
     if (disposed) return
     end()
-    const spec = furnitureUse(id)
+    const spec = setting.meal ? diningUse(id) : furnitureUse(id)
     if (!spec || !spec.slots[slot]) throw new Error(`No use spot ${slot} on furniture ${id}`)
     play = nextPlay
     useId = id
@@ -1485,13 +2216,33 @@ export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
     yawSin = sin(place.yaw)
     legsFrom = NaN
     beltRest = -1
+    settled = 0
+    lastT = 0
+    pick = clamp(setting.pick, 0, 0.9999)
+    meal = setting.meal
+    seat = meal ? DINING[id].seats[slot].chair : Object.hasOwn(SEATS, id) ? SEATS[id][slot] : null
+    placeCompanion(setting)
+    play.castParts(false)
+    companion?.play.castParts(false)
   }
 
-  function settle(amount: number): void {
-    if (!play || !Object.hasOwn(SEATS, useId)) return
-    const seat = SEATS[useId][slotIndex]
+  function settle(amount: number): boolean {
+    if (!play) return false
     const a = clamp(amount, 0, 1)
+    if (a === settled) return false
+    settled = a
+    if (useId === PILLOW_SOFA) hugPillow(a)
+    if (!seat) return false
     move(seat.name, seat.x * a, 0, seat.z * a)
+    return true
+  }
+
+  function dropCompanion(mounted: boolean): void {
+    if (!companion) return
+    if (mounted) companion.play.reset()
+    companion = null
+    lostAt = lastT
+    hideNotes()
   }
 
   function pose(frame: UseFrame): void {
@@ -1499,7 +2250,8 @@ export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
     const d = max(1, frame.duration - END_PAD)
     const t = clamp(frame.elapsed, 0, frame.duration)
     const edge = max(0, min(t, d - t))
-    const action = ACTIONS[useId]
+    lastT = t
+    const action = meal ? dine : ACTIONS[useId]
     if (action.legs) fitLegs(action.legs, t, d)
     action.pose(t, d, edge, ramp(edge, 0, 0.7), frame)
   }
@@ -1508,16 +2260,25 @@ export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
     for (const key of Object.keys(props)) props[key].group.visible = false
     hideNotes()
     watering?.hide()
+    meal?.restore()
+    meal = null
+    laid = false
+    fork.held = false
+    cup.held = false
+    companion?.play.reset()
+    companion = null
     play?.reset()
     play = null
+    seat = null
   }
 
   function dispose(): void {
     if (disposed) return
     end()
     detach()
+    fadeMaterial.dispose()
     disposed = true
   }
 
-  return { attach, begin, settle, pose, end, dispose }
+  return { attach, begin, settle, pose, dropCompanion, end, dispose }
 }

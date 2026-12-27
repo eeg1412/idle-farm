@@ -5,12 +5,14 @@ import { skylight } from '../daylight'
 import { waterUniforms } from '../water'
 import { furniturePart1 } from './furniture-part1'
 import { furniturePart2 } from './furniture-part2'
-import { furniturePart3, type FurnitureBuilder, type FurniturePart } from './furniture-part3'
+import { furniturePart3, type FurnitureBuilder, type FurniturePart, type PartOptions } from './furniture-part3'
 import { furnitureLighting } from './furniture-lighting'
 import { doorById, floorById, furnitureById, wallById } from '../../game/house-catalog.ts'
 import { getSurfacePattern, type SurfacePattern } from './surface-patterns'
+import { fadeClone } from './materials'
+import { createTvScreen, softDot, TV_SCREENS } from './tv-screen'
 
-export type { FurnitureBuilder, FurniturePart }
+export type { FurnitureBuilder, FurniturePart, PartOptions }
 
 export const furnitureBuilders: Readonly<Record<string, FurnitureBuilder>> = Object.freeze({
   ...furniturePart1,
@@ -49,20 +51,106 @@ export type FurniturePlay = {
   tintPart(name: string, factor: number): void
   /** Shade glow only: max(current power, floor) × factor. Room light is unaffected. */
   pulseLamp(factor: number, floor?: number): void
-  /** Put every part, colour and shade back to rest. */
+  /**
+   * Fades parts that go together, 1 being solid. Pass the same array every time: it identifies the group.
+   * A part may belong to one faded group at a time.
+   */
+  fadeParts(names: readonly string[], opacity: number): void
+  /**
+   * False takes every part that is not parked out of the shadow maps and shows the soft shadows.
+   * The caller redraws the shadow maps.
+   */
+  castParts(cast: boolean): void
+  /** Television picture: power 0–1, program 0–5. Throws for furniture without a screen. */
+  showScreen(power: number, program: number, timeSec: number): void
+  /** Put every part, colour, shade and shadow back to rest and switch the screen off. */
   reset(): void
 }
 
 type PartInstance = { mesh: T.InstancedMesh; index: number; matrix: T.Matrix4; color: T.Color }
-type MovablePart = { kit: Kit; pivot: T.Vector3; instances: PartInstance[]; moved: boolean; tinted: boolean }
+// See-through stand-ins for a group of parts, drawn while the parts are hidden in the shared meshes.
+type Veil = {
+  parts: MovablePart[]
+  meshes: { mesh: T.InstancedMesh; body: T.InstancedMesh; source: T.Material | T.Material[] | null }[]
+  slots: Map<MovablePart, { mesh: T.InstancedMesh; index: number }[]>
+  opacity: number
+}
+type MovablePart = {
+  kit: Kit
+  pivot: T.Vector3
+  options: PartOptions
+  instances: PartInstance[]
+  // Current pose, for the soft shadow.
+  offset: T.Vector3
+  scale: number
+  pose: T.Matrix4
+  veil: Veil | null
+  moved: boolean
+  tinted: boolean
+}
 
 // How far a part may stray from its mesh's resting bounds before culling could clip it.
 const PART_REACH = 1.5
 const PART_EULER = new T.Euler()
 const PART_SCALE = new T.Vector3()
-const PART_POSE = new T.Matrix4()
+const PART_GONE = new T.Matrix4().makeScale(0, 0, 0)
 const PART_MATRIX = new T.Matrix4()
 const PART_COLOR = new T.Color()
+
+// Soft shadows: height above the surface, size beyond the part, and the lift at which they vanish.
+const DISC_GAP = 0.006
+const DISC_SPREAD = 1.75
+const DISC_LIFT = 0.6
+
+let discMaterial: T.MeshBasicMaterial | undefined
+
+type SoftShadows = { mesh: T.Mesh; update(part: MovablePart): void }
+
+// One quad per part in a single plain mesh: scene code re-dresses instanced meshes as furniture bodies.
+function softShadows(parts: MovablePart[]): SoftShadows {
+  discMaterial ??= new T.MeshBasicMaterial({
+    color: 0x0c1018, map: softDot(), transparent: true, opacity: 0.5, depthWrite: false, toneMapped: false,
+  })
+  const count = parts.length
+  const slots = new Map(parts.map((part, i) => [part, i]))
+  const uvs: number[] = []
+  const faces: number[] = []
+  for (let i = 0; i < count; i++) {
+    uvs.push(0, 0, 0, 1, 1, 1, 1, 0)
+    faces.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3)
+  }
+  const corners = new T.BufferAttribute(new Float32Array(count * 12), 3).setUsage(T.DynamicDrawUsage)
+  const geometry = new T.BufferGeometry()
+  geometry.setAttribute('position', corners)
+  geometry.setAttribute('uv', new T.Float32BufferAttribute(uvs, 2))
+  geometry.setIndex(faces)
+
+  const mesh = new T.Mesh(geometry, discMaterial)
+  mesh.name = 'part-soft-shadows'
+  mesh.visible = false
+  mesh.frustumCulled = false
+  mesh.renderOrder = 2
+  mesh.raycast = () => {}
+
+  return {
+    mesh,
+    update(part) {
+      const { pivot, offset, scale, veil } = part
+      const disc = part.options.disc!
+      const x = pivot.x + offset.x
+      const y = disc.y + DISC_GAP
+      const z = pivot.z + offset.z
+      const r = disc.r * DISC_SPREAD * scale * (veil ? veil.opacity : 1) *
+        T.MathUtils.clamp(1 - offset.y / DISC_LIFT, 0, 1)
+      const at = slots.get(part)! * 4
+      corners.setXYZ(at, x - r, y, z - r)
+      corners.setXYZ(at + 1, x - r, y, z + r)
+      corners.setXYZ(at + 2, x + r, y, z + r)
+      corners.setXYZ(at + 3, x + r, y, z - r)
+      corners.needsUpdate = true
+    },
+  }
+}
 
 export type FurnitureModel = {
   root: T.Group
@@ -84,7 +172,13 @@ export function lampShadeMaterial(color = LAMP_EMISSIVE_COLOR, power = 0): T.Mes
 
 export function furnitureModel(
   id: string,
-  options?: { lampOn?: boolean; lampColor?: number; overrideLampColor?: number },
+  options?: {
+    lampOn?: boolean
+    lampColor?: number
+    overrideLampColor?: number
+    /** Standing in a room, or previewed there: goes without the loose things on show. */
+    placed?: boolean
+  },
 ): FurnitureModel {
   const builder = Object.hasOwn(furnitureBuilders, id) ? furnitureBuilders[id] : undefined
   if (!builder) throw new Error(`Unknown interior furniture model: ${id}`)
@@ -92,20 +186,27 @@ export function furnitureModel(
   const bodyKit = new Kit()
   const lampKit = new Kit()
   const parts = new Map<string, MovablePart>()
-  builder(bodyKit, lampKit, (name, px, py, pz) => {
+  builder(bodyKit, lampKit, (name, px, py, pz, partOptions = {}) => {
     let part = parts.get(name)
     if (!part) {
-      part = { kit: new Kit(), pivot: new T.Vector3(px, py, pz), instances: [], moved: false, tinted: false }
+      part = {
+        kit: new Kit(), pivot: new T.Vector3(px, py, pz), options: partOptions, instances: [],
+        offset: new T.Vector3(), scale: 1, pose: new T.Matrix4(), veil: null, moved: false, tinted: false,
+      }
       parts.set(name, part)
     }
     return part.kit
-  })
+  }, options?.placed ? new Kit() : bodyKit)
   // Parts share the body's draws: each one owns a run of instances after the fixed bricks.
+  // Parked parts come first, so that a shorter instance count leaves the others out of a shadow map.
   const runs: { part: MovablePart; shape: string; start: number; matrices: T.Matrix4[] }[] = []
-  for (const part of parts.values()) {
+  const looseFrom = new Map<string, number>()
+  const ordered = [...parts.values()].sort((a, b) => Number(!!b.options.parked) - Number(!!a.options.parked))
+  for (const part of ordered) {
     for (const [shape, bricks] of part.kit.parts) {
       let shared = bodyKit.parts.get(shape)
       if (!shared) bodyKit.parts.set(shape, (shared = []))
+      if (!part.options.parked && !looseFrom.has(shape)) looseFrom.set(shape, shared.length)
       runs.push({ part, shape, start: shared.length, matrices: bricks.map(brick => brick.matrix) })
       shared.push(...bricks)
     }
@@ -133,7 +234,25 @@ export function furnitureModel(
     mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
     mesh.boundingSphere!.radius += PART_REACH
   }
+  let partsCast = true
+  for (const [shape, casting] of looseFrom) {
+    const mesh = body.children[shapes.indexOf(shape)] as T.InstancedMesh
+    const all = mesh.count
+    mesh.onBeforeShadow = () => {
+      if (!partsCast) mesh.count = casting
+    }
+    // The same mesh is drawn in full right after.
+    mesh.onAfterShadow = () => {
+      mesh.count = all
+    }
+  }
   bodyKit.parts.clear()
+
+  const discParts = ordered.filter(part => part.options.disc)
+  const shadows = discParts.length > 0 ? softShadows(discParts) : undefined
+  if (shadows) root.add(shadows.mesh)
+  const screen = Object.hasOwn(TV_SCREENS, id) ? createTvScreen(TV_SCREENS[id]) : undefined
+  if (screen) root.add(screen.root)
 
   let lampMesh: T.InstancedMesh | undefined
   let lampMaterial: T.MeshStandardMaterial | undefined
@@ -219,13 +338,88 @@ export function furnitureModel(
     return part
   }
 
+  const writePart = (part: MovablePart) => {
+    const slots = part.veil?.slots.get(part)
+    for (let i = 0; i < part.instances.length; i++) {
+      const { mesh, index, matrix } = part.instances[i]
+      const now = part.moved ? PART_MATRIX.multiplyMatrices(part.pose, matrix) : matrix
+      mesh.setMatrixAt(index, slots ? PART_GONE : now)
+      mesh.instanceMatrix.needsUpdate = true
+      if (!slots) continue
+      slots[i].mesh.setMatrixAt(slots[i].index, now)
+      slots[i].mesh.instanceMatrix.needsUpdate = true
+    }
+  }
+
+  const veils = new Map<readonly string[], Veil>()
+
+  const buildVeil = (names: readonly string[]): Veil => {
+    const veil: Veil = { parts: names.map(findPart), meshes: [], slots: new Map(), opacity: 1 }
+    const perBody = new Map<T.InstancedMesh, PartInstance[]>()
+    for (const part of veil.parts) {
+      veil.slots.set(part, [])
+      for (const instance of part.instances) {
+        const list = perBody.get(instance.mesh)
+        if (list) list.push(instance)
+        else perBody.set(instance.mesh, [instance])
+      }
+    }
+    const stand = new Map<PartInstance, { mesh: T.InstancedMesh; index: number }>()
+    for (const [solid, list] of perBody) {
+      const mesh = new T.InstancedMesh(solid.geometry, solid.material, list.length)
+      mesh.name = 'part-veil'
+      mesh.visible = false
+      mesh.frustumCulled = false
+      mesh.castShadow = false
+      mesh.receiveShadow = true
+      mesh.raycast = () => {}
+      mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+      list.forEach((instance, index) => {
+        mesh.setColorAt(index, instance.color)
+        stand.set(instance, { mesh, index })
+      })
+      // detailLevel() looks for the full geometry here.
+      if (solid.userData.originalGeometry) mesh.userData.originalGeometry = solid.userData.originalGeometry
+      veil.meshes.push({ mesh, body: solid, source: null })
+      root.add(mesh)
+    }
+    for (const part of veil.parts) {
+      for (const instance of part.instances) veil.slots.get(part)!.push(stand.get(instance)!)
+    }
+    veils.set(names, veil)
+    return veil
+  }
+
+  const setVeil = (veil: Veil, opacity: number) => {
+    const wasOn = veil.opacity < 1
+    const isOn = opacity < 1
+    veil.opacity = opacity
+    for (const entry of veil.meshes) {
+      const { mesh, body: solid } = entry
+      // The scene dresses the furniture after it is built, so take the material it has now.
+      if (isOn && entry.source !== solid.material) {
+        if (entry.source) (mesh.material as T.Material).dispose()
+        entry.source = solid.material
+        mesh.material = fadeClone(solid.material as T.Material)
+      }
+      mesh.visible = opacity > 0.004 && isOn
+      if (isOn) (mesh.material as T.Material).opacity = opacity
+    }
+    if (wasOn !== isOn) {
+      for (const part of veil.parts) {
+        part.veil = isOn ? veil : null
+        writePart(part)
+      }
+    }
+    if (!partsCast) for (const part of veil.parts) if (part.options.disc) shadows!.update(part)
+  }
+
   const restorePart = (part: MovablePart) => {
     if (part.moved) {
-      for (const { mesh, index, matrix } of part.instances) {
-        mesh.setMatrixAt(index, matrix)
-        mesh.instanceMatrix.needsUpdate = true
-      }
+      part.offset.set(0, 0, 0)
+      part.scale = 1
       part.moved = false
+      writePart(part)
     }
     if (part.tinted) {
       for (const { mesh, index, color } of part.instances) {
@@ -236,22 +430,29 @@ export function furnitureModel(
     }
   }
 
+  const setPartsCast = (cast: boolean) => {
+    if (cast === partsCast) return
+    partsCast = cast
+    if (!shadows) return
+    if (!cast) for (const part of discParts) shadows.update(part)
+    shadows.mesh.visible = !cast
+  }
+
   const play: FurniturePlay = {
     movePart(name, pose) {
       if (disposed) return
       const part = findPart(name)
-      const { pivot } = part
-      const scale = pose.scale ?? 1
+      const { pivot, offset } = part
+      const scale = (part.scale = pose.scale ?? 1)
+      offset.set(pose.x ?? 0, pose.y ?? 0, pose.z ?? 0)
       // T(pivot + offset) · R · S · T(-pivot), applied over the resting matrix.
-      PART_POSE.makeRotationFromEuler(PART_EULER.set(pose.rx ?? 0, pose.ry ?? 0, pose.rz ?? 0, 'YXZ'))
+      part.pose.makeRotationFromEuler(PART_EULER.set(pose.rx ?? 0, pose.ry ?? 0, pose.rz ?? 0, 'YXZ'))
         .scale(PART_SCALE.set(scale, scale, scale))
-        .setPosition(pivot.x + (pose.x ?? 0), pivot.y + (pose.y ?? 0), pivot.z + (pose.z ?? 0))
+        .setPosition(pivot.x + offset.x, pivot.y + offset.y, pivot.z + offset.z)
         .multiply(PART_MATRIX.makeTranslation(-pivot.x, -pivot.y, -pivot.z))
-      for (const { mesh, index, matrix } of part.instances) {
-        mesh.setMatrixAt(index, PART_MATRIX.multiplyMatrices(PART_POSE, matrix))
-        mesh.instanceMatrix.needsUpdate = true
-      }
       part.moved = true
+      writePart(part)
+      if (!partsCast && part.options.disc) shadows!.update(part)
     },
     tintPart(name, factor) {
       if (disposed) return
@@ -262,15 +463,31 @@ export function furnitureModel(
       }
       part.tinted = true
     },
+    fadeParts(names, opacity) {
+      if (disposed) return
+      const next = T.MathUtils.clamp(opacity, 0, 1)
+      const veil = veils.get(names) ?? (next < 1 ? buildVeil(names) : undefined)
+      if (veil && veil.opacity !== next) setVeil(veil, next)
+    },
     pulseLamp(factor, floor = 0) {
       if (disposed || !lampMaterial) return
       pulseFactor = factor
       pulseFloor = floor
       applyLampGlow()
     },
+    castParts(cast) {
+      if (!disposed) setPartsCast(cast)
+    },
+    showScreen(power, program, timeSec) {
+      if (!screen) throw new Error(`Furniture ${id} has no screen`)
+      if (!disposed) screen.show(power, program, timeSec)
+    },
     reset() {
       if (disposed) return
+      for (const veil of veils.values()) if (veil.opacity < 1) setVeil(veil, 1)
       for (const part of parts.values()) restorePart(part)
+      setPartsCast(true)
+      screen?.off()
       pulseFactor = 1
       pulseFloor = 0
       applyLampGlow()
@@ -280,6 +497,12 @@ export function furnitureModel(
   const dispose = () => {
     if (disposed) return
     disposed = true
+    screen?.dispose()
+    shadows?.mesh.geometry.dispose()
+    for (const veil of veils.values()) {
+      for (const { mesh, source } of veil.meshes) if (source) (mesh.material as T.Material).dispose()
+    }
+    veils.clear()
     release(root)
     root.clear()
     parts.clear()

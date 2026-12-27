@@ -36,17 +36,27 @@
 
 ## 庄园主使用登记（`src/harbor/interior/owner-use.ts`）
 
-`SPECS` 中登记的家具由庄园主自动走近并使用，未登记的家具保持「站着看」。使用位、尺寸与行为时间线见[庄园主使用兴趣房家具](../../../../docs/tasks/2026-12-27-owner-hobby-use.md)。
+`SPECS` 中登记的家具由庄园主自动走近并使用，未登记的家具不作为庄园主的目标，庄园主不会走近观察。使用位、尺寸与行为时间线见[庄园主使用兴趣房家具](../../../../docs/tasks/2026-12-27-owner-hobby-use.md)与[客厅沙发、厨房用餐与人物避让](../../../../docs/tasks/2026-12-27-living-kitchen-use.md)。
 
 登记或修改一件可使用的家具时：
 
 1. **使用位**：在 `SPECS` 登记坐姿、进入方式、时长、使用位与停靠点。坐标为家具局部坐标，`from` 各点所在格必须可站立。
 2. **动作**：在 `ACTIONS` 登记同一 ID 的动作。使用时被移动的坐具在 `SEATS` 登记位移。
-3. **活动零件**：需要移动、旋转或隐藏的构件在 `furniture-part3.ts` 用 `part(name, px, py, pz)` 构建，静止时与原外观一致。未登记的零件名抛出错误。
-4. **手持道具**：在 `PROPS` 登记，外形与家具上对应零件一致。取用时隐藏该零件，放回时还原。
-5. **坐标同步**：修改 `furniture-part3.ts` 中已登记家具的座面高度、零件转轴或操作面位置时，同步修改 `owner-use.ts` 的使用位、道具转轴与手部目标点。
+3. **活动零件**：需要移动、旋转或隐藏的构件用 `part(name, px, py, pz, options)` 构建，静止时与原外观一致。未登记的零件名抛出错误。不离开原位的零件（坐具、转盘）标 `parked: true`，保留阴影贴图内的影子；在台面上移动的零件标 `disc: { y, r }`，使用期间显示软影；其余零件使用期间没有影子。
+4. **手持道具**：在 `PROPS` 登记，外形与家具上对应零件一致。手能伸到原处拿起的，用 `carry` 取放；体积大或手够不到的，登记 `fades` 并用 `fadeOver` 在两处淡入淡出。
+5. **坐标同步**：修改 `furniture-part1.ts`、`furniture-part2.ts`、`furniture-part3.ts` 中已登记家具的座面高度、零件转轴或操作面位置时，同步修改 `owner-use.ts` 的使用位、道具转轴与手部目标点。
 
-庄园主正在使用的家具与正在睡的床共用 `OwnerActorState.occupiedFurnitureUid`，机器人不选其为目标。
+庄园主正在使用的家具、正在睡的床，以及伴随沙发播放的电视或音响列入 `OwnerActorState.occupiedFurnitureUids`，机器人不选其为目标。
+
+新增或修改以下小类时，同步登记：
+
+| 小类 | 登记位置 |
+| --- | --- |
+| `livingSofa` | `owner-use.ts` 的 `SPECS`、`ACTIONS`、`SOFAS` |
+| 电视 | `tv-screen.ts` 的 `TV_SCREENS`、`owner-use.ts` 的 `DEVICES` |
+| 音响 | `owner-use.ts` 的 `DEVICES`，零件 `record`、`arm`、`coneL`、`coneR` |
+| `kitchenDining` | `kitchen-spots.ts` 的 `DINING`，活动座椅的零件名与座位顺序一致 |
+| `kitchenCounter` | `kitchen-spots.ts` 的 `COOKING`，锅、砧板的高度与效果在 `meal-service.ts` |
 
 ## 室内机器人对话缺失检测（`src/harbor/interior/scene.ts`）
 

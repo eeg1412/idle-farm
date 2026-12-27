@@ -1,6 +1,5 @@
 import type { Kit } from '../bricks'
-
-export type FurnitureBuilder = (k: Kit, lamp: Kit) => void
+import type { FurnitureBuilder, FurniturePart } from './furniture-part3'
 
 // High-saturation LEGO ABS palette harmonized with harbor buildings, park-leisure & line-parts.
 const C = {
@@ -310,7 +309,7 @@ function lsVelvetChaise(k: Kit) {
 }
 
 // 5. lsGreyArmchair (1×1): LEGO 积木风暖灰厚扶手单人沙发 + 软垫脚踏与明黄抱枕
-function lsGreyArmchair(k: Kit) {
+function lsGreyArmchair(k: Kit, _lamp: Kit, part: FurniturePart) {
   // Armchair chunky oak feet (r = 0.11, h = 0.26).
   for (const sx of [-0.70, 0.70]) {
     for (const sz of [-0.72, 0.14]) {
@@ -334,8 +333,9 @@ function lsGreyArmchair(k: Kit) {
   k.box(0, 0.96, -0.45, 1.10, 0.84, 0.30, C.warmGreyLight, 0, -0.10)
 
   // Vibrant mustard-ochre throw pillow with terracotta button.
-  k.box(-0.20, 1.00, -0.24, 0.46, 0.44, 0.20, C.ochre, -0.18, -0.18, 0.24)
-  k.box(-0.20, 1.16, -0.15, 0.10, 0.10, 0.10, C.terracotta, -0.18, -0.18, 0.24)
+  const pillow = part('pillow', -0.20, 1.22, -0.24)
+  pillow.box(-0.20, 1.00, -0.24, 0.46, 0.44, 0.20, C.ochre, -0.18, -0.18, 0.24)
+  pillow.box(-0.20, 1.16, -0.15, 0.10, 0.10, 0.10, C.terracotta, -0.18, -0.18, 0.24)
 
   // Matching chunky padded ottoman footrest in front (z = +0.66, Z_max = +0.93).
   for (const sx of [-0.38, 0.38]) {
@@ -574,7 +574,7 @@ function ltFireplaceTv(k: Kit, lamp: Kit) {
 }
 
 // 10. ltVinylConsole (2×1): LEGO 积木风胡桃木黑胶影音柜（台面 1.28）+ 唱机、防尘盖、双音箱与彩色唱片格
-function ltVinylConsole(k: Kit) {
+function ltVinylConsole(k: Kit, _lamp: Kit, part: FurniturePart) {
   // Four chunky mid-century splayed walnut legs (r = 0.11, h = 0.40).
   for (const sx of [-1.54, 1.54]) {
     for (const sz of [-0.58, 0.42]) {
@@ -603,20 +603,26 @@ function ltVinylConsole(k: Kit) {
 
   // Top center chunky retro turntable + translucent propped dust cover.
   k.box(0, 1.28, -0.04, 1.32, 0.18, 1.02, C.walnutDark)
-  k.cyl(-0.12, 1.46, -0.04, 0.42, 0.07, C.screenDark)
-  k.cyl(-0.12, 1.52, -0.04, 0.16, 0.04, C.terracotta)
+  const record = part('record', -0.12, 1.46, -0.04, { parked: true })
+  record.cyl(-0.12, 1.46, -0.04, 0.42, 0.07, C.screenDark)
+  record.cyl(-0.12, 1.52, -0.04, 0.16, 0.04, C.terracotta)
+  // Off-centre marks on the label and in the grooves show the spin.
+  record.box(-0.03, 1.54, -0.04, 0.08, 0.04, 0.05, C.cream)
+  record.box(-0.345, 1.51, -0.04, 0.07, 0.04, 0.12, C.slateGrey)
   k.cyl(-0.12, 1.55, -0.04, 0.05, 0.06, C.chrome)
   k.cyl(0.46, 1.46, -0.32, 0.10, 0.12, C.chrome)
-  k.box(0.34, 1.54, -0.06, 0.07, 0.06, 0.56, C.chromeLight, 0, 0, -0.32)
-  k.box(0.22, 1.52, 0.18, 0.10, 0.08, 0.12, C.brass)
+  const arm = part('arm', 0.46, 1.57, -0.32)
+  arm.box(0.34, 1.54, -0.06, 0.07, 0.06, 0.56, C.chromeLight, 0, 0, -0.32)
+  arm.box(0.22, 1.52, 0.18, 0.10, 0.08, 0.12, C.brass)
   k.water.box(0, 1.48, -0.52, 1.26, 0.62, 0.08, C.glassTint, 0, -0.45)
 
   // Left & right chunky walnut bookshelf speakers.
   for (const sx of [-1.34, 1.34]) {
     k.box(sx, 1.28, -0.08, 0.76, 0.92, 0.72, C.walnut)
     k.box(sx, 1.34, 0.28, 0.66, 0.80, 0.10, C.iron)
-    cylZ(k, sx, 1.58, 0.34, 0.22, 0.08, C.chromeDark)
-    cylZ(k, sx, 1.58, 0.36, 0.10, 0.08, C.brass)
+    const cone = part(sx < 0 ? 'coneL' : 'coneR', sx, 1.58, 0.34)
+    cylZ(cone, sx, 1.58, 0.34, 0.22, 0.08, C.chromeDark)
+    cylZ(cone, sx, 1.58, 0.36, 0.10, 0.08, C.brass)
     cylZ(k, sx, 1.94, 0.34, 0.12, 0.08, C.chromeDark)
     cylZ(k, sx, 1.94, 0.36, 0.06, 0.08, C.brassLight)
   }

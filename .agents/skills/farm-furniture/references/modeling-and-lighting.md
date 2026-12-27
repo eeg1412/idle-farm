@@ -91,7 +91,9 @@ export type FurnitureDef = {
 
 ### 构建函数归属与 3D 卡片缩略图
 
-- 函数签名：`type FurnitureBuilder = (k: Kit, lamp: Kit) => void`。
+- 函数签名：`type FurnitureBuilder = (k: Kit, lamp: Kit, part: FurniturePart, display: Kit) => void`，类型在 `furniture-part3.ts`。
+- `part` 构建可单独移动的零件，见[庄园主使用登记](interactions-and-integration.md#庄园主使用登记srcharborinteriorowner-usets)。
+- `display` 只接收展示用的散放物品，例如餐桌上的餐具、食物、花瓶与烛台。卡片图显示这些物品；`furnitureModel(id, { placed: true })` 不生成，用于室内摆放与摆放预览。桌旗、桌布属于家具本体，写入 `k`。
 - 按所属类别写入对应文件，再由 `src/harbor/interior/furniture.ts` 的 `furnitureBuilders` 汇总导出：
   - `src/harbor/interior/furniture-part1.ts`：`kitchen`、`bedroom` 的非照明家具
   - `src/harbor/interior/furniture-part2.ts`：`living`、`bathroom`、`toilet` 的非照明家具

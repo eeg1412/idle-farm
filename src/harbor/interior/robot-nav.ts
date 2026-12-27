@@ -43,7 +43,9 @@ export type RobotTarget = {
 
 export type RobotTargetExclude = {
   readonly avoidCell?: { readonly x: number; readonly z: number } | null
-  readonly avoidFurnitureUid?: number | null
+  // 对方接下来要经过的格
+  readonly avoidRoute?: readonly { readonly x: number; readonly z: number }[]
+  readonly avoidFurnitureUids?: readonly number[]
 }
 
 export type DoorTriggerActor = {
@@ -1061,33 +1063,59 @@ export class InteriorNavigator {
   }
 
   /**
-   * 挑一个紧邻可通行格作为礼让退避位：严格远离 `(awayFromWx, awayFromWz)`（>= 1.95 且明显比当前更远）并避开 `blockedCell`。
+   * 为让路者寻找最近的让路格并返回路径（BFS，从 `fromCell` 起；已站在合适的格上时返回该格）。
+   * - 让路格不得在对方剩余路线 `route`（自对方所在格起，按经过顺序）上，也不得是对方所在格；
+   * - 对方没有剩余路线时，让路格与对方的距离须不小于 `minPeerDist`；
+   * - 搜索不穿过对方所在格。途经路线上的格时，须比对方早到两格以上，或正沿路线远离对方。
    */
-  pickSideStepCell(
+  findYieldPath(
     fromCell: { readonly x: number; readonly z: number },
-    awayFromWx: number,
-    awayFromWz: number,
-    blockedCell?: { readonly x: number; readonly z: number } | null,
-  ): NavPoint | null {
-    const curCenter = cellToWorld(this.layout, fromCell.x, fromCell.z)
-    const curDist = Math.hypot(curCenter.wx - awayFromWx, curCenter.wz - awayFromWz)
-    let best: { x: number; z: number } | null = null
-    let bestDist = -1
-    for (const dir of ORTHO_DIRS) {
-      const nx = fromCell.x + dir.dx
-      const nz = fromCell.z + dir.dz
-      if (!this.isCellWalkable(nx, nz)) continue
-      if (!this.canStepBetween(fromCell.x, fromCell.z, nx, nz)) continue
-      if (blockedCell && nx === blockedCell.x && nz === blockedCell.z) continue
-      const { wx, wz } = cellToWorld(this.layout, nx, nz)
-      const dist = Math.hypot(wx - awayFromWx, wz - awayFromWz)
-      if (dist < 1.95 || dist <= curDist + 0.15) continue
-      if (dist > bestDist) {
-        bestDist = dist
-        best = { x: nx, z: nz }
+    route: readonly { readonly x: number; readonly z: number }[],
+    peerCell: { readonly x: number; readonly z: number },
+    peerWx: number,
+    peerWz: number,
+    minPeerDist: number,
+  ): NavPoint[] | null {
+    const peerIsMoving = route.length > 1
+    const routeIndex = new Map<string, number>()
+    for (let i = 0; i < route.length; i++) {
+      const key = cellKey(route[i].x, route[i].z)
+      if (!routeIndex.has(key)) routeIndex.set(key, i)
+    }
+    const peerKey = cellKey(peerCell.x, peerCell.z)
+    const startKey = cellKey(fromCell.x, fromCell.z)
+    const startIndex = routeIndex.get(startKey) ?? Infinity
+
+    type Node = { x: number; z: number; depth: number; prev: Node | null }
+    const queue: Node[] = [{ x: fromCell.x, z: fromCell.z, depth: 0, prev: null }]
+    const visited = new Set<string>([startKey])
+    let head = 0
+    while (head < queue.length) {
+      const cur = queue[head++]
+      const key = cellKey(cur.x, cur.z)
+      let suitable = key !== peerKey && !routeIndex.has(key) && this.isCellWalkable(cur.x, cur.z)
+      if (suitable && !peerIsMoving) {
+        const { wx, wz } = cellToWorld(this.layout, cur.x, cur.z)
+        suitable = Math.hypot(wx - peerWx, wz - peerWz) >= minPeerDist
+      }
+      if (suitable) {
+        const chain: Array<{ x: number; z: number }> = []
+        for (let node: Node | null = cur; node; node = node.prev) chain.push({ x: node.x, z: node.z })
+        return this.cellsToWaypoints(chain.reverse())
+      }
+      for (const dir of ORTHO_DIRS) {
+        const nx = cur.x + dir.dx
+        const nz = cur.z + dir.dz
+        const nk = cellKey(nx, nz)
+        if (visited.has(nk) || nk === peerKey) continue
+        if (!this.isCellWalkable(nx, nz) || !this.canStepBetween(cur.x, cur.z, nx, nz)) continue
+        const index = routeIndex.get(nk)
+        if (index !== undefined && index < cur.depth + 3 && index <= startIndex) continue
+        visited.add(nk)
+        queue.push({ x: nx, z: nz, depth: cur.depth + 1, prev: cur })
       }
     }
-    return best ? this.indoorPointForCell(best.x, best.z) : null
+    return null
   }
 
   findIndoorPath(
@@ -1931,14 +1959,19 @@ export class InteriorNavigator {
     const reachable = this.computeReachable(current)
     const isRaining = rain > RAIN_THRESHOLD
     const avoidCell = exclude?.avoidCell ?? null
-    const avoidUid = exclude?.avoidFurnitureUid ?? null
+    const avoidRoute = exclude?.avoidRoute ?? []
+    const avoidUids = exclude?.avoidFurnitureUids ?? []
     const isAvoidedCell = (cell?: { x: number; z: number }): boolean =>
-      Boolean(avoidCell && cell && cell.x === avoidCell.x && cell.z === avoidCell.z)
+      Boolean(
+        cell &&
+          ((avoidCell && cell.x === avoidCell.x && cell.z === avoidCell.z) ||
+            avoidRoute.some((c) => c.x === cell.x && c.z === cell.z)),
+      )
 
     // 1. 室内家具互动池
     const furnitureTargets: RobotTarget[] = []
     for (const placed of this.furnitureList) {
-      if (avoidUid !== null && placed.uid === avoidUid) continue
+      if (avoidUids.includes(placed.uid)) continue
       const target = this.buildFurnitureTarget(placed, reachable)
       if (target && !isAvoidedCell(target.point.cell)) furnitureTargets.push(target)
     }
@@ -1947,7 +1980,7 @@ export class InteriorNavigator {
     const indoorChoreTargets: RobotTarget[] = []
     for (const win of this.windowCandidates) {
       if (!reachable.indoorCells.has(cellKey(win.x, win.z))) continue
-      if (avoidCell && win.x === avoidCell.x && win.z === avoidCell.z) continue
+      if (isAvoidedCell(win)) continue
       indoorChoreTargets.push({
         key: win.key,
         kind: 'chore',
@@ -1966,7 +1999,7 @@ export class InteriorNavigator {
       const [xs, zs] = indoorSweepCells[idx].split(',')
       const x = Number(xs)
       const z = Number(zs)
-      if (avoidCell && x === avoidCell.x && z === avoidCell.z) continue
+      if (isAvoidedCell({ x, z })) continue
       const pt = this.indoorPointForCell(x, z)
       indoorChoreTargets.push({
         key: `chore:sweepIndoor:${x},${z}`,

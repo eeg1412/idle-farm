@@ -352,6 +352,22 @@ function createStudSurfaceMaterial(
   return material
 }
 
+// Material.clone() leaves the shader hooks behind.
+export function cloneWithHooks<M extends T.Material>(source: M): M {
+  const cloned = source.clone()
+  cloned.onBeforeCompile = source.onBeforeCompile
+  cloned.customProgramCacheKey = () => source.customProgramCacheKey()
+  return cloned
+}
+
+// Twin that can be faded through its opacity.
+export function fadeClone<M extends T.Material>(source: M): M {
+  const cloned = cloneWithHooks(source)
+  cloned.transparent = true
+  cloned.depthWrite = true
+  return cloned
+}
+
 // Interior roof-occluded brick plastic material.
 // Attenuates sky hemisphere + IBL diffuse light inside the house footprint
 // (|x| <= width + 0.08, |z| <= depth + 0.08), isolates outdoor rimLight
