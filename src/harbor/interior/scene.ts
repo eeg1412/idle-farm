@@ -18,7 +18,7 @@ import {
 import { allocateLamps, type RankedLamp } from './lamp-allocation.ts'
 import { RoomLighting, type RoomLampLight } from './room-lamps'
 import { detailLevel, Kit, release } from '../bricks'
-import { furnitureModel, lampShadeMaterial } from './furniture'
+import { furnitureModel, lampShadeMaterial, type FurniturePlay } from './furniture'
 import {
   defaultDoorId,
   defaultFloorId,
@@ -49,6 +49,9 @@ import {
 } from './owner-actor'
 import { createMealService, type MealCalloutKind, type MealService } from './meal-service'
 import { DoorTriggerTracker, type DoorTriggerActor } from './robot-nav'
+import { createFurnitureShare } from './shared-play'
+import { createSharedRun, findPairs, shuffled, type PairKind } from './shared-run'
+import { createHouseVisit, type HouseVisit, type VisitSource } from './visit'
 import type { RobotActionId } from './robot-interactions'
 import {
   doorClearanceCells,
@@ -142,6 +145,40 @@ type RainDrop = {
   z: number
   speed: number
   length: number
+}
+
+type Writable<V> = { -readonly [K in keyof V]: V[K] }
+type RobotPeer = Writable<Omit<RobotPeerContext, 'occupiedFurnitureUids'>> & { readonly occupiedFurnitureUids: number[] }
+type ActorPeer = Writable<Omit<OwnerPeerContext, 'id'>> & Pick<OwnerPeerContext, 'id'>
+
+function createRobotPeer(): RobotPeer {
+  return {
+    active: false,
+    wx: 0,
+    wz: 0,
+    moveDx: 0,
+    moveDz: 0,
+    zone: 'indoor',
+    cell: null,
+    occupiedFurnitureUids: [],
+    pathAhead: [],
+    busyWithWelcomeOrSocial: false,
+  }
+}
+
+function createActorPeer(id: OwnerPeerContext['id']): ActorPeer {
+  return {
+    id,
+    active: false,
+    wx: 0,
+    wz: 0,
+    zone: 'indoor',
+    cell: null,
+    talking: false,
+    yielding: false,
+    claimedFurnitureUids: [],
+    busyWithWelcomeOrSocial: false,
+  }
 }
 
 type WindowLightSlot = {
@@ -1156,6 +1193,13 @@ export class HouseInteriorScene {
   private robot: HouseRobotController | null = null
   private owner: HouseOwnerController | null = null
   private meal: MealService | null = null
+  // A manager who drops by now and then.
+  private visit: HouseVisit | null = null
+  private visitSource: VisitSource | null = null
+  // The owner is one user of a shared piece, the visitor or the robot the other.
+  private readonly furnitureShare = createFurnitureShare()
+  private indoorShadowOpacity = 0.34
+  private outdoorShadowOpacity = 0.34
   private readonly doorTracker: DoorTriggerTracker
   private readonly sceneRng: () => number
   private layoutEditMode = false
@@ -1180,52 +1224,19 @@ export class HouseInteriorScene {
     lineIndex: 0,
     alpha: 0,
   }
-  private socialPhase: 'none' | 'approaching' | 'chatting' = 'none'
+  private socialPhase: 'none' | 'approaching' | 'chatting' | 'seated' = 'none'
+  // The robot and the owner sitting down for a talk.
+  private readonly robotTalk = createSharedRun(() => this.sceneRng())
   private socialTimer = 0
   private socialCooldown = 28
   private readonly doorActorsScratch: DoorTriggerActor[] = []
-  private readonly robotPeerScratch: {
-    active: boolean
-    wx: number
-    wz: number
-    moveDx: number
-    moveDz: number
-    zone: 'indoor' | 'outdoor'
-    cell: { readonly x: number; readonly z: number } | null
-    readonly occupiedFurnitureUids: number[]
-    pathAhead: readonly { x: number; z: number }[]
-    busyWithWelcomeOrSocial: boolean
-  } = {
-    active: false,
-    wx: 0,
-    wz: 0,
-    moveDx: 0,
-    moveDz: 0,
-    zone: 'indoor',
-    cell: null,
-    occupiedFurnitureUids: [],
-    pathAhead: [],
-    busyWithWelcomeOrSocial: false,
-  }
-  private readonly ownerPeerScratch: {
-    active: boolean
-    wx: number
-    wz: number
-    zone: 'indoor' | 'outdoor'
-    cell: { readonly x: number; readonly z: number } | null
-    talking: boolean
-    yielding: boolean
-    busyWithWelcomeOrSocial: boolean
-  } = {
-    active: false,
-    wx: 0,
-    wz: 0,
-    zone: 'indoor',
-    cell: null,
-    talking: false,
-    yielding: false,
-    busyWithWelcomeOrSocial: false,
-  }
+  private readonly robotPeerScratch = [createRobotPeer(), createRobotPeer()] as const
+  private readonly robotPeers: RobotPeerContext[] = []
+  // The robot and the visitor as the owner sees them, then the robot and the owner as the visitor does.
+  private readonly ownerPeerScratch = [createActorPeer('robot'), createActorPeer('mate')] as const
+  private readonly ownerPeers: OwnerPeerContext[] = []
+  private readonly guestPeerScratch = [createActorPeer('robot'), createActorPeer('mate')] as const
+  private readonly guestPeers: OwnerPeerContext[] = []
   private readonly robotHeadTmp = new T.Vector3()
   private readonly projTmp = new T.Vector3()
   private readonly robotHeadScreen = { x: 0, y: 0, zoom: 1 }
@@ -1553,6 +1564,10 @@ export class HouseInteriorScene {
         gender: this.robotGender,
         lighting: this.lighting,
         seed: this.visitSeed,
+        furniturePlay: (uid) => this.furniturePlayFor(1, uid),
+        onFurnitureShadow: () => {
+          this.shadowDirty = true
+        },
       })
       this.scene.add(this.robot.root)
     }
@@ -1563,7 +1578,7 @@ export class HouseInteriorScene {
         appearance: this.ownerAppearance,
         lighting: this.lighting,
         seed: this.visitSeed,
-        furniturePlay: (uid) => this.placedEntries.get(uid)?.model.play ?? null,
+        furniturePlay: (uid) => this.furniturePlayFor(0, uid),
         onFurnitureShadow: () => {
           this.shadowDirty = true
         },
@@ -1575,18 +1590,57 @@ export class HouseInteriorScene {
         layout: this.layout,
         robot: this.robot,
         owner: this.owner,
+        guest: () => (this.visit?.staying ? this.visit.guest : null),
         material: this.interiorFurnitureMat,
         fadeMaterial: this.trayFadeMaterial,
         furniturePlay: (uid) => this.placedEntries.get(uid)?.model.play ?? null,
         rng: this.sceneRng,
         timePeriod: () => this.currentTimePeriod(),
         canRun: () => !this.layoutEditMode && this.qualified && this.welcomePhase === 'none',
-        canStart: () => this.socialPhase === 'none',
+        canStart: () => this.socialPhase === 'none' && !this.visit?.holdsMeals,
         onFurnitureShadow: () => {
           this.shadowDirty = true
         },
       })
       this.scene.add(this.meal.root)
+    }
+    if (!this.visit) {
+      const { robot, owner } = this
+      this.visit = createHouseVisit({
+        layout: this.layout,
+        robot,
+        owner,
+        rng: this.sceneRng,
+        createGuest: (figure) => {
+          const guest = createHouseOwner({
+            layout: this.layout,
+            interior: this.interior,
+            figure,
+            lighting: this.lighting,
+            seed: Math.floor(this.sceneRng() * 0x100000),
+            furniturePlay: (uid) => this.furniturePlayFor(1, uid),
+            onFurnitureShadow: () => {
+              this.shadowDirty = true
+            },
+          })
+          guest.setShadowOpacity(this.indoorShadowOpacity, this.outdoorShadowOpacity)
+          if (this.editPreview) guest.syncInterior(this.interior, this.editPreview)
+          this.scene.add(guest.root)
+          return guest
+        },
+        removeGuest: (guest) => guest.dispose(),
+        standby: () => this.findEntranceStandbyPos(),
+        isMounted: (uid) => this.placedEntries.has(uid),
+        canStart: () =>
+          !this.layoutEditMode &&
+          this.qualified &&
+          this.welcomePhase === 'none' &&
+          this.socialPhase === 'none' &&
+          !this.meal?.busy &&
+          !robot.getActorState().talking,
+        mealBusy: () => this.meal?.busy ?? false,
+      })
+      this.visit.setSource(this.visitSource)
     }
     // The scene now holds every object that can show up later, such as rain, rainwear, manor owner,
     // robot particles and kitchen effects. Link their programs while the loading screen still covers the house.
@@ -1655,6 +1709,13 @@ export class HouseInteriorScene {
     }
   }
 
+  // Who may drop by. Nobody does without a source.
+  setVisitSource(source: VisitSource | null): void {
+    if (this.disposed) return
+    this.visitSource = source
+    this.visit?.setSource(source)
+  }
+
   setEntranceReady(ready: boolean): void {
     if (this.disposed) return
     const next = Boolean(ready)
@@ -1709,6 +1770,7 @@ export class HouseInteriorScene {
       this.welcomePhase = 'none'
       this.welcomeTimer = 0
       this.welcomeBubbleState = null
+      this.visit?.setHidden(true, this.interior)
       this.robot?.setLayoutHidden(true, this.interior)
       this.owner?.setLayoutHidden(true, this.interior)
       this.dirty = true
@@ -1736,6 +1798,7 @@ export class HouseInteriorScene {
       this.welcomePhase = 'none'
       this.welcomeTimer = 0
       this.welcomeBubbleState = null
+      this.visit?.cancel()
       this.owner?.setActive(false)
     } else if (wasQualified && nowQualified) {
       if (!this.welcomePlayed) {
@@ -1747,6 +1810,7 @@ export class HouseInteriorScene {
     } else {
       this.owner?.setActive(false)
     }
+    this.visit?.setHidden(false, this.interior)
     this.dirty = true
   }
 
@@ -1839,6 +1903,7 @@ export class HouseInteriorScene {
     if (furnitureChanged) {
       this.robot?.syncInterior(this.interior, this.editPreview)
       this.owner?.syncInterior(this.interior, this.editPreview)
+      this.visit?.syncInterior(this.interior, this.editPreview)
       this.meal?.syncInterior(this.interior)
       if (!this.layoutEditMode) {
         const nowQualified = isQualifiedHouse(this.layout, this.interior)
@@ -1855,6 +1920,7 @@ export class HouseInteriorScene {
           this.welcomeBubbleState = null
           this.meal?.cancel()
           this.cancelSocialInteraction()
+          this.visit?.cancel()
           this.robot?.finishWelcome()
           this.owner?.setActive(false)
         }
@@ -2001,6 +2067,7 @@ export class HouseInteriorScene {
       this.updateGridVisibility()
       this.robot?.syncInterior(this.interior, this.editPreview)
       this.owner?.syncInterior(this.interior, this.editPreview)
+      this.visit?.syncInterior(this.interior, this.editPreview)
       this.meal?.syncInterior(this.interior)
     }
     this.dirty = true
@@ -2445,6 +2512,7 @@ export class HouseInteriorScene {
         this.robot?.finishWelcome()
         this.owner?.finishWelcome()
         this.meal?.arrive()
+        this.visit?.arrive()
       }
     }
     this.robot?.setTalking(active, this.camera.position)
@@ -2558,47 +2626,22 @@ export class HouseInteriorScene {
     this.updateRain(dt)
     this.updateFireflies(timeSec)
     if (this.robot) {
-      const busyWithWelcomeOrSocial = this.welcomePhase !== 'none' || this.socialPhase !== 'none'
-      const ownerSnapBefore = this.owner?.getActorState()
-      let robotPeer: RobotPeerContext | null = null
-      if (ownerSnapBefore && ownerSnapBefore.active) {
-        this.robotPeerScratch.active = true
-        this.robotPeerScratch.wx = ownerSnapBefore.wx
-        this.robotPeerScratch.wz = ownerSnapBefore.wz
-        this.robotPeerScratch.moveDx = ownerSnapBefore.moveDx
-        this.robotPeerScratch.moveDz = ownerSnapBefore.moveDz
-        this.robotPeerScratch.zone = ownerSnapBefore.zone
-        this.robotPeerScratch.cell = ownerSnapBefore.cell
-        const occupied = this.robotPeerScratch.occupiedFurnitureUids
-        occupied.length = 0
-        for (const uid of ownerSnapBefore.occupiedFurnitureUids) occupied.push(uid)
-        const mealTable = this.meal?.tableUid ?? null
-        if (mealTable !== null) occupied.push(mealTable)
-        this.robotPeerScratch.pathAhead = ownerSnapBefore.pathAhead
-        this.robotPeerScratch.busyWithWelcomeOrSocial = busyWithWelcomeOrSocial
-        robotPeer = this.robotPeerScratch
-      }
-
-      this.robot.update(dt, timeSec, this.rain, robotPeer, true)
+      this.collectRobotPeers()
+      this.robot.update(dt, timeSec, this.rain, this.robotPeers, true)
 
       if (this.owner) {
-        const robotSnapAfter = this.robot.getActorState()
-        let ownerPeer: OwnerPeerContext | null = null
-        if (!robotSnapAfter.layoutHidden) {
-          this.ownerPeerScratch.active = true
-          this.ownerPeerScratch.wx = robotSnapAfter.wx
-          this.ownerPeerScratch.wz = robotSnapAfter.wz
-          this.ownerPeerScratch.zone = robotSnapAfter.zone
-          this.ownerPeerScratch.cell = robotSnapAfter.cell
-          this.ownerPeerScratch.talking = robotSnapAfter.talking
-          this.ownerPeerScratch.yielding = robotSnapAfter.yielding
-          this.ownerPeerScratch.busyWithWelcomeOrSocial = busyWithWelcomeOrSocial
-          ownerPeer = this.ownerPeerScratch
+        const timePeriod = this.currentTimePeriod()
+        const guest = this.visit?.guest ?? null
+        this.collectOwnerPeers(this.ownerPeers, this.ownerPeerScratch, guest)
+        this.owner.update(dt, timeSec, timePeriod, this.ownerPeers, this.angle)
+        if (guest) {
+          this.collectOwnerPeers(this.guestPeers, this.guestPeerScratch, this.owner)
+          guest.update(dt, timeSec, timePeriod, this.guestPeers, this.angle)
         }
-        this.owner.update(dt, timeSec, this.currentTimePeriod(), ownerPeer, this.angle)
       }
 
       this.updateWelcomeAndSocial(dt)
+      this.visit?.update(dt)
       this.meal?.update(dt, timeSec)
 
       this.doorActorsScratch.length = 0
@@ -2609,6 +2652,10 @@ export class HouseInteriorScene {
       const ownerSnap = this.owner?.getActorState()
       if (ownerSnap && ownerSnap.active && this.welcomePhase !== 'waiting_ready') {
         this.doorActorsScratch.push(ownerSnap)
+      }
+      const guestSnap = this.visit?.usesDoor ? this.visit.guest?.getActorState() : undefined
+      if (guestSnap?.active) {
+        this.doorActorsScratch.push(guestSnap)
       }
       const doorTargets = this.doorTracker.evaluateMany(this.doorActorsScratch, dt)
       this.updateAnimatedDoors(doorTargets, dt, now)
@@ -2694,6 +2741,11 @@ export class HouseInteriorScene {
     if (this.meal) {
       this.meal.dispose()
       this.meal = null
+    }
+    this.robotTalk.cancel()
+    if (this.visit) {
+      this.visit.dispose()
+      this.visit = null
     }
     if (this.robot) {
       this.robot.dispose()
@@ -3337,6 +3389,9 @@ export class HouseInteriorScene {
     const outdoorShadowOpacity = 0.14 + 0.2 * (1 - n) * (1 - 0.25 * r)
     this.robot?.setShadowOpacity(indoorShadowOpacity, outdoorShadowOpacity)
     this.owner?.setShadowOpacity(indoorShadowOpacity, outdoorShadowOpacity)
+    this.visit?.guest?.setShadowOpacity(indoorShadowOpacity, outdoorShadowOpacity)
+    this.indoorShadowOpacity = indoorShadowOpacity
+    this.outdoorShadowOpacity = outdoorShadowOpacity
 
     // Scene clear background color
     this.bgColor
@@ -3987,7 +4042,76 @@ export class HouseInteriorScene {
     return 'night'
   }
 
-  private findRobotWelcomeStandbyPos(): { wx: number; wz: number; faceYaw: number } {
+  private furniturePlayFor(user: 0 | 1, uid: number): FurniturePlay | null {
+    return this.furnitureShare.lease(user, this.placedEntries.get(uid)?.model.play ?? null)
+  }
+
+  private collectRobotPeers(): void {
+    const peers = this.robotPeers
+    peers.length = 0
+    const guest = this.visit?.guest ?? null
+    // Only in a standing chat does the robot come close to the owner without making way.
+    const isClose =
+      this.welcomePhase !== 'none' || this.socialPhase === 'approaching' || this.socialPhase === 'chatting'
+    for (let i = 0; i < 2; i++) {
+      const snap = (i === 0 ? this.owner : guest)?.getActorState()
+      if (!snap?.active) continue
+      const peer = this.robotPeerScratch[i]
+      peer.active = true
+      peer.wx = snap.wx
+      peer.wz = snap.wz
+      peer.moveDx = snap.moveDx
+      peer.moveDz = snap.moveDz
+      peer.zone = snap.zone
+      peer.cell = snap.cell
+      peer.pathAhead = snap.pathAhead
+      peer.busyWithWelcomeOrSocial = i === 0 && isClose
+      const occupied = peer.occupiedFurnitureUids
+      occupied.length = 0
+      for (const uid of snap.occupiedFurnitureUids) occupied.push(uid)
+      const mealTable = i === 0 ? this.meal?.tableUid ?? null : null
+      if (mealTable !== null) occupied.push(mealTable)
+      peers.push(peer)
+    }
+  }
+
+  // The robot and the other person, as seen by the owner or by the visitor.
+  private collectOwnerPeers(
+    peers: OwnerPeerContext[],
+    [robotPeer, matePeer]: readonly [ActorPeer, ActorPeer],
+    mate: HouseOwnerController | null,
+  ): void {
+    peers.length = 0
+    const robotSnap = this.robot?.getActorState()
+    if (robotSnap && !robotSnap.layoutHidden) {
+      robotPeer.active = true
+      robotPeer.wx = robotSnap.wx
+      robotPeer.wz = robotSnap.wz
+      robotPeer.zone = robotSnap.zone
+      robotPeer.cell = robotSnap.cell
+      robotPeer.talking = robotSnap.talking
+      robotPeer.yielding = robotSnap.yielding
+      robotPeer.claimedFurnitureUids = robotSnap.claimedFurnitureUids
+      robotPeer.busyWithWelcomeOrSocial =
+        mate !== this.owner &&
+        (this.welcomePhase !== 'none' || this.socialPhase === 'approaching' || this.socialPhase === 'chatting')
+      peers.push(robotPeer)
+    }
+    const mateSnap = mate?.getActorState()
+    if (mateSnap?.active) {
+      matePeer.active = true
+      matePeer.wx = mateSnap.wx
+      matePeer.wz = mateSnap.wz
+      matePeer.zone = mateSnap.zone
+      matePeer.cell = mateSnap.cell
+      // The visitor gives way to the owner while walking, never the other way round.
+      matePeer.yielding = mate !== this.owner && mateSnap.pathAhead.length > 1
+      matePeer.claimedFurnitureUids = mateSnap.claimedFurnitureUids
+      peers.push(matePeer)
+    }
+  }
+
+  private findEntranceStandbyPos(): { wx: number; wz: number; faceYaw: number } {
     const { entrance } = this.layout
     const W = this.layout.width
     const D = this.layout.depth
@@ -4052,8 +4176,9 @@ export class HouseInteriorScene {
     if (!this.robot || !this.owner) return
     this.meal?.cancel()
     this.cancelSocialInteraction()
+    this.visit?.cancel()
     this.doorTracker.reset()
-    const standby = this.findRobotWelcomeStandbyPos()
+    const standby = this.findEntranceStandbyPos()
     this.robot.prepareWelcome({ wx: standby.wx, wz: standby.wz }, standby.faceYaw)
     this.owner.stageWelcomeOutside()
     this.welcomeTimer = 0
@@ -4081,6 +4206,7 @@ export class HouseInteriorScene {
     this.robot?.finishWelcome()
     this.owner?.finishWelcome()
     this.meal?.arrive()
+    this.visit?.arrive()
     this.socialCooldown = SOCIAL_COOLDOWN_MIN_SEC + this.sceneRng() * SOCIAL_COOLDOWN_RANGE_SEC
   }
 
@@ -4088,6 +4214,7 @@ export class HouseInteriorScene {
     if (this.socialPhase === 'none') return
     this.socialPhase = 'none'
     this.socialTimer = 0
+    this.robotTalk.cancel()
     this.robot?.cancelSocial()
     this.owner?.cancelSocial()
   }
@@ -4137,6 +4264,15 @@ export class HouseInteriorScene {
       return
     }
 
+    if (this.socialPhase === 'seated') {
+      this.robotTalk.update(dt)
+      if (!this.robotTalk.active) {
+        this.socialPhase = 'none'
+        this.socialCooldown = SOCIAL_COOLDOWN_MIN_SEC + this.sceneRng() * SOCIAL_COOLDOWN_RANGE_SEC
+      }
+      return
+    }
+
     if (this.socialPhase === 'approaching') {
       this.socialTimer += dt
       const robotState = this.robot.getSocialState()
@@ -4183,6 +4319,8 @@ export class HouseInteriorScene {
 
     // The robot and the owner do not stop for a chat while there is a meal to cook, eat or clear.
     if (this.meal?.busy) return
+    // Nor while the owner is receiving a visitor or doing something together with one.
+    if (this.visit?.directing) return
 
     // Idle cooldown for triggering occasional social chat
     this.socialCooldown -= dt
@@ -4219,13 +4357,21 @@ export class HouseInteriorScene {
 
     if (bestCell) {
       const { wx, wz } = cellToWorld(this.layout, bestCell.x, bestCell.z)
-      const started = this.robot.startSocialApproach(
-        { wx, wz, y: 0, zone: 'indoor', cell: bestCell },
-        ownerSnap.wx,
-        ownerSnap.wz,
-        SOCIAL_APPROACH_MAX_STEPS,
-      )
-      if (started) {
+      // Whichever place works out first after shuffling: every place that is possible is equally likely.
+      for (const place of shuffled(['stand', 'sofaTalk', 'tableTalk'] as const, this.sceneRng)) {
+        if (place !== 'stand') {
+          if (!this.startSeatedTalk(place)) continue
+          this.socialPhase = 'seated'
+          this.socialTimer = 0
+          return
+        }
+        const started = this.robot.startSocialApproach(
+          { wx, wz, y: 0, zone: 'indoor', cell: bestCell },
+          ownerSnap.wx,
+          ownerSnap.wz,
+          SOCIAL_APPROACH_MAX_STEPS,
+        )
+        if (!started) continue
         this.owner.startSocialWait(robotSnap.wx, robotSnap.wz)
         this.socialPhase = 'approaching'
         this.socialTimer = 0
@@ -4234,6 +4380,19 @@ export class HouseInteriorScene {
     }
 
     this.socialCooldown = 5 + this.sceneRng() * 5
+  }
+
+  private startSeatedTalk(kind: PairKind): boolean {
+    const { robot, owner } = this
+    if (!robot || !owner) return false
+    const claimed = this.visit?.guest?.getActorState().claimedFurnitureUids
+    return this.robotTalk.start(owner, robot, findPairs(kind, {
+      nav: owner.getNav(),
+      rng: this.sceneRng,
+      isMounted: (uid) => this.placedEntries.has(uid),
+      isTaken: claimed && ((uid) => claimed.includes(uid)),
+      lastUid: this.robotTalk.uid,
+    }))
   }
 
   private isHierarchyVisible(obj: T.Object3D): boolean {

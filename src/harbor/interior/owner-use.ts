@@ -31,6 +31,16 @@ export type UseSpec = {
   readonly minSec: number
   readonly maxSec: number
   readonly slots: readonly UseSlot[]
+  // Someone alone takes one of the first so many slots. All of them if left out.
+  readonly soloSlots?: number
+}
+
+// Two people on the same piece of furniture.
+export type PairSpec = {
+  // Slots of role 0 and role 1, in order of preference.
+  readonly slots: readonly (readonly [number, number])[]
+  readonly minSec: number
+  readonly maxSec: number
 }
 
 export type UseBones = {
@@ -75,6 +85,9 @@ export type UseSetting = {
   readonly companion: UseCompanion | null
   // Laid in front of the seat. The furniture is then a dining table.
   readonly meal: MealSet | null
+  // Someone else uses the furniture at the same time, with the same elapsed time, duration and pick.
+  // With `talk` the two only sit and talk, on a sofa or at a dining table.
+  readonly pair: { readonly role: 0 | 1; readonly mateSlot: number; readonly talk: boolean } | null
 }
 
 export type OwnerUseStage = {
@@ -180,11 +193,16 @@ const SPECS: Readonly<Record<string, UseSpec>> = Object.freeze({
     spot(0, -1.95, 0, 0, true, at(0, -CELL)),
     spot(-1.95, 0, 0, HALF_PI, true, at(-CELL, 0)),
   ),
-  // Between the two pillows.
-  lsCreamLoveseat: sofa(
-    spot(-0.3, 0.16, onSeat(1.02), 0, false, ...SOFA_FRONT_2),
-    spot(0.3, 0.16, onSeat(1.02), 0, false, at(1, CELL), at(-1, CELL), at(3, 0), at(-3, 0)),
-  ),
+  // Between the two pillows. A couple sits further apart, each in front of a pillow.
+  lsCreamLoveseat: {
+    ...sofa(
+      spot(-0.3, 0.16, onSeat(1.02), 0, false, ...SOFA_FRONT_2),
+      spot(0.3, 0.16, onSeat(1.02), 0, false, at(1, CELL), at(-1, CELL), at(3, 0), at(-3, 0)),
+      spot(-0.7, 0.3, onSeat(1.02), 0, false, at(-1, CELL), at(-3, 0), at(1, CELL)),
+      spot(0.7, 0.3, onSeat(1.02), 0, false, at(1, CELL), at(3, 0), at(-1, CELL)),
+    ),
+    soloSlots: 2,
+  },
   lsCaramelLeather: sofa(
     spot(0, 0.06, onSeat(1.04), 0, false, ...SOFA_FRONT_3),
     spot(-1.12, 0.06, onSeat(1.04), 0, false, at(-2, CELL), at(0, CELL), at(-4, 0), at(2, CELL)),
@@ -208,6 +226,47 @@ export function furnitureUse(id: string): UseSpec | null {
   return Object.hasOwn(SPECS, id) ? SPECS[id] : null
 }
 
+const pair = (minSec: number, maxSec: number, ...slots: (readonly [number, number])[]): PairSpec => ({
+  slots, minSec, maxSec,
+})
+
+// Pool and the board game run to a fixed length, since the two take turns.
+const PAIRS: Readonly<Record<string, PairSpec>> = Object.freeze({
+  hgPoolTable: pair(18.6, 18.6, [0, 2]),
+  hgBoardGameTable: pair(21, 21, [0, 1], [2, 3]),
+  hgProjectorScreen: pair(14, 18, [1, 2]),
+  hgMiniBar: pair(14, 18, [0, 1]),
+  lsCreamLoveseat: pair(14, 22, [2, 3]),
+  lsCaramelLeather: pair(14, 22, [1, 2]),
+  lsSageSectional: pair(14, 22, [0, 2]),
+})
+
+// Furniture two people can use together. Role 0 takes the first slot of a pair.
+export function pairUse(id: string): PairSpec | null {
+  return Object.hasOwn(PAIRS, id) ? PAIRS[id] : null
+}
+
+const talk = (...slots: (readonly [number, number])[]): PairSpec => pair(12, 20, ...slots)
+// Sides of a square table: opposite each other first, then round a corner.
+const TALK_FOUR = talk([0, 1], [2, 3], [0, 2], [0, 3], [1, 2], [1, 3])
+const TALKS: Readonly<Record<string, PairSpec>> = Object.freeze({
+  lsCreamLoveseat: talk(...PAIRS.lsCreamLoveseat.slots),
+  lsCaramelLeather: talk(...PAIRS.lsCaramelLeather.slots),
+  lsSageSectional: talk(...PAIRS.lsSageSectional.slots),
+  kdOakFour: TALK_FOUR,
+  kdRoundCafe: talk([0, 3], [1, 2], [0, 1], [0, 2], [1, 3], [2, 3]),
+  kdLongFarm: talk([0, 2], [1, 3], [0, 1], [2, 3], [0, 3], [1, 2]),
+  kdFrenchWhite: TALK_FOUR,
+  kdBanquetMarble: talk(
+    [0, 2], [1, 3], [0, 1], [2, 3], [0, 3], [1, 2], [0, 4], [2, 4], [1, 5], [3, 5], [4, 5],
+  ),
+})
+
+// Seats for two who only sit and talk, on the sofas for two and at the dining tables.
+export function pairTalk(id: string): PairSpec | null {
+  return Object.hasOwn(TALKS, id) ? TALKS[id] : null
+}
+
 const MEAL_SPECS: Readonly<Record<string, UseSpec>> = Object.freeze(Object.fromEntries(
   Object.entries(DINING).map(([id, table]) => [
     id,
@@ -216,7 +275,7 @@ const MEAL_SPECS: Readonly<Record<string, UseSpec>> = Object.freeze(Object.fromE
   ]),
 ))
 
-// Seats of a dining table, for when a meal has been laid. The owner never sits there otherwise.
+// Seats of a dining table, for when a meal has been laid or two sit down to talk.
 export function diningUse(id: string): UseSpec | null {
   return Object.hasOwn(MEAL_SPECS, id) ? MEAL_SPECS[id] : null
 }
@@ -376,6 +435,9 @@ const CUSHION_X = 2.31
 const CUSHION_Z = 1.19
 const SHOT_A = 3.5
 const SHOT_B = 8.4
+// With two players the second shooter takes SHOT_B. The cue ball goes back to the first one before the last shot.
+const PAIR_HANDOVER = 12
+const PAIR_SHOT = 13.3
 const SHOT_SPEED = 5.5
 // Sideways distance of the shot line from the owner at the ball, and how much more at the owner's feet.
 const CUE_OFFSET = 0.44
@@ -438,6 +500,8 @@ const boardTurn = (from: number, to: number): Keys => [
 ]
 const BOARD_OUT = boardTurn(PAWN_STEP, 0)
 const BOARD_BACK = boardTurn(0, PAWN_STEP)
+// From one player's turn to the other's.
+const BOARD_TURN = 4.9
 
 const GLASSES = ['glass0', 'glass1'] as const
 const GLASS_X = [0.56, 1.06] as const
@@ -474,7 +538,7 @@ const DUMBBELL_TWIST: Keys = [
 type SofaSeat = { readonly lean: number; readonly knee: number }
 const lounging = (lean: number, knee = 0): SofaSeat => ({ lean, knee })
 const SOFAS: Readonly<Record<string, readonly SofaSeat[]>> = {
-  lsCreamLoveseat: [lounging(-0.12), lounging(-0.12)],
+  lsCreamLoveseat: [lounging(-0.12), lounging(-0.12), lounging(-0.12), lounging(-0.12)],
   lsCaramelLeather: [lounging(-0.1), lounging(-0.1), lounging(-0.1)],
   lsSageSectional: [lounging(-0.12), lounging(-0.12), lounging(-0.12)],
   lsVelvetChaise: [lounging(-0.22), lounging(-0.05)],
@@ -500,6 +564,10 @@ const CUE_COUNT = 6
 const CUE_FROM = 1.5
 const CUE_SEC = 3
 const LISTEN_BEATS = 1.9
+// How long one of two people talks before the other does.
+const TALK_SEC = 3.2
+const TALK_KINDS = 3
+const TABLE_LEAN = 0.05
 const SPEAKER_X = 1.34
 const SPEAKER_Y = 2.3
 const SPEAKER_Z = 0.3
@@ -761,7 +829,8 @@ type Action = {
   readonly legs?: (t: number, d: number) => void
 }
 
-export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
+// With `talkOnly` there are no props, notes or watering can, and only talks can be started.
+export function createOwnerUseStage(propMaterial: T.Material, talkOnly = false): OwnerUseStage {
   const fadeMaterial = fadeClone(propMaterial)
   let bones: UseBones | null = null
   let left: Arm
@@ -795,6 +864,11 @@ export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
   let biteCount = 1
   let sipCount = 1
   let plateLean = 0
+
+  // -1 for someone alone. Otherwise the turn that faces the other person from the seat.
+  let role: -1 | 0 | 1 = -1
+  let mateTurn = 0
+  let talking = false
 
   let useId = ''
   let slotIndex = 0
@@ -1181,8 +1255,11 @@ export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
       shotRange = slotIndex === 0 ? CUE_BALL_X - place.x : abs(place.z - CUE_BALL_Z)
       const back = shotSide > 0 ? left : right
       const bridge = shotSide > 0 ? right : left
-      const aim = bump(t, 1.2, 1.9, SHOT_A + 0.6, SHOT_A + 1.3) + bump(t, 6.2, 6.9, SHOT_B + 0.6, SHOT_B + 1.3)
-      const since = t - (t < 5.2 ? SHOT_A : SHOT_B)
+      // Two players take three shots in turn, and the second one only has the middle shot.
+      const last = role === 0 ? PAIR_SHOT : SHOT_B
+      const aim = (role === 1 ? 0 : bump(t, 1.2, 1.9, SHOT_A + 0.6, SHOT_A + 1.3))
+        + bump(t, last - 2.2, last - 1.5, last + 0.6, last + 1.3)
+      const since = t - (role !== 1 && t < 5.2 ? SHOT_A : last)
       let draw = 0.2
       if (since > -0.35) {
         sample(CUE_STROKE, since, out)
@@ -1191,7 +1268,12 @@ export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
         draw = 0.2 + 0.08 * (1 - cos(((since + 0.35) * TAU) / 0.6))
       }
       const watch = 1 - aim
-      const cheer = bump(t, 11, 11.3, 11.7, 12.1)
+      const cheer = bump(t, last + 2.6, last + 2.9, last + 3.3, last + 3.7)
+      // A look at the other player taking aim.
+      const mate = role < 0 ? 0
+        : role === 0 ? bump(t, SHOT_B - 2.4, SHOT_B - 1.8, SHOT_B - 0.1, SHOT_B + 0.5)
+          : bump(t, SHOT_A - 2.4, SHOT_A - 1.8, SHOT_A - 0.1, SHOT_A + 0.5)
+            + bump(t, PAIR_SHOT - 2.4, PAIR_SHOT - 1.8, PAIR_SHOT - 0.1, PAIR_SHOT + 0.5)
       bend(
         w,
         0.08 * aim + 0.04 * watch,
@@ -1201,7 +1283,7 @@ export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
       look(
         w,
         0.06 * aim + 0.16 * watch - 0.1 * cheer,
-        shotSide * 1.1 * aim + 0.22 * sin(t * 1.3) * watch,
+        shotSide * 1.1 * aim + 0.22 * sin(t * 1.3) * watch * (1 - mate) + clamp(mateTurn, -0.9, 0.9) * mate,
         shotSide * 0.12 * aim,
       )
 
@@ -1234,7 +1316,37 @@ export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
     },
   }
 
+  // Direction of the shot in furniture coordinates.
+  function shotX(): number {
+    return (shotSide * CUE_SPLAY * yawCos + shotRange * yawSin) / hypot(CUE_SPLAY, shotRange)
+  }
+
+  function shotZ(): number {
+    return (shotRange * yawCos - shotSide * CUE_SPLAY * yawSin) / hypot(CUE_SPLAY, shotRange)
+  }
+
+  // Bank shots over the short side: down and back to the spot, then a harder one that runs on.
+  // The second player only has the first of them, and leaves the ball on the spot.
+  function rollBank(t: number, home: number): void {
+    const dx = shotX()
+    const dz = shotZ()
+    const run = (CUSHION_Z - CUE_BALL_Z * sign(dz)) / abs(dz)
+    let far = 0
+    if (role === 1 || t < SHOT_B) {
+      far = run * 2 * rollOut((t - (role === 1 ? SHOT_B : SHOT_A)) / 2.7)
+      if (far > run) far = run * 2 - far
+    } else {
+      far = (run + 2) * rollOut((t - SHOT_B) / 3.2)
+    }
+    move('cueBall', dx * far * home, 0, (bounce(CUE_BALL_Z + dz * far, CUSHION_Z) - CUE_BALL_Z) * home)
+  }
+
   function rollBalls(t: number, d: number): void {
+    // The first player looks after the rack, and after the cue ball outside the other's shot.
+    if (role === 1) {
+      if (t >= SHOT_B && t < PAIR_HANDOVER) rollBank(t, 1)
+      return
+    }
     if (t < SHOT_A) return
     // The balls fade out where they lie and fade in on their spots.
     const isReset = t >= d - 1
@@ -1243,35 +1355,23 @@ export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
       slotIndex === 0 ? ALL_BALLS : CUE_BALL,
       isReset ? ramp(t, d - 1, d - 0.55) : 1 - ramp(t, d - 1.5, d - 1.05),
     )
-    const span = hypot(CUE_SPLAY, shotRange)
-    const across = (shotSide * CUE_SPLAY) / span
-    const ahead = shotRange / span
-    const dx = across * yawCos + ahead * yawSin
-    const dz = -across * yawSin + ahead * yawCos
-
     if (slotIndex !== 0) {
-      // Bank shots over the short side: down and back to the spot, then a harder one that runs on.
-      const run = (CUSHION_Z - CUE_BALL_Z * sign(dz)) / abs(dz)
-      let far = 0
-      if (t < SHOT_B) {
-        far = run * 2 * rollOut((t - SHOT_A) / 2.7)
-        if (far > run) far = run * 2 - far
-      } else {
-        far = (run + 2) * rollOut((t - SHOT_B) / 3.2)
-      }
-      move('cueBall', dx * far * home, 0, (bounce(CUE_BALL_Z + dz * far, CUSHION_Z) - CUE_BALL_Z) * home)
+      rollBank(t, home)
       return
     }
 
     // Straight at the rack: the break draws back to the spot, the second shot stuns behind the front ball.
     const breakAt = SHOT_A + BREAK_RUN / SHOT_SPEED
-    const secondAt = SHOT_B + SECOND_RUN / SHOT_SPEED
+    const last = role === 0 ? PAIR_SHOT : SHOT_B
+    const secondAt = last + SECOND_RUN / SHOT_SPEED
     let far = 0
     if (t < breakAt) far = (t - SHOT_A) * SHOT_SPEED
-    else if (t < SHOT_B) far = BREAK_RUN * (1 - ramp(t, breakAt, breakAt + 2.3))
-    else if (t < secondAt) far = (t - SHOT_B) * SHOT_SPEED
+    else if (t < last) far = BREAK_RUN * (1 - ramp(t, breakAt, breakAt + 2.3))
+    else if (t < secondAt) far = (t - last) * SHOT_SPEED
     else far = SECOND_RUN + 0.12 * rollOut((t - secondAt) / 1.9)
-    move('cueBall', dx * far * home, 0, dz * far * home)
+    if (role < 0 || t < SHOT_B || t >= PAIR_HANDOVER) {
+      move('cueBall', shotX() * far * home, 0, shotZ() * far * home)
+    }
     if (t < breakAt) return
     const scatter = rollOut((t - breakAt) / 1.9)
     const second = rollOut((t - secondAt) / 1.9)
@@ -1298,22 +1398,34 @@ export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
   const boardGame: Action = {
     pose(t, d, _edge, w) {
       // Two turns: roll, move the pawn out; roll again, move it home. Chin in hand between them.
-      const secondFrom = d / 2 + 0.5
+      // Two players take these turns alternately, so each of them waits for the other in between.
+      const firstFrom = role === 1 ? 0.3 + BOARD_TURN : 0.3
+      const secondFrom = role < 0 ? d / 2 + 0.5 : firstFrom + BOARD_TURN * 2
       const second = t >= secondFrom - 0.3
-      const u = second ? t - secondFrom : t - 0.3
+      const u = t - (second ? secondFrom : firstFrom)
       sample(second ? BOARD_BACK : BOARD_OUT, u, out)
       const across = out[0]
       const r = out[2]
       const lean = out[3]
       const turn = out[4]
-      const think = bump(t, 5.3, 5.9, secondFrom - 0.5, secondFrom)
+      let think = 0
+      if (role < 0) {
+        think = bump(t, 5.3, 5.9, secondFrom - 0.5, secondFrom)
+      } else {
+        think = bump(t, firstFrom + 5.1, firstFrom + 5.7, secondFrom - 0.6, secondFrom - 0.1)
+          + (role === 0
+            ? bump(t, secondFrom + 5.1, secondFrom + 5.7, d - 0.9, d - 0.4)
+            : bump(t, 0.5, 1.1, firstFrom - 0.6, firstFrom - 0.1))
+      }
+      // Up from the board to the other player.
+      const glance = role < 0 ? 0 : think * (0.5 + 0.5 * sin(t * 1.1 + role))
       const shake = 0.05 * bump(u, 1.2, 1.35, 1.8, 1.95) * sin(u * 34)
       const step = ramp(u, PAWN_FROM, PAWN_TO)
       const lift = 0.25 * sin(PI * step)
       bend(w, lean + 0.06 * think, turn + 0.12 * think, out[5] + 0.05 * think)
       look(
         w,
-        0.2 + 0.08 * sin(t * 1.3) * think,
+        0.2 + 0.08 * sin(t * 1.3) * think - 0.18 * glance,
         -turn * 0.55 + (0.15 * sin(t * 1.1) + 0.1) * think,
         -0.22 * think,
       )
@@ -1324,7 +1436,8 @@ export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
 
       const gone = -PAWN_STEP * (second ? 1 - step : step)
       move(PAWNS[SEAT_PAWN[slotIndex]], gone * yawCos, lift, -gone * yawSin)
-      rollDice(u)
+      // The dice belong to whoever's turn it is.
+      if (role < 0 || (u >= 0 && u < BOARD_TURN)) rollDice(u)
     },
   }
 
@@ -1365,19 +1478,28 @@ export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
       bones!.shinR.rotation.x = 0
     },
     pose(t, d, _edge, w) {
+      // Of two the second one reacts a little later, and they turn to each other to laugh.
+      const lag = role === 1 ? 0.35 : 0
+      const u = t - lag
       const first = d * 0.36
       const last = d * 0.8
-      const clap = bump(t, first - 0.8, first - 0.4, first + 0.6, first + 1)
-        + bump(t, last - 0.8, last - 0.4, last + 0.5, last + 0.9)
+      const clap = bump(u, first - 0.8, first - 0.4, first + 0.6, first + 1)
+        + bump(u, last - 0.8, last - 0.4, last + 0.5, last + 0.9)
       const joke = d * 0.56
-      const laugh = bump(t, joke - 0.5, joke - 0.2, joke + 0.6, joke + 1)
-      const drift = sin(t * 0.62)
+      const laugh = bump(u, joke - 0.5, joke - 0.2, joke + 0.6, joke + 1)
+      const mate = role < 0 ? 0 : bump(t, joke + 0.1, joke + 0.5, joke + 1.3, joke + 1.7)
+      const drift = sin(t * 0.62 + lag * 5)
       bend(w, -0.06 - 0.08 * laugh + 0.05 * clap + 0.025 * laugh * sin(t * 17), 0.04 * drift, 0.03 * drift)
-      look(w, -0.2 - 0.1 * laugh, 0.14 * sin(t * 0.5), 0.07 * drift)
+      look(
+        w,
+        -0.2 - 0.1 * laugh + 0.14 * mate,
+        0.14 * sin(t * 0.5 + lag * 3) * (1 - mate) + clamp(mateTurn, -0.9, 0.9) * mate,
+        0.07 * drift,
+      )
       // Hands on the thighs, clear of a skirt.
       reachActor(right, v1.set(0.33, 1.43, 0.47), w)
       reachActor(left, v1.set(-0.33, 1.43, 0.47), w)
-      const apart = 0.17 + 0.16 * abs(sin(t * 12))
+      const apart = 0.17 + 0.16 * abs(sin(u * 12))
       reachBody(right, v3.set(apart, 0.62, 0.6), clap * w)
       reachBody(left, v3.set(-apart, 0.62, 0.6), clap * w)
       // Idle feet tip outwards by turns.
@@ -1400,31 +1522,39 @@ export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
       bones!.shinR.rotation.x = HALF_PI + 0.35
     },
     pose(t, d, edge, w) {
-      // Take the glass, raise it to the room, then two sips with a swirl in between.
+      // Take the glass, raise it to the room or to each other, then two sips with a swirl in between.
+      // Two people do not sip at the same time, and turn to each other between the sips.
+      const lag = role === 1 ? 0.7 : 0
       const fetch = bump(edge, 0, 0.7, 0.9, 1.5)
       const on = ramp(edge, 0.85, 1.4)
-      const toast = bump(t, 1.7, 2.1, 2.5, 2.9)
-      const first = d * 0.36
-      const last = d * 0.68
+      const toast = role < 0 ? bump(t, 1.7, 2.1, 2.5, 2.9) : bump(t, 1.7, 2.1, 2.9, 3.3)
+      const first = d * 0.36 + lag
+      const last = d * 0.68 + lag
       const sip = bump(t, first - 1, first - 0.4, first + 0.4, first + 1)
         + bump(t, last - 1, last - 0.4, last + 0.6, last + 1.1)
-      const sway = sin(t * 1.25)
+      const chat = role < 0 ? 0 : bump(t, d * 0.5 - 0.6, d * 0.5 - 0.2, d * 0.5 + 0.7, d * 0.5 + 1.1) * (1 - sip)
+      const mate = max(toast, chat)
+      const sway = sin(t * 1.25 + lag * 2)
       const far = slotIndex === 0
       bend(
         w,
         (far ? 0.2 : 0.3) * fetch + (0.05 - 0.12 * sip) * (1 - fetch),
-        (far ? 0.38 : 0.2) * fetch + 0.05 * sway * on,
+        (far ? 0.38 : 0.2) * fetch + (0.05 * sway + (0.3 * toast + 0.15 * chat) * mateTurn) * on,
         (far ? 0.34 : 0) * fetch + 0.035 * sway * on,
       )
       look(
         w,
         0.14 * fetch + (0.04 - 0.22 * sip) * on,
-        -0.3 * fetch + (0.24 * sin(t * 0.8) * (1 - sip) - 0.16 * sip) * on,
+        -0.3 * fetch
+          + (role < 0
+            ? 0.24 * sin(t * 0.8) * (1 - sip) - 0.16 * sip
+            : 0.24 * sin(t * 0.8) * (1 - sip) * (1 - mate) - 0.16 * sip + 0.65 * mateTurn * mate) * on,
         0.06 * sway * on,
       )
       const glass = props[GLASSES[slotIndex]]
       reach(left, GLASS_X[slotIndex], 2.03, 0.08, ramp(edge, 0.05, 0.7), GRIP)
-      v3.set(-0.42 + 0.02 * toast + 0.2 * sip, 0.62 + 0.3 * toast + 0.45 * sip, 0.66 + 0.06 * toast + 0.04 * sip)
+      // The glass is in the left hand, which the second person has to hold across towards the first.
+      v3.set(-0.42 + (role === 1 ? 0.2 : 0.02) * toast + 0.2 * sip, 0.62 + 0.3 * toast + 0.45 * sip, 0.66 + 0.06 * toast + 0.04 * sip)
       reachBody(left, v3, on, GRIP)
       reach(right, place.x - 0.58, 2.06, 0.25, w * (1 - 0.6 * fetch))
       // Level, with a small swirl, and tipped to the mouth for a sip.
@@ -1603,12 +1733,23 @@ export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
     const n = max(1, round(room / CUE_SEC))
     const len = room / n
     const i = clamp(floor((t - CUE_FROM) / len), 0, n - 1)
-    cueKind = (i + floor(pick * 7919)) % CUE_COUNT
+    // Two people on a sofa are half the list apart.
+    cueKind = (i + floor(pick * 7919) + (role === 1 ? 3 : 0)) % CUE_COUNT
     cueTime = t - CUE_FROM - i * len
   }
 
   function onCue(kind: number): number {
     return cueKind === kind ? bump(cueTime, 0.2, 0.7, 1.7, 2.3) : 0
+  }
+
+  // Sideways spread of a raised arm, less with someone in the next seat.
+  function elbowRoom(spread: number): number {
+    return role < 0 ? spread : spread * 0.35
+  }
+
+  // Turns from a bearing towards the other person.
+  function toMate(bearing: number, share: number): number {
+    return role < 0 ? bearing : bearing + (mateTurn - bearing) * share
   }
 
   // On the thighs, or on the sides of the pillow.
@@ -1660,7 +1801,7 @@ export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
     const breath = sin(t * 1.3)
     face(
       w,
-      0.16 * sin(t * 0.55) * (1 - doze) + 0.75 * glance * sin(cueTime * 2.4),
+      0.16 * sin(t * 0.55) * (1 - doze) + glance * (role < 0 ? 0.75 * sin(cueTime * 2.4) : mateTurn),
       0.03 * breath - 0.2 * stretch - 0.24 * yawn - 0.16 * sink + 0.42 * doze,
       lean + 0.012 * breath + 0.1 * pat + 0.04 * stretch,
       0.05 * sin(t * 0.4) + 0.12 * doze,
@@ -1669,8 +1810,8 @@ export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
     restHand(right, beat, w)
     restHand(left, 0.09 * pat - beat, w)
     coverMouth(1, w * yawn)
-    raise(right, 2.7 + 0.08 * sin(t * 9), 0.2, w * stretch)
-    raise(left, 2.7 + 0.08 * sin(t * 9 + 1), 0.2, w * max(stretch, 0.75 * yawn))
+    raise(right, 2.7 + 0.08 * sin(t * 9), elbowRoom(0.2), w * stretch)
+    raise(left, 2.7 + 0.08 * sin(t * 9 + 1), elbowRoom(0.2), w * max(stretch, 0.75 * yawn))
     liftLeg(bones!.legR, 0.05 * (0.5 + 0.5 * sin(t * 1.6)) * w)
   }
 
@@ -1686,7 +1827,7 @@ export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
     const calm = 1 - max(laugh, tense, clap, yawn, cheer, kick)
     face(
       w,
-      deviceTurn + 0.04 * sin(t * 0.7),
+      toMate(deviceTurn + 0.04 * sin(t * 0.7), 0.8 * laugh),
       deviceNod + 0.02 * sin(t * 1.3) - 0.2 * laugh - 0.28 * yawn - 0.06 * cheer + 0.05 * tense * sin(cueTime * 5),
       lean + 0.04 * laugh * sin(t * 17) + 0.42 * tense + 0.12 * clap + 0.2 * cheer + 0.06 * kick,
       0.05 * sin(t * 0.45) * calm + 0.09 * laugh * sin(t * 8.5) + 0.07 * kick * sin(t * 6),
@@ -1698,7 +1839,7 @@ export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
     reachActor(left, v1.set(-0.4, 1.46, 0.62), w * tense)
     clapHands(t, w * max(clap, 0.8 * kick))
     coverMouth(deviceTurn, w * yawn)
-    raise(deviceTurn < 0 ? left : right, 2.4 + 0.35 * sin(cueTime * 11), 0.18, w * cheer)
+    raise(deviceTurn < 0 ? left : right, 2.4 + 0.35 * sin(cueTime * 11), elbowRoom(0.18), w * cheer)
     const swing = sin(t * 9)
     liftLeg(bones!.legL, (0.17 * max(0, swing) * kick + 0.05 * laugh * abs(sin(t * 8.5))) * w)
     liftLeg(bones!.legR, (0.17 * max(0, -swing) * kick + 0.04 * calm * (0.5 + 0.5 * sin(t * 1.7))) * w)
@@ -1717,7 +1858,7 @@ export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
     const phrase = sin(beat * HALF_PI)
     face(
       w,
-      deviceTurn * (0.18 + 0.72 * peek) + 0.1 * phrase * (1 - peek),
+      toMate(deviceTurn * (0.18 + 0.72 * peek) + 0.1 * phrase * (1 - peek), 0.8 * onCue(5)),
       (0.045 + 0.065 * pulse) * (1 - 0.8 * savour) - 0.3 * savour + deviceNod * peek,
       lean + 0.01 * pulse + 0.1 * drum + 0.08 * conduct,
       0.07 * phrase + 0.09 * phrase * sway,
@@ -1727,10 +1868,11 @@ export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
     restHand(left, 0.13 * drum * max(0, -pulse), w)
     // The armchair has an armrest within reach of the fingers.
     if (useId === PILLOW_SOFA) reach(right, 0.72, 1.48 + 1.4 * tap, 0.17, w * (1 - drum))
-    raise(right, 1.55 + 0.3 * cos(beat * PI), 0.12 + 0.3 * sin(beat * PI), w * conduct)
+    raise(right, 1.55 + 0.3 * cos(beat * PI), elbowRoom(0.12 + 0.3 * sin(beat * PI)), w * conduct)
     liftLeg(bones!.legR, 0.09 * max(0, pulse) * w)
     liftLeg(bones!.legL, 0.09 * max(0, -pulse) * sway * w)
-    if (companion) playNotes(t, d, speakers[0].x, speakers[0].y, speakers[0].z, 0.3, speakers[1])
+    // One set of notes is enough for two.
+    if (companion && role !== 1) playNotes(t, d, speakers[0].x, speakers[0].y, speakers[0].z, 0.3, speakers[1])
   }
 
   // A kick on every whole beat that dies away before the next.
@@ -1790,6 +1932,59 @@ export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
     },
   }
 
+  // Two people talk in turns: one gestures while the other nods, or laughs at every third remark.
+  function converse(t: number, d: number, w: number, lean: number): void {
+    const turns = max(2, round(d / TALK_SEC))
+    const len = d / turns
+    const i = clamp(floor(t / len), 0, turns - 1)
+    const u = t - i * len
+    const kind = (i + floor(pick * 7919)) % TALK_KINDS
+    const on = bump(u, 0.15, 0.6, len - 0.6, len - 0.1)
+    const speaks = i % 2 === role
+    const say = speaks ? on : 0
+    const laugh = !speaks && kind === 2 ? on : 0
+    const nod = !speaks && kind !== 2 ? on : 0
+    face(
+      w,
+      // The speaker looks away now and then.
+      mateTurn + 0.16 * sin(u * 1.9) * say,
+      0.02 * sin(t * 1.3) + 0.05 * say * sin(u * 5.2) + 0.08 * nod * (1 - cos(u * 6.5)) - 0.14 * laugh,
+      lean + 0.012 * sin(t * 1.4) + 0.06 * say + 0.03 * laugh * sin(t * 17),
+      0.04 * sin(t * 0.5) + 0.07 * say * sin(u * 2.3) + 0.06 * laugh * sin(t * 8.5),
+    )
+    // The hand away from the other person does most of the talking.
+    const arm = mateTurn > 0.2 ? left : right
+    restHand(right, 0, w)
+    restHand(left, 0, w)
+    restHand(arm, 0.14 * abs(sin(u * 6)), w * laugh)
+    if (say <= 0) return
+    if (kind === 0) {
+      // An open palm that goes up and down with the words.
+      reachBody(arm, v3.set(arm.side * 0.32, 0.84 + 0.07 * sin(u * 5.2), 0.65), w * say)
+    } else if (kind === 1) {
+      // Both hands show the size of something.
+      const apart = 0.32 + 0.1 * sin(u * 4.2)
+      reachBody(right, v3.set(apart, 0.8, 0.62), w * say)
+      reachBody(left, v3.set(-apart, 0.8, 0.62), w * say)
+    } else {
+      // Small circles drawn in the air.
+      reachBody(arm, v3.set(arm.side * (0.34 + 0.08 * sin(u * 4.6)), 1.04 + 0.08 * cos(u * 4.6), 0.6), w * say)
+    }
+  }
+
+  const sofaTalk: Action = {
+    legs: lounge.legs,
+    pose(t, d, _edge, w) {
+      converse(t, d, w, SOFAS[useId][slotIndex].lean)
+    },
+  }
+
+  const tableTalk: Action = {
+    pose(t, d, _edge, w) {
+      converse(t, d, w, TABLE_LEAN)
+    },
+  }
+
   // Companion-local coordinates to actor space at the use spot.
   function fromDevice(setting: UseSetting, x: number, y: number, z: number, into: T.Vector3): T.Vector3 {
     const { wx, wz, yaw } = setting.companion!
@@ -1801,7 +1996,7 @@ export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
   }
 
   function placeCompanion(setting: UseSetting): void {
-    companion = setting.companion
+    companion = talking ? null : setting.companion
     pastime = 'rest'
     lostAt = Infinity
     if (!companion) return
@@ -2174,6 +2369,8 @@ export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
     left = { bone: next.left, side: -1, rest: new T.Vector3(-0.65, 0.861, 0) }
     right = { bone: next.right, side: 1, rest: new T.Vector3(0.65, 0.861, 0) }
 
+    if (talkOnly) return
+
     for (const spec of PROPS) props[spec.key] = buildProp(spec, next[spec.hang])
     // Lies along the arm, as BRUSH_TIP assumes.
     props.brush.holdTurn.setFromUnitVectors(
@@ -2206,8 +2403,15 @@ export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
   function begin(id: string, slot: number, nextPlay: FurniturePlay, setting: UseSetting): void {
     if (disposed) return
     end()
-    const spec = setting.meal ? diningUse(id) : furnitureUse(id)
+    const together = setting.pair
+    talking = together !== null && together.talk
+    if (talkOnly && !talking) throw new Error(`This stage only holds talks, not ${id}`)
+    // At a dining table two people may also sit without a meal.
+    const dining = setting.meal !== null || (talking && Object.hasOwn(DINING, id))
+    const spec = dining ? diningUse(id) : furnitureUse(id)
     if (!spec || !spec.slots[slot]) throw new Error(`No use spot ${slot} on furniture ${id}`)
+    const mate = together ? spec.slots[together.mateSlot] : null
+    if (together && !mate) throw new Error(`No use spot ${together.mateSlot} on furniture ${id}`)
     play = nextPlay
     useId = id
     slotIndex = slot
@@ -2220,7 +2424,13 @@ export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
     lastT = 0
     pick = clamp(setting.pick, 0, 0.9999)
     meal = setting.meal
-    seat = meal ? DINING[id].seats[slot].chair : Object.hasOwn(SEATS, id) ? SEATS[id][slot] : null
+    role = together ? together.role : -1
+    mateTurn = 0
+    if (mate) {
+      toActor(mate.x, place.y, mate.z, v1)
+      mateTurn = clamp(atan2(v1.x, v1.z), -BODY_TURN - HEAD_TURN, BODY_TURN + HEAD_TURN)
+    }
+    seat = dining ? DINING[id].seats[slot].chair : Object.hasOwn(SEATS, id) ? SEATS[id][slot] : null
     placeCompanion(setting)
     play.castParts(false)
     companion?.play.castParts(false)
@@ -2251,7 +2461,9 @@ export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
     const t = clamp(frame.elapsed, 0, frame.duration)
     const edge = max(0, min(t, d - t))
     lastT = t
-    const action = meal ? dine : ACTIONS[useId]
+    const action = meal ? dine
+      : !talking ? ACTIONS[useId]
+        : Object.hasOwn(SOFAS, useId) ? sofaTalk : tableTalk
     if (action.legs) fitLegs(action.legs, t, d)
     action.pose(t, d, edge, ramp(edge, 0, 0.7), frame)
   }

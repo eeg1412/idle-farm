@@ -3,6 +3,8 @@ import { Kit, release, variant } from '../bricks'
 import { bootCenter, bootDepth, mould, sides, type Moulding } from '../figures/parts'
 import robotFemale from '../figures/robot-female'
 import robotMale from '../figures/robot-male'
+import { seatedKneeY } from '../figures/manor-owner'
+import { seatFigure } from '../figures/seated'
 import { needsRainwear } from '../weather'
 import {
   cellSize,
@@ -10,10 +12,14 @@ import {
   createInteriorBrickMaterial,
   worldToCell,
 } from './materials'
+import type { FurniturePlay } from './furniture'
+import type { OwnerTask, SharedUse, SharedUsePlan } from './owner-actor'
+import { createOwnerUseStage, diningUse, furnitureUse, type UseSlot, type UseSpec } from './owner-use'
 import type { RoomLighting } from './room-lamps'
 import {
   createInteriorNavigator,
   type InteriorNavigator,
+  type NavCell,
   type NavPoint,
   type RobotTarget,
 } from './robot-nav'
@@ -26,7 +32,7 @@ import {
 } from './robot-motion'
 import { CHORE_SPECS, type RobotActionId, type RobotErrandAct } from './robot-interactions'
 import { furnitureById, type HouseLayoutDef } from '../../game/house-catalog.ts'
-import { furnitureSpan, roomAtCell, type HouseInterior } from '../../game/house-interior.ts'
+import { furnitureSpan, roomAtCell, type HouseInterior, type PlacedFurniture } from '../../game/house-interior.ts'
 import type { InteriorEditPreview } from './scene'
 
 export type { RobotErrandAct }
@@ -51,6 +57,10 @@ export type HouseRobotOptions = {
   gender: RobotGender
   lighting?: RoomLighting
   seed?: number
+  // Movable parts of a placed piece, or null when it is not mounted.
+  furniturePlay?: (uid: number) => FurniturePlay | null
+  // Parts of a piece have just left or rejoined the shadow maps, or its seat has moved.
+  onFurnitureShadow?: () => void
 }
 
 export type RobotUpdateResult = {
@@ -67,7 +77,7 @@ export type RobotPeerContext = {
   readonly zone: 'indoor' | 'outdoor'
   readonly cell: { readonly x: number; readonly z: number } | null
   readonly occupiedFurnitureUids: readonly number[]
-  // Cells the owner is about to walk through, from the current one on. Empty when not walking.
+  // Cells the person is about to walk through, from the current one on. Empty when not walking.
   readonly pathAhead: readonly { readonly x: number; readonly z: number }[]
   readonly busyWithWelcomeOrSocial: boolean
 }
@@ -86,6 +96,10 @@ export type RobotActorState = {
   readonly freeForSocial: boolean
   readonly layoutHidden: boolean
   readonly yielding: boolean
+  // Sitting down to talk with someone. Never 'leaving' or 'gone'.
+  readonly task: OwnerTask
+  // The piece the robot sits on or is heading for.
+  readonly claimedFurnitureUids: readonly number[]
 }
 
 export type RobotErrand = {
@@ -112,7 +126,8 @@ export type HouseRobotController = {
     dt: number,
     timeSec: number,
     rain: number,
-    peer?: RobotPeerContext | null,
+    // Everyone the robot makes room for. A person keeps the same place in the list.
+    peers: readonly RobotPeerContext[],
     skipDoorEval?: boolean,
   ) => RobotUpdateResult
   getHeadWorldPosition: (out: T.Vector3) => T.Vector3
@@ -129,6 +144,11 @@ export type HouseRobotController = {
   startSocialChat: (lookWx: number, lookWz: number, durationSec: number) => void
   cancelSocial: () => void
   getSocialState: () => RobotSocialState
+  // The same as for the manor owner, for sitting down to talk only.
+  planShared: (uid: number, slot: number, taken: readonly NavCell[], talk?: boolean) => SharedUsePlan | null
+  goToShared: (plan: SharedUsePlan, shared: SharedUse, role: 0 | 1) => boolean
+  startShared: () => void
+  cancelTask: () => void
   startErrand: (errand: RobotErrand) => boolean
   cancelErrand: () => void
   getErrand: () => { readonly key: string; readonly phase: RobotErrandPhase; readonly progress: number }
@@ -154,11 +174,37 @@ type RobotState =
   | 'SOCIAL_APPROACH'
   | 'SOCIAL_ARRIVED'
   | 'SOCIAL_CHAT'
+  | 'TASK_GO'
+  | 'TASK_WAIT'
+  | 'USE_ENTER'
+  | 'USE'
+  | 'USE_EXIT'
 
 type StepResult = 'blocked' | 'moving' | 'arrived'
 
+type SeatPlan = {
+  readonly uid: number
+  readonly id: string
+  readonly x: number
+  readonly z: number
+  readonly turn: number
+  readonly spec: UseSpec
+  readonly slotIndex: number
+  readonly slot: UseSlot
+  // The seat lies on the furniture's own cells.
+  readonly onFurniture: boolean
+  readonly approachCell: NavCell
+  readonly approach: NavPoint
+  readonly approachFaceYaw: number
+  readonly useWx: number
+  readonly useWz: number
+  readonly useYaw: number
+}
+
 type RobotRig = {
   mesh: T.SkinnedMesh
+  seatedMesh: T.SkinnedMesh
+  fadeWarmupMesh: T.SkinnedMesh
   geometry: T.BufferGeometry
   skeleton: T.Skeleton
   hips: T.Bone
@@ -168,6 +214,8 @@ type RobotRig = {
   right: T.Bone
   legL: T.Bone
   legR: T.Bone
+  shinL: T.Bone
+  shinR: T.Bone
   raincoat: T.Mesh
   hood: T.Mesh
   motion: RobotMotionController
@@ -217,6 +265,11 @@ const ERRAND_RETRY_SEC = 1.5
 const POSE_FADE_SEC = 0.35
 const ARM_FADE_SEC = 0.2
 const LOOK_FADE_SEC = 0.3
+// Getting on and off a seat, as for the manor owner.
+const USE_TRANSITION_SEC = 0.90
+const USE_FOOT_RADIUS = 0.35
+const USE_CLEARANCE = 1.2
+const SEAT_SHADOW_SEC = 0.1
 const EMPTY_DOOR_MAP = new Map<string, number>()
 
 const RAIN_NAVY = 0x21385a
@@ -355,6 +408,24 @@ function stepLeg(leg: T.Bone, phase: number, walk: number, hipY: number): void {
   leg.position.y = HIP_HEIGHT * Math.cos(tilt) + edge * Math.sin(tilt) + lift - hipY
 }
 
+// Joint offsets of the figure, with the hips and legs straight.
+function restJoints(b: Omit<RobotRig, 'mesh' | 'seatedMesh' | 'fadeWarmupMesh' | 'geometry' | 'skeleton' | 'raincoat' | 'hood' | 'motion' | 'phase'>): void {
+  b.hips.position.set(0, HIP_HEIGHT, 0)
+  b.hips.rotation.set(0, 0, 0)
+  b.body.position.set(0, 0, 0)
+  b.head.position.set(0, 1.095, 0)
+  b.left.position.set(-0.65, 0.861, 0)
+  b.right.position.set(0.65, 0.861, 0)
+  b.legL.position.set(-0.25, 0, 0)
+  b.legL.rotation.set(0, 0, 0)
+  b.legR.position.set(0.25, 0, 0)
+  b.legR.rotation.set(0, 0, 0)
+  b.shinL.position.set(0, seatedKneeY - HIP_HEIGHT, 0)
+  b.shinL.rotation.set(0, 0, 0)
+  b.shinR.position.set(0, seatedKneeY - HIP_HEIGHT, 0)
+  b.shinR.rotation.set(0, 0, 0)
+}
+
 function createRobotContactShadowTexture(): T.DataTexture {
   const size = 48
   const data = new Uint8Array(size * size * 4)
@@ -425,7 +496,12 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
   root.add(actorGroup)
 
   const vertexMat = createInteriorBrickMaterial(layout.width, layout.depth, 0.24, lighting, true)
+  const fadeMat = createInteriorBrickMaterial(layout.width, layout.depth, 0.24, lighting, true)
+  fadeMat.transparent = true
+  fadeMat.depthWrite = true
+  fadeMat.opacity = 1
   const propMat = createInteriorBrickMaterial(layout.width, layout.depth, 0.24, lighting, false)
+  const useStage = createOwnerUseStage(propMat, true)
   const rainGeo = buildRainGearGeometry('rain')
   const hoodGeo = buildRainGearGeometry('hood')
 
@@ -527,7 +603,16 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
   let lastMoveDx = 0
   let lastMoveDz = 0
 
-  // Stepping aside for the manor owner.
+  // People in the house. A guard is someone indoors to keep clear of, at the same place as in `peers`.
+  let peers: readonly RobotPeerContext[] = []
+  const guards: (RobotPeerContext | null)[] = []
+  // Who stopped the last step.
+  let blockedBy: RobotPeerContext | null = null
+  const peerCells: NavCell[] = []
+
+  // Stepping aside for someone.
+  // Whom the robot is making room for, until it is done.
+  let yieldPeer = -1
   let yieldCell: { x: number; z: number } | null = null
   let yieldPending = false
   let yieldElapsed = 0
@@ -535,7 +620,7 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
   let yieldReplanTimer = 0
   let yieldCooldown = 0
   let yieldSearchTimer = 0
-  let parallelTimer = 0
+  const parallelTimers: number[] = []
   let resumeTarget: RobotTarget | null = null
 
   // Errand. `dock` is the cell centre the robot left for a spot of its own, until it is back on the grid.
@@ -551,6 +636,23 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
     phase: 'none',
     progress: 0,
   }
+
+  // Sitting down to talk with someone.
+  let task: OwnerTask = 'none'
+  let shared: SharedUse | null = null
+  let sharedRole: 0 | 1 = 0
+  let seatPlan: SeatPlan | null = null
+  // On the seat in the seated pose.
+  let seated = false
+  let useTimer = 0
+  let fadeAlpha = 1
+  let exitResolved = false
+  let exitX = 0
+  let exitZ = 0
+  let exitYaw = 0
+  let seatShadowStale = false
+  let seatShadowAt = -Infinity
+  const useFrame = { elapsed: 0, duration: 0, distance: 0, timeSec: 0 }
 
   // Errand pose, faded separately so that it can be left at any moment.
   let poseAct: RobotErrandAct | null = null
@@ -589,6 +691,8 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
     freeForSocial: boolean
     layoutHidden: boolean
     yielding: boolean
+    task: OwnerTask
+    claimedFurnitureUids: number[]
   } = {
     wx: posX,
     wz: posZ,
@@ -601,6 +705,8 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
     freeForSocial: false,
     layoutHidden: false,
     yielding: false,
+    task: 'none',
+    claimedFurnitureUids: [],
   }
 
   function applyRainwearVisual(): void {
@@ -616,7 +722,11 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
     rig.motion.dispose()
     rig.raincoat.removeFromParent()
     rig.hood.removeFromParent()
+    rig.fadeWarmupMesh.removeFromParent()
+    rig.seatedMesh.removeFromParent()
     rig.mesh.removeFromParent()
+    rig.hips.removeFromParent()
+    rig.seatedMesh.geometry.dispose()
     rig.geometry.dispose()
     rig.skeleton.dispose()
     rig = null
@@ -630,27 +740,43 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
     const mesh = new T.SkinnedMesh(geometry, vertexMat)
     mesh.name = isFemale ? 'house-robot-female' : 'house-robot-male'
 
-    const joints = Array.from({ length: 6 }, () => new T.Bone())
-    const [body, head, left, right, legL, legR] = joints
+    const joints = Array.from({ length: 8 }, () => new T.Bone())
+    const [body, head, left, right, legL, legR, shinL, shinR] = joints
     const hips = new T.Bone()
-    hips.position.y = HIP_HEIGHT
     hips.add(body, legL, legR)
     body.add(head, left, right)
-    head.position.set(0, 1.095, 0)
-    left.position.set(-0.65, 0.861, 0)
-    right.position.set(0.65, 0.861, 0)
-    legL.position.x = -0.25
-    legR.position.x = 0.25
+    legL.add(shinL)
+    legR.add(shinR)
+    restJoints({ hips, body, head, left, right, legL, legR, shinL, shinR })
 
-    mesh.add(hips)
-    mesh.updateMatrixWorld(true)
+    // Both meshes share these bones, so the bones sit beside them: a hidden mesh would hide its children.
+    hips.updateMatrixWorld(true)
     const skeleton = new T.Skeleton(joints)
     mesh.bind(skeleton)
     mesh.boundingSphere = new T.Sphere(new T.Vector3(0, 1.65, 0), 2.5)
     mesh.castShadow = false
     mesh.receiveShadow = true
     mesh.raycast = noPick
-    actorGroup.add(mesh)
+
+    const seatedMesh = new T.SkinnedMesh(bake(seatFigure(parts), true), vertexMat)
+    seatedMesh.name = `${mesh.name}-seated`
+    seatedMesh.bind(skeleton, mesh.bindMatrix)
+    seatedMesh.boundingSphere = mesh.boundingSphere.clone()
+    seatedMesh.visible = false
+    seatedMesh.castShadow = false
+    seatedMesh.receiveShadow = true
+    seatedMesh.raycast = noPick
+
+    // Never shown. Has the see-through shader compiled along with the rest of the scene.
+    const fadeWarmupMesh = new T.SkinnedMesh(geometry, fadeMat)
+    fadeWarmupMesh.name = `${mesh.name}-fade-warmup`
+    fadeWarmupMesh.bind(skeleton, mesh.bindMatrix)
+    fadeWarmupMesh.visible = false
+    fadeWarmupMesh.castShadow = false
+    fadeWarmupMesh.receiveShadow = false
+    fadeWarmupMesh.raycast = noPick
+
+    actorGroup.add(mesh, seatedMesh, fadeWarmupMesh, hips)
 
     const raincoat = new T.Mesh(rainGeo, vertexMat)
     raincoat.name = 'house-robot-rain'
@@ -674,6 +800,8 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
 
     rig = {
       mesh,
+      seatedMesh,
+      fadeWarmupMesh,
       geometry,
       skeleton,
       hips,
@@ -683,16 +811,20 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
       right,
       legL,
       legR,
+      shinL,
+      shinR,
       raincoat,
       hood,
       motion,
       phase,
     }
     body.add(carryAnchor)
+    useStage.attach({ root: actorGroup, hips, body, head, left, right, legL, legR, shinL, shinR })
     applyRainwearVisual()
   }
 
   function currentNavPoint(): NavPoint {
+    if (seated && seatPlan) return seatPlan.approach
     if (dock) return { wx: posX, wz: posZ, y: 0, zone: 'indoor', cell: dock.cell }
     if (nav.isOutdoor(posX, posZ)) {
       return {
@@ -716,6 +848,7 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
   }
 
   function enterIdle(minSec = 1.8, maxSec = 3.8): void {
+    dropTask()
     state = 'IDLE'
     idleTimer = 0
     idleDuration = minSec + rng() * Math.max(0, maxSec - minSec)
@@ -823,14 +956,13 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
     }
   }
 
-  // Walks towards a point, but never closer to `guard` than MIN_SEPARATION.
+  // Walks towards a point, but never closer to anyone than MIN_SEPARATION.
   // With `faceYaw` the robot sidles or steps back instead of turning to where it goes.
   function stepTo(
     wx: number,
     wz: number,
     dt: number,
     speed: number,
-    guard: RobotPeerContext | null,
     faceYaw: number | null,
   ): StepResult {
     const dx = wx - posX
@@ -841,10 +973,12 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
     const nextX = reached ? wx : posX + (dx / dist) * step
     const nextZ = reached ? wz : posZ + (dz / dist) * step
 
-    if (guard) {
+    for (const guard of guards) {
+      if (!guard) continue
       const curDist = Math.hypot(guard.wx - posX, guard.wz - posZ)
       const nextDist = Math.hypot(guard.wx - nextX, guard.wz - nextZ)
       if (nextDist < MIN_SEPARATION && nextDist < curDist - 1e-4) {
+        blockedBy = guard
         walkAmount = Math.max(0, walkAmount - dt * 7.5)
         return 'blocked'
       }
@@ -863,20 +997,41 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
     return reached ? 'arrived' : 'moving'
   }
 
-  function followPath(dt: number, guard: RobotPeerContext | null): StepResult {
+  function followPath(dt: number): StepResult {
     if (pathIndex >= path.length) return 'arrived'
     const wp = path[pathIndex]
     const onSteps = nav.isOnEntranceSteps(posX, posZ) || nav.isOnEntranceSteps(wp.wx, wp.wz)
-    const result = stepTo(wp.wx, wp.wz, dt, onSteps ? STEP_SPEED : WALK_SPEED, guard, null)
+    const result = stepTo(wp.wx, wp.wz, dt, onSteps ? STEP_SPEED : WALK_SPEED, null)
     if (result !== 'arrived') return result
     pathIndex++
     leaveDock()
     return pathIndex >= path.length ? 'arrived' : 'moving'
   }
 
-  // Looks for a way round the owner, who is standing still. Keeps the present path if there is none.
-  function detourTo(goal: NavPoint, peer: RobotPeerContext): boolean {
-    const found = nav.findPath(currentNavPoint(), goal, peer.cell)
+  function hasActivePeer(): boolean {
+    for (const peer of peers) if (peer.active) return true
+    return false
+  }
+
+  // Where everyone is, for finding a way that leads through nobody. `except` is left out. Reuses one list.
+  function occupiedCells(except?: RobotPeerContext): readonly NavCell[] {
+    peerCells.length = 0
+    for (const peer of peers) {
+      if (peer.active && peer.cell && peer !== except) peerCells.push(peer.cell)
+    }
+    return peerCells
+  }
+
+  function isInUse(uid: number): boolean {
+    for (const peer of peers) {
+      if (peer.active && peer.occupiedFurnitureUids.includes(uid)) return true
+    }
+    return false
+  }
+
+  // Looks for a way round people who stand still. Keeps the present path if there is none.
+  function detourTo(goal: NavPoint): boolean {
+    const found = nav.findPath(currentNavPoint(), goal, occupiedCells())
     if (!found || found.length === 0) return false
     const oldPath = path
     const oldIndex = pathIndex
@@ -887,9 +1042,14 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
       const dz = wp.wz - posZ
       const dist = Math.hypot(dx, dz)
       const probe = dist > 1e-4 ? Math.min(dist, 0.35) / dist : 0
-      const probeDist = Math.hypot(peer.wx - posX - dx * probe, peer.wz - posZ - dz * probe)
-      const curDist = Math.hypot(peer.wx - posX, peer.wz - posZ)
-      if (probeDist >= MIN_SEPARATION || probeDist >= curDist + 0.02) return true
+      let clear = true
+      for (const guard of guards) {
+        if (!guard) continue
+        const probeDist = Math.hypot(guard.wx - posX - dx * probe, guard.wz - posZ - dz * probe)
+        const curDist = Math.hypot(guard.wx - posX, guard.wz - posZ)
+        if (probeDist < MIN_SEPARATION && probeDist < curDist + 0.02) clear = false
+      }
+      if (clear) return true
     }
     path = oldPath
     pathIndex = oldIndex
@@ -918,7 +1078,7 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
     return false
   }
 
-  // Whether the owner is about to walk through the robot. `moving` robots count only the cell they are in.
+  // Whether someone is about to walk through the robot. `moving` robots count only the cell they are in.
   function isInTheWay(peer: RobotPeerContext, cells: number, moving: boolean): boolean {
     const cx = dock?.cell ? dock.cell.x : Math.floor((posX + layout.width) / cellSize)
     const cz = dock?.cell ? dock.cell.z : Math.floor((posZ + layout.depth) / cellSize)
@@ -934,17 +1094,18 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
     return false
   }
 
-  function mustYield(peer: RobotPeerContext, dt: number): boolean {
+  function mustYield(peer: RobotPeerContext, index: number, dt: number): boolean {
     const toX = peer.wx - posX
     const toZ = peer.wz - posZ
     const dist = Math.hypot(toX, toZ)
     if (dist < YIELD_OVERLAP_DIST) return true
     if (yieldCooldown > 0 || !isWalking(peer)) {
-      parallelTimer = 0
+      parallelTimers[index] = 0
       return false
     }
     const speed =
       state === 'WALK' ||
+      state === 'TASK_GO' ||
       state === 'ERRAND_GO' ||
       state === 'ERRAND_DOCK' ||
       state === 'ERRAND_UNDOCK'
@@ -952,10 +1113,10 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
         : 0
     const moving = speed > 1e-4
     const closing = moving && (lastMoveDx * toX + lastMoveDz * toZ) / (speed * dist) > 0.25
-    // A robot that merely crosses the route is gone before the owner gets there.
+    // A robot that merely crosses the route is gone before anyone gets there.
     if (isInTheWay(peer, !moving || closing ? YIELD_ROUTE_CELLS : 1, moving)) return true
     if (!moving || dist >= YIELD_NEAR_DIST) {
-      parallelTimer = 0
+      parallelTimers[index] = 0
       return false
     }
     if (closing) return true
@@ -963,8 +1124,23 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
     const alongside =
       peerSpeed > 1e-4 &&
       (lastMoveDx * peer.moveDx + lastMoveDz * peer.moveDz) / (speed * peerSpeed) > 0.8
-    parallelTimer = alongside ? parallelTimer + dt : 0
-    return parallelTimer > YIELD_PARALLEL_SEC
+    parallelTimers[index] = alongside ? parallelTimers[index] + dt : 0
+    return parallelTimers[index] > YIELD_PARALLEL_SEC
+  }
+
+  // The nearest of those the robot has to make room for, or -1.
+  function findYieldPeer(dt: number): number {
+    let nearest = -1
+    let nearestDist = Infinity
+    for (let i = 0; i < guards.length; i++) {
+      const guard = guards[i]
+      if (!guard || !mustYield(guard, i, dt)) continue
+      const dist = Math.hypot(guard.wx - posX, guard.wz - posZ)
+      if (dist >= nearestDist) continue
+      nearest = i
+      nearestDist = dist
+    }
+    return nearest
   }
 
   function canYield(): boolean {
@@ -973,6 +1149,8 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
       state === 'IDLE' ||
       state === 'WALK' ||
       state === 'ACT' ||
+      state === 'TASK_GO' ||
+      state === 'TASK_WAIT' ||
       state === 'ERRAND_GO' ||
       state === 'ERRAND_DOCK' ||
       state === 'ERRAND_UNDOCK'
@@ -986,7 +1164,9 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
   function findYieldPath(peer: RobotPeerContext): NavPoint[] | null {
     const from = currentNavPoint()
     if (!from.cell || !peer.cell) return null
-    return nav.findYieldPath(from.cell, peer.pathAhead, peer.cell, peer.wx, peer.wz, MIN_SEPARATION)
+    return nav.findYieldPath(
+      from.cell, peer.pathAhead, peer.cell, peer.wx, peer.wz, MIN_SEPARATION, occupiedCells(peer),
+    )
   }
 
   function takeYieldPath(next: NavPoint[], peer: RobotPeerContext): void {
@@ -1009,13 +1189,15 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
   }
 
   // Chores and cooking put their tool away first and leave from there.
-  function beginYield(peer: RobotPeerContext): void {
+  function beginYield(index: number): void {
+    const peer = guards[index]!
     const next = findYieldPath(peer)
-    parallelTimer = 0
+    parallelTimers.fill(0)
     if (!next) {
       yieldSearchTimer = YIELD_SEARCH_SEC
       return
     }
+    yieldPeer = index
     if (state === 'ACT') {
       triggerEarlyActFadeOut()
       yieldPending = true
@@ -1028,37 +1210,53 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
 
   function startYield(next: NavPoint[], peer: RobotPeerContext): void {
     const target = state === 'WALK' ? currentTarget : null
+    const plan = seatPlan
+    const pairing = shared
+    endTask()
     enterIdle(0, 0)
     resumeTarget = target
+    // Still on the way to the seat.
+    if (plan && pairing) holdTask(plan, pairing)
     if (errand && errandReport.phase !== 'leaving') errandReport.phase = 'going'
     yieldElapsed = 0
     yieldStopTimer = 0
     takeYieldPath(next, peer)
   }
 
-  function finishYield(peer: RobotPeerContext | null): void {
+  // With `aware` the robot returns to what it was doing only where nobody is in the way.
+  function finishYield(aware: boolean): void {
     const target = resumeTarget
+    const plan = seatPlan
+    const pairing = shared
     yieldCell = null
     yieldCooldown = YIELD_COOLDOWN_SEC
-    parallelTimer = 0
+    parallelTimers.fill(0)
+    endTask()
     enterIdle(0.3, 0.7)
     errandRetryTimer = 0
+    if (plan && pairing) {
+      if (!setOffToSeat(plan, pairing)) pairing.broken = true
+      return
+    }
     if (errand || !target || !nav.isFurnitureTargetStillValid(target)) return
     const cell = target.point.cell
-    if (peer) {
-      if (target.furnitureUid !== undefined && peer.occupiedFurnitureUids.includes(target.furnitureUid)) return
-      if (cell && (isOnRoute(peer, cell.x, cell.z) || (cell.x === peer.cell?.x && cell.z === peer.cell.z))) return
+    if (aware) {
+      if (target.furnitureUid !== undefined && isInUse(target.furnitureUid)) return
+      for (const peer of peers) {
+        if (!peer.active || !cell) continue
+        if (isOnRoute(peer, cell.x, cell.z) || (cell.x === peer.cell?.x && cell.z === peer.cell.z)) return
+      }
     }
-    const found = nav.findPath(currentNavPoint(), target.point, peer?.cell)
+    const found = nav.findPath(currentNavPoint(), target.point, aware ? occupiedCells() : null)
     if (!found || found.length === 0) return
     currentTarget = target
     takePath(found)
     state = 'WALK'
   }
 
-  function updateYield(guard: RobotPeerContext | null, peer: RobotPeerContext | null, dt: number): void {
+  function updateYield(guard: RobotPeerContext | null, dt: number): void {
     if (!guard) {
-      finishYield(peer)
+      finishYield(true)
       return
     }
     yieldElapsed += dt
@@ -1068,7 +1266,7 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
     const stopped =
       yieldStopTimer > YIELD_STOP_SEC && (state === 'YIELD_HOLD' || dist >= MIN_SEPARATION)
     if (clear || stopped || yieldElapsed >= YIELD_MAX_SEC) {
-      finishYield(guard)
+      finishYield(true)
       return
     }
 
@@ -1077,7 +1275,7 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
     if (yieldReplanTimer <= 0 && (spoilt || blockTimer >= WALK_BLOCK_RETRY)) {
       const next = findYieldPath(guard)
       if (!next) {
-        finishYield(guard)
+        finishYield(true)
         yieldSearchTimer = YIELD_SEARCH_SEC
         return
       }
@@ -1085,7 +1283,7 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
     }
 
     if (state === 'YIELD_GO') {
-      const result = followPath(dt, guard)
+      const result = followPath(dt)
       blockTimer = result === 'blocked' ? blockTimer + dt : 0
       if (result === 'arrived') state = 'YIELD_HOLD'
     } else {
@@ -1123,11 +1321,12 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
     armHold = 0
   }
 
-  function routeErrand(peer: RobotPeerContext | null): boolean {
+  function routeErrand(): boolean {
     const start = currentNavPoint()
-    // With the owner in the only passage, walk up and wait.
+    const occupied = occupiedCells()
+    // With someone in the only passage, walk up and wait.
     const found =
-      (peer?.active && peer.cell && nav.findPath(start, errandGoal, peer.cell)) ||
+      (occupied.length > 0 && nav.findPath(start, errandGoal, occupied)) ||
       nav.findPath(start, errandGoal)
     if (!found || found.length === 0) return false
     takePath(found)
@@ -1144,7 +1343,7 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
       return
     }
     if (state === 'ERRAND_GO') {
-      const result = followPath(dt, guard)
+      const result = followPath(dt)
       if (result === 'arrived') {
         state = 'ERRAND_DOCK'
       } else if (result === 'moving') {
@@ -1153,7 +1352,7 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
         blockTimer += dt
         if (blockTimer >= WALK_BLOCK_LIMIT) {
           blockTimer = -WALK_BLOCK_RETRY
-          if (guard && !isWalking(guard)) detourTo(errandGoal, guard)
+          if (blockedBy && !isWalking(blockedBy)) detourTo(errandGoal)
         }
       }
     } else if (state === 'ERRAND_DOCK') {
@@ -1161,7 +1360,7 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
       const dist = Math.hypot(errand.standWx - posX, errand.standWz - posZ)
       if (dist > 0.02) {
         const faceYaw = dist > DOCK_FACE_DIST ? null : errand.faceYaw
-        stepTo(errand.standWx, errand.standWz, dt, DOCK_SPEED, guard, faceYaw)
+        stepTo(errand.standWx, errand.standWz, dt, DOCK_SPEED, faceYaw)
       } else {
         walkAmount = Math.max(0, walkAmount - dt * 6.0)
         turnTo(errand.faceYaw, dt)
@@ -1191,10 +1390,400 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
       const home = dock ?? errandGoal
       const dist = Math.hypot(home.wx - posX, home.wz - posZ)
       const faceYaw = dist > DOCK_FACE_DIST ? null : errand.faceYaw
-      if (stepTo(home.wx, home.wz, dt, DOCK_SPEED, guard, faceYaw) === 'arrived') {
+      if (stepTo(home.wx, home.wz, dt, DOCK_SPEED, faceYaw) === 'arrived') {
         dock = null
         endErrand('done')
         enterIdle(0.5, 1.0)
+      }
+    }
+  }
+
+  // --- Sitting down to talk ---
+
+  function isSitting(): boolean {
+    return state === 'USE_ENTER' || state === 'USE' || state === 'USE_EXIT'
+  }
+
+  function isFree(): boolean {
+    return (
+      !disposed &&
+      !layoutHidden &&
+      !talking &&
+      !nav.isOutdoor(posX, posZ) &&
+      !errand &&
+      !carrying &&
+      task === 'none' &&
+      (state === 'IDLE' || state === 'WALK')
+    )
+  }
+
+  function applyFade(alpha: number): void {
+    fadeAlpha = clamp(alpha, 0, 1)
+    const isSolid = fadeAlpha >= 0.999
+    const material = isSolid ? vertexMat : fadeMat
+    fadeMat.opacity = isSolid ? 1 : fadeAlpha
+    if (rig && rig.mesh.material !== material) {
+      rig.mesh.material = material
+      rig.seatedMesh.material = material
+    }
+    actorGroup.visible = fadeAlpha > 0.005
+  }
+
+  function redrawFurnitureShadow(): void {
+    seatShadowStale = false
+    seatShadowAt = lastTimeSec
+    opts.onFurnitureShadow?.()
+  }
+
+  // Slides the seat. Its shadow follows in steps, with a last one when it stops.
+  function settleSeat(amount: number): void {
+    if (useStage.settle(amount)) {
+      seatShadowStale = true
+      if (lastTimeSec - seatShadowAt >= SEAT_SHADOW_SEC) redrawFurnitureShadow()
+    } else if (seatShadowStale) {
+      redrawFurnitureShadow()
+    }
+  }
+
+  // Everything back to the way it is without a task. The robot stays where it is.
+  function endTask(): void {
+    if (isSitting()) {
+      useStage.end()
+      redrawFurnitureShadow()
+      if (rig) restJoints(rig)
+      applyFade(1)
+    }
+    task = 'none'
+    shared = null
+    seatPlan = null
+    seated = false
+    exitResolved = false
+  }
+
+  // Breaks off the task from any phase, on the feet and on a free cell, and lets the other one know.
+  // Must run while `state` still tells whether the robot is sitting.
+  function dropTask(): void {
+    if (task === 'none') return
+    if (shared) shared.broken = true
+    if (seatPlan && isSitting()) {
+      if (seated || fadeAlpha < 0.999) relocatePopTimer = RELOCATE_POP_DURATION
+      const cell = worldToCell(layout, posX, posZ)
+      if (seated || !nav.isCellWalkable(cell.x, cell.z)) {
+        resolveExit(seatPlan)
+        posX = exitX
+        posZ = exitZ
+        if (seated) yaw = exitYaw
+      }
+      posY = 0
+      walkAmount = 0
+    }
+    endTask()
+  }
+
+  function holdTask(plan: SeatPlan, pairing: SharedUse): void {
+    task = 'going'
+    seatPlan = plan
+    shared = pairing
+  }
+
+  function furnitureCenter(placed: PlacedFurniture): { wx: number; wz: number } {
+    const span = furnitureSpan(furnitureById[placed.id], placed.turn)
+    return {
+      wx: (placed.x + span.w / 2) * cellSize - layout.width,
+      wz: (placed.z + span.d / 2) * cellSize - layout.depth,
+    }
+  }
+
+  function isOnFootprint(placed: PlacedFurniture, x: number, z: number): boolean {
+    const { w, d } = furnitureSpan(furnitureById[placed.id], placed.turn)
+    return x >= placed.x && x < placed.x + w && z >= placed.z && z < placed.z + d
+  }
+
+  // Feet or seat on the floor beside the piece need every cell they touch free and in its room.
+  function isFootingClear(
+    placed: PlacedFurniture,
+    slot: UseSlot,
+    onFurniture: boolean,
+    wx: number,
+    wz: number,
+  ): boolean {
+    if (!slot.grounded || onFurniture) return true
+    const room = nav.getRoomIdAtCell(placed.x, placed.z)
+    const lo = worldToCell(layout, wx - USE_FOOT_RADIUS, wz - USE_FOOT_RADIUS)
+    const hi = worldToCell(layout, wx + USE_FOOT_RADIUS, wz + USE_FOOT_RADIUS)
+    for (let z = lo.z; z <= hi.z; z++) {
+      for (let x = lo.x; x <= hi.x; x++) {
+        const center = cellToWorld(layout, x, z)
+        const gapX = Math.max(0, Math.abs(wx - center.wx) - cellSize / 2)
+        const gapZ = Math.max(0, Math.abs(wz - center.wz) - cellSize / 2)
+        if (gapX * gapX + gapZ * gapZ >= USE_FOOT_RADIUS * USE_FOOT_RADIUS) continue
+        if (isOnFootprint(placed, x, z)) continue
+        if (!nav.isCellWalkable(x, z) || nav.getRoomIdAtCell(x, z) !== room) return false
+      }
+    }
+    return true
+  }
+
+  function isSeatIntact(plan: SeatPlan): boolean {
+    const placed = nav.getFurnitureByUid(plan.uid)
+    return (
+      placed !== undefined &&
+      placed.id === plan.id &&
+      placed.x === plan.x &&
+      placed.z === plan.z &&
+      (((placed.turn % 4) + 4) % 4) === plan.turn &&
+      nav.isCellWalkable(plan.approachCell.x, plan.approachCell.z) &&
+      isFootingClear(placed, plan.slot, plan.onFurniture, plan.useWx, plan.useWz)
+    )
+  }
+
+  function planShared(uid: number, slotIndex: number, taken: readonly NavCell[], talk = false): SeatPlan | null {
+    if (disposed || !talk || nav.isOutdoor(posX, posZ)) return null
+    const placed = nav.getFurnitureByUid(uid)
+    if (!placed || !Object.hasOwn(furnitureById, placed.id)) return null
+    const spec = diningUse(placed.id) ?? furnitureUse(placed.id)
+    const slot = spec?.slots[slotIndex]
+    if (!spec || !slot || !spec.seated || !opts.furniturePlay?.(uid)) return null
+    const room = nav.getRoomIdAtCell(placed.x, placed.z)
+    if (!room) return null
+
+    const turn = ((placed.turn % 4) + 4) % 4
+    const ry = turn * HALF_PI
+    const cs = Math.cos(ry)
+    const sn = Math.sin(ry)
+    const { wx: centerWx, wz: centerWz } = furnitureCenter(placed)
+    const useWx = centerWx + slot.x * cs + slot.z * sn
+    const useWz = centerWz - slot.x * sn + slot.z * cs
+    const useCell = worldToCell(layout, useWx, useWz)
+    const onFurniture = isOnFootprint(placed, useCell.x, useCell.z)
+    if (!isFootingClear(placed, slot, onFurniture, useWx, useWz)) return null
+
+    const { indoorCells } = nav.computeReachable(currentNavPoint())
+    const occupied = occupiedCells()
+    const isTaken = (cells: readonly NavCell[], x: number, z: number): boolean =>
+      cells.some((c) => c.x === x && c.z === z)
+    for (const from of slot.from) {
+      const cell = worldToCell(
+        layout,
+        centerWx + from.x * cs + from.z * sn,
+        centerWz - from.x * sn + from.z * cs,
+      )
+      if (!nav.isCellWalkable(cell.x, cell.z) || !indoorCells.has(`${cell.x},${cell.z}`)) continue
+      if (nav.getRoomIdAtCell(cell.x, cell.z) !== room) continue
+      if (isTaken(occupied, cell.x, cell.z) || isTaken(taken, cell.x, cell.z)) continue
+      const { wx, wz } = cellToWorld(layout, cell.x, cell.z)
+      return {
+        uid,
+        id: placed.id,
+        x: placed.x,
+        z: placed.z,
+        turn,
+        spec,
+        slotIndex,
+        slot,
+        onFurniture,
+        approachCell: cell,
+        approach: { wx, wz, y: 0, zone: 'indoor', cell },
+        approachFaceYaw: Math.atan2(centerWx - wx, centerWz - wz),
+        useWx,
+        useWz,
+        useYaw: normalizeAngle(ry + slot.yaw),
+      }
+    }
+    return null
+  }
+
+  function routeToSeat(plan: SeatPlan): boolean {
+    const start = currentNavPoint()
+    const occupied = occupiedCells()
+    // With someone in the only passage, walk up and wait.
+    const found =
+      (occupied.length > 0 && nav.findPath(start, plan.approach, occupied)) ||
+      nav.findPath(start, plan.approach)
+    if (!found || found.length === 0) return false
+    takePath(found)
+    state = 'TASK_GO'
+    blockTimer = 0
+    return true
+  }
+
+  function setOffToSeat(plan: SeatPlan, pairing: SharedUse): boolean {
+    if (pairing.broken || !isSeatIntact(plan) || !routeToSeat(plan)) return false
+    holdTask(plan, pairing)
+    return true
+  }
+
+  function goToShared(plan: SharedUsePlan, next: SharedUse, role: 0 | 1): boolean {
+    if (!isFree() || wearingRainwear || !next.talk || !setOffToSeat(plan as SeatPlan, next)) return false
+    sharedRole = role
+    currentTarget = null
+    return true
+  }
+
+  function startShared(): void {
+    if (disposed || state !== 'TASK_WAIT' || !shared || !seatPlan) return
+    const plan = seatPlan
+    const play = opts.furniturePlay?.(plan.uid)
+    if (shared.broken || !play || !isSeatIntact(plan) || isSeatCrossed(plan)) {
+      enterIdle(0.4, 0.8)
+      return
+    }
+    task = 'using'
+    state = 'USE_ENTER'
+    seated = false
+    exitResolved = false
+    useTimer = 0
+    walkAmount = 0
+    useFrame.elapsed = 0
+    useFrame.duration = shared.duration
+    useStage.begin(plan.id, plan.slotIndex, play, {
+      wx: plan.useWx,
+      wz: plan.useWz,
+      yaw: plan.useYaw,
+      pick: shared.pick,
+      companion: null,
+      meal: null,
+      pair: { role: sharedRole, mateSlot: shared.slots[1 - sharedRole], talk: true },
+    })
+    redrawFurnitureShadow()
+  }
+
+  // Someone is walking right through the seat. Whoever shares the piece stands waiting beside it.
+  function isSeatCrossed(plan: SeatPlan): boolean {
+    for (const peer of peers) {
+      if (!peer.active || peer.zone !== 'indoor' || !isWalking(peer)) continue
+      if (peer.occupiedFurnitureUids.includes(plan.uid)) continue
+      if (Math.hypot(peer.wx - plan.useWx, peer.wz - plan.useWz) < USE_CLEARANCE) return true
+    }
+    return false
+  }
+
+  function cancelTask(): void {
+    // Already getting up.
+    if (disposed || task === 'none' || state === 'USE_EXIT') return
+    if (state === 'YIELD_GO' || state === 'YIELD_HOLD') {
+      dropTask()
+      return
+    }
+    enterIdle(0.4, 0.8)
+    applyPoseAndTransforms(lastTimeSec, 0)
+  }
+
+  // Where to stand up: the approach cell, or the nearest one in the room that nobody stands near.
+  function resolveExit(plan: SeatPlan): void {
+    const isClear = (wx: number, wz: number): boolean => {
+      for (const peer of peers) {
+        if (!peer.active || peer.zone !== 'indoor' || !peer.cell) continue
+        if (Math.hypot(wx - peer.wx, wz - peer.wz) < MIN_SEPARATION) return false
+      }
+      return true
+    }
+    const { approach, approachCell } = plan
+    let wx = approach.wx
+    let wz = approach.wz
+    if (!nav.isCellWalkable(approachCell.x, approachCell.z) || !isClear(wx, wz)) {
+      const room = nav.getRoomIdAtCell(approachCell.x, approachCell.z)
+      let nearest = Infinity
+      for (let z = 0; z < layout.depth; z++) {
+        for (let x = 0; x < layout.width; x++) {
+          if (!nav.isCellWalkable(x, z) || (room && nav.getRoomIdAtCell(x, z) !== room)) continue
+          const center = cellToWorld(layout, x, z)
+          const dist = Math.hypot(center.wx - approach.wx, center.wz - approach.wz)
+          if (dist >= nearest || !isClear(center.wx, center.wz)) continue
+          nearest = dist
+          wx = center.wx
+          wz = center.wz
+        }
+      }
+      if (nearest === Infinity) {
+        const safe = nav.findNearestSafeCell(approach.wx, approach.wz)
+        wx = safe.wx
+        wz = safe.wz
+      }
+    }
+    exitResolved = true
+    exitX = wx
+    exitZ = wz
+    exitYaw = Math.atan2(wx - plan.useWx, wz - plan.useWz)
+  }
+
+  function updateSharedTask(dt: number): void {
+    const plan = seatPlan
+    if (!plan || !shared) {
+      enterIdle(0.4, 0.9)
+      return
+    }
+    if (state === 'TASK_GO') {
+      const result = followPath(dt)
+      if (result === 'arrived') {
+        state = 'TASK_WAIT'
+        task = 'ready'
+      } else if (result === 'moving') {
+        blockTimer = 0
+      } else {
+        blockTimer += dt
+        if (blockTimer >= WALK_BLOCK_LIMIT) {
+          blockTimer = 0
+          if (blockedBy && !isWalking(blockedBy) && !detourTo(plan.approach)) enterIdle(0.3, 0.7)
+        }
+      }
+      return
+    }
+    walkAmount = Math.max(0, walkAmount - dt * 6.0)
+    if (state === 'TASK_WAIT') {
+      turnTo(plan.approachFaceYaw, dt)
+      return
+    }
+    useTimer += dt
+    const t = clamp(useTimer / USE_TRANSITION_SEC, 0, 1)
+    if (state === 'USE_ENTER') {
+      if (t < 0.5) {
+        // Turns to the piece and fades out while the seat slides into place.
+        turnTo(plan.approachFaceYaw, dt)
+        const gone = smooth01(t * 2)
+        applyFade(1 - gone)
+        settleSeat(gone)
+      } else {
+        // Changes place, facing and mesh while out of sight, then fades in.
+        seated = true
+        posX = plan.useWx
+        posY = plan.slot.y
+        posZ = plan.useWz
+        yaw = plan.useYaw
+        settleSeat(1)
+        applyFade(smooth01(t * 2 - 1))
+      }
+      if (t >= 1) {
+        state = 'USE'
+        shared.inPlace[sharedRole] = true
+      }
+    } else if (state === 'USE') {
+      useFrame.elapsed = Math.min(shared.duration, shared.elapsed)
+      settleSeat(1)
+      if (useFrame.elapsed >= shared.duration) {
+        useTimer = 0
+        state = 'USE_EXIT'
+      }
+    } else if (t < 0.5) {
+      settleSeat(1)
+      applyFade(1 - smooth01(t * 2))
+    } else {
+      // Fades in on its feet while the seat slides back.
+      if (!exitResolved) {
+        resolveExit(plan)
+        seated = false
+        if (rig) restJoints(rig)
+      }
+      posX = exitX
+      posY = 0
+      posZ = exitZ
+      yaw = exitYaw
+      const back = smooth01(t * 2 - 1)
+      settleSeat(1 - back)
+      applyFade(back)
+      if (t >= 1) {
+        endTask()
+        enterIdle(1.4, 2.8)
       }
     }
   }
@@ -1249,14 +1838,36 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
     const idle = Math.sin(timeSec * 1.43 + rig.phase)
     const glance = Math.sin(timeSec * 0.76 + rig.phase)
 
-    rig.hips.position.y = HIP_HEIGHT + 0.052 * swing * swing
-    stepLeg(rig.legL, cycle, walk, rig.hips.position.y)
-    stepLeg(rig.legR, (cycle + 0.5) % 1, walk, rig.hips.position.y)
-    rig.body.rotation.set(0.011 * idle, -0.039 * swing, 0)
-    const glanceAmp = talking ? 0.045 : 0.18
-    rig.head.rotation.set(0.028 * idle, glanceAmp * glance * (1 - walk * 0.73), -0.014 * idle)
-    rig.left.rotation.set(0.163 * swing, 0, -0.019)
-    rig.right.rotation.set(-0.163 * swing, 0, 0.019)
+    if (rig.seatedMesh.visible !== seated) {
+      rig.seatedMesh.visible = seated
+      rig.mesh.visible = !seated
+    }
+    if (seated) {
+      // The talk may have moved any joint last frame.
+      restJoints(rig)
+      rig.legL.rotation.x = -HALF_PI
+      rig.legR.rotation.x = -HALF_PI
+      rig.shinL.rotation.x = HALF_PI
+      rig.shinR.rotation.x = HALF_PI
+      rig.body.rotation.set(0.011 * idle, 0, 0)
+      rig.head.rotation.set(0.028 * idle, 0, -0.014 * idle)
+      rig.left.rotation.set(0, 0, -0.019)
+      rig.right.rotation.set(0, 0, 0.019)
+    } else {
+      rig.hips.position.y = HIP_HEIGHT + 0.052 * swing * swing
+      stepLeg(rig.legL, cycle, walk, rig.hips.position.y)
+      stepLeg(rig.legR, (cycle + 0.5) % 1, walk, rig.hips.position.y)
+      rig.body.rotation.set(0.011 * idle, -0.039 * swing, 0)
+      let glanceAmp = talking ? 0.045 : 0.18
+      // The head faces ahead by the time the robot is out of sight, and looks round again afterwards.
+      if (state === 'USE_ENTER') glanceAmp *= 1 - T.MathUtils.smoothstep(useTimer, 0, 0.4)
+      else if (state === 'USE_EXIT') {
+        glanceAmp *= T.MathUtils.smoothstep(useTimer, USE_TRANSITION_SEC - 0.4, USE_TRANSITION_SEC)
+      }
+      rig.head.rotation.set(0.028 * idle, glanceAmp * glance * (1 - walk * 0.73), -0.014 * idle)
+      rig.left.rotation.set(0.163 * swing, 0, -0.019)
+      rig.right.rotation.set(-0.163 * swing, 0, 0.019)
+    }
 
     if (!talking && state === 'ACT' && currentTarget) {
       const progress = clamp(actElapsed / Math.max(0.1, actDuration), 0, 1)
@@ -1293,17 +1904,25 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
       actorGroup.scale.setScalar(ROBOT_SCALE)
     }
 
+    if (seated) {
+      useFrame.timeSec = timeSec
+      useStage.pose(useFrame)
+    }
+
     const isOutdoorPos = nav.isOutdoor(posX, posZ)
-    contactShadow.position.set(posX, posY + 0.015, posZ)
+    contactShadow.visible = fadeAlpha > 0.005 && (!seated || seatPlan!.slot.grounded)
+    // Sitting on the floor puts the figure's origin below it.
+    contactShadow.position.set(posX, (seated ? 0 : posY) + 0.015, posZ)
     const breath =
       walk > 0.01
         ? 1 + 0.055 * swing * swing
         : 1 + 0.018 * Math.sin(timeSec * 1.43 + rig.phase)
     contactShadow.scale.set(breath, 1, breath)
-    contactShadowMat.opacity = isOutdoorPos ? outdoorShadowOpacity : indoorShadowOpacity
+    contactShadowMat.opacity = (isOutdoorPos ? outdoorShadowOpacity : indoorShadowOpacity) * fadeAlpha
   }
 
   function triggerEscape(safe: NavPoint): void {
+    dropTask()
     path = []
     pathIndex = 0
     currentTarget = null
@@ -1371,6 +1990,7 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
     layoutHidden = next
 
     if (layoutHidden) {
+      dropTask()
       root.visible = false
       talking = false
       relocatePopTimer = 0
@@ -1475,6 +2095,20 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
     const blockedExtra = collectPreviewBlockedCells(layout, editPreview)
     nav.rebuild(interior, blockedExtra)
 
+    // Gets up when the piece is gone or moved, or when something now stands beside it.
+    if (isSitting()) {
+      const exitCell = exitResolved ? worldToCell(layout, exitX, exitZ) : null
+      if (
+        !seatPlan ||
+        !isSeatIntact(seatPlan) ||
+        (exitCell && !nav.isCellWalkable(exitCell.x, exitCell.z))
+      ) {
+        enterIdle(0.4, 0.8)
+        applyPoseAndTransforms(lastTimeSec, 0)
+      }
+      return
+    }
+
     // Layer 2/4 anti-stuck: check if standing indoor cell (or active slide destination) is blocked.
     // At an errand spot the cell it belongs to counts, since the spot may touch the furniture's own cells.
     if (!nav.isOutdoor(posX, posZ)) {
@@ -1511,12 +2145,21 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
     }
 
     if (state === 'YIELD_GO' || state === 'YIELD_HOLD') {
-      if (isRemainingPathBlocked()) finishYield(null)
+      if (isRemainingPathBlocked()) finishYield(false)
       return
     }
 
     if (state === 'ERRAND_GO') {
       if (isRemainingPathBlocked()) enterIdle(0, 0)
+      return
+    }
+
+    if (state === 'TASK_GO' || state === 'TASK_WAIT') {
+      const isLost =
+        !seatPlan ||
+        !isSeatIntact(seatPlan) ||
+        (state === 'TASK_GO' && isRemainingPathBlocked() && !routeToSeat(seatPlan))
+      if (isLost) enterIdle(0.4, 0.8)
       return
     }
 
@@ -1547,7 +2190,7 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
     dtRaw: number,
     timeSec: number,
     rainRaw: number,
-    peer?: RobotPeerContext | null,
+    nextPeers: readonly RobotPeerContext[],
     skipDoorEval = false,
   ): RobotUpdateResult {
     if (disposed) {
@@ -1566,26 +2209,29 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
     moveDx = 0
     moveDz = 0
 
-    const peerActiveIndoor = Boolean(
-      peer &&
+    peers = nextPeers
+    const keepsClear = !talking && !nav.isOutdoor(posX, posZ)
+    guards.length = peers.length
+    while (parallelTimers.length < peers.length) parallelTimers.push(0)
+    for (let i = 0; i < peers.length; i++) {
+      const peer = peers[i]
+      const isGuard =
+        keepsClear &&
         peer.active &&
         peer.cell !== null &&
         !peer.busyWithWelcomeOrSocial &&
-        !talking &&
-        peer.zone === 'indoor' &&
-        !nav.isOutdoor(posX, posZ),
-    )
-
-    const guard = peerActiveIndoor && peer ? peer : null
+        peer.zone === 'indoor'
+      guards[i] = isGuard ? peer : null
+      if (!isGuard) parallelTimers[i] = 0
+    }
     yieldCooldown = Math.max(0, yieldCooldown - dt)
     yieldSearchTimer = Math.max(0, yieldSearchTimer - dt)
 
-    // Never work on a bed or a piece the manor owner is currently using.
+    // Never work on a bed or a piece someone is currently using.
     if (
-      peer?.active &&
       currentTarget?.kind === 'furniture' &&
       currentTarget.furnitureUid !== undefined &&
-      peer.occupiedFurnitureUids.includes(currentTarget.furnitureUid)
+      isInUse(currentTarget.furnitureUid)
     ) {
       if (state === 'ACT') {
         triggerEarlyActFadeOut()
@@ -1594,8 +2240,13 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
       }
     }
 
-    if (!guard) parallelTimer = 0
-    else if (canYield() && mustYield(guard, dt)) beginYield(guard)
+    if (shared?.broken && (state === 'USE_ENTER' || state === 'USE')) enterIdle(0.4, 0.8)
+
+    if (canYield()) {
+      const index = findYieldPeer(dt)
+      if (index >= 0) beginYield(index)
+    }
+    const guard = guards[yieldPeer] ?? null
 
     if (talking) {
       walkAmount = Math.max(0, walkAmount - dt * 6.0)
@@ -1664,7 +2315,7 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
         enterIdle(1.4, 2.8)
       }
     } else if (state === 'YIELD_GO' || state === 'YIELD_HOLD') {
-      updateYield(guard, peer?.active ? peer : null, dt)
+      updateYield(guard, dt)
     } else if (
       state === 'ERRAND_GO' ||
       state === 'ERRAND_DOCK' ||
@@ -1672,13 +2323,21 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
       state === 'ERRAND_UNDOCK'
     ) {
       updateErrand(guard, dt)
+    } else if (
+      state === 'TASK_GO' ||
+      state === 'TASK_WAIT' ||
+      state === 'USE_ENTER' ||
+      state === 'USE' ||
+      state === 'USE_EXIT'
+    ) {
+      updateSharedTask(dt)
     } else if (state === 'IDLE') {
       walkAmount = Math.max(0, walkAmount - dt * 5.0)
       if (errand) {
         errandRetryTimer -= dt
         if (errandReport.phase === 'leaving') {
           endErrand('done')
-        } else if (errandRetryTimer <= 0 && !routeErrand(peer ?? null)) {
+        } else if (errandRetryTimer <= 0 && !routeErrand()) {
           errandRetryTimer = ERRAND_RETRY_SEC
           errandFails++
           if (errandFails >= ERRAND_TRIES) endErrand('failed')
@@ -1692,11 +2351,11 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
             rain,
             lastTargetKey,
             rng,
-            peer?.active
+            hasActivePeer()
               ? {
-                  avoidCell: peer.cell,
-                  avoidRoute: peer.pathAhead,
-                  avoidFurnitureUids: peer.occupiedFurnitureUids,
+                  avoidCell: occupiedCells(),
+                  avoidRoute: peers.flatMap((p) => (p.active ? p.pathAhead : [])),
+                  avoidFurnitureUids: peers.flatMap((p) => (p.active ? p.occupiedFurnitureUids : [])),
                 }
               : undefined,
           )
@@ -1709,7 +2368,7 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
               state = 'WALK'
             }
           } else if (
-            !peer?.active &&
+            !hasActivePeer() &&
             curPt.zone === 'indoor' &&
             curPt.cell &&
             nav.isCellWalkable(curPt.cell.x, curPt.cell.z)
@@ -1731,7 +2390,7 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
         }
       }
     } else if (state === 'WALK') {
-      const result = currentTarget ? followPath(dt, guard) : 'arrived'
+      const result = currentTarget ? followPath(dt) : 'arrived'
       if (result === 'arrived') {
         if (currentTarget && nav.isFurnitureTargetStillValid(currentTarget)) {
           enterAct(currentTarget)
@@ -1744,8 +2403,10 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
         blockTimer += dt
         if (blockTimer >= WALK_BLOCK_LIMIT) {
           blockTimer = 0
-          // An owner on the move has the right of way: wait here, or step aside when that is due.
-          if (guard && !isWalking(guard) && !detourTo(currentTarget.point, guard)) enterIdle(0.3, 0.7)
+          // People on the move have the right of way: wait here, or step aside when that is due.
+          if (blockedBy && !isWalking(blockedBy) && currentTarget && !detourTo(currentTarget.point)) {
+            enterIdle(0.3, 0.7)
+          }
         }
       }
     } else if (state === 'ACT') {
@@ -1865,13 +2526,15 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
 
   function getActorState(): RobotActorState {
     const isOut = nav.isOutdoor(posX, posZ)
+    // Someone on a piece of furniture leaves the cells beside it free.
+    const isOnFurniture = seated && seatPlan !== null && seatPlan.onFurniture
     reusableActorState.wx = posX
     reusableActorState.wz = posZ
     reusableActorState.y = posY
     reusableActorState.moveDx = lastMoveDx
     reusableActorState.moveDz = lastMoveDz
     reusableActorState.zone = isOut ? 'outdoor' : 'indoor'
-    if (isOut) {
+    if (isOut || isOnFurniture) {
       reusableActorState.cell = null
     } else {
       const raw = worldToCell(layout, posX, posZ)
@@ -1885,14 +2548,11 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
     }
     reusableActorState.talking = talking
     reusableActorState.layoutHidden = layoutHidden
-    reusableActorState.freeForSocial =
-      !disposed &&
-      !layoutHidden &&
-      !talking &&
-      !isOut &&
-      !errand &&
-      !carrying &&
-      (state === 'IDLE' || state === 'WALK')
+    reusableActorState.freeForSocial = isFree()
+    reusableActorState.task = task
+    const claimed = reusableActorState.claimedFurnitureUids
+    claimed.length = 0
+    if (seatPlan) claimed.push(seatPlan.uid)
     reusableActorState.yielding =
       !talking &&
       (state === 'YIELD_GO' || state === 'YIELD_HOLD' || yieldPending || errandInterrupted)
@@ -1905,6 +2565,7 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
 
   function prepareWelcome(waitPos: { wx: number; wz: number }, faceYaw: number): void {
     if (disposed) return
+    dropTask()
     talking = false
     layoutHidden = false
     root.visible = true
@@ -2003,6 +2664,7 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
 
   function startSocialChat(lookWx: number, lookWz: number, durationSec: number): void {
     if (disposed || layoutHidden || talking) return
+    dropTask()
     socialLookX = lookWx
     socialLookZ = lookWz
     socialChatElapsed = 0
@@ -2041,12 +2703,14 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
     const next = Boolean(active)
     talking = next
     if (next) {
+      // From a seat the robot is on its feet at once.
       if (
         state === 'WELCOME_WAIT' ||
         state === 'WELCOME_BOW' ||
         state === 'SOCIAL_APPROACH' ||
         state === 'SOCIAL_ARRIVED' ||
-        state === 'SOCIAL_CHAT'
+        state === 'SOCIAL_CHAT' ||
+        task !== 'none'
       ) {
         enterIdle(0.5, 1.0)
       }
@@ -2072,6 +2736,7 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
     const found = nav.findPath(currentNavPoint(), goal)
     if (!found || found.length === 0) return false
 
+    dropTask()
     errand = next
     errandGoal = goal
     errandElapsed = 0
@@ -2116,6 +2781,7 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
     if (disposed) return
     const next: RobotGender = gender === 'male' ? 'male' : 'female'
     if (next === currentGender) return
+    if (isSitting()) enterIdle(0.4, 0.8)
     currentGender = next
     buildRig(currentGender)
     applyPoseAndTransforms(lastTimeSec, 0)
@@ -2129,13 +2795,16 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
       0,
       1,
     )
-    contactShadowMat.opacity = nav.isOutdoor(posX, posZ) ? outdoorShadowOpacity : indoorShadowOpacity
+    contactShadowMat.opacity =
+      (nav.isOutdoor(posX, posZ) ? outdoorShadowOpacity : indoorShadowOpacity) * fadeAlpha
   }
 
   function dispose(): void {
     if (disposed) return
+    dropTask()
     disposed = true
     dropErrand()
+    useStage.dispose()
     carryAnchor.removeFromParent()
     disposeRig()
     rainGeo.dispose()
@@ -2145,6 +2814,7 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
     contactShadowMat.dispose()
     contactShadowTex.dispose()
     vertexMat.dispose()
+    fadeMat.dispose()
     propMat.dispose()
     actorGroup.clear()
     actorGroup.removeFromParent()
@@ -2176,6 +2846,10 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
     startSocialChat,
     cancelSocial,
     getSocialState,
+    planShared,
+    goToShared,
+    startShared,
+    cancelTask,
     startErrand,
     cancelErrand,
     getErrand,

@@ -1,0 +1,93 @@
+---
+name: farm-promo-video
+description: 为《放置庄园》制作高画质 60fps 游戏内宣传片与实机演示视频时使用。规定后台无头硬件 GPU 录制、双画布游戏内流式录屏、通用导演脚本与一次性分镜隔离、FFmpeg 后期剪辑混音及 git 隔离规范。
+---
+
+# 宣传片制作与游戏内录制
+
+本技能规范《放置庄园》宣传片、实机演示与版本预告视频的录制、运镜、后期剪辑与产物管理。所有路径均以仓库根目录为准，完整接口、脚本模板与 FFmpeg 合成参数见 [导演 API 与后期参考](references/director-api.md)。
+
+## 硬性规范
+
+1. **高画质 60fps 游戏内录制**
+   - 默认分辨率 `1920x1080`（横屏 16:9）；竖屏 9:16 规格使用 `--size 1080x1920`。宽高必须为正偶数。
+   - 画面画质固定为高画质档（`high`），目标帧率默认 `60` fps（可配范围 `24–120`）。
+   - 录制链路在游戏页面内完成：将大地图 Three.js 画布与 `src/gl-ui` 界面画布同帧合成到独立录制画布，再由 `captureStream(fps)` 与 `MediaRecorder` 流式写出分镜母带。
+2. **严禁逐帧截图**
+   - 禁止通过 Playwright `page.screenshot()`、浏览器截屏循环或任意逐帧导图再拼视频的方案制作宣传片。
+3. **后台无感执行，禁止调起可见浏览器窗口**
+   - 录制全程在无头硬件 GPU Chromium（`headless: true`）后台执行，不得弹出可见浏览器窗口。
+   - 录制宿主自行启停独立 Vite 开发服务器与隔离的浏览器上下文，不得占用、修改或关闭用户正在运行的开发服务器及浏览器存档。
+   - 无头环境无法启用硬件 GPU（回退到 SwiftShader 软件渲染）时，宿主默认中止并报错退出，不静默产出低帧率卡顿视频。`--allow-sw` 仅限本地调试功能链路时显式启用，正式出片严禁启用。
+4. **工具、依赖与脚本语言边界**
+   - 不新增任何 npm 依赖包，复用仓库已有的 `vite`、`playwright-core` 与本机 Chrome。
+   - 后期剪辑、分镜拼接、转场、混音、标准 MP4 封装与封面抽取统一调用本机 `ffmpeg` / `ffprobe`。二进制文件不提交进仓库，按 `--ffmpeg` → 环境变量 `FFMPEG_PATH` → `PATH` 的顺序解析。
+   - 仓库禁止新增 `.py` 文件；通用录制宿主与一次性宣传片导演脚本一律使用 Node.js `.mjs`。
+5. **代码二分与 Git 隔离铁律**
+   - **通用代码（入库）**：`scripts/record-promo.mjs` 与 `scripts/lib/promo-recorder/`（`client.mjs`、`director.mjs`、`ffmpeg.mjs`），承载所有宣传片共用的无头录制宿主、游戏内双画布合成录制器、平滑运镜／时间／天气控制与 FFmpeg 后期合成能力。只有跨宣传片复用的能力才写入通用代码。
+   - **本次宣传片专用代码（用完即删，不入库）**：具体某支宣传片的分镜脚本、镜头坐标、定制存档布局、字幕文案、BGM 混音配置，必须写入 `promo-work/scripts/<campaign>.mjs`（已由 `.gitignore` 忽略），严禁放入 `scripts/` 或提交到 git；出片完成后可随时删除。
+   - **成片与录制母带（不入库）**：分镜母带 `promo-work/output/<tag>/raw/`、最终 MP4 成片 `promo-work/output/<tag>/*.mp4`、封面图与录制帧率清单 `promo-work/output/<tag>/manifest.json`，全部输出至 `promo-work/`（已由 `.gitignore` 忽略），严禁提交到 git。
+   - **零侵入游戏源码**：录制钩子仅通过 `scripts/record-promo.mjs` 的内存 Vite 插件在运行期注入，禁止为制作宣传片直接修改 `src/` 业务逻辑或正式构建产物。
+
+## 目录与所有权边界
+
+| 路径 | 归属类型 | Git 状态 | 内容说明 |
+| --- | --- | --- | --- |
+| `scripts/record-promo.mjs` | 通用宿主 | 入库 | CLI 入口、内存 Vite 插件注入、无头硬件 GPU 浏览器生命周期与产物编排 |
+| `scripts/lib/promo-recorder/client.mjs` | 通用模块 | 入库 | 页面内双画布合成、`captureStream` + `MediaRecorder` 流式录屏与帧率遥测 |
+| `scripts/lib/promo-recorder/director.mjs` | 通用模块 | 入库 | 存档构造、昼夜与天气控制、60fps 平滑运镜、叠层淡入淡出与界面交互 |
+| `scripts/lib/promo-recorder/ffmpeg.mjs` | 通用模块 | 入库 | 分镜 CFR 标准化、`xfade`/硬切拼接、BGM 与原声混音、MP4 封装与封面抽取 |
+| `promo-work/scripts/<campaign>.mjs` | 本次专用 | 忽略 | 单支宣传片的一次性导演脚本、镜头坐标、定制存档与剪辑配置 |
+| `promo-work/output/<tag>/raw/` | 录制母带 | 忽略 | 各分镜原始流式录制文件（`<shot>.<ext>`） |
+| `promo-work/output/<tag>/` | 成片与清单 | 忽略 | 最终成片 `*.mp4`、封面图 `poster.png` 与录制清单 `manifest.json` |
+
+## 制作标准工作流
+
+1. **明确宣传片规格**
+   - 在写脚本前确定画幅（`1920x1080` 或 `1080x1920`）、目标总时长、界面语言（`--locale`）、分镜表（镜头起止状态、昼夜时刻、天气、运镜路径）、BGM 音源路径以及是否录制游戏原声（`--audio on|off`）。
+   - 保持 `--dev-ui off`（默认），使大地图开发测试扳手按钮处于隐藏状态；只有在用户明确要求录制开发面板时才启用 `--dev-ui on`。
+2. **核对通用能力边界**
+   - 检查 `scripts/record-promo.mjs` 与 `scripts/lib/promo-recorder/` 是否已具备所需录制、导演与合成能力。
+   - 仅当缺失的是跨宣传片通用的基础设施能力时，才扩展通用模块；所有与本次宣传片绑定的分镜编排、布景存档、镜头参数与文案配置全部留在 `promo-work/scripts/<campaign>.mjs`。
+3. **编写一次性导演脚本**
+   - 在 `promo-work/scripts/<campaign>.mjs` 中默认导出 `export default async function (promo) { ... }`。
+   - 按「准备定制存档（`promo.seedSave` / `promo.grant`）→ 打开场景（`promo.open`）→ 逐镜编排与录制（`promo.shot`）→ 合成成片与混音（`promo.compose`）→ 抽取封面（`promo.poster`，按需）」组织脚本。
+   - 界面文案点击优先经 `await promo.t(key, params)` 取当前语言词条，再交给 `promo.tapText(...)`，确保同一导演脚本可直接切换 `--locale` 录制多语言版本。
+4. **后台无感运行与质量核对**
+   ```sh
+   node scripts/record-promo.mjs promo-work/scripts/<campaign>.mjs --tag <tag>
+   ```
+   - 运行结束后读取 `promo-work/output/<tag>/manifest.json`，逐镜核对 `telemetry`：确认 `actualFps` 接近目标 `targetFps`（默认 60）、无高 `dropRatio` 与异常长帧（`maxFrameMs`）。
+   - 对最终 MP4 运行 `ffprobe` 核对分辨率、恒定帧率（CFR 60fps）、像素格式（`yuv420p`）、视频编码（H.264）、音频采样率（48kHz AAC）及总时长。
+5. **局部返工与交付收尾**
+   - 局部调整镜头时，仅修改对应分镜段落或 `promo.compose()` 剪辑与混音参数，换新 `--tag` 或显式加 `--overwrite` 重跑。
+   - 交付给用户成片路径与核对数据后，保留或删除 `promo-work/` 下的本地文件；禁止强制向 git 添加 `promo-work/` 下的任何脚本、母带或成片。
+
+## CLI 与导演 API 速查
+
+### 常用命令
+
+```sh
+# 16:9 横屏 1080p 60fps（默认）
+node scripts/record-promo.mjs promo-work/scripts/launch-trailer.mjs --tag launch-v1
+
+# 9:16 竖屏短视频，覆盖旧标签
+node scripts/record-promo.mjs promo-work/scripts/short-vertical.mjs --tag short-v1 --size 1080x1920 --overwrite
+
+# 录制英文版并保留游戏原声，显式指定 ffmpeg
+node scripts/record-promo.mjs promo-work/scripts/launch-trailer.mjs --tag launch-en --locale en-US --audio on --ffmpeg C:\tools\ffmpeg\bin\ffmpeg.exe
+```
+
+### 核心接口一览
+
+| 分组 | 接口 | 职责 |
+| --- | --- | --- |
+| 只读属性 | `promo.page`、`promo.size`、`promo.fps`、`promo.locale`、`promo.tag`、`promo.outputDir`、`promo.rawDir`、`promo.shots` | 访问当前页面实例、分辨率、帧率、语言、输出目录与已录制分镜列表 |
+| 存档与开屏 | `promo.seedSave(mutatorFn, args)`、`promo.grant(opts)`、`promo.open(hash, opts)` | 写入跳过引导的隔离存档、构造满解锁存档、打开页面并等待 `openingReady` |
+| 环境与叠层 | `promo.setTime(hour, opts)`、`promo.clearTime()`、`promo.setWeather(rain)`、`promo.clearWeather()`、`promo.setOverlay(opts)`、`promo.fadeTo(alpha, durationMs)` | 锁定或推进昼夜日照、设置晴雨、控制黑场淡入淡出与叠层字幕 |
+| 镜头编排 | `promo.camera.get()`、`promo.camera.set(state)`、`promo.camera.home()`、`promo.camera.focus(x, z)`、`promo.camera.move({ to, durationMs, easing })` | 读取、瞬切与 60fps 逐帧缓动控制大地图三维镜头 |
+| 界面交互 | `promo.wait(ms)`、`promo.settle(opts)`、`promo.tap(x, y)`、`promo.tapText(wanted, opts)`、`promo.texts()`、`promo.t(key, params)`、`promo.dismissRewards()` | 等待画面稳定、按文字或坐标点击画布控件、关闭奖励弹窗 |
+| 分镜录制 | `promo.shot(name, fn, opts)` | 游戏内双画布流式录制单镜母带并输出帧率遥测 |
+| 后期合成 | `promo.compose(opts)`、`promo.poster(opts)` | 标准化 CFR 60fps、拼接转场、混入 BGM、封装 MP4 与抽取封面图 |
+
+完整参数签名、默认值、返回结构、一次性脚本模板与 FFmpeg 编码参数见 [references/director-api.md](references/director-api.md)。

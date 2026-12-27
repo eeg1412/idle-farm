@@ -40,6 +40,7 @@ import {
   type HouseInterior,
 } from '../game/house-interior.ts';
 import type { HouseCourseStep } from '../game/house-course.ts';
+import { managerIds } from '../game/manager-roster.ts';
 import { defaultManorAppearance, type ManorOwnerAppearance } from '../game/manor-profile.ts';
 import {
   HouseInteriorScene,
@@ -202,6 +203,8 @@ const palette = {
   badgeSize: 0x2a402e,
 };
 
+// Everyone who may drop by. The robot lives here.
+const visitRoles = managerIds.filter((role) => role !== 'robot');
 const MIN_TEXT_SCALE = 0.25;
 const DRAG_THRESHOLD = 6;
 const LOADING_ART_WAIT_CAP_MS = 600;
@@ -949,6 +952,15 @@ export function mountHouseInterior(
     readRobotGender(),
     readOwnerAppearance(),
   );
+  scene.setVisitSource({
+    candidates: () => {
+      const roles = opts.getWorld()?.managers?.roles;
+      if (!roles || opts.isHouseCourseLocked?.()) return [];
+      return visitRoles
+        .filter((role) => Object.hasOwn(roles, role))
+        .map((role) => ({ role, gender: roles[role].gender === 'male' ? 'male' : 'female' }));
+    },
+  });
   let lastEntranceReady: boolean | null = null;
   function syncEntranceReady(): void {
     const ready = Boolean(loadingDone && !opts.isHouseCourseLocked?.());

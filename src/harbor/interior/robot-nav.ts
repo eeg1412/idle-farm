@@ -41,8 +41,12 @@ export type RobotTarget = {
   isOutdoor: boolean
 }
 
+export type NavCell = { readonly x: number; readonly z: number }
+// One cell or several.
+export type NavAvoid = NavCell | readonly NavCell[] | null
+
 export type RobotTargetExclude = {
-  readonly avoidCell?: { readonly x: number; readonly z: number } | null
+  readonly avoidCell?: NavAvoid
   // 对方接下来要经过的格
   readonly avoidRoute?: readonly { readonly x: number; readonly z: number }[]
   readonly avoidFurnitureUids?: readonly number[]
@@ -865,6 +869,17 @@ export class DoorTriggerTracker {
   }
 }
 
+function isCellList(avoid: NavCell | readonly NavCell[]): avoid is readonly NavCell[] {
+  return Array.isArray(avoid)
+}
+
+function isAvoided(avoid: NavAvoid | undefined, x: number, z: number): boolean {
+  if (!avoid) return false
+  if (!isCellList(avoid)) return avoid.x === x && avoid.z === z
+  for (const c of avoid) if (c.x === x && c.z === z) return true
+  return false
+}
+
 export class InteriorNavigator {
   readonly layout: HouseLayoutDef
   readonly outdoorGraph: OutdoorGraph
@@ -1066,7 +1081,8 @@ export class InteriorNavigator {
    * 为让路者寻找最近的让路格并返回路径（BFS，从 `fromCell` 起；已站在合适的格上时返回该格）。
    * - 让路格不得在对方剩余路线 `route`（自对方所在格起，按经过顺序）上，也不得是对方所在格；
    * - 对方没有剩余路线时，让路格与对方的距离须不小于 `minPeerDist`；
-   * - 搜索不穿过对方所在格。途经路线上的格时，须比对方早到两格以上，或正沿路线远离对方。
+   * - 搜索不穿过对方所在格。途经路线上的格时，须比对方早到两格以上，或正沿路线远离对方；
+   * - `others` 为其他同伴所在格，不可选为让路格，也不可穿过。
    */
   findYieldPath(
     fromCell: { readonly x: number; readonly z: number },
@@ -1075,6 +1091,7 @@ export class InteriorNavigator {
     peerWx: number,
     peerWz: number,
     minPeerDist: number,
+    others?: NavAvoid,
   ): NavPoint[] | null {
     const peerIsMoving = route.length > 1
     const routeIndex = new Map<string, number>()
@@ -1093,7 +1110,11 @@ export class InteriorNavigator {
     while (head < queue.length) {
       const cur = queue[head++]
       const key = cellKey(cur.x, cur.z)
-      let suitable = key !== peerKey && !routeIndex.has(key) && this.isCellWalkable(cur.x, cur.z)
+      let suitable =
+        key !== peerKey &&
+        !routeIndex.has(key) &&
+        !isAvoided(others, cur.x, cur.z) &&
+        this.isCellWalkable(cur.x, cur.z)
       if (suitable && !peerIsMoving) {
         const { wx, wz } = cellToWorld(this.layout, cur.x, cur.z)
         suitable = Math.hypot(wx - peerWx, wz - peerWz) >= minPeerDist
@@ -1107,7 +1128,7 @@ export class InteriorNavigator {
         const nx = cur.x + dir.dx
         const nz = cur.z + dir.dz
         const nk = cellKey(nx, nz)
-        if (visited.has(nk) || nk === peerKey) continue
+        if (visited.has(nk) || nk === peerKey || isAvoided(others, nx, nz)) continue
         if (!this.isCellWalkable(nx, nz) || !this.canStepBetween(cur.x, cur.z, nx, nz)) continue
         const index = routeIndex.get(nk)
         if (index !== undefined && index < cur.depth + 3 && index <= startIndex) continue
@@ -1121,7 +1142,7 @@ export class InteriorNavigator {
   findIndoorPath(
     startCell: { readonly x: number; readonly z: number },
     goalCell: { readonly x: number; readonly z: number },
-    avoidCell?: { readonly x: number; readonly z: number } | null,
+    avoidCell?: NavAvoid,
   ): NavPoint[] | null {
     return this.findIndoorCellPath(
       { x: startCell.x, z: startCell.z },
@@ -1174,7 +1195,7 @@ export class InteriorNavigator {
   findBedApproachCell(
     placed: PlacedFurniture,
     reachable: ReachableSet,
-    avoidCell?: { readonly x: number; readonly z: number } | null,
+    avoidCell?: NavAvoid,
   ): BedApproachResult | null {
     const def = Object.hasOwn(furnitureById, placed.id) ? furnitureById[placed.id] : undefined
     if (!def || def.sub !== 'bedroomBed') return null
@@ -1196,7 +1217,7 @@ export class InteriorNavigator {
       this.isCellWalkable(x, z) &&
       reachable.indoorCells.has(cellKey(x, z)) &&
       this.roomGrid[z]?.[x]?.id === bedRoom.id &&
-      (!skipAvoid || !avoidCell || x !== avoidCell.x || z !== avoidCell.z)
+      (!skipAvoid || !isAvoided(avoidCell, x, z))
 
     // 1. 优先紧邻床周边的同房间可达格（左右两侧 -> 床尾 -> 床头兜底）
     const sidePriority: number[][] = [
@@ -1243,7 +1264,7 @@ export class InteriorNavigator {
         const z = Number(key.slice(comma + 1))
         if (!this.isCellWalkable(x, z)) continue
         if (sameRoomOnly && this.roomGrid[z]?.[x]?.id !== bedRoom.id) continue
-        if (skipAvoid && avoidCell && x === avoidCell.x && z === avoidCell.z) continue
+        if (skipAvoid && isAvoided(avoidCell, x, z)) continue
         const { wx, wz } = cellToWorld(this.layout, x, z)
         const d2 = (wx - centerWx) ** 2 + (wz - centerWz) ** 2
         if (d2 < bestD2) {
@@ -1480,10 +1501,10 @@ export class InteriorNavigator {
   private findIndoorCellPath(
     startCell: { x: number; z: number },
     goalCell: { x: number; z: number },
-    avoidCell?: { readonly x: number; readonly z: number } | null,
+    avoidCell?: NavAvoid,
   ): NavPoint[] | null {
     if (!this.isCellWalkable(goalCell.x, goalCell.z)) return null
-    if (avoidCell && goalCell.x === avoidCell.x && goalCell.z === avoidCell.z) return null
+    if (isAvoided(avoidCell, goalCell.x, goalCell.z)) return null
     if (startCell.x === goalCell.x && startCell.z === goalCell.z) {
       return [this.indoorPointForCell(goalCell.x, goalCell.z)]
     }
@@ -1535,9 +1556,7 @@ export class InteriorNavigator {
         const nx = cur.x + dir.dx
         const nz = cur.z + dir.dz
         if (!this.isCellWalkable(nx, nz)) continue
-        if (avoidCell && nx === avoidCell.x && nz === avoidCell.z) {
-          continue
-        }
+        if (isAvoided(avoidCell, nx, nz)) continue
         if (!this.canStepBetween(cur.x, cur.z, nx, nz)) continue
         const nk = cellKey(nx, nz)
         if (closed.has(nk)) continue
@@ -1696,12 +1715,12 @@ export class InteriorNavigator {
 
   /**
    * 统一双域 A* 寻路：支持 室内↔室内、室外↔室外、室内→室外、室外→室内 四种域切换；
-   * 传入 `avoidCell` 时室内段严格绕开该格，绝不规划穿过对方的路线。
+   * 传入 `avoidCell`（单格或多格）时室内段严格绕开，绝不规划穿过对方的路线。
    */
   findPath(
     start: NavPoint,
     goal: NavPoint,
-    avoidCell?: { readonly x: number; readonly z: number } | null,
+    avoidCell?: NavAvoid,
   ): NavPoint[] | null {
     if (start.zone === 'indoor' && goal.zone === 'indoor') {
       const sCell = this.resolveIndoorStartCell(start)
@@ -1753,12 +1772,11 @@ export class InteriorNavigator {
 
   private pickBestEntranceCell(
     refCell: { x: number; z: number },
-    avoidCell?: { readonly x: number; readonly z: number } | null,
+    avoidCell?: NavAvoid,
   ): { x: number; z: number } | null {
     const candidates = this.entranceInnerCells().filter(
       (c) =>
-        this.isCellWalkable(c.x, c.z) &&
-        (!avoidCell || c.x !== avoidCell.x || c.z !== avoidCell.z),
+        this.isCellWalkable(c.x, c.z) && !isAvoided(avoidCell, c.x, c.z),
     )
     if (candidates.length === 0) return null
     candidates.sort(
@@ -1959,12 +1977,13 @@ export class InteriorNavigator {
     const reachable = this.computeReachable(current)
     const isRaining = rain > RAIN_THRESHOLD
     const avoidCell = exclude?.avoidCell ?? null
+    const avoidCells = !avoidCell ? [] : isCellList(avoidCell) ? avoidCell : [avoidCell]
     const avoidRoute = exclude?.avoidRoute ?? []
     const avoidUids = exclude?.avoidFurnitureUids ?? []
     const isAvoidedCell = (cell?: { x: number; z: number }): boolean =>
       Boolean(
         cell &&
-          ((avoidCell && cell.x === avoidCell.x && cell.z === avoidCell.z) ||
+          (isAvoided(avoidCell, cell.x, cell.z) ||
             avoidRoute.some((c) => c.x === cell.x && c.z === cell.z)),
       )
 
@@ -2053,8 +2072,9 @@ export class InteriorNavigator {
     // 按权重尝试抽样（最多尝试 12 次），严格经 avoidCell 避让寻路；
     // 存在 avoidCell 时优先挑选距对方曼哈顿距离 >= 2 的室内目标（或室外目标），避免狭小空间扎堆。
     const isFarFromAvoid = (it: RobotTarget): boolean => {
-      if (!avoidCell || it.isOutdoor || !it.point.cell) return true
-      return Math.abs(it.point.cell.x - avoidCell.x) + Math.abs(it.point.cell.z - avoidCell.z) >= 2
+      const { cell } = it.point
+      if (it.isOutdoor || !cell) return true
+      return avoidCells.every((c) => Math.abs(cell.x - c.x) + Math.abs(cell.z - c.z) >= 2)
     }
 
     const tryPickFromBuckets = (
@@ -2110,7 +2130,7 @@ export class InteriorNavigator {
       return null
     }
 
-    if (avoidCell) {
+    if (avoidCells.length > 0) {
       return (
         tryPickFromBuckets(false, true) ??
         tryPickFromBuckets(true, true) ??

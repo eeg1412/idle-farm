@@ -4,7 +4,7 @@ import { furnitureById, type HouseLayoutDef } from '../../game/house-catalog.ts'
 import { furnitureSpan, type HouseInterior, type PlacedFurniture } from '../../game/house-interior.ts'
 import type { FurniturePlay, PartPose } from './furniture'
 import { COOKING, DINING, type CookCounter, type DiningSeat } from './kitchen-spots'
-import { cellSize, cellToWorld, worldToCell } from './materials'
+import { cellSize, cellToWorld, fadeClone, worldToCell } from './materials'
 import {
   createMealSet, createTableSet, MEAL_MENUS, risePuff, steamMaterial, type MealMenuId, type MealSet,
 } from './meal-props'
@@ -22,9 +22,11 @@ export type MealServiceOptions = {
   layout: HouseLayoutDef
   robot: HouseRobotController
   owner: HouseOwnerController
+  // The visitor while one is staying and may be served, otherwise null.
+  guest: () => HouseOwnerController | null
   // Draws the tray, the dishes and the food being prepared.
   material: T.Material
-  // Transparent twin of `material`, for a tray that fades away. Its opacity is set here.
+  // Transparent twin of `material`, for the first tray while it fades. Its opacity is set here.
   fadeMaterial: T.Material
   furniturePlay: (uid: number) => FurniturePlay | null
   rng: () => number
@@ -62,26 +64,53 @@ export type MealService = {
   dispose(): void
 }
 
-type Step = 'wait' | 'cook' | 'serve' | 'dine' | 'collect' | 'wash' | 'fade'
+// 'fetch' brings the second tray from the counter, 'stow' takes the first one back to it.
+type Step = 'wait' | 'cook' | 'serve' | 'fetch' | 'dine' | 'collect' | 'stow' | 'wash' | 'fade'
 type Cell = { readonly x: number; readonly z: number }
 
 type Stand = { cell: Cell; wx: number; wz: number; yaw: number }
 
-type Plan = {
-  counter: PlacedFurniture
-  cooking: CookCounter
-  cook: Stand
-  table: PlacedFurniture
-  seat: number
-  approach: Cell
-  serve: Stand
-  tray: T.Vector3
-  trayTurn: T.Quaternion
+// One tray and whoever eats from it.
+type Serving = {
+  readonly seat: number
+  readonly approach: Cell
+  readonly serve: Stand
+  readonly tray: T.Vector3
+  readonly trayTurn: T.Quaternion
   // Way round the tray is carried, so that it turns no more than a quarter on the table.
-  carryTurn: T.Quaternion
+  readonly carryTurn: T.Quaternion
+  // The visitor's controller, or null for the manor owner. May be gone, see dinerOf().
+  readonly guest: HouseOwnerController | null
+  readonly fadeMaterial: T.Material
+  set: MealSet | null
+  mode: TrayMode
+  timer: number
+  // 0 in the robot's hands, 1 on the table. At the counter 1 is put away.
+  travel: number
+  // How long nobody has sat at the tray.
+  waited: number
+  over: boolean
 }
 
-type TrayMode = 'lift' | 'held' | 'transfer' | 'placed' | 'lower' | 'fade'
+type Plan = {
+  readonly counter: PlacedFurniture
+  readonly cooking: CookCounter
+  readonly cook: Stand
+  readonly table: PlacedFurniture
+  // The manor owner's first. The second one is served last and cleared first.
+  readonly servings: readonly Serving[]
+  // The same for both, or null for what belongs on the table.
+  menu: MealMenuId | null
+}
+
+type SeatChoice = {
+  readonly placed: PlacedFurniture
+  readonly seat: number
+  readonly approach: Cell
+  readonly serve: Stand
+}
+
+type TrayMode = 'lift' | 'held' | 'transfer' | 'placed' | 'counter' | 'lower' | 'fade'
 
 const HALF_PI = Math.PI / 2
 const FIRST_MIN_SEC = 12
@@ -92,6 +121,8 @@ const RECHECK_SEC = 8
 const COOK_MIN_SEC = 9
 const COOK_RANGE_SEC = 3
 const TABLE_SEC = 1.8
+// Taking a tray from the counter or putting it there, between two trips to the table.
+const COUNTER_SEC = 1.2
 const WASH_MIN_SEC = 3
 const WASH_RANGE_SEC = 1
 const SEAT_TIMEOUT_SEC = 90
@@ -99,7 +130,7 @@ const LAUNCH_RETRY_SEC = 0.3
 const LAUNCH_GIVE_UP_SEC = 6
 // How long the robot may finish its own chore before it is called to clear the table.
 const CHORE_PATIENCE_SEC = 12
-// Share of the serve and collect acts during which the tray fades from the hands to the table or back.
+// Share of the serve and collect acts during which the tray fades from one place to the other.
 const TRAVEL_FROM = 0.35
 const TRAVEL_TO = 0.75
 const LIFT_SEC = 0.4
@@ -374,6 +405,9 @@ export function createMealService(opts: MealServiceOptions): MealService {
   let step: Step = 'wait'
   let timer = FIRST_MIN_SEC + rng() * FIRST_RANGE_SEC
   let plan: Plan | null = null
+  // Serving the robot is busy with.
+  let current = 0
+  const secondFade = fadeClone(opts.material)
 
   // Current errand. It is pending until the robot accepts it.
   let serial = 0
@@ -388,12 +422,6 @@ export function createMealService(opts: MealServiceOptions): MealService {
   let cookSec = 0
   const lidPose: PartPose = { y: 0, z: 0, rx: 0 }
 
-  // Tray.
-  let set: MealSet | null = null
-  let trayMode: TrayMode = 'held'
-  let trayTimer = 0
-  // 0 in the robot's hands, 1 on the table.
-  let travel = 0
   const handPos = new T.Vector3()
   const handTurn = new T.Quaternion()
   const handScale = new T.Vector3()
@@ -482,10 +510,10 @@ export function createMealService(opts: MealServiceOptions): MealService {
     return stands
   }
 
-  // The cell next to the table that is closest to the tray, and the owner's own cell only as a last resort.
+  // The cell next to the table that is closest to the tray. Those the diners come from are a last resort.
   function serveStand(
     nav: InteriorNavigator, reach: ReachableSet, placed: PlacedFurniture, room: string,
-    approach: Cell, tray: { wx: number; wz: number },
+    approaches: readonly Cell[], tray: { wx: number; wz: number },
   ): Stand | null {
     const { w, d } = furnitureSpan(furnitureById[placed.id], placed.turn)
     let best: Stand | null = null
@@ -495,7 +523,8 @@ export function createMealService(opts: MealServiceOptions): MealService {
       const center = cellToWorld(layout, x, z)
       const wx = center.wx + dx * SERVE_STEP
       const wz = center.wz + dz * SERVE_STEP
-      const score = Math.hypot(tray.wx - wx, tray.wz - wz) + (x === approach.x && z === approach.z ? 1000 : 0)
+      const isApproach = approaches.some((c) => c.x === x && c.z === z)
+      const score = Math.hypot(tray.wx - wx, tray.wz - wz) + (isApproach ? 1000 : 0)
       if (score >= bestScore) return
       bestScore = score
       best = { cell: { x, z }, wx, wz, yaw: Math.atan2(tray.wx - wx, tray.wz - wz) }
@@ -513,13 +542,88 @@ export function createMealService(opts: MealServiceOptions): MealService {
 
   function seatApproach(
     nav: InteriorNavigator, reach: ReachableSet, placed: PlacedFurniture, seat: DiningSeat, room: string,
+    taken?: Cell,
   ): Cell | null {
     for (const from of seat.from) {
       const { wx, wz } = toWorld(layout, placed, from.x, from.z)
       const cell = worldToCell(layout, wx, wz)
+      if (taken && cell.x === taken.x && cell.z === taken.z) continue
       if (isOpen(nav, reach, cell.x, cell.z, room)) return cell
     }
     return null
+  }
+
+  // Two seats of one table, the manor owner's first. Every table has the same chance, and seats across from
+  // each other come before others. Null when no table has room for both.
+  function pairSeats(
+    nav: InteriorNavigator, robotReach: ReachableSet, tables: readonly PlacedFurniture[],
+    guest: HouseOwnerController,
+  ): readonly [SeatChoice, SeatChoice] | null {
+    const ownerNav = owner.getNav()
+    const ownerReach = reachableFrom(ownerNav, owner.getActorState())
+    const guestNav = guest.getNav()
+    const guestReach = reachableFrom(guestNav, guest.getActorState())
+    const found: (readonly [SeatChoice, SeatChoice])[][] = []
+    for (const placed of tables) {
+      const room = nav.getRoomIdAtCell(placed.x, placed.z)
+      if (!room) continue
+      const { seats } = DINING[placed.id]
+      const facing: (readonly [SeatChoice, SeatChoice])[] = []
+      const others: (readonly [SeatChoice, SeatChoice])[] = []
+      seats.forEach((mine, i) => {
+        const approach = seatApproach(ownerNav, ownerReach, placed, mine, room)
+        if (!approach) return
+        seats.forEach((theirs, k) => {
+          if (k === i) return
+          const guestApproach = seatApproach(guestNav, guestReach, placed, theirs, room, approach)
+          if (!guestApproach) return
+          const approaches = [approach, guestApproach]
+          const serve = serveStand(
+            nav, robotReach, placed, room, approaches, toWorld(layout, placed, mine.tray.x, mine.tray.z),
+          )
+          const guestServe = serveStand(
+            nav, robotReach, placed, room, approaches, toWorld(layout, placed, theirs.tray.x, theirs.tray.z),
+          )
+          if (!serve || !guestServe) return
+          const pairs = Math.cos(mine.yaw - theirs.yaw) < -0.9 ? facing : others
+          pairs.push([
+            { placed, seat: i, approach, serve },
+            { placed, seat: k, approach: guestApproach, serve: guestServe },
+          ])
+        })
+      })
+      const pairs = facing.length > 0 ? facing : others
+      if (pairs.length > 0) found.push(pairs)
+    }
+    if (found.length === 0) return null
+    const pairs = found[Math.floor(rng() * found.length)]
+    return pairs[Math.floor(rng() * pairs.length)]
+  }
+
+  function makeServing(
+    { placed: table, seat, approach, serve }: SeatChoice, guest: HouseOwnerController | null,
+  ): Serving {
+    const spot = DINING[table.id].seats[seat]
+    const tray = toWorld(layout, table, spot.tray.x, spot.tray.z)
+    // The diner looks along -Z of the tray.
+    const trayYaw = table.turn * HALF_PI + spot.yaw + Math.PI
+    const reversed = Math.abs(wrapAngle(trayYaw - serve.yaw)) > HALF_PI
+    return {
+      seat,
+      approach,
+      serve,
+      tray: new T.Vector3(tray.wx, spot.tray.y, tray.wz),
+      trayTurn: new T.Quaternion().setFromAxisAngle(AXIS_Y, trayYaw),
+      carryTurn: new T.Quaternion().setFromAxisAngle(AXIS_Y, reversed ? Math.PI : 0),
+      guest,
+      fadeMaterial: guest ? secondFade : opts.fadeMaterial,
+      set: null,
+      mode: 'held',
+      timer: 0,
+      travel: 0,
+      waited: 0,
+      over: false,
+    }
   }
 
   function makePlan(): Plan | null {
@@ -533,42 +637,37 @@ export function createMealService(opts: MealServiceOptions): MealService {
     }
     if (counters.length === 0) return null
 
-    const ownerNav = owner.getNav()
-    const ownerReach = reachableFrom(ownerNav, owner.getActorState())
-    const seats: { placed: PlacedFurniture; seat: number; approach: Cell; serve: Stand }[] = []
-    for (const placed of furniture) {
-      if (!Object.hasOwn(DINING, placed.id) || !opts.furniturePlay(placed.uid)) continue
-      const room = nav.getRoomIdAtCell(placed.x, placed.z)
-      if (!room) continue
-      DINING[placed.id].seats.forEach((seat, i) => {
-        const approach = seatApproach(ownerNav, ownerReach, placed, seat, room)
-        if (!approach) return
-        const tray = toWorld(layout, placed, seat.tray.x, seat.tray.z)
-        const serve = serveStand(nav, robotReach, placed, room, approach, tray)
-        if (serve) seats.push({ placed, seat: i, approach, serve })
-      })
+    const tables = furniture.filter((it) => Object.hasOwn(DINING, it.id) && opts.furniturePlay(it.uid))
+    const visitor = opts.guest()
+    const guest = visitor?.getActorState().active ? visitor : null
+    const pair = guest ? pairSeats(nav, robotReach, tables, guest) : null
+    const seats: SeatChoice[] = []
+    if (!pair) {
+      const ownerNav = owner.getNav()
+      const ownerReach = reachableFrom(ownerNav, owner.getActorState())
+      for (const placed of tables) {
+        const room = nav.getRoomIdAtCell(placed.x, placed.z)
+        if (!room) continue
+        DINING[placed.id].seats.forEach((seat, i) => {
+          const approach = seatApproach(ownerNav, ownerReach, placed, seat, room)
+          if (!approach) return
+          const tray = toWorld(layout, placed, seat.tray.x, seat.tray.z)
+          const serve = serveStand(nav, robotReach, placed, room, [approach], tray)
+          if (serve) seats.push({ placed, seat: i, approach, serve })
+        })
+      }
+      if (seats.length === 0) return null
     }
-    if (seats.length === 0) return null
 
     const { placed: counter, stand: cook } = counters[Math.floor(rng() * counters.length)]
-    const { placed: table, seat, approach, serve } = seats[Math.floor(rng() * seats.length)]
-    const cooking = COOKING[counter.id]
-    const spot = DINING[table.id].seats[seat]
-    const tray = toWorld(layout, table, spot.tray.x, spot.tray.z)
-    // The diner looks along -Z of the tray.
-    const trayYaw = table.turn * HALF_PI + spot.yaw + Math.PI
-    const reversed = Math.abs(wrapAngle(trayYaw - serve.yaw)) > HALF_PI
+    const first = pair ? pair[0] : seats[Math.floor(rng() * seats.length)]
     return {
       counter,
-      cooking,
+      cooking: COOKING[counter.id],
       cook,
-      table,
-      seat,
-      approach,
-      serve,
-      tray: new T.Vector3(tray.wx, spot.tray.y, tray.wz),
-      trayTurn: new T.Quaternion().setFromAxisAngle(AXIS_Y, trayYaw),
-      carryTurn: new T.Quaternion().setFromAxisAngle(AXIS_Y, reversed ? Math.PI : 0),
+      table: first.placed,
+      servings: pair ? [makeServing(first, null), makeServing(pair[1], guest)] : [makeServing(first, null)],
+      menu: null,
     }
   }
 
@@ -667,87 +766,143 @@ export function createMealService(opts: MealServiceOptions): MealService {
 
   // --- Tray ---
 
-  function dishUp(): void {
-    // Either a dish on a tray, or what belongs on this table.
-    set = rng() < 0.5
-      ? createMealSet(pickMenu(), opts.material)
-      : createTableSet(plan!.table.id, plan!.seat, opts.material, opts.fadeMaterial)
-    root.add(set.root)
-    trayTimer = 0
-    trayMode = 'lift'
-    robot.setCarrying(true)
+  function dishUp(serving: Serving, mode: 'lift' | 'counter'): void {
+    const { menu, table, servings } = plan!
+    serving.set = menu
+      ? createMealSet(menu, opts.material)
+      : createTableSet(table.id, serving.seat, opts.material, serving.fadeMaterial, serving === servings[0])
+    root.add(serving.set.root)
+    serving.timer = 0
+    serving.mode = mode
   }
 
-  function readHands(): void {
+  function readHands(serving: Serving): void {
     const anchor = robot.carryAnchor
     anchor.updateWorldMatrix(true, false)
     anchor.matrixWorld.decompose(handPos, handTurn, handScale)
-    handTurn.multiply(plan!.carryTurn)
+    handTurn.multiply(serving.carryTurn)
   }
 
-  function showTray(opacity: number, timeSec: number): void {
-    set!.setMaterial(opacity < 1 ? opts.fadeMaterial : opts.material)
-    if (opacity < 1) opts.fadeMaterial.opacity = opacity
-    set!.root.visible = opacity > 0.004
-    set!.update(timeSec, opacity)
+  function showTray(serving: Serving, opacity: number, timeSec: number): void {
+    const set = serving.set!
+    set.setMaterial(opacity < 1 ? serving.fadeMaterial : opts.material)
+    if (opacity < 1) serving.fadeMaterial.opacity = opacity
+    set.root.visible = opacity > 0.004
+    set.update(timeSec, opacity)
   }
 
-  function holdTray(): void {
-    readHands()
-    set!.setLaid(false)
-    set!.root.position.copy(handPos)
-    set!.root.quaternion.copy(handTurn)
+  function holdTray(serving: Serving): void {
+    readHands(serving)
+    const set = serving.set!
+    set.setLaid(false)
+    set.root.position.copy(handPos)
+    set.root.quaternion.copy(handTurn)
   }
 
-  function layTray(): void {
-    set!.setLaid(true)
-    set!.root.position.copy(plan!.tray)
-    set!.root.quaternion.copy(plan!.trayTurn)
+  function layTray(serving: Serving): void {
+    const set = serving.set!
+    set.setLaid(true)
+    set.root.position.copy(serving.tray)
+    set.root.quaternion.copy(serving.trayTurn)
   }
 
   // The tray stays in world space. It is either in the hands or on the table and fades from one to the other.
-  function updateTray(dt: number, timeSec: number): void {
-    if (!set || !plan) return
-    trayTimer += dt
-    if (trayMode === 'lift') {
-      holdTray()
-      showTray(smooth(trayTimer / LIFT_SEC), timeSec)
-      if (trayTimer >= LIFT_SEC) trayMode = 'held'
-    } else if (trayMode === 'held') {
-      holdTray()
-      showTray(1, timeSec)
-    } else if (trayMode === 'transfer') {
-      if (travel < 0.5) holdTray()
-      else layTray()
-      showTray(smooth(Math.abs(2 * travel - 1)), timeSec)
-    } else if (trayMode === 'placed') {
-      layTray()
-      showTray(1, timeSec)
-    } else if (trayMode === 'lower') {
-      holdTray()
-      showTray(1 - smooth(trayTimer / LOWER_SEC), timeSec)
-      if (trayTimer >= LOWER_SEC) {
-        dropSet()
-        robot.setCarrying(false)
-      }
+  function updateTray(serving: Serving, dt: number, timeSec: number): void {
+    if (!serving.set) return
+    serving.timer += dt
+    const { mode, timer: elapsed, travel } = serving
+    if (mode === 'lift') {
+      holdTray(serving)
+      showTray(serving, smooth(elapsed / LIFT_SEC), timeSec)
+      if (elapsed >= LIFT_SEC) serving.mode = 'held'
+    } else if (mode === 'held') {
+      holdTray(serving)
+      showTray(serving, 1, timeSec)
+    } else if (mode === 'transfer') {
+      if (travel < 0.5) holdTray(serving)
+      else layTray(serving)
+      showTray(serving, smooth(Math.abs(2 * travel - 1)), timeSec)
+    } else if (mode === 'placed') {
+      layTray(serving)
+      showTray(serving, 1, timeSec)
+    } else if (mode === 'counter') {
+      holdTray(serving)
+      showTray(serving, smooth(1 - travel), timeSec)
+    } else if (mode === 'lower') {
+      holdTray(serving)
+      showTray(serving, 1 - smooth(elapsed / LOWER_SEC), timeSec)
+      if (elapsed >= LOWER_SEC) putAway(serving)
     } else {
-      showTray(1 - smooth(trayTimer / FADE_SEC), timeSec)
+      showTray(serving, 1 - smooth(elapsed / FADE_SEC), timeSec)
+      if (elapsed >= FADE_SEC) dropSet(serving)
     }
   }
 
-  function dropSet(): void {
-    set?.dispose()
-    set = null
+  function dropSet(serving: Serving): void {
+    serving.set?.dispose()
+    serving.set = null
   }
 
-  function place(): void {
-    trayMode = 'placed'
+  // Out of the hands, at the counter.
+  function putAway(serving: Serving): void {
+    dropSet(serving)
     robot.setCarrying(false)
   }
 
-  function take(): void {
-    trayMode = 'held'
+  function place(serving: Serving): void {
+    serving.mode = 'placed'
+    robot.setCarrying(false)
+  }
+
+  function take(serving: Serving): void {
+    serving.mode = 'held'
     robot.setCarrying(true)
+  }
+
+  // Lets the tray fade where it is. One that was never fetched is out of the meal all the same.
+  function strand(serving: Serving): void {
+    if (serving.mode === 'fade') return
+    serving.set?.restore()
+    serving.mode = 'fade'
+    serving.timer = 0
+  }
+
+  // --- Diners ---
+
+  // Null once the visitor is gone. Their controller must not be touched any more.
+  function dinerOf(serving: Serving): HouseOwnerController | null {
+    if (!serving.guest) return owner
+    return opts.guest() === serving.guest ? serving.guest : null
+  }
+
+  function isExpected(serving: Serving): boolean {
+    return dinerOf(serving)?.getActorState().active === true
+  }
+
+  // They let go of the cup and the cutlery and get up.
+  function dismissDiners(): void {
+    if (!plan) {
+      owner.cancelMeal()
+      return
+    }
+    for (const serving of plan.servings) dinerOf(serving)?.cancelMeal()
+  }
+
+  // Whether the tray needs no more waiting for.
+  function isOver(serving: Serving, dt: number): boolean {
+    if (serving.over || !serving.set || serving.mode === 'fade') return true
+    const diner = isExpected(serving) ? dinerOf(serving) : null
+    if (diner) {
+      const phase = diner.getMealPhase()
+      if (phase === 'dining') return false
+      serving.waited += dt
+      if (phase !== 'done' && phase !== 'none') {
+        if (serving.waited < SEAT_TIMEOUT_SEC) return false
+        diner.cancelMeal()
+      }
+    }
+    serving.over = true
+    return true
   }
 
   // --- Steps ---
@@ -768,28 +923,65 @@ export function createMealService(opts: MealServiceOptions): MealService {
     return true
   }
 
-  function collect(): void {
-    owner.cancelMeal()
-    set!.restore()
-    launch(plan!.serve, 'collect', TABLE_SEC, CHORE_PATIENCE_SEC)
+  function serve(index: number): void {
+    current = index
+    launch(plan!.servings[index].serve, 'serve', TABLE_SEC)
+    step = 'serve'
+    errandPhase(0)
+  }
+
+  // Everything is on the table. Both are called at once.
+  function callDiners(): void {
+    const { table, servings } = plan!
+    for (const serving of servings) {
+      if (serving.mode !== 'placed' || !serving.set || !isExpected(serving)) continue
+      dinerOf(serving)!.requestMeal({ uid: table.uid, seat: serving.seat, set: serving.set })
+    }
+    startCallout(servings[0].set!.menu)
+    step = 'dine'
+  }
+
+  // The second tray does not make it to the table. The first one is eaten all the same.
+  function giveUpSecond(): void {
+    pending = null
+    robot.cancelErrand()
+    robot.setCarrying(false)
+    strand(plan!.servings[1])
+    callDiners()
+  }
+
+  function collect(index: number, wait: number): void {
+    current = index
+    launch(plan!.servings[index].serve, 'collect', TABLE_SEC, wait)
     step = 'collect'
   }
 
-  // The tray is stranded: let it fade where it is and end the meal.
+  // The last tray served goes first.
+  function clearTable(): void {
+    dismissDiners()
+    const { servings } = plan!
+    let last = 0
+    servings.forEach((serving, i) => {
+      if (serving.mode !== 'placed' || !serving.set) return
+      serving.set.restore()
+      last = i
+    })
+    collect(last, CHORE_PATIENCE_SEC)
+  }
+
+  // The trays are stranded: let them fade where they are and end the meal.
   function fade(): void {
     clearCallout()
     stopCooking()
     pending = null
     robot.cancelErrand()
     robot.setCarrying(false)
-    owner.cancelMeal()
-    if (!set) {
+    dismissDiners()
+    if (!plan || plan.servings.every((serving) => !serving.set)) {
       finish()
       return
     }
-    set.restore()
-    trayMode = 'fade'
-    trayTimer = 0
+    for (const serving of plan.servings) strand(serving)
     step = 'fade'
   }
 
@@ -799,10 +991,11 @@ export function createMealService(opts: MealServiceOptions): MealService {
     pending = null
     robot.cancelErrand()
     robot.setCarrying(false)
-    // The owner lets go of the cup and the cutlery before they are released.
-    owner.cancelMeal()
-    dropSet()
+    // The diners let go of the cup and the cutlery before they are released.
+    dismissDiners()
+    if (plan) for (const serving of plan.servings) dropSet(serving)
     plan = null
+    current = 0
     step = 'wait'
     timer = PAUSE_MIN_SEC + rng() * PAUSE_RANGE_SEC
   }
@@ -814,7 +1007,14 @@ export function createMealService(opts: MealServiceOptions): MealService {
     finish()
   }
 
+  // How far the tray has changed places in the present act.
+  function handover(): number {
+    return T.MathUtils.clamp((robot.getErrand().progress - TRAVEL_FROM) / (TRAVEL_TO - TRAVEL_FROM), 0, 1)
+  }
+
   function updateStep(dt: number, timeSec: number): void {
+    const { servings, cook: cookStand } = plan!
+    const serving = servings[current]
     if (step === 'cook') {
       const phase = errandPhase(dt)
       if (phase === 'failed') {
@@ -831,43 +1031,60 @@ export function createMealService(opts: MealServiceOptions): MealService {
         cook(timeSec, robot.getErrand().progress)
         return
       }
-      if (!set) {
+      if (!serving.set) {
         stopCooking()
-        dishUp()
+        // Either a dish on a tray, or what belongs on this table.
+        plan!.menu = rng() < 0.5 ? pickMenu() : null
+        dishUp(serving, 'lift')
+        robot.setCarrying(true)
       }
-      if (phase === 'done') {
-        launch(plan!.serve, 'serve', TABLE_SEC)
-        step = 'serve'
-        errandPhase(0)
-      }
+      if (phase === 'done') serve(0)
     } else if (step === 'serve') {
       const phase = errandPhase(dt)
-      if (phase === 'failed' && trayMode !== 'placed') {
-        finish()
+      if (phase === 'failed' && serving.mode !== 'placed') {
+        if (current > 0) giveUpSecond()
+        else finish()
         return
       }
       if (phase === 'acting') {
-        travel = T.MathUtils.clamp(
-          (robot.getErrand().progress - TRAVEL_FROM) / (TRAVEL_TO - TRAVEL_FROM), 0, 1,
-        )
-        if (travel >= 1) {
-          if (trayMode !== 'placed') place()
-        } else if (travel > 0) {
-          trayMode = 'transfer'
+        serving.travel = handover()
+        if (serving.travel >= 1) {
+          if (serving.mode !== 'placed') place(serving)
+        } else if (serving.travel > 0) {
+          serving.mode = 'transfer'
         }
       } else if (phase !== 'going') {
-        if (trayMode !== 'placed') place()
+        if (serving.mode !== 'placed') place(serving)
         if (phase === 'leaving') return
-        owner.requestMeal({ uid: plan!.table.uid, seat: plan!.seat, set: set! })
-        startCallout(set!.menu)
-        timer = 0
-        step = 'dine'
+        const next = current === 0 && servings.length > 1 ? servings[1] : null
+        if (next && isExpected(next)) {
+          current = 1
+          launch(cookStand, 'collect', COUNTER_SEC)
+          step = 'fetch'
+          errandPhase(0)
+        } else {
+          if (next) strand(next)
+          callDiners()
+        }
       }
+    } else if (step === 'fetch') {
+      const phase = errandPhase(dt)
+      // The visitor has left before there was anything to carry.
+      if (phase === 'failed' || (!serving.set && !isExpected(serving))) {
+        giveUpSecond()
+        return
+      }
+      if (phase === 'going') return
+      const taken = phase === 'acting' ? handover() : 1
+      if (taken > 0 && !serving.set) dishUp(serving, 'counter')
+      serving.travel = 1 - taken
+      if (taken >= 1 && serving.mode !== 'held') take(serving)
+      if (phase === 'done') serve(current)
     } else if (step === 'dine') {
-      const phase = owner.getMealPhase()
-      if (phase === 'dining') return
-      timer += dt
-      if (phase === 'done' || phase === 'none' || timer >= SEAT_TIMEOUT_SEC) collect()
+      // Both have to be asked, since each has a clock of its own.
+      let waiting = false
+      for (const each of servings) if (!isOver(each, dt)) waiting = true
+      if (!waiting) clearTable()
     } else if (step === 'collect') {
       const phase = errandPhase(dt)
       if (phase === 'failed') {
@@ -875,20 +1092,40 @@ export function createMealService(opts: MealServiceOptions): MealService {
         return
       }
       if (phase === 'acting') {
-        const taken = T.MathUtils.clamp(
-          (robot.getErrand().progress - TRAVEL_FROM) / (TRAVEL_TO - TRAVEL_FROM), 0, 1,
-        )
-        travel = 1 - taken
+        const taken = handover()
+        serving.travel = 1 - taken
         if (taken >= 1) {
-          if (trayMode !== 'held') take()
+          if (serving.mode !== 'held') take(serving)
         } else if (taken > 0) {
-          trayMode = 'transfer'
+          serving.mode = 'transfer'
         }
       } else if (phase !== 'going') {
-        if (trayMode !== 'held') take()
+        if (serving.mode !== 'held') take(serving)
         if (phase === 'leaving') return
-        launch(plan!.cook, 'wash', WASH_MIN_SEC + rng() * WASH_RANGE_SEC)
-        step = 'wash'
+        if (current > 0) {
+          launch(cookStand, 'serve', COUNTER_SEC)
+          step = 'stow'
+        } else {
+          launch(cookStand, 'wash', WASH_MIN_SEC + rng() * WASH_RANGE_SEC)
+          step = 'wash'
+        }
+        errandPhase(0)
+      }
+    } else if (step === 'stow') {
+      const phase = errandPhase(dt)
+      if (phase === 'failed') {
+        fade()
+        return
+      }
+      if (phase === 'going') return
+      const gone = phase === 'acting' ? handover() : 1
+      if (serving.set) {
+        serving.travel = gone
+        if (gone >= 1) putAway(serving)
+        else if (gone > 0) serving.mode = 'counter'
+      }
+      if (phase === 'done') {
+        collect(current - 1, 0)
         errandPhase(0)
       }
     } else if (step === 'wash') {
@@ -898,13 +1135,13 @@ export function createMealService(opts: MealServiceOptions): MealService {
         return
       }
       if (phase === 'going') return
-      if (set && trayMode === 'held') {
-        trayTimer = 0
-        trayMode = 'lower'
+      if (serving.set && serving.mode === 'held') {
+        serving.timer = 0
+        serving.mode = 'lower'
       }
       if (phase === 'done') finish()
     } else if (step === 'fade') {
-      if (trayTimer >= FADE_SEC) finish()
+      if (servings.every((each) => !each.set)) finish()
     }
   }
 
@@ -922,7 +1159,7 @@ export function createMealService(opts: MealServiceOptions): MealService {
       return
     }
     updateStep(dt, timeSec)
-    updateTray(dt, timeSec)
+    if (plan) for (const serving of plan.servings) updateTray(serving, dt, timeSec)
     updateCallout(dt)
   }
 
@@ -930,12 +1167,14 @@ export function createMealService(opts: MealServiceOptions): MealService {
     if (disposed || !plan || step === 'fade') return
     const nav = robot.getNav()
     const counterReady = isIntact(plan.counter, interior) && nav.isCellWalkable(plan.cook.cell.x, plan.cook.cell.z)
-    const clearing = step === 'collect' || step === 'wash'
-    if (!clearing || trayMode === 'placed' || trayMode === 'transfer') {
-      const { approach, serve, table } = plan
-      const tableReady = isIntact(table, interior) &&
-        nav.isCellWalkable(serve.cell.x, serve.cell.z) &&
-        (clearing || nav.isCellWalkable(approach.x, approach.z))
+    const clearing = step === 'collect' || step === 'stow' || step === 'wash'
+    const { servings, table } = plan
+    // Trays that are gone or fading need nothing any more.
+    const relevant = servings.filter(({ set, mode }) =>
+      clearing ? set !== null && (mode === 'placed' || mode === 'transfer') : mode !== 'fade')
+    if (relevant.length > 0) {
+      const tableReady = isIntact(table, interior) && relevant.every(({ approach, serve: { cell } }) =>
+        nav.isCellWalkable(cell.x, cell.z) && (clearing || nav.isCellWalkable(approach.x, approach.z)))
       if (!tableReady || (!clearing && !counterReady)) {
         cancel()
         return
@@ -967,6 +1206,7 @@ export function createMealService(opts: MealServiceOptions): MealService {
       clearCallout()
       cancel()
       disposed = true
+      secondFade.dispose()
       effects.dispose()
       root.removeFromParent()
     },

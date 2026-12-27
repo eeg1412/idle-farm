@@ -31,16 +31,25 @@ import type { RoomLighting } from './room-lamps'
 import {
   createInteriorNavigator,
   type InteriorNavigator,
+  type NavCell,
   type NavPoint,
   type ReachableSet,
 } from './robot-nav'
 import type { RobotTimePeriod } from './robot-actor'
 import type { InteriorEditPreview } from './scene'
 
+// Bricks of a figure other than the manor owner. Joints as in buildManorOwnerSeatedParts().
+export type HouseFigureSource = {
+  readonly key: string
+  build(): { readonly standing: Moulding[]; readonly seated: Moulding[] }
+}
+
 export type HouseOwnerOptions = {
   layout: HouseLayoutDef
   interior: HouseInterior
   appearance?: ManorOwner3DAppearance
+  // Takes the place of the appearance: a visiting manager.
+  figure?: HouseFigureSource
   lighting?: RoomLighting
   seed?: number
   // Movable parts of a placed piece, or null when it is not mounted.
@@ -50,6 +59,8 @@ export type HouseOwnerOptions = {
 }
 
 export type OwnerPeerContext = {
+  // The robot, or the other one of the manor owner and the visitor.
+  readonly id: 'robot' | 'mate'
   readonly active: boolean
   readonly wx: number
   readonly wz: number
@@ -59,12 +70,36 @@ export type OwnerPeerContext = {
   readonly busyWithWelcomeOrSocial: boolean
   // Stepping out of the owner's way.
   readonly yielding: boolean
+  // Furniture the peer uses or is heading for.
+  readonly claimedFurnitureUids: readonly number[]
 }
 
 export type OwnerSocialState = 'none' | 'waiting' | 'chatting'
 
 export type OwnerMeal = { readonly uid: number; readonly seat: number; readonly set: MealSet }
 export type OwnerMealPhase = 'none' | 'wanted' | 'going' | 'dining' | 'done'
+
+// 'going' and 'ready' cover goAndWait() and goToShared(). 'using' lasts until back on the approach cell.
+export type OwnerTask = 'none' | 'going' | 'ready' | 'using' | 'leaving' | 'gone'
+
+// One piece used by two. Both controllers hold the same object, made by whoever brings them together.
+export type SharedUse = {
+  readonly uid: number
+  // By role.
+  readonly slots: readonly [number, number]
+  readonly duration: number
+  readonly pick: number
+  // Television or record player running for the two.
+  readonly companionUid: number | null
+  // Sitting together to talk. A dining table then offers its chairs, without a meal.
+  readonly talk: boolean
+  // Advanced from outside once both are in place, up to the duration.
+  elapsed: number
+  readonly inPlace: [boolean, boolean]
+  // One of the two had to stop. The other gets up as well.
+  broken: boolean
+}
+export type SharedUsePlan = { readonly approachCell: NavCell }
 
 export type OwnerActorState = {
   readonly active: boolean
@@ -77,11 +112,14 @@ export type OwnerActorState = {
   readonly cell: { readonly x: number; readonly z: number } | null
   // The bed or the piece in use, and what is playing for the owner.
   readonly occupiedFurnitureUids: readonly number[]
+  // The same and the piece the owner is heading for.
+  readonly claimedFurnitureUids: readonly number[]
   // Cells still to walk, from the current one on. Empty while not going anywhere.
   readonly pathAhead: readonly { readonly x: number; readonly z: number }[]
   readonly freeForSocial: boolean
   readonly welcomeArrived: boolean
   readonly socialState: OwnerSocialState
+  readonly task: OwnerTask
 }
 
 export type HouseOwnerController = {
@@ -92,13 +130,31 @@ export type HouseOwnerController = {
   setShadowOpacity: (indoorOpacity: number, outdoorOpacity?: number) => void
   setLayoutHidden: (hidden: boolean, latestInterior?: HouseInterior) => void
   syncInterior: (interior: HouseInterior, editPreview?: InteriorEditPreview | null) => void
-  stageWelcomeOutside: () => void
+  stageWelcomeOutside: (fadeIn?: boolean) => void
   startWelcomeWalkIn: () => void
   startWelcomeGreet: (robotWx: number, robotWz: number, durationSec: number) => void
   finishWelcome: () => void
-  startSocialWait: (robotWx: number, robotWz: number) => void
-  startSocialChat: (robotWx: number, robotWz: number, durationSec: number) => void
+  // Keeps facing that peer until the chat starts.
+  startSocialWait: (peerWx: number, peerWz: number, withPeer?: 'robot' | 'mate') => void
+  // `beat` shifts the gestures in seconds, so that two people chatting do not move alike.
+  startSocialChat: (peerWx: number, peerWz: number, durationSec: number, beat?: number) => void
   cancelSocial: () => void
+  // While false the owner picks no bed and gets out of the one in use.
+  setSleepAllowed: (allowed: boolean) => void
+  // While false the owner heads for no furniture. A use in progress goes on.
+  setSoloUseAllowed: (allowed: boolean) => void
+  // Walks to the point and stands there facing (lookWx, lookWz). Taken only while free, false without a way.
+  goAndWait: (point: NavPoint, lookWx: number, lookWz: number) => boolean
+  // Way to one slot of a piece for two. `taken` cells are left to the other one.
+  planShared: (uid: number, slot: number, taken: readonly NavCell[], talk?: boolean) => SharedUsePlan | null
+  // Walks to the approach cell and waits there. Taken only while free.
+  goToShared: (plan: SharedUsePlan, shared: SharedUse, role: 0 | 1) => boolean
+  // Call for both in the same frame once both are ready.
+  startShared: () => void
+  // Drops the task and gets up at once. Leaving cannot be called off.
+  cancelTask: () => void
+  // Out through the front door, then fades away. Call indoors near the door.
+  startDeparture: () => void
   // Kept until eaten or cancelled. The owner sets off as soon as nothing else is going on.
   requestMeal: (meal: OwnerMeal) => void
   // Gets up at once. Leaves the owner alone when the meal is over.
@@ -109,7 +165,7 @@ export type HouseOwnerController = {
     dt: number,
     timeSec: number,
     timePeriod: RobotTimePeriod,
-    peer?: OwnerPeerContext | null,
+    peers: readonly OwnerPeerContext[],
     cameraAngle?: number,
   ) => void
   getActorState: () => OwnerActorState
@@ -135,11 +191,13 @@ type OwnerState =
   | 'SOCIAL_WAIT'
   | 'SOCIAL_CHAT'
   | 'SLIDE_ESCAPE'
+  | 'TASK_WAIT'
+  | 'LEAVE'
 
 // Chance that the next thing the owner does is go to bed.
 const SLEEP_WEIGHT: Readonly<Record<RobotTimePeriod, number>> = { morning: 0.05, day: 0.05, evening: 0.05, night: 0.42 }
 
-type OwnerTargetKind = 'wander' | 'lookWindow' | 'sleep' | 'use'
+type OwnerTargetKind = 'wander' | 'lookWindow' | 'sleep' | 'use' | 'wait'
 
 type SleepPlan = {
   bedUid: number
@@ -255,6 +313,12 @@ const YIELDING_WAIT_SEC = 2.5
 const PATH_AHEAD_CELLS = 8
 const MEAL_RETRY_SEC = 2.5
 const WELCOME_THRESHOLD_INSET = 0.85
+// A visitor fades in and out in front of the house.
+const VISIT_FADE_SEC = 0.6
+const LEAVE_WAIT_SEC = 2
+const END_POINT_EPS = 0.05
+
+const NO_PEERS: readonly OwnerPeerContext[] = []
 
 const SLEEP_Z_COLORS = [0xd8f1ff, 0xedf8ff, 0xfff5db] as const
 
@@ -600,7 +664,20 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
   let welcomeArrived = false
   let greetFaceYaw = Math.PI
   let socialFaceYaw = 0
-  let blockedByRobotTimer = 0
+  let socialPeerId: OwnerPeerContext['id'] = 'robot'
+  let chatBeat = 0
+  let blockedTimer = 0
+
+  // The others in the house, as of the last update.
+  let peers: readonly OwnerPeerContext[] = NO_PEERS
+  const avoidCells: NavCell[] = []
+
+  // Visit coordination.
+  let sleepAllowed = true
+  let soloUseAllowed = true
+  let task: OwnerTask = 'none'
+  let shared: SharedUse | null = null
+  let sharedRole: 0 | 1 = 0
 
   // Bed sleep state.
   let activeSleep: SleepPlan | null = null
@@ -614,6 +691,10 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
   let sleepElapsed = 0
   let sleepDuration = 11.0
   let fadeAlpha = 1
+  // Counts down while a visitor appears.
+  let fadeInTimer = 0
+  let leaveFadeTimer = 0
+  let leaveWaitTimer = 0
 
   // Furniture use state.
   let activeUse: UsePlan | null = null
@@ -636,10 +717,10 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
   let mealPhase: OwnerMealPhase = 'none'
   let mealRetryTimer = 0
 
-  // Standing aside for the robot: how far the head has turned to it, and where it is.
+  // Held up by someone: how far the head has turned to them, and where they are.
   let waitLook = 0
-  let robotWx = 0
-  let robotWz = 0
+  let blockerWx = 0
+  let blockerWz = 0
 
   // Slide escape state.
   let slideStartX = posX
@@ -660,10 +741,12 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     zone: 'indoor' | 'outdoor'
     cell: { x: number; z: number } | null
     occupiedFurnitureUids: number[]
+    claimedFurnitureUids: number[]
     pathAhead: readonly { x: number; z: number }[]
     freeForSocial: boolean
     welcomeArrived: boolean
     socialState: OwnerSocialState
+    task: OwnerTask
   } = {
     active: false,
     wx: posX,
@@ -674,10 +757,12 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     zone: 'indoor',
     cell: null,
     occupiedFurnitureUids: [],
+    claimedFurnitureUids: [],
     pathAhead,
     freeForSocial: false,
     welcomeArrived: false,
     socialState: 'none',
+    task: 'none',
   }
 
   function disposeRig(): void {
@@ -694,10 +779,15 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
 
   function buildRig(appearance: ManorOwner3DAppearance): void {
     disposeRig()
-    const geometry = bake(buildManorOwnerParts(appearance, 'smile'), true)
-    const seatedGeometry = bake(buildManorOwnerSeatedParts(appearance, 'smile'), true)
+    const { standing, seated } = opts.figure?.build() ?? {
+      standing: buildManorOwnerParts(appearance, 'smile'),
+      seated: buildManorOwnerSeatedParts(appearance, 'smile'),
+    }
+    const name = opts.figure ? `house-visitor-${opts.figure.key}` : 'house-manor-owner'
+    const geometry = bake(standing, true)
+    const seatedGeometry = bake(seated, true)
     const mesh = new T.SkinnedMesh(geometry, vertexMat)
-    mesh.name = 'house-manor-owner-mesh'
+    mesh.name = `${name}-mesh`
 
     const joints = Array.from({ length: 8 }, () => new T.Bone())
     const [body, head, left, right, legL, legR, shinL, shinR] = joints
@@ -718,7 +808,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     mesh.raycast = noPick
 
     const seatedMesh = new T.SkinnedMesh(seatedGeometry, vertexMat)
-    seatedMesh.name = 'house-manor-owner-seated-mesh'
+    seatedMesh.name = `${name}-seated-mesh`
     seatedMesh.bind(skeleton, mesh.bindMatrix)
     seatedMesh.boundingSphere = mesh.boundingSphere.clone()
     seatedMesh.visible = false
@@ -729,7 +819,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     // Hidden companion skinned mesh pre-compiles the transparent fade shader during prepare()
     // (without #define OPAQUE) with zero runtime draw overhead.
     const fadeWarmupMesh = new T.SkinnedMesh(geometry, fadeMat)
-    fadeWarmupMesh.name = 'house-manor-owner-fade-warmup'
+    fadeWarmupMesh.name = `${name}-fade-warmup`
     fadeWarmupMesh.bind(skeleton, mesh.bindMatrix)
     fadeWarmupMesh.visible = false
     fadeWarmupMesh.castShadow = false
@@ -861,6 +951,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
   function interruptUse(): void {
     const plan = activeUse
     if (!plan) return
+    if (shared) shared.broken = true
     const fromX = posX
     const fromZ = posZ
     let popped = fadeAlpha < 0.999 || (useInPlace && plan.spec.seated)
@@ -882,15 +973,52 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     if (plan.meal) dropMeal()
   }
 
+  function dropTask(): void {
+    task = 'none'
+    shared = null
+  }
+
+  function arrivalAlpha(): number {
+    return 1 - smoothstep(fadeInTimer, 0, VISIT_FADE_SEC)
+  }
+
   // Reset everything sleeping or using furniture changes.
   function clearRestState(): void {
     endUse()
     activeSleep = null
     sleepExitResolved = false
     pitchX = 0
-    applyFadeVisual(1)
+    applyFadeVisual(arrivalAlpha())
     contactShadow.visible = true
     hideSleepZ()
+  }
+
+  // --- Others in the house ---
+
+  // Their cells, or null when there are none to avoid.
+  function cellsToAvoid(): readonly NavCell[] | null {
+    avoidCells.length = 0
+    for (const peer of peers) {
+      if (peer.active && peer.zone === 'indoor' && peer.cell) avoidCells.push(peer.cell)
+    }
+    return avoidCells.length > 0 ? avoidCells : null
+  }
+
+  function isAvoided(avoid: readonly NavCell[] | null, x: number, z: number): boolean {
+    if (avoid) for (const cell of avoid) if (cell.x === x && cell.z === z) return true
+    return false
+  }
+
+  // Someone standing on the floor. Those on a piece of furniture leave the cells beside it free.
+  function isInTheWay(peer: OwnerPeerContext): boolean {
+    return peer.active && !peer.busyWithWelcomeOrSocial && peer.zone === 'indoor' && peer.cell !== null
+  }
+
+  function isClaimed(uid: number): boolean {
+    for (const peer of peers) {
+      if (peer.active && peer.claimedFurnitureUids.includes(uid)) return true
+    }
+    return false
   }
 
   // Where to stand up after resting at (restWx, restWz), facing away from it.
@@ -899,15 +1027,17 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     restWx: number,
     restWz: number,
     restYaw: number,
-    peer?: OwnerPeerContext | null,
   ): { wx: number; wz: number; yaw: number } {
-    const isFarEnoughFromPeer = (wx: number, wz: number): boolean => {
-      if (!peer || !peer.active || peer.zone !== 'indoor') return true
-      return Math.hypot(wx - peer.wx, wz - peer.wz) >= MIN_SEPARATION
+    const isFarEnoughFromPeers = (wx: number, wz: number): boolean => {
+      for (const peer of peers) {
+        if (!peer.active || peer.zone !== 'indoor' || !peer.cell) continue
+        if (Math.hypot(wx - peer.wx, wz - peer.wz) < MIN_SEPARATION) return false
+      }
+      return true
     }
 
     const ac = plan.approachCell
-    if (nav.isCellWalkable(ac.x, ac.z) && isFarEnoughFromPeer(plan.approachWx, plan.approachWz)) {
+    if (nav.isCellWalkable(ac.x, ac.z) && isFarEnoughFromPeers(plan.approachWx, plan.approachWz)) {
       const edx = plan.approachWx - restWx
       const edz = plan.approachWz - restWz
       const eyaw = edx * edx + edz * edz > 1e-4 ? Math.atan2(edx, edz) : restYaw
@@ -924,7 +1054,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
         if (!nav.isCellWalkable(x, z)) continue
         if (exitRoomId && nav.getRoomIdAtCell(x, z) !== exitRoomId) continue
         const { wx, wz } = cellToWorld(layout, x, z)
-        if (!isFarEnoughFromPeer(wx, wz)) continue
+        if (!isFarEnoughFromPeers(wx, wz)) continue
         const d2 = (wx - plan.approachWx) ** 2 + (wz - plan.approachWz) ** 2
         if (d2 < bestD2) {
           bestD2 = d2
@@ -954,7 +1084,8 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     currentTarget = null
     path = []
     pathIndex = 0
-    blockedByRobotTimer = 0
+    blockedTimer = 0
+    dropTask()
     clearRestState()
     // Never got to the table. Try again in a moment.
     if (mealPhase === 'going') {
@@ -1022,19 +1153,25 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     return state === 'USE_ENTER' || state === 'USE' || state === 'USE_EXIT'
   }
 
+  function companionAt(placed: PlacedFurniture | undefined): CompanionPlan | null {
+    if (!placed || !isSofaCompanion(placed.id)) return null
+    const play = opts.furniturePlay?.(placed.uid)
+    if (!play) return null
+    const { wx, wz } = furnitureCenter(placed)
+    return {
+      uid: placed.uid, id: placed.id, x: placed.x, z: placed.z, turn: placed.turn,
+      play, wx, wz, yaw: placed.turn * HALF_PI,
+    }
+  }
+
   function pickCompanion(plan: UsePlan): CompanionPlan | null {
     if (furnitureById[plan.id].sub !== 'livingSofa') return null
     const room = nav.getRoomIdAtCell(plan.x, plan.z)
     const found: CompanionPlan[] = []
     for (const placed of nav.getFurnitureList()) {
-      if (!isSofaCompanion(placed.id) || nav.getRoomIdAtCell(placed.x, placed.z) !== room) continue
-      const play = opts.furniturePlay?.(placed.uid)
-      if (!play) continue
-      const { wx, wz } = furnitureCenter(placed)
-      found.push({
-        uid: placed.uid, id: placed.id, x: placed.x, z: placed.z, turn: placed.turn,
-        play, wx, wz, yaw: placed.turn * HALF_PI,
-      })
+      if (nav.getRoomIdAtCell(placed.x, placed.z) !== room || isClaimed(placed.uid)) continue
+      const companion = companionAt(placed)
+      if (companion) found.push(companion)
     }
     return found.length > 0 ? found[Math.floor(rng() * found.length)] : null
   }
@@ -1081,7 +1218,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
 
   function refreshPathAhead(): void {
     pathAhead.length = 0
-    if (state === 'WALK') {
+    if (state === 'WALK' || state === 'WELCOME_WALK_IN' || state === 'LEAVE') {
       let fromX = posX
       let fromZ = posZ
       for (let i = pathIndex; i < path.length && pathAhead.length < PATH_AHEAD_CELLS; i++) {
@@ -1135,11 +1272,11 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
   function buildSleepPlan(
     placed: PlacedFurniture,
     reachable: ReachableSet,
-    avoidCell?: { readonly x: number; readonly z: number } | null,
+    avoid: readonly NavCell[] | null,
   ): SleepPlan | null {
     const def = Object.hasOwn(furnitureById, placed.id) ? furnitureById[placed.id] : undefined
     if (!def || def.sub !== 'bedroomBed') return null
-    const approach = nav.findBedApproachCell(placed, reachable, avoidCell)
+    const approach = nav.findBedApproachCell(placed, reachable, avoid)
     if (!approach) return null
 
     const turn = ((placed.turn % 4) + 4) % 4
@@ -1195,15 +1332,17 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     }
   }
 
-  // Any free slot of the piece. With a meal it is the laid seat of the table.
+  // Any free slot of the piece meant for one. With a meal it is the laid seat of the table.
   function buildUsePlan(
     placed: PlacedFurniture,
     reachable: ReachableSet,
-    avoidCell?: { readonly x: number; readonly z: number } | null,
+    avoid: readonly NavCell[] | null,
     forMeal: OwnerMeal | null = null,
+    onlySlot = forMeal ? forMeal.seat : -1,
+    talk = false,
   ): UsePlan | null {
     if (!Object.hasOwn(furnitureById, placed.id)) return null
-    const spec = forMeal ? diningUse(placed.id) : furnitureUse(placed.id)
+    const spec = forMeal || (talk && diningUse(placed.id)) ? diningUse(placed.id) : furnitureUse(placed.id)
     if (!spec || !opts.furniturePlay?.(placed.uid)) return null
     const room = nav.getRoomIdAtCell(placed.x, placed.z)
     if (!room) return null
@@ -1215,8 +1354,9 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     const { wx: centerWx, wz: centerWz } = furnitureCenter(placed)
 
     const plans: UsePlan[] = []
-    for (let i = 0; i < spec.slots.length; i++) {
-      if (forMeal && i !== forMeal.seat) continue
+    const count = onlySlot < 0 ? (spec.soloSlots ?? spec.slots.length) : spec.slots.length
+    for (let i = 0; i < count; i++) {
+      if (onlySlot >= 0 && i !== onlySlot) continue
       const slot = spec.slots[i]
       const useWx = centerWx + slot.x * cs + slot.z * sn
       const useWz = centerWz - slot.x * sn + slot.z * cs
@@ -1232,7 +1372,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
         if (!nav.isCellWalkable(cell.x, cell.z)) continue
         if (!reachable.indoorCells.has(`${cell.x},${cell.z}`)) continue
         if (nav.getRoomIdAtCell(cell.x, cell.z) !== room) continue
-        if (avoidCell && cell.x === avoidCell.x && cell.z === avoidCell.z) continue
+        if (isAvoided(avoid, cell.x, cell.z)) continue
         const { wx, wz } = cellToWorld(layout, cell.x, cell.z)
         plans.push({
           meal: forMeal,
@@ -1262,7 +1402,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
 
   function pickNextIndoorTarget(
     timePeriod: RobotTimePeriod,
-    avoidCell?: { readonly x: number; readonly z: number } | null,
+    avoid: readonly NavCell[] | null,
   ): { target: OwnerTarget; path: NavPoint[] } | null {
     const curPt = currentIndoorNavPoint()
     if (!curPt.cell) return null
@@ -1280,7 +1420,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
       const def = Object.hasOwn(furnitureById, placed.id) ? furnitureById[placed.id] : undefined
       if (!def) continue
       if (def.sub === 'bedroomBed') {
-        const plan = isWaitingToEat ? null : buildSleepPlan(placed, reachable, avoidCell)
+        const plan = isWaitingToEat || !sleepAllowed ? null : buildSleepPlan(placed, reachable, avoid)
         if (plan) {
           sleepTargets.push({
             key: `owner:sleep:${placed.uid}`,
@@ -1297,7 +1437,9 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
           })
         }
       } else {
-        const plan = isWaitingToEat ? null : buildUsePlan(placed, reachable, avoidCell)
+        const plan = isWaitingToEat || !soloUseAllowed || isClaimed(placed.uid)
+          ? null
+          : buildUsePlan(placed, reachable, avoid)
         if (plan) {
           useTargets.push({
             key: `owner:use:${placed.uid}`,
@@ -1320,7 +1462,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     const windowTargets: OwnerTarget[] = []
     for (const win of nav.getWindowCandidates()) {
       if (!reachable.indoorCells.has(`${win.x},${win.z}`)) continue
-      if (avoidCell && win.x === avoidCell.x && win.z === avoidCell.z) continue
+      if (isAvoided(avoid, win.x, win.z)) continue
       const { wx, wz } = cellToWorld(layout, win.x, win.z)
       windowTargets.push({
         key: `owner:win:${win.key}`,
@@ -1339,7 +1481,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
       const [xs, zs] = allCells[idx].split(',')
       const x = Number(xs)
       const z = Number(zs)
-      if (avoidCell && x === avoidCell.x && z === avoidCell.z) continue
+      if (isAvoided(avoid, x, z)) continue
       const { wx, wz } = cellToWorld(layout, x, z)
       wanderTargets.push({
         key: `owner:wander:${x},${z}`,
@@ -1362,8 +1504,9 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     if (buckets.length === 0) return null
 
     const isFarFromAvoid = (it: OwnerTarget): boolean => {
-      if (!avoidCell || !it.point.cell) return true
-      return Math.abs(it.point.cell.x - avoidCell.x) + Math.abs(it.point.cell.z - avoidCell.z) >= 2
+      const { cell } = it.point
+      if (!avoid || !cell) return true
+      return avoid.every((c) => Math.abs(cell.x - c.x) + Math.abs(cell.z - c.z) >= 2)
     }
 
     const tryPick = (
@@ -1398,18 +1541,18 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
         const cand = chosen.items[Math.floor(rng() * chosen.items.length)]
         if (!cand || tried.has(cand.key) || !cand.point.cell) continue
         tried.add(cand.key)
-        const found = nav.findIndoorPath(curPt.cell!, cand.point.cell, avoidCell)
+        const found = nav.findIndoorPath(curPt.cell!, cand.point.cell, avoid)
         if (found && found.length > 0) {
           return { target: cand, path: found }
         }
       }
 
-      // Deterministic scan still strictly avoiding avoidCell (never route through the robot).
+      // Deterministic scan still strictly avoiding the others' cells (never route through anyone).
       for (const b of activeBuckets) {
         for (const cand of b.items) {
           if (tried.has(cand.key) || !cand.point.cell) continue
           tried.add(cand.key)
-          const found = nav.findIndoorPath(curPt.cell!, cand.point.cell, avoidCell)
+          const found = nav.findIndoorPath(curPt.cell!, cand.point.cell, avoid)
           if (found && found.length > 0) {
             return { target: cand, path: found }
           }
@@ -1418,7 +1561,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
       return null
     }
 
-    if (avoidCell) {
+    if (avoid) {
       return (
         tryPick(false, true) ??
         tryPick(true, true) ??
@@ -1444,41 +1587,51 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     return along > 0 && along < length && beside < 0.15 ? i + 1 : i
   }
 
-  function walkTo(target: OwnerTarget, route: NavPoint[], peer?: OwnerPeerContext | null): void {
+  // A place to wait may lie between two cells.
+  function withEndPoint(route: NavPoint[], target: OwnerTarget): NavPoint[] {
+    const { point, kind } = target
+    if (kind !== 'wait' || !point.cell) return route
+    const center = cellToWorld(layout, point.cell.x, point.cell.z)
+    const isOff = Math.hypot(point.wx - center.wx, point.wz - center.wz) > END_POINT_EPS
+    return isOff ? [...route, point] : route
+  }
+
+  function walkTo(target: OwnerTarget, route: NavPoint[]): void {
     currentTarget = target
     path = route
     pathIndex = routeStart(route)
-    blockedByRobotTimer = 0
-    if (pathIndex >= path.length) enterArrivalBehavior(target, peer)
+    blockedTimer = 0
+    if (pathIndex >= path.length) enterArrivalBehavior(target)
     else state = 'WALK'
   }
 
-  // Goes round the robot if the first step does not lead closer to it.
-  function detourAround(
-    peer: OwnerPeerContext,
-    goalCell: { readonly x: number; readonly z: number } | undefined,
-  ): boolean {
+  // Goes round the others if the first step does not lead closer to any of them.
+  function goRound(target: OwnerTarget): boolean {
     const from = currentIndoorNavPoint().cell
-    if (!from || !goalCell) return false
-    const detour = nav.findIndoorPath(from, goalCell, peer.cell)
-    if (!detour) return false
+    if (!from || !target.point.cell) return false
+    const found = nav.findIndoorPath(from, target.point.cell, cellsToAvoid())
+    if (!found) return false
+    const detour = withEndPoint(found, target)
     const index = routeStart(detour)
     if (index >= detour.length) return false
     const dx = detour[index].wx - posX
     const dz = detour[index].wz - posZ
     const dist = Math.hypot(dx, dz)
     const share = dist > 1e-4 ? Math.min(dist, 0.35) / dist : 0
-    const now = Math.hypot(peer.wx - posX, peer.wz - posZ)
-    const next = Math.hypot(peer.wx - posX - dx * share, peer.wz - posZ - dz * share)
-    if (next < MIN_SEPARATION && next < now + 0.02) return false
+    for (const peer of peers) {
+      if (!isInTheWay(peer)) continue
+      const now = Math.hypot(peer.wx - posX, peer.wz - posZ)
+      const next = Math.hypot(peer.wx - posX - dx * share, peer.wz - posZ - dz * share)
+      if (next < MIN_SEPARATION && next < now + 0.02) return false
+    }
     path = detour
     pathIndex = index
     return true
   }
 
   // Drops whatever can wait and heads for the laid seat. Keeps asking while the way there is blocked.
-  function goToMeal(peer?: OwnerPeerContext | null): void {
-    if (!meal || mealPhase !== 'wanted' || mealRetryTimer > 0) return
+  function goToMeal(): void {
+    if (!meal || mealPhase !== 'wanted' || mealRetryTimer > 0 || task !== 'none') return
     if (
       state !== 'IDLE' &&
       state !== 'WALK' &&
@@ -1487,7 +1640,8 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     ) {
       return
     }
-    if (nav.isOutdoor(posX, posZ) || peer?.busyWithWelcomeOrSocial) return
+    if (nav.isOutdoor(posX, posZ)) return
+    for (const peer of peers) if (peer.busyWithWelcomeOrSocial) return
     mealRetryTimer = MEAL_RETRY_SEC
 
     const placed = nav.getFurnitureByUid(meal.uid)
@@ -1497,12 +1651,12 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     }
     const start = currentIndoorNavPoint()
     if (!start.cell) return
-    const robotCell = peer?.active && peer.zone === 'indoor' ? peer.cell : null
-    const plan = buildUsePlan(placed, nav.computeReachable(start), robotCell, meal)
+    const avoid = cellsToAvoid()
+    const plan = buildUsePlan(placed, nav.computeReachable(start), avoid, meal)
     if (!plan) return
     // With no way round the robot, walk up to it: it makes room.
     const route =
-      nav.findIndoorPath(start.cell, plan.approachCell, robotCell) ??
+      nav.findIndoorPath(start.cell, plan.approachCell, avoid) ??
       nav.findIndoorPath(start.cell, plan.approachCell)
     if (!route || route.length === 0) return
     mealPhase = 'going'
@@ -1515,7 +1669,6 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
         usePlan: plan,
       },
       route,
-      peer,
     )
   }
 
@@ -1576,14 +1729,16 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     return false
   }
 
-  function startUse(plan: UsePlan, peer?: OwnerPeerContext | null): boolean {
+  // With `pairing` the piece is used by two, who are expected close to each other. So are two at a table.
+  function startUse(plan: UsePlan, pairing: SharedUse | null = null): boolean {
     if (!isUseStillIntact(plan)) return false
-    if (
-      peer?.active &&
-      peer.zone === 'indoor' &&
-      Math.hypot(peer.wx - plan.useWx, peer.wz - plan.useWz) < USE_ROBOT_CLEARANCE
-    ) {
-      return false
+    const isTogether = pairing !== null || plan.meal !== null
+    if (!isTogether && isClaimed(plan.uid)) return false
+    for (const peer of peers) {
+      if (!peer.active || peer.zone !== 'indoor') continue
+      if (plan.meal && peer.id === 'mate') continue
+      if (isTogether && peer.claimedFurnitureUids.includes(plan.uid)) continue
+      if (Math.hypot(peer.wx - plan.useWx, peer.wz - plan.useWz) < USE_ROBOT_CLEARANCE) return false
     }
     const play = opts.furniturePlay?.(plan.uid)
     if (!play) return false
@@ -1593,20 +1748,27 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     useExitResolved = false
     useTimer = 0
     useWalkSec = Math.hypot(plan.useWx - posX, plan.useWz - posZ) / USE_WALK_SPEED + USE_TURN_SEC
-    useDuration = plan.spec.minSec + rng() * Math.max(0, plan.spec.maxSec - plan.spec.minSec)
+    useDuration = pairing
+      ? pairing.duration
+      : plan.spec.minSec + rng() * Math.max(0, plan.spec.maxSec - plan.spec.minSec)
     useFrame.elapsed = 0
     useFrame.duration = useDuration
     useFrame.distance = 0
     if (plan.spec.entry === 'fade') walkAmount = 0
     applyFadeVisual(1)
-    activeCompanion = pickCompanion(plan)
+    activeCompanion = !pairing
+      ? pickCompanion(plan)
+      : pairing.talk || pairing.companionUid === null
+        ? null
+        : companionAt(nav.getFurnitureByUid(pairing.companionUid))
     useStage.begin(plan.id, plan.slotIndex, play, {
       wx: plan.useWx,
       wz: plan.useWz,
       yaw: plan.useYaw,
-      pick: rng(),
+      pick: pairing ? pairing.pick : rng(),
       companion: activeCompanion,
       meal: plan.meal ? plan.meal.set : null,
+      pair: pairing ? { role: sharedRole, mateSlot: pairing.slots[1 - sharedRole], talk: pairing.talk } : null,
     })
     redrawFurnitureShadow()
     state = 'USE_ENTER'
@@ -1620,10 +1782,21 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     useInPlace = true
   }
 
-  function enterArrivalBehavior(target: OwnerTarget, peer?: OwnerPeerContext | null): void {
+  function beginAction(): void {
+    state = 'USE'
+    if (shared) shared.inPlace[sharedRole] = true
+  }
+
+  function enterArrivalBehavior(target: OwnerTarget): void {
     path = []
     pathIndex = 0
-    blockedByRobotTimer = 0
+    blockedTimer = 0
+
+    if (target.kind === 'wait') {
+      task = 'ready'
+      state = 'TASK_WAIT'
+      return
+    }
 
     if (target.kind === 'sleep' && target.sleepPlan) {
       if (!isBedStillIntact(target.sleepPlan)) {
@@ -1644,7 +1817,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     }
 
     if (target.kind === 'use' && target.usePlan) {
-      if (!startUse(target.usePlan, peer)) enterIdle(0.4, 0.8)
+      if (!startUse(target.usePlan)) enterIdle(0.4, 0.8)
       return
     }
 
@@ -1660,12 +1833,157 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     stateDuration = 2.0 + rng() * 2.0
   }
 
+  // --- Tasks given from outside ---
+
+  function isFree(): boolean {
+    return (
+      active &&
+      !layoutHidden &&
+      !disposed &&
+      !nav.isOutdoor(posX, posZ) &&
+      meal === null &&
+      task === 'none' &&
+      (state === 'IDLE' || state === 'WALK' || state === 'WANDER_PAUSE' || state === 'LOOK_WINDOW')
+    )
+  }
+
+  function setSleepAllowed(allowed: boolean): void {
+    // Anyone in bed gets up by themselves, see 'SLEEP'.
+    sleepAllowed = allowed
+    if (!allowed && state === 'WALK' && currentTarget?.kind === 'sleep') enterIdle(0.4, 0.8)
+  }
+
+  function setSoloUseAllowed(allowed: boolean): void {
+    soloUseAllowed = allowed
+    if (!allowed && state === 'WALK' && currentTarget?.kind === 'use' && !currentTarget.usePlan?.meal) {
+      enterIdle(0.4, 0.8)
+    }
+  }
+
+  function setOff(target: OwnerTarget): boolean {
+    const start = currentIndoorNavPoint().cell
+    const goal = target.point.cell
+    if (!start || !goal) return false
+    // With someone in the only passage, walk up to them: they move on or make room.
+    const route = nav.findIndoorPath(start, goal, cellsToAvoid()) ?? nav.findIndoorPath(start, goal)
+    if (!route) return false
+    task = 'going'
+    walkTo(target, withEndPoint(route, target))
+    return true
+  }
+
+  function goAndWait(point: NavPoint, lookWx: number, lookWz: number): boolean {
+    if (!isFree()) return false
+    return setOff({
+      key: 'owner:wait',
+      kind: 'wait',
+      point,
+      faceYaw: Math.atan2(lookWx - point.wx, lookWz - point.wz),
+    })
+  }
+
+  function planShared(uid: number, slot: number, taken: readonly NavCell[], talk = false): UsePlan | null {
+    if (disposed || !active) return null
+    const placed = nav.getFurnitureByUid(uid)
+    const start = currentIndoorNavPoint()
+    if (!placed || !start.cell) return null
+    const avoid = [...(cellsToAvoid() ?? []), ...taken]
+    return buildUsePlan(placed, nav.computeReachable(start), avoid, null, slot, talk)
+  }
+
+  function goToShared(plan: SharedUsePlan, next: SharedUse, role: 0 | 1): boolean {
+    const usePlan = plan as UsePlan
+    if (!isFree() || next.broken || !isUseStillIntact(usePlan)) return false
+    const accepted = setOff({
+      key: `owner:use:${usePlan.uid}`,
+      kind: 'wait',
+      point: { wx: usePlan.approachWx, wz: usePlan.approachWz, y: 0, zone: 'indoor', cell: usePlan.approachCell },
+      faceYaw: usePlan.approachFaceYaw,
+      usePlan,
+    })
+    if (accepted) {
+      shared = next
+      sharedRole = role
+    }
+    return accepted
+  }
+
+  function startShared(): void {
+    const pairing = shared
+    const plan = currentTarget?.usePlan
+    if (disposed || state !== 'TASK_WAIT' || !pairing || !plan) return
+    if (!pairing.broken && startUse(plan, pairing)) {
+      task = 'using'
+      return
+    }
+    pairing.broken = true
+    enterIdle(0.4, 0.8)
+  }
+
+  function cancelTask(): void {
+    if (disposed || task === 'none' || task === 'leaving' || task === 'gone') return
+    // Already getting up.
+    if (state === 'USE_EXIT') return
+    interruptUse()
+    enterIdle(0.4, 0.8)
+    applyPoseAndTransforms(lastTimeSec, 0, 0)
+  }
+
+  function startDeparture(): void {
+    if (disposed || !active) return
+    interruptUse()
+    clearRestState()
+    dropMeal()
+    dropTask()
+    currentTarget = null
+    if (layoutHidden) {
+      vanish()
+      return
+    }
+    path = [
+      { wx: entCenterX, wz: D - WELCOME_THRESHOLD_INSET, y: 0, zone: 'indoor' },
+      { wx: entCenterX, wz: D + 0.4, y: 0, zone: 'indoor' },
+      { wx: entCenterX, wz: D + 0.8, y: 0, zone: 'outdoor' },
+      { wx: entCenterX, wz: D + 1.4, y: nav.groundYAt(entCenterX, D + 1.4), zone: 'outdoor' },
+      { wx: entCenterX, wz: D + 2.05, y: nav.groundYAt(entCenterX, D + 2.05), zone: 'outdoor' },
+    ]
+    pathIndex = 0
+    while (pathIndex < path.length - 1 && path[pathIndex].wz <= posZ + 0.05) pathIndex++
+    leaveFadeTimer = 0
+    leaveWaitTimer = 0
+    task = 'leaving'
+    state = 'LEAVE'
+  }
+
+  function vanish(): void {
+    root.visible = false
+    state = 'HIDDEN'
+    task = 'gone'
+  }
+
+  // Lets the robot clear the doorway, but not forever.
+  function isDoorwayTaken(wp: NavPoint, dt: number): boolean {
+    if (leaveWaitTimer >= LEAVE_WAIT_SEC || nav.isOutdoor(posX, posZ)) return false
+    for (const peer of peers) {
+      if (peer.id !== 'robot' || !peer.active || peer.zone !== 'indoor') continue
+      const toX = peer.wx - posX
+      const toZ = peer.wz - posZ
+      const isAhead = toX * (wp.wx - posX) + toZ * (wp.wz - posZ) > 0
+      if (isAhead && Math.hypot(toX, toZ) < MIN_SEPARATION) {
+        leaveWaitTimer += dt
+        return true
+      }
+    }
+    return false
+  }
+
   function triggerEscape(safe: NavPoint): void {
+    dropTask()
     clearRestState()
     path = []
     pathIndex = 0
     currentTarget = null
-    blockedByRobotTimer = 0
+    blockedTimer = 0
 
     const dist = Math.hypot(safe.wx - posX, safe.wz - posZ)
     if (dist > 0.05 && dist <= SLIDE_ESCAPE_MAX_DIST) {
@@ -1820,27 +2138,28 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
       } else if (state === 'SOCIAL_CHAT') {
         const p = clamp(stateTimer / Math.max(0.1, stateDuration), 0, 1)
         const env = smoothstep(p, 0, 0.14) * (1 - smoothstep(p, 0.86, 1))
-        const waveCycle = (stateTimer * 0.48) % 1
+        const beat = stateTimer + chatBeat
+        const waveCycle = (beat * 0.48) % 1
         const wave =
           smoothstep(waveCycle, 0.05, 0.18) * (1 - smoothstep(waveCycle, 0.42, 0.58))
-        const talkGesture = Math.max(0, Math.sin(stateTimer * 3.1))
-        const nod = Math.max(0, Math.sin(stateTimer * 2.8 + 0.7))
-        const sway = Math.sin(stateTimer * 1.5)
+        const talkGesture = Math.max(0, Math.sin(beat * 3.1))
+        const nod = Math.max(0, Math.sin(beat * 2.8 + 0.7))
+        const sway = Math.sin(beat * 1.5)
         rig.body.rotation.y += 0.09 * sway * env
         rig.body.rotation.x += 0.03 * nod * env
         rig.head.rotation.x += (0.04 + 0.12 * nod) * env
-        rig.head.rotation.y = 0.08 * Math.sin(stateTimer * 1.2) * env + rig.head.rotation.y * (1 - env)
+        rig.head.rotation.y = 0.08 * Math.sin(beat * 1.2) * env + rig.head.rotation.y * (1 - env)
         rig.head.rotation.z += 0.07 * sway * env
         rig.right.rotation.x -= (0.34 + 1.28 * wave + 0.18 * talkGesture) * env
-        rig.right.rotation.z += (0.12 + 0.22 * Math.sin(stateTimer * 7.4) * wave) * env
-        rig.left.rotation.x -= (0.22 + 0.28 * Math.max(0, Math.sin(stateTimer * 2.4 + 1.5))) * env
+        rig.right.rotation.z += (0.12 + 0.22 * Math.sin(beat * 7.4) * wave) * env
+        rig.left.rotation.x -= (0.22 + 0.28 * Math.max(0, Math.sin(beat * 2.4 + 1.5))) * env
         rig.left.rotation.z -= 0.08 * env
       }
 
       if (waitLook > 0 && !isUsing()) {
-        // Watches the robot clear the way.
+        // Watches whoever is in the way.
         const w = smoothstep(waitLook, 0, 1)
-        const bearing = clamp(normalizeAngle(Math.atan2(robotWx - posX, robotWz - posZ) - yaw), -1.25, 1.25)
+        const bearing = clamp(normalizeAngle(Math.atan2(blockerWx - posX, blockerWz - posZ) - yaw), -1.25, 1.25)
         const { body, head } = rig
         body.rotation.y += (0.2 * bearing - body.rotation.y) * w
         head.rotation.y += (0.8 * bearing - head.rotation.y) * w
@@ -1901,6 +2220,8 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
       welcomeArrived = false
       lastMoveDx = 0
       lastMoveDz = 0
+      fadeInTimer = 0
+      dropTask()
       clearRestState()
       return
     }
@@ -1918,10 +2239,13 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     }
   }
 
-  function stageWelcomeOutside(): void {
+  function stageWelcomeOutside(fadeIn = false): void {
     if (disposed) return
     active = true
     layoutHidden = false
+    if (shared) shared.broken = true
+    dropTask()
+    fadeInTimer = fadeIn ? VISIT_FADE_SEC : 0
     clearRestState()
     dropMeal()
     posX = entCenterX
@@ -1936,7 +2260,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     pathIndex = 0
     currentTarget = null
     welcomeArrived = false
-    blockedByRobotTimer = 0
+    blockedTimer = 0
     lastMoveDx = 0
     lastMoveDz = 0
     state = 'WELCOME_WAIT'
@@ -1950,6 +2274,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     root.visible = true
     welcomeArrived = false
     interruptUse()
+    dropTask()
     clearRestState()
     dropMeal()
     path = [
@@ -1972,6 +2297,8 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     if (disposed || !active) return
     interruptUse()
     dropMeal()
+    dropTask()
+    currentTarget = null
     const dx = robotWx - posX
     const dz = robotWz - posZ
     greetFaceYaw = dx * dx + dz * dz > 1e-4 ? Math.atan2(dx, dz) : Math.PI
@@ -1985,6 +2312,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
   function finishWelcome(): void {
     if (disposed || !active) return
     interruptUse()
+    dropTask()
     welcomeArrived = false
     // If interrupted while still outside or on the steps, walk cleanly inside first.
     if (posZ > D - 0.55) {
@@ -2010,24 +2338,28 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     enterIdle(0.15, 0.35)
   }
 
-  function startSocialWait(robotWx: number, robotWz: number): void {
+  function startSocialWait(peerWx: number, peerWz: number, withPeer: OwnerPeerContext['id'] = 'robot'): void {
     if (disposed || !active || layoutHidden) return
     interruptUse()
-    const dx = robotWx - posX
-    const dz = robotWz - posZ
+    dropTask()
+    socialPeerId = withPeer
+    const dx = peerWx - posX
+    const dz = peerWz - posZ
     socialFaceYaw = dx * dx + dz * dz > 1e-4 ? Math.atan2(dx, dz) : yaw
     path = []
     pathIndex = 0
     currentTarget = null
-    blockedByRobotTimer = 0
+    blockedTimer = 0
     state = 'SOCIAL_WAIT'
   }
 
-  function startSocialChat(robotWx: number, robotWz: number, durationSec: number): void {
+  function startSocialChat(peerWx: number, peerWz: number, durationSec: number, beat = 0): void {
     if (disposed || !active || layoutHidden) return
     interruptUse()
-    const dx = robotWx - posX
-    const dz = robotWz - posZ
+    dropTask()
+    chatBeat = beat
+    const dx = peerWx - posX
+    const dz = peerWz - posZ
     socialFaceYaw = dx * dx + dz * dz > 1e-4 ? Math.atan2(dx, dz) : yaw
     path = []
     pathIndex = 0
@@ -2053,16 +2385,24 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     if (next === layoutHidden) return
     layoutHidden = next
 
+    // Whoever is on the way out does not come back.
+    if (task === 'leaving' || task === 'gone') {
+      nav.rebuild(currentInterior)
+      if (task === 'leaving') vanish()
+      return
+    }
+
     if (layoutHidden) {
       interruptUse()
       dropMeal()
+      fadeInTimer = 0
       root.visible = false
       walkAmount = 0
       stride = 0
       relocatePopTimer = 0
       slideTimer = 0
       welcomeArrived = false
-      blockedByRobotTimer = 0
+      blockedTimer = 0
       lastMoveDx = 0
       lastMoveDz = 0
       // If the owner was sleeping when entering layout edit mode, remember bedside cell for restore.
@@ -2075,6 +2415,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
       if (active) {
         enterIdle(0.4, 1.0)
       } else {
+        dropTask()
         state = 'HIDDEN'
       }
       return
@@ -2147,7 +2488,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
   function syncInterior(interior: HouseInterior, editPreview?: InteriorEditPreview | null): void {
     if (disposed) return
     currentInterior = interior
-    if (layoutHidden || !active) {
+    if (layoutHidden || !active || state === 'HIDDEN') {
       nav.rebuild(interior)
       return
     }
@@ -2199,7 +2540,12 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
       return
     }
 
-    if (state === 'WELCOME_WAIT' || state === 'WELCOME_WALK_IN' || state === 'WELCOME_GREET') {
+    if (
+      state === 'WELCOME_WAIT' ||
+      state === 'WELCOME_WALK_IN' ||
+      state === 'WELCOME_GREET' ||
+      state === 'LEAVE'
+    ) {
       return
     }
 
@@ -2219,12 +2565,17 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
       }
     }
 
+    if (state === 'TASK_WAIT' && currentTarget?.usePlan && !isUseStillIntact(currentTarget.usePlan)) {
+      enterIdle(0.4, 0.8)
+      return
+    }
+
     if (state === 'WALK' && currentTarget) {
       if (currentTarget.kind === 'sleep' && currentTarget.sleepPlan && !isBedStillIntact(currentTarget.sleepPlan)) {
         enterIdle(0.4, 0.8)
         return
       }
-      if (currentTarget.kind === 'use' && currentTarget.usePlan && !isUseStillIntact(currentTarget.usePlan)) {
+      if (currentTarget.usePlan && !isUseStillIntact(currentTarget.usePlan)) {
         enterIdle(0.4, 0.8)
         return
       }
@@ -2234,7 +2585,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
         const replanned =
           curPt.cell && goalCell ? nav.findIndoorPath(curPt.cell, goalCell) : null
         if (replanned && replanned.length > 0) {
-          path = replanned
+          path = withEndPoint(replanned, currentTarget)
           pathIndex = 0
           while (
             pathIndex < path.length - 1 &&
@@ -2253,10 +2604,11 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     dtRaw: number,
     timeSec: number,
     timePeriod: RobotTimePeriod,
-    peer?: OwnerPeerContext | null,
+    others: readonly OwnerPeerContext[],
     cameraAngle = Math.PI / 4,
   ): void {
     if (disposed) return
+    peers = others
     lastTimeSec = timeSec
     if (!active || layoutHidden || state === 'HIDDEN') {
       lastMoveDx = 0
@@ -2267,20 +2619,37 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     const dt = Number.isFinite(dtRaw) && dtRaw > 0 ? Math.min(dtRaw, 0.12) : 0
     let moveDx = 0
     let moveDz = 0
-    let isWaitingForRobot = false
+    let isHeldUp = false
 
+    if (shared?.broken && (state === 'USE_ENTER' || state === 'USE')) {
+      interruptUse()
+      enterIdle(0.4, 0.8)
+    }
     if (isUsing()) checkCompanion()
     mealRetryTimer = Math.max(0, mealRetryTimer - dt)
-    goToMeal(peer)
+    goToMeal()
+    if (fadeInTimer > 0) {
+      fadeInTimer = Math.max(0, fadeInTimer - dt)
+      applyFadeVisual(arrivalAlpha())
+    }
 
     if (state === 'WELCOME_WAIT') {
       walkAmount = Math.max(0, walkAmount - dt * 6.0)
       const diff = normalizeAngle(Math.PI - yaw)
       yaw = normalizeAngle(yaw + diff * Math.min(1, 1 - Math.exp(-dt * TURN_RATE)))
-    } else if (state === 'WELCOME_WALK_IN') {
+    } else if (state === 'WELCOME_WALK_IN' || state === 'LEAVE') {
+      const isLeaving = state === 'LEAVE'
       if (pathIndex >= path.length) {
         walkAmount = Math.max(0, walkAmount - dt * 6.0)
-        welcomeArrived = true
+        if (isLeaving) {
+          leaveFadeTimer += dt
+          applyFadeVisual(1 - smoothstep(leaveFadeTimer, 0, VISIT_FADE_SEC))
+          if (leaveFadeTimer >= VISIT_FADE_SEC) vanish()
+        } else {
+          welcomeArrived = true
+        }
+      } else if (isLeaving && isDoorwayTaken(path[pathIndex], dt)) {
+        walkAmount = Math.max(0, walkAmount - dt * 6.0)
       } else {
         const wp = path[pathIndex]
         const dx = wp.wx - posX
@@ -2302,7 +2671,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
           posZ = wp.wz
           stride += dist
           pathIndex++
-          if (pathIndex >= path.length) {
+          if (pathIndex >= path.length && !isLeaving) {
             welcomeArrived = true
           }
         } else {
@@ -2323,7 +2692,8 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
       stateTimer += dt
     } else if (state === 'SOCIAL_WAIT') {
       walkAmount = Math.max(0, walkAmount - dt * 6.0)
-      if (peer?.active) {
+      for (const peer of peers) {
+        if (peer.id !== socialPeerId || !peer.active) continue
         const dx = peer.wx - posX
         const dz = peer.wz - posZ
         if (dx * dx + dz * dz > 1e-4) socialFaceYaw = Math.atan2(dx, dz)
@@ -2338,6 +2708,10 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
       if (stateTimer >= stateDuration) {
         enterIdle(1.4, 2.8)
       }
+    } else if (state === 'TASK_WAIT') {
+      walkAmount = Math.max(0, walkAmount - dt * 6.0)
+      if (currentTarget) turnToward(currentTarget.faceYaw, dt)
+      else enterIdle(0.4, 0.8)
     } else if (state === 'SLEEP_ENTER') {
       walkAmount = 0
       if (!activeSleep) {
@@ -2386,7 +2760,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
         yaw = activeSleep.sleepRy
         applyFadeVisual(1)
         sleepElapsed += dt
-        if (sleepElapsed >= sleepDuration) {
+        if (sleepElapsed >= sleepDuration || !sleepAllowed) {
           sleepExitResolved = false
           sleepTransitionTimer = 0
           hideSleepZ()
@@ -2417,7 +2791,6 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
               activeSleep.sleepWx,
               activeSleep.sleepWz,
               activeSleep.sleepRy,
-              peer,
             )
             sleepExitX = exitSpot.wx
             sleepExitZ = exitSpot.wz
@@ -2462,7 +2835,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
           applyFadeVisual(smoothstep(t, 0.5, 1))
           if (plan.meal) mealPhase = 'dining'
         }
-        if (t >= 1) state = 'USE'
+        if (t >= 1) beginAction()
       } else {
         const beforeX = posX
         const beforeZ = posZ
@@ -2474,7 +2847,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
         settleUse(smoothstep(t, 0, 1))
         if (arrived && t >= 1) {
           takeUseSpot(plan)
-          state = 'USE'
+          beginAction()
         }
       }
     } else if (state === 'USE') {
@@ -2483,7 +2856,8 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
         enterIdle(0.5, 1.0)
       } else {
         turnToward(plan.useYaw, dt)
-        useFrame.elapsed = Math.min(useDuration, useFrame.elapsed + dt)
+        // Two on one piece keep to a common clock, which waits for the later one.
+        useFrame.elapsed = Math.min(useDuration, shared ? shared.elapsed : useFrame.elapsed + dt)
         if (plan.spec.gait) {
           walkAmount =
             smoothstep(useFrame.elapsed, 0, USE_GAIT_EASE_SEC) *
@@ -2519,7 +2893,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
           if (!useExitResolved) {
             useExitResolved = true
             useInPlace = false
-            const exitSpot = resolveExitSpot(plan, plan.useWx, plan.useWz, plan.useYaw, peer)
+            const exitSpot = resolveExitSpot(plan, plan.useWx, plan.useWz, plan.useYaw)
             useExitX = exitSpot.wx
             useExitZ = exitSpot.wz
             useExitYaw = exitSpot.yaw
@@ -2558,10 +2932,9 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
       walkAmount = Math.max(0, walkAmount - dt * 5.0)
       stateTimer += dt
       if (stateTimer >= stateDuration) {
-        const avoidCell = peer?.active && peer.zone === 'indoor' ? peer.cell : null
-        const picked = pickNextIndoorTarget(timePeriod, avoidCell)
+        const picked = pickNextIndoorTarget(timePeriod, cellsToAvoid())
         if (picked && picked.path.length > 0) {
-          walkTo(picked.target, picked.path, peer)
+          walkTo(picked.target, picked.path)
         } else {
           stateTimer = 0
           stateDuration = 0.6 + rng() * 0.6
@@ -2569,9 +2942,9 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
       }
     } else if (state === 'WALK') {
       if (pathIndex >= path.length || !currentTarget) {
-        blockedByRobotTimer = 0
+        blockedTimer = 0
         if (currentTarget) {
-          enterArrivalBehavior(currentTarget, peer)
+          enterArrivalBehavior(currentTarget)
         } else {
           enterIdle(0.5, 1.0)
         }
@@ -2589,36 +2962,36 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
         const nextZ = reached ? wp.wz : posZ + (dz / dist) * step
 
         // Absolute personal-space guard (MIN_SEPARATION = 1.90): never advance closer into < 1.90
-        // regardless of approach angle. The robot makes room, so wait for it before going round.
-        let blockedByRobot = false
-        if (
-          peer &&
-          peer.active &&
-          !peer.busyWithWelcomeOrSocial &&
-          peer.zone === 'indoor' &&
-          !nav.isOutdoor(posX, posZ)
-        ) {
-          const curDist = Math.hypot(peer.wx - posX, peer.wz - posZ)
-          const nextDist = Math.hypot(peer.wx - nextX, peer.wz - nextZ)
-          if (nextDist < MIN_SEPARATION && nextDist < curDist - 1e-4) {
-            blockedByRobot = true
-            isWaitingForRobot = true
-            robotWx = peer.wx
-            robotWz = peer.wz
-            walkAmount = Math.max(0, walkAmount - dt * 7.5)
-            blockedByRobotTimer += dt
-            if (blockedByRobotTimer >= (peer.yielding ? YIELDING_WAIT_SEC : BLOCKED_WAIT_SEC)) {
-              blockedByRobotTimer = 0
-              if (!detourAround(peer, currentTarget.point.cell)) enterIdle(1.0, 2.0)
+        // regardless of approach angle. Whoever makes room is given time before going round.
+        let blocker: OwnerPeerContext | null = null
+        let hasCompany = false
+        if (!nav.isOutdoor(posX, posZ)) {
+          for (const peer of peers) {
+            if (!isInTheWay(peer)) continue
+            hasCompany = true
+            const curDist = Math.hypot(peer.wx - posX, peer.wz - posZ)
+            const nextDist = Math.hypot(peer.wx - nextX, peer.wz - nextZ)
+            if (nextDist < MIN_SEPARATION && nextDist < curDist - 1e-4) {
+              blocker = peer
+              break
             }
-          } else {
-            blockedByRobotTimer = Math.max(0, blockedByRobotTimer - dt)
+          }
+        }
+        if (blocker) {
+          isHeldUp = true
+          blockerWx = blocker.wx
+          blockerWz = blocker.wz
+          walkAmount = Math.max(0, walkAmount - dt * 7.5)
+          blockedTimer += dt
+          if (blockedTimer >= (blocker.yielding ? YIELDING_WAIT_SEC : BLOCKED_WAIT_SEC)) {
+            blockedTimer = 0
+            if (!goRound(currentTarget)) enterIdle(1.0, 2.0)
           }
         } else {
-          blockedByRobotTimer = 0
+          blockedTimer = hasCompany ? Math.max(0, blockedTimer - dt) : 0
         }
 
-        if (!blockedByRobot && state === 'WALK') {
+        if (!blocker && state === 'WALK') {
           if (dist > 0.02) {
             const desiredYaw = Math.atan2(dx, dz)
             const diff = normalizeAngle(desiredYaw - yaw)
@@ -2634,7 +3007,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
             pathIndex++
             if (pathIndex >= path.length) {
               if (currentTarget) {
-                enterArrivalBehavior(currentTarget, peer)
+                enterArrivalBehavior(currentTarget)
               } else {
                 enterIdle(0.5, 1.0)
               }
@@ -2694,7 +3067,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
 
     lastMoveDx = moveDx
     lastMoveDz = moveDz
-    waitLook = clamp(waitLook + (isWaitingForRobot ? 4 : -3) * dt, 0, 1)
+    waitLook = clamp(waitLook + (isHeldUp ? 4 : -3) * dt, 0, 1)
     refreshPathAhead()
     applyPoseAndTransforms(timeSec, dt, cameraAngle)
   }
@@ -2730,15 +3103,20 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
       occupied.push(activeUse.uid)
       if (activeCompanion) occupied.push(activeCompanion.uid)
     }
+    const claimed = reusableState.claimedFurnitureUids
+    claimed.length = 0
+    for (const uid of occupied) claimed.push(uid)
+    if (state === 'WALK' && currentTarget) {
+      if (currentTarget.usePlan) claimed.push(currentTarget.usePlan.uid)
+      if (currentTarget.sleepPlan) claimed.push(currentTarget.sleepPlan.bedUid)
+    }
+    if (shared) {
+      claimed.push(shared.uid)
+      if (shared.companionUid !== null) claimed.push(shared.companionUid)
+    }
     if (!visibleActive) pathAhead.length = 0
-    reusableState.freeForSocial =
-      visibleActive &&
-      !isOut &&
-      meal === null &&
-      (state === 'IDLE' ||
-        state === 'WALK' ||
-        state === 'WANDER_PAUSE' ||
-        state === 'LOOK_WINDOW')
+    reusableState.freeForSocial = isFree()
+    reusableState.task = task
     reusableState.welcomeArrived = welcomeArrived
     reusableState.socialState =
       state === 'SOCIAL_WAIT' ? 'waiting' : state === 'SOCIAL_CHAT' ? 'chatting' : 'none'
@@ -2746,7 +3124,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
   }
 
   function setAppearance(appearance: ManorOwner3DAppearance): void {
-    if (disposed) return
+    if (disposed || opts.figure) return
     const next = cloneAppearance(appearance)
     const nextKey = appearanceKey(next)
     if (nextKey === currentAppearanceKey) return
@@ -2825,6 +3203,14 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     startSocialWait,
     startSocialChat,
     cancelSocial,
+    setSleepAllowed,
+    setSoloUseAllowed,
+    goAndWait,
+    planShared,
+    goToShared,
+    startShared,
+    cancelTask,
+    startDeparture,
     requestMeal,
     cancelMeal,
     getMealPhase,

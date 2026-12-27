@@ -529,8 +529,9 @@ const CARRIED_SCALE = 0.85
 // The place setting of one seat. The robot brings it on a tray. On the table the tray gives way to the
 // things that belong there: the middle of the table and this one setting, each in its own place.
 // `fadeMaterial` is the see-through twin of `material`. The caller owns both.
+// Of two settings on the same table only one brings the middle.
 export function createTableSet(
-  tableId: string, seat: number, material: T.Material, fadeMaterial: T.Material,
+  tableId: string, seat: number, material: T.Material, fadeMaterial: T.Material, withMiddle = true,
 ): MealSet {
   const { middle, setting, places }: TableTop = tableTops[tableId as keyof typeof tableTops]
   const { food, cup: cupAt } = setting
@@ -547,7 +548,7 @@ export function createTableSet(
   // From the table to the tray's own coordinates.
   const toTray = new T.Matrix4().makeRotationY(yaw + PI).setPosition(trayAt.x, trayAt.y, trayAt.z).invert()
   const middleKit = new Kit()
-  middle(middleKit)
+  if (withMiddle) middle(middleKit)
   const centre = dress(middleKit.build(false), material)
   toTray.decompose(centre.position, centre.quaternion, centre.scale)
   root.add(centre)
