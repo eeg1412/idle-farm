@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { persistentContext2D } from '../gl-ui/index.ts';
 import type { SharedThreeHost } from './shared-renderer.ts';
 import {
@@ -7,6 +8,7 @@ import {
   onGraphicsChange,
   type GraphicsProfile,
 } from '../platform/graphics.ts';
+import { mapPerformanceSession } from '../platform/graphics-detect.ts';
 import { loadTexture } from './asset-texture.ts';
 import {
   LUDO_BOARD_SPAN,
@@ -628,6 +630,77 @@ function createBoardDiscGeo(
   uv.needsUpdate = true;
   geo.computeVertexNormals();
   return geo;
+}
+
+/**
+ * Copies a vertex range (default: all) as non-indexed triangles with the offset baked in.
+ * Offsets positions by hand: `BufferGeometry.translate` would also renormalize the normals.
+ */
+function bakeGeometryPart(
+  geo: T.BufferGeometry,
+  x: number,
+  y: number,
+  z: number,
+  start = 0,
+  count = Infinity,
+): T.BufferGeometry {
+  const flat = geo.index ? geo.toNonIndexed() : geo;
+  const part = new T.BufferGeometry();
+  for (const name of ['position', 'normal', 'uv']) {
+    const src = flat.getAttribute(name);
+    const size = src.itemSize;
+    const data = (src.array as Float32Array).slice(start * size, (start + count) * size);
+    if (name === 'position') {
+      for (let i = 0; i < data.length; i += 3) {
+        data[i] += x;
+        data[i + 1] += y;
+        data[i + 2] += z;
+      }
+    }
+    part.setAttribute(name, new T.BufferAttribute(data, size));
+  }
+  return part;
+}
+
+/**
+ * Collects static opaque parts and merges them into one geometry per material.
+ * Source geometries never reach the GPU, so only the merged ones need disposal.
+ */
+class StaticMergeBatch {
+  private readonly parts = new Map<T.Material, T.BufferGeometry[]>();
+
+  /** A material array maps geometry groups like `T.Mesh` does; `null` drops that group. */
+  add(
+    geo: T.BufferGeometry,
+    material: T.Material | readonly (T.Material | null)[],
+    x = 0,
+    y = 0,
+    z = 0,
+  ): void {
+    if (material instanceof T.Material) {
+      this.push(material, bakeGeometryPart(geo, x, y, z));
+      return;
+    }
+    const flat = geo.index ? geo.toNonIndexed() : geo;
+    for (const group of geo.groups) {
+      const mat = material[group.materialIndex ?? 0];
+      if (mat) this.push(mat, bakeGeometryPart(flat, x, y, z, group.start, group.count));
+    }
+  }
+
+  buildMeshes(): T.Mesh[] {
+    const meshes: T.Mesh[] = [];
+    for (const [material, parts] of this.parts) {
+      meshes.push(new T.Mesh(mergeGeometries(parts), material));
+    }
+    return meshes;
+  }
+
+  private push(material: T.Material, part: T.BufferGeometry): void {
+    const list = this.parts.get(material);
+    if (list) list.push(part);
+    else this.parts.set(material, [part]);
+  }
 }
 
 /**
@@ -1416,6 +1489,9 @@ export class LudoBoard3DScene {
   private disposed = false;
   private needsRender = true;
   private pulseSlot = -1;
+  // Idle glow clock = real time minus every paused span
+  private idlePauseStartMs = -1;
+  private idlePausedTotalMs = 0;
 
   // Logical state mirror
   private snapshot: LudoMatchSnapshot | null = null;
@@ -1583,8 +1659,13 @@ export class LudoBoard3DScene {
     this.softShadowTexture = shadowTex.texture;
 
     // 4. Build tabletop surround, walnut frame, and canonical 15×15 Standard Chinese Aeroplane Chess 3D relief
-    this.buildTableAndFrame();
-    this.buildLudoBoard();
+    const relief = new StaticMergeBatch();
+    this.buildTableAndFrame(relief);
+    this.buildLudoBoard(relief);
+    for (const mesh of relief.buildMeshes()) {
+      this.trackGeo(mesh.geometry);
+      this.scene.add(mesh);
+    }
 
     // 5. Build 16 pre-allocated Lego-style 3D airplanes
     this.buildAllAirplanes();
@@ -2139,8 +2220,18 @@ export class LudoBoard3DScene {
     return this.diceAnim.active || this.moveAnim.active;
   }
 
-  update(now: number): boolean {
+  /** `idlePaused` freezes only the breathing glows; dice, flight, opening & victory keep running. */
+  update(now: number, idlePaused = false): boolean {
     if (this.disposed) return false;
+
+    // Runs before the hidden early return so pauses toggled while hidden are still counted
+    if (idlePaused) {
+      if (this.idlePauseStartMs < 0) this.idlePauseStartMs = now;
+    } else if (this.idlePauseStartMs >= 0) {
+      this.idlePausedTotalMs += now - this.idlePauseStartMs;
+      this.idlePauseStartMs = -1;
+    }
+    const idleNow = (idlePaused ? this.idlePauseStartMs : now) - this.idlePausedTotalMs;
 
     const animActive = this.isAnimating();
     const pulseFps = this.graphics.mahjongPulseFps;
@@ -2213,7 +2304,7 @@ export class LudoBoard3DScene {
     }
 
     // 6. Idle breathing glows, selectable plane hover bob & preview beacon pulse
-    const nextPulseSlot = mahjongPulseSlot(now, pulseFps);
+    const nextPulseSlot = mahjongPulseSlot(idleNow, pulseFps);
     const hasIdlePulse =
       this.diceIdleActive ||
       this.previewVisible ||
@@ -2222,7 +2313,7 @@ export class LudoBoard3DScene {
 
     if (pulseDue || changed || this.needsRender) {
       this.pulseSlot = nextPulseSlot;
-      this.stepIdleVisuals(now, pulseFps > 0);
+      this.stepIdleVisuals(idleNow, pulseFps > 0);
       if (pulseDue) changed = true;
     }
 
@@ -2266,7 +2357,30 @@ export class LudoBoard3DScene {
     r.shadowMap.enabled = false;
     r.setClearColor(this.clearColor, 1);
 
-    r.render(this.scene, this.camera);
+    const session = mapPerformanceSession();
+    if (session) {
+      const info = r.info.render;
+      // With autoReset on, Three zeroes the counters itself when the render starts
+      const keep = r.info.autoReset ? 0 : 1;
+      const calls = info.calls * keep;
+      const triangles = info.triangles * keep;
+      const points = info.points * keep;
+      const lines = info.lines * keep;
+      const start = performance.now();
+      r.render(this.scene, this.camera);
+      const cpuMs = performance.now() - start;
+      if (session === mapPerformanceSession()) {
+        session.listener.frame(
+          cpuMs,
+          info.calls - calls,
+          info.triangles - triangles,
+          info.points - points,
+          info.lines - lines,
+        );
+      }
+    } else {
+      r.render(this.scene, this.camera);
+    }
 
     r.toneMapping = prevToneMapping;
     r.toneMappingExposure = prevExposure;
@@ -2467,7 +2581,7 @@ export class LudoBoard3DScene {
     this.tableWoodTexture = tex;
   }
 
-  private buildTableAndFrame(): void {
+  private buildTableAndFrame(relief: StaticMergeBatch): void {
     // 1a. Deep warm walnut fallback floor below the primary tabletop for extreme aspect ratios
     const farFloorGeo = this.trackGeo(new T.PlaneGeometry(SURROUND_SIZE * 1.4, SURROUND_SIZE * 1.4));
     farFloorGeo.rotateX(-Math.PI * 0.5);
@@ -2515,21 +2629,16 @@ export class LudoBoard3DScene {
 
     // Lower beveled walnut base skirt
     const skirtH = 0.22;
-    const skirtGeo = this.trackGeo(
-      new T.BoxGeometry(FRAME_OUTER_HALF * 2 + 0.28, skirtH, FRAME_OUTER_HALF * 2 + 0.28),
-    );
-    const skirt = new T.Mesh(skirtGeo, walnutDarkMat);
-    skirt.position.y = TABLE_Y + skirtH * 0.5;
-    this.scene.add(skirt);
+    const skirtGeo = new T.BoxGeometry(FRAME_OUTER_HALF * 2 + 0.28, skirtH, FRAME_OUTER_HALF * 2 + 0.28);
+    relief.add(skirtGeo, walnutDarkMat, 0, TABLE_Y + skirtH * 0.5, 0);
 
     // Main wooden board body strictly beneath ivory deck (-0.04 clearance prevents Z-fighting)
     const coreH = Math.max(0.12, Math.abs(TABLE_Y) - skirtH - 0.03);
-    const coreGeo = this.trackGeo(new T.BoxGeometry(DECK_SIZE + 0.2, coreH, DECK_SIZE + 0.2));
-    const core = new T.Mesh(coreGeo, walnutDarkMat);
-    core.position.y = -0.04 - coreH * 0.5;
-    this.scene.add(core);
+    const coreGeo = new T.BoxGeometry(DECK_SIZE + 0.2, coreH, DECK_SIZE + 0.2);
+    relief.add(coreGeo, walnutDarkMat, 0, -0.04 - coreH * 0.5, 0);
 
-    // 4 raised walnut outer rails framing the board deck
+    // 4 raised walnut outer rails framing the board deck. Rails and lips stay separate meshes:
+    // their inner faces are coplanar, so baked vertex rounding could change which one wins depth.
     const railH = FRAME_TOP_Y - (TABLE_Y + skirtH);
     const railY = TABLE_Y + skirtH + railH * 0.5;
     const railMid = DECK_HALF + FRAME_WIDTH * 0.5;
@@ -2567,47 +2676,37 @@ export class LudoBoard3DScene {
     const stripW = 0.068;
     const stripH = 0.022;
     const stripOff = DECK_HALF + 0.32;
-    const nsStripGeo = this.trackGeo(new T.BoxGeometry(stripOff * 2 + stripW, stripH, stripW));
-    const ewStripGeo = this.trackGeo(new T.BoxGeometry(stripW, stripH, stripOff * 2 - stripW));
+    const nsStripGeo = new T.BoxGeometry(stripOff * 2 + stripW, stripH, stripW);
+    const ewStripGeo = new T.BoxGeometry(stripW, stripH, stripOff * 2 - stripW);
     const stripY = FRAME_TOP_Y + 0.008;
     for (const sz of [-1, 1]) {
-      const m = new T.Mesh(nsStripGeo, brassMat);
-      m.position.set(0, stripY, sz * stripOff);
-      this.scene.add(m);
+      relief.add(nsStripGeo, brassMat, 0, stripY, sz * stripOff);
     }
     for (const sx of [-1, 1]) {
-      const m = new T.Mesh(ewStripGeo, brassMat);
-      m.position.set(sx * stripOff, stripY, 0);
-      this.scene.add(m);
+      relief.add(ewStripGeo, brassMat, sx * stripOff, stripY, 0);
     }
 
     // 4 sculpted brushed-brass L corner brackets wrapping the outer corners
-    const capLongGeo = this.trackGeo(new T.BoxGeometry(1.02, 0.055, 0.24));
-    const capSideGeo = this.trackGeo(new T.BoxGeometry(0.24, 0.055, 0.78));
-    const rivetGeo = this.trackGeo(new T.CylinderGeometry(0.042, 0.042, 0.03, 12));
+    const capLongGeo = new T.BoxGeometry(1.02, 0.055, 0.24);
+    const capSideGeo = new T.BoxGeometry(0.24, 0.055, 0.78);
+    const rivetGeo = new T.CylinderGeometry(0.042, 0.042, 0.03, 12);
     for (const sx of [-1, 1]) {
       for (const sz of [-1, 1]) {
         const outerX = sx * (FRAME_OUTER_HALF - 0.11);
         const outerZ = sz * (FRAME_OUTER_HALF - 0.11);
-        const a = new T.Mesh(capLongGeo, brassMat);
-        a.position.set(sx * (FRAME_OUTER_HALF - 0.50), FRAME_TOP_Y + 0.012, outerZ);
-        const b = new T.Mesh(capSideGeo, brassMat);
-        b.position.set(outerX, FRAME_TOP_Y + 0.012, sz * (FRAME_OUTER_HALF - 0.62));
-        const r1 = new T.Mesh(rivetGeo, brassMat);
-        r1.position.set(outerX, FRAME_TOP_Y + 0.042, outerZ);
-        this.scene.add(a, b, r1);
+        relief.add(capLongGeo, brassMat, sx * (FRAME_OUTER_HALF - 0.50), FRAME_TOP_Y + 0.012, outerZ);
+        relief.add(capSideGeo, brassMat, outerX, FRAME_TOP_Y + 0.012, sz * (FRAME_OUTER_HALF - 0.62));
+        relief.add(rivetGeo, brassMat, outerX, FRAME_TOP_Y + 0.042, outerZ);
       }
     }
 
     // 4. Flat high-res standard Chinese Aeroplane Chess deck at y = 0
-    const deckGeo = this.trackGeo(new T.PlaneGeometry(DECK_SIZE, DECK_SIZE));
+    const deckGeo = new T.PlaneGeometry(DECK_SIZE, DECK_SIZE);
     deckGeo.rotateX(-Math.PI * 0.5);
-    const deckMesh = new T.Mesh(deckGeo, this.boardTopMaterial);
-    deckMesh.position.y = 0;
-    this.scene.add(deckMesh);
+    relief.add(deckGeo, this.boardTopMaterial);
   }
 
-  private buildLudoBoard(): void {
+  private buildLudoBoard(relief: StaticMergeBatch): void {
     const whitePadSideMat = this.trackMat(
       new T.MeshStandardMaterial({ color: 0xeae2d2, roughness: 0.40, metalness: 0.02 }),
     );
@@ -2625,19 +2724,19 @@ export class LudoBoard3DScene {
       }),
     );
 
+    // Pad bottom caps rest on the surface below and are never visible, so they are dropped
+    const padMats = [whitePadSideMat, this.boardTopMaterial, null];
+
     // 1. 52 Outer-ring raised 3D polygonal tiles + raised circular standing pads
     //    All top caps carry exact planar UVs to the 2048×2048 board CanvasTexture.
     for (let t = 0; t < LUDO_OUTER_TILES.length; t++) {
       const tile = LUDO_OUTER_TILES[t];
-      const tileGeo = this.trackGeo(createBoardExtrudedGeo(tile.polygon, TILE_H, 0.028));
-      const tileMesh = new T.Mesh(tileGeo, [this.boardTopMaterial, this.teamDarkMats[tile.colorIndex]]);
-      this.scene.add(tileMesh);
+      const tileGeo = createBoardExtrudedGeo(tile.polygon, TILE_H, 0.028);
+      relief.add(tileGeo, [this.boardTopMaterial, this.teamDarkMats[tile.colorIndex]]);
 
       const padR = tile.polygon.length === 3 ? OUTER_TRI_PAD_R : OUTER_RECT_PAD_R;
-      const padGeo = this.trackGeo(createBoardDiscGeo(tile.cx, tile.cz, padR, PAD_H, 26));
-      const padMesh = new T.Mesh(padGeo, [whitePadSideMat, this.boardTopMaterial, whitePadSideMat]);
-      padMesh.position.set(boardToWorldX(tile.cx), TILE_H, boardToWorldZ(tile.cz));
-      this.scene.add(padMesh);
+      const padGeo = createBoardDiscGeo(tile.cx, tile.cz, padR, PAD_H, 26);
+      relief.add(padGeo, padMats, boardToWorldX(tile.cx), TILE_H, boardToWorldZ(tile.cz));
     }
 
     // 2. Four 3.5 × 3.5 raised 3D corner hangars + 16 raised circular parking pads
@@ -2649,42 +2748,35 @@ export class LudoBoard3DScene {
         { x: h.maxX, z: h.maxZ },
         { x: h.minX, z: h.maxZ },
       ];
-      const hangarGeo = this.trackGeo(createBoardExtrudedGeo(hangarPoly, HANGAR_H, 0.032));
-      const hangarMesh = new T.Mesh(hangarGeo, [this.boardTopMaterial, this.teamDarkMats[c]]);
-      this.scene.add(hangarMesh);
+      const hangarGeo = createBoardExtrudedGeo(hangarPoly, HANGAR_H, 0.032);
+      relief.add(hangarGeo, [this.boardTopMaterial, this.teamDarkMats[c]]);
 
       for (let i = 0; i < h.slots.length; i++) {
         const slot = h.slots[i];
-        const padGeo = this.trackGeo(createBoardDiscGeo(slot.x, slot.z, HANGAR_SLOT_PAD_R, PAD_H, 32));
-        const padMesh = new T.Mesh(padGeo, [whitePadSideMat, this.boardTopMaterial, whitePadSideMat]);
-        padMesh.position.set(boardToWorldX(slot.x), HANGAR_H, boardToWorldZ(slot.z));
-        this.scene.add(padMesh);
+        const padGeo = createBoardDiscGeo(slot.x, slot.z, HANGAR_SLOT_PAD_R, PAD_H, 32);
+        relief.add(padGeo, padMats, boardToWorldX(slot.x), HANGAR_H, boardToWorldZ(slot.z));
       }
     }
 
     // 3. Four raised 3D outer-corner diagonal-cut launch pad triangles
     for (let c = 0; c < LUDO_LAUNCH_WORLD.length; c++) {
       const launch = LUDO_LAUNCH_WORLD[c];
-      const launchGeo = this.trackGeo(createBoardExtrudedGeo(launch.polygon, LAUNCH_H, 0.028));
-      const launchMesh = new T.Mesh(launchGeo, [this.boardTopMaterial, this.teamPrimaryMats[c]]);
-      this.scene.add(launchMesh);
+      const launchGeo = createBoardExtrudedGeo(launch.polygon, LAUNCH_H, 0.028);
+      relief.add(launchGeo, [this.boardTopMaterial, this.teamPrimaryMats[c]]);
     }
 
     // 4. Four raised 3D colored home runways + converging arrowheads + 24 circular pads
     for (let c = 0; c < 4; c++) {
       const runwayPoly = BASE_RED_HOME_ARROW_3D.map((v) => rotateBoardCW90(v, c));
-      const runwayGeo = this.trackGeo(createBoardExtrudedGeo(runwayPoly, HOME_H, 0));
-      const runwayMesh = new T.Mesh(runwayGeo, [this.boardTopMaterial, this.teamDarkMats[c]]);
-      this.scene.add(runwayMesh);
+      const runwayGeo = createBoardExtrudedGeo(runwayPoly, HOME_H, 0);
+      relief.add(runwayGeo, [this.boardTopMaterial, this.teamDarkMats[c]]);
 
       const homePts = LUDO_HOME_WORLD[c];
       for (let k = 0; k < homePts.length; k++) {
         const pt = homePts[k];
         const padR = k === 5 ? HOME_FINISH_PAD_R : HOME_STATION_PAD_R;
-        const padGeo = this.trackGeo(createBoardDiscGeo(pt.x, pt.z, padR, PAD_H, 26));
-        const padMesh = new T.Mesh(padGeo, [whitePadSideMat, this.boardTopMaterial, whitePadSideMat]);
-        padMesh.position.set(boardToWorldX(pt.x), HOME_H, boardToWorldZ(pt.z));
-        this.scene.add(padMesh);
+        const padGeo = createBoardDiscGeo(pt.x, pt.z, padR, PAD_H, 26);
+        relief.add(padGeo, padMats, boardToWorldX(pt.x), HOME_H, boardToWorldZ(pt.z));
       }
     }
 
@@ -2708,9 +2800,8 @@ export class LudoBoard3DScene {
           { x: sc.start.x + ux * s1 + px * SHORTCUT_DASH_HALF_W, z: sc.start.z + uz * s1 + pz * SHORTCUT_DASH_HALF_W },
           { x: sc.start.x + ux * s0 + px * SHORTCUT_DASH_HALF_W, z: sc.start.z + uz * s0 + pz * SHORTCUT_DASH_HALF_W },
         ];
-        const barGeo = this.trackGeo(createBoardExtrudedGeo(barPoly, SHORTCUT_BAR_H, 0));
-        const barMesh = new T.Mesh(barGeo, [this.teamLightMats[c], this.teamDarkMats[c]]);
-        this.scene.add(barMesh);
+        const barGeo = createBoardExtrudedGeo(barPoly, SHORTCUT_BAR_H, 0);
+        relief.add(barGeo, [this.teamLightMats[c], this.teamDarkMats[c]]);
       }
 
       // Bold 3D arrowhead right at the destination edge
@@ -2723,9 +2814,8 @@ export class LudoBoard3DScene {
         { x: sc.start.x + ux * notchS, z: sc.start.z + uz * notchS },
         { x: sc.start.x + ux * baseS - px * SHORTCUT_HEAD_HALF_W, z: sc.start.z + uz * baseS - pz * SHORTCUT_HEAD_HALF_W },
       ];
-      const headGeo = this.trackGeo(createBoardExtrudedGeo(headPoly, SHORTCUT_HEAD_H, 0));
-      const headMesh = new T.Mesh(headGeo, [this.teamLightMats[c], this.teamDarkMats[c]]);
-      this.scene.add(headMesh);
+      const headGeo = createBoardExtrudedGeo(headPoly, SHORTCUT_HEAD_H, 0);
+      relief.add(headGeo, [this.teamLightMats[c], this.teamDarkMats[c]]);
     }
 
     // 6. Slim low-profile open brushed-brass & translucent glass dice resting ring at (0, 0)
@@ -2755,21 +2845,46 @@ export class LudoBoard3DScene {
   }
 
   private buildAllAirplanes(): void {
-    // Shared Lego-brick miniature airplane geometries (local forward = +Z)
-    const fuselageGeo = this.trackGeo(new T.BoxGeometry(0.19, 0.16, 0.44));
-    const noseConeGeo = this.trackGeo(new T.BoxGeometry(0.14, 0.12, 0.13));
-    const tailConeGeo = this.trackGeo(new T.BoxGeometry(0.13, 0.11, 0.14));
-    const stripeGeo = this.trackGeo(new T.BoxGeometry(0.204, 0.042, 0.36));
-    const wingGeo = this.trackGeo(createSweptWingGeo());
-    const wingTipGeo = this.trackGeo(new T.BoxGeometry(0.06, 0.056, 0.11));
-    const tailWingGeo = this.trackGeo(createTailWingGeo());
-    const tailFinGeo = this.trackGeo(createTailFinGeo());
-    const tailStripeGeo = this.trackGeo(new T.BoxGeometry(0.048, 0.045, 0.095));
-    const canopyGeo = this.trackGeo(new T.BoxGeometry(0.135, 0.088, 0.17));
+    // Shared Lego-brick miniature airplane geometries (local forward = +Z), one per body material.
+    // The fuselage sits cleanly above the board standing pads.
+    const baseH = 0.14;
+    const wingTipGeo = new T.BoxGeometry(0.06, 0.056, 0.11);
+    const bodyPrimaryGeo = this.trackGeo(
+      mergeGeometries([
+        // Fuselage, nose, tail, swept main wings, vertical tail fin
+        bakeGeometryPart(new T.BoxGeometry(0.19, 0.16, 0.44), 0, baseH, 0),
+        bakeGeometryPart(new T.BoxGeometry(0.14, 0.12, 0.13), 0, baseH - 0.01, 0.27),
+        bakeGeometryPart(new T.BoxGeometry(0.13, 0.11, 0.14), 0, baseH + 0.005, -0.27),
+        bakeGeometryPart(createSweptWingGeo(), 0, baseH - 0.04, 0.02),
+        bakeGeometryPart(createTailFinGeo(), 0, baseH + 0.055, -0.22),
+      ]),
+    );
+    const bodyDarkGeo = this.trackGeo(
+      mergeGeometries([
+        // Left & right wingtips, tailplane
+        bakeGeometryPart(wingTipGeo, -0.33, baseH - 0.014, -0.09),
+        bakeGeometryPart(wingTipGeo, 0.33, baseH - 0.014, -0.09),
+        bakeGeometryPart(createTailWingGeo(), 0, baseH + 0.02, -0.26),
+      ]),
+    );
+    const bodyStripeGeo = this.trackGeo(
+      mergeGeometries([
+        // Fuselage stripe, tail fin stripe
+        bakeGeometryPart(new T.BoxGeometry(0.204, 0.042, 0.36), 0, baseH + 0.01, 0.02),
+        bakeGeometryPart(new T.BoxGeometry(0.048, 0.045, 0.095), 0, baseH + 0.15, -0.31),
+      ]),
+    );
+    const canopyGeo = this.trackGeo(
+      bakeGeometryPart(new T.BoxGeometry(0.135, 0.088, 0.17), 0, baseH + 0.115, 0.08),
+    );
     const spinnerGeo = this.trackGeo(new T.CylinderGeometry(0.036, 0.046, 0.06, 12));
     spinnerGeo.rotateX(Math.PI * 0.5);
-    const propBladeGeo = this.trackGeo(new T.BoxGeometry(0.22, 0.028, 0.014));
-    const propBladeVGeo = this.trackGeo(new T.BoxGeometry(0.028, 0.22, 0.014));
+    const propBladesGeo = this.trackGeo(
+      mergeGeometries([
+        bakeGeometryPart(new T.BoxGeometry(0.22, 0.028, 0.014), 0, 0, 0.016),
+        bakeGeometryPart(new T.BoxGeometry(0.028, 0.22, 0.014), 0, 0, 0.016),
+      ]),
+    );
     const shadowGeo = this.trackGeo(new T.PlaneGeometry(0.68, 0.68));
     shadowGeo.rotateX(-Math.PI * 0.5);
     const hitGeo = this.trackGeo(new T.CylinderGeometry(0.50, 0.50, 0.86, 14));
@@ -2855,65 +2970,16 @@ export class LudoBoard3DScene {
         const body = new T.Group();
         body.rotation.order = 'YXZ';
 
-        // Main fuselage sitting cleanly above the board standing pads
-        const baseH = 0.14;
-        const fuselage = new T.Mesh(fuselageGeo, primaryMat);
-        fuselage.position.set(0, baseH, 0.0);
-
-        const nose = new T.Mesh(noseConeGeo, primaryMat);
-        nose.position.set(0, baseH - 0.01, 0.27);
-
-        const tail = new T.Mesh(tailConeGeo, primaryMat);
-        tail.position.set(0, baseH + 0.005, -0.27);
-
-        const stripe = new T.Mesh(stripeGeo, whiteStripeMat);
-        stripe.position.set(0, baseH + 0.01, 0.02);
-
-        // Swept main wings + dark team wingtips
-        const wing = new T.Mesh(wingGeo, primaryMat);
-        wing.position.set(0, baseH - 0.04, 0.02);
-
-        const tipL = new T.Mesh(wingTipGeo, darkMat);
-        tipL.position.set(-0.33, baseH - 0.014, -0.09);
-        const tipR = new T.Mesh(wingTipGeo, darkMat);
-        tipR.position.set(0.33, baseH - 0.014, -0.09);
-
-        // Tailplane & vertical tail fin
-        const tailWing = new T.Mesh(tailWingGeo, darkMat);
-        tailWing.position.set(0, baseH + 0.02, -0.26);
-
-        const tailFin = new T.Mesh(tailFinGeo, primaryMat);
-        tailFin.position.set(0, baseH + 0.055, -0.22);
-
-        const tailStripe = new T.Mesh(tailStripeGeo, whiteStripeMat);
-        tailStripe.position.set(0, baseH + 0.15, -0.31);
-
-        // Glossy cockpit canopy
-        const canopy = new T.Mesh(canopyGeo, canopyMat);
-        canopy.position.set(0, baseH + 0.115, 0.08);
-
-        // Nose propeller assembly
+        // Nose propeller assembly (spins on its own axis)
         const propeller = new T.Group();
         propeller.position.set(0, baseH - 0.01, 0.355);
-        const spinner = new T.Mesh(spinnerGeo, spinnerMat);
-        const bladeH = new T.Mesh(propBladeGeo, propMat);
-        bladeH.position.z = 0.016;
-        const bladeV = new T.Mesh(propBladeVGeo, propMat);
-        bladeV.position.z = 0.016;
-        propeller.add(spinner, bladeH, bladeV);
+        propeller.add(new T.Mesh(spinnerGeo, spinnerMat), new T.Mesh(propBladesGeo, propMat));
 
         body.add(
-          fuselage,
-          nose,
-          tail,
-          stripe,
-          wing,
-          tipL,
-          tipR,
-          tailWing,
-          tailFin,
-          tailStripe,
-          canopy,
+          new T.Mesh(bodyPrimaryGeo, primaryMat),
+          new T.Mesh(bodyDarkGeo, darkMat),
+          new T.Mesh(bodyStripeGeo, whiteStripeMat),
+          new T.Mesh(canopyGeo, canopyMat),
           propeller,
         );
         root.add(body);

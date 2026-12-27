@@ -61,6 +61,8 @@ import {
 } from './entertainment-result-stage.ts';
 
 export type { BoardGameSfxKind } from '../platform/farm-audio.ts';
+// A direct link opens the club without the map module that normally provides the monitor.
+export { createPerformanceHud } from './performance-hud.ts';
 
 export type BoardGameClubViewport = {
   width: number;
@@ -88,6 +90,8 @@ export type BoardGameClubOptions = {
 };
 
 export type BoardGameClubController = {
+  /** Holds the performance monitor above the screen and below the dialogs. */
+  readonly hudLayer: Container;
   resize(viewport: BoardGameClubViewport): void;
   update(now: number, active: boolean): boolean;
   sync(world: any): void;
@@ -298,6 +302,11 @@ export function mountBoardGameClub(
   tableControlsLayer.visible = false;
   root.addChild(tableControlsLayer);
 
+  const hudLayer = new Container();
+  hudLayer.label = 'boardgame-hud-layer';
+  hudLayer.eventMode = 'none';
+  root.addChild(hudLayer);
+
   const overlayLayer = new Container();
   overlayLayer.label = 'boardgame-overlay-layer';
   root.addChild(overlayLayer);
@@ -307,6 +316,10 @@ export function mountBoardGameClub(
   const lobbyDynamicTextures: Texture[] = [];
   const presentationDynamicTextures: Texture[] = [];
   const overlayDynamicTextures: Texture[] = [];
+
+  // Screen button textures outlive rebuildScreen(); each rebuild releases the ones it did not use.
+  const screenBtnTextures = new Map<string, Texture>();
+  const usedScreenBtnKeys = new Set<string>();
 
   function clearPresentationLayer(): void {
     clearContainer(presentationLayer);
@@ -327,6 +340,16 @@ export function mountBoardGameClub(
       }
     }
     bucket.length = 0;
+  }
+
+  function releaseUnusedScreenBtnTextures(): void {
+    const stale: Texture[] = [];
+    for (const [key, tex] of screenBtnTextures) {
+      if (usedScreenBtnKeys.has(key)) continue;
+      screenBtnTextures.delete(key);
+      stale.push(tex);
+    }
+    clearDynamicTextures(stale);
   }
 
   function createDynamicCanvasTex(
@@ -782,11 +805,24 @@ export function mountBoardGameClub(
         : kind === 'crimson'
           ? makeCrimsonBtnTex
           : makeWalnutBtnTex;
+    const make = (state: ButtonState): Texture => {
+      if (bucket !== lobbyDynamicTextures) return fn(bucket, w, h, r, state);
+      // Unrounded sizes: the drawing uses them as they are.
+      const key = `${kind}|${state}|${w}|${h}|${r}`;
+      usedScreenBtnKeys.add(key);
+      let tex = screenBtnTextures.get(key);
+      if (!tex) {
+        // Owned by the cache, so it must stay out of the bucket rebuildScreen() clears.
+        tex = fn([], w, h, r, state);
+        screenBtnTextures.set(key, tex);
+      }
+      return tex;
+    };
     return {
-      normal: fn(bucket, w, h, r, 'normal'),
-      hover: fn(bucket, w, h, r, 'hover'),
-      pressed: fn(bucket, w, h, r, 'pressed'),
-      disabled: withDisabled ? fn(bucket, w, h, r, 'disabled') : undefined,
+      normal: make('normal'),
+      hover: make('hover'),
+      pressed: make('pressed'),
+      disabled: withDisabled ? make('disabled') : undefined,
     };
   }
 
@@ -1188,6 +1224,11 @@ export function mountBoardGameClub(
   let pulseNodes: Graphics[] = [];
   let pulseFps = graphicsProfile().mahjongPulseFps;
   let lastPulseSlot = -1;
+  let pulseAlpha = 1;
+  // Time spent under a dialog is left out of the pulse clock, so it resumes at the phase it held.
+  let pulsePausedMs = 0;
+  let lastPulseTickAt = 0;
+  const newPulseAlpha = (): number => (pulseFps > 0 ? pulseAlpha : 1);
 
   // Scroll containers & persisted scroll positions
   const activeScrollHandles: ScrollContainerHandle[] = [];
@@ -3730,6 +3771,7 @@ export function mountBoardGameClub(
         .roundRect(avX - 3, avY - 3, avSize + 6, avSize + 6, avRadius + 3)
         .stroke({ color: 0xffd24c, width: 2.2, alpha: 0.98 });
       holder.addChild(turnGlow);
+      turnGlow.alpha = newPulseAlpha();
       pulseNodes.push(turnGlow);
     }
 
@@ -4142,6 +4184,7 @@ export function mountBoardGameClub(
         .stroke({ color: 0xffd24c, width: 2.6, alpha: 0.98 });
       aura.eventMode = 'none';
       holder.addChild(aura);
+      aura.alpha = newPulseAlpha();
       pulseNodes.push(aura);
     }
 
@@ -4833,6 +4876,7 @@ export function mountBoardGameClub(
     clearScrollHandles();
     clearContainer(screenLayer);
     clearDynamicTextures(lobbyDynamicTextures);
+    usedScreenBtnKeys.clear();
     pulseNodes = [];
     activeSpeechNodes.clear();
 
@@ -4842,6 +4886,8 @@ export function mountBoardGameClub(
     } else {
       buildTableScreen();
     }
+    // Skipped when a build throws: the partial screen still shows these textures.
+    releaseUnusedScreenBtnTextures();
   }
 
   function rebuildOverlay(): void {
@@ -4964,6 +5010,8 @@ export function mountBoardGameClub(
   // ── Exported Controller ──────────────────────────────────────────────────
 
   return {
+    hudLayer,
+
     resize(nextViewport: BoardGameClubViewport) {
       if (disposed) return;
       viewport = {
@@ -4981,6 +5029,8 @@ export function mountBoardGameClub(
     update(now: number, active: boolean): boolean {
       if (disposed) return false;
       let dirty = false;
+      if (overlay !== null) pulsePausedMs += now - lastPulseTickAt;
+      lastPulseTickAt = now;
 
       for (let i = 0; i < activeScrollHandles.length; i++) {
         if (activeScrollHandles[i].update(now)) dirty = true;
@@ -4991,7 +5041,7 @@ export function mountBoardGameClub(
 
       if (screen === 'table' && match) {
         if (table3d) {
-          const needs3d = table3d.update(now);
+          const needs3d = table3d.update(now, overlay !== null);
           if (active && needs3d) {
             table3d.render();
           }
@@ -5111,10 +5161,11 @@ export function mountBoardGameClub(
           openingAnim === null &&
           victoryCue === null
         ) {
-          const slot = mahjongPulseSlot(now, pulseFps);
+          const pulseNow = now - pulsePausedMs;
+          const slot = mahjongPulseSlot(pulseNow, pulseFps);
           if (pulseFps === 0 || slot !== lastPulseSlot) {
             lastPulseSlot = slot;
-            const pulseAlpha = pulseFps > 0 ? 0.56 + 0.44 * Math.sin(now * 0.006) : 1;
+            pulseAlpha = pulseFps > 0 ? 0.56 + 0.44 * Math.sin(pulseNow * 0.006) : 1;
             for (let i = 0; i < pulseNodes.length; i++) {
               const node = pulseNodes[i];
               if (!node.destroyed && node.alpha !== pulseAlpha) {
@@ -5263,6 +5314,8 @@ export function mountBoardGameClub(
       clearDynamicTextures(overlayDynamicTextures);
       clearDynamicTextures(presentationDynamicTextures);
       clearDynamicTextures(lobbyDynamicTextures);
+      usedScreenBtnKeys.clear();
+      releaseUnusedScreenBtnTextures();
       clearPlayerTextureCaches();
       if (root.parent) {
         root.parent.removeChild(root);

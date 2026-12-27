@@ -1,5 +1,15 @@
 # 用户反馈与交付清单
 
+## 2026-12-27 桌游社性能优化
+
+- [ ] 用户要求评估桌游社的性能，并确认画质调整是否对桌游社生效；对项目经理的方案回复「可以」。
+- [ ] `src/harbor/ludo-board-3d.ts`：静态棋盘与飞机零件按材质合并网格，弹窗期间冻结呼吸光效，关闭后从同一相位继续，并向性能监控上报三维绘制统计。
+- [ ] `src/view/boardgame-club-ui.ts`：大厅与牌桌按钮贴图按种类、尺寸、圆角、状态缓存，界面重建后释放未使用的贴图，弹窗期间冻结界面光圈的呼吸。
+- [ ] 性能监控接入桌游社：12 种语言的 4 条「地图」标题改为「3D」，[统计口径](tasks/2026-12-23-performance-monitor.md#统计口径)扩展为大地图与桌游社飞行棋。桌游社不采集 GPU 耗时。
+- [ ] 面板挂载：`src/view/canvas-ui.ts` 的 `syncPerformanceHud` 在桌游社内把面板挂到控制器的 `hudLayer`，位于右上角按钮下方、弹窗之下。直接打开桌游社链接时由桌游社模块创建面板。
+- [ ] [性能规约](performance.md#1-渲染与重绘)第 1 节第 10 条补充桌游社画质档位约束。
+- 未验证：未编译、未测试、未渲染、未实机测帧。
+
 ## 2026-12-26 麻将馆定价调整为 1,500 铂金币
 
 - [ ] 用户反馈：「麻将馆定价改为 1500铂金比」。T1 `Entertainment Catalog Owner` 独立新上下文负责 `src/game/entertainment-catalog.ts`、`docs/game-design.md`、`tests/decoration-economy.test.js`、`tests/mahjong.test.js`，已交还。

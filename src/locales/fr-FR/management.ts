@@ -344,20 +344,20 @@ export default {
     // 用途：设置页画面区块性能监控开关行名（开关左侧约 212px，15px 字）｜上限：全角 14／半角 25
     performanceMonitor: "Moniteur de performances",
     performance: {
-      // 用途：性能监控面板主循环、地图与界面帧率标题（左栏宽 108px，12px 字）｜上限：全角 9／半角 16
-      fps: "FPS Jeu/Carte/UI",
+      // 用途：性能监控面板主循环、三维画面与界面帧率标题（左栏宽 108px，12px 字）｜上限：全角 9／半角 16
+      fps: "FPS Jeu/3D/UI",
       // 用途：性能监控面板帧耗时平均值、P95 与峰值标题（左栏宽 108px，12px 字）｜上限：全角 9／半角 16
       frameMs: "ms moy/P95/max",
       // 用途：性能监控面板超过 {ms} 毫秒的慢帧数标题（左栏宽 108px，12px 字）｜上限：全角 9／半角 16
       slow: "Lentes >{ms} ms",
-      // 用途：性能监控面板地图 CPU 与 GPU 耗时标题（左栏宽 108px，12px 字）｜上限：全角 9／半角 16
-      mapTime: "Carte CPU/GPU ms",
+      // 用途：性能监控面板三维画面 CPU 与 GPU 耗时标题（左栏宽 108px，12px 字）｜上限：全角 9／半角 16
+      mapTime: "3D CPU/GPU ms",
       // 用途：性能监控面板界面 CPU 耗时标题（左栏宽 108px，12px 字）｜上限：全角 9／半角 16
       uiTime: "UI CPU ms",
-      // 用途：性能监控面板地图绘制调用与三角形数标题（左栏宽 108px，12px 字）｜上限：全角 9／半角 16
-      draws: "Carte appels/tri",
-      // 用途：性能监控面板地图点与线段数标题（左栏宽 108px，12px 字）｜上限：全角 9／半角 16
-      primitives: "Carte pts/lignes",
+      // 用途：性能监控面板三维画面绘制调用与三角形数标题（左栏宽 108px，12px 字）｜上限：全角 9／半角 16
+      draws: "3D appels/tri",
+      // 用途：性能监控面板三维画面点与线段数标题（左栏宽 108px，12px 字）｜上限：全角 9／半角 16
+      primitives: "3D pts/lignes",
       // 用途：性能监控面板三维几何体、纹理与着色器程序数标题（左栏宽 108px，12px 字）｜上限：全角 9／半角 16
       resources: "3D géo/tex/prog",
       // 用途：性能监控面板界面批次与三角形数标题（左栏宽 108px，12px 字）｜上限：全角 9／半角 16
