@@ -160,7 +160,7 @@ for (const [id, region] of [
   exported.push(`public/ui-icons/${id}.webp`);
 }
 
-// 4. Opaque full-screen scenes: club-bg & table-wood
+// 4. Opaque full-screen scenes: club-bg, table-wood & settlement-board
 await exportOpaqueScene(
   resolveSrc('club_bg_1798281928397.jpg', 'assets/source/art/boardgame/club-bg.png'),
   'assets/source/art/boardgame/club-bg.png',
@@ -181,7 +181,17 @@ await exportOpaqueScene(
 );
 exported.push('public/art/boardgame/table-wood.webp');
 
-// 5. Native-transparent focal UI chrome texture (circular dice medallion)
+await exportOpaqueScene(
+  resolveSrc('boardgame_settlement_board_1798343019049.jpg', 'assets/source/art/boardgame/settlement-board.png'),
+  'assets/source/art/boardgame/settlement-board.png',
+  'public/art/boardgame/settlement-board.webp',
+  1440,
+  810,
+  80,
+);
+exported.push('public/art/boardgame/settlement-board.webp');
+
+// 5. Native-transparent focal UI chrome textures (circular dice medallion)
 const chromeSpecs = [
   ['dice_pad_1798282458267.png', 'dice-pad', 320, 320],
 ];

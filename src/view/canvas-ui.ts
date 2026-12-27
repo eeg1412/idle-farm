@@ -254,6 +254,7 @@ export function runtimeAssetPaths() {
   add('art/boardgame/club-bg.webp');
   add('art/boardgame/table-wood.webp');
   add('art/boardgame/dice-pad.webp');
+  add('art/boardgame/settlement-board.webp');
   for (const role of managerIds) {
     for (const gender of managerGenders) add(mahjongFullPortraitPath(role, gender));
   }

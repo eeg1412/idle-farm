@@ -35,6 +35,10 @@ import {
 import { localeTypography, t } from '../i18n/index.ts';
 import managerPortraits from '../content/manager-portraits.json' with { type: 'json' };
 import { drawPixelIcon, type DrawnIcon } from './drawn-icons.ts';
+import {
+  buildEntertainmentResultStage,
+  type EntertainmentResultRankEntry,
+} from './entertainment-result-stage.ts';
 import { compact } from './numbers.ts';
 import { MAHJONG_TILE_RATIO, type MahjongTileAtlas } from './mahjong-tiles.ts';
 
@@ -5541,1058 +5545,288 @@ export function buildFinalResultOverlay(
   const champ = result.rankings[0];
   const humanRank = result.rankings.find((r) => r.isHuman)?.rank ?? 4;
   const isHumanChamp = humanRank === 1;
-
-  let skipped = Boolean(opts.skipAnimation);
-  const startAt = opts.animStartAt ?? performance.now();
-  let triggerSkipFn: () => boolean = () => false;
-
-  const isWide = ctx.width >= 680;
-  const availW = Math.max(296, ctx.width - ctx.inset.left - ctx.inset.right - 16);
-  const availH = Math.max(320, ctx.height - ctx.inset.top - ctx.inset.bottom - 16);
-  const stageW = isWide ? Math.min(1020, availW) : availW;
-  const stageH = isWide ? Math.min(590, availH) : availH;
-  const stageX = Math.round(ctx.inset.left + (ctx.width - ctx.inset.left - ctx.inset.right - stageW) * 0.5);
-  const stageY = Math.round(ctx.inset.top + (ctx.height - ctx.inset.top - ctx.inset.bottom - stageH) * 0.5);
-
-  const scrim = new Graphics();
-  scrim.rect(0, 0, ctx.width, ctx.height).fill({ color: 0x070504, alpha: 0.78 });
-  scrim.eventMode = 'static';
-  scrim.hitArea = new Rectangle(0, 0, ctx.width, ctx.height);
-  scrim.on('pointertap', (ev: FederatedPointerEvent) => {
-    ev.stopPropagation();
-    triggerSkipFn();
-  });
-  parent.addChild(scrim);
-
-  const stage = new Container();
-  const baseStageX = stageX + stageW * 0.5;
-  const baseStageY = stageY + stageH * 0.5;
-  stage.pivot.set(stageW * 0.5, stageH * 0.5);
-  stage.position.set(baseStageX, baseStageY);
-  stage.eventMode = 'static';
-  stage.hitArea = new Rectangle(0, 0, stageW, stageH);
-  stage.on('pointertap', (ev: FederatedPointerEvent) => {
-    ev.stopPropagation();
-    triggerSkipFn();
-  });
-  parent.addChild(stage);
-
-  // Soft outer drop shadow
-  const outerShadow = new Graphics();
-  outerShadow.eventMode = 'none';
-  outerShadow.roundRect(-5, 7, stageW + 10, stageH + 6, 20).fill({ color: 0x030201, alpha: 0.56 });
-  stage.addChild(outerShadow);
-
-  // Clipped settlement-board.webp + slanted deep indigo readability layer
-  const boardMask = new Graphics();
-  boardMask.roundRect(0, 0, stageW, stageH, 16).fill({ color: 0xffffff });
-  boardMask.eventMode = 'none';
-  stage.addChild(boardMask);
-
-  const boardBgLayer = new Container();
-  boardBgLayer.eventMode = 'none';
-  boardBgLayer.mask = boardMask;
-  stage.addChild(boardBgLayer);
-
-  const fallbackBg = new Graphics();
-  fallbackBg.rect(0, 0, stageW, stageH).fill({ color: 0x261b12 });
-  if (isWide) {
-    const slantTopX = Math.round(stageW * 0.36);
-    const slantBotX = Math.round(stageW * 0.30);
-    fallbackBg
-      .poly([slantTopX, 0, stageW, 0, stageW, stageH, slantBotX, stageH], true)
-      .fill({ color: 0x101d24, alpha: 0.98 });
-  } else {
-    const splitY = Math.min(168, Math.round(stageH * 0.28));
-    fallbackBg.rect(0, splitY, stageW, stageH - splitY).fill({ color: 0x101d24, alpha: 0.96 });
-  }
-  boardBgLayer.addChild(fallbackBg);
-
-  const boardTex = ctx.artTexture?.('art/mahjong/settlement-board.webp');
-  if (boardTex && !boardTex.destroyed) {
-    const boardSpr = new Sprite({ texture: boardTex, roundPixels: true });
-    boardSpr.eventMode = 'none';
-    fitCoverSprite(boardSpr, boardTex, stageW, stageH);
-    boardBgLayer.addChild(boardSpr);
-
-    const readVeil = new Graphics();
-    if (isWide) {
-      const slantTopX = Math.round(stageW * 0.36);
-      const slantBotX = Math.round(stageW * 0.30);
-      readVeil
-        .poly([slantTopX, 0, stageW, 0, stageW, stageH, slantBotX, stageH], true)
-        .fill({ color: 0x0b151c, alpha: 0.68 });
-      readVeil
-        .moveTo(slantTopX, 0)
-        .lineTo(slantBotX, stageH)
-        .stroke({ color: MJ_PALETTE.goldBright, width: 1.8, alpha: 0.65 });
-    } else {
-      const splitY = Math.min(168, Math.round(stageH * 0.28));
-      readVeil.rect(0, 0, stageW, splitY).fill({ color: 0x0a0d12, alpha: 0.34 });
-      readVeil.rect(0, splitY, stageW, stageH - splitY).fill({ color: 0x0b151c, alpha: 0.76 });
-    }
-    boardBgLayer.addChild(readVeil);
-  }
-
-  // Single warm-gold outer border
-  const frameGfx = new Graphics();
-  frameGfx.eventMode = 'none';
-  frameGfx
-    .roundRect(0, 0, stageW, stageH, 16)
-    .stroke({ color: MJ_PALETTE.gold, width: 2.2, alpha: 0.96 });
-  stage.addChild(frameGfx);
-
-  // Top entrance golden sheen
-  const cardSheenMask = new Graphics();
-  cardSheenMask.roundRect(0, 0, stageW, 56, 16).fill({ color: 0xffffff });
-  cardSheenMask.eventMode = 'none';
-  stage.addChild(cardSheenMask);
-
-  const cardSheenWrap = new Container();
-  cardSheenWrap.eventMode = 'none';
-  cardSheenWrap.mask = cardSheenMask;
-  stage.addChild(cardSheenWrap);
-
-  const cardSheenGfx = new Graphics();
-  cardSheenGfx
-    .poly([-34, 0, 32, 0, 4, 56, -62, 56], true)
-    .fill({ color: MJ_PALETTE.goldBright, alpha: 0.44 });
-  cardSheenGfx.eventMode = 'none';
-  cardSheenGfx.alpha = 0;
-  cardSheenWrap.addChild(cardSheenGfx);
-
-  // Animation refs
-  const disposables: Array<() => void> = [];
-  const scrollHandles: ScrollContainerHandle[] = [];
-  let champStageGroup: Container | null = null;
-  let titleSplashGroup: Container | null = null;
-
   const rankColors = [0xdba544, 0x9fb0c2, 0xb87b4b, 0x5c6a78];
-  const rankAnims: Array<{
-    rank: number;
-    group: Container;
-    baseX: number;
-    baseY: number;
-    ptsText: Text;
-    targetScore: number;
-    sheenGfx: Graphics | null;
-  }> = [];
 
-  let coinBlockGroup: Container | null = null;
-  let coinBlockBaseY = 0;
-  const coinRowGroups: Array<{ group: Container; baseY: number }> = [];
-  let coinDivGfx: Graphics | null = null;
-  let coinNetRowGroup: Container | null = null;
-  let coinNetValNode: Text | null = null;
-  let coinNetGlowGfx: Graphics | null = null;
-  const coinNetTarget: bigint = opts.settlement?.netCoins ?? 0n;
-
-  // Helper: build Final Title header with trophy + red brush splash
-  const buildFinalTitleHeader = (maxW: number, titleFs: number): { container: Container; height: number } => {
-    const grp = new Container();
-    grp.eventMode = 'none';
-    const splashH = isWide ? 54 : 42;
-    const splashW = Math.min(maxW, isWide ? 290 : 210);
-
-    const splashTex = ctx.artTexture?.('art/mahjong/brush-splash-red.webp');
-    if (splashTex && !splashTex.destroyed) {
-      const spr = new Sprite({ texture: splashTex, roundPixels: true });
-      spr.anchor.set(0.5, 0.5);
-      spr.width = splashW;
-      spr.height = splashH;
-      spr.alpha = 0.88;
-      grp.addChild(spr);
-    } else {
-      const g = new Graphics();
-      g.roundRect(-splashW * 0.46, -splashH * 0.4, splashW * 0.92, splashH * 0.8, 12)
-        .fill({ color: MJ_PALETTE.crimsonDark, alpha: 0.85 });
-      grp.addChild(g);
-    }
-
-    const row = new Container();
-    row.eventMode = 'none';
-    let rx = 0;
-    const trophyTex = ctx.uiIcon('mahjong-trophy');
-    const iconSize = isWide ? 28 : 22;
-    let iconSpr: Sprite | null = null;
-    if (trophyTex && !trophyTex.destroyed) {
-      iconSpr = new Sprite({ texture: trophyTex, roundPixels: true });
-      iconSpr.width = iconSize;
-      iconSpr.height = iconSize;
-      row.addChild(iconSpr);
-      rx = iconSize + 8;
-    }
-
-    const titleTxt = makeText(t('mahjong.result.finalTitle'), titleFs, MJ_PALETTE.goldBright, {
-      bold: true,
-      strokeColor: 0x260805,
-      strokeWidth: 4,
-    });
-    row.addChild(titleTxt);
-
-    const totalW = rx + titleTxt.width;
-    const totalH = Math.max(iconSpr ? iconSize : 0, titleTxt.height);
-    if (iconSpr) iconSpr.position.set(0, Math.round((totalH - iconSize) * 0.5));
-    titleTxt.position.set(rx, Math.round((totalH - titleTxt.height) * 0.5));
-
-    const fitScale = totalW > maxW - 12 ? (maxW - 12) / totalW : 1;
-    row.scale.set(fitScale);
-    row.position.set(-Math.round((totalW * fitScale) * 0.5), -Math.round((totalH * fitScale) * 0.5));
-    grp.addChild(row);
-
-    return { container: grp, height: splashH };
-  };
-
-  // Helper: build Rankings + Coin Settlement into a scrollable container
-  const buildRankingsAndCoinsInto = (targetParent: Container, usableW: number, compactRow: boolean): number => {
-    let curY = 2;
-
-    for (const entry of result.rankings) {
-      const isFirst = entry.rank === 1;
-      const rowH = isFirst ? (compactRow ? 56 : 62) : (compactRow ? 48 : 52);
-      const accent = rankColors[Math.min(rankColors.length - 1, entry.rank - 1)];
-      const rowCenterX = usableW * 0.5;
-      const rowCenterY = curY + rowH * 0.5;
-
-      const rowGroup = new Container();
-      rowGroup.eventMode = 'none';
-      rowGroup.pivot.set(rowCenterX, rowH * 0.5);
-      rowGroup.position.set(rowCenterX, rowCenterY);
-      targetParent.addChild(rowGroup);
-
-      const rBg = new Graphics();
-      rBg.roundRect(0, 2.5, usableW, rowH, 11).fill({ color: 0x04080d, alpha: 0.36 });
-      rBg
-        .roundRect(0, 0, usableW, rowH, 11)
-        .fill({ color: isFirst ? 0x2c2214 : 0x12212d, alpha: 0.94 });
-      if (isFirst) {
-        rBg.stroke({ color: MJ_PALETTE.goldBright, width: 1.8, alpha: 0.96 });
-      } else {
-        rBg.stroke({ color: 0x2a4054, width: 1, alpha: 0.72 });
-      }
-      // Left accent bar
-      rBg.roundRect(0, 7, 4, rowH - 14, 2).fill({ color: accent, alpha: 0.95 });
-      rowGroup.addChild(rBg);
-
-      let sheenGfx: Graphics | null = null;
-      if (isFirst) {
-        const sheenMask = new Graphics();
-        sheenMask.roundRect(0, 0, usableW, rowH, 11).fill({ color: 0xffffff });
-        sheenMask.eventMode = 'none';
-        rowGroup.addChild(sheenMask);
-
-        const sheenWrap = new Container();
-        sheenWrap.eventMode = 'none';
-        sheenWrap.mask = sheenMask;
-        rowGroup.addChild(sheenWrap);
-
-        sheenGfx = new Graphics();
-        sheenGfx
-          .poly([-26, 0, 22, 0, -4, rowH, -52, rowH], true)
-          .fill({ color: MJ_PALETTE.goldBright, alpha: 0.36 });
-        sheenGfx.alpha = 0;
-        sheenWrap.addChild(sheenGfx);
-      }
-
-      const rankPill = createPill(
-        t('mahjong.result.rankLabel', { n: entry.rank }),
-        accent,
-        entry.rank <= 2 ? MJ_PALETTE.inkDark : MJ_PALETTE.ivory,
-        { fontSize: compactRow ? 11 : 12, height: compactRow ? 22 : 24, padX: 8, bold: true },
-      );
-      rankPill.container.position.set(12, Math.round((rowH - rankPill.height) * 0.5));
-      rowGroup.addChild(rankPill.container);
-
-      const avatarX = 12 + rankPill.width + 10;
-      const avatarSize = rowH - 12;
-      const expr: MahjongExpression =
-        entry.rank === 1 ? 'happy' : entry.rank === result.rankings.length ? 'sad' : 'smile';
-      if (!entry.isHuman && entry.profile) {
-        const portrait = createPortraitFrame({
-          size: avatarSize,
-          role: entry.profile.role,
-          gender: entry.profile.gender,
-          expression: expr,
-          portraitTexture: ctx.portraitTexture,
-          shape: 'rounded',
-          borderColor: accent,
-          borderWidth: 2,
-        });
-        portrait.position.set(avatarX, 6);
-        rowGroup.addChild(portrait);
-      } else {
-        const playerAvatar = createPlayerAvatarFrame({
-          size: avatarSize,
-          playerAvatarTexture: ctx.playerAvatarTexture,
-          expression: expr,
-          playerName: ctx.playerName(),
-          shape: 'rounded',
-          borderColor: accent,
-          borderWidth: 2,
-        });
-        playerAvatar.position.set(avatarX, 6);
-        rowGroup.addChild(playerAvatar);
-      }
-
-      const ptsText = makeText(
-        t('mahjong.result.pointsUnit', { n: formatPoints(entry.score) }),
-        isFirst ? (compactRow ? 17 : 20) : (compactRow ? 15 : 17),
-        isFirst ? MJ_PALETTE.goldBright : MJ_PALETTE.ivory,
-        {
-          bold: true,
-          anchorX: 1,
-          anchorY: 0.5,
-          strokeColor: 0x0b1016,
-          strokeWidth: 2.5,
-        },
-      );
-      ptsText.position.set(usableW - 14, Math.round(rowH * 0.5));
-      rowGroup.addChild(ptsText);
-
-      const nameX = avatarX + avatarSize + 10;
-      const nameStr = entry.isHuman
-        ? ctx.playerName()
-        : entry.profile
-          ? characterName(entry.profile.role, entry.profile.gender)
-          : t('mahjong.result.rankLabel', { n: entry.rank });
-      const nameNode = makeText(
-        nameStr,
-        isFirst ? (compactRow ? 15 : 17) : (compactRow ? 14 : 15),
-        isFirst ? 0xfff5d6 : MJ_PALETTE.ivory,
-        { bold: true },
-      );
-      const maxNameW = Math.max(48, usableW - 14 - ptsText.width - 14 - nameX);
-      if (nameNode.width > maxNameW) nameNode.scale.set(maxNameW / nameNode.width);
-      nameNode.position.set(nameX, Math.round((rowH - nameNode.height) * 0.5));
-      rowGroup.addChild(nameNode);
-
-      rankAnims.push({
-        rank: entry.rank,
-        group: rowGroup,
-        baseX: rowCenterX,
-        baseY: rowCenterY,
-        ptsText,
-        targetScore: entry.score,
-        sheenGfx,
-      });
-
-      curY += rowH + 7;
-    }
-
-    // Coin Settlement Breakdown Block (deep jade-indigo translucent + warm gold thin border)
-    if (opts.settlement) {
-      const st = opts.settlement;
-      const rows: Array<{ label: string; value: string; color: number; bold?: boolean }> = [
-        {
-          label: t('mahjong.result.coinBuyIn'),
-          value: t('mahjong.result.coinUnit', { amount: formatCoins(st.buyIn) }),
-          color: MJ_PALETTE.ivorySoft,
-        },
-      ];
-      if (st.payout > 0n || st.finalScore >= 0) {
-        rows.push({
-          label: t('mahjong.result.coinPayout'),
-          value: t('mahjong.result.coinUnit', { amount: formatCoins(st.payout) }),
-          color: st.payout > 0n ? 0x62f0a0 : MJ_PALETTE.ivorySoft,
-        });
-      }
-      if (st.penaltyPaid > 0n) {
-        rows.push({
-          label: t('mahjong.result.coinPenalty'),
-          value: t('mahjong.result.coinUnit', { amount: formatCoins(st.penaltyPaid) }),
-          color: 0xff7b73,
-        });
-      }
-      if (st.debtAdded > 0n) {
-        rows.push({
-          label: t('mahjong.result.coinDebtAdded'),
-          value: t('mahjong.result.coinUnit', { amount: formatCoins(st.debtAdded) }),
-          color: 0xff7b73,
-          bold: true,
-        });
-      }
-
-      const rowStep = 22;
-      const blockHeaderH = 30;
-      const netRowH = 32;
-      const blockH = blockHeaderH + rows.length * rowStep + 10 + netRowH + 8;
-
-      coinBlockBaseY = curY + 2;
-      coinBlockGroup = new Container();
-      coinBlockGroup.eventMode = 'none';
-      coinBlockGroup.position.set(0, coinBlockBaseY);
-      targetParent.addChild(coinBlockGroup);
-
-      const cBg = new Graphics();
-      cBg.roundRect(0, 2, usableW, blockH, 12).fill({ color: 0x04080d, alpha: 0.34 });
-      cBg
-        .roundRect(0, 0, usableW, blockH, 12)
-        .fill({ color: 0x0d1b24, alpha: 0.88 })
-        .stroke({ color: MJ_PALETTE.goldMuted, width: 1.2, alpha: 0.86 });
-      coinBlockGroup.addChild(cBg);
-
-      let titleX = 14;
-      const coinTex = ctx.uiIcon('coin');
-      if (coinTex && !coinTex.destroyed) {
-        const cSpr = new Sprite({ texture: coinTex, roundPixels: true });
-        cSpr.width = 16;
-        cSpr.height = 16;
-        cSpr.position.set(titleX, 7);
-        cSpr.eventMode = 'none';
-        coinBlockGroup.addChild(cSpr);
-        titleX += 20;
-      }
-      const cTitle = makeText(t('mahjong.result.coinTitle'), 13, MJ_PALETTE.goldBright, { bold: true });
-      cTitle.position.set(titleX, 7);
-      coinBlockGroup.addChild(cTitle);
-
-      let ry = blockHeaderH;
-      for (const row of rows) {
-        const rg = new Container();
-        rg.eventMode = 'none';
-        rg.position.set(0, ry);
-        const lbl = makeText(row.label, 12, 0xb8c6d4, { bold: row.bold });
-        const val = makeText(row.value, 12.5, row.color, { bold: row.bold ?? true, anchorX: 1 });
-        const maxLblW = Math.max(60, usableW - val.width - 34);
-        if (lbl.width > maxLblW) lbl.scale.set(maxLblW / lbl.width);
-        lbl.position.set(14, 0);
-        val.position.set(usableW - 14, 0);
-        rg.addChild(lbl);
-        rg.addChild(val);
-        coinBlockGroup.addChild(rg);
-        coinRowGroups.push({ group: rg, baseY: ry });
-        ry += rowStep;
-      }
-
-      coinDivGfx = new Graphics();
-      coinDivGfx.rect(0, 0, usableW - 28, 1.2).fill({ color: MJ_PALETTE.gold, alpha: 0.45 });
-      coinDivGfx.position.set(14, ry + 3);
-      coinBlockGroup.addChild(coinDivGfx);
-      ry += 11;
-
-      coinNetRowGroup = new Container();
-      coinNetRowGroup.eventMode = 'none';
-      coinNetRowGroup.position.set(0, ry);
-      coinBlockGroup.addChild(coinNetRowGroup);
-
-      const netColor = st.netCoins > 0n ? 0x62f0a0 : st.netCoins < 0n ? 0xff7b73 : MJ_PALETTE.ivorySoft;
-      const netLbl = makeText(t('mahjong.result.coinNet'), 13.5, MJ_PALETTE.ivory, { bold: true });
-      coinNetValNode = makeText(
-        t('mahjong.result.coinUnit', { amount: formatSignedCoins(st.netCoins) }),
-        18,
-        netColor,
-        { bold: true, anchorX: 1, anchorY: 0.5, strokeColor: 0x071016, strokeWidth: 2.5 },
-      );
-      const maxNetLblW = Math.max(60, usableW - coinNetValNode.width - 34);
-      if (netLbl.width > maxNetLblW) netLbl.scale.set(maxNetLblW / netLbl.width);
-      netLbl.position.set(14, 4);
-      coinNetValNode.position.set(usableW - 14, 13);
-
-      if (st.netCoins > 0n) {
-        coinNetGlowGfx = new Graphics();
-        coinNetGlowGfx
-          .roundRect(usableW - 14 - coinNetValNode.width - 10, 0, coinNetValNode.width + 20, 26, 9)
-          .fill({ color: 0x35d484, alpha: 0.22 });
-        coinNetGlowGfx.alpha = 0;
-        coinNetRowGroup.addChild(coinNetGlowGfx);
-      }
-
-      coinNetRowGroup.addChild(netLbl);
-      coinNetRowGroup.addChild(coinNetValNode);
-
-      curY += blockH + 8;
-    }
-
-    return curY;
-  };
-
-  let lobbyBtn: Container;
-
-  const champName = champ
-    ? champ.isHuman
+  const entries: EntertainmentResultRankEntry[] = result.rankings.map((entry) => {
+    const accent = rankColors[Math.min(rankColors.length - 1, entry.rank - 1)];
+    const expr: MahjongExpression =
+      entry.rank === 1 ? 'happy' : entry.rank === result.rankings.length ? 'sad' : 'smile';
+    const name = entry.isHuman
       ? ctx.playerName()
-      : champ.profile
-        ? characterName(champ.profile.role, champ.profile.gender)
-        : t('mahjong.result.rankLabel', { n: 1 })
-    : '';
-  const champQuote =
-    champ && !champ.isHuman && champ.profile
-      ? t(`mahjong.lines.${champ.profile.role}.${champ.profile.gender}.matchWin`)
-      : null;
+      : entry.profile
+        ? characterName(entry.profile.role, entry.profile.gender)
+        : t('mahjong.result.rankLabel', { n: entry.rank });
+    return {
+      rank: entry.rank,
+      name,
+      isHuman: entry.isHuman,
+      profile: entry.profile
+        ? { role: entry.profile.role, gender: entry.profile.gender }
+        : undefined,
+      expression: expr,
+      accentColor: accent,
+      avatarBorderColor: accent,
+      rankPillLabel: t('mahjong.result.rankLabel', { n: entry.rank }),
+      rankPillBg: accent,
+      rankPillText: entry.rank <= 2 ? MJ_PALETTE.inkDark : MJ_PALETTE.ivory,
+      valueText: t('mahjong.result.pointsUnit', { n: formatPoints(entry.score) }),
+      scoreRollup: {
+        target: entry.score,
+        format: (v) => t('mahjong.result.pointsUnit', { n: formatPoints(v) }),
+      },
+    };
+  });
 
-  if (isWide) {
-    // ========================================================================
-    // WIDE / LANDSCAPE MAHJONG SOUL FINAL STAGE
-    // ========================================================================
-    const leftW = Math.round(stageW * 0.355);
-    const rightX = Math.round(stageW * 0.375);
-    const rightW = stageW - rightX - 20;
+  const settlement = opts.settlement;
 
-    // Left Stage: Champion Full-Body Portrait OR Hi-Res Manor Emblem (NO sun rays!)
-    champStageGroup = new Container();
-    champStageGroup.eventMode = 'none';
-    stage.addChild(champStageGroup);
-
-    const charClipMask = new Graphics();
-    charClipMask.rect(-32, -52, leftW + 64, stageH + 52).fill({ color: 0xffffff });
-    charClipMask.eventMode = 'none';
-    champStageGroup.addChild(charClipMask);
-
-    const charHolder = new Container();
-    charHolder.eventMode = 'none';
-    charHolder.mask = charClipMask;
-    champStageGroup.addChild(charHolder);
-
-    if (champ && !champ.isHuman && champ.profile) {
-      const fullTex = ctx.fullPortraitTexture?.(champ.profile.role, champ.profile.gender);
-      if (fullTex && !fullTex.destroyed) {
-        const spr = new Sprite({ texture: fullTex, roundPixels: true });
-        spr.eventMode = 'none';
-        const tw = Math.max(1, fullTex.width || 1);
-        const th = Math.max(1, fullTex.height || 1);
-        let targetH = Math.round(stageH * 0.98);
-        let targetW = Math.round(tw * (targetH / th));
-        const maxPortraitW = Math.round(leftW * 1.16);
-        if (targetW > maxPortraitW) {
-          const k = maxPortraitW / targetW;
-          targetW = maxPortraitW;
-          targetH = Math.round(targetH * k);
-        }
-        spr.anchor.set(0.5, 1);
-        spr.width = targetW;
-        spr.height = targetH;
-        spr.position.set(Math.round(leftW * 0.5), stageH + 2);
-        charHolder.addChild(spr);
-      } else {
-        const pSize = Math.min(leftW - 36, Math.round(stageH * 0.5));
-        const portrait = createPortraitFrame({
-          size: pSize,
-          role: champ.profile.role,
-          gender: champ.profile.gender,
-          expression: 'happy',
-          portraitTexture: ctx.portraitTexture,
-          shape: 'rounded',
-          borderColor: MJ_PALETTE.goldBright,
-          borderWidth: 3,
-        });
-        portrait.position.set(Math.round((leftW - pSize) * 0.5), Math.round((stageH - pSize) * 0.42));
-        charHolder.addChild(portrait);
-      }
-    } else {
-      const fullTex = ctx.playerFullPortraitTexture('happy');
-      if (fullTex && !fullTex.destroyed) {
-        const spr = new Sprite({ texture: fullTex, roundPixels: true });
-        spr.eventMode = 'none';
-        const tw = Math.max(1, fullTex.width || 1);
-        const th = Math.max(1, fullTex.height || 1);
-        let targetH = Math.round(stageH * 0.96);
-        let targetW = Math.round(tw * (targetH / th));
-        const maxPortraitW = Math.round(leftW * 1.14);
-        if (targetW > maxPortraitW) {
-          const k = maxPortraitW / targetW;
-          targetW = maxPortraitW;
-          targetH = Math.round(targetH * k);
-        }
-        spr.anchor.set(0.5, 1);
-        spr.width = targetW;
-        spr.height = targetH;
-        spr.position.set(Math.round(leftW * 0.5), stageH + 2);
-        charHolder.addChild(spr);
-      } else {
-        const emblemSize = Math.min(Math.round(leftW * 0.72), Math.round(stageH * 0.52));
-        const avatar = createPlayerAvatarFrame({
-          size: emblemSize,
-          playerAvatarTexture: ctx.playerAvatarTexture,
-          expression: 'happy',
-          playerName: ctx.playerName(),
-          shape: 'rounded',
-          borderColor: MJ_PALETTE.goldBright,
-          borderWidth: 3,
-        });
-        avatar.position.set(Math.round((leftW - emblemSize) * 0.5), Math.round((stageH - emblemSize) * 0.40));
-        charHolder.addChild(avatar);
-      }
-    }
-
-    // Bottom-left slanted jade-gold Champion Nameplate
-    const npW = Math.max(170, leftW - 22);
-    const quoteNode = champQuote
-      ? makeText(champQuote, 11.5, MJ_PALETTE.ivorySoft, { wordWrapWidth: npW - 28 })
-      : null;
-    const npH = quoteNode ? Math.max(72, Math.ceil(42 + quoteNode.height + 10)) : 50;
-    const npX = 12;
-    const npY = stageH - npH - 12;
-
-    const npBg = new Graphics();
-    npBg
-      .poly([0, 0, npW, 0, npW - 12, npH, 0, npH], true)
-      .fill({ color: 0x14261e, alpha: 0.93 })
-      .stroke({ color: MJ_PALETTE.goldBright, width: 1.8 });
-    npBg.position.set(npX, npY);
-    champStageGroup.addChild(npBg);
-
-    const rank1Pill = createPill(
-      t('mahjong.result.rankLabel', { n: 1 }),
-      MJ_PALETTE.gold,
-      MJ_PALETTE.inkDark,
-      { fontSize: 12, height: 22, padX: 8, bold: true },
-    );
-    rank1Pill.container.position.set(npX + 10, npY + 10);
-    champStageGroup.addChild(rank1Pill.container);
-
-    const champNameNode = makeText(champName, 18, MJ_PALETTE.ivory, { bold: true });
-    const maxChampNameW = Math.max(60, npW - rank1Pill.width - 34);
-    if (champNameNode.width > maxChampNameW) champNameNode.scale.set(maxChampNameW / champNameNode.width);
-    champNameNode.position.set(npX + 10 + rank1Pill.width + 8, npY + 9);
-    champStageGroup.addChild(champNameNode);
-
-    if (quoteNode) {
-      quoteNode.position.set(npX + 10, npY + 40);
-      champStageGroup.addChild(quoteNode);
-    }
-
-    // Right Stage Top Header: Trophy + Red Brush Splash + Final Title
-    const builtHdr = buildFinalTitleHeader(rightW - 16, 28);
-    titleSplashGroup = builtHdr.container;
-    titleSplashGroup.position.set(rightX + Math.round(rightW * 0.5), 14 + Math.round(builtHdr.height * 0.5));
-    stage.addChild(titleSplashGroup);
-
-    const bodyTop = 14 + builtHdr.height + 10;
-    const footerH = 54;
-    const scrollH = Math.max(140, stageH - bodyTop - footerH - 14);
-    const bodyScroll = createScrollContainer({
-      width: rightW,
-      height: scrollH,
-      onBackgroundTap: () => triggerSkipFn(),
-      markDirty: ctx.markDirty,
-    });
-    bodyScroll.root.position.set(rightX, bodyTop);
-    stage.addChild(bodyScroll.root);
-    scrollHandles.push(bodyScroll);
-    disposables.push(() => bodyScroll.dispose());
-
-    const contentH = buildRankingsAndCoinsInto(bodyScroll.content, rightW - 8, false);
-    bodyScroll.setContentHeight(contentH + 4);
-
-    // Bottom-Right CTA Button (sole "Back to Lobby" action)
-    const btnW = Math.min(210, rightW - 20);
-    const btnH = 44;
-    const btnY = stageH - footerH + 2;
-
-    lobbyBtn = createButton({
-      width: btnW,
-      height: btnH,
-      label: t('mahjong.result.backLobby'),
-      tone: 'gold',
-      fontSize: 15.5,
-      radius: 12,
-      bold: true,
-      onTap: opts.onBackLobby,
-      markDirty: ctx.markDirty,
-    });
-    lobbyBtn.position.set(rightX + rightW - btnW, btnY);
-    stage.addChild(lobbyBtn);
-  } else {
-    // ========================================================================
-    // PORTRAIT / NARROW MAHJONG SOUL FINAL STAGE
-    // ========================================================================
-    const heroH = Math.min(162, Math.max(128, Math.round(stageH * 0.27)));
-    const leftW = Math.round(stageW * 0.36);
-
-    champStageGroup = new Container();
-    champStageGroup.eventMode = 'none';
-    stage.addChild(champStageGroup);
-
-    const charMask = new Graphics();
-    charMask.rect(-10, -24, leftW + 20, heroH + 24).fill({ color: 0xffffff });
-    charMask.eventMode = 'none';
-    champStageGroup.addChild(charMask);
-
-    const charHolder = new Container();
-    charHolder.eventMode = 'none';
-    charHolder.mask = charMask;
-    champStageGroup.addChild(charHolder);
-
-    if (champ && !champ.isHuman && champ.profile) {
-      const fullTex = ctx.fullPortraitTexture?.(champ.profile.role, champ.profile.gender);
-      if (fullTex && !fullTex.destroyed) {
-        const spr = new Sprite({ texture: fullTex, roundPixels: true });
-        spr.eventMode = 'none';
-        const tw = Math.max(1, fullTex.width || 1);
-        const th = Math.max(1, fullTex.height || 1);
-        const targetH = Math.round(heroH * 1.42);
-        const targetW = Math.round(tw * (targetH / th));
-        spr.anchor.set(0.5, 0);
-        spr.width = targetW;
-        spr.height = targetH;
-        spr.position.set(Math.round(leftW * 0.5), -8);
-        charHolder.addChild(spr);
-      } else {
-        const pSize = Math.min(leftW - 14, heroH - 34);
-        const portrait = createPortraitFrame({
-          size: pSize,
-          role: champ.profile.role,
-          gender: champ.profile.gender,
-          expression: 'happy',
-          portraitTexture: ctx.portraitTexture,
-          shape: 'rounded',
-          borderColor: MJ_PALETTE.goldBright,
-          borderWidth: 2.5,
-        });
-        portrait.position.set(Math.round((leftW - pSize) * 0.5), 10);
-        charHolder.addChild(portrait);
-      }
-    } else {
-      const fullTex = ctx.playerFullPortraitTexture('happy');
-      if (fullTex && !fullTex.destroyed) {
-        const spr = new Sprite({ texture: fullTex, roundPixels: true });
-        spr.eventMode = 'none';
-        const tw = Math.max(1, fullTex.width || 1);
-        const th = Math.max(1, fullTex.height || 1);
-        const targetH = Math.round(heroH * 1.55);
-        const targetW = Math.round(tw * (targetH / th));
-        spr.anchor.set(0.5, 0);
-        spr.width = targetW;
-        spr.height = targetH;
-        spr.position.set(Math.round(leftW * 0.5), 2);
-        charHolder.addChild(spr);
-      } else {
-        const eSize = Math.min(leftW - 18, heroH - 34);
-        const avatar = createPlayerAvatarFrame({
-          size: eSize,
-          playerAvatarTexture: ctx.playerAvatarTexture,
-          expression: 'happy',
-          playerName: ctx.playerName(),
-          shape: 'rounded',
-          borderColor: MJ_PALETTE.goldBright,
-          borderWidth: 2.5,
-        });
-        avatar.position.set(Math.round((leftW - eSize) * 0.5), Math.round((heroH - 26 - eSize) * 0.5) + 4);
-        charHolder.addChild(avatar);
-      }
-    }
-
-    const npH = 25;
-    const npBg = new Graphics();
-    npBg
-      .poly([0, 0, leftW - 6, 0, leftW - 14, npH, 0, npH], true)
-      .fill({ color: 0x14261e, alpha: 0.92 })
-      .stroke({ color: MJ_PALETTE.goldBright, width: 1.4 });
-    npBg.position.set(6, heroH - npH - 4);
-    champStageGroup.addChild(npBg);
-
-    const npText = makeText(`${t('mahjong.result.rankLabel', { n: 1 })} · ${champName}`, 11.5, MJ_PALETTE.ivory, {
-      bold: true,
-    });
-    if (npText.width > leftW - 22) npText.scale.set((leftW - 22) / npText.width);
-    npText.position.set(11, heroH - npH - 4 + Math.round((npH - npText.height) * 0.5));
-    champStageGroup.addChild(npText);
-
-    const rx = leftW + 4;
-    const rw = stageW - rx - 10;
-    const builtHdr = buildFinalTitleHeader(rw, 22);
-    titleSplashGroup = builtHdr.container;
-    titleSplashGroup.position.set(rx + Math.round(rw * 0.5), 12 + Math.round(builtHdr.height * 0.5));
-    stage.addChild(titleSplashGroup);
-
-    if (champQuote) {
-      const qTxt = makeText(champQuote, 11, MJ_PALETTE.ivorySoft, {
-        wordWrapWidth: rw - 8,
-        align: 'center',
-        anchorX: 0.5,
-      });
-      const maxQH = Math.max(30, heroH - (16 + builtHdr.height) - 8);
-      if (qTxt.height > maxQH) qTxt.scale.set(maxQH / qTxt.height);
-      qTxt.position.set(rx + Math.round(rw * 0.5), 16 + builtHdr.height + Math.round((maxQH - qTxt.height) * 0.5));
-      stage.addChild(qTxt);
-    }
-
-    const footerH = 58;
-    const scrollTop = heroH + 6;
-    const scrollH = Math.max(120, stageH - scrollTop - footerH - 8);
-    const bodyW = stageW - 20;
-    const bodyScroll = createScrollContainer({
-      width: bodyW,
-      height: scrollH,
-      onBackgroundTap: () => triggerSkipFn(),
-      markDirty: ctx.markDirty,
-    });
-    bodyScroll.root.position.set(10, scrollTop);
-    stage.addChild(bodyScroll.root);
-    scrollHandles.push(bodyScroll);
-    disposables.push(() => bodyScroll.dispose());
-
-    const contentH = buildRankingsAndCoinsInto(bodyScroll.content, bodyW - 8, true);
-    bodyScroll.setContentHeight(contentH + 4);
-
-    const btnW = Math.min(220, bodyW);
-    const btnH = 44;
-    const btnY = stageH - footerH + 7;
-
-    lobbyBtn = createButton({
-      width: btnW,
-      height: btnH,
-      label: t('mahjong.result.backLobby'),
-      tone: 'gold',
-      fontSize: 15,
-      radius: 12,
-      bold: true,
-      onTap: opts.onBackLobby,
-      markDirty: ctx.markDirty,
-    });
-    lobbyBtn.position.set(Math.round((stageW - btnW) * 0.5), btnY);
-    stage.addChild(lobbyBtn);
-  }
-
-  // Pre-allocated golden confetti pool for Human Champion (natural ~3.6s fall)
-  const confettiLayer = new Container();
-  confettiLayer.eventMode = 'none';
-  parent.addChild(confettiLayer);
-  const confettiPool: Array<{
-    gfx: Graphics;
-    startX: number;
-    startY: number;
-    vx: number;
-    vy: number;
-    swayAmp: number;
-    swayFreq: number;
-    phase: number;
-    rotSpeed: number;
-    delay: number;
-    life: number;
-  }> = [];
-
-  if (isHumanChamp) {
-    const colors = [MJ_PALETTE.goldBright, MJ_PALETTE.gold, 0xfff7d6, 0x62f0a0, 0xff7b73];
-    const count = 28;
-    for (let i = 0; i < count; i++) {
-      const g = new Graphics();
-      const col = colors[i % colors.length];
-      if (i % 3 === 0) {
-        g.poly([0, -5, 4, 0, 0, 5, -4, 0], true).fill({ color: col, alpha: 0.95 });
-      } else {
-        g.rect(-4, -2.5, 8, 5).fill({ color: col, alpha: 0.95 });
-      }
-      g.visible = false;
-      confettiLayer.addChild(g);
-
-      const frac = ((i * 37 + 13) % 100) / 100;
-      const sx = stageX + 16 + frac * Math.max(80, stageW - 32);
-      const sy = Math.max(8, stageY - 10 + (i % 4) * 8);
-      confettiPool.push({
-        gfx: g,
-        startX: sx,
-        startY: sy,
-        vx: (frac - 0.5) * 44,
-        vy: 58 + (i % 5) * 22,
-        swayAmp: 14 + (i % 4) * 7,
-        swayFreq: 2.2 + (i % 3) * 0.9,
-        phase: i * 1.17,
-        rotSpeed: (i % 2 === 0 ? 1 : -1) * (2.6 + (i % 4) * 1.1),
-        delay: (i % 7) * 55,
-        life: 2400 + (i % 5) * 280,
-      });
-    }
-  }
-
-  // Deterministic timeline
-  const totalRanks = Math.max(1, rankAnims.length);
-  const rank1StartMs = 220 + Math.max(0, totalRanks - 1) * 135 + 120;
-  const coinStartMs = rank1StartMs + 260;
-  const coinDivStartMs = coinStartMs + 100 + coinRowGroups.length * 85 + 40;
-  const coinNetStartMs = coinDivStartMs + 80;
-  const footerStartMs = opts.settlement ? coinNetStartMs + 340 : rank1StartMs + 400;
-  const mainEndMs = footerStartMs + 300;
-  const confettiStartMs = rank1StartMs + 40;
-  const totalActiveEndMs = isHumanChamp
-    ? Math.max(mainEndMs, confettiStartMs + 3600)
-    : mainEndMs;
-
-  let sfxChampPlayed = false;
-  let settledFinalFrame = false;
-
-  const applyFrame = (elapsed: number, silent: boolean): void => {
-    // Stage 1: Scrim + Cinema Stage Entrance + Champion Slide-In + Title Splash
-    scrim.alpha = easeOutCubic(clamp01(elapsed / 180));
-
-    const cardP = clamp01(elapsed / 240);
-    const cardScale = 0.93 + 0.07 * easeOutBack(cardP, 1.15);
-    stage.scale.set(cardScale, cardScale);
-    stage.y = baseStageY + (1 - easeOutCubic(cardP)) * 14;
-    stage.alpha = clamp01(elapsed / 160);
-
-    const sheenP = clamp01((elapsed - 90) / 360);
-    if (sheenP > 0 && sheenP < 1) {
-      cardSheenGfx.x = -50 + sheenP * (stageW + 110);
-      cardSheenGfx.alpha = Math.sin(sheenP * Math.PI) * 0.44;
-    } else {
-      cardSheenGfx.alpha = 0;
-    }
-
-    if (champStageGroup) {
-      const pSlide = clamp01((elapsed - 50) / 280);
-      champStageGroup.x = -(1 - easeOutCubic(pSlide)) * 42;
-      champStageGroup.alpha = easeOutCubic(pSlide);
-    }
-    if (titleSplashGroup) {
-      const sp = clamp01((elapsed - 100) / 220);
-      titleSplashGroup.alpha = easeOutCubic(sp);
-      const s = 1.32 - 0.32 * easeOutBack(sp, 1.25);
-      titleSplashGroup.scale.set(s, s);
-    }
-
-    // Stage 2: Reverse-order ranking reveal (4th -> 3rd -> 2nd -> 1st climax!)
-    for (let i = 0; i < rankAnims.length; i++) {
-      const item = rankAnims[i];
-      const isFirst = item.rank === 1;
-      const revealIdx = totalRanks - item.rank;
-      const t0 = isFirst ? rank1StartMs : 220 + revealIdx * 135;
-
-      if (isFirst) {
-        const p = clamp01((elapsed - t0) / 240);
-        if (!silent && !sfxChampPlayed && isHumanChamp && p > 0.1) {
-          sfxChampPlayed = true;
-          opts.playSfx?.('win');
-        }
-        item.group.alpha = easeOutCubic(p);
-        const s = 0.88 + 0.12 * easeOutBack(p, 1.55);
-        item.group.scale.set(s, s);
-        item.group.position.set(item.baseX, item.baseY);
-
-        if (item.sheenGfx) {
-          const sp = clamp01((elapsed - (t0 + 80)) / 480);
-          if (sp > 0 && sp < 1) {
-            item.sheenGfx.x = -40 + sp * (stageW * 0.65 + 100);
-            item.sheenGfx.alpha = Math.sin(sp * Math.PI) * 0.48;
-          } else {
-            item.sheenGfx.alpha = 0;
-          }
-        }
-      } else {
-        const p = clamp01((elapsed - t0) / 200);
-        item.group.alpha = easeOutCubic(p);
-        item.group.scale.set(1, 1);
-        item.group.position.set(item.baseX + (1 - easeOutCubic(p)) * 22, item.baseY);
-      }
-
-      const ptsP = clamp01((elapsed - (t0 + 40)) / 340);
-      const curScore = ptsP >= 1 ? item.targetScore : Math.round(item.targetScore * easeOutCubic(ptsP));
-      setTextIfChanged(item.ptsText, t('mahjong.result.pointsUnit', { n: formatPoints(curScore) }));
-    }
-
-    // Stage 3: Coin Settlement breakdown + Net Coins roll-up
-    if (coinBlockGroup) {
-      const cp = clamp01((elapsed - coinStartMs) / 200);
-      coinBlockGroup.alpha = easeOutCubic(cp);
-      coinBlockGroup.y = coinBlockBaseY + (1 - easeOutCubic(cp)) * 12;
-
-      for (let i = 0; i < coinRowGroups.length; i++) {
-        const rg = coinRowGroups[i];
-        const rp = clamp01((elapsed - (coinStartMs + 100 + i * 85)) / 160);
-        rg.group.alpha = easeOutCubic(rp);
-        rg.group.y = rg.baseY + (1 - easeOutCubic(rp)) * 6;
-      }
-
-      if (coinDivGfx) {
-        const dvp = clamp01((elapsed - coinDivStartMs) / 180);
-        coinDivGfx.scale.set(easeOutCubic(dvp), 1);
-      }
-
-      if (coinNetRowGroup && coinNetValNode) {
-        const np = clamp01((elapsed - coinNetStartMs) / 460);
-        coinNetRowGroup.alpha = clamp01(np * 3.5);
-        const curNet = np >= 1 ? coinNetTarget : lerpBigInt(0n, coinNetTarget, easeOutExpo(np));
-        setTextIfChanged(
-          coinNetValNode,
-          t('mahjong.result.coinUnit', { amount: formatSignedCoins(curNet) }),
-        );
-        if (coinNetTarget > 0n) {
-          const bp = clamp01((elapsed - (coinNetStartMs + 430)) / 210);
-          const ns = bp > 0 && bp < 1 ? 1 + 0.16 * Math.sin(bp * Math.PI) : 1;
-          coinNetValNode.scale.set(ns, ns);
-          if (coinNetGlowGfx) {
-            coinNetGlowGfx.alpha = bp > 0 && bp < 1 ? Math.sin(bp * Math.PI) * 0.85 : 0;
-          }
-        } else {
-          coinNetValNode.scale.set(1, 1);
-        }
-      }
-    }
-
-    // Stage 4: Footer button smooth brighten (clickable throughout)
-    const fp = clamp01((elapsed - footerStartMs) / 220);
-    const btnAlpha = 0.45 + 0.55 * easeOutCubic(fp);
-    lobbyBtn.alpha = btnAlpha;
-
-    // Human Champion golden confetti
-    if (confettiPool.length > 0) {
-      if (skipped || elapsed >= totalActiveEndMs || elapsed < confettiStartMs) {
-        confettiLayer.visible = false;
-      } else {
-        confettiLayer.visible = true;
-        const cElapsed = elapsed - confettiStartMs;
-        for (let i = 0; i < confettiPool.length; i++) {
-          const p = confettiPool[i];
-          const localMs = cElapsed - p.delay;
-          if (localMs <= 0 || localMs >= p.life) {
-            p.gfx.visible = false;
-          } else {
-            const sec = localMs * 0.001;
-            const u = localMs / p.life;
-            p.gfx.visible = true;
-            p.gfx.position.set(
-              p.startX + p.vx * sec + Math.sin(sec * p.swayFreq + p.phase) * p.swayAmp,
-              p.startY + p.vy * sec + 24 * sec * sec,
-            );
-            p.gfx.rotation = p.phase + sec * p.rotSpeed;
-            p.gfx.scale.set(1, 0.4 + 0.6 * Math.abs(Math.cos(sec * 3.5 + p.phase)));
-            p.gfx.alpha = u < 0.12 ? u / 0.12 : u > 0.72 ? (1 - u) / 0.28 : 1;
-          }
-        }
-      }
-    }
-  };
-
-  triggerSkipFn = (): boolean => {
-    if (skipped || settledFinalFrame) return false;
-    skipped = true;
-    settledFinalFrame = true;
-    opts.onAnimationSkipped?.();
-    applyFrame(Infinity, true);
-    ctx.markDirty();
-    return true;
-  };
-
-  const initialElapsed = skipped ? Infinity : Math.max(0, performance.now() - startAt);
-  applyFrame(initialElapsed, true);
-  if (skipped || initialElapsed >= totalActiveEndMs) {
-    settledFinalFrame = true;
-  }
-
-  return {
-    update(now: number): boolean {
-      let dirty = false;
-      for (let i = 0; i < scrollHandles.length; i++) {
-        if (scrollHandles[i].update(now)) dirty = true;
-      }
-      if (settledFinalFrame) return dirty;
-      const elapsed = skipped ? Infinity : Math.max(0, now - startAt);
-      applyFrame(elapsed, false);
-      if (skipped || elapsed >= totalActiveEndMs) {
-        settledFinalFrame = true;
-        return true;
-      }
-      return true;
+  return buildEntertainmentResultStage(parent, {
+    width: ctx.width,
+    height: ctx.height,
+    inset: ctx.inset,
+    maxStageWidth: 1020,
+    maxStageHeight: 590,
+    backdropTexture: ctx.artTexture?.('art/mahjong/settlement-board.webp'),
+    titleSplashTexture: ctx.artTexture?.('art/mahjong/brush-splash-red.webp'),
+    titleIcon: ctx.uiIcon('mahjong-trophy'),
+    title: t('mahjong.result.finalTitle'),
+    theme: {
+      leftBg: 0x261b12,
+      rightBg: 0x101d24,
+      veilColor: 0x0b151c,
+      veilAlphaWide: 0.68,
+      veilAlphaNarrow: 0.76,
+      dividerColor: MJ_PALETTE.goldBright,
+      dividerAlpha: 0.65,
+      borderColor: MJ_PALETTE.gold,
+      nameplateBg: 0x14261e,
+      nameplateBorder: MJ_PALETTE.goldBright,
+      rowBg: 0x12212d,
+      rowBorder: 0x2a4054,
+      rowFirstBg: 0x2c2214,
+      rowFirstBorder: MJ_PALETTE.goldBright,
+      titleSplashFallbackBg: MJ_PALETTE.crimsonDark,
     },
-    skipAnimation(): boolean {
-      return triggerSkipFn();
-    },
-    dispose() {
-      for (let i = 0; i < disposables.length; i++) {
-        disposables[i]();
+    champion: champ
+      ? {
+          name: champ.isHuman
+            ? ctx.playerName()
+            : champ.profile
+              ? characterName(champ.profile.role, champ.profile.gender)
+              : t('mahjong.result.rankLabel', { n: 1 }),
+          isHuman: champ.isHuman,
+          profile: champ.profile
+            ? { role: champ.profile.role, gender: champ.profile.gender }
+            : undefined,
+          rankLabel: t('mahjong.result.rankLabel', { n: 1 }),
+          quote:
+            !champ.isHuman && champ.profile
+              ? t(`mahjong.lines.${champ.profile.role}.${champ.profile.gender}.matchWin`)
+              : null,
+        }
+      : null,
+    entries,
+    portraitTexture: ctx.portraitTexture,
+    fullPortraitTexture: ctx.fullPortraitTexture,
+    playerAvatarTexture: ctx.playerAvatarTexture,
+    playerFullPortraitTexture: ctx.playerFullPortraitTexture,
+    playerName: ctx.playerName,
+    buildExtraBody: settlement
+      ? (targetParent, usableW, startY, timing) => {
+          const rows: Array<{ label: string; value: string; color: number; bold?: boolean }> = [
+            {
+              label: t('mahjong.result.coinBuyIn'),
+              value: t('mahjong.result.coinUnit', { amount: formatCoins(settlement.buyIn) }),
+              color: MJ_PALETTE.ivorySoft,
+            },
+          ];
+          if (settlement.payout > 0n || settlement.finalScore >= 0) {
+            rows.push({
+              label: t('mahjong.result.coinPayout'),
+              value: t('mahjong.result.coinUnit', { amount: formatCoins(settlement.payout) }),
+              color: settlement.payout > 0n ? 0x62f0a0 : MJ_PALETTE.ivorySoft,
+            });
+          }
+          if (settlement.penaltyPaid > 0n) {
+            rows.push({
+              label: t('mahjong.result.coinPenalty'),
+              value: t('mahjong.result.coinUnit', { amount: formatCoins(settlement.penaltyPaid) }),
+              color: 0xff7b73,
+            });
+          }
+          if (settlement.debtAdded > 0n) {
+            rows.push({
+              label: t('mahjong.result.coinDebtAdded'),
+              value: t('mahjong.result.coinUnit', { amount: formatCoins(settlement.debtAdded) }),
+              color: 0xff7b73,
+              bold: true,
+            });
+          }
+
+          const rowStep = 22;
+          const blockHeaderH = 30;
+          const netRowH = 32;
+          const blockH = blockHeaderH + rows.length * rowStep + 10 + netRowH + 8;
+
+          const coinBlockBaseY = startY + 2;
+          const coinBlockGroup = new Container();
+          coinBlockGroup.eventMode = 'none';
+          coinBlockGroup.position.set(0, coinBlockBaseY);
+          targetParent.addChild(coinBlockGroup);
+
+          const cBg = new Graphics();
+          cBg.roundRect(0, 2, usableW, blockH, 12).fill({ color: 0x04080d, alpha: 0.34 });
+          cBg
+            .roundRect(0, 0, usableW, blockH, 12)
+            .fill({ color: 0x0d1b24, alpha: 0.88 })
+            .stroke({ color: MJ_PALETTE.goldMuted, width: 1.2, alpha: 0.86 });
+          coinBlockGroup.addChild(cBg);
+
+          let titleX = 14;
+          const coinTex = ctx.uiIcon('coin');
+          if (coinTex && !coinTex.destroyed) {
+            const cSpr = new Sprite({ texture: coinTex, roundPixels: true });
+            cSpr.width = 16;
+            cSpr.height = 16;
+            cSpr.position.set(titleX, 7);
+            cSpr.eventMode = 'none';
+            coinBlockGroup.addChild(cSpr);
+            titleX += 20;
+          }
+          const cTitle = makeText(t('mahjong.result.coinTitle'), 13, MJ_PALETTE.goldBright, {
+            bold: true,
+          });
+          cTitle.position.set(titleX, 7);
+          coinBlockGroup.addChild(cTitle);
+
+          const coinRowGroups: Array<{ group: Container; baseY: number }> = [];
+          let ry = blockHeaderH;
+          for (const row of rows) {
+            const rg = new Container();
+            rg.eventMode = 'none';
+            rg.position.set(0, ry);
+            const lbl = makeText(row.label, 12, 0xb8c6d4, { bold: row.bold });
+            const val = makeText(row.value, 12.5, row.color, {
+              bold: row.bold ?? true,
+              anchorX: 1,
+            });
+            const maxLblW = Math.max(60, usableW - val.width - 34);
+            if (lbl.width > maxLblW) lbl.scale.set(maxLblW / lbl.width);
+            lbl.position.set(14, 0);
+            val.position.set(usableW - 14, 0);
+            rg.addChild(lbl);
+            rg.addChild(val);
+            coinBlockGroup.addChild(rg);
+            coinRowGroups.push({ group: rg, baseY: ry });
+            ry += rowStep;
+          }
+
+          const coinDivGfx = new Graphics();
+          coinDivGfx.rect(0, 0, usableW - 28, 1.2).fill({ color: MJ_PALETTE.gold, alpha: 0.45 });
+          coinDivGfx.position.set(14, ry + 3);
+          coinBlockGroup.addChild(coinDivGfx);
+          ry += 11;
+
+          const coinNetRowGroup = new Container();
+          coinNetRowGroup.eventMode = 'none';
+          coinNetRowGroup.position.set(0, ry);
+          coinBlockGroup.addChild(coinNetRowGroup);
+
+          const netColor =
+            settlement.netCoins > 0n
+              ? 0x62f0a0
+              : settlement.netCoins < 0n
+                ? 0xff7b73
+                : MJ_PALETTE.ivorySoft;
+          const netLbl = makeText(t('mahjong.result.coinNet'), 13.5, MJ_PALETTE.ivory, {
+            bold: true,
+          });
+          const coinNetValNode = makeText(
+            t('mahjong.result.coinUnit', { amount: formatSignedCoins(settlement.netCoins) }),
+            18,
+            netColor,
+            { bold: true, anchorX: 1, anchorY: 0.5, strokeColor: 0x071016, strokeWidth: 2.5 },
+          );
+          const maxNetLblW = Math.max(60, usableW - coinNetValNode.width - 34);
+          if (netLbl.width > maxNetLblW) netLbl.scale.set(maxNetLblW / netLbl.width);
+          netLbl.position.set(14, 4);
+          coinNetValNode.position.set(usableW - 14, 13);
+
+          let coinNetGlowGfx: Graphics | null = null;
+          if (settlement.netCoins > 0n) {
+            coinNetGlowGfx = new Graphics();
+            coinNetGlowGfx
+              .roundRect(usableW - 14 - coinNetValNode.width - 10, 0, coinNetValNode.width + 20, 26, 9)
+              .fill({ color: 0x35d484, alpha: 0.22 });
+            coinNetGlowGfx.alpha = 0;
+            coinNetRowGroup.addChild(coinNetGlowGfx);
+          }
+
+          coinNetRowGroup.addChild(netLbl);
+          coinNetRowGroup.addChild(coinNetValNode);
+
+          const coinStartMs = timing.rank1StartMs + 260;
+          const coinDivStartMs = coinStartMs + 100 + coinRowGroups.length * 85 + 40;
+          const coinNetStartMs = coinDivStartMs + 80;
+          const coinNetTarget = settlement.netCoins;
+
+          return {
+            height: blockH + 8,
+            endMs: coinNetStartMs + 340,
+            applyFrame(elapsed: number): void {
+              const cp = clamp01((elapsed - coinStartMs) / 200);
+              coinBlockGroup.alpha = easeOutCubic(cp);
+              coinBlockGroup.y = coinBlockBaseY + (1 - easeOutCubic(cp)) * 12;
+
+              for (let i = 0; i < coinRowGroups.length; i++) {
+                const rg = coinRowGroups[i];
+                const rp = clamp01((elapsed - (coinStartMs + 100 + i * 85)) / 160);
+                rg.group.alpha = easeOutCubic(rp);
+                rg.group.y = rg.baseY + (1 - easeOutCubic(rp)) * 6;
+              }
+
+              const dvp = clamp01((elapsed - coinDivStartMs) / 180);
+              coinDivGfx.scale.set(easeOutCubic(dvp), 1);
+
+              const np = clamp01((elapsed - coinNetStartMs) / 460);
+              coinNetRowGroup.alpha = clamp01(np * 3.5);
+              const curNet =
+                np >= 1 ? coinNetTarget : lerpBigInt(0n, coinNetTarget, easeOutExpo(np));
+              setTextIfChanged(
+                coinNetValNode,
+                t('mahjong.result.coinUnit', { amount: formatSignedCoins(curNet) }),
+              );
+              if (coinNetTarget > 0n) {
+                const bp = clamp01((elapsed - (coinNetStartMs + 430)) / 210);
+                const ns = bp > 0 && bp < 1 ? 1 + 0.16 * Math.sin(bp * Math.PI) : 1;
+                coinNetValNode.scale.set(ns, ns);
+                if (coinNetGlowGfx) {
+                  coinNetGlowGfx.alpha = bp > 0 && bp < 1 ? Math.sin(bp * Math.PI) * 0.85 : 0;
+                }
+              } else {
+                coinNetValNode.scale.set(1, 1);
+              }
+            },
+          };
+        }
+      : undefined,
+    actions: [
+      {
+        label: t('mahjong.result.backLobby'),
+        tone: 'gold',
+        onTap: opts.onBackLobby,
+      },
+    ],
+    isHumanChampion: isHumanChamp,
+    animStartAt: opts.animStartAt,
+    skipAnimation: opts.skipAnimation,
+    onRowReveal: (entry) => {
+      if (entry.rank === 1 && isHumanChamp) {
+        opts.playSfx?.('win');
       }
     },
-  };
+    onAnimationSkipped: opts.onAnimationSkipped,
+    markDirty: ctx.markDirty,
+  });
 }
 
 // ============================================================================

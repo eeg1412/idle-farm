@@ -1,0 +1,376 @@
+{
+  "note": "证据图仅本地保存",
+  "tag": "2026-12-27-entertainment-result-v5",
+  "command": "node scripts/render-ui.mjs scripts/ui-scenes/entertainment-result.mjs --tag 2026-12-27-entertainment-result-v5 --locales zh-CN",
+  "source": {
+    "head": "05c30daf103e0f46fb1ba4896cc85151418204f7",
+    "dirty": true
+  },
+  "backend": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "deviceScaleFactor": 2,
+  "graphics": "low",
+  "limits": "本机无头 Chrome 实际运行画面。overflow 为文字越界线索，不作判定；settled 为 false 时画面仍在变化，为 null 时未等待稳定。",
+  "images": [
+    {
+      "path": "assets/source/ui-reviews/2026-12-27-entertainment-result-v5/320x693-zh-CN-01-ludo-2p-human-win.png",
+      "sha256": "051d990ecc627b13fadcd8d226593588b4ef7421d5ce05352748dba9037c635f",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "01-ludo-2p-human-win",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-27T04:10:23.945Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-27-entertainment-result-v5/320x693-zh-CN-02-ludo-2p-rotated.png",
+      "sha256": "bfbc9ad0bd2baa004ad8a8d304e43d2d80a0d03f752632b67edf278492513b5a",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 693,
+        "height": 320
+      },
+      "name": "02-ludo-2p-rotated",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-27T04:10:26.341Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-27-entertainment-result-v5/320x693-zh-CN-03-ludo-4p-ai-win.png",
+      "sha256": "9852c92b0c73c69e52337866c92a6de4b90b32c6d81864b2d93037a7388f59ee",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "03-ludo-4p-ai-win",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-27T04:10:32.135Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-27-entertainment-result-v5/320x693-zh-CN-04-mahjong-final-result.png",
+      "sha256": "78e3069857a26f6256bd6a29d8e3444e52d1da571b5c6105bbcb05ab2b6d9fb1",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "04-mahjong-final-result",
+      "hash": "#/mahjong",
+      "capturedAt": "2026-12-27T04:10:37.928Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-27-entertainment-result-v5/390x844-zh-CN-01-ludo-2p-human-win.png",
+      "sha256": "99b60323507f4a7dcadd03d8b7396e13bc499471378eb27dc090ed10fb2485e8",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "01-ludo-2p-human-win",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-27T04:10:56.962Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-27-entertainment-result-v5/390x844-zh-CN-02-ludo-2p-rotated.png",
+      "sha256": "917349ad937c733079fbabe70aa8de3be89e0ae3ebe5f1efe4b9f883545d74af",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "02-ludo-2p-rotated",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-27T04:10:59.340Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-27-entertainment-result-v5/390x844-zh-CN-03-ludo-4p-ai-win.png",
+      "sha256": "364919516cc9227358937f1273be416faa802a525878a9fe1c7729696ee96e3d",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "03-ludo-4p-ai-win",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-27T04:11:05.678Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-27-entertainment-result-v5/390x844-zh-CN-04-mahjong-final-result.png",
+      "sha256": "cd4775144b1a7fb88ec1247e8be14bd5b42ed98a4aec67f65963d1b308267fb3",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "04-mahjong-final-result",
+      "hash": "#/mahjong",
+      "capturedAt": "2026-12-27T04:11:12.234Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-27-entertainment-result-v5/480x1040-zh-CN-01-ludo-2p-human-win.png",
+      "sha256": "766430608805d5caa534bebc21d854105ee964a79e3919b9c93e1262200a0fdc",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "01-ludo-2p-human-win",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-27T04:11:34.026Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-27-entertainment-result-v5/480x1040-zh-CN-02-ludo-2p-rotated.png",
+      "sha256": "f84cebfc1183b060d096cb078cdf7a189c55e8a0569a8fccfad87eb7c461f8c8",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1040,
+        "height": 480
+      },
+      "name": "02-ludo-2p-rotated",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-27T04:11:36.685Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-27-entertainment-result-v5/480x1040-zh-CN-03-ludo-4p-ai-win.png",
+      "sha256": "5a10a5be41c9114b30e7fe8e3212a3bf867351997fae74450e5e1ac9c0a33bdd",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "03-ludo-4p-ai-win",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-27T04:11:43.345Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-27-entertainment-result-v5/480x1040-zh-CN-04-mahjong-final-result.png",
+      "sha256": "26c08622085cc2d07842053ade6e9e8c7a993667ac398c2a1cdcbd6db7a46cf1",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "04-mahjong-final-result",
+      "hash": "#/mahjong",
+      "capturedAt": "2026-12-27T04:11:50.020Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-27-entertainment-result-v5/667x375-zh-CN-01-ludo-2p-human-win.png",
+      "sha256": "cf0953ae833959341d4f1c53c6699eda66ebd0094289c9cc3560504065f3608a",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "01-ludo-2p-human-win",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-27T04:12:05.536Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-27-entertainment-result-v5/667x375-zh-CN-02-ludo-2p-rotated.png",
+      "sha256": "2697b1e88f52c9e02651d671d26ec508e5a921d46e920c3532a7f182ac119dc2",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 375,
+        "height": 667
+      },
+      "name": "02-ludo-2p-rotated",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-27T04:12:07.840Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-27-entertainment-result-v5/667x375-zh-CN-03-ludo-4p-ai-win.png",
+      "sha256": "fedb3591882fb4e987a4208f71edeb8d864b9c40595745db0113bd48f74251b9",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "03-ludo-4p-ai-win",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-27T04:12:14.086Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-27-entertainment-result-v5/667x375-zh-CN-04-mahjong-final-result.png",
+      "sha256": "2a6d3e976bb30ba15f0e5b47e3c6ebc86cc9e3809e20bc88004630cb99a9496c",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "04-mahjong-final-result",
+      "hash": "#/mahjong",
+      "capturedAt": "2026-12-27T04:12:20.201Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-27-entertainment-result-v5/844x390-zh-CN-01-ludo-2p-human-win.png",
+      "sha256": "f5428e825356e347c303ce293320f6befaa9b6883ac58d62195fbf418637dbf1",
+      "view": "844x390",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "01-ludo-2p-human-win",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-27T04:12:38.158Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-27-entertainment-result-v5/844x390-zh-CN-02-ludo-2p-rotated.png",
+      "sha256": "3dbca00905d4639d902da57ee26808fb783064009317f503ba363f787d22749f",
+      "view": "844x390",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "02-ludo-2p-rotated",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-27T04:12:40.565Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-27-entertainment-result-v5/844x390-zh-CN-03-ludo-4p-ai-win.png",
+      "sha256": "3c74375ede561f0e0c4a918e79cce50b83a80b2c4f1f20d412c962ff44767e5a",
+      "view": "844x390",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "03-ludo-4p-ai-win",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-27T04:12:46.628Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-27-entertainment-result-v5/844x390-zh-CN-04-mahjong-final-result.png",
+      "sha256": "a224a3c59a2eb7226069ff1808cf7cc8a23b0b2e1bd85bc4531b9bed9ed4c4e1",
+      "view": "844x390",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "04-mahjong-final-result",
+      "hash": "#/mahjong",
+      "capturedAt": "2026-12-27T04:12:53.117Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-27-entertainment-result-v5/1280x720-zh-CN-01-ludo-2p-human-win.png",
+      "sha256": "0b9fb8ce389b7a3b517e9297f7691ee2a72bac7f6548750e0d1bfe02b3147744",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "01-ludo-2p-human-win",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-27T04:13:20.980Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-27-entertainment-result-v5/1280x720-zh-CN-02-ludo-2p-rotated.png",
+      "sha256": "cfdad8751963d0452709eabc012cdb63426a8220299c1e7dda1deeccd87e3c85",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 720,
+        "height": 1280
+      },
+      "name": "02-ludo-2p-rotated",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-27T04:13:23.451Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-27-entertainment-result-v5/1280x720-zh-CN-03-ludo-4p-ai-win.png",
+      "sha256": "2a84d1487c9da0eee8620831b5af169015e19345c116b79ea98298b9a34c3240",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "03-ludo-4p-ai-win",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-27T04:13:31.441Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-27-entertainment-result-v5/1280x720-zh-CN-04-mahjong-final-result.png",
+      "sha256": "967727f085c6b39c0d61a6e524079ebc214ef077f44498f8215a69f4f4c7ebda",
+      "view": "1280x720",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1280,
+        "height": 720
+      },
+      "name": "04-mahjong-final-result",
+      "hash": "#/mahjong",
+      "capturedAt": "2026-12-27T04:13:40.140Z",
+      "settled": true,
+      "overflow": []
+    }
+  ],
+  "errors": []
+}

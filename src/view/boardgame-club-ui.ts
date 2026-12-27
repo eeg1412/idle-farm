@@ -52,8 +52,13 @@ import {
   createScrollContainer,
   makeText,
   mjFontFamily,
+  type OverlayHandle,
   type ScrollContainerHandle,
 } from './mahjong-overlays.ts';
+import {
+  buildEntertainmentResultStage,
+  type EntertainmentResultRankEntry,
+} from './entertainment-result-stage.ts';
 
 export type { BoardGameSfxKind } from '../platform/farm-audio.ts';
 
@@ -99,8 +104,13 @@ export type BoardGameClubController = {
 
 const CLUB_BG_PATH = 'art/boardgame/club-bg.webp';
 const ART_DICE_PAD = 'art/boardgame/dice-pad.webp';
+const ART_SETTLEMENT_BOARD = 'art/boardgame/settlement-board.webp';
 
-const BOARDGAME_ART_PATHS = [CLUB_BG_PATH, ART_DICE_PAD] as const;
+const BOARDGAME_ART_PATHS = [
+  CLUB_BG_PATH,
+  ART_DICE_PAD,
+  ART_SETTLEMENT_BOARD,
+] as const;
 
 type TeamVisualStyle = {
   readonly main: number;
@@ -1161,57 +1171,10 @@ export function mountBoardGameClub(
     sheenEndX: number;
   };
 
-  type ConfettiPiece = {
-    node: Graphics;
-    startX: number;
-    startY: number;
-    vx: number;
-    vy: number;
-    gravity: number;
-    swayAmp: number;
-    swayFreq: number;
-    phase: number;
-    rotSpeed: number;
-    delayMs: number;
-    lifeMs: number;
-  };
-
-  type FinalResultRowAnim = {
-    rank: number;
-    container: Container;
-    baseX: number;
-    baseY: number;
-    revealAtMs: number;
-    revealDurMs: number;
-    isFirst: boolean;
-    sheen: Sprite | null;
-    sheenStartX: number;
-    sheenEndX: number;
-  };
-
-  type FinalResultAnimRefs = {
-    scrim: Graphics;
-    cardPivot: Container;
-    cardBaseX: number;
-    cardBaseY: number;
-    topSheen: Sprite | null;
-    topSheenStartX: number;
-    topSheenEndX: number;
-    champContainer: Container | null;
-    champBaseX: number;
-    titleContainer: Container;
-    titleBaseY: number;
-    rows: FinalResultRowAnim[];
-    footerContainer: Container;
-    confettiContainer: Container | null;
-    confettiPieces: ConfettiPiece[];
-    totalDurationMs: number;
-  };
-
   let openingAnim: OpeningAnimState | null = null;
   let pendingGreet: PendingGreetState | null = null;
   let victoryCue: VictoryCueState | null = null;
-  let finalResultAnim: FinalResultAnimRefs | null = null;
+  let finalResultHandle: OverlayHandle | null = null;
   let finalResultAnimStartAt = 0;
   let finalResultAnimSkipped = false;
   const finalResultRevealedRanks = new Set<number>();
@@ -1877,7 +1840,8 @@ export function mountBoardGameClub(
     openingAnim = null;
     pendingGreet = null;
     victoryCue = null;
-    finalResultAnim = null;
+    finalResultHandle?.dispose();
+    finalResultHandle = null;
     finalResultAnimStartAt = 0;
     finalResultAnimSkipped = false;
     finalResultRevealedRanks.clear();
@@ -4712,976 +4676,154 @@ export function mountBoardGameClub(
     frame.card.addChild(confirmBtn);
   }
 
-  // ── Modal 4: Final Result & Rankings Stage (2-Col Landscape / Stacked Portrait) ─
-
-  function isFinalResultAnimating(now: number): boolean {
-    if (overlay?.kind !== 'finalResult' || finalResultAnimSkipped || !finalResultAnim) return false;
-    return now - finalResultAnimStartAt < finalResultAnim.totalDurationMs;
-  }
-
-  function applyFinalResultAnimFrame(now: number, silent: boolean): void {
-    const anim = finalResultAnim;
-    if (!anim) return;
-
-    const skipped = finalResultAnimSkipped;
-    const elapsed = skipped ? anim.totalDurationMs : Math.max(0, now - finalResultAnimStartAt);
-    const simpleMode = pulseFps === 0;
-
-    // 1. Scrim + Walnut Stage Card (0–240ms)
-    if (skipped || elapsed >= 240) {
-      anim.scrim.alpha = 0.72;
-      anim.cardPivot.alpha = 1;
-      anim.cardPivot.scale.set(1);
-      anim.cardPivot.y = anim.cardBaseY;
-    } else {
-      const k = elapsed / 240;
-      anim.scrim.alpha = 0.72 * easeOutQuad(clamp(elapsed / 210, 0, 1));
-      anim.cardPivot.alpha = easeOutQuad(clamp(elapsed / 120, 0, 1));
-      const s = simpleMode ? 1 : 0.94 + 0.06 * easeOutBack(k, 1.15);
-      anim.cardPivot.scale.set(s);
-      anim.cardPivot.y = anim.cardBaseY + (simpleMode ? 0 : Math.round(12 * (1 - easeOutCubic(k))));
-    }
-
-    // Top champagne-gold highlight sweep (40–320ms)
-    if (anim.topSheen && !anim.topSheen.destroyed) {
-      if (skipped || simpleMode) {
-        anim.topSheen.alpha = 0;
-      } else {
-        const sp = (elapsed - 40) / 280;
-        if (sp >= 0 && sp <= 1) {
-          anim.topSheen.x =
-            anim.topSheenStartX + (anim.topSheenEndX - anim.topSheenStartX) * easeOutQuad(sp);
-          anim.topSheen.alpha = clamp(Math.sin(sp * Math.PI) * 1.1, 0, 1);
-        } else {
-          anim.topSheen.alpha = 0;
-        }
-      }
-    }
-
-    // Champion showcase slide-in (50–260ms)
-    if (anim.champContainer && !anim.champContainer.destroyed) {
-      if (skipped || elapsed >= 260) {
-        anim.champContainer.alpha = 1;
-        anim.champContainer.x = anim.champBaseX;
-      } else {
-        const ck = clamp((elapsed - 50) / 210, 0, 1);
-        anim.champContainer.alpha = easeOutQuad(ck);
-        anim.champContainer.x =
-          anim.champBaseX - (simpleMode ? 0 : Math.round(16 * (1 - easeOutCubic(ck))));
-      }
-    }
-
-    // Stage title settle (30–220ms)
-    if (skipped || elapsed >= 220) {
-      anim.titleContainer.alpha = 1;
-      anim.titleContainer.y = anim.titleBaseY;
-    } else {
-      const tk = clamp((elapsed - 30) / 190, 0, 1);
-      anim.titleContainer.alpha = easeOutQuad(tk);
-      anim.titleContainer.y =
-        anim.titleBaseY - (simpleMode ? 0 : Math.round(6 * (1 - easeOutCubic(tk))));
-    }
-
-    // 2. Reverse-order ranking reveal (220–880ms)
-    for (let i = 0; i < anim.rows.length; i++) {
-      const row = anim.rows[i];
-      if (row.container.destroyed) continue;
-
-      if (skipped) {
-        row.container.alpha = 1;
-        row.container.x = row.baseX;
-        row.container.y = row.baseY;
-        row.container.scale.set(1);
-        if (row.sheen && !row.sheen.destroyed) row.sheen.alpha = 0;
-        continue;
-      }
-
-      if (elapsed < row.revealAtMs) {
-        row.container.alpha = 0;
-        row.container.x = row.isFirst || simpleMode ? row.baseX : row.baseX + 20;
-        row.container.scale.set(row.isFirst && !simpleMode ? 0.9 : 1);
-        if (row.sheen && !row.sheen.destroyed) row.sheen.alpha = 0;
-      } else {
-        if (!silent && !finalResultRevealedRanks.has(row.rank)) {
-          finalResultRevealedRanks.add(row.rank);
-          opts.playSfx?.('rankReveal');
-        }
-        const rk = clamp((elapsed - row.revealAtMs) / row.revealDurMs, 0, 1);
-        if (row.isFirst) {
-          row.container.alpha = easeOutQuad(clamp(rk * 1.45, 0, 1));
-          row.container.x = row.baseX;
-          row.container.scale.set(simpleMode ? 1 : 0.9 + 0.1 * easeOutBack(rk, 1.45));
-          if (row.sheen && !row.sheen.destroyed) {
-            if (simpleMode) {
-              row.sheen.alpha = 0;
-            } else {
-              const sp = (elapsed - (row.revealAtMs + 40)) / 340;
-              if (sp >= 0 && sp <= 1) {
-                row.sheen.x =
-                  row.sheenStartX + (row.sheenEndX - row.sheenStartX) * easeOutQuad(sp);
-                row.sheen.alpha = clamp(Math.sin(sp * Math.PI) * 1.15, 0, 1);
-              } else {
-                row.sheen.alpha = 0;
-              }
-            }
-          }
-        } else {
-          row.container.alpha = easeOutQuad(rk);
-          row.container.x = row.baseX + (simpleMode ? 0 : Math.round(20 * (1 - easeOutCubic(rk))));
-          row.container.scale.set(1);
-        }
-      }
-    }
-
-    // 3. Footer buttons brighten smoothly (920–1200ms) while remaining clickable throughout
-    if (skipped || elapsed >= 1200) {
-      anim.footerContainer.alpha = 1;
-    } else if (elapsed <= 920) {
-      anim.footerContainer.alpha = 0.55;
-    } else {
-      const fk = clamp((elapsed - 920) / 280, 0, 1);
-      anim.footerContainer.alpha = 0.55 + 0.45 * easeOutQuad(fk);
-    }
-
-    // 4. Human champion celebratory confetti (780–4000ms, only when pulseFps > 0 and not skipped)
-    if (anim.confettiContainer && !anim.confettiContainer.destroyed) {
-      if (skipped || simpleMode || elapsed < 780 || elapsed >= 4000) {
-        anim.confettiContainer.visible = false;
-      } else {
-        anim.confettiContainer.visible = true;
-        const cElapsed = elapsed - 780;
-        for (let i = 0; i < anim.confettiPieces.length; i++) {
-          const p = anim.confettiPieces[i];
-          if (p.node.destroyed) continue;
-          const localMs = cElapsed - p.delayMs;
-          if (localMs <= 0 || localMs >= p.lifeMs) {
-            p.node.visible = false;
-            continue;
-          }
-          p.node.visible = true;
-          const sec = localMs * 0.001;
-          const ratio = localMs / p.lifeMs;
-          p.node.x =
-            p.startX + p.vx * sec + Math.sin(sec * p.swayFreq + p.phase) * p.swayAmp;
-          p.node.y = p.startY + p.vy * sec + 0.5 * p.gravity * sec * sec;
-          p.node.rotation = p.phase + p.rotSpeed * sec;
-          p.node.scale.set(1, 0.35 + 0.65 * Math.abs(Math.cos(sec * p.swayFreq * 1.4 + p.phase)));
-          const fadeIn = clamp(localMs / 160, 0, 1);
-          const fadeOut = ratio > 0.72 ? clamp((1 - ratio) / 0.28, 0, 1) : 1;
-          p.node.alpha = fadeIn * fadeOut * 0.94;
-        }
-      }
-    }
-
-    if (!skipped && elapsed >= anim.totalDurationMs) {
-      finalResultAnimSkipped = true;
-    }
-  }
-
-  function skipFinalResultAnim(): void {
-    if (overlay?.kind !== 'finalResult' || finalResultAnimSkipped) return;
-    finalResultAnimSkipped = true;
-    if (finalResultAnim) {
-      for (let i = 0; i < finalResultAnim.rows.length; i++) {
-        finalResultRevealedRanks.add(finalResultAnim.rows[i].rank);
-      }
-      applyFinalResultAnimFrame(performance.now(), true);
-    }
-    opts.markDirty();
-  }
+  // ── Modal 4: Final Result & Rankings Stage (Shared Entertainment Result Stage) ─
 
   function buildFinalResultModal(): void {
     if (!match) return;
     const snap = match.getSnapshot();
     const rankings: readonly LudoRankingEntry[] = snap.rankings ?? [];
     const champ = rankings[0];
-    const { W, H, inset, isLandscape } = computeLayoutMetrics();
+    const { W, H, inset } = computeLayoutMetrics();
+    const isTwoPlayer = rankings.length <= 2;
 
-    const scrim = new Graphics();
-    scrim.rect(0, 0, W, H).fill({ color: 0x090503, alpha: 1 });
-    scrim.alpha = 0.72;
-    scrim.eventMode = 'static';
-    scrim.hitArea = new Rectangle(0, 0, W, H);
-    scrim.on('pointertap', (ev: FederatedPointerEvent) => {
-      ev.stopPropagation();
-      if (isFinalResultAnimating(performance.now())) {
-        skipFinalResultAnim();
-      }
-    });
-    overlayLayer.addChild(scrim);
-
-    const availW = Math.max(280, W - inset.left - inset.right - 20);
-    const availH = Math.max(240, H - inset.top - inset.bottom - 20);
-    const cardW = Math.min(isLandscape ? 740 : 376, availW);
-    const cardH = Math.min(isLandscape ? 446 : 496, availH);
-    const cardX = Math.round(inset.left + (W - inset.left - inset.right - cardW) * 0.5);
-    const cardY = Math.round(inset.top + (H - inset.top - inset.bottom - cardH) * 0.5);
-
-    const cardPivot = new Container();
-    const halfCardW = Math.round(cardW * 0.5);
-    const halfCardH = Math.round(cardH * 0.5);
-    const cardBaseX = cardX + halfCardW;
-    const cardBaseY = cardY + halfCardH;
-    cardPivot.pivot.set(halfCardW, halfCardH);
-    cardPivot.position.set(cardBaseX, cardBaseY);
-    cardPivot.eventMode = 'static';
-    cardPivot.hitArea = new Rectangle(0, 0, cardW, cardH);
-    cardPivot.on('pointertap', (ev: FederatedPointerEvent) => {
-      ev.stopPropagation();
-      if (isFinalResultAnimating(performance.now())) {
-        skipFinalResultAnim();
-      }
-    });
-    overlayLayer.addChild(cardPivot);
-
-    // 2× HD Deep Walnut + Antique Bronze Stage Surface
-    const panel = makePanelTex(overlayDynamicTextures, cardW, cardH, { radius: 14, pad: 12 });
-    const panelSpr = new Sprite({ texture: panel.tex, roundPixels: true });
-    panelSpr.position.set(-panel.pad, -panel.pad);
-    panelSpr.eventMode = 'none';
-    cardPivot.addChild(panelSpr);
-
-    // Top subtle champagne-gold highlight sweep clipped to stage panel
-    let topSheen: Sprite | null = null;
-    let topSheenStartX = -140;
-    let topSheenEndX = cardW + 140;
-    if (pulseFps > 0 && !finalResultAnimSkipped) {
-      const topMask = new Graphics();
-      topMask.roundRect(2, 2, cardW - 4, Math.min(72, cardH - 4), 12).fill({ color: 0xffffff });
-      topMask.eventMode = 'none';
-      cardPivot.addChild(topMask);
-
-      const topSheenWrap = new Container();
-      topSheenWrap.mask = topMask;
-      topSheenWrap.eventMode = 'none';
-      cardPivot.addChild(topSheenWrap);
-
-      const sheenW = Math.round(cardW * 0.28);
-      const sheenTex = makeChampagneSheenTex(
-        overlayDynamicTextures,
-        sheenW,
-        72,
-        0.34,
-        'bg-stage-top-sheen',
-      );
-      topSheen = new Sprite({ texture: sheenTex, roundPixels: true });
-      topSheen.width = sheenW;
-      topSheen.height = 72;
-      topSheen.alpha = 0;
-      topSheen.eventMode = 'none';
-      topSheenStartX = -sheenW - 16;
-      topSheenEndX = cardW + 16;
-      topSheen.position.set(topSheenStartX, 0);
-      topSheenWrap.addChild(topSheen);
-    }
-
-    const trophyTex = opts.uiIcon('boardgame-trophy');
-
-    const padX = isLandscape ? 16 : 14;
-    const padY = isLandscape ? 16 : 12;
-
-    let champContainer: Container | null = null;
-    let champBaseX = padX;
-
-    const titleContainer = new Container();
-    titleContainer.eventMode = 'none';
-    cardPivot.addChild(titleContainer);
-    let titleBaseY = padY;
-
-    let rankAreaX = padX;
-    let rankAreaY = padY;
-    let rankAreaW = cardW - padX * 2;
-    let rankAreaH = 200;
-
-    let footerAreaX = padX;
-    let footerAreaY = cardH - padY - 40;
-    let footerAreaW = cardW - padX * 2;
-    const footerBtnH = isLandscape ? 40 : cardH < 440 ? 36 : 40;
-
-    const buildChampionPortrait = (portBox: Container, portW: number, portH: number): void => {
-      if (!champ) return;
-      const portMask = new Graphics();
-      portMask.roundRect(0, 0, portW, portH, 10).fill({ color: 0xffffff });
-      portMask.eventMode = 'none';
-      portBox.addChild(portMask);
-
-      const portClipped = new Container();
-      portClipped.mask = portMask;
-      portClipped.eventMode = 'none';
-      portBox.addChild(portClipped);
-
-      const portBackdrop = new Graphics();
-      portBackdrop
-        .roundRect(0, 0, portW, portH, 10)
-        .fill({ color: 0x241a12, alpha: 0.96 })
-        .stroke({ color: 0xc99c4a, width: 1.3, alpha: 0.85 });
-      portClipped.addChild(portBackdrop);
-
-      if (champ.isHuman) {
-        const fullTex = playerFullPortraitFailed() ? undefined : playerFullPortraitTexture('happy');
-        if (fullTex && !fullTex.destroyed) {
-          const spr = new Sprite({ texture: fullTex, roundPixels: true });
-          const targetH = Math.round(portH * 1.46);
-          const targetW = Math.round(fullTex.width * (targetH / Math.max(1, fullTex.height)));
-          spr.anchor.set(0.5, 0);
-          spr.width = targetW;
-          spr.height = targetH;
-          spr.position.set(Math.round(portW * 0.5), 2);
-          portClipped.addChild(spr);
-        } else {
-          const avSize = Math.min(portW - 14, portH - 14);
-          const av = createPlayerAvatarFrame({
-            size: avSize,
-            playerAvatarTexture,
-            expression: 'happy',
-            shape: 'rounded',
-            borderColor: BG_PALETTE.goldWarm,
-            borderWidth: 2.2,
-            bgColor: BG_PALETTE.plateBg,
-          });
-          av.position.set(Math.round((portW - avSize) * 0.5), Math.round((portH - avSize) * 0.5));
-          portClipped.addChild(av);
-        }
-      } else if (champ.profile) {
-        const failed = opts.fullPortraitFailed?.(champ.profile.role, champ.profile.gender) ?? false;
-        const fullTex = failed
-          ? undefined
-          : opts.fullPortraitTexture?.(champ.profile.role, champ.profile.gender);
-        if (fullTex && !fullTex.destroyed) {
-          const spr = new Sprite({ texture: fullTex, roundPixels: true });
-          const targetH = Math.round(portH * 1.42);
-          const targetW = Math.round(fullTex.width * (targetH / Math.max(1, fullTex.height)));
-          spr.anchor.set(0.5, 0);
-          spr.width = targetW;
-          spr.height = targetH;
-          spr.position.set(Math.round(portW * 0.5), 2);
-          portClipped.addChild(spr);
-        } else {
-          const avSize = Math.min(portW - 14, portH - 14);
-          const av = createPortraitFrame({
-            size: avSize,
-            role: champ.profile.role,
-            gender: champ.profile.gender,
-            expression: 'happy',
-            portraitTexture: opts.portraitTexture,
-            shape: 'rounded',
-            borderColor: BG_PALETTE.goldWarm,
-            borderWidth: 2.2,
-            bgColor: BG_PALETTE.plateBg,
-          });
-          av.position.set(Math.round((portW - avSize) * 0.5), Math.round((portH - avSize) * 0.5));
-          portClipped.addChild(av);
-        }
-      }
-    };
-
-    if (isLandscape) {
-      // Landscape 2-column stage: Left ~37% Champion Showcase, Right ~63% Header + Rankings + Footer
-      const colGap = 14;
-      const innerW = cardW - padX * 2;
-      const innerH = cardH - padY * 2;
-      const leftW = Math.round((innerW - colGap) * 0.37);
-      const rightX = padX + leftW + colGap;
-      const rightW = innerW - leftW - colGap;
-
-      if (champ) {
-        champBaseX = padX;
-        champContainer = new Container();
-        champContainer.position.set(champBaseX, padY);
-        champContainer.eventMode = 'none';
-        cardPivot.addChild(champContainer);
-
-        const heroPanel = makePanelTex(overlayDynamicTextures, leftW, innerH, {
-          radius: 12,
-          subCard: true,
-          pad: 6,
-          warmHighlight: true,
-        });
-        const heroSpr = new Sprite({ texture: heroPanel.tex, roundPixels: true });
-        heroSpr.position.set(-heroPanel.pad, -heroPanel.pad);
-        heroSpr.eventMode = 'none';
-        champContainer.addChild(heroSpr);
-
-        const portPad = 10;
-        const portW = leftW - portPad * 2;
-        const infoReservedH = clamp(Math.round(innerH * 0.36), 112, 144);
-        const portH = Math.max(108, innerH - infoReservedH - portPad * 2);
-
-        const portBox = new Container();
-        portBox.position.set(portPad, portPad);
-        portBox.eventMode = 'none';
-        champContainer.addChild(portBox);
-        buildChampionPortrait(portBox, portW, portH);
-
-        // Bottom info block centered inside showcase
-        let infoY = portPad + portH + 10;
-        const badgeRow = new Container();
-        badgeRow.eventMode = 'none';
-        let bx = 0;
-        if (trophyTex && !trophyTex.destroyed) {
-          const tr = new Sprite({ texture: trophyTex, roundPixels: true });
-          tr.width = 20;
-          tr.height = 20;
-          tr.position.set(0, 0);
-          badgeRow.addChild(tr);
-          bx += 24;
-        }
-        const champPill = createPill(
-          t('boardgame.result.championTag'),
-          0xc88d22,
-          BG_PALETTE.ivoryBright,
-          {
-            borderColor: BG_PALETTE.goldBright,
-            fontSize: 11,
-            height: 20,
-            padX: 9,
-          },
-        );
-        champPill.container.position.set(bx, 0);
-        badgeRow.addChild(champPill.container);
-        const badgeW = bx + champPill.width;
-        badgeRow.position.set(Math.round((leftW - badgeW) * 0.5), infoY);
-        champContainer.addChild(badgeRow);
-        infoY += 25;
-
-        const nameMaxW = leftW - 20;
-        const champName = makeText(seatDisplayName(champ), 17.5, BG_PALETTE.goldBright, {
-          bold: true,
-          anchorX: 0.5,
-          strokeColor: 0x170d06,
-          strokeWidth: 2,
-        });
-        if (champName.width > nameMaxW) champName.scale.set(nameMaxW / champName.width);
-        champName.position.set(Math.round(leftW * 0.5), infoY);
-        champContainer.addChild(champName);
-        infoY += Math.ceil(champName.height) + 6;
-
-        const maxQuoteH = Math.max(22, innerH - infoY - 10);
-        if (!champ.isHuman && champ.profile) {
-          const quoteStr = speechTextFor(champ.profile, 'matchWin');
-          const quoteNode = makeText(quoteStr, 12, BG_PALETTE.ivorySoft, {
-            align: 'center',
-            wordWrapWidth: nameMaxW,
-            anchorX: 0.5,
-          });
-          if (quoteNode.height > maxQuoteH) {
-            quoteNode.scale.set(maxQuoteH / quoteNode.height);
-          }
-          quoteNode.position.set(Math.round(leftW * 0.5), infoY);
-          champContainer.addChild(quoteNode);
-        } else {
-          const arrivedNode = makeText(
-            t('boardgame.result.arrivedUnit', { n: champ.arrivedCount }),
-            13,
-            BG_PALETTE.ivorySoft,
-            { bold: true, anchorX: 0.5 },
-          );
-          arrivedNode.position.set(Math.round(leftW * 0.5), infoY + 4);
-          champContainer.addChild(arrivedNode);
-        }
-      }
-
-      // Right column header: Trophy + Title + divider
-      const headerH = 40;
-      titleBaseY = padY;
-      titleContainer.position.set(rightX, titleBaseY);
-
-      const titleRow = new Container();
-      titleRow.eventMode = 'none';
-      let tx = 0;
-      if (trophyTex && !trophyTex.destroyed) {
-        const tr = new Sprite({ texture: trophyTex, roundPixels: true });
-        tr.width = 22;
-        tr.height = 22;
-        tr.position.set(0, 1);
-        titleRow.addChild(tr);
-        tx += 28;
-      }
-      const titleNode = makeText(t('boardgame.result.finalTitle'), 18.5, BG_PALETTE.goldBright, {
-        bold: true,
-        strokeColor: 0x170d06,
-        strokeWidth: 2.2,
-      });
-      const maxTitleW = Math.max(120, rightW - tx - 8);
-      if (titleNode.width > maxTitleW) titleNode.scale.set(maxTitleW / titleNode.width);
-      titleNode.position.set(tx, Math.round((24 - titleNode.height) * 0.5));
-      titleRow.addChild(titleNode);
-      const titleRowW = tx + titleNode.width;
-      titleRow.position.set(Math.round((rightW - titleRowW) * 0.5), 4);
-      titleContainer.addChild(titleRow);
-
-      const headerDiv = new Graphics();
-      headerDiv
-        .moveTo(0, headerH - 4)
-        .lineTo(rightW, headerH - 4)
-        .stroke({ color: BG_PALETTE.bronzeLine, width: 1, alpha: 0.38 });
-      titleContainer.addChild(headerDiv);
-
-      rankAreaX = rightX;
-      rankAreaY = padY + headerH + 6;
-      rankAreaW = rightW;
-      footerAreaX = rightX;
-      footerAreaW = rightW;
-      footerAreaY = cardH - padY - footerBtnH;
-      rankAreaH = Math.max(120, footerAreaY - rankAreaY - 12);
-    } else {
-      // Portrait stacked stage: Header -> Compact Champion Card -> All Ranking Rows -> Footer
-      const innerW = cardW - padX * 2;
-      const headerH = 38;
-      titleBaseY = padY;
-      titleContainer.position.set(padX, titleBaseY);
-
-      const titleRow = new Container();
-      titleRow.eventMode = 'none';
-      let tx = 0;
-      if (trophyTex && !trophyTex.destroyed) {
-        const tr = new Sprite({ texture: trophyTex, roundPixels: true });
-        tr.width = 20;
-        tr.height = 20;
-        tr.position.set(0, 1);
-        titleRow.addChild(tr);
-        tx += 25;
-      }
-      const titleNode = makeText(
-        t('boardgame.result.finalTitle'),
-        cardW < 340 ? 16 : 17.5,
-        BG_PALETTE.goldBright,
-        {
-          bold: true,
-          strokeColor: 0x170d06,
-          strokeWidth: 2.2,
-        },
-      );
-      const maxTitleW = Math.max(120, innerW - tx - 8);
-      if (titleNode.width > maxTitleW) titleNode.scale.set(maxTitleW / titleNode.width);
-      titleNode.position.set(tx, Math.round((22 - titleNode.height) * 0.5));
-      titleRow.addChild(titleNode);
-      const titleRowW = tx + titleNode.width;
-      titleRow.position.set(Math.round((innerW - titleRowW) * 0.5), 4);
-      titleContainer.addChild(titleRow);
-
-      const headerDiv = new Graphics();
-      headerDiv
-        .moveTo(0, headerH - 4)
-        .lineTo(innerW, headerH - 4)
-        .stroke({ color: BG_PALETTE.bronzeLine, width: 1, alpha: 0.38 });
-      titleContainer.addChild(headerDiv);
-
-      let curY = padY + headerH + 6;
-      if (champ) {
-        const heroH = cardH < 440 ? 92 : 106;
-        champBaseX = padX;
-        champContainer = new Container();
-        champContainer.position.set(champBaseX, curY);
-        champContainer.eventMode = 'none';
-        cardPivot.addChild(champContainer);
-
-        const heroPanel = makePanelTex(overlayDynamicTextures, innerW, heroH, {
-          radius: 12,
-          subCard: true,
-          pad: 6,
-          warmHighlight: true,
-        });
-        const heroSpr = new Sprite({ texture: heroPanel.tex, roundPixels: true });
-        heroSpr.position.set(-heroPanel.pad, -heroPanel.pad);
-        heroSpr.eventMode = 'none';
-        champContainer.addChild(heroSpr);
-
-        const portW = 82;
-        const portH = heroH - 12;
-        const portBox = new Container();
-        portBox.position.set(8, 6);
-        portBox.eventMode = 'none';
-        champContainer.addChild(portBox);
-        buildChampionPortrait(portBox, portW, portH);
-
-        const rx = 8 + portW + 12;
-        const rw = Math.max(100, innerW - rx - 10);
-        let ry = 10;
-
-        let tagX = rx;
-        if (trophyTex && !trophyTex.destroyed) {
-          const tr = new Sprite({ texture: trophyTex, roundPixels: true });
-          tr.width = 18;
-          tr.height = 18;
-          tr.position.set(rx, ry + 1);
-          champContainer.addChild(tr);
-          tagX += 22;
-        }
-        const champPill = createPill(
-          t('boardgame.result.championTag'),
-          0xc88d22,
-          BG_PALETTE.ivoryBright,
-          {
-            borderColor: BG_PALETTE.goldBright,
-            fontSize: 10.5,
-            height: 20,
-            padX: 8,
-          },
-        );
-        champPill.container.position.set(tagX, ry);
-        champContainer.addChild(champPill.container);
-
-        ry += 23;
-        const champName = makeText(seatDisplayName(champ), 15.5, BG_PALETTE.goldBright, {
-          bold: true,
-        });
-        if (champName.width > rw) champName.scale.set(rw / champName.width);
-        champName.position.set(rx, ry);
-        champContainer.addChild(champName);
-        ry += Math.ceil(champName.height) + 4;
-
-        if (!champ.isHuman && champ.profile) {
-          const quoteStr = speechTextFor(champ.profile, 'matchWin');
-          const quoteNode = makeText(quoteStr, 11.5, BG_PALETTE.ivorySoft, {
-            wordWrapWidth: rw,
-          });
-          const maxQuoteH = Math.max(20, heroH - ry - 6);
-          if (quoteNode.height > maxQuoteH) {
-            quoteNode.scale.set(maxQuoteH / quoteNode.height);
-          }
-          quoteNode.position.set(rx, ry);
-          champContainer.addChild(quoteNode);
-        } else {
-          const arrivedNode = makeText(
-            t('boardgame.result.arrivedUnit', { n: champ.arrivedCount }),
-            12.5,
-            BG_PALETTE.ivorySoft,
-            { bold: true },
-          );
-          arrivedNode.position.set(rx, ry + 2);
-          champContainer.addChild(arrivedNode);
-        }
-
-        curY += heroH + 10;
-      }
-
-      rankAreaX = padX;
-      rankAreaY = curY;
-      rankAreaW = innerW;
-      footerAreaX = padX;
-      footerAreaW = innerW;
-      footerAreaY = cardH - padY - footerBtnH;
-      rankAreaH = Math.max(100, footerAreaY - rankAreaY - 10);
-    }
-
-    // All Ranking Rows (fitting on one screen without scrolling)
-    const count = rankings.length;
-    const rowGap = isLandscape ? 8 : 6;
-    const maxRowH = isLandscape ? (count <= 2 ? 66 : 60) : count <= 2 ? 56 : 50;
-    const minRowH = 34;
-    const computedRowH =
-      count > 0
-        ? clamp(Math.floor((rankAreaH - rowGap * Math.max(0, count - 1)) / count), minRowH, maxRowH)
-        : 44;
-    const totalRowsH = count * computedRowH + Math.max(0, count - 1) * rowGap;
-    const rowsStartY = rankAreaY + Math.max(0, Math.round((rankAreaH - totalRowsH) * 0.5));
-
-    const rowAnims: FinalResultRowAnim[] = [];
-    for (let i = 0; i < count; i++) {
-      const entry = rankings[i];
+    const entries: EntertainmentResultRankEntry[] = rankings.map((entry) => {
       const tStyle = teamStyleByColor(entry.color);
       const isFirst = entry.rank === 1;
-      const rowY = rowsStartY + i * (computedRowH + rowGap);
-
-      const row = new Container();
-      row.eventMode = 'none';
-      const baseX = isFirst ? rankAreaX + Math.round(rankAreaW * 0.5) : rankAreaX;
-      const baseY = isFirst ? rowY + Math.round(computedRowH * 0.5) : rowY;
-      if (isFirst) {
-        row.pivot.set(Math.round(rankAreaW * 0.5), Math.round(computedRowH * 0.5));
-      }
-      row.position.set(baseX, baseY);
-      cardPivot.addChild(row);
-
-      const rowBg = new Graphics();
-      rowBg
-        .roundRect(0, 0, rankAreaW, computedRowH, 10)
-        .fill({ color: isFirst ? 0x3d2d19 : 0x291f17, alpha: 0.96 })
-        .stroke({ color: isFirst ? 0xe5b24c : 0x61492d, width: isFirst ? 1.6 : 1.0 });
-      // Subtle left team-color accent bar
-      rowBg
-        .roundRect(3, 6, 3.5, Math.max(12, computedRowH - 12), 2)
-        .fill({ color: tStyle.main, alpha: 0.96 });
-      row.addChild(rowBg);
-
-      let rowSheen: Sprite | null = null;
-      let rowSheenStartX = -100;
-      let rowSheenEndX = rankAreaW + 100;
-      if (isFirst && pulseFps > 0 && !finalResultAnimSkipped) {
-        const sMask = new Graphics();
-        sMask.roundRect(1, 1, rankAreaW - 2, computedRowH - 2, 9).fill({ color: 0xffffff });
-        sMask.eventMode = 'none';
-        row.addChild(sMask);
-
-        const sWrap = new Container();
-        sWrap.mask = sMask;
-        sWrap.eventMode = 'none';
-        row.addChild(sWrap);
-
-        const sW = Math.round(rankAreaW * 0.34);
-        const sTex = makeChampagneSheenTex(
-          overlayDynamicTextures,
-          sW,
-          computedRowH,
-          0.48,
-          'bg-rank1-sheen',
-        );
-        rowSheen = new Sprite({ texture: sTex, roundPixels: true });
-        rowSheen.width = sW;
-        rowSheen.height = computedRowH;
-        rowSheen.alpha = 0;
-        rowSheen.eventMode = 'none';
-        rowSheenStartX = -sW - 12;
-        rowSheenEndX = rankAreaW + 12;
-        rowSheen.position.set(rowSheenStartX, 0);
-        sWrap.addChild(rowSheen);
-      }
-
-      const rankPill = createPill(
-        t('boardgame.result.rankLabel', { n: entry.rank }),
-        isFirst ? 0xc88d22 : 0x463628,
-        BG_PALETTE.ivoryBright,
-        {
-          borderColor: isFirst ? BG_PALETTE.goldBright : 0x7a5e39,
-          fontSize: computedRowH >= 46 ? 11.5 : 10.5,
-          height: computedRowH >= 46 ? 22 : 20,
-          padX: 8,
-        },
-      );
-      rankPill.container.position.set(12, Math.round((computedRowH - rankPill.height) * 0.5));
-      row.addChild(rankPill.container);
-
-      const avSize = clamp(computedRowH - 12, 26, 40);
-      const avX = 12 + rankPill.width + 9;
-      const avY = Math.round((computedRowH - avSize) * 0.5);
-      if (entry.isHuman) {
-        const av = createPlayerAvatarFrame({
-          size: avSize,
-          playerAvatarTexture,
-          expression: isFirst ? 'happy' : 'smile',
-          shape: 'rounded',
-          borderColor: tStyle.main,
-          borderWidth: 1.9,
-          bgColor: BG_PALETTE.plateBg,
-        });
-        av.position.set(avX, avY);
-        row.addChild(av);
-      } else if (entry.profile) {
-        const av = createPortraitFrame({
-          size: avSize,
-          role: entry.profile.role,
-          gender: entry.profile.gender,
-          expression: isFirst ? 'happy' : 'smile',
-          portraitTexture: opts.portraitTexture,
-          shape: 'rounded',
-          borderColor: tStyle.main,
-          borderWidth: 1.9,
-          bgColor: BG_PALETTE.plateBg,
-        });
-        av.position.set(avX, avY);
-        row.addChild(av);
-      }
-
-      const arrivedText = makeText(
-        t('boardgame.result.arrivedUnit', { n: entry.arrivedCount }),
-        isLandscape ? 12.5 : 12,
-        isFirst ? BG_PALETTE.goldBright : BG_PALETTE.ivorySoft,
-        { bold: true },
-      );
-      arrivedText.position.set(
-        rankAreaW - arrivedText.width - 12,
-        Math.round((computedRowH - arrivedText.height) * 0.5),
-      );
-      row.addChild(arrivedText);
-
-      const nameX = avX + avSize + 10;
-      const maxNameW = Math.max(48, rankAreaW - arrivedText.width - 22 - nameX);
-      const nameNode = makeText(
-        seatDisplayName(entry),
-        isLandscape ? 14.5 : 13.5,
-        isFirst ? BG_PALETTE.goldBright : BG_PALETTE.ivoryBright,
-        { bold: true },
-      );
-      if (nameNode.width > maxNameW) nameNode.scale.set(maxNameW / nameNode.width);
-      nameNode.position.set(nameX, Math.round((computedRowH - nameNode.height) * 0.5));
-      row.addChild(nameNode);
-
-      // Reverse reveal timing: 4->3->2->1 (220..880ms) or 2->1 (260..780ms)
-      let revealAtMs = 240;
-      let revealDurMs = 190;
-      if (isFirst) {
-        revealAtMs = count <= 1 ? 240 : count === 2 ? 560 : 680;
-        revealDurMs = 200;
-      } else if (count === 2) {
-        revealAtMs = 260;
-        revealDurMs = 200;
-      } else {
-        const nonFirstCount = count - 1;
-        const revIdx = count - 1 - i; // 0 for last place, nonFirstCount - 1 for 2nd place
-        const step = nonFirstCount > 1 ? Math.round(300 / (nonFirstCount - 1)) : 0;
-        revealAtMs = 220 + revIdx * step;
-        revealDurMs = 190;
-      }
-
-      rowAnims.push({
+      return {
         rank: entry.rank,
-        container: row,
-        baseX,
-        baseY,
-        revealAtMs,
-        revealDurMs,
-        isFirst,
-        sheen: rowSheen,
-        sheenStartX: rowSheenStartX,
-        sheenEndX: rowSheenEndX,
-      });
-    }
+        name: seatDisplayName(entry),
+        isHuman: entry.isHuman,
+        profile: entry.profile,
+        expression:
+          entry.rank === 1 ? 'happy' : entry.rank === rankings.length ? 'sad' : 'smile',
+        accentColor: tStyle.main,
+        avatarBorderColor: tStyle.main,
+        rankPillLabel: t('boardgame.result.rankLabel', { n: entry.rank }),
+        rankPillBg: isFirst ? 0xdba544 : 0x3c3227,
+        rankPillText: isFirst ? BG_PALETTE.inkGoldBtn : BG_PALETTE.ivory,
+        valueText: t('boardgame.result.arrivedUnit', { n: entry.arrivedCount }),
+      };
+    });
 
-    // Footer Dual Buttons (Walnut 「返回大厅」 + Champagne-Gold 「再来一局」, clickable throughout)
-    const footerContainer = new Container();
-    footerContainer.position.set(footerAreaX, footerAreaY);
-    cardPivot.addChild(footerContainer);
-
-    const btnGap = 12;
-    const btnW = Math.min(isLandscape ? 196 : 168, Math.floor((footerAreaW - btnGap) * 0.5));
-    const btnR = Math.round(footerBtnH * 0.48);
-    const totalBtnW = btnW * 2 + btnGap;
-    const btnStartX = Math.round((footerAreaW - totalBtnW) * 0.5);
-
-    const backTriplet = makeBtnTriplet(
-      overlayDynamicTextures,
-      'walnut',
-      btnW,
-      footerBtnH,
-      btnR,
-      pendingMatchAction,
-    );
-    const backBtn = createCanvasBtn({
-      width: btnW,
-      height: footerBtnH,
-      textures: backTriplet,
-      label: t('boardgame.result.backLobby'),
-      fontSize: 14,
-      textColor: BG_PALETTE.ivory,
-      disabled: pendingMatchAction,
-      onTap: () => {
-        opts.playSfx?.('click');
-        returnToLobby(false);
+    finalResultHandle = buildEntertainmentResultStage(overlayLayer, {
+      width: W,
+      height: H,
+      inset,
+      maxStageWidth: isTwoPlayer ? 940 : 980,
+      maxStageHeight: isTwoPlayer ? 460 : 540,
+      maxPortraitStageHeight: isTwoPlayer ? 430 : 530,
+      backdropTexture: getArtTexture(ART_SETTLEMENT_BOARD),
+      showTitleSplash: false,
+      titleIcon: opts.uiIcon('boardgame-trophy'),
+      title: t('boardgame.result.finalTitle'),
+      subtitle: `${t(snap.playerCount === 2 ? 'boardgame.lobby.mode2p' : 'boardgame.lobby.mode4p')} · ${t(snap.takeoffRule === 'fiveOrSix' ? 'boardgame.lobby.takeoff56' : 'boardgame.lobby.takeoff6')}`,
+      theme: {
+        leftBg: 0x281c13,
+        rightBg: 0x151c1a,
+        veilColor: 0x0d1412,
+        veilAlphaWide: 0.80,
+        veilAlphaNarrow: 0.72,
+        dividerColor: 0xffe48f,
+        dividerAlpha: 0.72,
+        borderColor: 0xdba544,
+        nameplateBg: 0x261a11,
+        nameplateBorder: 0xffe48f,
+        rowBg: 0x1a1e1c,
+        rowBorder: 0x5c4b35,
+        rowFirstBg: 0x352616,
+        rowFirstBorder: 0xffe48f,
+        titleSplashFallbackBg: 0x6e231c,
+        subtitleColor: 0xd8c7aa,
       },
-    });
-    backBtn.position.set(btnStartX, 0);
-    footerContainer.addChild(backBtn);
-
-    const againTriplet = makeBtnTriplet(
-      overlayDynamicTextures,
-      'gold',
-      btnW,
-      footerBtnH,
-      btnR,
-      pendingMatchAction,
-    );
-    const playAgainBtn = createCanvasBtn({
-      width: btnW,
-      height: footerBtnH,
-      textures: againTriplet,
-      label: t('boardgame.result.playAgain'),
-      fontSize: 14.5,
-      textColor: BG_PALETTE.inkGoldBtn,
-      disabled: pendingMatchAction,
-      onTap: startNewMatch,
-    });
-    playAgainBtn.position.set(btnStartX + btnW + btnGap, 0);
-    footerContainer.addChild(playAgainBtn);
-
-    // Celebratory Confetti Layer (ONLY when human player wins, pulseFps > 0, and not skipped)
-    let confettiContainer: Container | null = null;
-    const confettiPieces: ConfettiPiece[] = [];
-    const wantConfetti = Boolean(champ?.isHuman) && pulseFps > 0 && !finalResultAnimSkipped;
-    if (wantConfetti) {
-      confettiContainer = new Container();
-      confettiContainer.eventMode = 'none';
-      confettiContainer.interactiveChildren = false;
-      confettiContainer.visible = false;
-      overlayLayer.addChild(confettiContainer);
-
-      const confettiColors = [
+      champion: champ
+        ? {
+            name: seatDisplayName(champ),
+            isHuman: champ.isHuman,
+            profile: champ.profile,
+            rankLabel: t('boardgame.result.rankLabel', { n: 1 }),
+            quote: !champ.isHuman && champ.profile ? speechTextFor(champ.profile, 'matchWin') : null,
+          }
+        : null,
+      entries,
+      rowHeights: isTwoPlayer
+        ? {
+            wideFirst: 78,
+            wideOther: 68,
+            compactFirst: 64,
+            compactOther: 56,
+            gapWide: 12,
+            gapCompact: 9,
+          }
+        : {
+            wideFirst: 62,
+            wideOther: 52,
+            compactFirst: 56,
+            compactOther: 48,
+            gapWide: 8,
+            gapCompact: 7,
+          },
+      portraitTexture: opts.portraitTexture,
+      fullPortraitTexture: (role, gender) =>
+        opts.fullPortraitFailed?.(role, gender)
+          ? undefined
+          : opts.fullPortraitTexture?.(role, gender),
+      playerAvatarTexture: (expr) =>
+        playerAvatarTexture(
+          expr === 'angry' ? 'angry' : expr === 'sad' ? 'sad' : expr === 'happy' ? 'happy' : 'smile',
+        ),
+      playerFullPortraitTexture: (expr) =>
+        playerFullPortraitFailed()
+          ? undefined
+          : playerFullPortraitTexture(
+              expr === 'happy'
+                ? 'happy'
+                : expr === 'angry'
+                  ? 'angry'
+                  : expr === 'sad'
+                    ? 'sad'
+                    : 'smile',
+            ),
+      playerName: playerDisplayName,
+      actions: [
+        {
+          label: t('boardgame.result.backLobby'),
+          bgColor: 0x453528,
+          bgHoverColor: 0x584434,
+          lipColor: 0x1a110b,
+          borderColor: 0x9e7d4b,
+          textColor: 0xfff5e4,
+          disabled: pendingMatchAction,
+          onTap: () => {
+            opts.playSfx?.('click');
+            returnToLobby(false);
+          },
+        },
+        {
+          label: t('boardgame.result.playAgain'),
+          tone: 'gold',
+          disabled: pendingMatchAction,
+          onTap: startNewMatch,
+        },
+      ],
+      isHumanChampion: Boolean(champ?.isHuman),
+      confettiColors: [
         TEAM_STYLES[0].main,
         TEAM_STYLES[1].main,
         TEAM_STYLES[2].main,
         TEAM_STYLES[3].main,
         BG_PALETTE.goldBright,
         BG_PALETTE.goldWarm,
-      ];
-      let rng = 0x51a7c3d9;
-      const nextRand = (): number => {
-        rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0;
-        return rng / 0x100000000;
-      };
-
-      const spawnLeft = Math.max(inset.left + 12, cardX - 24);
-      const spawnSpan = Math.min(W - inset.left - inset.right - 24, cardW + 48);
-      const spawnTop = Math.max(inset.top - 10, cardY - 34);
-
-      for (let i = 0; i < 26; i++) {
-        const color = confettiColors[i % confettiColors.length];
-        const shape = i % 3;
-        const piece = new Graphics();
-        if (shape === 0) {
-          piece.rect(-4.5, -2.5, 9, 5).fill({ color });
-        } else if (shape === 1) {
-          piece
-            .moveTo(0, -4.5)
-            .lineTo(4.5, 0)
-            .lineTo(0, 4.5)
-            .lineTo(-4.5, 0)
-            .closePath()
-            .fill({ color });
-        } else {
-          piece.roundRect(-5.5, -1.8, 11, 3.6, 1.5).fill({ color });
-        }
-        piece.eventMode = 'none';
-        piece.visible = false;
-        confettiContainer.addChild(piece);
-
-        const spread = (i + 0.5) / 26;
-        confettiPieces.push({
-          node: piece,
-          startX: spawnLeft + spread * spawnSpan + (nextRand() - 0.5) * 26,
-          startY: spawnTop - nextRand() * 24,
-          vx: (nextRand() - 0.5) * 44,
-          vy: 52 + nextRand() * 72,
-          gravity: 88 + nextRand() * 54,
-          swayAmp: 12 + nextRand() * 18,
-          swayFreq: 3.2 + nextRand() * 2.8,
-          phase: nextRand() * Math.PI * 2,
-          rotSpeed: (nextRand() - 0.5) * 7.5,
-          delayMs: Math.round(nextRand() * 440),
-          lifeMs: Math.round(2350 + nextRand() * 780),
-        });
-      }
-    }
-
-    finalResultAnim = {
-      scrim,
-      cardPivot,
-      cardBaseX,
-      cardBaseY,
-      topSheen,
-      topSheenStartX,
-      topSheenEndX,
-      champContainer,
-      champBaseX,
-      titleContainer,
-      titleBaseY,
-      rows: rowAnims,
-      footerContainer,
-      confettiContainer,
-      confettiPieces,
-      totalDurationMs: wantConfetti ? 4000 : 1220,
-    };
-
-    applyFinalResultAnimFrame(performance.now(), true);
+      ],
+      reduceMotion: pulseFps === 0,
+      animStartAt: finalResultAnimStartAt || performance.now(),
+      skipAnimation: finalResultAnimSkipped,
+      revealedRanks: finalResultRevealedRanks,
+      onRowReveal: () => opts.playSfx?.('rankReveal'),
+      onAnimationSkipped: () => {
+        finalResultAnimSkipped = true;
+      },
+      markDirty: opts.markDirty,
+    });
   }
 
   // ── Rebuild orchestration ────────────────────────────────────────────────
@@ -5704,10 +4846,11 @@ export function mountBoardGameClub(
 
   function rebuildOverlay(): void {
     if (disposed) return;
+    finalResultHandle?.dispose();
+    finalResultHandle = null;
     clearOverlayScrollHandles();
     clearContainer(overlayLayer);
     clearDynamicTextures(overlayDynamicTextures);
-    finalResultAnim = null;
     if (!overlay) return;
 
     if (overlay.kind === 'opponentPicker') {
@@ -5751,9 +4894,8 @@ export function mountBoardGameClub(
       return;
     }
     if (overlay?.kind === 'finalResult') {
-      if (isFinalResultAnimating(now)) {
+      if (finalResultHandle?.skipAnimation?.()) {
         ev.preventDefault();
-        skipFinalResultAnim();
       }
       return;
     }
@@ -5869,8 +5011,7 @@ export function mountBoardGameClub(
           }
         }
 
-        if (overlay?.kind === 'finalResult' && finalResultAnim !== null && !finalResultAnimSkipped) {
-          applyFinalResultAnimFrame(now, false);
+        if (overlay?.kind === 'finalResult' && finalResultHandle?.update?.(now)) {
           dirty = true;
         }
 
