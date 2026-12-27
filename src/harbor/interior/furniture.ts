@@ -5,12 +5,12 @@ import { skylight } from '../daylight'
 import { waterUniforms } from '../water'
 import { furniturePart1 } from './furniture-part1'
 import { furniturePart2 } from './furniture-part2'
-import { furniturePart3, type FurnitureBuilder } from './furniture-part3'
+import { furniturePart3, type FurnitureBuilder, type FurniturePart } from './furniture-part3'
 import { furnitureLighting } from './furniture-lighting'
 import { doorById, floorById, furnitureById, wallById } from '../../game/house-catalog.ts'
 import { getSurfacePattern, type SurfacePattern } from './surface-patterns'
 
-export type { FurnitureBuilder }
+export type { FurnitureBuilder, FurniturePart }
 
 export const furnitureBuilders: Readonly<Record<string, FurnitureBuilder>> = Object.freeze({
   ...furniturePart1,
@@ -29,8 +29,44 @@ function catalogLampColor(id: string): number | undefined {
   return typeof color === 'number' && Number.isFinite(color) ? color : undefined
 }
 
+export type PartPose = {
+  /** Offset from the resting place. */
+  x?: number
+  y?: number
+  z?: number
+  /** Rotation about the pivot, in YXZ order. */
+  rx?: number
+  ry?: number
+  rz?: number
+  /** Uniform scale about the pivot; 0 hides the part. */
+  scale?: number
+}
+
+export type FurniturePlay = {
+  /** Pose a part relative to rest. Throws for an unregistered name. */
+  movePart(name: string, pose: PartPose): void
+  /** Multiply a part's colours; 1 restores them. */
+  tintPart(name: string, factor: number): void
+  /** Shade glow only: max(current power, floor) × factor. Room light is unaffected. */
+  pulseLamp(factor: number, floor?: number): void
+  /** Put every part, colour and shade back to rest. */
+  reset(): void
+}
+
+type PartInstance = { mesh: T.InstancedMesh; index: number; matrix: T.Matrix4; color: T.Color }
+type MovablePart = { kit: Kit; pivot: T.Vector3; instances: PartInstance[]; moved: boolean; tinted: boolean }
+
+// How far a part may stray from its mesh's resting bounds before culling could clip it.
+const PART_REACH = 1.5
+const PART_EULER = new T.Euler()
+const PART_SCALE = new T.Vector3()
+const PART_POSE = new T.Matrix4()
+const PART_MATRIX = new T.Matrix4()
+const PART_COLOR = new T.Color()
+
 export type FurnitureModel = {
   root: T.Group
+  readonly play: FurniturePlay
   lampMesh?: T.InstancedMesh
   setLampPower: (power: number) => void
   setLampColor: (color?: number) => void
@@ -55,19 +91,56 @@ export function furnitureModel(
 
   const bodyKit = new Kit()
   const lampKit = new Kit()
-  builder(bodyKit, lampKit)
+  const parts = new Map<string, MovablePart>()
+  builder(bodyKit, lampKit, (name, px, py, pz) => {
+    let part = parts.get(name)
+    if (!part) {
+      part = { kit: new Kit(), pivot: new T.Vector3(px, py, pz), instances: [], moved: false, tinted: false }
+      parts.set(name, part)
+    }
+    return part.kit
+  })
+  // Parts share the body's draws: each one owns a run of instances after the fixed bricks.
+  const runs: { part: MovablePart; shape: string; start: number; matrices: T.Matrix4[] }[] = []
+  for (const part of parts.values()) {
+    for (const [shape, bricks] of part.kit.parts) {
+      let shared = bodyKit.parts.get(shape)
+      if (!shared) bodyKit.parts.set(shape, (shared = []))
+      runs.push({ part, shape, start: shared.length, matrices: bricks.map(brick => brick.matrix) })
+      shared.push(...bricks)
+    }
+    part.kit.parts.clear()
+  }
 
   const root = new T.Group()
   root.name = `furniture-${id}`
 
   const body = bodyKit.build(true)
   root.add(body)
+  // build() adds one mesh per shape, in Map order.
+  const shapes = [...bodyKit.parts.keys()]
+  const movingMeshes = new Set<T.InstancedMesh>()
+  for (const { part, shape, start, matrices } of runs) {
+    const mesh = body.children[shapes.indexOf(shape)] as T.InstancedMesh
+    movingMeshes.add(mesh)
+    matrices.forEach((matrix, i) => {
+      const color = new T.Color()
+      mesh.getColorAt(start + i, color)
+      part.instances.push({ mesh, index: start + i, matrix, color })
+    })
+  }
+  for (const mesh of movingMeshes) {
+    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+    mesh.boundingSphere!.radius += PART_REACH
+  }
   bodyKit.parts.clear()
 
   let lampMesh: T.InstancedMesh | undefined
   let lampMaterial: T.MeshStandardMaterial | undefined
   const lampMeshes: { mesh: T.InstancedMesh; baseColors: T.Color[] }[] = []
   let currentPower = options?.lampOn ? 1 : 0
+  let pulseFactor = 1
+  let pulseFloor = 0
   const defaultEmissiveColor =
     typeof options?.lampColor === 'number' && Number.isFinite(options.lampColor)
       ? options.lampColor
@@ -99,10 +172,15 @@ export function furnitureModel(
   // The shades start in their catalog colours, which is what undefined restores.
   let appliedColor: number | undefined
 
+  const applyLampGlow = () => {
+    if (!lampMaterial) return
+    lampMaterial.emissiveIntensity = Math.max(currentPower, pulseFloor) * pulseFactor * LAMP_EMISSIVE_MAX
+  }
+
   const setLampPower = (power: number) => {
     if (disposed || !lampMaterial) return
     currentPower = T.MathUtils.clamp(Number.isFinite(power) ? power : 0, 0, 2.2)
-    lampMaterial.emissiveIntensity = currentPower * LAMP_EMISSIVE_MAX
+    applyLampGlow()
   }
 
   const setLampColor = (color?: number) => {
@@ -135,18 +213,83 @@ export function furnitureModel(
     setLampColor(options.overrideLampColor)
   }
 
+  const findPart = (name: string): MovablePart => {
+    const part = parts.get(name)
+    if (!part) throw new Error(`Unknown movable part "${name}" on furniture ${id}`)
+    return part
+  }
+
+  const restorePart = (part: MovablePart) => {
+    if (part.moved) {
+      for (const { mesh, index, matrix } of part.instances) {
+        mesh.setMatrixAt(index, matrix)
+        mesh.instanceMatrix.needsUpdate = true
+      }
+      part.moved = false
+    }
+    if (part.tinted) {
+      for (const { mesh, index, color } of part.instances) {
+        mesh.setColorAt(index, color)
+        mesh.instanceColor!.needsUpdate = true
+      }
+      part.tinted = false
+    }
+  }
+
+  const play: FurniturePlay = {
+    movePart(name, pose) {
+      if (disposed) return
+      const part = findPart(name)
+      const { pivot } = part
+      const scale = pose.scale ?? 1
+      // T(pivot + offset) · R · S · T(-pivot), applied over the resting matrix.
+      PART_POSE.makeRotationFromEuler(PART_EULER.set(pose.rx ?? 0, pose.ry ?? 0, pose.rz ?? 0, 'YXZ'))
+        .scale(PART_SCALE.set(scale, scale, scale))
+        .setPosition(pivot.x + (pose.x ?? 0), pivot.y + (pose.y ?? 0), pivot.z + (pose.z ?? 0))
+        .multiply(PART_MATRIX.makeTranslation(-pivot.x, -pivot.y, -pivot.z))
+      for (const { mesh, index, matrix } of part.instances) {
+        mesh.setMatrixAt(index, PART_MATRIX.multiplyMatrices(PART_POSE, matrix))
+        mesh.instanceMatrix.needsUpdate = true
+      }
+      part.moved = true
+    },
+    tintPart(name, factor) {
+      if (disposed) return
+      const part = findPart(name)
+      for (const { mesh, index, color } of part.instances) {
+        mesh.setColorAt(index, PART_COLOR.copy(color).multiplyScalar(factor))
+        mesh.instanceColor!.needsUpdate = true
+      }
+      part.tinted = true
+    },
+    pulseLamp(factor, floor = 0) {
+      if (disposed || !lampMaterial) return
+      pulseFactor = factor
+      pulseFloor = floor
+      applyLampGlow()
+    },
+    reset() {
+      if (disposed) return
+      for (const part of parts.values()) restorePart(part)
+      pulseFactor = 1
+      pulseFloor = 0
+      applyLampGlow()
+    },
+  }
+
   const dispose = () => {
     if (disposed) return
     disposed = true
     release(root)
     root.clear()
+    parts.clear()
     lampMeshes.length = 0
     lampMaterial?.dispose()
     lampMaterial = undefined
     lampMesh = undefined
   }
 
-  return { root, lampMesh, setLampPower, setLampColor, dispose }
+  return { root, play, lampMesh, setLampPower, setLampColor, dispose }
 }
 
 // =============================================================================

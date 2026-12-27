@@ -1,0 +1,1523 @@
+import * as T from 'three'
+import { Kit, release } from '../bricks'
+import { seatedKneeY } from '../figures/manor-owner'
+import type { FurniturePlay, PartPose } from './furniture'
+import { createRobotMotion, type RobotMotionController, type RobotMotionState } from './robot-motion'
+
+export type UsePoint = { readonly x: number; readonly z: number }
+
+export type UseSlot = {
+  // Owner origin in furniture-local coordinates, and its world height.
+  readonly x: number
+  readonly z: number
+  readonly y: number
+  // Furniture-local facing: 0 is +Z, PI / 2 is +X.
+  readonly yaw: number
+  // Approach points in order of preference. Each one's cell must be walkable.
+  readonly from: readonly UsePoint[]
+  // Feet or seat on the floor: keeps the contact shadow and occupies cells.
+  readonly grounded: boolean
+}
+
+export type UseSpec = {
+  readonly seated: boolean
+  readonly entry: 'walk' | 'fade'
+  // Running speed on the spot.
+  readonly gait?: number
+  readonly minSec: number
+  readonly maxSec: number
+  readonly slots: readonly UseSlot[]
+}
+
+export type UseBones = {
+  // Actor group, scaled by 0.90.
+  readonly root: T.Group
+  readonly hips: T.Bone
+  readonly body: T.Bone
+  readonly head: T.Bone
+  readonly left: T.Bone
+  readonly right: T.Bone
+  readonly legL: T.Bone
+  readonly legR: T.Bone
+  readonly shinL: T.Bone
+  readonly shinR: T.Bone
+}
+
+export type UseFrame = {
+  readonly elapsed: number
+  readonly duration: number
+  // Distance run so far when the spec has a gait.
+  readonly distance: number
+  readonly timeSec: number
+}
+
+export type OwnerUseStage = {
+  // Call after building or re-dressing the figure. Releases the previous attachments first.
+  attach(bones: UseBones): void
+  begin(id: string, slot: number, play: FurniturePlay): void
+  // 0 leaves the seat at rest, 1 has it at the use spot.
+  settle(amount: number): void
+  // Call after the base pose has been set.
+  pose(frame: UseFrame): void
+  // Puts props, effects and furniture parts away. Safe to repeat.
+  end(): void
+  dispose(): void
+}
+
+const { PI, sin, cos, abs, min, max, floor, round, hypot, atan2, acos, sign } = Math
+const TAU = PI * 2
+const HALF_PI = PI / 2
+
+const OWNER_SCALE = 0.9
+const INV = 1 / OWNER_SCALE
+const HIP_HEIGHT = 0.892
+const CELL = 2
+
+// =============================================================================
+// Use spots
+// =============================================================================
+
+const at = (x: number, z: number): UsePoint => ({ x, z })
+// Owner origin height that puts the seated hips on a seat of the given height.
+const onSeat = (top: number): number => top - 0.546
+
+const spot = (
+  x: number,
+  z: number,
+  y: number,
+  yaw: number,
+  grounded: boolean,
+  ...from: UsePoint[]
+): UseSlot => ({ x, z, y, yaw, from, grounded })
+
+const seated = (minSec: number, maxSec: number, ...slots: UseSlot[]): UseSpec => ({
+  seated: true, entry: 'fade', minSec, maxSec, slots,
+})
+const standing = (minSec: number, maxSec: number, ...slots: UseSlot[]): UseSpec => ({
+  seated: false, entry: 'walk', minSec, maxSec, slots,
+})
+
+const TREADMILL_GAIT = 2.6
+const boardSeat = onSeat(1.04)
+
+const SPECS: Readonly<Record<string, UseSpec>> = Object.freeze({
+  hmUprightPiano: seated(10, 14, spot(0, 0.76, onSeat(1.0), PI, false, at(-1, CELL), at(1, CELL), at(3, 0), at(-3, 0))),
+  hmGrandPiano: seated(11, 15, spot(-0.22, 1.58, onSeat(1.0), PI, false, at(0, 3), at(-2, 3), at(2, 3), at(-4, 1), at(4, 1))),
+  hmArtEasel: standing(12, 16, spot(-0.18, 1.36, 0, PI, true, at(0, CELL))),
+  hmGuitarAmp: standing(11, 15, spot(0, 1.6, 0, 0, true, at(0, CELL))),
+  hmPotteryWheel: seated(11, 15, spot(-0.17, 0.84, onSeat(0.98), PI, false, at(0, CELL), at(-CELL, 0), at(CELL, 0))),
+  hgRetroArcade: standing(10, 15, spot(0, 1.3, 0, PI, true, at(0, CELL))),
+  // The cue runs beside the head, so the owner stands 0.44 to one side of the shot line.
+  hgPoolTable: standing(
+    14, 16,
+    spot(-3.45, -0.36, 0, HALF_PI, true, at(-4, -1)),
+    spot(-1.78, 2.4, 0, PI, true, at(-2, 3)),
+    spot(-1.78, -2.4, 0, 0, true, at(-2, -3)),
+  ),
+  hgBoardGameTable: seated(
+    13, 16,
+    spot(0, 1.73, boardSeat, PI, false, at(-1, 3), at(1, 3), at(-3, 1), at(3, 1)),
+    spot(0, -1.73, boardSeat, 0, false, at(1, -3), at(-1, -3), at(3, -1), at(-3, -1)),
+    spot(1.73, 0, boardSeat, -HALF_PI, false, at(3, 1), at(3, -1), at(1, 3), at(1, -3)),
+    spot(-1.73, 0, boardSeat, HALF_PI, false, at(-3, -1), at(-3, 1), at(-1, -3), at(-1, 3)),
+  ),
+  hgProjectorScreen: seated(
+    11, 16,
+    spot(0, 2, onSeat(0), PI, true, at(-1, CELL), at(1, CELL)),
+    spot(-1, 2, onSeat(0), PI, true, at(-1, CELL)),
+    spot(1, 2, onSeat(0), PI, true, at(1, CELL)),
+  ),
+  hgMiniBar: seated(
+    11, 15,
+    spot(-0.92, 0.9, onSeat(1.22), PI, false, at(-1, CELL), at(1, CELL), at(-3, 0)),
+    spot(0.92, 0.9, onSeat(1.22), PI, false, at(1, CELL), at(-1, CELL), at(3, 0)),
+  ),
+  hcTreadmill: {
+    seated: false, entry: 'fade' as const, gait: TREADMILL_GAIT, minSec: 10, maxSec: 15,
+    slots: [spot(-0.55, 0, 0.48, HALF_PI, false, at(-3, 0), at(-1, CELL), at(-1, -CELL), at(1, CELL), at(1, -CELL))],
+  },
+  hcSpinBike: seated(10, 15, spot(-0.4, 0, onSeat(1.38), HALF_PI, false, at(0, CELL), at(0, -CELL), at(-CELL, 0))),
+  hcDumbbellRack: standing(12, 15, spot(-0.46, 1.6, 0, 0, true, at(-1, CELL))),
+  hcSewingBench: seated(12, 16, spot(-0.3, 0.81, onSeat(1.02), PI, false, at(-1, CELL), at(1, CELL), at(-3, 0), at(3, 0))),
+  hcSucculentStand: standing(
+    8, 10,
+    spot(0, 1.95, 0, PI, true, at(0, CELL)),
+    spot(1.95, 0, 0, -HALF_PI, true, at(CELL, 0)),
+    spot(0, -1.95, 0, 0, true, at(0, -CELL)),
+    spot(-1.95, 0, 0, HALF_PI, true, at(-CELL, 0)),
+  ),
+})
+
+export function furnitureUse(id: string): UseSpec | null {
+  return Object.hasOwn(SPECS, id) ? SPECS[id] : null
+}
+
+// Seat part and its slide per slot.
+type SeatSlide = { readonly name: string; readonly x: number; readonly z: number }
+const slide = (name: string, x: number, z: number): SeatSlide => ({ name, x, z })
+const SEATS: Readonly<Record<string, readonly SeatSlide[]>> = Object.freeze({
+  hmUprightPiano: [slide('bench', 0, 0.1)],
+  hmGrandPiano: [slide('bench', 0, 0.05)],
+  hmPotteryWheel: [slide('stool', 0, 0.24)],
+  hgBoardGameTable: [
+    slide('chair0', 0, 0.36), slide('chair1', 0, -0.36), slide('chair2', 0.36, 0), slide('chair3', -0.36, 0),
+  ],
+  hgMiniBar: [slide('stool0', 0, 0.4), slide('stool1', 0, 0.4)],
+  hcSewingBench: [slide('stool', 0, 0.2)],
+})
+
+// =============================================================================
+// Motion helpers
+// =============================================================================
+
+function noPick(): void {}
+
+function clamp(v: number, lo: number, hi: number): number {
+  return v < lo ? lo : v > hi ? hi : v
+}
+
+function ramp(x: number, from: number, to: number): number {
+  const u = clamp((x - from) / (to - from), 0, 1)
+  return u * u * (3 - 2 * u)
+}
+
+// Rises over a..b, holds, and falls over c..d.
+function bump(x: number, a: number, b: number, c: number, d: number): number {
+  return ramp(x, a, b) * (1 - ramp(x, c, d))
+}
+
+function hump(v: number): number {
+  return 4 * v * (1 - v)
+}
+
+// Steps through a repeating list, one entry per beat, arriving halfway into the beat.
+function hop(seq: readonly number[], beat: number): number {
+  const i = floor(beat)
+  const n = seq.length
+  const from = seq[(((i - 1) % n) + n) % n]
+  const to = seq[((i % n) + n) % n]
+  return from + (to - from) * ramp(beat - i, 0, 0.5)
+}
+
+// Height of the hand between two hops: up while travelling, down once it lands.
+function hopLift(beat: number): number {
+  const f = beat - floor(beat)
+  return f < 0.55 ? sin((PI * f) / 0.55) : 0
+}
+
+type Keys = readonly (readonly number[])[]
+
+// Rows are [time, ...values]. Eases from row to row into `out`.
+function sample(keys: Keys, t: number, out: number[]): void {
+  let i = 1
+  while (i < keys.length - 1 && keys[i][0] <= t) i++
+  const a = keys[i - 1]
+  const b = keys[i]
+  const u = ramp(t, a[0], b[0])
+  for (let j = 1; j < a.length; j++) out[j - 1] = a[j] + (b[j] - a[j]) * u
+}
+
+// Share of a spin completed when it runs up and down over `ease` seconds at either end.
+function spin(t: number, d: number, ease: number): number {
+  const u = clamp(t, 0, d)
+  const total = d - ease
+  if (u < ease) return (u * u) / (2 * ease) / total
+  if (u > d - ease) return 1 - ((d - u) * (d - u)) / (2 * ease) / total
+  return (u - ease / 2) / total
+}
+
+// A ball slowing down on the cloth.
+function rollOut(u: number): number {
+  return 1 - Math.pow(1 - clamp(u, 0, 1), 2.4)
+}
+
+// Reflects a coordinate between two cushions at +-limit.
+function bounce(v: number, limit: number): number {
+  const span = limit * 4
+  const q = (((v + limit) % span) + span) % span
+  return q <= limit * 2 ? q - limit : limit * 3 - q
+}
+
+// =============================================================================
+// Action tables (furniture-local coordinates unless noted)
+// =============================================================================
+
+// Props leave the furniture this long after the start, and return this long before the end.
+const SWAP_SEC = 0.6
+const GLASS_SWAP_SEC = 0.8
+const SECOND_SWAP_SEC = 1.2
+// Walk-away uses skip the last frame, so every action is finished slightly early.
+const END_PAD = 0.12
+// Time to fit the legs to the furniture when they come in from the plain sitting pose.
+const LEG_EASE_SEC = 0.35
+
+const UPRIGHT_MELODY = [-0.42, -0.58, -0.5, -0.74, -0.62, -0.34, -0.46, -0.9, -0.8, -0.66, -0.54, -0.28]
+const UPRIGHT_CHORDS = [0.55, 0.78, 0.46, 0.9, 0.62, 0.36]
+const GRAND_MELODY = [-0.52, -0.66, -0.8, -0.96, -1.12, -1.2, -1.02, -0.84, -0.7, -0.58]
+const GRAND_CHORDS = [0.56, 0.34, 0.1, 0.24, 0.44, 0.72, 0.4, 0.18]
+
+// Brush tip x, y, z, then lean, turn and nod.
+const PAINT_LOOP = 4.6
+const PAINT: Keys = [
+  [0, 0.3, 1.36, 0.8, 0.33, -0.35, 0.34],
+  [0.4, 0.35, 1.35, 0.84, 0.33, -0.35, 0.34],
+  [0.9, -0.55, 2.0, 0.15, 0.3, -0.28, 0.06],
+  [1.3, -0.15, 1.95, 0.155, 0.4, -0.55, 0.06],
+  [1.65, -0.5, 1.82, 0.165, 0.24, -0.28, 0.1],
+  [2.05, -0.12, 1.74, 0.17, 0.34, -0.5, 0.14],
+  [2.4, -0.55, 1.66, 0.18, 0.14, -0.22, 0.16],
+  [2.65, -0.3, 1.9, 0.24, 0.3, -0.36, 0.08],
+  [2.8, -0.3, 1.9, 0.155, 0.32, -0.42, 0.08],
+  [2.95, -0.3, 1.9, 0.24, 0.3, -0.36, 0.08],
+  [3.1, -0.3, 1.9, 0.155, 0.32, -0.42, 0.08],
+  [3.6, -0.38, 1.7, 0.5, -0.06, -0.08, -0.02],
+  [4.2, -0.4, 1.68, 0.52, -0.08, -0.06, -0.02],
+  [PAINT_LOOP, 0.3, 1.36, 0.8, 0.33, -0.35, 0.34],
+]
+
+// Fretting hand along the neck, in body space.
+const FRETS = [-0.66, -0.8, -0.58, -0.72, -0.54, -0.62, -0.5, -0.84]
+
+const STICK_X = [0, 0.24, 0.24, -0.22, 0, -0.24, 0.2, -0.1]
+const STICK_Z = [0.22, 0, -0.2, -0.2, 0.24, 0, 0.18, -0.24]
+const BUTTONS_X = [0.36, 0.5, 0.6, 0.5, 0.36, 0.6]
+const BUTTONS_Z = [0.48, 0.58, 0.46, 0.58, 0.48, 0.46]
+
+// --- Pool ---
+const CUE_BALL_X = -1.34
+const CUE_BALL_Z = 0.08
+// Inner cushion faces, less the ball radius.
+const CUSHION_X = 2.31
+const CUSHION_Z = 1.19
+const SHOT_A = 3.5
+const SHOT_B = 8.4
+const SHOT_SPEED = 5.5
+// Sideways distance of the shot line from the owner at the ball, and how much more at the owner's feet.
+const CUE_OFFSET = 0.44
+const CUE_SPLAY = 0.16
+// The two cues on the rails: direction of the tip and its distance from the pivot, then the butt's.
+type Cue = { readonly key: string; readonly axis: T.Vector3; readonly tip: number; readonly butt: number }
+const CUE_FRONT: Cue = { key: 'cue', axis: new T.Vector3(1, 0, 0), tip: 1.5, butt: 2.26 }
+const CUE_BACK: Cue = { key: 'cueBack', axis: new T.Vector3(-1, 0, 0), tip: 1.55, butt: 1.55 }
+// A cue is far longer than the owner is tall. It shortens to this in the hands to stay clear of walls.
+const CUE_HELD = 3.0
+// Cue tip distance from the ball centre around a strike.
+const CUE_STROKE: Keys = [
+  [-0.35, 0.2],
+  [-0.1, 0.46],
+  [0, 0.11],
+  [0.14, 0.02],
+  [0.9, 0.02],
+]
+const BALLS = ['ball0', 'ball1', 'ball2', 'ball3', 'ball4', 'ball5', 'ball6', 'ball7', 'ball8', 'ball9'] as const
+const RACK_X = [0.68, 0.92, 0.92, 1.16, 1.16, 1.16, 1.4, 1.4, 1.4, 1.4] as const
+const RACK_Z = [0, -0.13, 0.13, -0.26, 0, 0.26, -0.39, -0.13, 0.13, 0.39] as const
+// Travel of each racked ball after the break. Chosen so no two balls ever overlap, also on the way home.
+const SCATTER_X = [0.58, 0.75, 0.12, 1.2, 0.3, 0.33, 1.24, 1.24, 1.88, 1.18] as const
+const SCATTER_Z = [-0.13, -1.21, 0.34, -0.38, 0.27, 0.97, -0.93, 0.38, 0.68, 1.03] as const
+const BREAK_RUN = 1.811
+const SECOND_RUN = 2.39
+const SECOND_X = 2.18
+const SECOND_Z = -0.29
+// Where the back hand takes the cue from, per slot.
+const CUE_GRAB: readonly (readonly [number, number, number])[] = [
+  [-2.2, 1.78, 1.42],
+  [-1.2, 1.78, 1.52],
+  [-1.05, 1.78, -1.52],
+]
+
+// --- Board game: seat frame, x across (+ on the right bone's side), r from the table centre ---
+const PAWNS = ['pawn0', 'pawn1', 'pawn2', 'pawn3'] as const
+const SEAT_PAWN = [0, 1, 3, 2] as const
+const DICE = ['die0', 'die1'] as const
+const DICE_X = [0.1, -0.1] as const
+const DICE_Y = 1.755
+const DICE_Z = [0.1, -0.08] as const
+const PAWN_STEP = 0.42
+const DICE_PICK = 0.55
+const DICE_THROW = 2.0
+const DICE_FLIGHT = 0.9
+const PAWN_FROM = 3.5
+const PAWN_TO = 4.3
+// Across, height, r, then lean, turn, tilt.
+const boardTurn = (from: number, to: number): Keys => [
+  [0, 0.6, 1.85, 1.05, 0.12, 0, 0],
+  [0.55, 0.25, 1.86, 0.52, 0.42, -0.7, 0.05],
+  [0.95, 0.25, 1.86, 0.52, 0.42, -0.7, 0.05],
+  [1.3, 0.42, 2.05, 0.95, 0.15, -0.2, 0],
+  [1.85, 0.42, 2.05, 0.95, 0.15, -0.2, 0],
+  [2.12, 0.3, 1.98, 0.62, 0.34, -0.55, 0],
+  [2.8, 0.42, 1.98, 0.9, 0.2, -0.25, 0],
+  [3.3, from, 2.0, PAWN_STEP, 0.42, -0.8, 0.05],
+  [PAWN_FROM, from, 2.0, PAWN_STEP, 0.42, -0.8, 0.05],
+  [PAWN_TO, to, 2.0, PAWN_STEP, 0.42, -0.8, 0.05],
+  [4.45, to, 2.06, PAWN_STEP, 0.42, -0.8, 0.05],
+  [5.0, 0.6, 1.85, 1.05, 0.12, 0, 0],
+]
+const BOARD_OUT = boardTurn(PAWN_STEP, 0)
+const BOARD_BACK = boardTurn(0, PAWN_STEP)
+
+const GLASSES = ['glass0', 'glass1'] as const
+const GLASS_X = [0.56, 1.06] as const
+
+const TREADS = ['tread0', 'tread1', 'tread2', 'tread3', 'tread4', 'tread5'] as const
+const TREAD_PITCH = 0.48
+const TREAD_MIN = -1.7
+const TREAD_LOOP = TREAD_PITCH * 6
+// Matches the run-down of the owner's gait at the end of a use.
+const GAIT_EASE_SEC = 0.9
+
+// --- Spin bike ---
+const CRANK_X = -0.1
+const CRANK_Y = 1.02
+const CRANK_R = 0.16
+const PEDAL_TREAD = 0.04
+const THIGH = HIP_HEIGHT - seatedKneeY
+// The foot presses with its ball, which sits ahead of the shin axis.
+const BALL_OF_FOOT = 0.17
+const LOWER_LEG = hypot(seatedKneeY, BALL_OF_FOOT)
+const FOOT_ANGLE = atan2(BALL_OF_FOOT, seatedKneeY)
+// Outward shift at the foot that keeps the leg clear of frame and flywheel.
+const FOOT_SPLAY = 0.12
+
+const DUMBBELL_TWIST: Keys = [
+  [0, 0],
+  [SWAP_SEC, 1.25],
+  [SECOND_SWAP_SEC, -1.25],
+  [1.8, 0],
+]
+
+// Radius of the clay at a given height.
+function clayRadius(y: number): number {
+  if (y < 1.53) return 0.2 + ((y - 1.35) / 0.18) * 0.08
+  if (y < 1.77) return 0.28 - ((y - 1.53) / 0.24) * 0.12
+  return 0.16 + ((y - 1.77) / 0.16) * 0.04
+}
+
+// =============================================================================
+// Props: each kit is centred on the pivot of the part it stands in for
+// =============================================================================
+
+const oak = 0xe89f50
+const beech = 0xf2b563
+const walnut = 0x753522
+const ebony = 0x1c2b3d
+const chrome = 0xd8e2e8
+const ivory = 0xfffef4
+const emerald = 0x009878
+const red = 0xe63327
+const royal = 0x1269ce
+const yellow = 0xffdc52
+const coral = 0xef5943
+const mint = 0x73d6b1
+const sky = 0x389bd8
+
+function paletteKit(): Kit {
+  const k = new Kit()
+  k.cyl(-0.02, 0, 0.02, 0.24, 0.07, oak)
+  k.cyl(-0.12, 0.06, 0.08, 0.06, 0.06, red)
+  k.cyl(0, 0.06, 0.12, 0.06, 0.06, yellow)
+  k.cyl(0.1, 0.06, 0.04, 0.06, 0.06, royal)
+  k.cyl(-0.04, 0.06, -0.08, 0.06, 0.06, emerald)
+  return k
+}
+
+const BRUSH_TILT = 0.18
+// The jar hides the lower part of the handle, so the brush in the hand is longer than what shows.
+function brushKit(): Kit {
+  const k = new Kit()
+  k.cyl(0.0143, 0.0413 - 0.2, 0, 0.04, 0.4, coral, 0.04, BRUSH_TILT)
+  return k
+}
+
+const GUITAR_LEAN = -0.1
+const GUITAR_YAW = -0.26
+function guitarKit(): Kit {
+  const k = new Kit()
+  const brick = (x: number, y: number, z: number, w: number, h: number, d: number, c: number): void =>
+    k.box(x, y - 0.55, z, w, h, d, c, 0, GUITAR_LEAN, GUITAR_YAW)
+  brick(0, 0.26, 0.02, 0.66, 0.58, 0.18, red)
+  brick(-0.14, 0.72, 0, 0.24, 0.34, 0.17, red)
+  brick(0.16, 0.7, 0, 0.2, 0.26, 0.17, red)
+  brick(0.02, 0.4, 0.11, 0.42, 0.36, 0.07, ivory)
+  brick(0, 0.44, 0.15, 0.28, 0.08, 0.07, chrome)
+  brick(0, 0.64, 0.14, 0.26, 0.08, 0.07, ebony)
+  brick(0, 0.9, -0.05, 0.16, 0.8, 0.1, beech)
+  brick(0, 0.9, 0.01, 0.14, 0.78, 0.06, walnut)
+  brick(0.02, 1.67, -0.12, 0.24, 0.28, 0.1, beech)
+  for (let i = 0; i < 3; i++) {
+    k.cyl(-0.12, 1.72 + i * 0.09 - 0.55 - 0.04, -0.12, 0.04, 0.08, chrome, 0.04, HALF_PI)
+  }
+  return k
+}
+
+// Tip along +X.
+function cueKit(): Kit {
+  const k = new Kit()
+  k.cyl(0, -1.5, 0, 0.055, 3.0, beech, 0.04, HALF_PI)
+  k.cyl(-1.86, -0.4, 0, 0.065, 0.8, walnut, 0.055, HALF_PI)
+  return k
+}
+
+// Tip along -X.
+function cueBackKit(): Kit {
+  const k = new Kit()
+  k.cyl(0, -1.55, 0, 0.055, 3.1, beech, 0.04, -HALF_PI)
+  return k
+}
+
+function glassKit(drink: number): Kit {
+  const k = new Kit()
+  k.cyl(0, 0, 0, 0.1, 0.06, chrome)
+  k.cyl(0, 0.06, 0, 0.045, 0.14, chrome)
+  k.cyl(0, 0.2, 0, 0.06, 0.14, drink, 0.13)
+  return k
+}
+
+function dumbbellKit(r: number, c: number): Kit {
+  const k = new Kit()
+  k.cyl(0, -0.24, 0, 0.06, 0.48, chrome, 0.06, 0, HALF_PI)
+  for (const z of [-0.18, 0.18]) k.cyl(0, -0.07, z, r, 0.14, c, r, 0, HALF_PI)
+  return k
+}
+
+type PropSpec = {
+  readonly key: string
+  // Furniture part this stands in for, and its pivot.
+  readonly part: string
+  readonly at: readonly [number, number, number]
+  readonly hang: 'left' | 'right' | 'body' | 'root'
+  // Point of the prop that lies in the hand, in kit units.
+  readonly grip: readonly [number, number, number]
+  readonly kit: () => Kit
+}
+
+const PROPS: readonly PropSpec[] = [
+  { key: 'palette', part: 'palette', at: [0.54, 0.98, 0.56], hang: 'left', grip: [-0.02, -0.12, 0.02], kit: paletteKit },
+  { key: 'brush', part: 'brush', at: [0.7, 1.14, 0.42], hang: 'right', grip: [0.041, -0.106, 0], kit: brushKit },
+  { key: 'guitar', part: 'guitar', at: [0.46, 0.55, 0.36], hang: 'body', grip: [0, 0, 0], kit: guitarKit },
+  { key: 'cue', part: 'cue', at: [-0.1, 1.74, 1.48], hang: 'root', grip: [0, 0, 0], kit: cueKit },
+  { key: 'cueBack', part: 'cueBack', at: [0.36, 1.74, -1.48], hang: 'root', grip: [0, 0, 0], kit: cueBackKit },
+  { key: 'glass0', part: 'glass0', at: [0.56, 1.9, 0.08], hang: 'left', grip: [0, 0.13, 0], kit: () => glassKit(coral) },
+  { key: 'glass1', part: 'glass1', at: [1.06, 1.9, 0.08], hang: 'left', grip: [0, 0.13, 0], kit: () => glassKit(mint) },
+  { key: 'db1', part: 'db1', at: [-0.96, 1.515, -0.34], hang: 'left', grip: [0, 0, 0], kit: () => dumbbellKit(0.135, sky) },
+  { key: 'db2', part: 'db2', at: [-0.48, 1.53, -0.34], hang: 'right', grip: [0, 0, 0], kit: () => dumbbellKit(0.15, coral) },
+]
+
+type Prop = {
+  readonly spec: PropSpec
+  readonly group: T.Group
+  readonly holdPos: T.Vector3
+  readonly holdTurn: T.Quaternion
+}
+
+// =============================================================================
+// Music notes
+// =============================================================================
+
+const NOTE_COUNT = 6
+const NOTE_COLORS = [0xffd24c, 0x67d3ce, 0xff8f7a, 0xa9b8ff, 0xffd24c, 0x8fe39a] as const
+const NOTE_RATE = 0.36
+// Spread of each fresh note around its source.
+const NOTE_SEEDS = [0.1, -0.85, 0.6, -0.4, 0.95, -0.15, 0.45, -0.7, 0.8, -0.55, 0.25] as const
+
+type NotePool = {
+  group: T.Group
+  notes: T.Group[]
+  materials: T.MeshBasicMaterial[]
+  geometries: T.BufferGeometry[]
+}
+
+function createNotePool(): NotePool {
+  const group = new T.Group()
+  group.name = 'owner-use-notes'
+  group.visible = false
+  const head = new T.BoxGeometry(0.2, 0.15, 0.11)
+  const stem = new T.BoxGeometry(0.055, 0.38, 0.07)
+  const flag = new T.BoxGeometry(0.17, 0.07, 0.065)
+  const notes: T.Group[] = []
+  const materials: T.MeshBasicMaterial[] = []
+  for (let i = 0; i < NOTE_COUNT; i++) {
+    const mat = new T.MeshBasicMaterial({ color: NOTE_COLORS[i], transparent: true, opacity: 0, depthWrite: false })
+    materials.push(mat)
+    const note = new T.Group()
+    const add = (geometry: T.BufferGeometry, x: number, y: number, tilt: number): void => {
+      const mesh = new T.Mesh(geometry, mat)
+      mesh.position.set(x, y, 0)
+      mesh.rotation.z = tilt
+      mesh.castShadow = false
+      mesh.receiveShadow = false
+      mesh.raycast = noPick
+      note.add(mesh)
+    }
+    add(head, 0, 0, 0.32)
+    add(stem, 0.08, 0.2, 0)
+    add(flag, 0.16, 0.34, -0.5)
+    note.visible = false
+    group.add(note)
+    notes.push(note)
+  }
+  return { group, notes, materials, geometries: [head, stem, flag] }
+}
+
+// =============================================================================
+// Stage
+// =============================================================================
+
+// Point of a hand relative to its shoulder, as a direction and a distance. x is mirrored on the left.
+type Hold = { readonly right: T.Vector3; readonly left: T.Vector3; readonly length: number }
+
+function holdAt(x: number, y: number, z: number): Hold {
+  const right = new T.Vector3(x, y, z)
+  const length = right.length()
+  right.multiplyScalar(1 / length)
+  return { right, left: new T.Vector3(-right.x, right.y, right.z), length }
+}
+
+// The same grip point as the robot's tools.
+const GRIP_X = 0.046
+const GRIP_Y = -0.655
+const GRIP_Z = 0.231
+const PALM = holdAt(GRIP_X, -0.7, 0.15)
+const GRIP = holdAt(GRIP_X, GRIP_Y, GRIP_Z)
+// Tip of the brush held along the arm.
+const BRUSH_TIP = holdAt(GRIP_X, -1.033, 0.327)
+// How far a shoulder may slide to put a hand exactly on its target.
+const SHRUG = 0.13
+
+const AXIS_X = new T.Vector3(1, 0, 0)
+const AXIS_Y = new T.Vector3(0, 1, 0)
+const AXIS_Z = new T.Vector3(0, 0, 1)
+// Tipped towards the painter.
+const PALETTE_LEVEL = new T.Quaternion().setFromAxisAngle(AXIS_X, -0.3)
+
+type Arm = { readonly bone: T.Bone; readonly side: 1 | -1; readonly rest: T.Vector3 }
+
+type Action = {
+  // `edge` is the time to the nearer end, `w` the overall ease in and out.
+  readonly pose: (t: number, d: number, edge: number, w: number, frame: UseFrame) => void
+  // Seated legs that have to fit the furniture all the way through.
+  readonly legs?: (t: number, d: number) => void
+}
+
+export function createOwnerUseStage(propMaterial: T.Material): OwnerUseStage {
+  let bones: UseBones | null = null
+  let left: Arm
+  let right: Arm
+  let props: Record<string, Prop> = {}
+  let notes: NotePool | null = null
+  let watering: RobotMotionController | null = null
+  let disposed = false
+
+  let play: FurniturePlay | null = null
+  let useId = ''
+  let slotIndex = 0
+  let place: UseSlot = SPECS.hmUprightPiano.slots[0]
+  let yawCos = 1
+  let yawSin = 0
+  // When the legs start to leave the plain sitting pose. Unset until the first frame.
+  let legsFrom = NaN
+  // Belt offset the treadmill comes to rest on, set once the run-down begins.
+  let beltRest = -1
+  // Which side of the owner the shot line runs on, and the distance to the ball.
+  let shotSide = 1
+  let shotRange = 1
+
+  // Scratch objects shared by every frame.
+  const v1 = new T.Vector3()
+  const v2 = new T.Vector3()
+  const v3 = new T.Vector3()
+  const dir = new T.Vector3()
+  const q1 = new T.Quaternion()
+  const q2 = new T.Quaternion()
+  const cueUp = new T.Quaternion()
+  const cueAim = new T.Quaternion()
+  const legBase = [new T.Quaternion(), new T.Quaternion(), new T.Quaternion(), new T.Quaternion()]
+  const euler = new T.Euler()
+  const out: number[] = [0, 0, 0, 0, 0, 0]
+  const partPose: Required<PartPose> = { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, scale: 1 }
+  const wateringState: RobotMotionState = {
+    action: 'water', height: 'mid', tool: 'wateringCan', particle: 'water', progress: 0, elapsed: 0,
+  }
+
+  // --- Furniture parts ---
+
+  function move(name: string, x: number, y: number, z: number, rx = 0, ry = 0, rz = 0, scale = 1): void {
+    partPose.x = x
+    partPose.y = y
+    partPose.z = z
+    partPose.rx = rx
+    partPose.ry = ry
+    partPose.rz = rz
+    partPose.scale = scale
+    play!.movePart(name, partPose)
+  }
+
+  // --- Coordinates: furniture-local <-> actor space (unscaled, inside the root's 0.90) ---
+
+  function toActor(x: number, y: number, z: number, into: T.Vector3): T.Vector3 {
+    const dx = (x - place.x) * INV
+    const dz = (z - place.z) * INV
+    return into.set(dx * yawCos - dz * yawSin, (y - place.y) * INV, dx * yawSin + dz * yawCos)
+  }
+
+  // Grip of a hand in furniture coordinates, for things that travel in it.
+  function handPoint(arm: Arm, into: T.Vector3): void {
+    into.set(arm.side * GRIP_X, GRIP_Y, GRIP_Z)
+      .applyQuaternion(arm.bone.quaternion)
+      .add(arm.bone.position)
+      .applyQuaternion(bones!.body.quaternion)
+      .add(bones!.hips.position)
+      .multiplyScalar(OWNER_SCALE)
+    const { x, y, z } = into
+    into.set(place.x + x * yawCos + z * yawSin, place.y + y, place.z - x * yawSin + z * yawCos)
+  }
+
+  // --- Joints ---
+
+  function bend(w: number, lean: number, turn = 0, tilt = 0): void {
+    const r = bones!.body.rotation
+    r.set(r.x + lean * w, r.y + (turn - r.y) * w, r.z + tilt * w)
+  }
+
+  function look(w: number, nod: number, turn = 0, tilt = 0): void {
+    const r = bones!.head.rotation
+    r.set(r.x + nod * w, r.y + (turn - r.y) * w, r.z + tilt * w)
+  }
+
+  // Points an arm at a spot in body space. The arm has no elbow, so the shoulder slides to make up the rest.
+  function reachBody(arm: Arm, target: T.Vector3, w: number, hold = PALM): void {
+    if (w <= 0) return
+    dir.copy(target).sub(arm.rest)
+    const far = dir.length()
+    if (far < 1e-4) return
+    dir.multiplyScalar(1 / far)
+    q1.setFromUnitVectors(arm.side > 0 ? hold.right : hold.left, dir)
+    arm.bone.quaternion.slerp(q1, w)
+    dir.multiplyScalar(clamp(far - hold.length, -SHRUG, SHRUG)).add(arm.rest)
+    arm.bone.position.lerp(dir, w)
+  }
+
+  // The same for a spot in actor space. Pose the body first. Overwrites `target`.
+  function reachActor(arm: Arm, target: T.Vector3, w: number, hold = PALM): void {
+    target.sub(bones!.hips.position).applyQuaternion(q2.copy(bones!.body.quaternion).invert())
+    reachBody(arm, target, w, hold)
+  }
+
+  // The same for a spot on the furniture.
+  function reach(arm: Arm, x: number, y: number, z: number, w: number, hold = PALM): void {
+    if (w > 0) reachActor(arm, toActor(x, y, z, v1), w, hold)
+  }
+
+  // Lifts a straight arm forward and up, with the shoulder back in place.
+  function raise(arm: Arm, lift: number, spread: number, w: number): void {
+    if (w <= 0) return
+    q1.setFromEuler(euler.set(-lift, 0, arm.side * spread, 'XYZ'))
+    arm.bone.quaternion.slerp(q1, w)
+    arm.bone.position.lerp(arm.rest, w)
+  }
+
+  // --- Props ---
+
+  function armOf(prop: Prop): Arm | null {
+    return prop.spec.hang === 'left' ? left : prop.spec.hang === 'right' ? right : null
+  }
+
+  // Keeps a hand-held prop at a given orientation in actor space. Call after posing the arm.
+  function holdLevel(prop: Prop, turn: T.Quaternion): void {
+    prop.holdTurn
+      .copy(bones!.body.quaternion)
+      .multiply(armOf(prop)!.bone.quaternion)
+      .invert()
+      .multiply(turn)
+  }
+
+  // Swaps the furniture part for the prop. `k` carries it from its place on the furniture into the hold.
+  function carry(prop: Prop, taken: boolean, k: number): void {
+    const { group, spec, holdPos, holdTurn } = prop
+    if (group.visible !== taken) {
+      group.visible = taken
+      move(spec.part, 0, 0, 0, 0, 0, 0, taken ? 0 : 1)
+    }
+    if (!taken) return
+    const arm = armOf(prop)
+    if (arm) {
+      holdPos.set(spec.grip[0], spec.grip[1], spec.grip[2]).multiplyScalar(-INV).applyQuaternion(holdTurn)
+      holdPos.x += arm.side * GRIP_X
+      holdPos.y += GRIP_Y
+      holdPos.z += GRIP_Z
+    }
+    // Where the part rests, seen from the bone the prop hangs on.
+    toActor(spec.at[0], spec.at[1], spec.at[2], v2)
+    q1.setFromAxisAngle(AXIS_Y, -place.yaw)
+    if (spec.hang !== 'root') {
+      q2.copy(bones!.body.quaternion).invert()
+      v2.sub(bones!.hips.position).applyQuaternion(q2)
+      q1.premultiply(q2)
+    }
+    if (arm) {
+      q2.copy(arm.bone.quaternion).invert()
+      v2.sub(arm.bone.position).applyQuaternion(q2)
+      q1.premultiply(q2)
+    }
+    group.position.copy(v2).lerp(holdPos, k)
+    group.quaternion.copy(q1).slerp(holdTurn, k)
+  }
+
+  function hideNotes(): void {
+    if (!notes || !notes.group.visible) return
+    notes.group.visible = false
+    for (let i = 0; i < notes.notes.length; i++) notes.notes[i].visible = false
+  }
+
+  // Notes rise from an actor-space source, scattered by `spread` across x.
+  function playNotes(t: number, d: number, x: number, y: number, z: number, spread: number): void {
+    const { group, notes: glyphs, materials } = notes!
+    const env = bump(t, 0.7, 1.5, d - 1.1, d - 0.2)
+    if (env <= 0) {
+      hideNotes()
+      return
+    }
+    group.visible = true
+    for (let i = 0; i < NOTE_COUNT; i++) {
+      const age = t * NOTE_RATE + i / NOTE_COUNT
+      const life = floor(age)
+      const u = age - life
+      const alpha = bump(u, 0, 0.16, 0.62, 1) * env * 0.95
+      const note = glyphs[i]
+      note.visible = alpha > 0.01
+      if (!note.visible) continue
+      materials[i].opacity = alpha
+      const seed = NOTE_SEEDS[(i * 3 + life * 5) % NOTE_SEEDS.length]
+      note.position.set(
+        x + seed * spread + 0.12 * sin(u * TAU + i),
+        y + u * 1.25,
+        z + 0.1 * cos(u * 5 + i * 1.7),
+      )
+      note.rotation.set(0, seed * 1.2 + 0.7 * sin(u * 4 + i), 0.16 * sin(u * TAU + i * 2))
+      note.scale.setScalar(0.62 + 0.42 * ramp(u, 0, 0.4))
+    }
+  }
+
+  // --- Music & art ---
+
+  // One hand on a keyboard. `beat` advances one key per unit.
+  function pressKeys(arm: Arm, seq: readonly number[], beat: number, y: number, z: number, w: number): void {
+    reach(arm, hop(seq, beat), y + 0.12 * hopLift(beat), z, w)
+  }
+
+  const uprightPiano: Action = {
+    pose(t, d, _edge, w) {
+      // Lively tune: the melody runs at twice the chords, the head keeps time.
+      const beat = t * 3.4
+      const sway = sin(t * 1.7)
+      const bob = 0.5 + 0.5 * cos(beat * PI)
+      bend(w, 0.2 + 0.03 * bob, 0.05 * sway, 0.05 * sway)
+      look(w, 0.1 + 0.09 * bob, 0.16 * sin(t * 0.9), -0.09 * sway)
+      pressKeys(right, UPRIGHT_MELODY, beat, 1.7, 0.12, w)
+      pressKeys(left, UPRIGHT_CHORDS, beat / 2, 1.7, 0.12, w)
+      bones!.shinL.rotation.x += 0.16 * max(0, cos(beat * PI)) * w
+      bones!.shinR.rotation.x -= 0.1 * (0.5 + 0.5 * sin(t * 2.1)) * w
+      toActor(0, 2.35, 0, v3)
+      playNotes(t, d, v3.x, v3.y, v3.z, 1.1)
+    },
+  }
+
+  const grandPiano: Action = {
+    pose(t, d, _edge, w) {
+      // Long phrases: runs swell towards the keys, then both hands float up and drop.
+      const len = d / max(2, round(d / 5))
+      const u = t % len
+      const close = bump(u, len - 1.25, len - 0.75, len - 0.5, len - 0.05)
+      const swell = sin((u / len) * PI)
+      const beat = t * 2.8
+      const sway = sin(t * 1.15)
+      bend(w, 0.17 + 0.09 * swell - 0.2 * close, 0.09 * sway, 0.08 * sway)
+      look(w, 0.06 + 0.14 * swell - 0.34 * close, 0.12 * sway, 0.1 * sin(t * 1.15 + 0.8))
+      const y = 1.68 + 0.42 * close
+      pressKeys(right, GRAND_MELODY, beat, y, 0.9, w)
+      pressKeys(left, GRAND_CHORDS, beat * 0.5, y, 0.9, w)
+      bones!.shinR.rotation.x -= 0.22 * swell * w
+      toActor(0.4, 2.1, 0.1, v3)
+      playNotes(t, d, v3.x, v3.y, v3.z, 1.2)
+    },
+  }
+
+  const easel: Action = {
+    pose(t, d, edge, w) {
+      // Dip, three broad strokes, two dabs, then lean back and judge it.
+      const fetch = 1 - ramp(edge, 0.65, 1.25)
+      const loops = max(1, round((d - 2.6) / PAINT_LOOP))
+      const share = clamp((t - 1.3) / (d - 2.6), 0, 1) * loops
+      const u = share - floor(share)
+      sample(PAINT, u * PAINT_LOOP, out)
+      const lean = out[3]
+      const turn = out[4]
+      const nod = out[5]
+      const muse = bump(u, 0.76, 0.82, 0.92, 0.98)
+      bend(w, lean + (0.42 - lean) * fetch, turn + (0.3 - turn) * fetch, -0.05 * fetch)
+      look(w, nod + (0.3 - nod) * fetch, -turn * 0.55 * (1 - fetch) + 0.25 * fetch, 0.2 * muse)
+
+      const taken = edge >= SWAP_SEC
+      const k = ramp(edge, SWAP_SEC, SWAP_SEC + 0.55)
+      const near = ramp(edge, 0.05, 0.55)
+      reach(left, 0.56 - 0.16 * k, 1.05 + 0.1 * k, 0.6 + 0.24 * k, near, GRIP)
+      reach(right, 0.1, 1.25, 0.7, near, GRIP)
+      reach(right, out[0], out[1], out[2], ramp(edge, 0.7, 1.3), BRUSH_TIP)
+      holdLevel(props.palette, PALETTE_LEVEL)
+      carry(props.palette, taken, k)
+      carry(props.brush, taken, k)
+    },
+  }
+
+  const guitar: Action = {
+    pose(t, d, edge, w) {
+      // Turn back to the stand for it, play with a nod on every beat, and lean back for a solo.
+      const fetch = bump(edge, 0, 0.55, 0.65, 1.3)
+      const on = ramp(edge, 0.9, 1.5)
+      const beat = t * 1.9 * TAU
+      const sway = sin(t * 1.9 * HALF_PI)
+      const solo = bump(t, d * 0.52, d * 0.56, d * 0.74, d * 0.79)
+      bend(w, 0.05 * fetch - (0.02 + 0.12 * solo) * on, 1.2 * fetch + 0.13 * sway * on, 0.05 * sway * on)
+      look(
+        w,
+        (0.08 + 0.14 * cos(beat) - 0.22 * solo) * on,
+        0.45 * fetch - 0.2 * on,
+        0.08 * sway * on,
+      )
+      reach(right, 0.46, 1.45, 0.3, ramp(edge, 0.05, 0.55), GRIP)
+      const strum = cos(beat) * (1 - solo) + cos(beat * 2) * solo
+      reachBody(right, v3.set(0.5 + 0.03 * strum, 0.6 + 0.09 * strum, 0.76), on)
+      const fret = hop(FRETS, t * 1.1) + 0.06 * solo * sin(t * 9)
+      reachBody(left, v3.set(fret, 0.44 + (0.28 - fret) * 0.12, 0.56 + (0.28 - fret) * 0.1), on)
+      carry(props.guitar, edge >= SWAP_SEC, ramp(edge, SWAP_SEC, SWAP_SEC + 0.6))
+      playNotes(t, d, -0.2, 1.75, 0.9, 0.7)
+    },
+  }
+
+  const pottery: Action = {
+    pose(t, d, _edge, w) {
+      // Two slow pulls from the base to the lip, each followed by a look at the shape.
+      const len = d / 2
+      const u = (t % len) / len
+      const pull = ramp(u, 0.14, 0.66) * (1 - ramp(u, 0.78, 0.98))
+      const pause = bump(u, 0.66, 0.74, 0.8, 0.9)
+      const angle = spin(t, d, 1.6) * max(1, round(d * 1.05)) * TAU
+      const y = 1.52 + 0.36 * pull
+      const gap = clayRadius(y) + 0.1 + 0.1 * pause
+      const wobble = 0.008 * sin(angle) * w
+      bend(w, 0.56 - 0.12 * pause, 0.02 * sin(t * 1.1), 0.05 * pause)
+      look(w, 0.14 - 0.08 * pull, 0.05 * sin(t * 0.8), 0.18 * pause)
+      reach(right, -0.18 - gap + wobble, y, -0.09, w)
+      reach(left, -0.18 + gap + wobble, y, -0.09, w)
+      const grown = 0.07 * bump(t, 0.8, d * 0.62, d - 1.7, d - 0.2)
+      move('wheel', 0, 0, 0, 0, angle)
+      move('clay', wobble, 0, wobble, 0, angle, 0, 1 + grown)
+    },
+  }
+
+  // --- Media & games ---
+
+  const arcade: Action = {
+    pose(t, d, _edge, w) {
+      // Rounds of about five seconds, each ending with both fists in the air.
+      const len = (d - 0.5) / max(1, round(d / 5))
+      const u = t < d - 0.5 ? t % len : len
+      const win = bump(u, len - 1.35, len - 1.05, len - 0.45, len - 0.05)
+      const on = w * (1 - win)
+      const beat = t * 3.1
+      const rx = hop(STICK_X, beat) * on
+      const rz = hop(STICK_Z, beat * 0.9) * on
+      bend(w, 0.18 - 0.2 * win, 0.05 * rz, -0.12 * rz + 0.012 * sin(t * 7.3) * (1 - win))
+      look(w, 0.12 - 0.32 * win, 0, 0.35 * rz + 0.1 * sin(t * 11) * win)
+
+      move('stick', 0, 0, 0, rx, 0, rz)
+      // The joystick lies on the right bone's side, the free buttons on the left bone's.
+      reach(right, -0.48 - 0.22 * sin(rz), 1.84, 0.54 + 0.22 * sin(rx), on)
+      const tap = t * 5.2
+      reach(
+        left,
+        hop(BUTTONS_X, tap / 2),
+        1.8 + 0.07 * (0.5 + 0.5 * cos(tap * TAU)),
+        hop(BUTTONS_Z, tap / 2) + 0.03,
+        on,
+      )
+      const pump = 0.16 * sin(u * 13)
+      raise(right, 2.6 + pump, 0.24, w * win)
+      raise(left, 2.6 + pump, 0.24, w * win)
+
+      const glow = bump(t, 0, 0.5, d - 0.8, d - 0.15)
+      const flicker = 0.1 * sin(t * 9.7) + 0.08 * sin(t * 23) + 0.35 * win * sin(t * 19)
+      play!.pulseLamp(1 + glow * flicker, 0.6 * glow)
+    },
+  }
+
+  // Shot line in world units about the owner: q is the distance from the ball back along it.
+  function lineX(q: number): number {
+    return -shotSide * (CUE_OFFSET + (CUE_SPLAY * q) / shotRange)
+  }
+
+  function lineY(q: number): number {
+    return 1.69 + 0.06 * q
+  }
+
+  const pool: Action = {
+    pose(t, d, edge, w) {
+      // The third spot mirrors the stance, so the owner still fits the cell beside the ball.
+      shotSide = slotIndex === 2 ? -1 : 1
+      shotRange = slotIndex === 0 ? CUE_BALL_X - place.x : abs(place.z - CUE_BALL_Z)
+      const back = shotSide > 0 ? left : right
+      const bridge = shotSide > 0 ? right : left
+      const aim = bump(t, 1.2, 1.9, SHOT_A + 0.6, SHOT_A + 1.3) + bump(t, 6.2, 6.9, SHOT_B + 0.6, SHOT_B + 1.3)
+      const since = t - (t < 5.2 ? SHOT_A : SHOT_B)
+      let draw = 0.2
+      if (since > -0.35) {
+        sample(CUE_STROKE, since, out)
+        draw = out[0]
+      } else if (since > -1.55) {
+        draw = 0.2 + 0.08 * (1 - cos(((since + 0.35) * TAU) / 0.6))
+      }
+      const fetch = bump(edge, 0, 0.55, 0.65, 1.2)
+      const watch = 1 - aim
+      const cheer = bump(t, 11, 11.3, 11.7, 12.1)
+      bend(
+        w,
+        0.08 * aim + 0.3 * fetch + 0.04 * watch,
+        -shotSide * (1.3 * aim + (slotIndex === 0 ? 0.7 : 0.1) * fetch),
+        shotSide * 0.1 * aim,
+      )
+      look(
+        w,
+        0.06 * aim + 0.16 * watch - 0.1 * cheer,
+        shotSide * 1.1 * aim + 0.22 * sin(t * 1.3) * watch,
+        shotSide * 0.12 * aim,
+      )
+
+      // The cue rests upright beside the owner or lies on the shot line.
+      const shape = slotIndex === 2 ? CUE_BACK : CUE_FRONT
+      const cue = props[shape.key]
+      const held = CUE_HELD / (shape.tip + shape.butt)
+      dir.set((shotSide * CUE_SPLAY) / shotRange, -0.06, 1).normalize()
+      cueAim.setFromUnitVectors(shape.axis, dir)
+      v2.set(lineX(draw), lineY(draw), shotRange - draw).addScaledVector(dir, -shape.tip * held)
+      dir.set(-shotSide * 0.04, 1, -0.06).normalize()
+      cueUp.setFromUnitVectors(shape.axis, dir)
+      v3.set(-shotSide * 0.72, 0.03, 0.52).addScaledVector(dir, shape.butt * held)
+      cue.holdPos.copy(v3).lerp(v2, aim).multiplyScalar(INV)
+      cue.holdTurn.copy(cueUp).slerp(cueAim, aim)
+
+      const k = ramp(edge, SWAP_SEC, SWAP_SEC + 0.6)
+      const grab = CUE_GRAB[slotIndex]
+      const hold = shotRange + draw
+      v2.set(-shotSide * 0.72, 1.3, 0.5)
+      v3.set(lineX(hold), lineY(hold), -draw)
+      v2.lerp(v3, aim).multiplyScalar(INV)
+      reachActor(back, toActor(grab[0], grab[1], grab[2], v1).lerp(v2, k), ramp(edge, 0.05, 0.55), GRIP)
+      const rest = shotRange - 0.7
+      v1.set(lineX(rest), lineY(rest) - 0.05, 0.7).multiplyScalar(INV)
+      reachActor(bridge, v1, aim * w, GRIP)
+      raise(bridge, 2.5, 0.2, cheer * w)
+
+      const taken = edge >= SWAP_SEC
+      carry(cue, taken, k)
+      if (taken) cue.group.scale.set(INV * (1 + (held - 1) * k), INV, INV)
+      rollBalls(t, d)
+    },
+  }
+
+  function rollBalls(t: number, d: number): void {
+    if (t < SHOT_A) return
+    const home = 1 - ramp(t, d - 1.5, d - 0.1)
+    const span = hypot(CUE_SPLAY, shotRange)
+    const across = (shotSide * CUE_SPLAY) / span
+    const ahead = shotRange / span
+    const dx = across * yawCos + ahead * yawSin
+    const dz = -across * yawSin + ahead * yawCos
+
+    if (slotIndex !== 0) {
+      // Bank shots over the short side: down and back to the spot, then a harder one that runs on.
+      const run = (CUSHION_Z - CUE_BALL_Z * sign(dz)) / abs(dz)
+      let far = 0
+      if (t < SHOT_B) {
+        far = run * 2 * rollOut((t - SHOT_A) / 2.7)
+        if (far > run) far = run * 2 - far
+      } else {
+        far = (run + 2) * rollOut((t - SHOT_B) / 3.2)
+      }
+      move('cueBall', dx * far * home, 0, (bounce(CUE_BALL_Z + dz * far, CUSHION_Z) - CUE_BALL_Z) * home)
+      return
+    }
+
+    // Straight at the rack: the break draws back to the spot, the second shot stuns behind the front ball.
+    const breakAt = SHOT_A + BREAK_RUN / SHOT_SPEED
+    const secondAt = SHOT_B + SECOND_RUN / SHOT_SPEED
+    let far = 0
+    if (t < breakAt) far = (t - SHOT_A) * SHOT_SPEED
+    else if (t < SHOT_B) far = BREAK_RUN * (1 - ramp(t, breakAt, breakAt + 2.3))
+    else if (t < secondAt) far = (t - SHOT_B) * SHOT_SPEED
+    else far = SECOND_RUN + 0.12 * rollOut((t - secondAt) / 1.9)
+    move('cueBall', dx * far * home, 0, dz * far * home)
+    if (t < breakAt) return
+    const scatter = rollOut((t - breakAt) / 1.9)
+    const second = rollOut((t - secondAt) / 1.9)
+    for (let i = 0; i < BALLS.length; i++) {
+      let x = bounce(RACK_X[i] + SCATTER_X[i] * scatter, CUSHION_X)
+      let z = bounce(RACK_Z[i] + SCATTER_Z[i] * scatter, CUSHION_Z)
+      if (i === 0) {
+        x = bounce(x + SECOND_X * second, CUSHION_X)
+        z = bounce(z + SECOND_Z * second, CUSHION_Z)
+      }
+      move(BALLS[i], (x - RACK_X[i]) * home, 0, (z - RACK_Z[i]) * home)
+    }
+  }
+
+  // Seat frame to furniture coordinates: the seat looks along (yawSin, yawCos).
+  function seatX(across: number, r: number): number {
+    return across * yawCos - r * yawSin
+  }
+
+  function seatZ(across: number, r: number): number {
+    return -across * yawSin - r * yawCos
+  }
+
+  const boardGame: Action = {
+    pose(t, d, _edge, w) {
+      // Two turns: roll, move the pawn out; roll again, move it home. Chin in hand between them.
+      const secondFrom = d / 2 + 0.5
+      const second = t >= secondFrom - 0.3
+      const u = second ? t - secondFrom : t - 0.3
+      sample(second ? BOARD_BACK : BOARD_OUT, u, out)
+      const across = out[0]
+      const r = out[2]
+      const lean = out[3]
+      const turn = out[4]
+      const think = bump(t, 5.3, 5.9, secondFrom - 0.5, secondFrom)
+      const shake = 0.05 * bump(u, 1.2, 1.35, 1.8, 1.95) * sin(u * 34)
+      const step = ramp(u, PAWN_FROM, PAWN_TO)
+      const lift = 0.25 * sin(PI * step)
+      bend(w, lean + 0.06 * think, turn + 0.12 * think, out[5] + 0.05 * think)
+      look(
+        w,
+        0.2 + 0.08 * sin(t * 1.3) * think,
+        -turn * 0.55 + (0.15 * sin(t * 1.1) + 0.1) * think,
+        -0.22 * think,
+      )
+      reach(right, seatX(across, r), out[1] + lift + shake, seatZ(across, r), w)
+      reachBody(right, v3.set(0.2, 1.12, 0.61), think * w)
+      const rim = 1.05 + 0.5 * lean
+      reach(left, seatX(-0.6, rim), 1.85, seatZ(-0.6, rim), w)
+
+      const gone = -PAWN_STEP * (second ? 1 - step : step)
+      move(PAWNS[SEAT_PAWN[slotIndex]], gone * yawCos, lift, -gone * yawSin)
+      rollDice(u)
+    },
+  }
+
+  function rollDice(u: number): void {
+    const loose = u > DICE_PICK && u < DICE_THROW + DICE_FLIGHT
+    if (loose) handPoint(right, v3)
+    const flight = clamp((u - DICE_THROW) / DICE_FLIGHT, 0, 1)
+    const pick = ramp(u, DICE_PICK, DICE_PICK + 0.4)
+    for (let i = 0; i < DICE.length; i++) {
+      if (!loose) {
+        move(DICE[i], 0, 0, 0)
+        continue
+      }
+      // Offset from the resting spot to a place on top of the hand, side by side.
+      const apart = i === 0 ? 0.085 : -0.085
+      const hx = v3.x + apart * yawCos - DICE_X[i]
+      const hy = v3.y + 0.13 - DICE_Y
+      const hz = v3.z - apart * yawSin - DICE_Z[i]
+      if (flight <= 0) {
+        move(DICE[i], hx * pick, hy * pick + 0.2 * sin(PI * pick), hz * pick)
+        continue
+      }
+      // Drop, two bounces, then still on the resting spot after whole turns.
+      const share = (1 - flight) * (1 - flight)
+      let rise = 0
+      if (flight < 0.4) rise = hy * (1 - (flight / 0.4) * (flight / 0.4))
+      else if (flight < 0.72) rise = 0.24 * hump((flight - 0.4) / 0.32)
+      else if (flight < 0.92) rise = 0.08 * hump((flight - 0.72) / 0.2)
+      const roll = share * TAU
+      move(DICE[i], hx * share, rise, hz * share, roll * (i === 0 ? 2 : -2), roll, roll * (i === 0 ? 1 : 2))
+    }
+  }
+
+  const projector: Action = {
+    // Legs stretched out along the floor.
+    legs() {
+      bones!.shinL.rotation.x = 0
+      bones!.shinR.rotation.x = 0
+    },
+    pose(t, d, _edge, w) {
+      const first = d * 0.36
+      const last = d * 0.8
+      const clap = bump(t, first - 0.8, first - 0.4, first + 0.6, first + 1)
+        + bump(t, last - 0.8, last - 0.4, last + 0.5, last + 0.9)
+      const joke = d * 0.56
+      const laugh = bump(t, joke - 0.5, joke - 0.2, joke + 0.6, joke + 1)
+      const drift = sin(t * 0.62)
+      bend(w, -0.06 - 0.08 * laugh + 0.05 * clap + 0.025 * laugh * sin(t * 17), 0.04 * drift, 0.03 * drift)
+      look(w, -0.2 - 0.1 * laugh, 0.14 * sin(t * 0.5), 0.07 * drift)
+      // Hands on the thighs, clear of a skirt.
+      reachActor(right, v1.set(0.33, 1.43, 0.47), w)
+      reachActor(left, v1.set(-0.33, 1.43, 0.47), w)
+      const apart = 0.17 + 0.16 * abs(sin(t * 12))
+      reachBody(right, v3.set(apart, 0.62, 0.6), clap * w)
+      reachBody(left, v3.set(-apart, 0.62, 0.6), clap * w)
+      // Idle feet tip outwards by turns.
+      bones!.legL.rotation.z -= 0.06 * (0.5 + 0.5 * sin(t * 1.9)) * w
+      bones!.legR.rotation.z += 0.06 * (0.5 + 0.5 * sin(t * 1.9 + 1.2)) * w
+
+      const show = bump(t, 0, 0.6, d - 0.9, d - 0.1)
+      const cut = sin(t * 1.7)
+      const scene = 0.16 * sign(cut) * Math.pow(abs(cut), 0.2)
+      play!.tintPart('picture', 1 + show * (scene - 0.06 + 0.04 * sin(t * 13)))
+      // Short of the shore on the right, which shares its depth.
+      move('boat', 0.12 * sin(t * 0.9) * show, 0.018 * sin(t * 2.3) * show, 0, 0, 0, 0.035 * sin(t * 1.6) * show)
+    },
+  }
+
+  const miniBar: Action = {
+    // Feet tucked back from the brass rail.
+    legs() {
+      bones!.shinL.rotation.x = HALF_PI + 0.35
+      bones!.shinR.rotation.x = HALF_PI + 0.35
+    },
+    pose(t, d, edge, w) {
+      // Take the glass, raise it to the room, then two sips with a swirl in between.
+      const fetch = bump(edge, 0, 0.7, 0.9, 1.5)
+      const on = ramp(edge, 0.85, 1.4)
+      const toast = bump(t, 1.7, 2.1, 2.5, 2.9)
+      const first = d * 0.36
+      const last = d * 0.68
+      const sip = bump(t, first - 1, first - 0.4, first + 0.4, first + 1)
+        + bump(t, last - 1, last - 0.4, last + 0.6, last + 1.1)
+      const sway = sin(t * 1.25)
+      const far = slotIndex === 0
+      bend(
+        w,
+        (far ? 0.2 : 0.3) * fetch + (0.05 - 0.12 * sip) * (1 - fetch),
+        (far ? 0.38 : 0.2) * fetch + 0.05 * sway * on,
+        (far ? 0.34 : 0) * fetch + 0.035 * sway * on,
+      )
+      look(
+        w,
+        0.14 * fetch + (0.04 - 0.22 * sip) * on,
+        -0.3 * fetch + (0.24 * sin(t * 0.8) * (1 - sip) - 0.16 * sip) * on,
+        0.06 * sway * on,
+      )
+      const glass = props[GLASSES[slotIndex]]
+      reach(left, GLASS_X[slotIndex], 2.03, 0.08, ramp(edge, 0.05, 0.7), GRIP)
+      v3.set(-0.42 + 0.02 * toast + 0.2 * sip, 0.62 + 0.3 * toast + 0.45 * sip, 0.66 + 0.06 * toast + 0.04 * sip)
+      reachBody(left, v3, on, GRIP)
+      reach(right, place.x - 0.58, 2.06, 0.25, w * (1 - 0.6 * fetch))
+      // Level, with a small swirl, and tipped to the mouth for a sip.
+      q2.setFromEuler(euler.set(
+        (-0.62 * sip + 0.05 * sin(t * 2.7)) * on, 0, 0.05 * cos(t * 2.7) * on, 'XYZ',
+      ))
+      holdLevel(glass, q2)
+      carry(glass, edge >= GLASS_SWAP_SEC, ramp(edge, GLASS_SWAP_SEC, GLASS_SWAP_SEC + 0.45))
+    },
+  }
+
+  // --- Fitness & crafts ---
+
+  const treadmill: Action = {
+    pose(t, d, _edge, w, frame) {
+      const { body, left: armL, right: armR } = bones!
+      // The base gait swings the arms by 0.163. Take its phase and pump harder.
+      const swing = clamp(armL.rotation.x / 0.163, -1, 1)
+      const mid = d * 0.55
+      const wipe = bump(t, mid - 0.7, mid - 0.3, mid + 0.4, mid + 0.8)
+      body.rotation.x += (0.12 + 0.03 * abs(swing)) * w
+      body.rotation.y -= 0.1 * swing * w
+      look(w, 0.04 + 0.04 * abs(swing) + 0.06 * sin(t * 0.9), 0.1 * swing, 0.03 * swing)
+      armL.rotation.x += (0.62 * swing - 0.22) * w
+      armR.rotation.x += (-0.62 * swing - 0.22) * w
+      armL.rotation.z -= 0.04 * w
+      armR.rotation.z += 0.04 * w
+      reachBody(right, v3.set(0.3 - 0.06 * sin(t * 10), 1.28, 0.6), wipe * w)
+
+      // The planted foot travels 0.90 of the stride, and the belt with it. Identical bars let it stop on a pitch.
+      const run = frame.distance * OWNER_SCALE
+      const easeFrom = frame.duration - GAIT_EASE_SEC
+      if (t < easeFrom) beltRest = -1
+      else if (beltRest < 0) {
+        const stop = run + TREADMILL_GAIT * GAIT_EASE_SEC * 0.5 * OWNER_SCALE
+        beltRest = round(stop / TREAD_PITCH) * TREAD_PITCH
+      }
+      const belt = beltRest < 0 ? run : run + (beltRest - run) * ramp(t, easeFrom, d)
+      for (let i = 0; i < TREADS.length; i++) {
+        const rest = (i - 3) * TREAD_PITCH
+        const x = ((((rest - belt - TREAD_MIN) % TREAD_LOOP) + TREAD_LOOP) % TREAD_LOOP) + TREAD_MIN
+        move(TREADS[i], x - rest, 0, 0)
+      }
+    },
+  }
+
+  function crankAngle(t: number, d: number): number {
+    return spin(t, d, 1.4) * max(1, round(d * 1.1)) * TAU
+  }
+
+  // Two-bone leg: hip and knee bend in one plane, tipped outwards by the splay.
+  function pushPedal(leg: T.Bone, shin: T.Bone, side: number, x: number, y: number): void {
+    const ahead = (x - place.x) * INV
+    const up = (y + PEDAL_TREAD - place.y) * INV - bones!.hips.position.y
+    const down = hypot(FOOT_SPLAY, up)
+    const far = clamp(hypot(down, ahead), LOWER_LEG - THIGH + 1e-3, LOWER_LEG + THIGH - 1e-3)
+    const aimAt = atan2(ahead, down)
+    const atHip = acos(clamp((THIGH * THIGH + far * far - LOWER_LEG * LOWER_LEG) / (2 * THIGH * far), -1, 1))
+    const atFoot = acos(clamp((LOWER_LEG * LOWER_LEG + far * far - THIGH * THIGH) / (2 * LOWER_LEG * far), -1, 1))
+    const thigh = aimAt + atHip
+    const lower = aimAt - atFoot - FOOT_ANGLE
+    q1.setFromAxisAngle(AXIS_Z, side * atan2(FOOT_SPLAY, -up))
+    q2.setFromAxisAngle(AXIS_X, -thigh)
+    leg.quaternion.multiplyQuaternions(q1, q2)
+    shin.rotation.set(thigh - lower, 0, 0)
+  }
+
+  const spinBike: Action = {
+    legs(t, d) {
+      // Facing +X puts the right bone's leg at -Z, over pedalL.
+      const a = crankAngle(t, d)
+      const x = CRANK_R * sin(a)
+      const y = CRANK_R * cos(a)
+      pushPedal(bones!.legR, bones!.shinR, 1, CRANK_X + x, CRANK_Y + y)
+      pushPedal(bones!.legL, bones!.shinL, -1, CRANK_X - x, CRANK_Y - y)
+    },
+    pose(t, d, _edge, w) {
+      const a = crankAngle(t, d)
+      const x = CRANK_R * sin(a)
+      const y = CRANK_R * (cos(a) - 1)
+      move('crank', 0, 0, 0, 0, 0, -a)
+      move('pedalL', x, y, 0)
+      move('pedalR', -x, -y, 0)
+      move('flywheel', 0, 0, 0, 0, 0, -a * 2)
+      // Sprint, ease off with one arm shaken loose, sprint again.
+      const loose = bump(t, d * 0.46, d * 0.5, d * 0.62, d * 0.68)
+      const rock = sin(a)
+      bend(w, 0.38 + 0.05 * cos(a * 2) * (1 - loose) - 0.07 * loose, 0.04 * rock, (0.06 - 0.03 * loose) * rock)
+      look(w, -0.14 + 0.05 * cos(a * 2) + 0.1 * loose, 0.25 * loose, -0.05 * rock)
+      reach(left, 0.26, 1.82, 0.38, w)
+      reach(right, 0.26, 1.82, -0.38, w * (1 - loose))
+      raise(right, 0.25 + 0.16 * sin(t * 12), 0.3 + 0.08 * cos(t * 12), w * loose)
+    },
+  }
+
+  const dumbbells: Action = {
+    pose(t, d, edge, w) {
+      // Twist back for each weight, lift them in turn, then press both overhead twice.
+      sample(DUMBBELL_TWIST, edge, out)
+      const twist = out[0]
+      const fetch = 1 - ramp(edge, 1.2, 1.8)
+      const from = 2.1
+      const pressFrom = d - 5
+      const reps = max(1, round((pressFrom - from) / 2.3))
+      const swing = sin(clamp((t - from) / (pressFrom - from), 0, 1) * reps * TAU)
+      const curlR = Math.pow(max(0, swing), 0.8)
+      const curlL = Math.pow(max(0, -swing), 0.8)
+      const rack = bump(t, pressFrom, pressFrom + 0.6, d - 2.3, d - 1.8)
+      const press = bump(t, pressFrom + 0.7, pressFrom + 1.2, pressFrom + 1.4, pressFrom + 1.8)
+        + bump(t, pressFrom + 1.85, pressFrom + 2.3, d - 2.6, d - 2.15)
+      bend(w, -0.13 * fetch - 0.05 * (curlL + curlR) - 0.06 * rack, twist, 0.06 * (curlR - curlL))
+      look(w, 0.1 * (curlL + curlR) * (1 - fetch) - 0.12 * press, 0.4 * twist + 0.18 * (curlR - curlL))
+
+      reach(right, -0.48, 1.53, -0.34, bump(edge, 0.05, 0.55, 0.65, SECOND_SWAP_SEC), GRIP)
+      reach(left, -0.96, 1.515, -0.34, bump(edge, 0.6, SECOND_SWAP_SEC - 0.05, 1.25, 1.8), GRIP)
+      const strain = 0.03 * sin(t * 21) * press
+      const work = w * (1 - fetch)
+      raise(right, 1.8 * curlR + 1.45 * rack + 1.3 * press + strain, 0.05 + 0.2 * rack, work)
+      raise(left, 1.8 * curlL + 1.45 * rack + 1.3 * press - strain, 0.05 + 0.2 * rack, work)
+      carry(props.db2, edge >= SWAP_SEC, ramp(edge, SWAP_SEC, SWAP_SEC + 0.5))
+      carry(props.db1, edge >= SECOND_SWAP_SEC, ramp(edge, SECOND_SWAP_SEC, SECOND_SWAP_SEC + 0.5))
+    },
+  }
+
+  const sewing: Action = {
+    pose(t, d, _edge, w) {
+      // Three seams. The cloth feeds in under the needle, then slides back while the owner checks it.
+      const len = d / 3
+      const u = (t % len) / len
+      const stitch = bump(u, 0.12, 0.2, 0.62, 0.68)
+      const check = bump(u, 0.66, 0.74, 0.86, 0.96)
+      const feed = -0.12 * ramp(u, 0.14, 0.66) * (1 - ramp(u, 0.78, 0.98))
+      const jog = 0.012 * sin(t * 6.1) * stitch
+      bend(w, 0.45 + 0.05 * check, 0.35, -0.2 + 0.03 * check)
+      look(w, 0.16 + 0.08 * check, 0.02 + 0.12 * sin(t * 2.4) * check, 0.1 + 0.16 * check)
+      const y = 1.98 + 0.05 * check
+      reach(right, -0.97 + jog, y, 0.12 + feed, w)
+      reach(left, -0.57 + jog, y, 0.12 + feed, w)
+      // The treadle foot works while the needle runs.
+      bones!.shinR.rotation.x -= 0.13 * (0.5 + 0.5 * sin(t * 9)) * stitch * w
+      move('fabric', jog, 0, feed)
+      move('needle', 0, 0.09 * (0.5 - 0.5 * cos(t * TAU * 5)) * stitch, 0)
+    },
+  }
+
+  const succulents: Action = {
+    pose(t, _d, _edge, _w, frame) {
+      // The robot's action brings its own ease, can and droplets.
+      wateringState.elapsed = t
+      wateringState.progress = clamp(t / max(0.1, frame.duration), 0, 1)
+      watering!.pose(wateringState)
+    },
+  }
+
+  const ACTIONS: Readonly<Record<string, Action>> = {
+    hmUprightPiano: uprightPiano,
+    hmGrandPiano: grandPiano,
+    hmArtEasel: easel,
+    hmGuitarAmp: guitar,
+    hmPotteryWheel: pottery,
+    hgRetroArcade: arcade,
+    hgPoolTable: pool,
+    hgBoardGameTable: boardGame,
+    hgProjectorScreen: projector,
+    hgMiniBar: miniBar,
+    hcTreadmill: treadmill,
+    hcSpinBike: spinBike,
+    hcDumbbellRack: dumbbells,
+    hcSewingBench: sewing,
+    hcSucculentStand: succulents,
+  }
+
+  // Legs keep their fit to the end, since a faded exit holds the last frame until the owner is unseen.
+  // They blend in from the sitting pose unless the fade-in was already posed at zero.
+  function fitLegs(fit: (t: number, d: number) => void, t: number, d: number): void {
+    const { legL, legR, shinL, shinR } = bones!
+    if (Number.isNaN(legsFrom)) legsFrom = t > 0 ? t : -LEG_EASE_SEC
+    const k = ramp(t, legsFrom, legsFrom + LEG_EASE_SEC)
+    if (k < 1) {
+      legBase[0].copy(legL.quaternion)
+      legBase[1].copy(legR.quaternion)
+      legBase[2].copy(shinL.quaternion)
+      legBase[3].copy(shinR.quaternion)
+    }
+    fit(t, d)
+    if (k < 1) {
+      legL.quaternion.slerp(legBase[0], 1 - k)
+      legR.quaternion.slerp(legBase[1], 1 - k)
+      shinL.quaternion.slerp(legBase[2], 1 - k)
+      shinR.quaternion.slerp(legBase[3], 1 - k)
+    }
+  }
+
+  // --- Lifecycle ---
+
+  function buildProp(spec: PropSpec, parent: T.Object3D): Prop {
+    const group = spec.kit().build(false)
+    group.name = `owner-use-${spec.key}`
+    group.scale.setScalar(INV)
+    group.visible = false
+    for (const child of group.children) {
+      const mesh = child as T.InstancedMesh
+      mesh.material = propMaterial
+      mesh.castShadow = false
+      mesh.receiveShadow = true
+      mesh.raycast = noPick
+    }
+    parent.add(group)
+    return { spec, group, holdPos: new T.Vector3(), holdTurn: new T.Quaternion() }
+  }
+
+  function detach(): void {
+    for (const key of Object.keys(props)) release(props[key].group)
+    props = {}
+    if (notes) {
+      notes.group.removeFromParent()
+      for (const geometry of notes.geometries) geometry.dispose()
+      for (const material of notes.materials) material.dispose()
+      notes = null
+    }
+    watering?.dispose()
+    watering = null
+    bones = null
+  }
+
+  function attach(next: UseBones): void {
+    if (disposed) return
+    end()
+    detach()
+    bones = next
+    left = { bone: next.left, side: -1, rest: new T.Vector3(-0.65, 0.861, 0) }
+    right = { bone: next.right, side: 1, rest: new T.Vector3(0.65, 0.861, 0) }
+
+    for (const spec of PROPS) props[spec.key] = buildProp(spec, next[spec.hang])
+    // Lies along the arm, as BRUSH_TIP assumes.
+    props.brush.holdTurn.setFromUnitVectors(
+      v1.set(-sin(BRUSH_TILT), cos(BRUSH_TILT), 0),
+      v2.set(0, -0.97, 0.247).normalize(),
+    )
+    // Neck to the left bone's side and slightly up, strings forward. Undoes the slant it has on the stand.
+    props.guitar.holdPos.set(0.28, 0.44, 0.49)
+    props.guitar.holdTurn
+      .setFromEuler(euler.set(0, 0.1, HALF_PI - 0.12, 'YXZ'))
+      .multiply(q1.setFromEuler(euler.set(-GUITAR_LEAN, -GUITAR_YAW, 0, 'XYZ')))
+
+    notes = createNotePool()
+    next.root.add(notes.group)
+
+    // One hidden pose builds the watering can now instead of on first use.
+    const posed = [next.body, next.head, next.left, next.right]
+    const turns = posed.map(bone => bone.quaternion.clone())
+    watering = createRobotMotion(
+      { root: next.root, body: next.body, head: next.head, left: next.left, right: next.right },
+      propMaterial,
+    )
+    wateringState.progress = 0.5
+    wateringState.elapsed = 0
+    watering.pose(wateringState)
+    watering.hide()
+    posed.forEach((bone, i) => bone.quaternion.copy(turns[i]))
+  }
+
+  function begin(id: string, slot: number, nextPlay: FurniturePlay): void {
+    if (disposed) return
+    end()
+    const spec = furnitureUse(id)
+    if (!spec || !spec.slots[slot]) throw new Error(`No use spot ${slot} on furniture ${id}`)
+    play = nextPlay
+    useId = id
+    slotIndex = slot
+    place = spec.slots[slot]
+    yawCos = cos(place.yaw)
+    yawSin = sin(place.yaw)
+    legsFrom = NaN
+    beltRest = -1
+  }
+
+  function settle(amount: number): void {
+    if (!play || !Object.hasOwn(SEATS, useId)) return
+    const seat = SEATS[useId][slotIndex]
+    const a = clamp(amount, 0, 1)
+    move(seat.name, seat.x * a, 0, seat.z * a)
+  }
+
+  function pose(frame: UseFrame): void {
+    if (!play || !bones) return
+    const d = max(1, frame.duration - END_PAD)
+    const t = clamp(frame.elapsed, 0, frame.duration)
+    const edge = max(0, min(t, d - t))
+    const action = ACTIONS[useId]
+    if (action.legs) fitLegs(action.legs, t, d)
+    action.pose(t, d, edge, ramp(edge, 0, 0.7), frame)
+  }
+
+  function end(): void {
+    for (const key of Object.keys(props)) props[key].group.visible = false
+    hideNotes()
+    watering?.hide()
+    play?.reset()
+    play = null
+  }
+
+  function dispose(): void {
+    if (disposed) return
+    end()
+    detach()
+    disposed = true
+  }
+
+  return { attach, begin, settle, pose, end, dispose }
+}

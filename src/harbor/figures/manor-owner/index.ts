@@ -1,11 +1,11 @@
 import * as T from 'three'
-import { brickPlastic } from '../../bricks'
+import { brickPlastic, Kit } from '../../bricks'
 import { createSkinnedFigure } from '../../citizens'
 import { face, mould, type Moulding } from '../parts'
 import { resolveManorOwnerFaceSpec } from './face'
 import { buildManorOwnerHair } from './hair'
 import { buildManorOwnerHeadwear } from './headwear'
-import { buildManorOwnerOutfit } from './outfit'
+import { buildManorOwnerOutfit, seatedKneeY } from './outfit'
 import {
   isClosedCrownHeadwear,
   resolveExpression,
@@ -13,6 +13,8 @@ import {
   type ManorOwnerBodyType,
 } from './palette'
 import { buildManorOwnerShoes } from './shoes'
+
+export { seatedKneeY }
 
 export type ManorOwner3DAppearance = {
   bodyType: ManorOwnerBodyType
@@ -55,6 +57,29 @@ export function buildManorOwnerParts(
   appearance: ManorOwner3DAppearance,
   expression?: string,
 ): Moulding[] {
+  return assembleParts(appearance, expression)
+}
+
+// The same figure for a sitting pose. Bones 0-5 are unchanged, with the thighs on 4 and 5. The left
+// and right lower legs are on 6 and 7, hinged at seatedKneeY.
+export function buildManorOwnerSeatedParts(
+  appearance: ManorOwner3DAppearance,
+  expression?: string,
+): Moulding[] {
+  const shins = [new Kit(), new Kit()]
+  return [
+    ...assembleParts(appearance, expression, shins),
+    { kit: shins[0], bone: 6 },
+    { kit: shins[1], bone: 7 },
+  ]
+}
+
+function assembleParts(
+  appearance: ManorOwner3DAppearance,
+  expression: string | undefined,
+  shins?: Kit[],
+): Moulding[] {
+  const shin = shins && ((side: number) => shins[side < 0 ? 0 : 1])
   const bodyType = validateBodyType(appearance.bodyType)
   const skin = resolveSkinPalette(appearance.skin)
   const expr = resolveExpression(expression)
@@ -66,8 +91,9 @@ export function buildManorOwnerParts(
       face(figure.head, skin.skin, skin.neck, true)
       buildManorOwnerHair(figure.head, appearance.hair, underClosedHat)
       buildManorOwnerHeadwear(figure.head, appearance.headwear)
-      const legCoverage = buildManorOwnerOutfit(figure, appearance.outfit, skin, bodyType)
-      buildManorOwnerShoes(figure, appearance.shoes, skin, legCoverage)
+      const legCoverage = buildManorOwnerOutfit(figure, appearance.outfit, skin, bodyType, shin)
+      const feet = shin ? { ...figure, leg: shin } : figure
+      buildManorOwnerShoes(feet, appearance.shoes, skin, legCoverage, shin !== undefined)
     },
     faceSpec.female,
     faceSpec.brow,

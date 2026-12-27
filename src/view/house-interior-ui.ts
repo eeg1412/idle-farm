@@ -946,7 +946,6 @@ export function mountHouseInterior(
     currentHouseTurn,
     readInterior(),
     readRobotGender(),
-    opts.instanceId,
     readOwnerAppearance(),
   );
   let lastEntranceReady: boolean | null = null;

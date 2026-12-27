@@ -143,7 +143,8 @@ function shoesM1Oxfords(fig: Figure, _skin: SkinPalette, legCoverage: LegCoverag
 // 7. Tall dark-chocolate leather riding boots (overOutfit: true)
 // Shaft (0.495 × 0.615 at x = s * 0.252) completely envelops manager 0.465 × 0.57 trousers
 // while keeping a clean 0.009 center clearance between left and right boots (zero Z-fighting).
-function shoesM2RidingBoots(fig: Figure, _skin: SkinPalette, _legCoverage: LegCoverage) {
+// Seated, the shaft stands above the knee's underside in front only, clear of the bent thigh.
+function shoesM2RidingBoots(fig: Figure, _skin: SkinPalette, _legCoverage: LegCoverage, seated: boolean) {
   const brown = 0x5f3829
   const brownDark = 0x45261b
   const sole = 0x2d1b15
@@ -153,8 +154,14 @@ function shoesM2RidingBoots(fig: Figure, _skin: SkinPalette, _legCoverage: LegCo
     const l = fig.leg(s)
     const bx = s * 0.252
     boot(l, s, brown, sole)
-    l.box(bx, 0.23, 0, 0.495, 0.45, 0.615, brown)
-    l.box(bx, 0.635, 0, 0.496, 0.06, 0.620, brownDark)
+    if (seated) {
+      l.box(bx, 0.23, 0, 0.495, 0.11, 0.615, brown)
+      l.box(bx, 0.33, 0.1525, 0.495, 0.25, 0.31, brown)
+      l.box(bx, 0.555, 0.1525, 0.498, 0.06, 0.325, brownDark)
+    } else {
+      l.box(bx, 0.23, 0, 0.495, 0.45, 0.615, brown)
+      l.box(bx, 0.635, 0, 0.496, 0.06, 0.620, brownDark)
+    }
     l.flat(bx, 0.29, 0, 0.497, 0.056, 0.624, brownDark)
     l.flat(bx + s * 0.254, 0.285, 0.08, 0.03, 0.072, 0.082, buckle)
   }
@@ -219,7 +226,7 @@ function shoesM5Loafers(fig: Figure, _skin: SkinPalette, legCoverage: LegCoverag
 
 const SHOES_BUILDERS: Record<
   string,
-  (fig: Figure, skin: SkinPalette, legCoverage: LegCoverage) => void
+  (fig: Figure, skin: SkinPalette, legCoverage: LegCoverage, seated: boolean) => void
 > = {
   shoes_f1_mary_janes:      shoesF1MaryJanes,
   shoes_f2_chelsea_boots:   shoesF2ChelseaBoots,
@@ -238,10 +245,11 @@ export function buildManorOwnerShoes(
   shoesId: string,
   skin: SkinPalette,
   legCoverage: LegCoverage,
+  seated = false,
 ) {
   const build = SHOES_BUILDERS[shoesId]
   if (!build) {
     throw new Error(`Unknown manor owner shoes: ${shoesId}`)
   }
-  build(figure, skin, legCoverage)
+  build(figure, skin, legCoverage, seated)
 }

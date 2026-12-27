@@ -3,6 +3,8 @@ import { release, variant } from '../bricks'
 import { bootCenter, bootDepth, type Moulding } from '../figures/parts'
 import {
   buildManorOwnerParts,
+  buildManorOwnerSeatedParts,
+  seatedKneeY,
   type ManorOwner3DAppearance,
 } from '../figures/manor-owner'
 import { defaultManorAppearance } from '../../game/manor-profile.ts'
@@ -14,6 +16,8 @@ import {
   createInteriorBrickMaterial,
   worldToCell,
 } from './materials'
+import type { FurniturePlay } from './furniture'
+import { createOwnerUseStage, furnitureUse, type UseSlot, type UseSpec } from './owner-use'
 import type { RoomLighting } from './room-lamps'
 import {
   createInteriorNavigator,
@@ -30,6 +34,10 @@ export type HouseOwnerOptions = {
   appearance?: ManorOwner3DAppearance
   lighting?: RoomLighting
   seed?: number
+  // Movable parts of a placed piece, or null when it is not mounted.
+  furniturePlay?: (uid: number) => FurniturePlay | null
+  // Movable parts that cast shadows have just left or returned to rest.
+  onFurnitureShadow?: () => void
 }
 
 export type OwnerPeerContext = {
@@ -53,7 +61,7 @@ export type OwnerActorState = {
   readonly moveDz: number
   readonly zone: 'indoor' | 'outdoor'
   readonly cell: { readonly x: number; readonly z: number } | null
-  readonly sleepingBedUid: number | null
+  readonly occupiedFurnitureUid: number | null
   readonly freeForSocial: boolean
   readonly welcomeArrived: boolean
   readonly socialState: OwnerSocialState
@@ -99,11 +107,14 @@ type OwnerState =
   | 'SLEEP_ENTER'
   | 'SLEEP'
   | 'SLEEP_EXIT'
+  | 'USE_ENTER'
+  | 'USE'
+  | 'USE_EXIT'
   | 'SOCIAL_WAIT'
   | 'SOCIAL_CHAT'
   | 'SLIDE_ESCAPE'
 
-type OwnerTargetKind = 'wander' | 'lookWindow' | 'admire' | 'sleep'
+type OwnerTargetKind = 'wander' | 'lookWindow' | 'admire' | 'sleep' | 'use'
 
 type SleepPlan = {
   bedUid: number
@@ -121,6 +132,26 @@ type SleepPlan = {
   sleepRy: number
 }
 
+type UsePlan = {
+  uid: number
+  id: string
+  x: number
+  z: number
+  turn: number
+  spec: UseSpec
+  slotIndex: number
+  slot: UseSlot
+  // The use spot lies on the furniture's own cells.
+  onFurniture: boolean
+  approachCell: { x: number; z: number }
+  approachWx: number
+  approachWz: number
+  approachFaceYaw: number
+  useWx: number
+  useWz: number
+  useYaw: number
+}
+
 type OwnerTarget = {
   key: string
   kind: OwnerTargetKind
@@ -129,12 +160,13 @@ type OwnerTarget = {
   furnitureUid?: number
   furnitureId?: string
   sleepPlan?: SleepPlan
+  usePlan?: UsePlan
 }
 
 type OwnerRig = {
   mesh: T.SkinnedMesh
+  seatedMesh: T.SkinnedMesh
   fadeWarmupMesh: T.SkinnedMesh
-  geometry: T.BufferGeometry
   skeleton: T.Skeleton
   hips: T.Bone
   body: T.Bone
@@ -143,6 +175,8 @@ type OwnerRig = {
   right: T.Bone
   legL: T.Bone
   legR: T.Bone
+  shinL: T.Bone
+  shinR: T.Bone
   phase: number
 }
 
@@ -171,6 +205,14 @@ const WALK_SPEED = 2.35
 const STEP_SPEED = 2.0
 const TURN_RATE = 8.6
 const SLEEP_TRANSITION_SEC = 0.90
+const USE_TRANSITION_SEC = 0.90
+const USE_WALK_SPEED = 1.6
+const USE_TURN_SEC = 0.45
+const USE_GAIT_EASE_SEC = 0.9
+// Redraw once the last prop has left the furniture.
+const USE_SHADOW_DELAY = 1.25
+const USE_FOOT_RADIUS = 0.35
+const USE_ROBOT_CLEARANCE = 1.2
 const SLEEP_HEAD_OFFSET = 2.24
 const SLEEP_Y_OFFSET = 0.36
 const SLIDE_ESCAPE_DURATION = 0.28
@@ -237,7 +279,7 @@ function cloneAppearance(app?: ManorOwner3DAppearance): ManorOwner3DAppearance {
   }
 }
 
-// Local 6-bone vertex-colored LEGO bake matching robot-actor.ts and citizens.ts.
+// Local vertex-colored LEGO bake matching robot-actor.ts and citizens.ts.
 function bake(parts: Moulding[], skinned = false): T.BufferGeometry {
   const xyz: number[] = []
   const normals: number[] = []
@@ -294,6 +336,24 @@ function bake(parts: Moulding[], skinned = false): T.BufferGeometry {
     g.setAttribute('skinWeight', new T.Float32BufferAttribute(weights, 4))
   }
   return g
+}
+
+// Joint offsets of the figure, with the hips and legs straight.
+function restJoints(b: Pick<OwnerRig, 'hips' | 'body' | 'head' | 'left' | 'right' | 'legL' | 'legR' | 'shinL' | 'shinR'>): void {
+  b.hips.position.set(0, HIP_HEIGHT, 0)
+  b.hips.rotation.set(0, 0, 0)
+  b.body.position.set(0, 0, 0)
+  b.head.position.set(0, 1.095, 0)
+  b.left.position.set(-0.65, 0.861, 0)
+  b.right.position.set(0.65, 0.861, 0)
+  b.legL.position.set(-0.25, 0, 0)
+  b.legL.rotation.set(0, 0, 0)
+  b.legR.position.set(0.25, 0, 0)
+  b.legR.rotation.set(0, 0, 0)
+  b.shinL.position.set(0, seatedKneeY - HIP_HEIGHT, 0)
+  b.shinL.rotation.set(0, 0, 0)
+  b.shinR.position.set(0, seatedKneeY - HIP_HEIGHT, 0)
+  b.shinR.rotation.set(0, 0, 0)
 }
 
 function stepLeg(leg: T.Bone, phase: number, walk: number, hipY: number): void {
@@ -468,6 +528,9 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
   const sleepZ = createSleepZPool()
   root.add(sleepZ.group)
 
+  const usePropMat = createInteriorBrickMaterial(layout.width, layout.depth, 0.24, lighting, false)
+  const useStage = createOwnerUseStage(usePropMat)
+
   let indoorShadowOpacity = 0.34
   let outdoorShadowOpacity = 0.34
 
@@ -518,6 +581,20 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
   let sleepDuration = 11.0
   let fadeAlpha = 1
 
+  // Furniture use state.
+  let activeUse: UsePlan | null = null
+  // At the use spot in the use pose. False while entering and once the way back has begun.
+  let useInPlace = false
+  let useTimer = 0
+  let useWalkSec = 0
+  let useDuration = 10.0
+  let useShadowPending = false
+  let useExitResolved = false
+  let useExitX = 0
+  let useExitZ = 0
+  let useExitYaw = 0
+  const useFrame = { elapsed: 0, duration: 0, distance: 0, timeSec: 0 }
+
   // Slide escape state.
   let slideStartX = posX
   let slideStartZ = posZ
@@ -534,7 +611,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     moveDz: number
     zone: 'indoor' | 'outdoor'
     cell: { x: number; z: number } | null
-    sleepingBedUid: number | null
+    occupiedFurnitureUid: number | null
     freeForSocial: boolean
     welcomeArrived: boolean
     socialState: OwnerSocialState
@@ -547,7 +624,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     moveDz: 0,
     zone: 'indoor',
     cell: null,
-    sleepingBedUid: null,
+    occupiedFurnitureUid: null,
     freeForSocial: false,
     welcomeArrived: false,
     socialState: 'none',
@@ -556,39 +633,48 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
   function disposeRig(): void {
     if (!rig) return
     rig.fadeWarmupMesh.removeFromParent()
+    rig.seatedMesh.removeFromParent()
     rig.mesh.removeFromParent()
-    rig.geometry.dispose()
+    rig.hips.removeFromParent()
+    rig.mesh.geometry.dispose()
+    rig.seatedMesh.geometry.dispose()
     rig.skeleton.dispose()
     rig = null
   }
 
   function buildRig(appearance: ManorOwner3DAppearance): void {
     disposeRig()
-    const parts = buildManorOwnerParts(appearance, 'smile')
-    const geometry = bake(parts, true)
+    const geometry = bake(buildManorOwnerParts(appearance, 'smile'), true)
+    const seatedGeometry = bake(buildManorOwnerSeatedParts(appearance, 'smile'), true)
     const mesh = new T.SkinnedMesh(geometry, vertexMat)
     mesh.name = 'house-manor-owner-mesh'
 
-    const joints = Array.from({ length: 6 }, () => new T.Bone())
-    const [body, head, left, right, legL, legR] = joints
+    const joints = Array.from({ length: 8 }, () => new T.Bone())
+    const [body, head, left, right, legL, legR, shinL, shinR] = joints
     const hips = new T.Bone()
-    hips.position.y = HIP_HEIGHT
     hips.add(body, legL, legR)
     body.add(head, left, right)
-    head.position.set(0, 1.095, 0)
-    left.position.set(-0.65, 0.861, 0)
-    right.position.set(0.65, 0.861, 0)
-    legL.position.x = -0.25
-    legR.position.x = 0.25
+    legL.add(shinL)
+    legR.add(shinR)
+    restJoints({ hips, body, head, left, right, legL, legR, shinL, shinR })
 
-    mesh.add(hips)
-    mesh.updateMatrixWorld(true)
+    // Both meshes share these bones, so the bones sit beside them: a hidden mesh would hide its children.
+    hips.updateMatrixWorld(true)
     const skeleton = new T.Skeleton(joints)
     mesh.bind(skeleton)
     mesh.boundingSphere = new T.Sphere(new T.Vector3(0, 1.65, 0), 2.5)
     mesh.castShadow = false
     mesh.receiveShadow = true
     mesh.raycast = noPick
+
+    const seatedMesh = new T.SkinnedMesh(seatedGeometry, vertexMat)
+    seatedMesh.name = 'house-manor-owner-seated-mesh'
+    seatedMesh.bind(skeleton, mesh.bindMatrix)
+    seatedMesh.boundingSphere = mesh.boundingSphere.clone()
+    seatedMesh.visible = false
+    seatedMesh.castShadow = false
+    seatedMesh.receiveShadow = true
+    seatedMesh.raycast = noPick
 
     // Hidden companion skinned mesh pre-compiles the transparent fade shader during prepare()
     // (without #define OPAQUE) with zero runtime draw overhead.
@@ -600,12 +686,12 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     fadeWarmupMesh.receiveShadow = false
     fadeWarmupMesh.raycast = noPick
 
-    actorGroup.add(mesh, fadeWarmupMesh)
+    actorGroup.add(mesh, seatedMesh, fadeWarmupMesh, hips)
 
     rig = {
       mesh,
+      seatedMesh,
       fadeWarmupMesh,
-      geometry,
       skeleton,
       hips,
       body,
@@ -614,8 +700,11 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
       right,
       legL,
       legR,
+      shinL,
+      shinR,
       phase: 17 * 2.39996,
     }
+    useStage.attach({ root: actorGroup, hips, body, head, left, right, legL, legR, shinL, shinR })
     currentAppearanceKey = appearanceKey(appearance)
     applyFadeVisual(fadeAlpha)
   }
@@ -665,12 +754,14 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
       fadeMat.opacity = a
       if (rig && rig.mesh.material !== fadeMat) {
         rig.mesh.material = fadeMat
+        rig.seatedMesh.material = fadeMat
       }
       actorGroup.visible = a > 0.005
     } else {
       fadeMat.opacity = 1
       if (rig && rig.mesh.material !== vertexMat) {
         rig.mesh.material = vertexMat
+        rig.seatedMesh.material = vertexMat
       }
       actorGroup.visible = true
     }
@@ -683,7 +774,44 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     }
   }
 
-  function clearSleepState(): void {
+  // Put the props and the furniture's parts away. Does nothing unless a use is in progress.
+  function endUse(): void {
+    if (!activeUse) return
+    activeUse = null
+    useInPlace = false
+    useShadowPending = false
+    useExitResolved = false
+    useStage.end()
+    opts.onFurnitureShadow?.()
+  }
+
+  // Break off a use from any phase and leave the owner standing on a free cell.
+  function interruptUse(): void {
+    const plan = activeUse
+    if (!plan) return
+    const fromX = posX
+    const fromZ = posZ
+    let popped = fadeAlpha < 0.999 || (useInPlace && plan.spec.seated)
+    if (useInPlace && plan.onFurniture) {
+      posX = plan.approachWx
+      posZ = plan.approachWz
+    }
+    const cell = worldToCell(layout, posX, posZ)
+    if (!nav.isCellWalkable(cell.x, cell.z)) {
+      const safe = findSafeIndoorPoint(posX, posZ)
+      posX = safe.wx
+      posZ = safe.wz
+    }
+    posY = 0
+    walkAmount = 0
+    if (Math.hypot(posX - fromX, posZ - fromZ) > 0.05) popped = true
+    if (popped) relocatePopTimer = RELOCATE_POP_DURATION
+    clearRestState()
+  }
+
+  // Reset everything sleeping or using furniture changes.
+  function clearRestState(): void {
+    endUse()
     activeSleep = null
     sleepExitResolved = false
     pitchX = 0
@@ -692,7 +820,14 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     hideSleepZ()
   }
 
-  function resolveSleepExitSpot(plan: SleepPlan, peer?: OwnerPeerContext | null): { wx: number; wz: number; yaw: number } {
+  // Where to stand up after resting at (restWx, restWz), facing away from it.
+  function resolveExitSpot(
+    plan: Pick<SleepPlan, 'approachCell' | 'approachWx' | 'approachWz'>,
+    restWx: number,
+    restWz: number,
+    restYaw: number,
+    peer?: OwnerPeerContext | null,
+  ): { wx: number; wz: number; yaw: number } {
     const isFarEnoughFromPeer = (wx: number, wz: number): boolean => {
       if (!peer || !peer.active || peer.zone !== 'indoor') return true
       return Math.hypot(wx - peer.wx, wz - peer.wz) >= MIN_SEPARATION
@@ -700,9 +835,9 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
 
     const ac = plan.approachCell
     if (nav.isCellWalkable(ac.x, ac.z) && isFarEnoughFromPeer(plan.approachWx, plan.approachWz)) {
-      const edx = plan.approachWx - plan.sleepWx
-      const edz = plan.approachWz - plan.sleepWz
-      const eyaw = edx * edx + edz * edz > 1e-4 ? Math.atan2(edx, edz) : plan.sleepRy
+      const edx = plan.approachWx - restWx
+      const edz = plan.approachWz - restWz
+      const eyaw = edx * edx + edz * edz > 1e-4 ? Math.atan2(edx, edz) : restYaw
       return { wx: plan.approachWx, wz: plan.approachWz, yaw: eyaw }
     }
 
@@ -726,16 +861,16 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
       }
     }
     if (bestD2 < Infinity) {
-      const edx = bestWx - plan.sleepWx
-      const edz = bestWz - plan.sleepWz
-      const eyaw = edx * edx + edz * edz > 1e-4 ? Math.atan2(edx, edz) : plan.sleepRy
+      const edx = bestWx - restWx
+      const edz = bestWz - restWz
+      const eyaw = edx * edx + edz * edz > 1e-4 ? Math.atan2(edx, edz) : restYaw
       return { wx: bestWx, wz: bestWz, yaw: eyaw }
     }
 
     const safe = findSafeIndoorPoint(plan.approachWx, plan.approachWz)
-    const edx = safe.wx - plan.sleepWx
-    const edz = safe.wz - plan.sleepWz
-    const eyaw = edx * edx + edz * edz > 1e-4 ? Math.atan2(edx, edz) : plan.sleepRy
+    const edx = safe.wx - restWx
+    const edz = safe.wz - restWz
+    const eyaw = edx * edx + edz * edz > 1e-4 ? Math.atan2(edx, edz) : restYaw
     return { wx: safe.wx, wz: safe.wz, yaw: eyaw }
   }
 
@@ -747,7 +882,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     path = []
     pathIndex = 0
     blockedByRobotTimer = 0
-    clearSleepState()
+    clearRestState()
   }
 
   function isBedStillIntact(plan: SleepPlan): boolean {
@@ -759,6 +894,54 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
       placed.z === plan.bedZ &&
       (((placed.turn % 4) + 4) % 4) === plan.bedTurn
     )
+  }
+
+  function isUseStillIntact(plan: UsePlan): boolean {
+    const placed = nav.getFurnitureByUid(plan.uid)
+    if (!placed) return false
+    return (
+      placed.id === plan.id &&
+      placed.x === plan.x &&
+      placed.z === plan.z &&
+      (((placed.turn % 4) + 4) % 4) === plan.turn &&
+      nav.isCellWalkable(plan.approachCell.x, plan.approachCell.z) &&
+      isUseFootingClear(placed, plan.turn, plan.slot, plan.onFurniture, plan.useWx, plan.useWz)
+    )
+  }
+
+  function isOnFootprint(placed: PlacedFurniture, turn: number, x: number, z: number): boolean {
+    const { w, d } = furnitureSpan(furnitureById[placed.id], turn)
+    return x >= placed.x && x < placed.x + w && z >= placed.z && z < placed.z + d
+  }
+
+  // Feet or seat on the floor beside the piece need every cell they touch free and in its room.
+  function isUseFootingClear(
+    placed: PlacedFurniture,
+    turn: number,
+    slot: UseSlot,
+    onFurniture: boolean,
+    wx: number,
+    wz: number,
+  ): boolean {
+    if (!slot.grounded || onFurniture) return true
+    const room = nav.getRoomIdAtCell(placed.x, placed.z)
+    const lo = worldToCell(layout, wx - USE_FOOT_RADIUS, wz - USE_FOOT_RADIUS)
+    const hi = worldToCell(layout, wx + USE_FOOT_RADIUS, wz + USE_FOOT_RADIUS)
+    for (let z = lo.z; z <= hi.z; z++) {
+      for (let x = lo.x; x <= hi.x; x++) {
+        const center = cellToWorld(layout, x, z)
+        const gapX = Math.max(0, Math.abs(wx - center.wx) - cellSize / 2)
+        const gapZ = Math.max(0, Math.abs(wz - center.wz) - cellSize / 2)
+        if (gapX * gapX + gapZ * gapZ >= USE_FOOT_RADIUS * USE_FOOT_RADIUS) continue
+        if (isOnFootprint(placed, turn, x, z)) continue
+        if (!nav.isCellWalkable(x, z) || nav.getRoomIdAtCell(x, z) !== room) return false
+      }
+    }
+    return true
+  }
+
+  function isUsing(): boolean {
+    return state === 'USE_ENTER' || state === 'USE' || state === 'USE_EXIT'
   }
 
   function isIndoorSegmentBlocked(ax: number, az: number, bx: number, bz: number): boolean {
@@ -851,6 +1034,69 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     }
   }
 
+  function buildUsePlan(
+    placed: PlacedFurniture,
+    reachable: ReachableSet,
+    avoidCell?: { readonly x: number; readonly z: number } | null,
+  ): UsePlan | null {
+    if (!Object.hasOwn(furnitureById, placed.id)) return null
+    const spec = furnitureUse(placed.id)
+    if (!spec || !opts.furniturePlay?.(placed.uid)) return null
+    const room = nav.getRoomIdAtCell(placed.x, placed.z)
+    if (!room) return null
+
+    const turn = ((placed.turn % 4) + 4) % 4
+    const span = furnitureSpan(furnitureById[placed.id], turn)
+    const ry = turn * HALF_PI
+    const cs = Math.cos(ry)
+    const sn = Math.sin(ry)
+    const centerWx = (placed.x + span.w / 2) * cellSize - layout.width
+    const centerWz = (placed.z + span.d / 2) * cellSize - D
+
+    const plans: UsePlan[] = []
+    for (let i = 0; i < spec.slots.length; i++) {
+      const slot = spec.slots[i]
+      const useWx = centerWx + slot.x * cs + slot.z * sn
+      const useWz = centerWz - slot.x * sn + slot.z * cs
+      const useCell = worldToCell(layout, useWx, useWz)
+      const onFurniture = isOnFootprint(placed, turn, useCell.x, useCell.z)
+      if (!isUseFootingClear(placed, turn, slot, onFurniture, useWx, useWz)) continue
+      for (const from of slot.from) {
+        const cell = worldToCell(
+          layout,
+          centerWx + from.x * cs + from.z * sn,
+          centerWz - from.x * sn + from.z * cs,
+        )
+        if (!nav.isCellWalkable(cell.x, cell.z)) continue
+        if (!reachable.indoorCells.has(`${cell.x},${cell.z}`)) continue
+        if (nav.getRoomIdAtCell(cell.x, cell.z) !== room) continue
+        if (avoidCell && cell.x === avoidCell.x && cell.z === avoidCell.z) continue
+        const { wx, wz } = cellToWorld(layout, cell.x, cell.z)
+        plans.push({
+          uid: placed.uid,
+          id: placed.id,
+          x: placed.x,
+          z: placed.z,
+          turn,
+          spec,
+          slotIndex: i,
+          slot,
+          onFurniture,
+          approachCell: cell,
+          approachWx: wx,
+          approachWz: wz,
+          approachFaceYaw: Math.atan2(centerWx - wx, centerWz - wz),
+          useWx,
+          useWz,
+          useYaw: normalizeAngle(ry + slot.yaw),
+        })
+        break
+      }
+    }
+    if (plans.length === 0) return null
+    return plans[plans.length > 1 ? Math.floor(rng() * plans.length) : 0]
+  }
+
   function buildAdmireTarget(
     placed: PlacedFurniture,
     reachable: ReachableSet,
@@ -939,7 +1185,8 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
 
     // 1. Sleep targets (reachable bedroomBed items)
     const sleepTargets: OwnerTarget[] = []
-    // 2. Admire furniture targets
+    // 2. Furniture the owner can use, and admire targets for the rest
+    const useTargets: OwnerTarget[] = []
     const admireTargets: OwnerTarget[] = []
     for (const placed of nav.getFurnitureList()) {
       const def = Object.hasOwn(furnitureById, placed.id) ? furnitureById[placed.id] : undefined
@@ -964,6 +1211,25 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
           })
         }
       } else {
+        const plan = buildUsePlan(placed, reachable, avoidCell)
+        if (plan) {
+          useTargets.push({
+            key: `owner:use:${placed.uid}`,
+            kind: 'use',
+            furnitureUid: placed.uid,
+            furnitureId: placed.id,
+            point: {
+              wx: plan.approachWx,
+              wz: plan.approachWz,
+              y: 0,
+              zone: 'indoor',
+              cell: plan.approachCell,
+            },
+            faceYaw: plan.approachFaceYaw,
+            usePlan: plan,
+          })
+          continue
+        }
         const admire = buildAdmireTarget(placed, reachable, avoidCell)
         if (admire) admireTargets.push(admire)
       }
@@ -1009,9 +1275,11 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     type Bucket = { weight: number; items: OwnerTarget[] }
     const buckets: Bucket[] = []
     if (sleepTargets.length > 0) buckets.push({ weight: sleepWeight, items: sleepTargets })
-    if (admireTargets.length > 0) buckets.push({ weight: remainingWeight * 0.42, items: admireTargets })
-    if (windowTargets.length > 0) buckets.push({ weight: remainingWeight * 0.22, items: windowTargets })
-    if (wanderTargets.length > 0) buckets.push({ weight: remainingWeight * 0.36, items: wanderTargets })
+    const canUse = useTargets.length > 0
+    if (canUse) buckets.push({ weight: remainingWeight * 0.42, items: useTargets })
+    if (admireTargets.length > 0) buckets.push({ weight: remainingWeight * (canUse ? 0.14 : 0.42), items: admireTargets })
+    if (windowTargets.length > 0) buckets.push({ weight: remainingWeight * (canUse ? 0.16 : 0.22), items: windowTargets })
+    if (wanderTargets.length > 0) buckets.push({ weight: remainingWeight * (canUse ? 0.28 : 0.36), items: wanderTargets })
     if (buckets.length === 0) return null
 
     const isFarFromAvoid = (it: OwnerTarget): boolean => {
@@ -1082,7 +1350,73 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     return tryPick(false, false) ?? tryPick(true, false)
   }
 
-  function enterArrivalBehavior(target: OwnerTarget): void {
+  function turnToward(target: number, dt: number): void {
+    const diff = normalizeAngle(target - yaw)
+    yaw = normalizeAngle(yaw + diff * Math.min(1, 1 - Math.exp(-dt * TURN_RATE)))
+  }
+
+  // One step of the straight leg between the approach cell and a use spot. True once there.
+  function stepUseWalk(toX: number, toY: number, toZ: number, dt: number): boolean {
+    const dx = toX - posX
+    const dz = toZ - posZ
+    const dist = Math.hypot(dx, dz)
+    const step = USE_WALK_SPEED * dt
+    if (dist <= step + 1e-3) {
+      posX = toX
+      posY = toY
+      posZ = toZ
+      stride += dist
+      walkAmount = Math.max(0, walkAmount - dt * 6.0)
+      return true
+    }
+    turnToward(Math.atan2(dx, dz), dt)
+    const share = step / dist
+    posX += dx * share
+    posY += (toY - posY) * share
+    posZ += dz * share
+    stride += step
+    walkAmount = Math.min(1, walkAmount + dt * 5.5)
+    return false
+  }
+
+  function startUse(plan: UsePlan, peer?: OwnerPeerContext | null): boolean {
+    if (!isUseStillIntact(plan)) return false
+    if (
+      peer?.active &&
+      peer.zone === 'indoor' &&
+      Math.hypot(peer.wx - plan.useWx, peer.wz - plan.useWz) < USE_ROBOT_CLEARANCE
+    ) {
+      return false
+    }
+    const play = opts.furniturePlay?.(plan.uid)
+    if (!play) return false
+
+    activeUse = plan
+    useInPlace = false
+    useExitResolved = false
+    useShadowPending = true
+    useTimer = 0
+    useWalkSec = Math.hypot(plan.useWx - posX, plan.useWz - posZ) / USE_WALK_SPEED + USE_TURN_SEC
+    useDuration = plan.spec.minSec + rng() * Math.max(0, plan.spec.maxSec - plan.spec.minSec)
+    useFrame.elapsed = 0
+    useFrame.duration = useDuration
+    useFrame.distance = 0
+    if (plan.spec.entry === 'fade') walkAmount = 0
+    applyFadeVisual(1)
+    useStage.begin(plan.id, plan.slotIndex, play)
+    useStage.settle(0)
+    state = 'USE_ENTER'
+    return true
+  }
+
+  function takeUseSpot(plan: UsePlan): void {
+    posX = plan.useWx
+    posY = plan.slot.y
+    posZ = plan.useWz
+    useInPlace = true
+  }
+
+  function enterArrivalBehavior(target: OwnerTarget, peer?: OwnerPeerContext | null): void {
     path = []
     pathIndex = 0
     blockedByRobotTimer = 0
@@ -1102,6 +1436,11 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
       walkAmount = 0
       applyFadeVisual(1)
       state = 'SLEEP_ENTER'
+      return
+    }
+
+    if (target.kind === 'use' && target.usePlan) {
+      if (!startUse(target.usePlan, peer)) enterIdle(0.4, 0.8)
       return
     }
 
@@ -1125,7 +1464,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
   }
 
   function triggerEscape(safe: NavPoint): void {
-    clearSleepState()
+    clearRestState()
     path = []
     pathIndex = 0
     currentTarget = null
@@ -1194,7 +1533,26 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
       (state === 'SLEEP_ENTER' && sleepTransitionTimer >= halfTrans) ||
       (state === 'SLEEP_EXIT' && sleepTransitionTimer < halfTrans)
 
-    if (isLyingPose) {
+    // A use action may have moved any joint last frame.
+    restJoints(rig)
+
+    const isSeatedPose = useInPlace && activeUse !== null && activeUse.spec.seated
+    if (rig.seatedMesh.visible !== isSeatedPose) {
+      rig.seatedMesh.visible = isSeatedPose
+      rig.mesh.visible = !isSeatedPose
+    }
+
+    if (isSeatedPose) {
+      const idle = Math.sin(timeSec * 1.38 + rig.phase)
+      rig.legL.rotation.x = -HALF_PI
+      rig.legR.rotation.x = -HALF_PI
+      rig.shinL.rotation.x = HALF_PI
+      rig.shinR.rotation.x = HALF_PI
+      rig.body.rotation.set(0.011 * idle, 0, 0)
+      rig.head.rotation.set(0.024 * idle, 0, -0.012 * idle)
+      rig.left.rotation.set(0, 0, -0.019)
+      rig.right.rotation.set(0, 0, 0.019)
+    } else if (isLyingPose) {
       const breath = Math.sin(timeSec * 1.45 + rig.phase)
       rig.hips.position.y = HIP_HEIGHT + 0.012 * breath
       rig.legL.rotation.set(0, 0, 0)
@@ -1224,7 +1582,16 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
       rig.left.rotation.set(0.163 * swing, 0, -0.019)
       rig.right.rotation.set(-0.163 * swing, 0, 0.019)
 
-      if (state === 'WELCOME_GREET') {
+      if (isUsing()) {
+        // The action aims the head. Ease the idle glance out on the way in and back on the way out.
+        const wayOut = activeUse?.spec.entry === 'fade' ? USE_TRANSITION_SEC : useWalkSec
+        rig.head.rotation.y *=
+          state === 'USE_ENTER'
+            ? 1 - smoothstep(useTimer, 0, 0.4)
+            : state === 'USE_EXIT'
+              ? smoothstep(useTimer, wayOut - 0.4, wayOut)
+              : 0
+      } else if (state === 'WELCOME_GREET') {
         const p = clamp(stateTimer / Math.max(0.1, stateDuration), 0, 1)
         const env = smoothstep(p, 0, 0.16) * (1 - smoothstep(p, 0.82, 1))
         // Warm polite nod back to the bowing robot.
@@ -1296,9 +1663,17 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
       actorGroup.scale.setScalar(OWNER_SCALE)
     }
 
+    // The action plays over the base pose. A faded entry shows its first frame, a faded exit holds its last.
+    if (useInPlace) {
+      useFrame.timeSec = timeSec
+      useStage.pose(useFrame)
+    }
+
     const isOutdoorPos = nav.isOutdoor(posX, posZ)
-    contactShadow.visible = !isLyingPose && fadeAlpha > 0.005
-    contactShadow.position.set(posX, posY + 0.015, posZ)
+    const isOffFloor = isLyingPose || (useInPlace && activeUse !== null && !activeUse.slot.grounded)
+    contactShadow.visible = !isOffFloor && fadeAlpha > 0.005
+    // Sitting on the floor puts the figure's origin below it.
+    contactShadow.position.set(posX, (isSeatedPose ? 0 : posY) + 0.015, posZ)
     const breathShadow =
       walkAmount > 0.01
         ? 1 + 0.04 * Math.abs(Math.sin(stride * 3.5))
@@ -1313,6 +1688,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
   function setActive(nextActive: boolean): void {
     if (disposed) return
     const next = Boolean(nextActive)
+    if (!next) interruptUse()
     active = next
     if (!active) {
       root.visible = false
@@ -1325,7 +1701,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
       welcomeArrived = false
       lastMoveDx = 0
       lastMoveDz = 0
-      clearSleepState()
+      clearRestState()
       return
     }
     if (!layoutHidden) {
@@ -1346,7 +1722,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     if (disposed) return
     active = true
     layoutHidden = false
-    clearSleepState()
+    clearRestState()
     posX = entCenterX
     posZ = D + 2.05
     posY = nav.groundYAt(posX, posZ)
@@ -1372,7 +1748,8 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     layoutHidden = false
     root.visible = true
     welcomeArrived = false
-    clearSleepState()
+    interruptUse()
+    clearRestState()
     path = [
       { wx: entCenterX, wz: D + 1.4, y: nav.groundYAt(entCenterX, D + 1.4), zone: 'outdoor' },
       { wx: entCenterX, wz: D + 0.8, y: 0, zone: 'outdoor' },
@@ -1391,6 +1768,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
 
   function startWelcomeGreet(robotWx: number, robotWz: number, durationSec: number): void {
     if (disposed || !active) return
+    interruptUse()
     const dx = robotWx - posX
     const dz = robotWz - posZ
     greetFaceYaw = dx * dx + dz * dz > 1e-4 ? Math.atan2(dx, dz) : Math.PI
@@ -1403,6 +1781,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
 
   function finishWelcome(): void {
     if (disposed || !active) return
+    interruptUse()
     welcomeArrived = false
     // If interrupted while still outside or on the steps, walk cleanly inside first.
     if (posZ > D - 0.55) {
@@ -1430,6 +1809,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
 
   function startSocialWait(robotWx: number, robotWz: number): void {
     if (disposed || !active || layoutHidden) return
+    interruptUse()
     const dx = robotWx - posX
     const dz = robotWz - posZ
     socialFaceYaw = dx * dx + dz * dz > 1e-4 ? Math.atan2(dx, dz) : yaw
@@ -1442,6 +1822,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
 
   function startSocialChat(robotWx: number, robotWz: number, durationSec: number): void {
     if (disposed || !active || layoutHidden) return
+    interruptUse()
     const dx = robotWx - posX
     const dz = robotWz - posZ
     socialFaceYaw = dx * dx + dz * dz > 1e-4 ? Math.atan2(dx, dz) : yaw
@@ -1470,6 +1851,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     layoutHidden = next
 
     if (layoutHidden) {
+      interruptUse()
       root.visible = false
       walkAmount = 0
       stride = 0
@@ -1485,7 +1867,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
         posZ = activeSleep.approachWz
         posY = 0
       }
-      clearSleepState()
+      clearRestState()
       if (active) {
         enterIdle(0.4, 1.0)
       } else {
@@ -1552,7 +1934,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     walkAmount = 0
     relocatePopTimer = 0
     slideTimer = 0
-    clearSleepState()
+    clearRestState()
     enterIdle(0.4, 1.0)
     applyPoseAndTransforms(lastTimeSec, 0, 0)
     root.visible = true
@@ -1574,7 +1956,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
         const refX = activeSleep ? activeSleep.approachWx : posX
         const refZ = activeSleep ? activeSleep.approachWz : posZ
         const safe = findSafeIndoorPoint(refX, refZ)
-        clearSleepState()
+        clearRestState()
         posX = safe.wx
         posZ = safe.wz
         posY = 0
@@ -1593,6 +1975,21 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
           posX = safe.wx
           posZ = safe.wz
         }
+      }
+      return
+    }
+
+    // The same for furniture in use, also when a new piece covers the approach cell or the footing.
+    if (isUsing()) {
+      const exitCell = useExitResolved ? worldToCell(layout, useExitX, useExitZ) : null
+      if (
+        !activeUse ||
+        !isUseStillIntact(activeUse) ||
+        (exitCell && !nav.isCellWalkable(exitCell.x, exitCell.z))
+      ) {
+        interruptUse()
+        enterIdle(0.4, 0.8)
+        applyPoseAndTransforms(lastTimeSec, 0, 0)
       }
       return
     }
@@ -1619,6 +2016,10 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
 
     if (state === 'WALK' && currentTarget) {
       if (currentTarget.kind === 'sleep' && currentTarget.sleepPlan && !isBedStillIntact(currentTarget.sleepPlan)) {
+        enterIdle(0.4, 0.8)
+        return
+      }
+      if (currentTarget.kind === 'use' && currentTarget.usePlan && !isUseStillIntact(currentTarget.usePlan)) {
         enterIdle(0.4, 0.8)
         return
       }
@@ -1807,7 +2208,13 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
           // Midpoint: re-verify bedside exit cell right before fading back in standing.
           if (!sleepExitResolved) {
             sleepExitResolved = true
-            const exitSpot = resolveSleepExitSpot(activeSleep, peer)
+            const exitSpot = resolveExitSpot(
+              activeSleep,
+              activeSleep.sleepWx,
+              activeSleep.sleepWz,
+              activeSleep.sleepRy,
+              peer,
+            )
             sleepExitX = exitSpot.wx
             sleepExitZ = exitSpot.wz
             sleepExitYaw = exitSpot.yaw
@@ -1826,7 +2233,118 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
           pitchX = 0
           yaw = sleepExitYaw
           if (currentTarget) lastTargetKey = currentTarget.key
-          clearSleepState()
+          clearRestState()
+          enterIdle(1.5, 3.0)
+        }
+      }
+    } else if (state === 'USE_ENTER') {
+      const plan = activeUse
+      useTimer += dt
+      if (!plan) {
+        enterIdle(0.5, 1.0)
+      } else if (plan.spec.entry === 'fade') {
+        const t = clamp(useTimer / USE_TRANSITION_SEC, 0, 1)
+        if (t < 0.5) {
+          // First half: turn toward the furniture and fade out while the seat slides into place.
+          turnToward(plan.approachFaceYaw, dt)
+          const gone = smoothstep(t, 0, 0.5)
+          applyFadeVisual(1 - gone)
+          useStage.settle(gone)
+        } else {
+          // Midpoint -> end: switch place, facing and mesh while invisible, then fade in.
+          takeUseSpot(plan)
+          yaw = plan.useYaw
+          useStage.settle(1)
+          applyFadeVisual(smoothstep(t, 0.5, 1))
+        }
+        if (t >= 1) state = 'USE'
+      } else {
+        const beforeX = posX
+        const beforeZ = posZ
+        const arrived = stepUseWalk(plan.useWx, plan.slot.y, plan.useWz, dt)
+        moveDx = posX - beforeX
+        moveDz = posZ - beforeZ
+        if (arrived) turnToward(plan.useYaw, dt)
+        const t = clamp(useTimer / useWalkSec, 0, 1)
+        useStage.settle(smoothstep(t, 0, 1))
+        if (arrived && t >= 1) {
+          takeUseSpot(plan)
+          state = 'USE'
+        }
+      }
+    } else if (state === 'USE') {
+      const plan = activeUse
+      if (!plan) {
+        enterIdle(0.5, 1.0)
+      } else {
+        turnToward(plan.useYaw, dt)
+        useFrame.elapsed = Math.min(useDuration, useFrame.elapsed + dt)
+        if (plan.spec.gait) {
+          walkAmount =
+            smoothstep(useFrame.elapsed, 0, USE_GAIT_EASE_SEC) *
+            (1 - smoothstep(useFrame.elapsed, useDuration - USE_GAIT_EASE_SEC, useDuration))
+          const run = plan.spec.gait * walkAmount * dt
+          stride += run
+          useFrame.distance += run
+        } else {
+          walkAmount = Math.max(0, walkAmount - dt * 6.0)
+        }
+        if (useShadowPending && useFrame.elapsed >= USE_SHADOW_DELAY) {
+          useShadowPending = false
+          opts.onFurnitureShadow?.()
+        }
+        if (useFrame.elapsed >= useDuration) {
+          useTimer = 0
+          useWalkSec =
+            Math.hypot(plan.approachWx - posX, plan.approachWz - posZ) / USE_WALK_SPEED + USE_TURN_SEC
+          // Walking away drops the action at once. Fading keeps its last frame until unseen.
+          if (plan.spec.entry === 'walk') useInPlace = false
+          state = 'USE_EXIT'
+        }
+      }
+    } else if (state === 'USE_EXIT') {
+      const plan = activeUse
+      useTimer += dt
+      if (!plan) {
+        enterIdle(0.5, 1.0)
+      } else if (plan.spec.entry === 'fade') {
+        walkAmount = 0
+        const t = clamp(useTimer / USE_TRANSITION_SEC, 0, 1)
+        if (t < 0.5) {
+          useStage.settle(1)
+          applyFadeVisual(1 - smoothstep(t, 0, 0.5))
+        } else {
+          if (!useExitResolved) {
+            useExitResolved = true
+            useInPlace = false
+            const exitSpot = resolveExitSpot(plan, plan.useWx, plan.useWz, plan.useYaw, peer)
+            useExitX = exitSpot.wx
+            useExitZ = exitSpot.wz
+            useExitYaw = exitSpot.yaw
+          }
+          // Midpoint -> end: fade in standing while the seat slides back.
+          posX = useExitX
+          posY = 0
+          posZ = useExitZ
+          yaw = useExitYaw
+          const back = smoothstep(t, 0.5, 1)
+          applyFadeVisual(back)
+          useStage.settle(1 - back)
+        }
+        if (t >= 1) {
+          if (currentTarget) lastTargetKey = currentTarget.key
+          enterIdle(1.5, 3.0)
+        }
+      } else {
+        const beforeX = posX
+        const beforeZ = posZ
+        const arrived = stepUseWalk(plan.approachWx, 0, plan.approachWz, dt)
+        moveDx = posX - beforeX
+        moveDz = posZ - beforeZ
+        const t = clamp(useTimer / useWalkSec, 0, 1)
+        useStage.settle(1 - smoothstep(t, 0, 1))
+        if (arrived && t >= 1) {
+          if (currentTarget) lastTargetKey = currentTarget.key
           enterIdle(1.5, 3.0)
         }
       }
@@ -1847,7 +2365,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
             pathIndex++
           }
           if (pathIndex >= path.length) {
-            enterArrivalBehavior(picked.target)
+            enterArrivalBehavior(picked.target, peer)
           } else {
             state = 'WALK'
           }
@@ -1860,7 +2378,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
       if (pathIndex >= path.length || !currentTarget) {
         blockedByRobotTimer = 0
         if (currentTarget) {
-          enterArrivalBehavior(currentTarget)
+          enterArrivalBehavior(currentTarget, peer)
         } else {
           enterIdle(0.5, 1.0)
         }
@@ -1981,7 +2499,7 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
             pathIndex++
             if (pathIndex >= path.length) {
               if (currentTarget) {
-                enterArrivalBehavior(currentTarget)
+                enterArrivalBehavior(currentTarget, peer)
               } else {
                 enterIdle(0.5, 1.0)
               }
@@ -2058,7 +2576,8 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
       state === 'SLEEP' ||
       (state === 'SLEEP_ENTER' && sleepTransitionTimer >= SLEEP_TRANSITION_SEC * 0.5) ||
       (state === 'SLEEP_EXIT' && sleepTransitionTimer < SLEEP_TRANSITION_SEC * 0.5)
-    if (!visibleActive || isOut || isLyingOnBed) {
+    const isOnFurniture = isLyingOnBed || (useInPlace && activeUse !== null && activeUse.onFurniture)
+    if (!visibleActive || isOut || isOnFurniture) {
       reusableState.cell = null
     } else {
       const raw = worldToCell(layout, posX, posZ)
@@ -2066,10 +2585,12 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
       reusableCell.z = clamp(raw.z, 0, layout.depth - 1)
       reusableState.cell = reusableCell
     }
-    reusableState.sleepingBedUid =
+    reusableState.occupiedFurnitureUid =
       activeSleep && (state === 'SLEEP_ENTER' || state === 'SLEEP' || state === 'SLEEP_EXIT')
         ? activeSleep.bedUid
-        : null
+        : activeUse && isUsing()
+          ? activeUse.uid
+          : null
     reusableState.freeForSocial =
       visibleActive &&
       !isOut &&
@@ -2090,6 +2611,10 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     const nextKey = appearanceKey(next)
     if (nextKey === currentAppearanceKey) return
     currentAppearance = next
+    if (activeUse) {
+      interruptUse()
+      enterIdle(0.4, 0.8)
+    }
     buildRig(currentAppearance)
     applyPoseAndTransforms(lastTimeSec, 0, 0)
   }
@@ -2118,6 +2643,9 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     if (disposed) return
     disposed = true
     applyFadeVisual(1)
+    useStage.end()
+    useStage.dispose()
+    usePropMat.dispose()
     disposeRig()
     contactShadow.removeFromParent()
     contactShadowGeo.dispose()

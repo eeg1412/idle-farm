@@ -1,7 +1,29 @@
+import { Kit } from '../../bricks'
 import { disc, hand, sides, type Figure } from '../parts'
 import type { ManorOwnerBodyType, SkinPalette } from './palette'
 
 export type LegCoverage = 'pants' | 'skirt'
+
+// Knee axis of the seated mesh, in the unscaled standing figure.
+export const seatedKneeY = 0.60
+
+export type LegKit = (side: number) => Kit
+
+interface OutfitFigure extends Figure {
+  // Standing skirt shell. Standing figures bake it with the body; seated ones discard it.
+  skirt: Kit
+  // Lower leg kits, given for the seated mesh only. leg() then holds the thighs.
+  shin?: LegKit
+}
+
+interface SeatedSkirt {
+  main: number
+  hem: number
+  band?: number
+  line?: number
+  apron?: number
+  apronHalf?: number
+}
 
 interface Fit {
   armW: number
@@ -18,7 +40,17 @@ function fitFor(bodyType: ManorOwnerBodyType): Fit {
 }
 
 // Manager-standard legs: 0.465 × 0.57 at x = s * 0.25, y = 0.23..0.92.
-function buildTrouserLegs(figure: Figure, color: number, cuffColor?: number) {
+function buildTrouserLegs(figure: OutfitFigure, color: number, cuffColor?: number) {
+  if (figure.shin) {
+    buildSeatedLegs(figure, figure.shin, color)
+    // Fill the space between the torso and the seat behind the thighs.
+    figure.body.box(0, 0.607, -0.11, 0.98, 0.267, 0.42, color)
+    if (cuffColor !== undefined) {
+      // Narrower than the leg, so the cuff never shows through the side of a bent thigh.
+      for (const s of sides) figure.shin(s).box(s * 0.25, 0.31, 0, 0.455, 0.08, 0.582, cuffColor)
+    }
+    return
+  }
   for (const s of sides) {
     const l = figure.leg(s)
     const p = s * 0.25
@@ -30,15 +62,51 @@ function buildTrouserLegs(figure: Figure, color: number, cuffColor?: number) {
 }
 
 // Manager-standard bare legs under high-waisted skirts (matches field-female.ts).
-function buildSkirtBaseLegs(figure: Figure, skin: number) {
+function buildSkirtBaseLegs(figure: OutfitFigure, skin: number, seated: SeatedSkirt) {
+  if (figure.shin) {
+    buildSeatedLegs(figure, figure.shin, skin)
+    buildSeatedSkirt(figure, seated)
+    return
+  }
   for (const s of sides) {
     const l = figure.leg(s)
     l.box(s * 0.25, 0.23, 0, 0.465, 0.69, 0.57, skin)
   }
 }
 
+// The same leg gauge split at the knee. The thigh runs 0.265 past the axis and the shin 0.12 above it,
+// so the two blocks close the knee at every angle.
+function buildSeatedLegs(figure: OutfitFigure, shin: LegKit, color: number) {
+  for (const s of sides) {
+    const p = s * 0.25
+    figure.leg(s).box(p, seatedKneeY - 0.265, 0, 0.465, 0.585, 0.57, color)
+    shin(s).box(p, 0.23, 0, 0.465, seatedKneeY + 0.12 - 0.23, 0.572, color)
+  }
+}
+
+// Lap half on each thigh plus the seat behind it. In the thigh kit +z ends up on top and lower y
+// reaches further towards the knee, which stays bare. Trims stand 0.022 proud of the main colour and
+// lie side by side.
+function buildSeatedSkirt(figure: OutfitFigure, look: SeatedSkirt) {
+  figure.body.box(0, 0.607, -0.15, 1.10, 0.383, 0.40, look.main)
+  figure.body.box(0, 0.612, -0.15, 1.144, 0.05, 0.44, look.hem)
+  for (const s of sides) {
+    const l = figure.leg(s)
+    const trim = s * 0.281
+    l.box(s * 0.27, 0.432, 0.021, 0.56, 0.46, 0.572, look.main)
+    l.box(trim, 0.412, 0.0245, 0.582, 0.045, 0.609, look.hem)
+    if (look.band !== undefined) l.flat(trim, 0.457, 0.0245, 0.582, 0.03, 0.609, look.band)
+    if (look.line !== undefined) l.flat(trim, 0.507, 0.0245, 0.582, 0.025, 0.609, look.line)
+    if (look.apron !== undefined) {
+      const half = look.apronHalf ?? 0.39
+      const y = look.band === undefined ? 0.457 : 0.487
+      l.flat(s * (half - 0.01) / 2, y, 0.309, half + 0.01, 0.642 - y, 0.04, look.apron)
+    }
+  }
+}
+
 // 1. Olive pastoral apron dress — modeled after field-female.ts high-waisted craft
-function outfitF1OliveApron(fig: Figure, skin: SkinPalette, fit: Fit): LegCoverage {
+function outfitF1OliveApron(fig: OutfitFigure, skin: SkinPalette, fit: Fit): LegCoverage {
   const cream = 0xffebd7
   const white = 0xfff9ed
   const olive = 0x7b803f
@@ -49,14 +117,14 @@ function outfitF1OliveApron(fig: Figure, skin: SkinPalette, fit: Fit): LegCovera
 
   // Standard manager torso + high-waisted layered skirt (y = 0.70..0.92) exposing full legs
   fig.body.box(0, 0.854, 0, 1.0, 1.026, 0.66, cream)
-  fig.body.box(0, 0.70, 0, 1.18, 0.14, 0.80, white)
-  fig.body.box(0, 0.78, 0, 1.12, 0.22, 0.75, olive)
-  fig.body.flat(0, 0.80, 0.382, 1.10, 0.032, 0.022, 0xf1d29b)
+  fig.skirt.box(0, 0.70, 0, 1.18, 0.14, 0.80, white)
+  fig.skirt.box(0, 0.78, 0, 1.12, 0.22, 0.75, olive)
+  fig.skirt.flat(0, 0.80, 0.382, 1.10, 0.032, 0.022, 0xf1d29b)
 
   // Crisp front apron panel, pocket & olive bib
-  fig.body.box(0, 0.76, 0.388, 0.78, 0.44, 0.072, white)
-  fig.body.flat(0, 0.81, 0.428, 0.76, 0.03, 0.022, gold)
-  fig.body.flat(-0.20, 0.90, 0.434, 0.22, 0.19, 0.032, olive)
+  fig.skirt.box(0, 0.76, 0.388, 0.78, 0.44, 0.072, white)
+  fig.skirt.flat(0, 0.81, 0.428, 0.76, 0.03, 0.022, gold)
+  fig.skirt.flat(-0.20, 0.90, 0.434, 0.22, 0.19, 0.032, olive)
   fig.body.box(0, 1.24, 0.335, 0.64, 0.37, 0.078, olive)
 
   // Leather waist belt + sculpted gold buckle
@@ -83,12 +151,12 @@ function outfitF1OliveApron(fig: Figure, skin: SkinPalette, fit: Fit): LegCovera
   disc(fig.body, 0, 1.758, 0.425, 0.094, gold, 0.05)
   disc(fig.body, 0, 1.758, 0.452, 0.066, gem, 0.032)
 
-  buildSkirtBaseLegs(fig, skin.skin)
+  buildSkirtBaseLegs(fig, skin.skin, { main: olive, hem: white, band: 0xf1d29b, apron: white, apronHalf: 0.39 })
   return 'skirt'
 }
 
 // 2. Harbor sailor blouse with coral neckerchief & high-waisted pleated skirt (tasks-female craft)
-function outfitF2HarborSailor(fig: Figure, skin: SkinPalette, fit: Fit): LegCoverage {
+function outfitF2HarborSailor(fig: OutfitFigure, skin: SkinPalette, fit: Fit): LegCoverage {
   const white = 0xfff8f2
   const blue = 0x6292bf
   const blueDark = 0x456e99
@@ -113,13 +181,13 @@ function outfitF2HarborSailor(fig: Figure, skin: SkinPalette, fit: Fit): LegCove
 
   // High-waisted pleated skirt + petticoat edge (y = 0.69..0.95)
   fig.body.box(0, 0.96, 0, 1.03, 0.115, 0.70, blueDark)
-  fig.body.box(0, 0.74, 0, 1.12, 0.24, 0.765, blue)
-  fig.body.box(0, 0.69, 0, 1.15, 0.08, 0.798, white)
+  fig.skirt.box(0, 0.74, 0, 1.12, 0.24, 0.765, blue)
+  fig.skirt.box(0, 0.69, 0, 1.15, 0.08, 0.798, white)
   for (const s of sides) {
-    fig.body.flat(0, 0.77, s * 0.388, 1.10, 0.034, 0.026, white)
-    fig.body.flat(s * 0.558, 0.77, 0, 0.028, 0.034, 0.765, white)
+    fig.skirt.flat(0, 0.77, s * 0.388, 1.10, 0.034, 0.026, white)
+    fig.skirt.flat(s * 0.558, 0.77, 0, 0.028, 0.034, 0.765, white)
     for (const end of sides) {
-      fig.body.flat(s * 0.30, 0.80, end * 0.39, 0.125, 0.17, 0.032, blueDark, s * 0.20)
+      fig.skirt.flat(s * 0.30, 0.80, end * 0.39, 0.125, 0.17, 0.032, blueDark, s * 0.20)
     }
 
     const a = fig.arm(s), x = s * 0.665
@@ -131,12 +199,12 @@ function outfitF2HarborSailor(fig: Figure, skin: SkinPalette, fit: Fit): LegCove
   }
   fig.body.box(0.11, 0.955, 0.375, 0.20, 0.095, 0.055, coral, -0.18)
 
-  buildSkirtBaseLegs(fig, skin.skin)
+  buildSkirtBaseLegs(fig, skin.skin, { main: blue, hem: white, line: white })
   return 'skirt'
 }
 
 // 3. Vineyard wine cardigan, ivory jabot blouse & high-waisted plaid skirt
-function outfitF3VineyardCardigan(fig: Figure, skin: SkinPalette, fit: Fit): LegCoverage {
+function outfitF3VineyardCardigan(fig: OutfitFigure, skin: SkinPalette, fit: Fit): LegCoverage {
   const wine = 0x7e2b38
   const wineDark = 0x591c26
   const ivory = 0xfff2e3
@@ -168,14 +236,14 @@ function outfitF3VineyardCardigan(fig: Figure, skin: SkinPalette, fit: Fit): Leg
   fig.body.flat(0, 1.035, 0.396, 0.142, 0.078, 0.024, leather)
 
   // High-waisted checkered plaid skirt + ivory hem petticoat (y = 0.69..0.98)
-  fig.body.box(0, 0.74, 0, 1.13, 0.27, 0.77, plaid)
-  fig.body.box(0, 0.69, 0, 1.16, 0.075, 0.80, ivory)
+  fig.skirt.box(0, 0.74, 0, 1.13, 0.27, 0.77, plaid)
+  fig.skirt.box(0, 0.69, 0, 1.16, 0.075, 0.80, ivory)
   for (const s of sides) {
     const zf = s * 0.392
-    fig.body.flat(0, 0.785, zf, 1.11, 0.038, 0.024, plaidDark)
-    fig.body.flat(0, 0.895, zf, 1.11, 0.034, 0.024, plaidCream)
+    fig.skirt.flat(0, 0.785, zf, 1.11, 0.038, 0.024, plaidDark)
+    fig.skirt.flat(0, 0.895, zf, 1.11, 0.034, 0.024, plaidCream)
     for (const vx of [-0.34, 0, 0.34]) {
-      fig.body.flat(vx, 0.745, zf + s * 0.008, 0.052, 0.25, 0.022, plaidDark)
+      fig.skirt.flat(vx, 0.745, zf + s * 0.008, 0.052, 0.25, 0.022, plaidDark)
     }
 
     const a = fig.arm(s), x = s * 0.665
@@ -186,12 +254,12 @@ function outfitF3VineyardCardigan(fig: Figure, skin: SkinPalette, fit: Fit): Leg
     hand(a, s, skin.skin)
   }
 
-  buildSkirtBaseLegs(fig, skin.skin)
+  buildSkirtBaseLegs(fig, skin.skin, { main: plaid, hem: ivory, band: plaidDark, line: plaidCream })
   return 'skirt'
 }
 
 // 4. Apricot floral tea dress with square lace neck, sage sash & high-waisted tiered skirt
-function outfitF4ApricotTea(fig: Figure, skin: SkinPalette, fit: Fit): LegCoverage {
+function outfitF4ApricotTea(fig: OutfitFigure, skin: SkinPalette, fit: Fit): LegCoverage {
   const peach = 0xf2b594
   const peachShade = 0xd99272
   const lace = 0xfff8ee
@@ -214,16 +282,16 @@ function outfitF4ApricotTea(fig: Figure, skin: SkinPalette, fit: Fit): LegCovera
   fig.body.box(0, 1.015, 0.38, 0.125, 0.115, 0.06, sageDark)
   for (const s of sides) {
     fig.body.box(s * 0.16, 1.01, 0.375, 0.165, 0.105, 0.055, sage, s * 0.22)
-    fig.body.flat(s * 0.09, 0.81, 0.39, 0.082, 0.23, 0.036, sage, s * 0.12)
+    fig.skirt.flat(s * 0.09, 0.81, 0.39, 0.082, 0.23, 0.036, sage, s * 0.12)
   }
 
   // High-waisted two-tier floral tea skirt (y = 0.69..1.02)
-  fig.body.box(0, 0.78, 0, 1.11, 0.25, 0.755, peach)
-  fig.body.box(0, 0.695, 0, 1.175, 0.125, 0.798, peachShade)
-  fig.body.flat(0, 0.715, 0.408, 1.15, 0.032, 0.022, lace)
+  fig.skirt.box(0, 0.78, 0, 1.11, 0.25, 0.755, peach)
+  fig.skirt.box(0, 0.695, 0, 1.175, 0.125, 0.798, peachShade)
+  fig.skirt.flat(0, 0.715, 0.408, 1.15, 0.032, 0.022, lace)
   for (const fx of [-0.36, -0.10, 0.18, 0.38]) {
-    disc(fig.body, fx, 0.81, 0.39, 0.044, lace, 0.03)
-    disc(fig.body, fx, 0.81, 0.408, 0.022, gold, 0.02)
+    disc(fig.skirt, fx, 0.81, 0.39, 0.044, lace, 0.03)
+    disc(fig.skirt, fx, 0.81, 0.408, 0.022, gold, 0.02)
   }
 
   for (const s of sides) {
@@ -234,12 +302,12 @@ function outfitF4ApricotTea(fig: Figure, skin: SkinPalette, fit: Fit): LegCovera
     hand(a, s, skin.skin)
   }
 
-  buildSkirtBaseLegs(fig, skin.skin)
+  buildSkirtBaseLegs(fig, skin.skin, { main: peach, hem: peachShade, band: lace })
   return 'skirt'
 }
 
 // 5. Orange gingham plaid shirt under medium-blue denim overalls
-function outfitF5OrangeOveralls(fig: Figure, skin: SkinPalette, fit: Fit): LegCoverage {
+function outfitF5OrangeOveralls(fig: OutfitFigure, skin: SkinPalette, fit: Fit): LegCoverage {
   const orange = 0xe88b4a
   const cream = 0xfff3e0
   const denim = 0x587ea6
@@ -277,7 +345,7 @@ function outfitF5OrangeOveralls(fig: Figure, skin: SkinPalette, fit: Fit): LegCo
 }
 
 // 6. Cognac leather vest over laced linen shirt + utility belt & pouch (field-male craft)
-function outfitM1LeatherVest(fig: Figure, skin: SkinPalette, fit: Fit): LegCoverage {
+function outfitM1LeatherVest(fig: OutfitFigure, skin: SkinPalette, fit: Fit): LegCoverage {
   const linen = 0xffedda
   const vest = 0x8e522c
   const vestDark = 0x693a1e
@@ -323,7 +391,7 @@ function outfitM1LeatherVest(fig: Figure, skin: SkinPalette, fit: Fit): LegCover
 }
 
 // 7. Forest-green sherpa-collar corduroy jacket over cream Henley & caramel khakis
-function outfitM2CorduroyJacket(fig: Figure, skin: SkinPalette, fit: Fit): LegCoverage {
+function outfitM2CorduroyJacket(fig: OutfitFigure, skin: SkinPalette, fit: Fit): LegCoverage {
   const forest = 0x3f5b3b
   const forestDark = 0x2c4229
   const sherpa = 0xf7eee0
@@ -367,7 +435,7 @@ function outfitM2CorduroyJacket(fig: Figure, skin: SkinPalette, fit: Fit): LegCo
 }
 
 // 8. Cream & marine-blue Breton striped sweater + sand-beige chinos
-function outfitM3HarborStripe(fig: Figure, skin: SkinPalette, fit: Fit): LegCoverage {
+function outfitM3HarborStripe(fig: OutfitFigure, skin: SkinPalette, fit: Fit): LegCoverage {
   const cream = 0xf7efe2
   const marine = 0x456b96
   const belt = 0x6b3e26
@@ -406,7 +474,7 @@ function outfitM3HarborStripe(fig: Figure, skin: SkinPalette, fit: Fit): LegCove
 }
 
 // 9. Oatmeal cable-knit V-neck vest over crisp white shirt, forest tie & espresso trousers
-function outfitM4OatmealVest(fig: Figure, skin: SkinPalette, fit: Fit): LegCoverage {
+function outfitM4OatmealVest(fig: OutfitFigure, skin: SkinPalette, fit: Fit): LegCoverage {
   const oatmeal = 0xe5d9c3
   const oatmealShade = 0xcabaa0
   const shirt = 0xfffaf6
@@ -445,7 +513,7 @@ function outfitM4OatmealVest(fig: Figure, skin: SkinPalette, fit: Fit): LegCover
 }
 
 // 10. Indigo denim chore coat over mustard work shirt & olive cargo trousers
-function outfitM5DenimChore(fig: Figure, skin: SkinPalette, fit: Fit): LegCoverage {
+function outfitM5DenimChore(fig: OutfitFigure, skin: SkinPalette, fit: Fit): LegCoverage {
   const indigo = 0x3c5f87
   const indigoDark = 0x2b4666
   const mustard = 0xcc8c3e
@@ -481,13 +549,18 @@ function outfitM5DenimChore(fig: Figure, skin: SkinPalette, fit: Fit): LegCovera
   buildTrouserLegs(fig, olive, oliveDark)
   // Upper-thigh cargo pockets placed cleanly above riding boot shafts (y = 0.70..0.86)
   for (const s of sides) {
+    if (fig.shin) {
+      // Seated: forward of the torso and above the boot shaft.
+      fig.leg(s).flat(s * 0.487, 0.38, 0.14, 0.032, 0.15, 0.24, oliveDark)
+      continue
+    }
     fig.leg(s).flat(s * 0.482, 0.71, 0, 0.032, 0.15, 0.24, oliveDark)
   }
   return 'pants'
 }
 
 // 11. Strawberry sweet Lolita JSK over cream puff-sleeve blouse with cake & berry hem
-function outfitF6StrawberrySweet(fig: Figure, skin: SkinPalette, fit: Fit): LegCoverage {
+function outfitF6StrawberrySweet(fig: OutfitFigure, skin: SkinPalette, fit: Fit): LegCoverage {
   const cream = 0xfff5e8
   const lace = 0xffffff
   const pink = 0xf4a8be
@@ -522,26 +595,26 @@ function outfitF6StrawberrySweet(fig: Figure, skin: SkinPalette, fit: Fit): LegC
   fig.body.box(0, 0.995, 0.395, 0.115, 0.11, 0.068, pinkDeep)
   for (const s of sides) {
     fig.body.box(s * 0.165, 0.99, 0.39, 0.18, 0.115, 0.062, pink, s * 0.24)
-    fig.body.flat(s * 0.095, 0.83, 0.408, 0.082, 0.18, 0.032, pinkDeep, s * 0.18)
+    fig.skirt.flat(s * 0.095, 0.83, 0.408, 0.082, 0.18, 0.032, pinkDeep, s * 0.18)
   }
   disc(fig.body, 0, 1.048, 0.436, 0.036, gold, 0.032)
 
   // Tiered high-waisted sweet Lolita skirt (y = 0.68..1.00) + white petticoat lace
-  fig.body.box(0, 0.68, 0, 1.20, 0.085, 0.825, lace)
-  fig.body.box(0, 0.735, 0, 1.17, 0.095, 0.80, pinkLight)
-  fig.body.box(0, 0.785, 0, 1.135, 0.22, 0.77, pink)
+  fig.skirt.box(0, 0.68, 0, 1.20, 0.085, 0.825, lace)
+  fig.skirt.box(0, 0.735, 0, 1.17, 0.095, 0.80, pinkLight)
+  fig.skirt.box(0, 0.785, 0, 1.135, 0.22, 0.77, pink)
   for (const s of sides) {
-    fig.body.flat(0, 0.84, s * 0.396, 1.12, 0.030, 0.022, lace)
-    fig.body.flat(s * 0.576, 0.84, 0, 0.022, 0.030, 0.75, lace)
+    fig.skirt.flat(0, 0.84, s * 0.396, 1.12, 0.030, 0.022, lace)
+    fig.skirt.flat(s * 0.576, 0.84, 0, 0.022, 0.030, 0.75, lace)
     // Front strawberry motifs (disc berries + green calyx)
-    disc(fig.body, s * 0.36, 0.79, 0.412, 0.042, berry, 0.026)
-    fig.body.flat(s * 0.36, 0.822, 0.414, 0.056, 0.022, 0.022, leaf)
+    disc(fig.skirt, s * 0.36, 0.79, 0.412, 0.042, berry, 0.026)
+    fig.skirt.flat(s * 0.36, 0.822, 0.414, 0.056, 0.022, 0.022, leaf)
     // Shortcake motifs flanked by strawberries
-    fig.body.flat(s * 0.13, 0.755, 0.410, 0.092, 0.054, 0.024, cake)
-    fig.body.flat(s * 0.13, 0.796, 0.414, 0.098, 0.024, 0.022, lace)
-    disc(fig.body, s * 0.13, 0.825, 0.422, 0.022, berry, 0.020)
+    fig.skirt.flat(s * 0.13, 0.755, 0.410, 0.092, 0.054, 0.024, cake)
+    fig.skirt.flat(s * 0.13, 0.796, 0.414, 0.098, 0.024, 0.022, lace)
+    disc(fig.skirt, s * 0.13, 0.825, 0.422, 0.022, berry, 0.020)
     // Back accent berries for 360-degree richness
-    disc(fig.body, s * 0.26, 0.79, -0.412, 0.036, berry, 0.024)
+    disc(fig.skirt, s * 0.26, 0.79, -0.412, 0.036, berry, 0.024)
   }
 
   for (const s of sides) {
@@ -552,12 +625,12 @@ function outfitF6StrawberrySweet(fig: Figure, skin: SkinPalette, fit: Fit): LegC
     hand(a, s, skin.skin)
   }
 
-  buildSkirtBaseLegs(fig, skin.skin)
+  buildSkirtBaseLegs(fig, skin.skin, { main: pink, hem: lace, band: pinkLight, line: lace })
   return 'skirt'
 }
 
 // 12. Midnight velvet gothic Lolita OP with high white ruffle collar, corset lacing & violet arches
-function outfitF7MidnightGothic(fig: Figure, skin: SkinPalette, fit: Fit): LegCoverage {
+function outfitF7MidnightGothic(fig: OutfitFigure, skin: SkinPalette, fit: Fit): LegCoverage {
   const velvet = 0x252130
   const velvetDeep = 0x181520
   const white = 0xfaf7fc
@@ -594,20 +667,20 @@ function outfitF7MidnightGothic(fig: Figure, skin: SkinPalette, fit: Fit): LegCo
   fig.body.box(0, 1.00, 0.39, 0.115, 0.105, 0.062, purpleDark)
   for (const s of sides) {
     fig.body.box(s * 0.16, 0.995, 0.386, 0.175, 0.11, 0.058, purple, s * 0.22)
-    fig.body.flat(s * 0.095, 0.83, 0.402, 0.075, 0.18, 0.030, purple, s * 0.16)
+    fig.skirt.flat(s * 0.095, 0.83, 0.402, 0.075, 0.18, 0.030, purple, s * 0.16)
   }
   disc(fig.body, 0, 0.955, 0.424, 0.036, silver, 0.028)
 
   // Dual black-and-white petticoat + midnight velvet skirt with gothic violet arches (y = 0.68..1.00)
-  fig.body.box(0, 0.68, 0, 1.20, 0.058, 0.825, velvetDeep)
-  fig.body.box(0, 0.725, 0, 1.18, 0.078, 0.808, white)
-  fig.body.box(0, 0.785, 0, 1.14, 0.22, 0.775, velvet)
+  fig.skirt.box(0, 0.68, 0, 1.20, 0.058, 0.825, velvetDeep)
+  fig.skirt.box(0, 0.725, 0, 1.18, 0.078, 0.808, white)
+  fig.skirt.box(0, 0.785, 0, 1.14, 0.22, 0.775, velvet)
   for (const s of sides) {
-    fig.body.flat(0, 0.80, s * 0.398, 1.12, 0.028, 0.022, purpleLight)
-    fig.body.flat(s * 0.578, 0.81, 0, 0.022, 0.034, 0.75, purpleLight)
+    fig.skirt.flat(0, 0.80, s * 0.398, 1.12, 0.028, 0.022, purpleLight)
+    fig.skirt.flat(s * 0.578, 0.81, 0, 0.022, 0.034, 0.75, purpleLight)
     for (const ax of [-0.40, -0.20, 0, 0.20, 0.40]) {
-      fig.body.flat(ax, 0.82, s * 0.402, 0.078, 0.082, 0.024, purple)
-      fig.body.flat(ax, 0.875, s * 0.408, 0.054, 0.054, 0.020, purpleLight, 0.785)
+      fig.skirt.flat(ax, 0.82, s * 0.402, 0.078, 0.082, 0.024, purple)
+      fig.skirt.flat(ax, 0.875, s * 0.408, 0.054, 0.054, 0.020, purpleLight, 0.785)
     }
   }
 
@@ -621,12 +694,12 @@ function outfitF7MidnightGothic(fig: Figure, skin: SkinPalette, fit: Fit): LegCo
     hand(a, s, skin.skin)
   }
 
-  buildSkirtBaseLegs(fig, skin.skin)
+  buildSkirtBaseLegs(fig, skin.skin, { main: velvet, hem: velvetDeep, band: white, line: purpleLight })
   return 'skirt'
 }
 
 // 13. Classic burgundy rose Lolita OP with champagne pleated bodice, 3 rose bows & draped bustle
-function outfitF8RoseClassic(fig: Figure, skin: SkinPalette, fit: Fit): LegCoverage {
+function outfitF8RoseClassic(fig: OutfitFigure, skin: SkinPalette, fit: Fit): LegCoverage {
   const burgundy = 0x7c2030
   const burgundyDark = 0x57121f
   const burgundyLight = 0xa13346
@@ -665,18 +738,18 @@ function outfitF8RoseClassic(fig: Figure, skin: SkinPalette, fit: Fit): LegCover
   fig.body.flat(0, 1.035, 0.368, 1.02, 0.024, 0.020, gold)
 
   // Scalloped ivory lace hem + burgundy skirt + sculpted side swags & golden rose damask border
-  fig.body.box(0, 0.68, 0, 1.195, 0.08, 0.82, lace)
-  fig.body.box(0, 0.74, 0, 1.145, 0.26, 0.78, burgundy)
+  fig.skirt.box(0, 0.68, 0, 1.195, 0.08, 0.82, lace)
+  fig.skirt.box(0, 0.74, 0, 1.145, 0.26, 0.78, burgundy)
   for (const s of sides) {
-    fig.body.box(s * 0.54, 0.80, 0.02, 0.14, 0.20, 0.70, burgundyDark, -s * 0.14)
-    fig.body.flat(s * 0.44, 0.82, 0.402, 0.24, 0.16, 0.028, burgundyDark, s * 0.26)
-    fig.body.flat(0, 0.758, s * 0.402, 1.13, 0.022, 0.022, gold)
-    fig.body.flat(0, 0.835, s * 0.402, 1.13, 0.022, 0.022, gold)
-    fig.body.flat(s * 0.585, 0.77, 0, 0.022, 0.065, 0.74, gold)
+    fig.skirt.box(s * 0.54, 0.80, 0.02, 0.14, 0.20, 0.70, burgundyDark, -s * 0.14)
+    fig.skirt.flat(s * 0.44, 0.82, 0.402, 0.24, 0.16, 0.028, burgundyDark, s * 0.26)
+    fig.skirt.flat(0, 0.758, s * 0.402, 1.13, 0.022, 0.022, gold)
+    fig.skirt.flat(0, 0.835, s * 0.402, 1.13, 0.022, 0.022, gold)
+    fig.skirt.flat(s * 0.585, 0.77, 0, 0.022, 0.065, 0.74, gold)
   }
   for (const rx of [-0.38, -0.19, 0, 0.19, 0.38]) {
-    disc(fig.body, rx, 0.806, 0.412, 0.030, gold, 0.022)
-    disc(fig.body, rx, 0.806, 0.426, 0.015, burgundyLight, 0.016)
+    disc(fig.skirt, rx, 0.806, 0.412, 0.030, gold, 0.022)
+    disc(fig.skirt, rx, 0.806, 0.426, 0.015, burgundyLight, 0.016)
   }
 
   for (const s of sides) {
@@ -688,12 +761,12 @@ function outfitF8RoseClassic(fig: Figure, skin: SkinPalette, fit: Fit): LegCover
     hand(a, s, skin.skin)
   }
 
-  buildSkirtBaseLegs(fig, skin.skin)
+  buildSkirtBaseLegs(fig, skin.skin, { main: burgundy, hem: lace, band: gold, line: gold })
   return 'skirt'
 }
 
 // 14. Sky-blue Alice Lolita dress with puff blouse, gold key bow, heart-pocket apron & watch hem
-function outfitF9SkyAlice(fig: Figure, skin: SkinPalette, fit: Fit): LegCoverage {
+function outfitF9SkyAlice(fig: OutfitFigure, skin: SkinPalette, fit: Fit): LegCoverage {
   const sky = 0x6ea6db
   const skyLight = 0x99c6ee
   const navy = 0x264374
@@ -733,29 +806,29 @@ function outfitF9SkyAlice(fig: Figure, skin: SkinPalette, fit: Fit): LegCoverage
   }
 
   // White petticoat lace + sky-blue skirt (y = 0.68..1.00) + white ruffled apron with heart pockets
-  fig.body.box(0, 0.68, 0, 1.20, 0.082, 0.825, white)
-  fig.body.box(0, 0.74, 0, 1.15, 0.26, 0.785, sky)
-  fig.body.box(0, 0.815, 0.402, 0.80, 0.185, 0.044, lace)
-  fig.body.box(0, 0.835, 0.412, 0.72, 0.165, 0.042, white)
+  fig.skirt.box(0, 0.68, 0, 1.20, 0.082, 0.825, white)
+  fig.skirt.box(0, 0.74, 0, 1.15, 0.26, 0.785, sky)
+  fig.skirt.box(0, 0.815, 0.402, 0.80, 0.185, 0.044, lace)
+  fig.skirt.box(0, 0.835, 0.412, 0.72, 0.165, 0.042, white)
   for (const s of sides) {
     // Heart-shaped apron pockets (sky-blue outline + staggered white heart fill to prevent Z-fighting)
-    disc(fig.body, s * 0.21 - 0.028, 0.916, 0.440, 0.042, skyLight, 0.022)
-    disc(fig.body, s * 0.21 + 0.028, 0.916, 0.443, 0.042, skyLight, 0.022)
-    fig.body.flat(s * 0.21, 0.873, 0.438, 0.074, 0.062, 0.020, skyLight, 0.785)
-    disc(fig.body, s * 0.21 - 0.026, 0.916, 0.451, 0.030, white, 0.018)
-    disc(fig.body, s * 0.21 + 0.026, 0.916, 0.454, 0.030, white, 0.018)
-    fig.body.flat(s * 0.21, 0.879, 0.449, 0.052, 0.046, 0.016, white, 0.785)
+    disc(fig.skirt, s * 0.21 - 0.028, 0.916, 0.440, 0.042, skyLight, 0.022)
+    disc(fig.skirt, s * 0.21 + 0.028, 0.916, 0.443, 0.042, skyLight, 0.022)
+    fig.skirt.flat(s * 0.21, 0.873, 0.438, 0.074, 0.062, 0.020, skyLight, 0.785)
+    disc(fig.skirt, s * 0.21 - 0.026, 0.916, 0.451, 0.030, white, 0.018)
+    disc(fig.skirt, s * 0.21 + 0.026, 0.916, 0.454, 0.030, white, 0.018)
+    fig.skirt.flat(s * 0.21, 0.879, 0.449, 0.052, 0.046, 0.016, white, 0.785)
     // Gold border trim
-    fig.body.flat(0, 0.762, s * 0.402, 1.13, 0.022, 0.020, gold)
-    fig.body.flat(s * 0.585, 0.762, 0, 0.020, 0.022, 0.75, gold)
+    fig.skirt.flat(0, 0.762, s * 0.402, 1.13, 0.022, 0.020, gold)
+    fig.skirt.flat(s * 0.585, 0.762, 0, 0.020, 0.022, 0.75, gold)
     // Tiny teacup motifs along front hem
-    fig.body.flat(s * 0.17, 0.768, 0.408, 0.056, 0.036, 0.022, white)
-    fig.body.flat(s * 0.17, 0.760, 0.410, 0.074, 0.014, 0.020, gold)
+    fig.skirt.flat(s * 0.17, 0.768, 0.408, 0.056, 0.036, 0.022, white)
+    fig.skirt.flat(s * 0.17, 0.760, 0.410, 0.074, 0.014, 0.020, gold)
   }
   // Golden pocket-watch motifs along the sky-blue border
   for (const wx of [-0.35, 0, 0.35]) {
-    disc(fig.body, wx, 0.788, 0.406, 0.036, gold, 0.024)
-    disc(fig.body, wx, 0.788, 0.420, 0.023, watchFace, 0.018)
+    disc(fig.skirt, wx, 0.788, 0.406, 0.036, gold, 0.024)
+    disc(fig.skirt, wx, 0.788, 0.420, 0.023, watchFace, 0.018)
   }
 
   for (const s of sides) {
@@ -766,12 +839,12 @@ function outfitF9SkyAlice(fig: Figure, skin: SkinPalette, fit: Fit): LegCoverage
     hand(a, s, skin.skin)
   }
 
-  buildSkirtBaseLegs(fig, skin.skin)
+  buildSkirtBaseLegs(fig, skin.skin, { main: sky, hem: white, band: gold, apron: white, apronHalf: 0.40 })
   return 'skirt'
 }
 
 // 15. Matcha tea-party Lolita OP with scalloped cape collar, cream pintuck front & split overskirt
-function outfitF10MatchaTea(fig: Figure, skin: SkinPalette, fit: Fit): LegCoverage {
+function outfitF10MatchaTea(fig: OutfitFigure, skin: SkinPalette, fit: Fit): LegCoverage {
   const matcha = 0x76aa82
   const matchaLight = 0x9ec9a6
   const matchaDark = 0x52805e
@@ -808,27 +881,27 @@ function outfitF10MatchaTea(fig: Figure, skin: SkinPalette, fit: Fit): LegCovera
   for (const s of sides) {
     fig.body.box(s * 0.175, 0.995, 0.39, 0.20, 0.115, 0.060, matchaLight, s * 0.24)
     fig.body.flat(s * 0.175, 1.04, 0.426, 0.16, 0.022, 0.018, gold, s * 0.24)
-    fig.body.flat(s * 0.10, 0.81, 0.408, 0.082, 0.20, 0.030, matchaLight, s * 0.18)
+    fig.skirt.flat(s * 0.10, 0.81, 0.408, 0.082, 0.20, 0.030, matchaLight, s * 0.18)
   }
 
   // Cream underskirt reveal + split white-lace overskirt with yellow blossoms & gold leaf hem
-  fig.body.box(0, 0.68, 0, 1.20, 0.078, 0.825, lace)
-  fig.body.box(0, 0.738, 0, 1.15, 0.262, 0.785, matcha)
-  fig.body.box(0, 0.77, 0.398, 0.44, 0.228, 0.036, cream)
+  fig.skirt.box(0, 0.68, 0, 1.20, 0.078, 0.825, lace)
+  fig.skirt.box(0, 0.738, 0, 1.15, 0.262, 0.785, matcha)
+  fig.skirt.box(0, 0.77, 0.398, 0.44, 0.228, 0.036, cream)
   for (const s of sides) {
-    fig.body.flat(s * 0.26, 0.815, 0.416, 0.044, 0.205, 0.026, lace, -s * 0.24)
-    fig.body.flat(s * 0.42, 0.82, 0.406, 0.30, 0.034, 0.024, lace, s * 0.14)
-    fig.body.flat(0, 0.76, s * 0.402, 1.13, 0.024, 0.022, gold)
-    fig.body.flat(s * 0.585, 0.76, 0, 0.022, 0.024, 0.75, gold)
+    fig.skirt.flat(s * 0.26, 0.815, 0.416, 0.044, 0.205, 0.026, lace, -s * 0.24)
+    fig.skirt.flat(s * 0.42, 0.82, 0.406, 0.30, 0.034, 0.024, lace, s * 0.14)
+    fig.skirt.flat(0, 0.76, s * 0.402, 1.13, 0.024, 0.022, gold)
+    fig.skirt.flat(s * 0.585, 0.76, 0, 0.022, 0.024, 0.75, gold)
     // Cream underskirt yellow tea blossoms
-    disc(fig.body, s * 0.11, 0.82, 0.424, 0.034, flower, 0.022)
-    disc(fig.body, s * 0.11, 0.82, 0.438, 0.016, gold, 0.016)
+    disc(fig.skirt, s * 0.11, 0.82, 0.424, 0.034, flower, 0.022)
+    disc(fig.skirt, s * 0.11, 0.82, 0.438, 0.016, gold, 0.016)
     // Side skirt yellow blossoms on golden vine
-    disc(fig.body, s * 0.37, 0.785, 0.412, 0.030, flower, 0.022)
-    disc(fig.body, s * 0.37, 0.785, 0.426, 0.014, gold, 0.016)
+    disc(fig.skirt, s * 0.37, 0.785, 0.412, 0.030, flower, 0.022)
+    disc(fig.skirt, s * 0.37, 0.785, 0.426, 0.014, gold, 0.016)
   }
-  disc(fig.body, 0, 0.785, 0.422, 0.028, flower, 0.022)
-  disc(fig.body, 0, 0.785, 0.436, 0.014, gold, 0.016)
+  disc(fig.skirt, 0, 0.785, 0.422, 0.028, flower, 0.022)
+  disc(fig.skirt, 0, 0.785, 0.436, 0.014, gold, 0.016)
 
   for (const s of sides) {
     const a = fig.arm(s), x = s * 0.665
@@ -838,11 +911,11 @@ function outfitF10MatchaTea(fig: Figure, skin: SkinPalette, fit: Fit): LegCovera
     hand(a, s, skin.skin)
   }
 
-  buildSkirtBaseLegs(fig, skin.skin)
+  buildSkirtBaseLegs(fig, skin.skin, { main: matcha, hem: lace, band: gold, apron: cream, apronHalf: 0.22 })
   return 'skirt'
 }
 
-const OUTFIT_BUILDERS: Record<string, (fig: Figure, skin: SkinPalette, fit: Fit) => LegCoverage> = {
+const OUTFIT_BUILDERS: Record<string, (fig: OutfitFigure, skin: SkinPalette, fit: Fit) => LegCoverage> = {
   outfit_f1_olive_apron:       outfitF1OliveApron,
   outfit_f2_harbor_sailor:     outfitF2HarborSailor,
   outfit_f3_vineyard_cardigan: outfitF3VineyardCardigan,
@@ -865,10 +938,12 @@ export function buildManorOwnerOutfit(
   outfitId: string,
   skin: SkinPalette,
   bodyType: ManorOwnerBodyType,
+  shin?: LegKit,
 ): LegCoverage {
   const build = OUTFIT_BUILDERS[outfitId]
   if (!build) {
     throw new Error(`Unknown manor owner outfit: ${outfitId}`)
   }
-  return build(figure, skin, fitFor(bodyType))
+  const { body, head, arm, leg } = figure
+  return build({ body, head, arm, leg, skirt: shin ? new Kit() : body, shin }, skin, fitFor(bodyType))
 }

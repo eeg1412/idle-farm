@@ -57,7 +57,7 @@ export type RobotPeerContext = {
   readonly moveDz: number
   readonly zone: 'indoor' | 'outdoor'
   readonly cell: { readonly x: number; readonly z: number } | null
-  readonly sleepingBedUid: number | null
+  readonly occupiedFurnitureUid: number | null
   readonly busyWithWelcomeOrSocial: boolean
 }
 
@@ -984,12 +984,12 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
         !nav.isOutdoor(posX, posZ),
     )
 
-    // Never tidy a bed the manor owner is currently sleeping on.
+    // Never work on a bed or a piece the manor owner is currently using.
     if (
       peer?.active &&
-      peer.sleepingBedUid !== null &&
+      peer.occupiedFurnitureUid !== null &&
       currentTarget?.kind === 'furniture' &&
-      currentTarget.furnitureUid === peer.sleepingBedUid
+      currentTarget.furnitureUid === peer.occupiedFurnitureUid
     ) {
       if (state === 'ACT') {
         triggerEarlyActFadeOut()
@@ -1160,7 +1160,7 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
             lastTargetKey,
             rng,
             peer?.active
-              ? { avoidCell: peer.cell, avoidFurnitureUid: peer.sleepingBedUid }
+              ? { avoidCell: peer.cell, avoidFurnitureUid: peer.occupiedFurnitureUid }
               : undefined,
           )
           if (picked && picked.path.length > 0) {

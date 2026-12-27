@@ -34,6 +34,7 @@ description: 新增或修改《放置庄园》房屋室内三维家具、灯具�
 1. **目录与尺寸定型**：在 `src/game/house-catalog.ts` 通过 `item()` 登记 `FurnitureDef`（类别、小类、占地 `w×d`、分层 `solid | floor | wall | ceiling`、装饰贝价格、`lightSpec`），按目标房间最小净空校核尺寸。详见 [modeling-and-lighting.md](references/modeling-and-lighting.md#目录定义与房间尺寸约束)。
 2. **三维建模与灯光**：按大类将 `FurnitureBuilder` 写入 `furniture-part1.ts`、`furniture-part2.ts`、`furniture-part3.ts` 或 `furniture-lighting.ts`（统一由 `furniture.ts` 的 `furnitureBuilders` 汇总）。带 `def.light` 的家具必须同步绘制 `lamp` Kit；需夜间叶底发光的室内盆栽在 `potted-light.ts` 登记 `fittings`。详见 [modeling-and-lighting.md](references/modeling-and-lighting.md#三维建模坐标与分层净空)。
 3. **机器人互动与场景上下文**：核对 `src/harbor/interior/robot-interactions.ts` 的 `SUB_INTERACTIONS` 与 `ID_INTERACTION_OVERRIDES`；若新增小类承担床、厕所或厨房功能，同步更新 `src/harbor/interior/scene.ts` 的缺失检测。详见 [interactions-and-integration.md](references/interactions-and-integration.md#机器人互动登记)。
+   修改 `src/harbor/interior/owner-use.ts` 已登记家具的几何时，同步核对庄园主使用位、活动零件与手持道具。详见 [interactions-and-integration.md](references/interactions-and-integration.md#庄园主使用登记srcharborinteriorowner-usets)。
 4. **分类 Tab 与存档扩展（条件触发）**：新增大类须同步加入 `src/view/house-interior-ui.ts` 的 `DRAWER_TABS`；仅当为 `PlacedFurniture` 新增可选持久化字段时，同步修改 `src/platform/world-save.ts`。详见 [interactions-and-integration.md](references/interactions-and-integration.md#大类接入与存档扩展)。
 5. **本地化与注释同步**：更新 12 语种 `house.ts` 的 `furniture.<id>`（及新增的 `subs.<subId>`、`tabs.<category>`）；变更家具总数时，同步更新 `src/locales/zh-CN/house.ts` 与 `src/harbor/interior/robot-interactions.ts` 注释中的数量说明。
 

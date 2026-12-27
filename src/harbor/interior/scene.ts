@@ -1144,7 +1144,8 @@ export class HouseInteriorScene {
 
   // Autonomous interior/courtyard robot, manor owner & animated door state
   private robotGender: RobotGender
-  private readonly robotSeed: number | undefined
+  // Fresh on every visit, so the robot and the owner do not repeat the same opening routine.
+  private readonly visitSeed = Math.floor(Math.random() * 0x100000)
   private ownerAppearance: ManorOwner3DAppearance
   private robot: HouseRobotController | null = null
   private owner: HouseOwnerController | null = null
@@ -1171,7 +1172,7 @@ export class HouseInteriorScene {
     moveDz: number
     zone: 'indoor' | 'outdoor'
     cell: { readonly x: number; readonly z: number } | null
-    sleepingBedUid: number | null
+    occupiedFurnitureUid: number | null
     busyWithWelcomeOrSocial: boolean
   } = {
     active: false,
@@ -1181,7 +1182,7 @@ export class HouseInteriorScene {
     moveDz: 0,
     zone: 'indoor',
     cell: null,
-    sleepingBedUid: null,
+    occupiedFurnitureUid: null,
     busyWithWelcomeOrSocial: false,
   }
   private readonly ownerPeerScratch: {
@@ -1256,7 +1257,6 @@ export class HouseInteriorScene {
     houseTurn: number,
     interior: HouseInterior,
     robotGender: RobotGender = 'female',
-    robotSeed?: number,
     ownerAppearance?: ManorOwner3DAppearance,
   ) {
     if (isSharedThreeHost(hostOrRenderer)) {
@@ -1271,13 +1271,12 @@ export class HouseInteriorScene {
     this.layout = houseLayouts[kind]
     this.houseTurn = normalizeTurn(houseTurn)
     this.robotGender = robotGender === 'male' ? 'male' : 'female'
-    this.robotSeed = robotSeed
     this.ownerAppearance = cloneOwnerAppearance(ownerAppearance)
     this.doorTracker = new DoorTriggerTracker(this.layout)
     this.sceneRng = createSceneRng(
       (this.layout.width * 7919) ^
         (this.layout.depth * 6271) ^
-        ((robotSeed ?? 13) * 2654435761),
+        (this.visitSeed * 2654435761),
     )
     this.socialCooldown = SOCIAL_COOLDOWN_MIN_SEC + this.sceneRng() * SOCIAL_COOLDOWN_RANGE_SEC
     this._viewQuarter = this.defaultViewQuarter()
@@ -1527,7 +1526,7 @@ export class HouseInteriorScene {
         interior: this.interior,
         gender: this.robotGender,
         lighting: this.lighting,
-        seed: this.robotSeed,
+        seed: this.visitSeed,
       })
       this.scene.add(this.robot.root)
     }
@@ -1537,7 +1536,11 @@ export class HouseInteriorScene {
         interior: this.interior,
         appearance: this.ownerAppearance,
         lighting: this.lighting,
-        seed: this.robotSeed,
+        seed: this.visitSeed,
+        furniturePlay: (uid) => this.placedEntries.get(uid)?.model.play ?? null,
+        onFurnitureShadow: () => {
+          this.shadowDirty = true
+        },
       })
       this.scene.add(this.owner.root)
     }
@@ -2494,7 +2497,7 @@ export class HouseInteriorScene {
         this.robotPeerScratch.moveDz = ownerSnapBefore.moveDz
         this.robotPeerScratch.zone = ownerSnapBefore.zone
         this.robotPeerScratch.cell = ownerSnapBefore.cell
-        this.robotPeerScratch.sleepingBedUid = ownerSnapBefore.sleepingBedUid
+        this.robotPeerScratch.occupiedFurnitureUid = ownerSnapBefore.occupiedFurnitureUid
         this.robotPeerScratch.busyWithWelcomeOrSocial = busyWithWelcomeOrSocial
         robotPeer = this.robotPeerScratch
       }
