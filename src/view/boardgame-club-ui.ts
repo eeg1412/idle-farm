@@ -1172,11 +1172,27 @@ export function mountBoardGameClub(
     return { W, H, inset, usableW, usableH, isLandscape, uiScale, sc, fs };
   }
 
+  function computeTableAvatarSize(
+    W: number,
+    H: number,
+    usableW: number,
+    isLandscape: boolean,
+    sc: (v: number) => number,
+  ): number {
+    if (isLandscape) {
+      if (H < 460) return clamp(Math.round(H * 0.165), 58, 68);
+      return clamp(sc(86), 72, 100);
+    }
+    return clamp(Math.round(usableW * 0.175), 56, 74);
+  }
+
   function syncTable3dViewport(): void {
     if (!table3d) return;
-    const { W, H, inset, isLandscape, sc } = computeLayoutMetrics();
+    const { W, H, inset, usableW, isLandscape, sc } = computeLayoutMetrics();
+    const avSize = computeTableAvatarSize(W, H, usableW, isLandscape, sc);
     if (isLandscape) {
-      const sidePad = clamp(sc(104), 94, 118);
+      const shortL = H < 460;
+      const sidePad = shortL ? Math.max(96, avSize + 32) : clamp(Math.max(sc(132), avSize + 44), 110, 156);
       table3d.resize({
         width: W,
         height: H,
@@ -1186,11 +1202,13 @@ export function mountBoardGameClub(
         rightInset: inset.right + sidePad,
       });
     } else {
+      const topReserved = inset.top + 42 + avSize + 30;
+      const bottomReserved = inset.bottom + Math.max(106, avSize + 54);
       table3d.resize({
         width: W,
         height: H,
-        topReserved: inset.top + 112,
-        bottomReserved: inset.bottom + 104,
+        topReserved,
+        bottomReserved,
         leftInset: inset.left + 4,
         rightInset: inset.right + 4,
       });
@@ -2532,8 +2550,8 @@ export function mountBoardGameClub(
 
     const pillsBottomY = H - inset.bottom - (isLandscape ? 12 : 4) - togglePillH;
 
-    // 6. Four-Corner Minimalist Floating Avatars (rounded 2D avatar + dark name pill only!)
-    const avSize = isLandscape ? (shortL ? 46 : 54) : 44;
+    // 6. Four-Corner Minimalist Floating Avatars (generous rounded 2D avatar + dark name pill)
+    const avSize = computeTableAvatarSize(W, H, usableW, isLandscape, sc);
     const anchors = table3d?.getSeatAnchors() ?? null;
     const plateBoundsMap = new Map<number, { x: number; y: number; w: number; h: number }>();
 
@@ -2632,7 +2650,7 @@ export function mountBoardGameClub(
     const holder = new Container();
     holder.eventMode = 'none';
 
-    const nameFont = avSize >= 52 ? 12 : 11;
+    const nameFont = avSize >= 76 ? 13.5 : avSize >= 60 ? 12.5 : 11.5;
     const nameStr = seatDisplayName(seat);
     const nameNode = makeText(nameStr, nameFont, BG_PALETTE.ivoryBright, {
       bold: true,
@@ -2640,11 +2658,11 @@ export function mountBoardGameClub(
       strokeColor: 0x120b05,
       strokeWidth: 2,
     });
-    const maxNameW = avSize + 24;
+    const maxNameW = avSize + 28;
     if (nameNode.width > maxNameW) {
       nameNode.scale.set(maxNameW / nameNode.width);
     }
-    const namePadX = 7;
+    const namePadX = avSize >= 72 ? 9 : 7;
     const namePillW = Math.max(avSize + 4, Math.ceil(nameNode.width + namePadX * 2));
     const namePillH = Math.ceil(nameNode.height + 5);
     const plateW = Math.max(avSize + 4, namePillW);
@@ -2835,15 +2853,15 @@ export function mountBoardGameClub(
     const bubble = new Container();
     bubble.eventMode = 'none';
 
-    const maxBubbleW = isLandscape ? 196 : Math.min(204, W - inset.left - inset.right - 20);
-    const padX = 10;
+    const maxBubbleW = isLandscape ? 204 : Math.min(212, W - inset.left - inset.right - 20);
+    const padX = 11;
     const padY = 6;
     const txt = makeText(text, 12.5, BG_PALETTE.bubbleInk, {
       bold: true,
       wordWrapWidth: maxBubbleW - padX * 2,
     });
-    const bw = Math.min(maxBubbleW, Math.ceil(txt.width + padX * 2));
-    const bh = Math.ceil(txt.height + padY * 2);
+    const bw = Math.max(40, Math.min(maxBubbleW, Math.ceil(txt.width + padX * 2)));
+    const bh = Math.max(26, Math.ceil(txt.height + padY * 2));
 
     const isRightSide = anchorBounds.x + anchorBounds.w * 0.5 > W * 0.5;
     const isTopHalf = anchorBounds.y < H * 0.46;
@@ -2868,50 +2886,89 @@ export function mountBoardGameClub(
     by = Math.round(clamp(by, minTopY, H - inset.bottom - bh - 8));
     bubble.position.set(bx, by);
 
-    const bg = new Graphics();
-    bg.roundRect(1, 2.5, bw, bh, 9).fill({ color: 0x090502, alpha: 0.30 });
-    bg.roundRect(0, 0, bw, bh, 9)
-      .fill({ color: BG_PALETTE.bubbleBg, alpha: 0.97 })
-      .stroke({ color: BG_PALETTE.bubbleBorder, width: 1.4 });
-
-    // Small directional pointer triangle toward the speaking avatar
+    // Single continuous closed path (body + triangular pointer) pre-composited onto ONE 2× HD
+    // RGBA sprite so fading `bubble.alpha` from 1 -> 0 NEVER exposes a tail seam or shadow bleed.
+    const r = Math.min(9, bw * 0.5, bh * 0.5);
+    const tailLen = 7;
+    const tailHalf = 5;
+    const horizTailHalf = Math.min(tailHalf, Math.max(0, (bw - 2 * r) * 0.48));
+    const vertTailHalf = Math.min(tailHalf, Math.max(0, (bh - 2 * r) * 0.48));
     const acx = anchorBounds.x + anchorBounds.w * 0.5;
     const acy = anchorBounds.y + anchorBounds.h * 0.38;
-    if (tailSide === 'left') {
-      const ty = clamp(acy - by, 10, bh - 10);
-      bg.poly([-6, ty, 1, ty - 5, 1, ty + 5], true)
-        .fill({ color: BG_PALETTE.bubbleBg, alpha: 0.97 })
-        .moveTo(0, ty - 5)
-        .lineTo(-6, ty)
-        .lineTo(0, ty + 5)
-        .stroke({ color: BG_PALETTE.bubbleBorder, width: 1.4 });
-    } else if (tailSide === 'right') {
-      const ty = clamp(acy - by, 10, bh - 10);
-      bg.poly([bw + 6, ty, bw - 1, ty - 5, bw - 1, ty + 5], true)
-        .fill({ color: BG_PALETTE.bubbleBg, alpha: 0.97 })
-        .moveTo(bw, ty - 5)
-        .lineTo(bw + 6, ty)
-        .lineTo(bw, ty + 5)
-        .stroke({ color: BG_PALETTE.bubbleBorder, width: 1.4 });
-    } else if (tailSide === 'up') {
-      const tx = clamp(acx - bx, 12, bw - 12);
-      bg.poly([tx, -6, tx - 5, 1, tx + 5, 1], true)
-        .fill({ color: BG_PALETTE.bubbleBg, alpha: 0.97 })
-        .moveTo(tx - 5, 0)
-        .lineTo(tx, -6)
-        .lineTo(tx + 5, 0)
-        .stroke({ color: BG_PALETTE.bubbleBorder, width: 1.4 });
-    } else {
-      const tx = clamp(acx - bx, 12, bw - 12);
-      bg.poly([tx, bh + 6, tx - 5, bh - 1, tx + 5, bh - 1], true)
-        .fill({ color: BG_PALETTE.bubbleBg, alpha: 0.97 })
-        .moveTo(tx - 5, bh)
-        .lineTo(tx, bh + 6)
-        .lineTo(tx + 5, bh)
-        .stroke({ color: BG_PALETTE.bubbleBorder, width: 1.4 });
-    }
+    const tx = Math.round(clamp(acx - bx, r + horizTailHalf, bw - r - horizTailHalf));
+    const ty = Math.round(clamp(acy - by, r + vertTailHalf, bh - r - vertTailHalf));
 
-    bubble.addChild(bg);
+    const canvasPad = tailLen + 8;
+    const texW = bw + canvasPad * 2;
+    const texH = bh + canvasPad * 2;
+    const bubbleTex = createDynamicCanvasTex(lobbyDynamicTextures, texW, texH, 'bg-speech-bubble', (ctx) => {
+      const ox = canvasPad;
+      const oy = canvasPad;
+
+      const traceUnifiedPath = (): void => {
+        ctx.beginPath();
+        ctx.moveTo(ox + r, oy);
+        // Top edge
+        if (tailSide === 'up' && horizTailHalf >= 1.5) {
+          ctx.lineTo(ox + tx - horizTailHalf, oy);
+          ctx.lineTo(ox + tx, oy - tailLen);
+          ctx.lineTo(ox + tx + horizTailHalf, oy);
+        }
+        ctx.lineTo(ox + bw - r, oy);
+        ctx.quadraticCurveTo(ox + bw, oy, ox + bw, oy + r);
+
+        // Right edge
+        if (tailSide === 'right' && vertTailHalf >= 1.5) {
+          ctx.lineTo(ox + bw, oy + ty - vertTailHalf);
+          ctx.lineTo(ox + bw + tailLen, oy + ty);
+          ctx.lineTo(ox + bw, oy + ty + vertTailHalf);
+        }
+        ctx.lineTo(ox + bw, oy + bh - r);
+        ctx.quadraticCurveTo(ox + bw, oy + bh, ox + bw - r, oy + bh);
+
+        // Bottom edge
+        if (tailSide === 'down' && horizTailHalf >= 1.5) {
+          ctx.lineTo(ox + tx + horizTailHalf, oy + bh);
+          ctx.lineTo(ox + tx, oy + bh + tailLen);
+          ctx.lineTo(ox + tx - horizTailHalf, oy + bh);
+        }
+        ctx.lineTo(ox + r, oy + bh);
+        ctx.quadraticCurveTo(ox, oy + bh, ox, oy + bh - r);
+
+        // Left edge
+        if (tailSide === 'left' && vertTailHalf >= 1.5) {
+          ctx.lineTo(ox, oy + ty + vertTailHalf);
+          ctx.lineTo(ox - tailLen, oy + ty);
+          ctx.lineTo(ox, oy + ty - vertTailHalf);
+        }
+        ctx.lineTo(ox, oy + r);
+        ctx.quadraticCurveTo(ox, oy, ox + r, oy);
+        ctx.closePath();
+      };
+
+      // Pre-composite soft drop shadow + single unified fill + single continuous stroke
+      ctx.save();
+      ctx.shadowColor = 'rgba(9, 5, 2, 0.34)';
+      ctx.shadowBlur = 6;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 2;
+      traceUnifiedPath();
+      ctx.fillStyle = '#fff8ea';
+      ctx.fill();
+      ctx.restore();
+
+      traceUnifiedPath();
+      ctx.lineWidth = 1.5;
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#997335';
+      ctx.stroke();
+    });
+
+    const bgSpr = new Sprite({ texture: bubbleTex, roundPixels: true });
+    bgSpr.position.set(-canvasPad, -canvasPad);
+    bgSpr.eventMode = 'none';
+    bubble.addChild(bgSpr);
+
     txt.position.set(padX, padY);
     bubble.addChild(txt);
     return bubble;
