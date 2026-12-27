@@ -1234,6 +1234,14 @@ export function mountMahjongParlor(
         btn.spec = { ...nextSpec };
         btn.root.visible = true;
         btn.root.position.set(nextSpec.x, nextSpec.y);
+        if (hitChanged) {
+          btn.root.hitArea = new Rectangle(
+            -nextSpec.hitPadLeft,
+            -nextSpec.hitPadTop,
+            nextSpec.width + nextSpec.hitPadLeft + nextSpec.hitPadRight,
+            nextSpec.height + nextSpec.hitPadTop + nextSpec.hitPadBottom,
+          );
+        }
 
         if (nextSpec.disabled) {
           btn.hovered = false;
@@ -1243,14 +1251,6 @@ export function mountMahjongParlor(
         } else {
           btn.root.eventMode = 'static';
           btn.root.cursor = 'pointer';
-          if (hitChanged) {
-            btn.root.hitArea = new Rectangle(
-              -nextSpec.hitPadLeft,
-              -nextSpec.hitPadTop,
-              nextSpec.width + nextSpec.hitPadLeft + nextSpec.hitPadRight,
-              nextSpec.height + nextSpec.hitPadTop + nextSpec.hitPadBottom,
-            );
-          }
         }
 
         const skinTex =
