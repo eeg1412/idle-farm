@@ -34,6 +34,14 @@ description: 为《放置庄园》制作高画质 60fps 游戏内宣传片与实
 7. **默认隐藏游戏画面 UI**
    - 宣传片默认以 `--ui off` 运行（`promo.setUiMode('off')`），录制画布仅采集纯三维游戏世界画面与宣传片字幕／转场叠层，不叠加顶部信息栏、金币／铂金币栏、菜单按钮、半墙／开灯／重置视角／装修按钮及底部导航按钮。
    - 仅当某个镜头需要保留角色头顶情境气泡（如家政机器人迎宾气泡）时，在该镜切换为 `promo.setUiMode('bubbles')`（保留情境气泡，继续隐藏四周 HUD 按钮）；仅当专门展示游戏菜单／功能界面交互时，才显式启用 `--ui on` 或在该镜切换为 `promo.setUiMode('on')`。
+8. **帧率稳定门禁与预热**
+   - 禁止在页面刚加载、切换路由、进入室内场景或大幅切机位后的着色器编译与纹理上传抖动期直接开始录制。
+   - `promo.open()` 与 `promo.shot()` 默认启用 `waitStable: true`：启动 `MediaRecorder` 前先在 `app.ticker` 预热双画布合成通路并实时监测帧间隔，须在最低预热时长（默认 `300 ms`）后连续达到稳定窗口（默认连续 `30` 帧单帧间隔均 `<= (1000 / targetFps) × 1.35` ms，60fps 下 `<= 22.5 ms`，等待上限 `8000 ms`）才正式开录；等待结果记录在 `manifest.json` 各分镜的 `stability` 字段中。
+   - 仅当某镜必须紧接加载幕淡出瞬间抢拍开场动画（如进门迎宾第 0 秒）时，才允许显式传入缩短窗口（`stableOpts: { consecutiveFrames: 10, minWarmupMs: 0 }`）或 `waitStable: false`。
+9. **游戏内 BGM 后期统一铺底（音画分离）**
+   - 宣传片默认配乐选用《放置庄园》游戏内置 BGM（`src/content/page-bgm.ts` 曲目池：`field`、`tasks`、`management`、`research`、`warehouse`、`merchant`、`processing`、`orders`、`livestock`、`fish`，默认 `field`，支持 `random` 随机选取），但**禁止在实时录屏阶段录制游戏内正在播放的 BGM**（避免多镜头剪辑、切场景与转场造成音乐断音、错拍或重影）。
+   - 录制阶段默认 `--audio off` 仅录纯画面；若需保留游戏内交互音效／环境音而开启 `--audio on`，`promo.seedSave` 默认关闭实时音乐（`world.settings.music = 0`）仅保留音效（`world.settings.sound = 80`）。
+   - 后期合成阶段 `promo.compose()` 默认调用内置离线合成器（`OfflineAudioContext` 复刻游戏原生 `farm-audio.ts` 声学参数）将选定游戏 BGM 渲染为 48 kHz 立体声整轨 WAV，交由 FFmpeg 统一铺底、淡入淡出并按需与游戏音效混音输出 AAC 音轨；仅当显式指定 `--bgm none` / `bgm: 'none'` 时输出无配乐版本，或指定本地文件路径时改用外部 BGM。
 
 ## 目录与所有权边界
 
@@ -50,21 +58,21 @@ description: 为《放置庄园》制作高画质 60fps 游戏内宣传片与实
 ## 制作标准工作流
 
 1. **明确宣传片规格**
-   - 在写脚本前确定画幅（`1920x1080` 或 `1080x1920`）、目标总时长、界面语言（`--locale`）、分镜表（镜头起止状态、昼夜时刻、天气、运镜路径）、BGM 音源路径以及是否录制游戏原声（`--audio on|off`）。
+   - 在写脚本前确定画幅（`1920x1080` 或 `1080x1920`）、目标总时长、界面语言（`--locale`）、分镜表（镜头起止状态、昼夜时刻、天气、运镜路径）、配乐方案（`--bgm`，默认游戏内置 `field`，支持 `src/content/page-bgm.ts` 曲目 ID、`random`、本地音频文件路径或 `none`）以及是否录制游戏交互音效／环境音（`--audio off|on`，禁止录制实时游戏 BGM）。
    - 保持 `--ui off`（默认隐藏游戏画面 UI，仅在情境气泡镜头切换 `'bubbles'` 或菜单展示镜头切换 `'on'`）与 `--dev-ui off`（默认隐藏大地图开发测试扳手按钮）；只有在用户明确要求录制开发面板时才启用 `--dev-ui on`。
 2. **核对通用能力边界**
    - 检查 `scripts/record-promo.mjs` 与 `scripts/lib/promo-recorder/` 是否已具备所需录制、导演与合成能力。
    - 仅当缺失的是跨宣传片通用的基础设施能力时，才扩展通用模块；所有与本次宣传片绑定的分镜编排、布景存档、镜头参数与文案配置全部留在 `promo-work/scripts/<campaign>.mjs`。
 3. **编写一次性导演脚本**
    - 在 `promo-work/scripts/<campaign>.mjs` 中默认导出 `export default async function (promo) { ... }`。
-   - 按「准备定制存档（`promo.seedSave` / `promo.grant`）→ 打开场景（`promo.open`）→ 逐镜编排与录制（`promo.shot`）→ 合成成片与混音（`promo.compose`）→ 抽取封面（`promo.poster`，按需）」组织脚本。
+   - 按「准备定制存档（`promo.seedSave` / `promo.grant`）→ 打开场景（`promo.open`）→ 逐镜编排与录制（`promo.shot`）→ 合成成片与后期铺底配乐（`promo.compose`，默认离线合成游戏内置 BGM；按需显式调用 `promo.renderGameBgm`）→ 抽取封面（`promo.poster`，按需）」组织脚本。
    - 界面文案点击优先经 `await promo.t(key, params)` 取当前语言词条，再交给 `promo.tapText(...)`，确保同一导演脚本可直接切换 `--locale` 录制多语言版本。
 4. **后台无感运行与质量核对**
    ```sh
    node scripts/record-promo.mjs promo-work/scripts/<campaign>.mjs --tag <tag>
    ```
-   - 运行结束后读取 `promo-work/output/<tag>/manifest.json`，逐镜核对 `telemetry`：确认 `actualFps` 接近目标 `targetFps`（默认 60）、无高 `dropRatio` 与异常长帧（`maxFrameMs`）。
-   - 对最终 MP4 运行 `ffprobe` 核对分辨率、恒定帧率（CFR 60fps）、像素格式（`yuv420p`）、视频编码（H.264）、音频采样率（48kHz AAC）及总时长。
+   - 运行结束后读取 `promo-work/output/<tag>/manifest.json`，逐镜核对 `stability.stable`（确认开录前已完成预热并通过帧率稳定门禁）与 `telemetry`（确认 `actualFps` 接近目标 `targetFps`（默认 60）、无高 `dropRatio` 与异常长帧 `maxFrameMs`）。
+   - 对最终 MP4 运行 `ffprobe` 核对分辨率、恒定帧率（CFR 60fps）、像素格式（`yuv420p`）、视频编码（H.264）、音频编码与采样率（默认含 48 kHz AAC 后期铺底 BGM 音轨；仅 `--bgm none` 且 `--audio off` 时无音轨）及总时长。
    - **成片关键帧视觉自检**：合成成片后，必须使用项目本地 `ffmpeg` 从最终 MP4 抽取各分镜关键帧静态图输出至 `promo-work/output/<tag>/review-frames/`（已被 `.gitignore` 忽略），再用视觉能力逐张审阅，逐项确认无奖励弹窗／提示遮挡、非交互镜头无残留游戏 HUD 按钮、镜头构图正确、无黑帧或明显瑕疵后再交付；发现问题须修复后换新 `--tag` 或显式加 `--overwrite` 重拍并复审。
 5. **局部返工与交付收尾**
    - 局部调整镜头时，仅修改对应分镜段落或 `promo.compose()` 剪辑与混音参数，换新 `--tag` 或显式加 `--overwrite` 重跑。
@@ -81,21 +89,21 @@ node scripts/record-promo.mjs promo-work/scripts/launch-trailer.mjs --tag launch
 # 9:16 竖屏短视频，覆盖旧标签
 node scripts/record-promo.mjs promo-work/scripts/short-vertical.mjs --tag short-v1 --size 1080x1920 --overwrite
 
-# 录制英文版并保留游戏原声，显式指定 ffmpeg
-node scripts/record-promo.mjs promo-work/scripts/launch-trailer.mjs --tag launch-en --locale en-US --audio on --ffmpeg C:\tools\ffmpeg\bin\ffmpeg.exe
+# 录制英文版、后期铺入指定游戏内置 BGM 并保留游戏音效（实时音乐关闭），显式指定 ffmpeg
+node scripts/record-promo.mjs promo-work/scripts/launch-trailer.mjs --tag launch-en --locale en-US --bgm management --audio on --ffmpeg C:\tools\ffmpeg\bin\ffmpeg.exe
 ```
 
 ### 核心接口一览
 
 | 分组 | 接口 | 职责 |
 | --- | --- | --- |
-| 只读属性 | `promo.page`、`promo.size`、`promo.fps`、`promo.locale`、`promo.uiMode`、`promo.tag`、`promo.outputDir`、`promo.rawDir`、`promo.shots` | 访问当前页面实例、分辨率、帧率、语言、UI 显示模式、输出目录与已录制分镜列表 |
+| 只读属性 | `promo.page`、`promo.size`、`promo.fps`、`promo.locale`、`promo.uiMode`、`promo.bgm`、`promo.tag`、`promo.outputDir`、`promo.rawDir`、`promo.shots` | 访问当前页面实例、分辨率、帧率、语言、UI 显示模式、默认 BGM 配置、输出目录与已录制分镜列表 |
 | 存档与开屏 | `promo.seedSave(mutatorFn, args, opts)`、`promo.grant(opts)`、`promo.open(hash, opts)` | 写入跳过引导并默认静默结算奖励的隔离存档、构造满解锁存档、打开页面并等待 `openingReady` |
 | 环境与叠层 | `promo.setTime(hour, opts)`、`promo.clearTime()`、`promo.setWeather(rain)`、`promo.clearWeather()`、`promo.setUiMode(mode)`、`promo.setOverlay(opts)`、`promo.fadeTo(alpha, durationMs)`、`promo.showCaption(caption, opts)`、`promo.hideCaption(opts)`、`promo.captionTo(alpha, durationMs, easing)` | 锁定或推进昼夜日照、设置晴雨、切换 UI 显示模式（`off`/`bubbles`/`on`）、控制黑场淡入淡出与叠层字幕淡入淡出 |
 | 镜头编排 | `promo.camera.get()`、`promo.camera.set(state)`、`promo.camera.home()`、`promo.camera.focus(x, z)`、`promo.camera.move({ to, durationMs, easing })` | 读取、瞬切与 60fps 逐帧缓动控制大地图三维镜头 |
 | 室内编排 | `promo.interior.waitReady()`、`promo.interior.camera.{get,set,reset,move}`、`promo.interior.setWallMode(mode)`、`promo.interior.setLightsOn(on)`、`promo.interior.state()`、`promo.interior.ownerAct(preferredIds)`、`promo.interior.parkRobot({ x, z, act, sec, faceYaw })`、`promo.interior.releaseRobot()`、`promo.interior.visit.{getState,triggerNow,preferJoint,setJointDelay,triggerFarewell,waitPhase}` | 等待别墅室内三维场景就绪、控制室内镜头／墙体模式／灯光开关、读取室内状态、触发庄园主互动、调度或释放室内机器人工作位及编排管理员串门流程 |
-| 界面交互 | `promo.wait(ms)`、`promo.settle(opts)`、`promo.tap(x, y)`、`promo.tapText(wanted, opts)`、`promo.texts()`、`promo.t(key, params)`、`promo.dismissRewards()` | 等待画面稳定、按文字或坐标点击画布控件、关闭奖励弹窗 |
+| 界面与同步 | `promo.wait(ms)`、`promo.settle(opts)`、`promo.waitStableFps(opts)`、`promo.tap(x, y)`、`promo.tapText(wanted, opts)`、`promo.texts()`、`promo.t(key, params)`、`promo.dismissRewards()` | 等待画面与帧率稳定、按文字或坐标点击画布控件、关闭奖励弹窗 |
 | 分镜录制 | `promo.shot(name, fn, opts)` | 游戏内双画布流式录制单镜母带并输出帧率遥测 |
-| 后期合成 | `promo.compose(opts)`、`promo.poster(opts)` | 标准化 CFR 60fps、拼接转场、混入 BGM、封装 MP4 与抽取封面图 |
+| 后期合成 | `promo.renderGameBgm(opts)`、`promo.compose(opts)`、`promo.poster(opts)` | 离线渲染游戏内置 BGM 整轨 WAV、标准化 CFR 60fps、拼接转场、后期统一铺底混音、封装 MP4 与抽取封面图 |
 
 完整参数签名、默认值、返回结构、一次性脚本模板与 FFmpeg 编码参数见 [references/director-api.md](references/director-api.md)。

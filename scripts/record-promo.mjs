@@ -1,7 +1,7 @@
 // node scripts/record-promo.mjs <director-script.mjs> [options]
 // Headless GPU promo video recorder + FFmpeg post-production runner for Idle Farm.
 import { createWriteStream, existsSync } from 'node:fs'
-import { mkdir, readFile, rm } from 'node:fs/promises'
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { createServer as createSocket } from 'node:net'
 import { join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -22,6 +22,7 @@ Options:
   --bitrate <bps>       MediaRecorder video bitrate in bps (default: 24000000)
   --locale <code>       Game locale (default: zh-CN)
   --audio <on|off>      Capture in-game Web Audio (default: off)
+  --bgm <id|file|none>  Post-production BGM track ID, "random", file or "none" (default: field)
   --ui <off|bubbles|on> Game UI visibility in video (default: off)
   --dev-ui <off|on>     Enable __DEV_TEST_MODE__ UI controls (default: off)
   --allow-sw            Allow SwiftShader/software WebGL fallback (default: false)
@@ -45,6 +46,7 @@ const { values: options, positionals } = parseArgs({
     bitrate: { type: 'string', default: '24000000' },
     locale: { type: 'string', default: 'zh-CN' },
     audio: { type: 'string', default: 'off' },
+    bgm: { type: 'string', default: 'field' },
     ui: { type: 'string', default: 'off' },
     'dev-ui': { type: 'string', default: 'off' },
     'allow-sw': { type: 'boolean', default: false },
@@ -98,6 +100,7 @@ if (options['dev-ui'] !== 'on' && options['dev-ui'] !== 'off') {
 
 const locale = options.locale
 const audio = options.audio
+const bgmSpec = options.bgm
 const uiMode = options.ui
 const devUi = options['dev-ui'] === 'on'
 const allowSw = options['allow-sw']
@@ -125,6 +128,7 @@ if (typeof directorFn !== 'function') {
 const BLANK_PATH = '/__promo-blank'
 const CLIENT_PATH = '/__promo-client.mjs'
 const CHUNK_PATH = '/__promo-chunk'
+const BGM_PATH = '/__promo-bgm'
 
 // In-memory Vite transforms (zero edits to src/).
 const mainHook = `
@@ -641,6 +645,30 @@ const server = await createServer({
           res.end(String(error?.message || error))
         }
       })
+
+      viteServer.middlewares.use(BGM_PATH, async (req, res) => {
+        if (req.method !== 'POST') {
+          res.statusCode = 405
+          res.end('Method Not Allowed')
+          return
+        }
+        try {
+          const fileName = String(req.headers['x-promo-bgm-file'] || '')
+          if (!/^[a-z0-9][a-z0-9._-]*\.wav$/i.test(fileName) || fileName.includes('..')) {
+            throw new Error(`Invalid BGM file header: "${fileName}"`)
+          }
+          const body = await readRequestBody(req)
+          const tmpDir = join(outputDir, '.tmp')
+          await mkdir(tmpDir, { recursive: true })
+          const targetPath = join(tmpDir, fileName)
+          await writeFile(targetPath, body)
+          res.setHeader('Content-Type', 'application/json')
+          res.end(JSON.stringify({ ok: true, path: targetPath, bytes: body.length }))
+        } catch (error) {
+          res.statusCode = 400
+          res.end(String(error?.message || error))
+        }
+      })
     },
   }],
 })
@@ -688,7 +716,7 @@ try {
       `Hardware GPU WebGL2 renderer required, got "${backend}". Pass --allow-sw to allow software rendering.`,
     )
   }
-  console.log(`[promo] tag=${tag} size=${size.width}x${size.height}@${fps}fps ui=${uiMode} gpu="${backend}"`)
+  console.log(`[promo] tag=${tag} size=${size.width}x${size.height}@${fps}fps ui=${uiMode} bgm=${bgmSpec} gpu="${backend}"`)
 
   const command = ['node', 'scripts/record-promo.mjs', ...process.argv.slice(2)].join(' ')
   const { director, writeManifest } = createDirector({
@@ -697,11 +725,13 @@ try {
     blankPath: BLANK_PATH,
     clientPath: CLIENT_PATH,
     chunkUrl: CHUNK_PATH,
+    bgmUrl: BGM_PATH,
     size,
     fps,
     bitrate,
     locale,
     audio,
+    bgmSpec,
     uiMode,
     devUi,
     tag,

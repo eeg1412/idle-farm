@@ -1510,7 +1510,7 @@ export function createOwnerUseStage(propMaterial: T.Material, talkOnly = false):
       const cut = sin(t * 1.7)
       const scene = 0.16 * sign(cut) * Math.pow(abs(cut), 0.2)
       play!.tintPart('picture', 1 + show * (scene - 0.06 + 0.04 * sin(t * 13)))
-      // Short of the shore on the right, which shares its depth.
+      // Short of the shore on the right, which it would otherwise cut into.
       move('boat', 0.12 * sin(t * 0.9) * show, 0.018 * sin(t * 2.3) * show, 0, 0, 0, 0.035 * sin(t * 1.6) * show)
     },
   }

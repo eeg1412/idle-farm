@@ -8,6 +8,7 @@ import {
   TextStyle,
 } from '../gl-ui/index.ts';
 import { localeTypography } from '../i18n/index.ts';
+import { createCenterDialogFrame, placeCenterDialogLayer } from './center-dialog-frame.ts';
 
 export type TextInputPrompt = {
   title: () => string;
@@ -442,25 +443,19 @@ export function createCenterInput({
     if (!prompt || !layout || disposed) return;
     clearContent();
 
-    const { x, y, scale, inset } = layout;
-    const width = layout.width / scale;
-    const height = layout.height / scale;
-    layer.position.set(x, y);
-    layer.scale.set(scale);
-    layer.hitArea = new Rectangle(0, 0, width, height);
-
-    const backdrop = panel(contentLayer, 0, 0, width, height, { color: 0x000000, alpha: 0.48 }, null, 0);
-    backdrop.eventMode = 'static';
-    backdrop.hitArea = new Rectangle(0, 0, width, height);
-    backdrop.on('pointertap', () => {
-      if (!busy && !closing) blurInput();
+    const { width, height, inset } = placeCenterDialogLayer(layer, layout);
+    const { card, mount } = createCenterDialogFrame({
+      parent: contentLayer, width, height, panel, textNode, palette,
+      cardLabel: 'center-input-card',
+      onBackdropTap() {
+        if (!busy && !closing) blurInput();
+      },
     });
 
-    const visible = computeVisibleBounds(width, height, scale, inset);
+    const visible = computeVisibleBounds(width, height, layout.scale, inset);
     const availableWidth = visible.width;
     const availableHeight = visible.height;
 
-    const card = contentLayer.addChild(new Container({ label: 'center-input-card' }));
     const w = Math.min(360, Math.max(220, availableWidth - 32));
     const inner = w - 32;
 
@@ -518,31 +513,13 @@ export function createCenterInput({
     }
 
     const h = buttonY + 64;
-    const ratio = Math.min(1, availableWidth / w, availableHeight / h);
-    const cardX = visible.left + (availableWidth - w * ratio) / 2;
-    const cardY = visible.top + (availableHeight - h * ratio) / 2;
-    card.scale.set(ratio);
-    card.position.set(cardX, cardY);
-    tipBaseY = cardY + (h * ratio) / 2;
-
-    const base = panel(card, 0, 0, w, h, palette.card, palette.border, 14);
-    card.setChildIndex(base, 0);
-    base.eventMode = 'static';
-    base.hitArea = new Rectangle(0, 0, w, h);
-    base.on('pointertap', () => {
-      if (!busy && !closing) blurInput();
+    const { ratio } = mount({
+      w, h, area: visible, title: titleText,
+      onCardTap() {
+        if (!busy && !closing) blurInput();
+      },
     });
-
-    panel(card, 0, 0, w, 48, palette.green, null, 14);
-    panel(card, 0, 32, w, 16, palette.green, null, 0);
-    const title = textNode(card, titleText, 16, 0, inner, {
-      size: 20,
-      weight: '850',
-      color: 0xffffff,
-      wrap: false,
-      align: 'center',
-    });
-    title.y = (48 - title.height) / 2;
+    tipBaseY = card.y + (h * ratio) / 2;
 
     // Input field box
     const box = card.addChild(new Graphics({ label: 'input-box' }));
@@ -713,10 +690,11 @@ export function createCenterInput({
     }
 
     // Sync screen rects for hidden DOM <input> and native iOS focus gesture check
+    const { x, y, scale } = layout;
     const totalScale = scale * ratio;
     const toScreenRect = (rx: number, ry: number, rw: number, rh: number): ScreenRect => ({
-      left: visible.canvasRect.left + x + (cardX + rx * ratio) * scale,
-      top: visible.canvasRect.top + y + (cardY + ry * ratio) * scale,
+      left: visible.canvasRect.left + x + (card.x + rx * ratio) * scale,
+      top: visible.canvasRect.top + y + (card.y + ry * ratio) * scale,
       width: rw * totalScale,
       height: rh * totalScale,
     });

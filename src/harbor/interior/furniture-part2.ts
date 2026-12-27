@@ -144,24 +144,24 @@ function lsCreamLoveseat(k: Kit) {
     }
   }
   // Thick oak trim base & upholstered lower deck.
-  k.box(0, 0.26, -0.02, 3.52, 0.18, 1.56, C.oak)
-  k.box(0, 0.42, -0.02, 3.60, 0.26, 1.62, C.creamDark)
+  k.box(0, 0.26, -0.01, 3.52, 0.18, 1.54, C.oak)
+  k.box(0, 0.42, -0.005, 3.60, 0.26, 1.59, C.creamDark)
 
   // Two thick milk-white seat cushions (top y = 1.02).
   for (const sx of [-0.72, 0.72]) {
-    k.box(sx, 0.66, 0.08, 1.40, 0.36, 1.38, C.white)
+    k.box(sx, 0.66, 0.08, 1.40, 0.34, 1.38, C.white)
     k.box(sx, 0.94, 0.08, 1.30, 0.08, 1.28, C.ivory)
   }
 
   // Thick rounded brick-block armrests on left & right.
   for (const sx of [-1.64, 1.64]) {
-    k.box(sx, 0.42, -0.02, 0.48, 0.78, 1.62, C.cream)
-    cylZ(k, sx, 1.20, -0.02, 0.24, 1.62, C.white)
+    k.box(sx, 0.42, -0.005, 0.48, 0.78, 1.63, C.cream)
+    cylZ(k, sx, 1.20, -0.005, 0.24, 1.67, C.white)
   }
 
   // Chunky backrest frame & plump angled back cushions (overall height 1.92).
   k.box(0, 0.42, -0.66, 3.44, 1.30, 0.40, C.creamDark)
-  cylX(k, 0, 1.72, -0.66, 0.20, 3.44, C.cream)
+  cylX(k, 0, 1.72, -0.66, 0.20, 3.48, C.cream)
   for (const sx of [-0.72, 0.72]) {
     k.box(sx, 0.96, -0.40, 1.38, 0.88, 0.34, C.white, 0, -0.14)
   }
@@ -201,7 +201,7 @@ function lsCaramelLeather(k: Kit) {
 
   // Tall caramel leather backrest with chunky top roll (top y = 2.06) & bold tufted buttons.
   k.box(0, 0.44, -0.62, 5.06, 1.40, 0.46, C.caramel)
-  cylX(k, 0, 1.84, -0.62, 0.22, 5.06, C.caramelLight)
+  cylX(k, 0, 1.84, -0.62, 0.22, 5.10, C.caramelLight)
   for (const sx of [-0.78, 0.78]) {
     k.box(sx, 0.96, -0.39, 0.08, 0.84, 0.08, C.caramelDeep)
   }
@@ -228,9 +228,9 @@ function lsSageSectional(k: Kit) {
   }
 
   // Thick honey-oak trim base & deep-sage lower deck.
-  k.box(0, 0.24, -0.98, 5.56, 0.16, 1.62, C.oak)
+  k.box(0, 0.24, -0.97, 5.56, 0.16, 1.60, C.oak)
   k.box(1.84, 0.24, 0.78, 1.90, 0.16, 2.00, C.oak)
-  k.box(0, 0.38, -0.98, 5.64, 0.26, 1.66, C.sageDark)
+  k.box(0, 0.38, -0.97, 5.64, 0.26, 1.64, C.sageDark)
   k.box(1.84, 0.38, 0.78, 1.96, 0.26, 2.04, C.sageDark)
 
   // Thick seat cushions & long right chaise mattress (top y = 1.04).
@@ -243,17 +243,18 @@ function lsSageSectional(k: Kit) {
   k.box(1.72, 0.98, -0.18, 1.64, 0.08, 0.10, C.sageDark)
 
   // Continuous chunky rear backrest along -Z (top y = 1.99) + 3 plump back cushions.
-  k.box(0, 0.42, -1.60, 5.64, 1.36, 0.42, C.sageDark)
-  cylX(k, 0, 1.78, -1.60, 0.21, 5.64, C.sage)
+  k.box(0, 0.42, -1.61, 5.64, 1.36, 0.44, C.sageDark)
+  cylX(k, 0, 1.78, -1.60, 0.21, 5.68, C.sage)
   for (const bx of [-1.60, -0.02, 1.68]) {
     k.box(bx, 0.96, -1.32, 1.50, 0.88, 0.34, C.sageLight, 0, -0.14)
   }
 
   // Thick rounded left armrest & right half-chaise armrest (width 0.44).
-  k.box(-2.62, 0.40, -0.98, 0.44, 0.80, 1.66, C.sage)
-  cylZ(k, -2.62, 1.20, -0.98, 0.22, 1.66, C.sageLight)
+  // The rolls stop inside the backrest at the rear and stand 0.02 proud in front.
+  k.box(-2.62, 0.40, -0.97, 0.44, 0.80, 1.68, C.sage)
+  cylZ(k, -2.62, 1.20, -0.95, 0.22, 1.68, C.sageLight)
   k.box(2.62, 0.40, -0.62, 0.44, 0.80, 2.38, C.sage)
-  cylZ(k, 2.62, 1.20, -0.62, 0.22, 2.38, C.sageLight)
+  cylZ(k, 2.62, 1.20, -0.60, 0.22, 2.38, C.sageLight)
 
   // Chunky draped cream knit throw blanket with ochre stripe over chaise front edge.
   k.box(1.32, 0.98, 1.24, 0.82, 0.12, 1.14, C.cream)
@@ -280,7 +281,7 @@ function lsVelvetChaise(k: Kit) {
   // Thick brass trim frame & royal-blue plush chaise cushion (top y = 1.04).
   k.box(0, 0.36, 0, 3.44, 0.14, 1.48, C.brass)
   k.box(0, 0.48, 0, 3.36, 0.44, 1.44, C.royalBlue)
-  cylZ(k, 1.66, 0.74, 0, 0.24, 1.44, C.royalBlueLight)
+  cylZ(k, 1.66, 0.74, 0, 0.24, 1.48, C.royalBlueLight)
   k.box(0.06, 0.90, 0, 3.16, 0.14, 1.34, C.royalBlueLight)
 
   // Bold brass accent buttons along front apron.
@@ -317,19 +318,19 @@ function lsGreyArmchair(k: Kit, _lamp: Kit, part: FurniturePart) {
     }
   }
   // Upholstered base & plump seat cushion (top y = 1.02).
-  k.box(0, 0.26, -0.29, 1.66, 0.34, 1.12, C.warmGreyDark)
+  k.box(0, 0.26, -0.285, 1.66, 0.34, 1.07, C.warmGreyDark)
   k.box(0, 0.60, -0.20, 1.12, 0.36, 0.98, C.warmGreyLight)
   k.box(0, 0.94, -0.20, 1.02, 0.08, 0.88, C.ivory)
 
   // Thick rounded brick-block armrests (width 0.36, outer x = ±0.92).
   for (const sx of [-0.74, 0.74]) {
-    k.box(sx, 0.44, -0.29, 0.36, 0.72, 1.12, C.warmGrey)
-    cylZ(k, sx, 1.16, -0.29, 0.18, 1.12, C.warmGreyLight)
+    k.box(sx, 0.44, -0.285, 0.36, 0.72, 1.11, C.warmGrey)
+    cylZ(k, sx, 1.16, -0.285, 0.18, 1.15, C.warmGreyLight)
   }
 
   // Tall lounge backrest (top y = 1.96, Z_back >= -0.86) + plump back cushion.
   k.box(0, 0.46, -0.66, 1.66, 1.32, 0.34, C.warmGreyDark, 0, -0.04)
-  cylX(k, 0, 1.78, -0.66, 0.18, 1.66, C.warmGrey)
+  cylX(k, 0, 1.78, -0.66, 0.18, 1.70, C.warmGrey)
   k.box(0, 0.96, -0.45, 1.10, 0.84, 0.30, C.warmGreyLight, 0, -0.10)
 
   // Vibrant mustard-ochre throw pillow with terracotta button.
@@ -369,7 +370,7 @@ function ltOakCoffee(k: Kit) {
   k.box(0, 0.74, 0, 3.72, 0.16, 1.68, C.oakLight)
 
   // Chunky walnut tea tray on left-center with teapot & two teacups.
-  k.box(-0.74, 0.90, 0.02, 1.32, 0.08, 0.96, C.walnut)
+  k.box(-0.74, 0.90, 0.02, 1.28, 0.08, 0.92, C.walnut)
   for (const sz of [-0.42, 0.46]) k.box(-0.74, 0.96, sz, 1.32, 0.08, 0.08, C.walnutLight)
   for (const sx of [-1.36, -0.12]) k.box(sx, 0.96, 0.02, 0.08, 0.08, 0.96, C.walnutLight)
   // Chunky LEGO ceramic teapot.
@@ -404,13 +405,14 @@ function ltMarbleOval(k: Kit) {
   k.box(1.20, 0.18, 0, 0.12, 0.12, 1.08, C.brassDark)
 
   // Thick brass bezel rim & chunky white marble capsule tabletop (top y = 0.92).
+  // Round ends sit 0.02 below the centre slabs so their lids never share a plane.
   k.box(0, 0.68, 0, 2.28, 0.12, 1.56, C.brass)
-  k.cyl(-1.14, 0.68, 0, 0.78, 0.12, C.brass)
-  k.cyl(1.14, 0.68, 0, 0.78, 0.12, C.brass)
+  k.cyl(-1.14, 0.68, 0, 0.78, 0.10, C.brass)
+  k.cyl(1.14, 0.68, 0, 0.78, 0.10, C.brass)
 
   k.box(0, 0.76, 0, 2.24, 0.16, 1.48, C.marble)
-  k.cyl(-1.12, 0.76, 0, 0.74, 0.16, C.marble)
-  k.cyl(1.12, 0.76, 0, 0.74, 0.16, C.marble)
+  k.cyl(-1.12, 0.76, 0, 0.74, 0.14, C.marble)
+  k.cyl(1.12, 0.76, 0, 0.74, 0.14, C.marble)
   // Crisp inlaid marble vein blocks.
   k.box(-0.46, 0.885, -0.14, 1.06, 0.04, 0.08, C.marbleVein, 0, 0, 0.34)
   k.box(0.60, 0.885, 0.18, 0.82, 0.04, 0.07, C.marbleVein, 0, 0, -0.28)
@@ -502,11 +504,12 @@ function ltFireplaceTv(k: Kit, lamp: Kit) {
     }
   }
   // Stone lintel & proud keystone above firebox opening.
-  k.box(0, 1.06, -0.28, 1.88, 0.24, 1.30, C.ivory)
-  k.box(0, 1.04, -0.26, 0.44, 0.28, 1.36, C.stone)
+  k.box(0, 1.06, -0.27, 1.88, 0.24, 1.32, C.ivory)
+  k.box(0, 1.04, -0.23, 0.44, 0.28, 1.30, C.stone)
 
   // Raised thick honey-oak mantel slab (top at y = 1.46).
-  k.box(0, 1.30, -0.18, 3.64, 0.16, 1.56, C.oak)
+  // Its ends stop inside the bookcase side walls (inner faces at x = ±1.82).
+  k.box(0, 1.30, -0.17, 3.60, 0.16, 1.54, C.oak)
 
   // Upper cream TV backing wall panel.
   k.box(0, 1.46, -0.78, 3.44, 1.70, 0.36, C.cream)
@@ -545,10 +548,10 @@ function ltFireplaceTv(k: Kit, lamp: Kit) {
   const bookColors = [C.royalBlue, C.terracotta, C.ochre, C.emerald, C.white, C.slateBlue]
   for (const side of [-1, 1]) {
     const bx = side * 2.30
-    // Back panel & thick vertical side walls.
-    k.box(bx, 0, -0.89, 1.24, 3.06, 0.14, C.creamDark)
+    // Back panel (between the outer side wall and the hearth masonry) & thick vertical side walls.
+    k.box(side * 2.31, 0, -0.89, 1.18, 3.04, 0.14, C.creamDark)
     for (const dx of [-0.55, 0.55]) {
-      k.box(bx + dx, 0, -0.32, 0.14, 3.06, 1.26, C.ivory)
+      k.box(bx + dx, 0, -0.305, 0.14, 3.06, 1.23, C.ivory)
     }
     // Lower chunky closed cabinet with plinth & brass knob.
     k.box(bx, 0, -0.32, 1.12, 0.18, 1.20, C.oakDark)
@@ -569,7 +572,7 @@ function ltFireplaceTv(k: Kit, lamp: Kit) {
       k.cyl(bx + 0.32, sy + 0.12, -0.20, 0.13, 0.28, potColor, 0.10)
     }
     // Thick oak crown cap.
-    k.box(bx, 3.04, -0.30, 1.28, 0.14, 1.32, C.oak)
+    k.box(bx, 3.04, -0.29, 1.28, 0.14, 1.30, C.oak)
   }
 }
 
@@ -613,7 +616,7 @@ function ltVinylConsole(k: Kit, _lamp: Kit, part: FurniturePart) {
   k.cyl(0.46, 1.46, -0.32, 0.10, 0.12, C.chrome)
   const arm = part('arm', 0.46, 1.57, -0.32)
   arm.box(0.34, 1.54, -0.06, 0.07, 0.06, 0.56, C.chromeLight, 0, 0, -0.32)
-  arm.box(0.22, 1.52, 0.18, 0.10, 0.08, 0.12, C.brass)
+  arm.box(0.22, 1.52, 0.18, 0.10, 0.10, 0.12, C.brass)
   k.water.box(0, 1.48, -0.52, 1.26, 0.62, 0.08, C.glassTint, 0, -0.45)
 
   // Left & right chunky walnut bookshelf speakers.
@@ -640,11 +643,12 @@ function ldGeoRug(k: Kit) {
   for (const sz of [-1.52, 1.52]) k.box(0, 0.022, sz, 3.30, 0.034, 0.22, C.slateGrey)
   for (const sx of [-1.50, 1.50]) k.box(sx, 0.022, 0, 0.22, 0.034, 2.86, C.slateGrey)
 
-  // Chunky geometric diamond tile lattice (max top = 0.066 <= 0.07).
-  for (const gx of [-0.84, 0, 0.84]) {
-    for (const gz of [-0.84, 0, 0.84]) {
+  // Chunky geometric diamond tile lattice (max top = 0.066 <= 0.07). Tips meet
+  // without overlapping: the 0.65 tile diagonal stays under the 0.92 pitch.
+  for (const gx of [-0.92, 0, 0.92]) {
+    for (const gz of [-0.92, 0, 0.92]) {
       const alt = (gx === 0) !== (gz === 0)
-      k.box(gx, 0.024, gz, 0.74, 0.034, 0.74, alt ? C.slateBlue : C.slateGrey, 0, 0, Math.PI / 4)
+      k.box(gx, 0.024, gz, 0.65, 0.034, 0.65, alt ? C.slateBlue : C.slateGrey, 0, 0, Math.PI / 4)
       k.box(gx, 0.032, gz, 0.44, 0.030, 0.44, alt ? C.cream : C.ivory, 0, 0, Math.PI / 4)
       k.box(gx, 0.038, gz, 0.20, 0.028, 0.20, C.ochre, 0, 0, Math.PI / 4)
     }
@@ -798,9 +802,10 @@ function ldMonsteraPot(k: Kit) {
 function btFreeTub(k: Kit) {
   const cx = -0.24
   // Solid porcelain plinth & floor.
+  // Round ends of the floor and the water sit 0.02 below the centre blocks.
   k.box(cx, 0, 0, 1.88, 0.26, 1.48, C.porcelainShade)
-  k.cyl(cx - 0.90, 0, 0, 0.74, 0.26, C.porcelainShade)
-  k.cyl(cx + 0.90, 0, 0, 0.74, 0.26, C.porcelainShade)
+  k.cyl(cx - 0.90, 0, 0, 0.74, 0.24, C.porcelainShade)
+  k.cyl(cx + 0.90, 0, 0, 0.74, 0.24, C.porcelainShade)
 
   // Thick hollow shell walls (0.20..0.24 thick, rim top y = 1.14).
   k.box(cx, 0.22, -0.66, 1.94, 0.82, 0.20, C.white)
@@ -823,8 +828,8 @@ function btFreeTub(k: Kit) {
 
   // Vivid clear blue bathwater (k.water).
   k.water.box(cx, 0.28, 0, 1.84, 0.68, 1.12, C.waterBlue)
-  k.water.cyl(cx - 0.88, 0.28, 0, 0.56, 0.68, C.waterBlue)
-  k.water.cyl(cx + 0.88, 0.28, 0, 0.56, 0.68, C.waterBlue)
+  k.water.cyl(cx - 0.88, 0.28, 0, 0.56, 0.66, C.waterBlue)
+  k.water.cyl(cx + 0.88, 0.28, 0, 0.56, 0.66, C.waterBlue)
   // Chunky soap foam puffs & playful yellow rubber ducky.
   for (const [bx, bz, r] of [[-0.70, 0.20, 0.18], [-0.46, 0.28, 0.13], [0.34, -0.22, 0.15]]) {
     k.cyl(bx, 0.92, bz, r, 0.08, C.white)
@@ -835,7 +840,7 @@ function btFreeTub(k: Kit) {
 
   // Chunky floor-mounted freestanding chrome faucet tower on right (x = +1.66).
   k.cyl(1.66, 0, -0.34, 0.20, 0.10, C.chromeDark)
-  k.cyl(1.66, 0.10, -0.34, 0.09, 1.44, C.chromeLight)
+  k.cyl(1.66, 0.10, -0.34, 0.09, 1.46, C.chromeLight)
   k.box(1.42, 1.42, -0.34, 0.54, 0.12, 0.12, C.chromeLight)
   k.cyl(1.20, 1.32, -0.34, 0.06, 0.14, C.chrome)
   k.box(1.66, 1.34, -0.18, 0.08, 0.08, 0.24, C.chrome)
@@ -854,9 +859,10 @@ function btClawfootTub(k: Kit) {
   }
 
   // Elevated white curved tub base (y = 0.26..0.50).
+  // Round ends of the floor and the water sit 0.02 below the centre blocks.
   k.box(-0.04, 0.26, 0, 1.94, 0.24, 1.36, C.porcelainShade)
-  k.cyl(-0.96, 0.26, 0, 0.68, 0.24, C.porcelainShade)
-  k.cyl(0.90, 0.26, 0, 0.68, 0.24, C.porcelainShade)
+  k.cyl(-0.96, 0.26, 0, 0.68, 0.22, C.porcelainShade)
+  k.cyl(0.90, 0.26, 0, 0.68, 0.22, C.porcelainShade)
 
   // Thick hollow perimeter walls (0.20 thick) with taller French slipper backrest on left.
   k.box(-0.04, 0.42, -0.60, 1.98, 0.66, 0.20, C.white)
@@ -878,8 +884,8 @@ function btClawfootTub(k: Kit) {
 
   // Clear blue bathwater (k.water).
   k.water.box(-0.04, 0.48, 0, 1.90, 0.56, 1.02, C.waterBlue)
-  k.water.cyl(-0.96, 0.48, 0, 0.50, 0.56, C.waterBlue)
-  k.water.cyl(0.90, 0.48, 0, 0.50, 0.56, C.waterBlue)
+  k.water.cyl(-0.96, 0.48, 0, 0.50, 0.54, C.waterBlue)
+  k.water.cyl(0.90, 0.48, 0, 0.50, 0.54, C.waterBlue)
 
   // Chunky vintage golden brass bath filler & telephone shower cradle on right end.
   k.cyl(1.54, 1.12, -0.20, 0.08, 0.36, C.brass)
@@ -897,14 +903,14 @@ function btClawfootTub(k: Kit) {
 // 18. btGlassShower (2×2): LEGO 积木风干湿分离玻璃淋浴房（总高 3.18、厚黑框 0.16、粗顶喷花洒与洗浴置物台）
 function btGlassShower(k: Kit) {
   // Chunky light-grey non-slip shower tray base (Z_back = -1.85 >= -1.86).
-  k.box(0, 0, 0, 3.70, 0.26, 3.70, C.trayGrey)
+  k.box(0, 0, 0, 3.66, 0.26, 3.66, C.trayGrey)
   for (const sz of [-1.75, 1.75]) k.box(0, 0.20, sz, 3.70, 0.12, 0.20, C.trayRim)
   for (const sx of [-1.75, 1.75]) k.box(sx, 0.20, 0, 0.20, 0.12, 3.70, C.trayRim)
   k.box(-1.20, 0.24, 0, 0.26, 0.06, 2.30, C.chromeDark)
 
   // Thick tiled corner back wall (-Z) & left wall (-X) with crisp blue tile waist stripe.
-  k.box(0, 0.26, -1.76, 3.68, 2.90, 0.18, C.porcelain)
-  k.box(-1.76, 0.26, 0.04, 0.18, 2.90, 3.58, C.porcelain)
+  k.box(0, 0.26, -1.745, 3.60, 2.90, 0.15, C.porcelain)
+  k.box(-1.745, 0.26, 0.04, 0.15, 2.90, 3.58, C.porcelain)
   k.box(0.06, 1.58, -1.66, 3.44, 0.18, 0.06, C.slateBlue)
   k.box(-1.66, 1.58, 0.06, 0.06, 0.18, 3.44, C.slateBlue)
 
@@ -912,7 +918,7 @@ function btGlassShower(k: Kit) {
   k.box(1.78, 0.26, 1.78, 0.16, 2.92, 0.16, C.iron)
   k.box(1.78, 0.26, -1.76, 0.16, 2.92, 0.16, C.iron)
   k.box(-1.76, 0.26, 1.78, 0.16, 2.92, 0.16, C.iron)
-  k.box(-0.08, 0.26, 1.78, 0.14, 2.92, 0.14, C.iron)
+  k.box(-0.08, 0.32, 1.78, 0.14, 2.86, 0.14, C.iron)
   k.box(0, 3.02, 1.78, 3.70, 0.16, 0.16, C.iron)
   k.box(1.78, 3.02, 0, 0.16, 0.16, 3.70, C.iron)
 
@@ -922,8 +928,8 @@ function btGlassShower(k: Kit) {
 
   // Chunky chrome vertical door pull handle on front +Z (Z_max = 1.96).
   k.cyl(0.68, 1.38, 1.90, 0.06, 0.62, C.chromeLight)
-  k.box(0.68, 1.48, 1.82, 0.08, 0.08, 0.16, C.chrome)
-  k.box(0.68, 1.90, 1.82, 0.08, 0.08, 0.16, C.chrome)
+  k.box(0.68, 1.48, 1.83, 0.08, 0.08, 0.14, C.chrome)
+  k.box(0.68, 1.90, 1.83, 0.08, 0.08, 0.14, C.chrome)
 
   // Chunky overhead rain shower column & thermostatic mixer on -Z wall.
   k.box(0, 1.40, -1.58, 0.64, 0.18, 0.18, C.chromeLight)
@@ -974,12 +980,12 @@ function btHinokiTub(k: Kit) {
   k.box(cx - tw / 2 + 0.13, 1.12, cz, 0.28, 0.12, td + 0.06, C.hinoki)
   k.box(cx + tw / 2 - 0.13, 1.12, cz, 0.28, 0.12, td + 0.06, C.hinoki)
 
-  // Two bold burnished copper barrel hoops.
+  // Two bold burnished copper barrel hoops; side bands butt against the front and rear bands.
   for (const hy of [0.34, 0.86]) {
-    k.box(cx, hy, cz - td / 2 - 0.02, tw + 0.10, 0.10, 0.08, C.copper)
-    k.box(cx, hy, cz + td / 2 + 0.02, tw + 0.10, 0.10, 0.08, C.copperLight)
-    k.box(cx - tw / 2 - 0.02, hy, cz, 0.08, 0.10, td + 0.10, C.copper)
-    k.box(cx + tw / 2 + 0.02, hy, cz, 0.08, 0.10, td + 0.10, C.copperLight)
+    k.box(cx, hy, cz - td / 2 - 0.02, tw + 0.12, 0.10, 0.08, C.copper)
+    k.box(cx, hy, cz + td / 2 + 0.02, tw + 0.12, 0.10, 0.08, C.copperLight)
+    k.box(cx - tw / 2 - 0.02, hy, cz, 0.08, 0.10, td - 0.04, C.copper)
+    k.box(cx + tw / 2 + 0.02, hy, cz, 0.08, 0.10, td - 0.04, C.copperLight)
   }
 
   // Steaming turquoise onsen water (k.water) + bright floating yuzu citruses + steam wisps.
@@ -1003,7 +1009,7 @@ function btHinokiTub(k: Kit) {
   }
 
   // Traditional wooden bath bucket with copper band on right side (X_max = 1.90).
-  k.cyl(1.54, 0, 0.56, 0.32, 0.44, C.hinoki, 0.36)
+  k.cyl(1.54, 0, 0.56, 0.32, 0.46, C.hinoki, 0.36)
   k.cyl(1.54, 0.18, 0.56, 0.35, 0.08, C.copperLight)
   k.water.cyl(1.54, 0.30, 0.56, 0.29, 0.10, C.waterOnsen)
 }
@@ -1030,7 +1036,7 @@ function btSpaJacuzzi(k: Kit) {
     k.box(hx, 1.04, -1.40, 0.74, 0.20, 0.28, C.iron, 0, 0.22)
   }
   k.box(0, 1.10, -1.58, 0.56, 0.20, 0.28, C.chromeLight)
-  k.box(0, 1.20, -1.34, 0.44, 0.10, 0.28, C.chrome)
+  k.box(0, 1.18, -1.34, 0.44, 0.10, 0.28, C.chrome)
 
   // Translucent turquoise jacuzzi water (k.water) + chunky bubble clusters.
   k.water.box(0, 0.32, -0.23, 2.70, 0.68, 2.24, C.waterSpa)
@@ -1053,8 +1059,8 @@ function btSpaJacuzzi(k: Kit) {
     k.cyl(cx, 1.10, cz, 0.10, ch, cc)
     k.cyl(cx, 1.10 + ch, cz, 0.05, 0.08, C.lampGold, 0.02)
   }
-  cylZ(k, 1.62, 1.23, 0.92, 0.13, 0.58, C.white)
-  cylZ(k, 1.40, 1.23, 0.92, 0.13, 0.58, C.tealSoft)
+  cylZ(k, 1.64, 1.23, 0.92, 0.13, 0.58, C.white)
+  cylZ(k, 1.38, 1.23, 0.92, 0.13, 0.58, C.tealSoft)
 }
 
 // ============================================================================
@@ -1163,7 +1169,7 @@ function bnDoubleMarble(k: Kit, lamp: Kit) {
   // Thick veined marble countertop (top y = 1.58, Z_back = -0.86) & backsplash.
   k.box(0, 1.42, -0.15, 3.82, 0.16, 1.42, C.marble)
   k.box(0, 1.58, -0.80, 3.82, 0.20, 0.12, C.marble)
-  k.box(0, 1.545, 0.34, 2.20, 0.04, 0.08, C.marbleVein)
+  k.box(0, 1.545, 0.41, 2.20, 0.04, 0.08, C.marbleVein)
 
   // Dual symmetric porcelain basins + chunky gold faucets.
   for (const sx of [-1.02, 1.02]) {
@@ -1222,7 +1228,7 @@ function bnCeramicCabinet(k: Kit) {
   cylX(k, 0.80, 1.14, -0.14, 0.07, 0.12, C.chrome)
   k.box(0.86, 1.04, -0.14, 0.08, 0.18, 0.34, C.chromeLight)
   k.box(0.86, 0.56, -0.14, 0.12, 0.54, 0.38, C.cream)
-  k.box(0.88, 0.66, -0.14, 0.10, 0.08, 0.38, C.slateBlue)
+  k.box(0.88, 0.66, -0.14, 0.10, 0.08, 0.42, C.slateBlue)
 }
 
 // 25. bnBrassVintage (2×1, lamp): LEGO 积木风深绿护墙复古黄铜洗漱台（台高 1.58）+ 椭圆金镜（顶 3.12）+ 双灯笼（lamp.box）
@@ -1232,7 +1238,7 @@ function bnBrassVintage(k: Kit, lamp: Kit) {
   for (let i = -3; i <= 3; i++) {
     k.box(i * 0.48, 0.16, -0.72, 0.08, 1.54, 0.06, C.emeraldDark)
   }
-  k.box(0, 1.76, -0.76, 3.80, 0.12, 0.20, C.emeraldDark)
+  k.box(0, 1.76, -0.75, 3.80, 0.12, 0.18, C.emeraldDark)
 
   // Chunky tubular brass stand (r = 0.09) & lower slatted brass towel shelf.
   for (const sx of [-1.56, 1.56]) {
@@ -1267,10 +1273,11 @@ function bnBrassVintage(k: Kit, lamp: Kit) {
   k.cyl(0, 1.92, -0.28, 0.06, 0.14, C.brass)
 
   // Chunky vertical oval antique brass mirror (y = 1.86..3.12, Z_back = -0.86).
-  k.box(0, 2.42, -0.80, 1.12, 0.14, 0.12, C.brass)
+  // The boxes only fill the waist between the two discs, recessed 0.02 from their faces.
+  k.box(0, 2.42, -0.80, 1.12, 0.14, 0.08, C.brass)
   cylZ(k, 0, 2.56, -0.80, 0.56, 0.12, C.brass)
   cylZ(k, 0, 2.42, -0.80, 0.56, 0.12, C.brass)
-  k.box(0, 2.42, -0.73, 0.92, 0.14, 0.06, C.mirror)
+  k.box(0, 2.42, -0.74, 0.92, 0.14, 0.04, C.mirror)
   cylZ(k, 0, 2.56, -0.73, 0.46, 0.06, C.mirror)
   cylZ(k, 0, 2.42, -0.73, 0.46, 0.06, C.mirror)
   k.box(-0.14, 2.38, -0.695, 0.10, 0.54, 0.03, C.mirrorGlint, -0.45)
@@ -1299,13 +1306,13 @@ function tfClassicWhite(k: Kit) {
   k.box(tx, 0.40, -0.18, 0.84, 0.44, 0.62, C.white)
   // Thick seat ring & closed lid (top y = 0.96).
   k.cyl(tx, 0.82, 0.18, 0.46, 0.08, C.porcelain)
-  k.box(tx, 0.82, -0.10, 0.86, 0.08, 0.44, C.porcelain)
+  k.box(tx, 0.82, -0.10, 0.86, 0.06, 0.44, C.porcelain)
   k.cyl(tx, 0.88, 0.18, 0.42, 0.08, C.white)
-  k.box(tx, 0.88, -0.08, 0.80, 0.08, 0.40, C.white)
+  k.box(tx, 0.88, -0.08, 0.80, 0.06, 0.40, C.white)
   k.box(tx, 0.88, -0.32, 0.46, 0.10, 0.10, C.chrome)
 
   // Thick rear cistern tank (Z_back = -0.86) + chunky chrome flush lever.
-  k.box(tx, 0.82, -0.62, 0.94, 0.82, 0.48, C.white)
+  k.box(tx, 0.82, -0.62, 0.94, 0.80, 0.48, C.white)
   k.box(tx, 1.62, -0.60, 1.00, 0.12, 0.52, C.porcelain)
   k.box(tx - 0.54, 1.48, -0.56, 0.18, 0.08, 0.08, C.chromeLight)
 
@@ -1327,7 +1334,7 @@ function tfSmartBidet(k: Kit) {
 
   // Thick contoured smart lid (top y = 0.96) & raised rear electronic head.
   k.cyl(0, 0.84, 0.26, 0.46, 0.12, C.porcelain)
-  k.box(0, 0.84, -0.22, 0.92, 0.12, 0.84, C.porcelain)
+  k.box(0, 0.84, -0.22, 0.92, 0.10, 0.84, C.porcelain)
   k.box(0, 0.92, -0.60, 0.96, 0.18, 0.50, C.white)
   k.box(0, 1.06, -0.60, 0.88, 0.07, 0.20, C.chromeLight)
 
@@ -1349,17 +1356,17 @@ function tfVintageHighTank(k: Kit) {
 
   // Chunky mahogany wood toilet seat & lid (top y = 0.96) with brass hinges.
   k.cyl(0, 0.82, 0.20, 0.46, 0.08, C.mahogany)
-  k.box(0, 0.82, -0.10, 0.84, 0.08, 0.44, C.mahogany)
+  k.box(0, 0.82, -0.10, 0.84, 0.06, 0.44, C.mahogany)
   k.cyl(0, 0.88, 0.20, 0.42, 0.08, C.walnutLight)
-  k.box(0, 0.88, -0.08, 0.78, 0.08, 0.40, C.walnutLight)
+  k.box(0, 0.88, -0.08, 0.78, 0.06, 0.40, C.walnutLight)
   k.box(0, 0.88, -0.32, 0.48, 0.10, 0.10, C.brassLight)
 
   // High wall-mounted Victorian walnut cistern (top y = 2.80, Z_back = -0.86).
-  k.box(0, 2.16, -0.56, 1.24, 0.54, 0.60, C.walnut)
+  k.box(0, 2.16, -0.56, 1.24, 0.52, 0.60, C.walnut)
   k.box(0, 2.24, -0.24, 1.02, 0.38, 0.08, C.mahogany)
   k.box(0, 2.68, -0.54, 1.36, 0.12, 0.64, C.walnutLight)
   for (const sx of [-0.46, 0.46]) {
-    k.box(sx, 1.84, -0.80, 0.12, 0.36, 0.12, C.brass)
+    k.box(sx, 1.84, -0.80, 0.12, 0.32, 0.12, C.brass)
     k.box(sx, 2.02, -0.62, 0.10, 0.10, 0.44, C.brass, 0, -0.58)
   }
 
@@ -1383,7 +1390,7 @@ function tfVintageHighTank(k: Kit) {
 function tfWallHung(k: Kit) {
   // Half-height concealed-cistern false wall (Z_back = -0.86) + oak display ledge.
   k.box(0, 0, -0.58, 1.86, 2.02, 0.56, C.ivory)
-  k.box(0, 1.12, -0.29, 1.86, 0.10, 0.06, C.marbleVein)
+  k.box(0, 1.12, -0.29, 1.82, 0.10, 0.06, C.marbleVein)
   k.box(0, 2.02, -0.56, 1.90, 0.14, 0.60, C.oakLight)
   k.cyl(-0.56, 2.16, -0.56, 0.14, 0.26, C.emerald, 0.10)
   k.box(0.42, 2.16, -0.54, 0.50, 0.16, 0.38, C.white)
@@ -1396,7 +1403,7 @@ function tfWallHung(k: Kit) {
   // Cantilevered floating wall-hung porcelain bowl (clear floor gap y = 0..0.38, seat top y = 0.96).
   k.box(0, 0.38, -0.02, 0.88, 0.48, 0.60, C.white)
   k.cyl(0, 0.38, 0.30, 0.44, 0.48, C.white)
-  k.box(0, 0.84, 0.00, 0.86, 0.12, 0.56, C.porcelain)
+  k.box(0, 0.84, 0.00, 0.86, 0.10, 0.56, C.porcelain)
   k.cyl(0, 0.84, 0.30, 0.42, 0.12, C.porcelain)
 }
 
@@ -1405,14 +1412,14 @@ function tfCreamRound(k: Kit) {
   // Plump rounded apricot-cream capsule pedestal & bowl.
   k.cyl(0, 0, 0.06, 0.40, 0.40, C.apricotShade, 0.46)
   k.cyl(0, 0.36, 0.18, 0.48, 0.48, C.apricotCream)
-  k.box(0, 0.36, -0.18, 0.94, 0.48, 0.58, C.apricotCream)
+  k.box(0, 0.36, -0.18, 0.94, 0.46, 0.58, C.apricotCream)
 
   // Thick rounded pale-ivory capsule lid (top y = 0.96).
   k.cyl(0, 0.84, 0.18, 0.46, 0.12, C.ivory)
-  k.box(0, 0.84, -0.10, 0.88, 0.12, 0.44, C.ivory)
+  k.box(0, 0.82, -0.10, 0.88, 0.12, 0.44, C.ivory)
 
   // Chunky domed pill-shaped cream cistern tank (Z_back = -0.86).
-  k.box(0, 0.76, -0.60, 0.72, 0.80, 0.52, C.apricotCream)
+  k.box(0, 0.76, -0.60, 0.72, 0.78, 0.52, C.apricotCream)
   k.cyl(-0.36, 0.76, -0.60, 0.26, 0.80, C.apricotCream)
   k.cyl(0.36, 0.76, -0.60, 0.26, 0.80, C.apricotCream)
   cylX(k, 0, 1.56, -0.60, 0.24, 0.74, C.apricotCream)
@@ -1476,22 +1483,24 @@ function tsSlimRack(k: Kit) {
   k.cyl(-0.08, 2.08, 0.26, 0.14, 0.24, C.oakDark, 0.10)
   k.cyl(-0.12, 2.28, 0.24, 0.04, 0.28, C.oakLight, 0.04, 0.20, 0.12)
   k.cyl(-0.02, 2.28, 0.28, 0.04, 0.26, C.oakLight, 0.04, -0.18, -0.14)
-  k.cyl(0.08, 2.08, -0.34, 0.16, 0.22, C.ivory)
-  k.cyl(0.08, 2.28, -0.34, 0.14, 0.08, C.oak)
+  // The jar and its lid (top y = 2.24) stay below the top board (underside y = 2.26).
+  k.cyl(0.08, 2.08, -0.34, 0.16, 0.11, C.ivory)
+  k.cyl(0.08, 2.17, -0.34, 0.14, 0.07, C.oak)
 }
 
 // 32. tsMirrorWallCab (1×1, wall): LEGO 积木风壁挂双门镜面吊柜（挂高 1.76..2.95、背板严格齐平 z>=-0.86）+ 开放格与毛巾杆
 function tsMirrorWallCab(k: Kit) {
   // Upper closed cabinet carcass flush at Z_back = -0.86 (z = -0.59, depth = 0.54 -> [-0.86, -0.32]).
-  k.box(0, 2.24, -0.59, 1.60, 0.62, 0.54, C.white)
+  // White carcass, shelf and cubby back fit between the oak cheeks (inner faces at x = ±0.73).
+  k.box(0, 2.24, -0.59, 1.46, 0.61, 0.54, C.white)
   // Thick honey-oak top cap & full-height oak side cheeks (all flush at Z_back = -0.86, top y = 2.95).
   k.box(0, 2.85, -0.58, 1.66, 0.10, 0.56, C.oakLight)
   k.box(-0.79, 2.00, -0.59, 0.12, 0.86, 0.54, C.oakLight)
   k.box(0.79, 2.00, -0.59, 0.12, 0.86, 0.54, C.oakLight)
 
   // Open lower toiletry cubby (y = 2.00..2.24, Z_back = -0.86).
-  k.box(0, 2.00, -0.59, 1.48, 0.10, 0.54, C.white)
-  k.box(0, 2.10, -0.80, 1.48, 0.14, 0.12, C.ivory)
+  k.box(0, 2.00, -0.59, 1.46, 0.10, 0.54, C.white)
+  k.box(0, 2.10, -0.80, 1.46, 0.14, 0.12, C.ivory)
   k.cyl(-0.40, 2.10, -0.54, 0.09, 0.14, C.tealSoft, 0.08)
   k.cyl(0.36, 2.10, -0.54, 0.10, 0.14, C.ochre)
 
@@ -1509,7 +1518,7 @@ function tsMirrorWallCab(k: Kit) {
   }
   cylX(k, 0, 1.88, -0.54, 0.05, 1.24, C.chromeLight)
   k.box(0, 1.76, -0.54, 0.68, 0.18, 0.18, C.tealSoft)
-  k.box(0, 1.80, -0.44, 0.68, 0.06, 0.04, C.white)
+  k.box(0, 1.80, -0.44, 0.72, 0.06, 0.04, C.white)
 }
 
 // 33. tsLaundryHamper (1×1): LEGO 积木风原木框架布艺脏衣篮柜（台高 1.18、总高 1.30）+ 叠好毛巾与香氛罐
@@ -1538,8 +1547,8 @@ function tsLaundryHamper(k: Kit) {
 
   // Solid honey-oak tabletop (top y = 1.18) + folded towel & jar (total top y = 1.30).
   k.box(0, 1.06, 0, 1.66, 0.12, 1.36, C.oakLight)
-  k.box(-0.16, 1.18, -0.02, 0.94, 0.12, 0.76, C.cream)
-  k.box(-0.16, 1.25, -0.02, 0.94, 0.05, 0.76, C.sageLight)
+  k.box(-0.16, 1.18, -0.02, 0.94, 0.10, 0.76, C.cream)
+  k.box(-0.16, 1.25, -0.02, 0.98, 0.05, 0.80, C.sageLight)
   k.cyl(0.56, 1.18, 0.10, 0.14, 0.12, C.white)
 }
 
@@ -1568,14 +1577,14 @@ function tsTowelWarmer(k: Kit) {
   // Upper vibrant coral-terracotta towel draped over 4th bar (y = 2.18..2.66).
   k.box(-0.18, 2.54, -0.56, 0.72, 0.12, 0.22, C.terracottaLight)
   k.box(-0.18, 2.18, -0.47, 0.72, 0.42, 0.10, C.terracottaLight)
-  k.box(-0.18, 2.24, -0.65, 0.72, 0.36, 0.08, C.terracotta)
-  k.box(-0.18, 2.26, -0.42, 0.72, 0.08, 0.04, C.cream)
+  k.box(-0.18, 2.24, -0.65, 0.68, 0.36, 0.08, C.terracotta)
+  k.box(-0.18, 2.26, -0.42, 0.76, 0.08, 0.04, C.cream)
 
   // Lower vibrant teal towel draped over 2nd bar (y = 1.76..2.24).
   k.box(0.20, 2.12, -0.56, 0.66, 0.12, 0.22, C.tealSoft)
   k.box(0.20, 1.76, -0.47, 0.66, 0.42, 0.10, C.tealSoft)
-  k.box(0.20, 1.82, -0.65, 0.66, 0.36, 0.08, C.sageDark)
-  k.box(0.20, 1.84, -0.42, 0.66, 0.08, 0.04, C.ivory)
+  k.box(0.20, 1.82, -0.65, 0.62, 0.36, 0.08, C.sageDark)
+  k.box(0.20, 1.84, -0.42, 0.70, 0.08, 0.04, C.ivory)
 }
 
 // 35. tsCleanCloset (1×1): LEGO 积木风立式百叶清洁工具储物柜（总高 2.82、背面 z>=-0.86）+ 露出的拖把水桶刷具格

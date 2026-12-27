@@ -18,7 +18,8 @@ node scripts/record-promo.mjs promo-work/scripts/<campaign>.mjs --tag <tag> [opt
 | `--bitrate <bps>` | 正整数；默认 `24000000` | 游戏内 `MediaRecorder` 母带视频码率（默认 24 Mbps） |
 | `--locale <code>` | 语言代码；默认 `zh-CN` | 游戏界面语言代码，与 `src/locales/` 对应 |
 | `--ui <off\|bubbles\|on>` | 枚举；默认 `off` | 控制录制画布中游戏 UI 层的可见性。`off`（默认）仅采集纯三维世界画面与宣传片叠层，隐藏顶部信息栏、金币／铂金币栏、菜单按钮、半墙／开灯／重置视角／装修按钮及底部导航按钮；`bubbles` 仅保留角色头顶情境气泡（如迎宾气泡），继续隐藏四周 HUD 按钮；`on` 完整叠加游戏 UI 画布，仅用于展示菜单或功能界面交互 |
-| `--audio <on\|off>` | 枚举；默认 `off` | 是否捕获游戏内 Web Audio（BGM 与音效）。后期通过 FFmpeg 铺独立 BGM 时保持 `off`；需要保留游戏原声时设为 `on` |
+| `--bgm <trackId\|file\|none>` | 字符串；默认 `field` | 指定后期铺底 BGM 来源。支持 `src/content/page-bgm.ts` 曲目 ID（`field`、`tasks`、`management`、`research`、`warehouse`、`merchant`、`processing`、`orders`、`livestock`、`fish`）、`random`（随机选取游戏内置曲目）、本地音频文件路径（外部 BGM）或 `none`（无配乐） |
+| `--audio <on\|off>` | 枚举；默认 `off` | 是否捕获游戏内 Web Audio 音效与环境音。默认 `off` 仅录纯画面；需保留交互音效／环境音时设为 `on`，此时 `promo.seedSave` 默认关闭实时音乐（`world.settings.music = 0`）仅保留音效（`world.settings.sound = 80`），禁止在实时录屏阶段录制游戏内正在播放的 BGM |
 | `--dev-ui <off\|on>` | 枚举；默认 `off` | 是否显示开发测试界面元素。默认 `off` 隐藏大地图开发测试扳手按钮，保持正式版界面 |
 | `--allow-sw` | 布尔开关；默认 `false` | 无头硬件 GPU 不可用时默认中止报错；仅本地调试链路时允许传 `--allow-sw` 回退软件渲染，正式出片严禁启用 |
 | `--ffmpeg <path>` | 文件路径；默认未设置 | 显式指定 `ffmpeg` 可执行文件路径。解析优先级：`--ffmpeg` → 项目本地 `.tools/ffmpeg/bin/` → 环境变量 `FFMPEG_PATH` → 系统 `PATH`。未安装时运行 `node scripts/install-ffmpeg.mjs` 安装至 `.tools/ffmpeg/bin/` |
@@ -45,6 +46,7 @@ export default async function (promo) {
 | `promo.fps` | `number` | 当前目标录制帧率 |
 | `promo.locale` | `string` | 当前生效的语言代码 |
 | `promo.uiMode` | `'off' \| 'bubbles' \| 'on'` | 当前生效的录制 UI 显示模式（初始值由 CLI `--ui` 决定，默认 `'off'`） |
+| `promo.bgm` | `string` | 当前 CLI `--bgm` 配置值（曲目 ID、`'random'`、外部文件路径或 `'none'`，默认 `'field'`） |
 | `promo.tag` | `string` | 当前输出标签 |
 | `promo.outputDir` | `string` | 当前成片与清单输出目录（`promo-work/output/<tag>`） |
 | `promo.rawDir` | `string` | 当前分镜母带输出目录（`promo-work/output/<tag>/raw`） |
@@ -74,7 +76,7 @@ export default async function (promo) {
 | `platinum` | 宿主预设值 | 自定义高级研发点（数值或十进制字符串） |
 | `capsules` | 宿主预设值 | 自定义时空胶囊持有数 |
 
-#### `await promo.open(hash = '', { intro = false, fresh = false, keepRewards = false } = {})`
+#### `await promo.open(hash = '', { intro = false, fresh = false, keepRewards = false, waitStable = true, stableOpts } = {})`
 
 打开指定路由并等待开屏动画与大地图三维场景就绪（`openingReady`）。当 CLI 传入 `--audio on` 时，自动触发页面音频上下文解锁。
 
@@ -84,6 +86,8 @@ export default async function (promo) {
 | `intro` | `false` | `false` 跳过开场新手引导；`true` 保留新手引导流程 |
 | `fresh` | `false` | `true` 强制清空已有种子存档，以全新空档启动 |
 | `keepRewards` | `false` | `false` 在场景就绪后自动清理残留的 `reward-notice` 全屏弹窗；仅当专门拍摄奖励弹窗本身时显式设为 `true` |
+| `waitStable` | `true` | `true` 在场景就绪后执行 `promo.waitStableFps(stableOpts)`，等待着色器编译与纹理上传抖动期结束、帧率连续达标后再返回；仅当需紧接加载幕淡出瞬间抢拍首帧动画时显式设为 `false` |
+| `stableOpts` | 未设置 | 可选对象，透传给 `promo.waitStableFps()`，可覆写 `targetFps`、`consecutiveFrames`、`maxFrameMs`、`minWarmupMs`、`timeoutMs` |
 
 ### 3.2 环境与叠层控制
 
@@ -137,32 +141,52 @@ export default async function (promo) {
 - `easeInCubic`
 - `easeInOutSine`
 
-### 3.4 界面交互辅助
+### 3.4 界面与同步辅助
 
 | 接口 | 说明 |
 | --- | --- |
 | `await promo.wait(ms)` | 等待指定毫秒数 |
 | `await promo.settle({ quiet, timeout } = {})` | 等待画布与界面动画进入稳定状态；`quiet` 为静默判定时长，`timeout` 为超时上限 |
+| `await promo.waitStableFps(opts)` | 预热双画布合成通路并监测 `app.ticker` 帧间隔，待满足稳定窗口或超时后返回 `stability` 结果对象 |
 | `await promo.tap(x, y)` | 点击画布 CSS 像素坐标 `(x, y)`，用于无文字图标或定点交互 |
 | `await promo.tapText(wanted, { nth, exact } = {})` | 按字符串或正则匹配画布文字并点击；`nth` 指定第几个命中项（弹窗顶层可用 `-1`）；`exact` 为精确匹配 |
 | `await promo.texts()` | 返回当前界面画布上所有可见文字及其位置 |
 | `await promo.t(key, params)` | 读取当前 `--locale` 对应词条的渲染文本；多语言复用脚本必须经此接口取按钮文字 |
 | `await promo.dismissRewards()` | 关闭当前弹出的全屏奖励提示 |
 
+#### `await promo.waitStableFps({ targetFps, consecutiveFrames = 30, maxFrameMs, minWarmupMs = 300, timeoutMs = 8000 } = {})`
+
+在页面加载、切换路由、进入室内场景或大幅切换机位后，通过 `app.ticker` 预热双画布合成通路并连续监测单帧间隔，隔离着色器编译与纹理上传造成的掉帧抖动期。
+
+| 选项 | 类型与默认值 | 说明 |
+| --- | --- | --- |
+| `targetFps` | 数值；默认 `promo.fps`（`60`） | 帧率门禁计算基准 |
+| `consecutiveFrames` | 正整数；默认 `30` | 判定稳定所需的连续达标帧数 |
+| `maxFrameMs` | 数值（毫秒）；默认 `(1000 / targetFps) × 1.35` | 单帧允许的最大间隔上限（60fps 下默认 `22.5 ms`） |
+| `minWarmupMs` | 非负数值（毫秒）；默认 `300` | 开始累计连续稳定帧数前的最低预热时长 |
+| `timeoutMs` | 正整数（毫秒）；默认 `8000` | 门禁等待上限；超时后结束等待并返回 `stable: false` |
+
+返回值 `stability` 结构：
+
+- `stable`（`boolean`）：是否在 `timeoutMs` 内连续达成 `consecutiveFrames` 帧单帧间隔 `<= maxFrameMs`。
+- 其余统计字段记录本次门禁的等待耗时、目标阈值、采样帧数、连续达标帧数及帧间隔实测数据；在 `promo.shot()` 中该对象同步写入 `manifest.json` 对应分镜的 `stability` 字段。
+
 ### 3.5 独立分镜录制
 
-#### `await promo.shot(name, fn, { warmupMs = 200, mimeType, keepRewards = false } = {})`
+#### `await promo.shot(name, fn, { warmupMs = 200, mimeType, keepRewards = false, waitStable = true, stableOpts } = {})`
 
-在页面内激活双画布合成（底层的 Three.js 大地图画布 + 顶层的 `src/gl-ui` 界面画布 + 可选叠层），经 `captureStream(promo.fps)` 与 `MediaRecorder` 流式录制单镜母带至 `promo-work/output/<tag>/raw/<name>.<ext>`。
+在页面内激活双画布合成（底层的三维场景画布 + 按 `--ui` / `promo.setUiMode()` 控制的 `src/gl-ui` 界面画布 + 可选叠层），经 `captureStream(promo.fps)` 与 `MediaRecorder` 流式录制单镜母带至 `promo-work/output/<tag>/raw/<name>.<ext>`。
 
 - `name`：分镜名称（用于文件命名与 `manifest.json` 索引），在同次任务中唯一。
 - `fn({ pause, resume, elapsed })`：录制期间执行的异步编排回调。
   - `pause()`：暂停录制器写入（期间执行场景切换、等待或布景调整不计入母带）。
   - `resume()`：恢复录制器写入。
   - `elapsed()`：返回当前分镜已录制的有效毫秒时长。
-- `warmupMs`：正式开始录屏前的渲染预热毫秒数，默认 `200`，用于避免首帧着色器编译抖动进入成片。
+- `warmupMs`：进入录制前的附加等待毫秒数，默认 `200`。
 - `mimeType`：可选，显式指定 `MediaRecorder` 编码格式（省略时由宿主按浏览器支持度自动选择高码率 WebM/MP4 格式）。
 - `keepRewards`：布尔值，默认 `false`。为 `false` 时，开拍前自动清理残留的 `reward-notice` 全屏弹窗，避免奖励弹窗遮挡镜头；仅当该分镜专门拍摄奖励弹窗本身时显式设为 `true`。
+- `waitStable`：布尔值，默认 `true`。为 `true` 时，启动 `MediaRecorder` 前先执行 `promo.waitStableFps(stableOpts)` 完成双画布合成预热与帧率稳定门禁，并将返回结果写入 `ShotResult.stability` 与 `manifest.json`。仅当该镜必须紧接加载幕淡出瞬间抢拍开场动画（如进门迎宾第 0 秒）时，才允许显式传入缩短窗口（`stableOpts: { consecutiveFrames: 10, minWarmupMs: 0 }`）或 `waitStable: false`。
+- `stableOpts`：可选对象，透传给 `promo.waitStableFps()`，支持覆写 `targetFps`、`consecutiveFrames`、`maxFrameMs`、`minWarmupMs`、`timeoutMs`。
 
 返回值 `ShotResult`：
 
@@ -173,6 +197,10 @@ export default async function (promo) {
   durationMs: 5200,
   bytes: 15843210,
   mimeType: 'video/webm;codecs=vp9',
+  stability: {
+    stable: true,
+    // 包含等待耗时、采样帧数、达标阈值与帧间隔统计字段；waitStable: false 时跳过门禁
+  },
   telemetry: {
     frames: 312,
     actualFps: 59.96,
@@ -185,13 +213,25 @@ export default async function (promo) {
 }
 ```
 
-核对标准：每个正式分镜的 `telemetry.actualFps` 须接近 `telemetry.targetFps`（默认 60），`dropRatio` 与 `maxFrameMs` 不得出现明显掉帧或卡顿尖峰。
+核对标准：每个启用门禁的正式分镜须满足 `stability.stable === true`，且 `telemetry.actualFps` 接近 `telemetry.targetFps`（默认 60），`dropRatio` 与 `maxFrameMs` 不得出现明显掉帧或卡顿尖峰。
 
-### 3.6 FFmpeg 后期合成与封面
+### 3.6 FFmpeg 后期合成、离线游戏 BGM 与封面
+
+#### `await promo.renderGameBgm(opts)`
+
+调用内置离线合成器（基于 `OfflineAudioContext` 复刻游戏原生 `src/platform/farm-audio.ts` 声学参数），将指定的《放置庄园》游戏内置曲目渲染为 48 kHz 立体声整轨 WAV 文件，用于 FFmpeg 后期统一铺底，避免实时录屏阶段录制游戏音乐造成的切镜断音或错拍。
+
+| 选项 | 类型与默认值 | 说明 |
+| --- | --- | --- |
+| `track` | 字符串；默认 `'field'` | `src/content/page-bgm.ts` 曲目 ID（`field`、`tasks`、`management`、`research`、`warehouse`、`merchant`、`processing`、`orders`、`livestock`、`fish`）或 `'random'`（随机选取） |
+| `durationSec` | 正数（秒） | 需要渲染的整轨目标时长（秒） |
+| `output` | 文件路径；默认输出至当前 `--tag` 工作目录 | 渲染输出的 48 kHz 立体声 WAV 文件路径 |
+
+返回值包含生成的 WAV 文件路径、实际选定曲目 ID 与时长等信息。常规流程中无需手动调用，`promo.compose()` 会按成片总时长自动调用该函数完成离线渲染。
 
 #### `await promo.compose(options)`
 
-将多个分镜母带统一标准化为恒定帧率（CFR，默认 60fps）、H.264 `yuv420p` 视频流与 48kHz AAC 音频流，按硬切或 `xfade` 转场拼接，并按配置混入外部 BGM 或保留游戏原声，写出最终 MP4（启用 `-movflags +faststart`）与 `promo-work/output/<tag>/manifest.json`。
+将多个分镜母带统一标准化为恒定帧率（CFR，默认 60fps）、H.264 `yuv420p` 视频流与 48kHz AAC 音频流，按硬切或 `xfade` 转场拼接，并在后期统一铺入 BGM（默认离线合成游戏内置 BGM）及按需混入 `--audio on` 录得的游戏音效，写出最终 MP4（启用 `-movflags +faststart`）与 `promo-work/output/<tag>/manifest.json`。
 
 | 选项 | 类型与默认值 | 说明 |
 | --- | --- | --- |
@@ -199,13 +239,20 @@ export default async function (promo) {
 | `output` | 字符串；默认 `'promo.mp4'` | 输出文件名，写入 `promo-work/output/<tag>/<output>` |
 | `transition` | 字符串；默认 `'fade'` | 镜头衔接方式：`'none'` 为硬切；其余取值对应 FFmpeg `xfade` 转场名（如 `'fade'`、`'dissolve'`、`'wipeleft'`） |
 | `transitionDuration` | 数值（秒）；默认 `0.4` | `xfade` 转场重叠时长（`transition: 'none'` 时忽略） |
-| `bgm` | 文件路径；默认未设置 | 可选外部 BGM 音频文件路径（置于本地目录或 `promo-work/`，不提交进仓库） |
+| `bgm` | 文件路径、曲目 ID 或 `'none'`；默认沿用 CLI `--bgm` | 指定外部 BGM 音频文件路径、游戏曲目 ID／`'random'`，或 `'none'` 禁用配乐 |
+| `bgmTrack` | 字符串；默认沿用 CLI `--bgm`（缺省 `'field'`） | 显式指定游戏内置曲目 ID（`field`、`tasks`、`management`、`research`、`warehouse`、`merchant`、`processing`、`orders`、`livestock`、`fish`）或 `'random'` |
 | `bgmVolume` | 数值；默认 `0.85` | BGM 混音音量系数 |
 | `bgmFadeIn` | 数值（秒）；默认 `1.0` | BGM 开头淡入时长 |
 | `bgmFadeOut` | 数值（秒）；默认 `2.0` | BGM 结尾淡出时长 |
-| `gameAudioVolume` | 数值；默认 `0.6` | 开启 `--audio on` 时，游戏原声在混音中的音量系数 |
+| `gameAudioVolume` | 数值；默认 `0.6` | 开启 `--audio on` 录制游戏内交互音效／环境音时，游戏音效轨在混音中的音量系数 |
 | `crf` | 整数；默认 `18` | `libx264` 视觉质量参数（数值越小画质越高、体积越大） |
 | `preset` | 字符串；默认 `'slow'` | `libx264` 编码预设（如 `'slow'`、`'medium'`） |
+
+`bgm` / `bgmTrack` / `--bgm` 三档解析规则：
+
+1. **禁用配乐（`'none'`）**：`bgm: 'none'` 或 CLI `--bgm none`（且脚本未显式指定其他 BGM 或 `bgmTrack`）时，不铺入配乐，输出无配乐版本（仅在 `--audio on` 时保留游戏音效轨）。
+2. **外部音频文件**：`bgm` 或 CLI `--bgm` 指向本地音频文件路径（置于本地目录或 `promo-work/`，不提交进仓库）时，直接使用该外部文件交由 FFmpeg 铺底混音。
+3. **默认游戏内置 BGM（离线合成）**：其余情况按 `bgmTrack` → `bgm`（曲目 ID 或 `'random'`）→ CLI `--bgm` → `'field'` 解析曲目，调用 `promo.renderGameBgm()` 离线渲染 48 kHz 立体声整轨 WAV 后，由 FFmpeg 统一铺底、执行 `bgmFadeIn` / `bgmFadeOut` 淡入淡出并与可选游戏音效混音输出 AAC。
 
 #### `await promo.poster({ input, output = 'poster.png', atSec = 1 })`
 
@@ -326,12 +373,14 @@ export default async function (promo) {
   await promo.setUiMode('off')
 
   // 3. FFmpeg 后期合成（CFR 60fps H.264 yuv420p + 48kHz AAC + faststart）
+  // 默认离线合成游戏内置 BGM（跟随 CLI --bgm，缺省 'field'）并在后期统一铺底
   const finalVideo = await promo.compose({
     clips: [shot1, shot2, shot3],
     output: 'promo.mp4',
     transition: 'fade',
     transitionDuration: 0.4,
-    // bgm: 'promo-work/assets/bgm.wav',
+    // bgmTrack: 'field',                  // 可选：指定游戏内置曲目 ID 或 'random'
+    // bgm: 'promo-work/assets/bgm.wav',   // 可选：改用外部音频文件，或 'none' 禁用配乐
     bgmVolume: 0.85,
     bgmFadeIn: 1.0,
     bgmFadeOut: 2.0,
@@ -358,18 +407,18 @@ export default async function (promo) {
 - 最终成片封装规范：
   - 容器：MP4（启用 `+faststart` 使 moov atom 前置，支持网页与流媒体即点即播）。
   - 视频流：H.264（`libx264`），像素格式 `yuv420p`，恒定帧率 CFR（与 `--fps` 一致，默认 `60` fps），默认 `crf: 18`、`preset: 'slow'`。
-  - 音频流：AAC，采样率 `48000` Hz（当配置 `bgm` 或启用 `--audio on` 时混音输出）。
+  - 音频流：AAC，采样率 `48000` Hz。默认由内置离线合成器（`OfflineAudioContext`）将游戏内置 BGM 渲染为 48 kHz 立体声整轨 WAV 后由 FFmpeg 统一铺底输出（开启 `--audio on` 时与录得的游戏音效混音，实时游戏音乐保持关闭）；仅当显式指定 `--bgm none` / `bgm: 'none'` 且 `--audio off` 时输出无音频轨版本。
 
 ### 5.2 成片核对方法
 
 录制与合成完成后，按以下三项完成验证：
 
-1. **检查分镜帧率清单**：打开 `promo-work/output/<tag>/manifest.json`，逐镜核对 `telemetry.actualFps`、`telemetry.droppedFrames`、`telemetry.dropRatio` 与 `telemetry.maxFrameMs`。
+1. **检查分镜稳定门禁与帧率清单**：打开 `promo-work/output/<tag>/manifest.json`，逐镜核对 `stability.stable`（确认为 `true`）、`telemetry.actualFps`、`telemetry.droppedFrames`、`telemetry.dropRatio` 与 `telemetry.maxFrameMs`。
 2. **检查最终 MP4 封装参数**：
    ```sh
    ffprobe -v error -show_entries format=duration,size,bit_rate -show_entries stream=codec_type,codec_name,width,height,pix_fmt,r_frame_rate,avg_frame_rate,sample_rate -of json promo-work/output/<tag>/promo.mp4
    ```
-   确认视频流 `codec_name` 为 `h264`、`pix_fmt` 为 `yuv420p`、`r_frame_rate` 与 `avg_frame_rate` 均为目标帧率（默认 `60/1`），分辨率与 `--size` 一致；有音轨时确认 `codec_name` 为 `aac`、`sample_rate` 为 `48000`。
+   确认视频流 `codec_name` 为 `h264`、`pix_fmt` 为 `yuv420p`、`r_frame_rate` 与 `avg_frame_rate` 均为目标帧率（默认 `60/1`），分辨率与 `--size` 一致；默认配乐模式下必须包含音频流且 `codec_name` 为 `aac`、`sample_rate` 为 `48000`（仅显式禁用配乐 `--bgm none` / `bgm: 'none'` 且 `--audio off` 时无音频流）。
 3. **抽取成片关键帧并执行视觉自检**：
    - 使用项目本地 `ffmpeg` 从最终 MP4 抽取各分镜关键帧静态图至 `promo-work/output/<tag>/review-frames/`（已由 `.gitignore` 忽略）：
      ```sh

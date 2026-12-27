@@ -205,7 +205,7 @@ function klWarmBarSconce(k: Kit, lamp: Kit) {
   for (const sx of [-0.46, 0.46]) {
     k.box(sx, 2.13, -0.66, 0.16, 0.24, 0.12, navy)
     k.box(sx, 2.18, -0.52, 0.16, 0.14, 0.28, navy)
-    cylX(k, sx, 2.25, -0.44, 0.175, 0.16, navy)
+    cylX(k, sx, 2.25, -0.44, 0.175, 0.20, navy)
   }
 
   // Thick frosted milk-white glowing bar (r = 0.14) + brass collar & navy end caps
@@ -529,7 +529,7 @@ function llArchMarbleFloor(k: Kit, lamp: Kit) {
   k.box(bx, 0.28, bz + 0.30, 0.42, 0.06, 0.04, marbleVein, 0.36)
   k.box(bx + 0.30, 0.24, bz, 0.04, 0.06, 0.42, marbleVein, 0, -0.34)
   // Signature circular transport hole accent on side + chrome socket collar
-  cylZ(k, bx, 0.42, bz, 0.11, 0.64, marbleVein)
+  cylZ(k, bx, 0.42, bz, 0.11, 0.68, marbleVein)
   k.cyl(bx, 0.72, bz, 0.15, 0.12, chrome)
 
   // Wide sweeping Italian parabolic chunky chrome arch rod (0.13 thick, top y = 3.01)
@@ -632,7 +632,7 @@ function llLinearWallLight(k: Kit, lamp: Kit) {
   // Chunky concealed mounting spine flush at z = -0.86
   k.box(0, 2.18, -0.79, 3.04, 0.36, 0.14, brassDark)
   for (const sx of [-1.14, 0, 1.14]) {
-    k.box(sx, 2.26, -0.64, 0.18, 0.20, 0.18, brassDark)
+    k.box(sx, 2.26, -0.64, 0.18, 0.22, 0.18, brassDark)
   }
 
   // Twin staggered chunky champagne-gold linear bars with plump upper & lower glow strips
@@ -720,8 +720,8 @@ function btlGlobeWallSconce(k: Kit, lamp: Kit) {
 function btlTwinBrassSconce(k: Kit, lamp: Kit) {
   // Vintage chunky brushed-brass central backplate flush at z = -0.86
   k.box(0, 2.26, -0.79, 0.62, 0.36, 0.14, brass)
-  cylZ(k, -0.31, 2.44, -0.79, 0.18, 0.14, brass)
-  cylZ(k, 0.31, 2.44, -0.79, 0.18, 0.14, brass)
+  cylZ(k, -0.31, 2.44, -0.79, 0.18, 0.10, brass)
+  cylZ(k, 0.31, 2.44, -0.79, 0.18, 0.10, brass)
   // Sturdy projecting stem & symmetrical horizontal brass crossbar
   cylZ(k, 0, 2.44, -0.66, 0.08, 0.30, brassDark)
   cylX(k, 0, 2.44, -0.54, 0.075, 1.32, brass)
@@ -788,7 +788,7 @@ function btlWaterproofTower(k: Kit, lamp: Kit) {
     }
   }
   // Mid moisture-seal belt + chunky waterproof top cap (top y = 2.78)
-  k.box(0, 1.38, 0, 0.70, 0.10, 0.70, chrome)
+  k.box(0, 1.38, 0, 0.74, 0.10, 0.74, chrome)
   k.box(0, 2.58, 0, 0.68, 0.08, 0.68, chrome)
   k.box(0, 2.66, 0, 0.74, 0.12, 0.74, white)
 
@@ -804,24 +804,24 @@ function btlWaterproofTower(k: Kit, lamp: Kit) {
 function tlSensorNightLight(k: Kit, lamp: Kit) {
   // Low-mounted chunky rounded pebble-white sensor body flush at z = -0.86
   k.box(0, 0.48, -0.75, 0.56, 0.38, 0.22, white)
-  cylZ(k, -0.28, 0.67, -0.75, 0.19, 0.22, white)
-  cylZ(k, 0.28, 0.67, -0.75, 0.19, 0.22, white)
+  cylZ(k, -0.28, 0.67, -0.75, 0.19, 0.18, white)
+  cylZ(k, 0.28, 0.67, -0.75, 0.19, 0.18, white)
 
   // Chunky PIR motion sensor dome & blue standby indicator block
   cylZ(k, 0, 0.68, -0.63, 0.11, 0.06, silver)
   cylZ(k, 0, 0.68, -0.60, 0.07, 0.04, slate)
   k.box(0.20, 0.70, -0.63, 0.07, 0.07, 0.04, rgbBlue)
 
-  // Plump downward glowing diffuser outlet (y = 0.34..0.50)
-  lamp.box(0, 0.34, -0.74, 0.54, 0.16, 0.18, softAmberNight)
-  cylZ(lamp, -0.26, 0.42, -0.74, 0.08, 0.18, softAmberNight)
-  cylZ(lamp, 0.26, 0.42, -0.74, 0.08, 0.18, softAmberNight)
+  // Plump downward glowing diffuser outlet (box y = 0.34..0.48, flush under the body)
+  lamp.box(0, 0.34, -0.74, 0.54, 0.14, 0.18, softAmberNight)
+  cylZ(lamp, -0.26, 0.42, -0.74, 0.08, 0.12, softAmberNight)
+  cylZ(lamp, 0.26, 0.42, -0.74, 0.08, 0.12, softAmberNight)
 }
 
 // 22. tlCylWallLamp (1×1, wall): 哑光灰金属双头上下发光粗圆柱筒形壁灯（上下两端各露饱满暖光环）
 function tlCylWallLamp(k: Kit, lamp: Kit) {
   // Chunky matte-grey wall mount block flush at z = -0.86
-  k.box(0, 2.16, -0.79, 0.34, 0.48, 0.14, charcoal)
+  k.box(0, 2.18, -0.79, 0.34, 0.44, 0.14, charcoal)
   k.box(0, 2.26, -0.66, 0.22, 0.28, 0.18, slate)
 
   // Stout vertical matte-grey metallic cylinder body
@@ -1203,7 +1203,7 @@ function klFlushPanelCeiling(k: Kit, lamp: Kit) {
   k.box(1.58, 3.82, 0, 0.08, 0.10, 1.18, chrome)
   for (const sx of [-1.68, 1.68]) {
     for (const sz of [-0.72, 0.72]) {
-      k.box(sx, 3.82, sz, 0.24, 0.30, 0.24, nickel)
+      k.box(sx, 3.82, sz, 0.24, 0.32, 0.24, nickel)
     }
   }
 }
@@ -1330,7 +1330,7 @@ function blStarryRingCeiling(k: Kit, lamp: Kit) {
   }
   // Central constellation pendant orb inside inner ring on a thick gold stem
   seg(k, 0, 4.10, 0, innerCx, 4.10, innerCz, 0.12, brass, 0.10, 0.04)
-  k.cyl(innerCx, 4.12, innerCz, 0.11, 0.08, brass)
+  k.cyl(innerCx, 4.10, innerCz, 0.11, 0.08, brass)
   k.cyl(innerCx, 3.64, innerCz, 0.075, 0.48, gold)
   sphere(lamp, innerCx, 3.54, innerCz, 0.14, warmBulb)
 
@@ -1339,7 +1339,9 @@ function blStarryRingCeiling(k: Kit, lamp: Kit) {
   for (let i = 0; i < outerSegs; i++) {
     const a = (i * PI * 2) / outerSegs
     const ry = PI / 2 - a
-    k.box(outerCx + cos(a) * outerR, 3.74, outerCz + sin(a) * outerR, 0.72, 0.20, 0.18, i % 2 === 0 ? gold : brass, 0, 0, ry)
+    // Brass bricks sit 0.02 above the gold ones so the overlapping corners never share a plane
+    const isGold = i % 2 === 0
+    k.box(outerCx + cos(a) * outerR, isGold ? 3.74 : 3.76, outerCz + sin(a) * outerR, 0.72, 0.20, 0.18, isGold ? gold : brass, 0, 0, ry)
     lamp.box(outerCx + cos(a) * 1.24, 3.68, outerCz + sin(a) * 1.24, 0.66, 0.20, 0.18, warmMilk, 0, 0, ry)
   }
 
@@ -1443,7 +1445,7 @@ function btlHeaterPanelCeiling(k: Kit, lamp: Kit) {
   k.box(0, 4.08, 0.71, 3.48, 0.12, 0.18, nickel)
   k.box(-1.66, 4.08, 0, 0.18, 0.12, 1.26, nickel)
   k.box(1.66, 4.08, 0, 0.18, 0.12, 1.26, nickel)
-  k.box(0.44, 4.08, 0, 0.16, 0.12, 1.26, steel)
+  k.box(0.44, 4.08, 0, 0.12, 0.12, 1.24, steel)
 
   // Chunky matte-white aluminum integrated outer perimeter frame (y = 3.86..4.14)
   k.box(0, 3.86, -0.72, 3.56, 0.28, 0.18, white)
@@ -1482,7 +1484,9 @@ function btlMistRoundCeiling(k: Kit, lamp: Kit) {
   for (let i = 0; i < segs; i++) {
     const a = (i * PI * 2) / segs
     const ry = PI / 2 - a
-    k.box(cos(a) * 0.76, 3.92, sin(a) * 0.76, 0.42, 0.20, 0.14, i % 2 === 0 ? nickel : silver, 0, 0, ry)
+    // Silver bricks sit 0.02 above the nickel ones so the overlapping corners never share a plane
+    const isNickel = i % 2 === 0
+    k.box(cos(a) * 0.76, isNickel ? 3.92 : 3.94, sin(a) * 0.76, 0.42, 0.20, 0.14, isNickel ? nickel : silver, 0, 0, ry)
   }
   k.cyl(0, 3.90, 0, 0.78, 0.06, chrome, 0.78)
 
@@ -1518,7 +1522,7 @@ function tlWoodSquareCeiling(k: Kit, lamp: Kit) {
   // Dark-oak joinery corner blocks & top light-oak bevel trim
   for (const sx of [-0.69, 0.69]) {
     for (const sz of [-0.69, 0.69]) {
-      k.box(sx, 3.84, sz, 0.22, 0.32, 0.22, oakDark)
+      k.box(sx, 3.84, sz, 0.22, 0.30, 0.22, oakDark)
     }
   }
   k.box(0, 4.12, -0.68, 1.48, 0.06, 0.14, oakLight)
@@ -1534,7 +1538,7 @@ function slFullSpecCeiling(k: Kit, lamp: Kit) {
   // Chunky metallic finned heat-sink ceiling spine backplate flush at y = 4.20
   k.box(0, 4.06, 0, 3.12, 0.14, 0.58, steel)
   for (let i = -3; i <= 3; i++) {
-    k.box(i * 0.44, 4.10, 0, 0.14, 0.10, 0.72, nickel)
+    k.box(i * 0.44, 4.10, 0, 0.14, 0.08, 0.72, nickel)
   }
 
   // Chunky champagne-silver rectangular outer bezel frame (3.60×1.66, y = 3.84..4.10)
@@ -1566,7 +1570,7 @@ function slOakFrameCeiling(k: Kit, lamp: Kit) {
   k.box(1.55, 3.82, 0, 0.22, 0.30, 2.88, walnut)
   for (const sx of [-1.56, 1.56]) {
     for (const sz of [-1.56, 1.56]) {
-      k.box(sx, 3.80, sz, 0.26, 0.32, 0.26, walnutDark)
+      k.box(sx, 3.80, sz, 0.26, 0.34, 0.26, walnutDark)
     }
   }
 
@@ -1575,7 +1579,7 @@ function slOakFrameCeiling(k: Kit, lamp: Kit) {
   lamp.box(0, 3.72, 0, 2.80, 0.08, 2.80, warmShade)
 
   // Chunky 井-grid wooden mullions on lower diffuser face & upper face with gold brass inlays
-  for (const gy of [3.68, 4.04]) {
+  for (const gy of [3.68, 4.02]) {
     for (const offset of [-0.52, 0.52]) {
       k.box(0, gy, offset, 2.96, 0.08, 0.12, oak)
       k.box(offset, gy, 0, 0.12, 0.08, 2.96, oak)

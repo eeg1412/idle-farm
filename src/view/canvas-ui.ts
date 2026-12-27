@@ -38,8 +38,10 @@ import { itemName, itemSubject } from '../i18n/game-text.ts';
 import { homeLabel, pageLabel } from '../i18n/nav-text.ts';
 import { drawLanguagePicker, languagePickerRows } from './language-picker.ts';
 import { createCenterConfirm } from './center-confirm.ts';
+import { CENTER_DIALOG_HEADER_H, createCenterDialogFrame, placeCenterDialogLayer } from './center-dialog-frame.ts';
 import { createCenterInput } from './center-input.ts';
 import { drawnIcons, drawPixelIcon, inkGraphics } from './drawn-icons.ts';
+import { drawRaisedButtonFace, RAISED_BUTTON_HIGHLIGHT, RAISED_BUTTON_SHADOW } from './raised-button.ts';
 import { createManorOwnerAvatarTexture, manorAppearanceKey } from './manor-owner-2d.ts';
 import { createManorProfileModal } from './manor-profile-modal.ts';
 import { createRewardNotice } from './reward-notice.ts';
@@ -990,61 +992,33 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     function draw() {
       if (!open || !modalLayout || layer.destroyed) return;
       clear();
-      const { x, y, scale: s, inset } = modalLayout;
-      const width = modalLayout.width / s;
-      const height = modalLayout.height / s;
-      layer.position.set(x, y);
-      layer.scale.set(s);
-      layer.hitArea = new Rectangle(0, 0, width, height);
-      const backdrop = panel(layer, 0, 0, width, height, { color: 0x000000, alpha: 0.48 }, null, 0);
-      backdrop.eventMode = 'static';
-      backdrop.hitArea = new Rectangle(0, 0, width, height);
-      backdrop.on('pointertap', () => {
-        if (canInteract()) cancel();
+      const { width, height, inset } = placeCenterDialogLayer(layer, modalLayout);
+      const { card, mount } = createCenterDialogFrame({
+        parent: layer, width, height, panel, textNode, palette,
+        onBackdropTap() {
+          if (canInteract()) cancel();
+        },
       });
 
       const availableWidth = width - inset.left - inset.right;
       const availableHeight = height - inset.top - inset.bottom;
       const w = Math.min(372, Math.max(220, availableWidth - 32));
       const padX = 16;
-      const padTop = 64;
+      const padTop = CENTER_DIALOG_HEADER_H + 16;
       const padBottom = 18;
       const rowH = 62;
       const rowGap = 10;
       const h = padTop + entries.length * rowH + Math.max(0, entries.length - 1) * rowGap + padBottom;
-      const ratio = Math.min(1, availableWidth / w, availableHeight / h);
-
-      const card = layer.addChild(new Container());
-      card.scale.set(ratio);
-      card.position.set(
-        inset.left + (availableWidth - w * ratio) / 2,
-        inset.top + (availableHeight - h * ratio) / 2,
-      );
-      const base = panel(card, 0, 0, w, h, palette.card, palette.border, 14);
-      base.eventMode = 'static';
-      base.hitArea = new Rectangle(0, 0, w, h);
-      base.on('pointertap', (event) => event.stopPropagation());
-
-      panel(card, 0, 0, w, 48, palette.green, null, 14);
-      panel(card, 0, 32, w, 16, palette.green, null, 0);
-      const title = textNode(card, t('harbor.activeGamesTitle'), 48, 0, Math.max(40, w - 96), {
-        size: 20, weight: '850', color: 0xffffff, wrap: false, fit: true, align: 'center',
+      mount({
+        w, h, title: t('harbor.activeGamesTitle'),
+        area: { left: inset.left, top: inset.top, width: availableWidth, height: availableHeight },
+        onCardTap: (event) => event.stopPropagation(),
+        closeLabel: t('common.close'),
+        onClose(event) {
+          event.stopPropagation();
+          if (canInteract()) cancel();
+        },
       });
-      title.y = (48 - title.height) / 2;
-
-      const closeSize = 32;
-      const closeX = w - closeSize - 10;
-      const closeY = (48 - closeSize) / 2;
-      const closeBtn = panel(card, closeX, closeY, closeSize, closeSize, palette.pale, palette.border, 9);
-      closeBtn.label = t('common.close');
-      closeBtn.hitArea = new Rectangle(closeX, closeY, closeSize, closeSize);
-      closeBtn.eventMode = 'static';
-      closeBtn.cursor = 'pointer';
-      closeBtn.on('pointertap', (event) => {
-        event.stopPropagation();
-        if (canInteract()) cancel();
-      });
-      drawPixelIcon(card, drawnIcons.close, closeX + 7, closeY + 7, 18, 18);
 
       const rowW = w - padX * 2;
       const btnW = Math.min(92, Math.max(68, Math.floor(rowW * 0.28)));
@@ -2487,10 +2461,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       g = green || focused ? panel(parent, x + 2, y + 2, width - 4, height - 4, fill, stroke, height / 2) : inkGraphics();
       if (!g.parent) parent.addChild(g);
     } else {
-      panel(parent, x, y + 2, width, height - 2, green ? 0x205e28 : gold ? 0xb77919 : 0xe2c9a6, null, 13);
-      g = panel(parent, x, y, width, height - 3, fill, stroke, 13);
-      panel(parent, x + 1.5, y + 1, width - 3, height - 5, { color: palette.cream, alpha: 0 },
-        green ? null : 0xfff5db, 12);
+      g = drawRaisedButtonFace({
+        panel, parent, x, y, width, height, fill, stroke, palette,
+        shadow: green ? 0x205e28 : gold ? 0xb77919 : RAISED_BUTTON_SHADOW,
+        highlight: green ? null : RAISED_BUTTON_HIGHLIGHT,
+      });
     }
     const role = closeOrBackRole(label, options.role);
     const iconOnly = options.iconOnly ?? (role === 'close' ? 'close' : role === 'back' ? 'chevron-left' : undefined);

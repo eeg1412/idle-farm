@@ -5,6 +5,19 @@ import { isAbsolute, join, relative, resolve } from 'node:path'
 import { concatClips, extractPoster } from './ffmpeg.mjs'
 
 const LOAD_TIMEOUT_MS = 180_000
+const GAME_BGM_TRACKS = new Set([
+  'research',
+  'management',
+  'warehouse',
+  'merchant',
+  'processing',
+  'tasks',
+  'orders',
+  'livestock',
+  'field',
+  'fish',
+  'random',
+])
 const pause = ms => new Promise(done => setTimeout(done, ms))
 const squash = text => String(text).replace(/\s+/g, '')
 
@@ -25,11 +38,13 @@ export function createDirector({
   blankPath = '/__promo-blank',
   clientPath = '/__promo-client.mjs',
   chunkUrl = '/__promo-chunk',
+  bgmUrl = '/__promo-bgm',
   size,
   fps,
   bitrate,
   locale,
   audio,
+  bgmSpec = 'field',
   uiMode = 'off',
   devUi,
   tag,
@@ -191,9 +206,10 @@ export function createDirector({
       objectives.settleTaskRewards(world)
       game.completeIntro(world)
       if (world.manorProfile) world.manorProfile.completed = true
-      if (enableAudio && world.settings) {
-        world.settings.music = 80
-        world.settings.sound = 80
+      if (world.settings) {
+        // Keep live in-game BGM muted during capture; BGM is rendered & mixed cleanly in FFmpeg compose().
+        world.settings.music = 0
+        if (enableAudio) world.settings.sound = 80
       }
       for (const id of guides.playGuideLessonIds) guides.declinePlayGuide(world, id)
 
@@ -243,7 +259,13 @@ export function createDirector({
     seeded = false
   }
 
-  async function open(hash = '', { intro = false, fresh = false, keepRewards = false } = {}) {
+  async function open(hash = '', {
+    intro = false,
+    fresh = false,
+    keepRewards = false,
+    waitStable = true,
+    stableOpts,
+  } = {}) {
     const normalizedHash = hash && !hash.startsWith('#') ? '#' + hash : hash
     if (fresh) {
       await clearSaveStorage()
@@ -268,6 +290,9 @@ export function createDirector({
     await settle()
     if (!keepRewards) {
       await dismissRewards()
+    }
+    if (waitStable !== false) {
+      await waitStableFps(stableOpts)
     }
   }
 
@@ -743,7 +768,30 @@ export function createDirector({
     }
   }
 
-  async function shot(name, fn, { warmupMs = 200, mimeType, keepRewards = false } = {}) {
+  async function waitStableFps(opts = {}) {
+    if (!opened) throw new Error('Call promo.open() before promo.waitStableFps()')
+    await ensureRecorder()
+    const result = await page.evaluate(
+      arg => globalThis.__promoRecorder.waitForStableFps(arg),
+      opts,
+    )
+    if (!result.stable) {
+      console.warn(
+        `[promo] WARNING frame rate did not stabilize within ${result.waitedMs}ms ` +
+        `(streak=${result.streak}, recentFps=${result.recentFps}/${result.targetFps}, ` +
+        `p95=${result.p95FrameMs}ms, max=${result.maxFrameMs}ms, threshold=${result.thresholdMs}ms)`,
+      )
+    }
+    return result
+  }
+
+  async function shot(name, fn, {
+    warmupMs = 200,
+    waitStable = true,
+    stableOpts,
+    mimeType,
+    keepRewards = false,
+  } = {}) {
     if (!name || !/^[a-z0-9][a-z0-9_-]*$/i.test(name)) {
       throw new Error(`Invalid shot name "${name}". Use letters, digits, hyphens or underscores.`)
     }
@@ -760,6 +808,7 @@ export function createDirector({
         Boolean(globalThis.__promoGame?.app.stage.getChildByLabel('reward-notice', true)?.visible))
       if (rewardShown) await dismissRewards()
     }
+    const stability = waitStable !== false ? await waitStableFps(stableOpts) : null
 
     chunkStore.prepareShot(name)
     let started = false
@@ -837,6 +886,7 @@ export function createDirector({
       ext: stopResult.ext,
       durationMs: stopResult.durationMs,
       bytes: stopResult.bytes,
+      stability,
       telemetry,
       recordedAt: new Date().toISOString(),
     }
@@ -890,6 +940,7 @@ export function createDirector({
       bitrate,
       locale,
       audio,
+      bgm: bgmSpec,
       uiMode: currentUiMode,
       devUi,
       backend,
@@ -908,12 +959,53 @@ export function createDirector({
     return manifestPath
   }
 
+  async function renderGameBgm({
+    trackId = 'field',
+    durationSec = 60,
+    volumePercent = 80,
+    sampleRate = 48000,
+    fileName,
+  } = {}) {
+    if (!opened) await gotoBlank()
+    await ensureRecorder()
+    return page.evaluate(
+      arg => globalThis.__promoRecorder.renderGameBgm(arg),
+      { trackId, durationSec, volumePercent, sampleRate, uploadUrl: bgmUrl, fileName },
+    )
+  }
+
+  function estimateClipsDurationSec(normalizedClips) {
+    let totalMs = 0
+    let hasUnknown = false
+    for (const clip of normalizedClips) {
+      if (clip.trimEnd !== undefined && clip.trimEnd !== null) {
+        const startSec = Number(clip.trimStart || 0)
+        totalMs += Math.max(0, (Number(clip.trimEnd) - startSec) * 1000)
+        continue
+      }
+      if (clip.duration !== undefined && clip.duration !== null) {
+        totalMs += Math.max(0, Number(clip.duration) * 1000)
+        continue
+      }
+      const matchedShot = shots.find(s => s.path && resolve(s.path) === clip.path)
+      if (matchedShot?.durationMs > 0) {
+        const startMs = Math.max(0, Number(clip.trimStart || 0) * 1000)
+        totalMs += Math.max(0, matchedShot.durationMs - startMs)
+      } else {
+        hasUnknown = true
+      }
+    }
+    const baseSec = Math.ceil(totalMs / 1000) + 6
+    return hasUnknown ? Math.max(90, baseSec) : Math.max(10, baseSec)
+  }
+
   async function compose({
     clips = shots,
     output = 'promo.mp4',
     transition = 'fade',
     transitionDuration = 0.4,
     bgm,
+    bgmTrack,
     bgmVolume = 0.85,
     bgmFadeIn = 1.0,
     bgmFadeOut = 2.0,
@@ -926,7 +1018,54 @@ export function createDirector({
       throw new Error('promo.compose() called with no clips')
     }
     const outputPath = isAbsolute(output) ? output : join(outputDir, output)
-    const bgmPath = bgm ? resolve(bgm) : undefined
+
+    let bgmPath
+    let resolvedBgmTrack = null
+    let bgmSource = 'none'
+
+    const explicitDisabled =
+      bgm === false ||
+      bgm === 'none' ||
+      bgmTrack === false ||
+      bgmTrack === 'none' ||
+      (bgm === undefined && bgmTrack === undefined && (bgmSpec === 'none' || bgmSpec === false))
+
+    if (!explicitDisabled) {
+      const explicitExternalBgm =
+        typeof bgm === 'string' && bgm.length > 0 && !GAME_BGM_TRACKS.has(bgm)
+      const cliExternalBgm =
+        bgm === undefined &&
+        bgmTrack === undefined &&
+        typeof bgmSpec === 'string' &&
+        bgmSpec.length > 0 &&
+        !GAME_BGM_TRACKS.has(bgmSpec)
+
+      if (explicitExternalBgm) {
+        bgmPath = resolve(bgm)
+        bgmSource = 'external'
+      } else if (cliExternalBgm) {
+        bgmPath = resolve(bgmSpec)
+        bgmSource = 'external'
+      } else {
+        const wantedTrack =
+          (typeof bgmTrack === 'string' && bgmTrack.length > 0)
+            ? bgmTrack
+            : (typeof bgm === 'string' && GAME_BGM_TRACKS.has(bgm))
+              ? bgm
+              : (typeof bgmSpec === 'string' && GAME_BGM_TRACKS.has(bgmSpec))
+                ? bgmSpec
+                : 'field'
+        const durationSec = estimateClipsDurationSec(normalizedClips)
+        const rendered = await renderGameBgm({ trackId: wantedTrack, durationSec })
+        bgmPath = rendered.path
+        resolvedBgmTrack = rendered.trackId
+        bgmSource = 'game-bgm'
+        console.log(
+          `[promo] rendered game BGM "${rendered.trackId}" (${rendered.title}, ` +
+          `${rendered.bpm} BPM, ${rendered.durationSec}s, ${(rendered.bytes / 1_048_576).toFixed(2)} MB)`,
+        )
+      }
+    }
 
     const result = await concatClips({
       clips: normalizedClips,
@@ -947,13 +1086,19 @@ export function createDirector({
       ffmpegPath,
     })
 
-    lastComposed = result
+    const composed = {
+      ...result,
+      bgmTrack: resolvedBgmTrack,
+      bgmSource,
+    }
+    lastComposed = composed
     await writeManifest()
     console.log(
-      `[promo] composed ${result.clipCount} clip(s) (${result.duration.toFixed(2)}s, ` +
-      `${result.width}x${result.height}@${result.fps}fps) -> ${relative(outputDir, result.path).replaceAll('\\', '/')}`,
+      `[promo] composed ${composed.clipCount} clip(s) (${composed.duration.toFixed(2)}s, ` +
+      `${composed.width}x${composed.height}@${composed.fps}fps, bgm=${bgmSource}${resolvedBgmTrack ? ':' + resolvedBgmTrack : ''}) ` +
+      `-> ${relative(outputDir, composed.path).replaceAll('\\', '/')}`,
     )
-    return result
+    return composed
   }
 
   async function poster({
@@ -992,6 +1137,7 @@ export function createDirector({
       size: Object.freeze({ ...size }),
       fps,
       locale,
+      get bgm() { return bgmSpec },
       get uiMode() { return currentUiMode },
       tag,
       outputDir,
@@ -1013,6 +1159,7 @@ export function createDirector({
       camera,
       interior,
       wait: pause,
+      waitStableFps,
       settle,
       tap,
       tapText,
@@ -1020,6 +1167,7 @@ export function createDirector({
       t,
       dismissRewards,
       shot,
+      renderGameBgm,
       compose,
       poster,
     },

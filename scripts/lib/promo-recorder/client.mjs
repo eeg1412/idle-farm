@@ -813,6 +813,244 @@ export function fadeCaptionTo(targetAlpha, durationMs = 350, easing = 'easeInOut
   })
 }
 
+export function waitForStableFps(options = {}) {
+  attachTicker()
+  const rawTarget = Number(options.targetFps ?? state.fps)
+  const targetFps = Number.isFinite(rawTarget) && rawTarget > 0 ? rawTarget : 60
+  const consecutiveFrames = Math.max(1, Math.round(Number(options.consecutiveFrames ?? 30) || 30))
+  const thresholdMs = Number.isFinite(Number(options.maxFrameMs)) && Number(options.maxFrameMs) > 0
+    ? Number(options.maxFrameMs)
+    : (1000 / targetFps) * 1.35
+  const minWarmupMs = Math.max(0, Number(options.minWarmupMs ?? 300) || 0)
+  const timeoutMs = Math.max(0, Number(options.timeoutMs ?? 8000) || 0)
+
+  return new Promise(resolve => {
+    const startMs = performance.now()
+    const ticker = globalThis.__promoGame?.app?.ticker
+    const recent = []
+    let prevMs = null
+    let streak = 0
+    let done = false
+    let rafId = null
+
+    const finish = stable => {
+      if (done) return
+      done = true
+      if (ticker) ticker.remove(step, null)
+      if (rafId !== null) cancelAnimationFrame(rafId)
+      clearTimeout(guardTimer)
+      const sorted = recent.slice().sort((a, b) => a - b)
+      const p95FrameMs = sorted.length
+        ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))]
+        : 0
+      const observedMaxMs = sorted.length ? sorted[sorted.length - 1] : 0
+      const avgMs = recent.length
+        ? recent.reduce((sum, v) => sum + v, 0) / recent.length
+        : 0
+      const recentFps = avgMs > 0 ? 1000 / avgMs : 0
+      resolve({
+        stable,
+        waitedMs: Math.round(Math.max(0, performance.now() - startMs)),
+        streak,
+        targetFps,
+        thresholdMs: Number(thresholdMs.toFixed(2)),
+        recentFps: Number(recentFps.toFixed(2)),
+        p95FrameMs: Number(p95FrameMs.toFixed(2)),
+        maxFrameMs: Number(observedMaxMs.toFixed(2)),
+      })
+    }
+
+    const step = () => {
+      if (done) return
+      const now = performance.now()
+      const elapsed = now - startMs
+      if (prevMs !== null) {
+        const dt = now - prevMs
+        recent.push(dt)
+        if (recent.length > consecutiveFrames) recent.shift()
+        if (dt <= thresholdMs) streak += 1
+        else streak = 0
+      }
+      prevMs = now
+
+      if (elapsed >= minWarmupMs && streak >= consecutiveFrames) {
+        finish(true)
+        return
+      }
+      if (elapsed >= timeoutMs) {
+        finish(false)
+        return
+      }
+      if (!ticker) {
+        rafId = requestAnimationFrame(step)
+      }
+    }
+
+    const guardTimer = setTimeout(() => finish(false), timeoutMs + 250)
+    if (ticker) ticker.add(step, null, TICKER_PRIORITY_UTILITY)
+    else rafId = requestAnimationFrame(step)
+  })
+}
+
+const BGM_GAIN_MULTIPLIER = 13.104
+const BGM_LIMIT_KNEE = 0.7
+const BGM_LIMIT_RANGE = 4
+
+function buildBgmLimitCurve() {
+  const size = 4097
+  const curve = new Float32Array(size)
+  for (let i = 0; i < size; i += 1) {
+    const x = ((i / (size - 1)) * 2 - 1) * BGM_LIMIT_RANGE
+    const magnitude = Math.abs(x)
+    const y = magnitude <= BGM_LIMIT_KNEE
+      ? magnitude
+      : BGM_LIMIT_KNEE + (1 - BGM_LIMIT_KNEE) * Math.tanh((magnitude - BGM_LIMIT_KNEE) / (1 - BGM_LIMIT_KNEE))
+    curve[i] = Math.sign(x) * y
+  }
+  return curve
+}
+
+function encodeStereoWav16(audioBuffer) {
+  const numChannels = 2
+  const sampleRate = audioBuffer.sampleRate
+  const numFrames = audioBuffer.length
+  const bytesPerSample = 2
+  const blockAlign = numChannels * bytesPerSample
+  const byteRate = sampleRate * blockAlign
+  const dataBytes = numFrames * blockAlign
+  const buffer = new ArrayBuffer(44 + dataBytes)
+  const view = new DataView(buffer)
+
+  const writeAscii = (offset, text) => {
+    for (let i = 0; i < text.length; i += 1) view.setUint8(offset + i, text.charCodeAt(i))
+  }
+
+  writeAscii(0, 'RIFF')
+  view.setUint32(4, 36 + dataBytes, true)
+  writeAscii(8, 'WAVE')
+  writeAscii(12, 'fmt ')
+  view.setUint32(16, 16, true)
+  view.setUint16(20, 1, true)
+  view.setUint16(22, numChannels, true)
+  view.setUint32(24, sampleRate, true)
+  view.setUint32(28, byteRate, true)
+  view.setUint16(32, blockAlign, true)
+  view.setUint16(34, 16, true)
+  writeAscii(36, 'data')
+  view.setUint32(40, dataBytes, true)
+
+  const left = audioBuffer.getChannelData(0)
+  const right = audioBuffer.numberOfChannels > 1 ? audioBuffer.getChannelData(1) : left
+  let offset = 44
+  for (let i = 0; i < numFrames; i += 1) {
+    const l = clamp(left[i], -1, 1)
+    const r = clamp(right[i], -1, 1)
+    view.setInt16(offset, l < 0 ? Math.max(-32768, Math.round(l * 0x8000)) : Math.min(32767, Math.round(l * 0x7fff)), true)
+    view.setInt16(offset + 2, r < 0 ? Math.max(-32768, Math.round(r * 0x8000)) : Math.min(32767, Math.round(r * 0x7fff)), true)
+    offset += 4
+  }
+  return buffer
+}
+
+export async function renderGameBgm({
+  trackId = 'field',
+  durationSec = 60,
+  volumePercent = 80,
+  sampleRate = 48000,
+  uploadUrl = '/__promo-bgm',
+  fileName,
+} = {}) {
+  const { bgmPool, loadBgmTrack, pickGlobalBgmTrack, pageTrackGains } = await import('/src/content/page-bgm.ts')
+  let resolvedTrackId = trackId
+  if (resolvedTrackId === 'random') {
+    resolvedTrackId = pickGlobalBgmTrack()
+  } else if (!bgmPool.includes(resolvedTrackId)) {
+    throw new Error(`Unknown game BGM track "${resolvedTrackId}". Available tracks: ${bgmPool.join(', ')}, random`)
+  }
+
+  const score = await loadBgmTrack(resolvedTrackId)
+  const targetSampleRate = Math.max(8000, Math.round(Number(sampleRate) || 48000))
+  const renderSec = Math.max(1, Number(durationSec) || 60) + 2
+  const totalSamples = Math.ceil(renderSec * targetSampleRate)
+  const OfflineCtx = globalThis.OfflineAudioContext ?? globalThis.webkitOfflineAudioContext
+  if (!OfflineCtx) {
+    throw new Error('OfflineAudioContext is unavailable in this browser context')
+  }
+
+  const offlineCtx = new OfflineCtx(2, totalSamples, targetSampleRate)
+  const musicBus = offlineCtx.createGain()
+  const volPct = Number.isFinite(Number(volumePercent)) ? Number(volumePercent) : 80
+  musicBus.gain.value = (clamp(volPct, 0, 100) / 100) * BGM_GAIN_MULTIPLIER
+
+  const limiterInput = offlineCtx.createGain()
+  limiterInput.gain.value = 1 / BGM_LIMIT_RANGE
+
+  const limiter = offlineCtx.createWaveShaper()
+  limiter.curve = buildBgmLimitCurve()
+
+  musicBus.connect(limiterInput).connect(limiter).connect(offlineCtx.destination)
+
+  const hz = pitch => 440 * (2 ** ((pitch - 69) / 12))
+  const secondsPerBeat = 60 / score.bpm
+  const loudness = pageTrackGains[resolvedTrackId] ?? 1
+  const loopBeats = Number(score.loopBeats) > 0 ? Number(score.loopBeats) : 64
+
+  for (const voice of score.voices) {
+    if (!voice.notes || voice.notes.length === 0) continue
+    for (let loop = 0; ; loop += 1) {
+      const loopStartSec = loop * loopBeats * secondsPerBeat
+      if (loopStartSec >= renderSec) break
+      for (const [beat, pitch, dur] of voice.notes) {
+        const start = (loop * loopBeats + beat) * secondsPerBeat
+        if (start >= renderSec) continue
+        const durSec = Math.max(0.005, dur * secondsPerBeat)
+        const rise = Math.min(Math.max(0.001, voice.attack), durSec * 0.99)
+        const peak = Math.max(0.0002, voice.level * loudness)
+
+        const osc = offlineCtx.createOscillator()
+        const gain = offlineCtx.createGain()
+        osc.type = voice.type
+        osc.frequency.setValueAtTime(hz(pitch), start)
+        gain.gain.setValueAtTime(0, start)
+        gain.gain.linearRampToValueAtTime(peak, start + rise)
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + durSec)
+        osc.connect(gain).connect(musicBus)
+        osc.start(start)
+        osc.stop(start + durSec + 0.01)
+      }
+    }
+  }
+
+  const renderedBuffer = await offlineCtx.startRendering()
+  const wavBuffer = encodeStereoWav16(renderedBuffer)
+  const safeFileName = (fileName && /^[a-z0-9][a-z0-9._-]*\.wav$/i.test(fileName))
+    ? fileName
+    : `bgm-${resolvedTrackId}-${Date.now()}.wav`
+
+  const response = await fetch(uploadUrl, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'audio/wav',
+      'X-Promo-Bgm-File': safeFileName,
+    },
+    body: wavBuffer,
+  })
+  if (!response.ok) {
+    const text = await response.text().catch(() => '')
+    throw new Error(`BGM upload failed (${response.status}): ${text}`)
+  }
+  const uploaded = await response.json()
+  return {
+    trackId: resolvedTrackId,
+    title: score.title,
+    bpm: score.bpm,
+    durationSec: renderSec,
+    sampleRate: targetSampleRate,
+    path: uploaded.path,
+    bytes: uploaded.bytes,
+  }
+}
+
 export function getState() {
   return {
     initialized: state.initialized,
@@ -839,5 +1077,7 @@ globalThis.__promoRecorder = {
   setOverlay,
   fadeTo,
   fadeCaptionTo,
+  waitForStableFps,
+  renderGameBgm,
   getState,
 }

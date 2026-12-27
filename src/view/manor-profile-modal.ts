@@ -24,6 +24,7 @@ import { objectives } from '../game/objectives.ts';
 import { catalog } from '../game/world.ts';
 import type { ManorOwnerStage } from '../harbor/manor-owner-preview.ts';
 import { localeTypography, t } from '../i18n/index.ts';
+import { createCenterDialogFrame, placeCenterDialogLayer } from './center-dialog-frame.ts';
 import { productionSummary } from './management-records.ts';
 import {
   createManorOwnerBodyThumbTexture,
@@ -73,12 +74,6 @@ const CATEGORIES: readonly ManorProfileCategory[] = [
 const EXPRESSIONS: readonly ManorExpressionId[] = ['smile', 'happy', 'unhappy', 'angry'];
 
 const COLORS = {
-  shade: 0x1c140c,
-  cardFill: 0xfbf5e8,
-  cardBorder: 0x8f7350,
-  headerFill: 0x4b8b54,
-  headerLine: 0x3b7143,
-  headerCloseFill: 0x397041,
   stageBorder: 0xa68964,
   pillBg: 0xf0e3ca,
   pillBorder: 0xb99d76,
@@ -174,7 +169,7 @@ function fitSpriteIntoBox(
 
 export function createManorProfileModal({
   stage,
-  panel: _panel,
+  panel,
   textNode,
   getAssetTexture,
   loadAssetTexture,
@@ -625,18 +620,6 @@ export function createManorProfileModal({
     badge.moveTo(cx - 4, cy + 0.3).lineTo(cx - 1.1, cy + 3.2).lineTo(cx + 4.2, cy - 3.0)
       .stroke({ color: 0xffffff, width: 2.1, cap: 'round', join: 'round' });
     parent.addChild(badge);
-  }
-
-  function drawCloseIcon(parent: Container, cx: number, cy: number, size: number) {
-    const g = new Graphics();
-    g.eventMode = 'none';
-    const r = size * 0.5;
-    g.circle(cx, cy, r).fill(COLORS.headerCloseFill);
-    const arm = size * 0.22;
-    g.moveTo(cx - arm, cy - arm).lineTo(cx + arm, cy + arm)
-      .moveTo(cx + arm, cy - arm).lineTo(cx - arm, cy + arm)
-      .stroke({ color: 0xffffff, width: 2.2, cap: 'round' });
-    parent.addChild(g);
   }
 
   function drawInteractiveButton(
@@ -2594,12 +2577,7 @@ export function createManorProfileModal({
     if (!active || !layout || disposed) return;
     clearLayer();
 
-    const { x, y, scale, inset } = layout;
-    const width = layout.width / scale;
-    const height = layout.height / scale;
-    layer.position.set(x, y);
-    layer.scale.set(scale);
-    layer.hitArea = new Rectangle(0, 0, width, height);
+    const { width, height, inset } = placeCenterDialogLayer(layer, layout);
 
     const landscape = width > height;
     if (!landscape && mode === 'edit') {
@@ -2607,20 +2585,23 @@ export function createManorProfileModal({
       return;
     }
 
-    // Full-screen warm-dark backdrop shade
-    const shade = new Graphics();
-    shade.label = 'manor-profile-shade';
-    shade.rect(0, 0, width, height).fill({ color: COLORS.shade, alpha: 0.56 });
-    shade.eventMode = 'static';
-    shade.hitArea = new Rectangle(0, 0, width, height);
-    shade.on('pointerdown', (e) => e.stopPropagation());
-    shade.on('pointertap', (e) => {
-      e.stopPropagation();
+    // The close button and a tap on the scrim both leave edit mode first, then close the dialog.
+    const dismiss = () => {
       if (!active || firstTime || submitting || !canInteract()) return;
       if (mode === 'edit') cancelEditToDetail();
       else close();
+    };
+    const { backdrop, card, mount } = createCenterDialogFrame({
+      parent: layer, width, height, panel, textNode, palette,
+      cardLabel: 'manor-profile-card',
+      onBackdropTap(e) {
+        e.stopPropagation();
+        dismiss();
+      },
     });
-    layer.addChild(shade);
+    backdrop.label = 'manor-profile-shade';
+    backdrop.on('pointerdown', (e) => e.stopPropagation());
+    cardContainer = card;
 
     const availW = Math.max(240, width - inset.left - inset.right);
     const availH = Math.max(280, height - inset.top - inset.bottom);
@@ -2631,63 +2612,22 @@ export function createManorProfileModal({
     const panelH = landscape
       ? Math.min(availH - 16, 600)
       : Math.min(availH - 14, 820);
-    const panelX = inset.left + Math.round((availW - panelW) / 2);
-    const panelY = inset.top + Math.round((availH - panelH) / 2);
-
     const compactLand = landscape && height < 460;
-    const headerH = landscape ? (compactLand ? 36 : 46) : 42;
-
-    const card = layer.addChild(new Container({ label: 'manor-profile-card' }));
-    card.position.set(panelX, panelY);
-    cardContainer = card;
-
-    // Card surface absorbs clicks so backdrop doesn't close on inner clicks
-    const cardBg = new Graphics();
-    cardBg.roundRect(0, 0, panelW, panelH, 16)
-      .fill(COLORS.cardFill)
-      .stroke({ color: COLORS.cardBorder, width: 2.5 });
-    cardBg.eventMode = 'static';
-    cardBg.hitArea = new Rectangle(0, 0, panelW, panelH);
-    cardBg.on('pointerdown', (e) => e.stopPropagation());
-    cardBg.on('pointertap', (e) => e.stopPropagation());
-    card.addChild(cardBg);
-
-    // Green title bar
-    const header = new Graphics();
-    header.eventMode = 'none';
-    header.roundRect(1.5, 1.5, panelW - 3, headerH - 1.5, 14).fill(COLORS.headerFill);
-    header.rect(1.5, headerH - 12, panelW - 3, 12).fill(COLORS.headerFill);
-    header.rect(1.5, headerH - 1.2, panelW - 3, 1.2).fill(COLORS.headerLine);
-    card.addChild(header);
-
-    const closeBtnReserve = firstTime ? 16 : headerH + 8;
-    const titleW = Math.max(80, panelW - closeBtnReserve * 2);
-    const headerTitle = mode === 'detail' ? t('manorProfile.detailTitle') : t('manorProfile.title');
-    const titleNode = textNode(card, headerTitle, (panelW - titleW) / 2, 0, titleW, {
-      size: compactLand ? 18 : 21, color: 0xffffff, weight: '850', wrap: false, align: 'center',
-    });
-    titleNode.y = (headerH - titleNode.height) / 2;
-
-    if (!firstTime) {
-      const btnSize = Math.min(30, headerH - 10);
-      const closeCx = panelW - headerH / 2 - 2;
-      const closeCy = headerH / 2;
-      drawCloseIcon(card, closeCx, closeCy, btnSize);
-      const closeHit = new Graphics();
-      closeHit.label = 'manor-profile-close';
-      closeHit.eventMode = 'static';
-      closeHit.cursor = 'pointer';
-      const hitSize = Math.max(36, headerH);
-      closeHit.hitArea = new Rectangle(panelW - hitSize, 0, hitSize, headerH);
-      closeHit.on('pointerdown', (e) => e.stopPropagation());
-      closeHit.on('pointertap', (e) => {
+    // The panel is always smaller than the area, so the card keeps scale 1: pointer math below
+    // subtracts only the card position.
+    const { base, closeButton, headerH } = mount({
+      w: panelW, h: panelH, compact: compactLand, snap: true,
+      area: { left: inset.left, top: inset.top, width: availW, height: availH },
+      title: mode === 'detail' ? t('manorProfile.detailTitle') : t('manorProfile.title'),
+      onCardTap: (e) => e.stopPropagation(),
+      closeLabel: 'manor-profile-close',
+      onClose: firstTime ? undefined : (e) => {
         e.stopPropagation();
-        if (!active || submitting || !canInteract()) return;
-        if (mode === 'edit') cancelEditToDetail();
-        else close();
-      });
-      card.addChild(closeHit);
-    }
+        dismiss();
+      },
+    });
+    base.on('pointerdown', (e) => e.stopPropagation());
+    closeButton?.on('pointerdown', (e) => e.stopPropagation());
 
     if (mode === 'detail') {
       drawDetailBody(card, panelW, panelH, headerH, landscape, compactLand);
@@ -2733,7 +2673,7 @@ export function createManorProfileModal({
     const gridH = Math.max(96, confirmY - gridY - (compactLand ? 7 : 10));
     drawThumbnailGrid(card, rightX, gridY, rightW, gridH);
 
-    errorTipAnchorY = panelY + confirmY - 12;
+    errorTipAnchorY = card.y + confirmY - 12;
     drawInteractiveButton(card, rightX, confirmY, rightW, confirmH, {
       fill: submitting ? COLORS.confirmDisabledFill : COLORS.confirmFill,
       border: submitting ? COLORS.confirmDisabledBorder : COLORS.confirmBorder,
@@ -2751,7 +2691,7 @@ export function createManorProfileModal({
     // Inline error tip if save failed
     if (errorTip) {
       const tipW = Math.min(panelW - 24, 280);
-      const label = textNode(layer, errorTip.message, panelX + (panelW - tipW) / 2, errorTipAnchorY, tipW, {
+      const label = textNode(layer, errorTip.message, card.x + (panelW - tipW) / 2, errorTipAnchorY, tipW, {
         size: 14, color: palette.red ?? 0xa03221, weight: '850', align: 'center', maxLines: 2,
       });
       label.style.stroke = { color: palette.cream ?? 0xfffdf7, width: 4, join: 'round' };

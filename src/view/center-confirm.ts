@@ -1,4 +1,5 @@
 import { Container, Rectangle } from '../gl-ui/index.ts';
+import { createCenterDialogFrame, placeCenterDialogLayer } from './center-dialog-frame.ts';
 
 type Confirmation = {
   title: () => string;
@@ -37,15 +38,10 @@ export function createCenterConfirm({ stage, panel, textNode, palette, markDirty
   function draw() {
     if (!prompt) return;
     clear();
-    const { x, y, scale, inset } = layout;
-    const width = layout.width / scale, height = layout.height / scale;
-    layer.position.set(x, y);
-    layer.scale.set(scale);
-    layer.hitArea = new Rectangle(0, 0, width, height);
-    panel(layer, 0, 0, width, height, { color: 0x000000, alpha: .48 }, null, 0);
+    const { width, height, inset } = placeCenterDialogLayer(layer, layout);
+    const { card, mount } = createCenterDialogFrame({ parent: layer, width, height, panel, textNode, palette });
     const availableWidth = width - inset.left - inset.right;
     const availableHeight = height - inset.top - inset.bottom;
-    const card = layer.addChild(new Container());
     const w = Math.min(360, Math.max(160, availableWidth - 32));
     const inner = w - 32;
     const status = prompt.status?.(busy);
@@ -60,16 +56,10 @@ export function createCenterConfirm({ stage, panel, textNode, palette, markDirty
     if (note) note.y = body.y + body.height + 8;
     const buttonY = 80 + bodyHeight;
     const h = buttonY + 64;
-    const ratio = Math.min(1, availableWidth / w, availableHeight / h);
-    card.scale.set(ratio);
-    card.position.set(inset.left + (availableWidth - w * ratio) / 2, inset.top + (availableHeight - h * ratio) / 2);
-    const base = panel(card, 0, 0, w, h, palette.card, palette.border, 14);
-    card.setChildIndex(base, 0);
-    panel(card, 0, 0, w, 48, palette.green, null, 14);
-    panel(card, 0, 32, w, 16, palette.green, null, 0);
-    const title = textNode(card, prompt.title(), 16, 0, inner,
-      { size: 20, weight: '850', color: 0xffffff, wrap: false, align: 'center' });
-    title.y = (48 - title.height) / 2;
+    mount({
+      w, h, title: prompt.title(),
+      area: { left: inset.left, top: inset.top, width: availableWidth, height: availableHeight },
+    });
     const bw = (inner - 12) / 2;
     const disabled = Boolean(prompt.disabledReason?.());
     const tone = prompt.tone ?? 'green';

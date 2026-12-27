@@ -143,7 +143,7 @@ function pottedHerb(k: Kit, x: number, y: number, z: number, pot = brickLight) {
 
 function bookStack(k: Kit, x: number, y: number, z: number, c1: number, c2: number) {
   k.box(x, y, z, 0.48, 0.12, 0.36, c1, 0, 0, 0.08)
-  k.box(x + 0.03, y + 0.02, z + 0.01, 0.42, 0.08, 0.31, cream, 0, 0, 0.08)
+  k.box(x + 0.055, y + 0.02, z + 0.01, 0.42, 0.08, 0.31, cream, 0, 0, 0.08)
   k.box(x - 0.02, y + 0.12, z - 0.02, 0.42, 0.12, 0.32, c2, 0, 0, -0.18)
   k.box(x, y + 0.14, z - 0.01, 0.36, 0.08, 0.27, ivory, 0, 0, -0.18)
 }
@@ -165,7 +165,7 @@ function oakChair(k: Kit, x: number, z: number, ry: number, arms = false) {
   f.box(0, 1.94, -0.30, 0.84, 0.14, 0.16, oak)
   if (arms) {
     for (const sx of [-0.36, 0.36]) {
-      f.box(sx, 0.92, 0.26, 0.14, 0.32, 0.14, oakDark)
+      f.box(sx, 0.92, 0.26, 0.10, 0.32, 0.14, oakDark)
       f.box(sx, 1.22, -0.02, 0.15, 0.12, 0.72, oak)
     }
   }
@@ -181,14 +181,14 @@ function frenchChair(k: Kit, x: number, z: number, ry: number, fabric: number) {
     }
   }
   f.box(0, 0.78, 0, 0.82, 0.14, 0.78, ivory)
-  f.box(0, 0.92, 0.01, 0.74, 0.14, 0.70, fabric)
+  f.box(0, 0.92, 0.01, 0.70, 0.14, 0.70, fabric)
   // Chunky medallion-framed backrest.
   for (const sx of [-0.30, 0.30]) {
     f.box(sx, 0.90, -0.29, 0.14, 1.04, 0.14, ivory)
   }
   f.box(0, 1.84, -0.29, 0.74, 0.14, 0.14, ivory)
   f.box(0, 1.98, -0.29, 0.46, 0.14, 0.14, gold)
-  f.box(0, 1.12, -0.29, 0.56, 0.74, 0.14, fabric)
+  f.box(0, 1.12, -0.29, 0.56, 0.74, 0.10, fabric)
   f.box(0, 1.16, -0.24, 0.48, 0.64, 0.06, gold)
   f.box(0, 1.22, -0.22, 0.38, 0.52, 0.06, fabric)
 }
@@ -207,7 +207,7 @@ function velvetBanquetChair(k: Kit, x: number, z: number, ry: number) {
   f.box(0, 1.04, -0.29, 0.74, 1.04, 0.16, burgundy)
   f.box(0, 2.04, -0.29, 0.56, 0.14, 0.14, burgundy)
   for (const sx of [-0.36, 0.36]) {
-    f.box(sx, 1.02, -0.29, 0.14, 1.06, 0.18, gold)
+    f.box(sx, 1.02, -0.29, 0.14, 1.08, 0.18, gold)
   }
   f.box(0, 2.12, -0.29, 0.64, 0.12, 0.16, gold)
   for (const dy of [1.34, 1.74]) {
@@ -270,7 +270,7 @@ function kcGasStove(k: Kit, _lamp: Kit, part: FurniturePart) {
   k.box(0, 0.22, -0.06, 3.76, 1.32, 1.58, oak)
 
   // Bold vertical cabinet stiles separating left oven bay and right Shaker doors.
-  for (const sx of [-1.80, 0, 1.80]) {
+  for (const sx of [-1.82, 0, 1.82]) {
     k.box(sx, 0.22, 0.68, 0.16, 1.32, 0.16, oakDark)
   }
 
@@ -282,7 +282,7 @@ function kcGasStove(k: Kit, _lamp: Kit, part: FurniturePart) {
   // Chunky chrome oven bar handle on thick brackets.
   k.box(-0.90, 1.04, 0.85, 1.16, 0.10, 0.10, chrome)
   for (const bx of [-1.36, -0.44]) {
-    k.box(bx, 1.04, 0.78, 0.10, 0.10, 0.14, steelDark)
+    k.box(bx, 1.06, 0.78, 0.10, 0.06, 0.14, steelDark)
   }
   // Upper steel burner control fascia + 4 chunky rotary knobs.
   k.box(-0.90, 1.24, 0.72, 1.58, 0.24, 0.14, steelLight)
@@ -305,7 +305,7 @@ function kcGasStove(k: Kit, _lamp: Kit, part: FurniturePart) {
   k.box(0, 1.54, -0.04, 3.86, 0.16, 1.74, pureWhite)
 
   // Chunky tiled backsplash wall & oak spice ledge (overall top ~2.56).
-  k.box(0, 1.70, -0.84, 3.84, 0.68, 0.18, cream)
+  k.box(0, 1.70, -0.84, 3.80, 0.68, 0.18, cream)
   for (let i = -3; i <= 3; i++) {
     for (let r = 0; r < 2; r++) {
       const col = (i + r) % 2 === 0 ? pureWhite : r === 1 && i === 0 ? mint : ivory
@@ -387,7 +387,7 @@ function kcBrickHearth(k: Kit, _lamp: Kit, part: FurniturePart) {
   k.box(-0.40, 1.26, 0.79, 0.12, 0.08, 0.08, brass)
 
   // Thick cast-iron hearth plate (top y = 1.62) + burner rings + copper stockpot & iron kettle.
-  k.box(-0.66, 1.46, -0.04, 2.48, 0.16, 1.64, castIron)
+  k.box(-0.68, 1.46, -0.04, 2.44, 0.16, 1.64, castIron)
   for (const rx of [-1.24, -0.08]) {
     k.cyl(rx, 1.60, 0.06, 0.36, 0.06, ironDark, 0.36)
     k.cyl(rx, 1.63, 0.06, 0.22, 0.05, castIron, 0.22)
@@ -461,14 +461,14 @@ function kcSteelPrep(k: Kit, _lamp: Kit, part: FurniturePart) {
   knife.box(0.08, 1.76, 0.08, 0.24, 0.08, 0.10, ironDark, 0, 0, 0.32)
   k.cyl(-0.70, 1.76, 0.02, 0.11, 0.12, appleRed, 0.10)
   k.cyl(-0.56, 1.76, -0.16, 0.09, 0.08, leaf, 0.09)
-  k.cyl(-0.42, 1.76, -0.10, 0.09, 0.08, leafDark, 0.09)
+  k.cyl(-0.42, 1.76, -0.10, 0.09, 0.10, leafDark, 0.09)
 
   // Right: sturdy 2-tier seasoning & spice gantry.
-  k.box(1.16, 1.64, -0.34, 1.04, 0.10, 0.46, ironDark)
+  k.box(1.16, 1.64, -0.34, 1.08, 0.10, 0.46, ironDark)
   for (const rx of [0.70, 1.62]) {
     k.box(rx, 1.72, -0.34, 0.12, 0.64, 0.40, steelDark)
   }
-  k.box(1.16, 2.04, -0.34, 0.96, 0.10, 0.40, ironDark)
+  k.box(1.16, 2.04, -0.34, 0.96, 0.10, 0.36, ironDark)
   // Lower tier: chunky oil & vinegar bottles.
   k.cyl(0.92, 1.74, -0.34, 0.09, 0.26, leafDark, 0.07)
   k.cyl(1.16, 1.74, -0.34, 0.09, 0.24, walnutLight, 0.07)
@@ -692,8 +692,8 @@ export const tableTops = {
       k.cyl(-0.18, 2.10, 0.06, 0.09, 0.09, pureWhite, 0.09)
       k.cyl(0.22, 1.68, 0.10, 0.18, 0.12, pureWhite, 0.24)
       k.cyl(0.16, 1.78, 0.06, 0.10, 0.12, appleRed, 0.09)
-      k.cyl(0.29, 1.78, 0.12, 0.095, 0.12, orange, 0.09)
-      k.cyl(0.20, 1.80, 0.18, 0.09, 0.10, lemon, 0.08)
+      k.cyl(0.29, 1.78, 0.12, 0.095, 0.14, orange, 0.09)
+      k.cyl(0.20, 1.78, 0.18, 0.09, 0.10, lemon, 0.08)
     },
     // Chunky dinner plates.
     setting: dinnerSetting(0.24, 0.055, skyBlue, 0.18, 0.035, 0.28, { y: 0.065, w: 0.16, h: 0.05, d: 0.14, color: coral }),
@@ -709,7 +709,7 @@ export const tableTops = {
       k.box(-0.24, 1.68, -0.04, 0.09, 0.18, 0.08, mint)
       k.cyl(0.24, 1.60, 0.28, 0.19, 0.055, pureWhite, 0.19)
       k.box(0.24, 1.65, 0.28, 0.18, 0.11, 0.14, bread, 0, 0, 0.3)
-      k.box(0.24, 1.75, 0.28, 0.18, 0.05, 0.14, blush, 0, 0, 0.3)
+      k.box(0.24, 1.75, 0.28, 0.22, 0.05, 0.18, blush, 0, 0, 0.3)
     },
     // Cup & saucer.
     setting: {
@@ -853,9 +853,9 @@ function kdLongFarm(k: Kit, _lamp: Kit, _part: FurniturePart, display: Kit) {
   k.box(0, 0.42, 0, 3.16, 0.18, 0.20, walnutDark)
 
   // Thick planked oak farmhouse top (top y = 1.62).
-  k.box(0, 1.46, -0.60, 3.58, 0.16, 0.58, oak)
-  k.box(0, 1.46, 0, 3.58, 0.16, 0.58, oakLight)
-  k.box(0, 1.46, 0.60, 3.58, 0.16, 0.58, oak)
+  k.box(0, 1.46, -0.60, 3.52, 0.16, 0.58, oak)
+  k.box(0, 1.46, 0, 3.52, 0.16, 0.58, oakLight)
+  k.box(0, 1.46, 0.60, 3.52, 0.16, 0.58, oak)
   for (const ex of [-1.88, 1.88]) {
     k.box(ex, 1.46, 0, 0.24, 0.16, 1.80, oakDark)
   }
@@ -1030,7 +1030,7 @@ function kaCoffeeBar(k: Kit) {
   // Hero piece: chunky copper Italian espresso machine on left-center.
   k.box(-0.34, 1.60, -0.14, 0.76, 0.12, 0.78, steelDark)
   k.box(-0.34, 1.72, -0.28, 0.74, 0.60, 0.48, copper)
-  k.box(-0.34, 2.30, -0.28, 0.68, 0.08, 0.44, brass)
+  k.box(-0.34, 2.30, -0.275, 0.68, 0.08, 0.43, brass)
   k.box(-0.34, 1.98, 0.02, 0.60, 0.28, 0.28, copperLight)
   // Chunky chrome group head + portafilter + espresso cup.
   k.cyl(-0.34, 1.88, 0.08, 0.11, 0.12, chrome, 0.11)
@@ -1067,18 +1067,18 @@ function kaOvenTower(k: Kit) {
     // Interior glass window with chunky roast/bread & rack.
     k.box(0, oy + 0.08, 0.73, 1.28, 0.46, 0.10, glassDark)
     k.box(0, oy + 0.22, 0.76, 1.14, 0.06, 0.06, steel)
-    k.box(0, oy + 0.26, 0.76, 0.48, 0.16, 0.06, foodColor)
+    k.box(0, oy + 0.26, 0.76, 0.48, 0.16, 0.10, foodColor)
     k.box(0.32, oy + 0.20, 0.78, 0.08, 0.30, 0.04, glint, -0.45)
     // Chunky horizontal chrome bar handle.
     k.box(0, oy + 0.58, 0.84, 1.22, 0.09, 0.09, chrome)
     k.box(-0.50, oy + 0.58, 0.78, 0.09, 0.09, 0.12, chrome)
     k.box(0.50, oy + 0.58, 0.78, 0.09, 0.09, 0.12, chrome)
     // Steel control fascia, rotary knobs & blue digital clock.
-    k.box(0, oy + 0.66, 0.72, 1.52, 0.16, 0.10, steelDark)
+    k.box(0, oy + 0.64, 0.72, 1.52, 0.16, 0.10, steelDark)
     for (const kx of [-0.56, -0.34, 0.34, 0.56]) {
-      k.cyl(kx, oy + 0.74 - 0.04, 0.79, 0.055, 0.08, chrome, 0.055, 0, Math.PI / 2)
+      k.cyl(kx, oy + 0.72 - 0.04, 0.79, 0.055, 0.08, chrome, 0.055, 0, Math.PI / 2)
     }
-    k.box(0, oy + 0.70, 0.78, 0.32, 0.09, 0.06, waterBlue)
+    k.box(0, oy + 0.68, 0.78, 0.32, 0.09, 0.06, waterBlue)
   }
 
   // Top storage cabinet & stepped ivory crown (top y = 3.22).
@@ -1099,7 +1099,7 @@ function kaWaterStation(k: Kit) {
   }
   // Recessed spigot alcove, chunky drip tray & hot/cold taps.
   k.box(-0.32, 1.14, 0.60, 0.82, 0.54, 0.16, ironDark)
-  k.box(-0.32, 1.10, 0.74, 0.82, 0.12, 0.24, steel)
+  k.box(-0.32, 1.10, 0.74, 0.86, 0.12, 0.24, steel)
   k.box(-0.52, 1.50, 0.70, 0.12, 0.12, 0.14, appleRed)
   k.box(-0.12, 1.50, 0.70, 0.12, 0.12, 0.14, waterBlue)
   k.cyl(-0.32, 1.22, 0.74, 0.09, 0.18, glass, 0.10)
@@ -1162,7 +1162,7 @@ function bbOakSingle(k: Kit) {
   for (const pz of [-0.36, 0.08, 0.52, 0.96, 1.40]) {
     k.box(0, 1.13, pz, 1.58, 0.04, 0.14, skyBlue)
     for (const px of [-0.54, -0.18, 0.18, 0.54]) {
-      k.box(px, 1.14, pz, 0.14, 0.04, 0.14, navy)
+      k.box(px, 1.12, pz, 0.18, 0.06, 0.18, navy)
     }
   }
 
@@ -1180,9 +1180,9 @@ function bbCozyDouble(k: Kit) {
     k.box(sx, 2.10, -1.78, 0.28, 0.10, 0.28, oak)
   }
   k.box(0, 0.26, -0.02, 3.74, 0.14, 3.76, oakDark)
-  k.box(0, 0.36, -0.02, 3.68, 0.36, 3.66, oak)
+  k.box(0, 0.36, -0.02, 3.62, 0.36, 3.66, oak)
   // Chunky footboard beam & raised oak panel at +Z.
-  k.box(0, 0.36, 1.76, 3.52, 0.56, 0.18, oak)
+  k.box(0, 0.36, 1.74, 3.52, 0.56, 0.18, oak)
   k.box(0, 0.48, 1.78, 2.86, 0.34, 0.14, oakLight)
 
   // Tall chunky paneled oak headboard (-Z, crown top y = 2.16).
@@ -1198,7 +1198,7 @@ function bbCozyDouble(k: Kit) {
   // Chunky coral duvet with thick overhang folds, crisp cream cuff & sky-blue throw.
   k.box(0, 1.00, 0.54, 3.56, 0.18, 2.26, coral)
   for (const sx of [-1.76, 1.76]) {
-    k.box(sx, 0.72, 0.54, 0.14, 0.42, 2.22, coral)
+    k.box(sx, 0.72, 0.54, 0.14, 0.42, 2.18, coral)
   }
   k.box(0, 0.72, 1.66, 3.56, 0.42, 0.14, coral)
   k.box(0, 1.04, -0.44, 3.60, 0.18, 0.46, cream)
@@ -1245,7 +1245,7 @@ function bbFrenchIron(k: Kit) {
     k.cyl(i * 0.62, 0.72, -1.75, 0.075, h, iron, 0.075)
     k.cyl(i * 0.62, 1.36, -1.75, 0.10, 0.10, brass, 0.10)
   }
-  k.cyl(0, 1.74 - 0.07, -1.75, 0.20, 0.14, brass, 0.20, 0, Math.PI / 2)
+  k.cyl(0, 1.74 - 0.09, -1.75, 0.20, 0.18, brass, 0.20, 0, Math.PI / 2)
 
   // Chunky arched wrought-iron footboard (+Z).
   k.box(0, 0.50, 1.76, 3.42, 0.14, 0.14, iron)
@@ -1258,7 +1258,7 @@ function bbFrenchIron(k: Kit) {
   // Thick ivory mattress (top y = 1.06) + chunky ruffled white bedskirt.
   k.box(0, 0.64, 0, 3.40, 0.42, 3.36, ivory)
   for (const sx of [-1.68, 1.68]) {
-    k.box(sx, 0.24, 0, 0.12, 0.42, 3.34, pureWhite)
+    k.box(sx, 0.24, 0, 0.12, 0.40, 3.34, pureWhite)
   }
   k.box(0, 0.24, 1.66, 3.38, 0.42, 0.12, pureWhite)
 
@@ -1292,11 +1292,11 @@ function bbCanopyGrand(k: Kit) {
   }
 
   // Thick canopy top beams & chunky champagne valances (crown top y = 3.56, finials y = 3.64).
-  k.box(0, 3.36, backZ, 3.66, 0.20, 0.20, walnut)
-  k.box(0, 3.36, frontZ, 3.66, 0.20, 0.20, walnut)
-  k.box(-1.74, 3.36, (backZ + frontZ) / 2, 0.20, 0.20, 4.30, walnut)
-  k.box(1.74, 3.36, (backZ + frontZ) / 2, 0.20, 0.20, 4.30, walnut)
-  k.box(0, 3.48, frontZ + 0.08, 3.48, 0.07, 0.08, gold)
+  k.box(0, 3.36, backZ, 3.66, 0.18, 0.20, walnut)
+  k.box(0, 3.36, frontZ, 3.66, 0.18, 0.20, walnut)
+  k.box(-1.74, 3.36, (backZ + frontZ) / 2, 0.20, 0.18, 4.30, walnut)
+  k.box(1.74, 3.36, (backZ + frontZ) / 2, 0.20, 0.18, 4.30, walnut)
+  k.box(0, 3.45, frontZ + 0.08, 3.48, 0.07, 0.08, gold)
   k.box(0, 3.14, frontZ, 3.28, 0.24, 0.14, champagne)
   k.box(0, 3.14, backZ, 3.28, 0.24, 0.14, champagne)
   for (const sx of [-1.74, 1.74]) {
@@ -1324,7 +1324,7 @@ function bbCanopyGrand(k: Kit) {
   // Heavy walnut frame, thick ivory mattress (top y = 1.10), royal duvet & layered pillows.
   k.box(0, 0.28, -0.64, 3.44, 0.42, 4.16, walnut)
   k.box(0, 0.68, -0.64, 3.30, 0.42, 3.98, ivory)
-  k.box(0, 1.04, 0.00, 3.44, 0.18, 2.70, champagne)
+  k.box(0, 1.04, 0.00, 3.44, 0.18, 2.74, champagne)
   k.box(0, 1.08, -1.20, 3.48, 0.16, 0.46, ivory)
   k.box(0, 1.16, 0.88, 3.50, 0.12, 0.62, burgundy)
   for (const px of [-0.80, 0.80]) {
@@ -1357,7 +1357,7 @@ function bbTatamiLow(k: Kit) {
   for (let i = 0; i < 3; i++) {
     k.box(0, 0.56 + i * 0.26, -1.68, 3.54, 0.07, 0.06, oakDark)
   }
-  k.box(0, 1.34, -1.68, 3.74, 0.12, 0.32, birch)
+  k.box(0, 1.34, -1.68, 3.78, 0.12, 0.32, birch)
   // Chunky ceramic teacup & mini bonsai tree on headboard ledge.
   k.cyl(-1.32, 1.46, -1.66, 0.10, 0.15, sage, 0.11)
   k.box(1.30, 1.46, -1.66, 0.32, 0.12, 0.24, ironDark)
@@ -1366,7 +1366,7 @@ function bbTatamiLow(k: Kit) {
 
   // Vibrant grass-green woven tatami mats with chunky dark green cloth heri borders.
   k.box(0, 0.36, 0.04, 3.40, 0.12, 3.24, tatami)
-  for (const bx of [-1.64, 0, 1.64]) {
+  for (const bx of [-1.66, 0, 1.66]) {
     k.box(bx, 0.37, 0.04, 0.12, 0.12, 3.22, tatamiRim)
   }
 
@@ -1715,7 +1715,7 @@ function bvOvalVanity(k: Kit, lamp: Kit) {
   // Chunky open jewelry box & crystal perfume atomizer on tabletop.
   k.box(-1.42, 1.54, 0.02, 0.46, 0.20, 0.36, velvetRose)
   k.box(-1.42, 1.64, 0.20, 0.16, 0.08, 0.06, gold)
-  k.box(-1.42, 1.74, -0.06, 0.46, 0.08, 0.30, gold, 0, -0.40)
+  k.box(-1.42, 1.74, -0.06, 0.50, 0.08, 0.30, gold, 0, -0.40)
   k.cyl(1.42, 1.54, 0.04, 0.11, 0.22, glass, 0.085)
   k.cyl(1.42, 1.76, 0.04, 0.065, 0.08, gold, 0.065)
   k.cyl(1.56, 1.76, 0.04, 0.075, 0.08, blush, 0.075)
@@ -1795,7 +1795,7 @@ function bvFullMirror(k: Kit) {
   // Chunky stepped walnut & gold arch crown.
   k.box(0, 2.50, -0.10, 0.98, 0.14, 0.14, walnut, 0, tilt)
   k.box(0, 2.62, -0.11, 0.66, 0.12, 0.14, walnut, 0, tilt)
-  k.box(0, 2.56, -0.08, 0.84, 0.08, 0.10, gold, 0, tilt)
+  k.box(0, 2.54, -0.06, 0.84, 0.08, 0.10, gold, 0, tilt)
   k.cyl(0, 2.74, -0.12, 0.08, 0.08, gold, 0.04)
   // Chunky diagonal mirror glints.
   k.box(-0.16, 1.86, 0.06, 0.09, 0.62, 0.04, glint, -0.45, tilt)

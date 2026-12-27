@@ -167,7 +167,7 @@ function sdOakStudy(k: Kit, lamp: Kit) {
     k.box(1.32, dy, 0.16, 0.94, 0.38, 0.12, beech)
     // Chunky bright brass bar handle with standoffs
     k.box(1.32, dy + 0.15, 0.26, 0.36, 0.09, 0.08, brass)
-    for (const hx of [1.18, 1.46]) k.box(hx, dy + 0.15, 0.23, 0.07, 0.09, 0.06, gold)
+    for (const hx of [1.18, 1.46]) k.box(hx, dy + 0.17, 0.23, 0.07, 0.05, 0.06, gold)
   }
   // LEGO-block emerald-shade brass desk lamp (left-back, y >= 1.70)
   k.cyl(-1.42, 1.70, -0.52, 0.24, 0.10, brass, 0.20)
@@ -182,15 +182,15 @@ function sdOakStudy(k: Kit, lamp: Kit) {
   k.box(-0.26, 1.70, -0.24, 1.06, 0.08, 0.68, burgundy)
   k.box(-0.50, 1.77, -0.24, 0.48, 0.10, 0.60, ivory, 0.07)
   k.box(-0.02, 1.77, -0.24, 0.48, 0.10, 0.60, ivory, -0.07)
-  k.box(-0.26, 1.78, -0.22, 0.09, 0.08, 0.64, coral)
+  k.box(-0.26, 1.78, -0.20, 0.09, 0.08, 0.60, coral)
   // Chunky pen cup & stacked notebooks (right-back)
   k.cyl(1.48, 1.70, -0.54, 0.18, 0.32, teal)
   k.cyl(1.48, 1.98, -0.54, 0.14, 0.05, navy)
   k.cyl(1.42, 1.94, -0.52, 0.045, 0.26, yellow, 0.045, 0.18)
   k.cyl(1.54, 1.94, -0.56, 0.045, 0.28, coral, 0.045, -0.15)
   k.box(0.88, 1.70, -0.50, 0.64, 0.12, 0.48, navy)
-  k.box(0.90, 1.82, -0.48, 0.56, 0.11, 0.42, cream)
-  k.box(0.64, 1.82, -0.48, 0.08, 0.11, 0.42, coral)
+  k.box(0.90, 1.82, -0.48, 0.56, 0.11, 0.38, cream)
+  k.box(0.64, 1.82, -0.48, 0.08, 0.13, 0.42, coral)
   // Chunky LEGO wooden study chair (seat top y=1.00, 0.14 legs, sturdy backrest)
   const cx = -0.34
   for (const sx of [-0.36, 0.36]) {
@@ -200,15 +200,15 @@ function sdOakStudy(k: Kit, lamp: Kit) {
   k.box(cx, 0.32, 0.84, 0.68, 0.12, 0.12, oakDark)
   k.box(cx, 0.74, 0.57, 0.92, 0.14, 0.72, oak)
   k.box(cx, 0.88, 0.55, 0.80, 0.12, 0.58, cream)
-  for (const sx of [-0.36, 0.36]) k.box(cx + sx, 0.86, 0.84, 0.14, 1.02, 0.14, oakDark)
+  for (const sx of [-0.36, 0.36]) k.box(cx + sx, 0.86, 0.84, 0.14, 0.98, 0.14, oakDark)
   k.box(cx, 1.56, 0.84, 0.92, 0.32, 0.16, oak)
-  k.box(cx, 1.18, 0.84, 0.78, 0.20, 0.14, beech)
-  k.box(cx, 0.98, 0.84, 0.24, 0.64, 0.12, oak)
+  k.box(cx, 1.18, 0.84, 0.78, 0.20, 0.10, beech)
+  k.box(cx, 0.98, 0.84, 0.24, 0.64, 0.06, oak)
 }
 
 function sdDualGaming(k: Kit, lamp: Kit) {
   // Chunky gaming desk (y=1.52..1.68, h=0.16; x=-1.92..1.92, z=-0.86..0.22)
-  k.box(0, 1.52, -0.32, 3.84, 0.16, 1.08, charcoal)
+  k.box(0, 1.52, -0.31, 3.84, 0.16, 1.06, charcoal)
   k.box(0, 1.38, -0.32, 3.66, 0.14, 0.94, ebony)
   k.box(0, 1.56, -0.82, 3.76, 0.08, 0.08, coral)
   // Chunky Z-shaped steel legs
@@ -377,7 +377,7 @@ function sdDraftingTable(k: Kit, lamp: Kit) {
   const tilt = 0.22
   k.box(-0.21, 1.56, -0.30, 2.86, 0.14, 1.10, beech, 0, tilt)
   // Front pencil ledge
-  k.box(-0.21, 1.44, 0.24, 2.86, 0.12, 0.10, oakDark)
+  k.box(-0.21, 1.44, 0.24, 2.82, 0.12, 0.10, oakDark)
   // Blueprint sheet + bold LEGO plan lines + yellow T-square
   k.box(-0.24, 1.66, -0.30, 2.18, 0.07, 0.88, royal, 0, tilt)
   k.box(-0.24, 1.69, -0.30, 1.72, 0.06, 0.08, ivory, 0, tilt)
@@ -414,7 +414,7 @@ function sbFiveTierOak(k: Kit) {
   // Chunky 5-tier solid oak bookcase (h=3.24; x=-1.94..1.94, z=-0.86..0.32)
   k.box(0, 0, -0.30, 3.76, 0.18, 1.12, oakDark)
   for (const sx of [-1.79, 1.79]) k.box(sx, 0.18, -0.30, 0.18, 2.90, 1.12, oak)
-  k.box(0, 0.18, -0.79, 3.58, 2.90, 0.14, oakDark)
+  k.box(0, 0.18, -0.78, 3.58, 2.90, 0.12, oakDark)
   k.box(0, 3.08, -0.27, 3.88, 0.16, 1.18, oakDark)
 
   const palettes: ReadonlyArray<ReadonlyArray<readonly [number, number, number]>> = [
@@ -460,7 +460,7 @@ function sbArchFrench(k: Kit) {
     k.box(sx, 1.18, -0.33, 0.28, 1.76, 1.06, cream)
     k.box(sx, 1.22, 0.20, 0.18, 1.68, 0.08, ivory)
   }
-  k.box(0, 1.18, -0.79, 3.32, 1.76, 0.14, parchment)
+  k.box(0, 1.18, -0.78, 3.32, 1.76, 0.12, parchment)
   // Stepped semicircular French arch framing (y=2.44..2.96)
   const archSteps: ReadonlyArray<readonly [number, number, number]> = [
     [2.44, 0.28, 0.18],
@@ -509,22 +509,22 @@ function sbArchFrench(k: Kit) {
 }
 
 function sbStepDisplay(k: Kit) {
-  // Asymmetric 4-column stair-step cubby display shelf (h=2.86..3.24; x=-1.87..1.87, z=-0.86..0.20)
+  // Asymmetric 4-column stair-step cubby display shelf (h=2.88..3.24; x=-1.87..1.87, z=-0.86..0.20)
   const cw = 0.90, ch = 0.68, zc = -0.33, d = 1.06
   const heights = [4, 3, 2, 1]
-  // Thick 0.14 horizontal shelves
+  // Thick 0.14 horizontal shelves, ends let into the dividers
   for (let col = 0; col < 4; col++) {
     const cx = -1.35 + col * cw
     const levels = heights[col]
     for (let lv = 0; lv <= levels; lv++) {
-      k.box(cx, lv * ch, zc, cw + 0.14, 0.14, d, oak)
+      k.box(cx, lv * ch, zc, cw - 0.06, 0.14, d - 0.04, oak)
     }
   }
-  // Thick 0.14 vertical dividers
+  // Thick 0.14 vertical dividers, 0.02 proud of the shelves in front, behind and on top
   const dividerLevels = [4, 4, 3, 2, 1]
   for (let i = 0; i < 5; i++) {
     const vx = -1.80 + i * cw
-    const h = dividerLevels[i] * ch + 0.14
+    const h = dividerLevels[i] * ch + 0.16
     k.box(vx, 0, zc, 0.14, h, d, oakDark)
   }
   // Col 0, lv 0: woven storage basket
@@ -591,7 +591,7 @@ function sbGlassCollector(k: Kit, lamp: Kit) {
   // 2 thick glass-edge display shelves (y=1.36, 2.20)
   for (const sy of [1.36, 2.20]) {
     k.box(0, sy, -0.30, 3.44, 0.12, 0.96, 0xc9e4f2)
-    k.box(0, sy, 0.16, 3.44, 0.12, 0.08, chrome)
+    k.box(0, sy - 0.02, 0.16, 3.44, 0.16, 0.08, chrome)
   }
   // Chunky top spotlights & under-shelf warm LED bars
   lamp.box(-0.90, 2.94, -0.30, 0.64, 0.12, 0.24, warmGlow)
@@ -642,7 +642,7 @@ function sbGlassCollector(k: Kit, lamp: Kit) {
 function sbVinylMagRack(k: Kit) {
   // Chunky sloped oak vinyl & magazine rack (h=1.58; x=-0.92..0.92, z=-0.83..0.66)
   for (const sx of [-0.84, 0.84]) {
-    k.box(sx, 0, 0.56, 0.16, 0.94, 0.18, oakDark)
+    k.box(sx, 0, 0.56, 0.16, 0.96, 0.18, oakDark)
     k.box(sx, 0, -0.74, 0.16, 1.58, 0.18, oakDark)
     k.box(sx, 0.24, -0.09, 0.14, 0.70, 1.34, oak)
     k.box(sx, 0.92, -0.44, 0.14, 0.62, 0.66, oak)
@@ -746,12 +746,12 @@ function hmGrandPiano(k: Kit, _lamp: Kit, part: FurniturePart) {
   k.box(-0.22, 1.24, 0.24, 3.72, 0.51, 0.98, ebony)
   k.box(-0.56, 1.24, -0.44, 3.04, 0.51, 0.96, ebony)
   k.box(-1.02, 1.24, -1.00, 2.12, 0.51, 0.88, ebony)
-  k.cyl(-1.06, 1.24, -1.06, 0.80, 0.51, ebony)
-  k.cyl(0.46, 1.24, -0.26, 0.74, 0.51, ebony)
+  k.cyl(-1.06, 1.24, -1.06, 0.80, 0.49, ebony)
+  k.cyl(0.46, 1.24, -0.26, 0.74, 0.49, ebony)
 
   // Golden cast-iron soundboard harp & chunky brass string bars
   k.box(-0.34, 1.72, -0.14, 2.78, 0.08, 1.06, gold)
-  k.cyl(-1.06, 1.72, -1.04, 0.72, 0.08, gold)
+  k.cyl(-1.06, 1.72, -1.04, 0.72, 0.06, gold)
   k.box(-0.22, 1.76, 0.26, 2.86, 0.08, 0.14, crimson)
   for (let i = 0; i < 6; i++) {
     const sx = -1.36 + i * 0.44
@@ -837,7 +837,7 @@ function hmGuitarAmp(k: Kit, _lamp: Kit, part: FurniturePart) {
   }
   // Top carry handle (top y=1.95)
   k.box(-0.32, 1.86, -0.44, 0.48, 0.09, 0.12, leather)
-  for (const hx of [-0.54, -0.10]) k.box(hx, 1.80, -0.44, 0.10, 0.10, 0.12, chrome)
+  for (const hx of [-0.54, -0.10]) k.box(hx, 1.80, -0.44, 0.10, 0.10, 0.16, chrome)
 
   // Chunky A-frame guitar stand + cherry-red electric guitar (h=1.95)
   const gx = 0.46, gz = 0.36, gyRot = -0.26
@@ -902,7 +902,7 @@ function hmPotteryWheel(k: Kit, _lamp: Kit, part: FurniturePart) {
 
 function hgRetroArcade(k: Kit, lamp: Kit, part: FurniturePart) {
   // Chunky upright retro arcade cabinet (h=2.78; x=-0.87..0.87, z=-0.86..0.86)
-  k.box(0, 0, -0.14, 1.60, 1.34, 1.44, navy)
+  k.box(0, 0, -0.14, 1.60, 1.34, 1.40, navy)
   // Bold yellow & coral/cyan side T-molding trims
   for (const sx of [-0.81, 0.81]) {
     k.box(sx, 0.04, -0.14, 0.10, 1.30, 1.44, yellow)
@@ -928,14 +928,14 @@ function hgRetroArcade(k: Kit, lamp: Kit, part: FurniturePart) {
   ]
   for (const [bx, bz, bc] of btns) k.cyl(bx, 1.62, bz, 0.07, 0.08, bc)
   // Upper cabinet + recessed glowing CRT display
-  k.box(0, 1.34, -0.34, 1.60, 1.08, 1.04, navy)
+  k.box(0, 1.34, -0.33, 1.60, 1.08, 1.02, navy)
   k.box(0, 1.62, 0.16, 1.42, 0.82, 0.16, ebony, 0, -0.18)
   lamp.box(0, 1.70, 0.22, 1.22, 0.66, 0.10, coolGlow, 0, -0.18)
   // Chunky retro pixel sprites mounted near top of CRT bezel
   k.box(-0.34, 2.18, 0.20, 0.22, 0.10, 0.08, coral, 0, -0.18)
   k.box(0.28, 2.10, 0.22, 0.20, 0.10, 0.08, yellow, 0, -0.18)
   // Top backlit marquee hood (y=2.40..2.78)
-  k.box(0, 2.40, -0.18, 1.66, 0.38, 1.36, navy)
+  k.box(0, 2.40, -0.17, 1.66, 0.38, 1.34, navy)
   lamp.box(0, 2.46, 0.50, 1.44, 0.26, 0.09, 0xffd56b)
 }
 
@@ -1008,7 +1008,7 @@ function hgBoardGameTable(k: Kit, _lamp: Kit, part: FurniturePart) {
     k.box(sin(a) * 0.44, 0, cos(a) * 0.44, 0.22, 0.18, 0.96, mahogany, 0, 0, a)
   }
   // Tabletop + raised perimeter rail + sage felt
-  k.box(0, 1.42, 0, 2.38, 0.16, 2.38, walnut)
+  k.box(0, 1.42, 0, 2.34, 0.16, 2.34, walnut)
   k.box(0, 1.54, 0, 1.96, 0.08, 1.96, sage)
   for (const s of [-1.08, 1.08]) {
     k.box(0, 1.54, s, 2.38, 0.14, 0.22, mahogany)
@@ -1066,9 +1066,9 @@ function hgBoardGameTable(k: Kit, _lamp: Kit, part: FurniturePart) {
 function hgProjectorScreen(k: Kit, _lamp: Kit, part: FurniturePart) {
   // Wall-mounted chunky home cinema screen (2x1 wall: y=1.65..3.35, STRICT z >= -0.86)
   // Wall mount brackets flush at z=-0.86..-0.76
-  for (const bx of [-1.50, 1.50]) k.box(bx, 3.04, -0.81, 0.20, 0.28, 0.10, slate)
+  for (const bx of [-1.50, 1.50]) k.box(bx, 3.04, -0.81, 0.20, 0.26, 0.10, slate)
   // Top motorized cassette housing (y=3.07..3.35, z=-0.86..-0.48)
-  k.box(0, 3.07, -0.67, 3.76, 0.28, 0.34, white)
+  k.box(0, 3.07, -0.67, 3.76, 0.26, 0.34, white)
   for (const sx of [-1.86, 1.86]) k.box(sx, 3.06, -0.67, 0.14, 0.29, 0.38, charcoal)
   // Screen black border backing (y=1.77..3.07, z=-0.85..-0.71)
   k.box(0, 1.77, -0.78, 3.60, 1.30, 0.14, ebony)
@@ -1077,17 +1077,17 @@ function hgProjectorScreen(k: Kit, _lamp: Kit, part: FurniturePart) {
   k.box(0, 1.65, -0.65, 0.22, 0.08, 0.08, chrome)
   // Matte white projection screen frame (z=-0.75..-0.67)
   k.box(0, 1.85, -0.71, 3.36, 1.14, 0.08, ivory)
-  // Bold LEGO-block projected twilight harbor cinema scene (z=-0.70..-0.61)
+  // Bold LEGO-block projected twilight harbor cinema scene (z=-0.70..-0.59)
   const picture = part('picture', 0, 2.3, -0.67, PARKED)
   const boat = part('boat', -0.78, 2.2, -0.64)
   picture.box(0, 2.44, -0.67, 3.24, 0.50, 0.06, 0x3b5284)
   picture.box(0, 2.16, -0.67, 3.24, 0.28, 0.06, coral)
   picture.box(0, 1.89, -0.67, 3.24, 0.27, 0.06, navy)
   cylZ(picture, 0.96, 2.68, -0.64, 0.18, 0.06, yellow)
-  boat.box(-0.78, 2.08, -0.64, 1.12, 0.24, 0.06, ebony)
+  boat.box(-0.78, 2.08, -0.63, 1.12, 0.24, 0.08, ebony)
   picture.box(0.62, 2.04, -0.64, 1.36, 0.20, 0.06, charcoal)
   boat.box(-1.08, 2.28, -0.64, 0.18, 0.34, 0.06, white)
-  boat.box(-1.08, 2.58, -0.64, 0.20, 0.12, 0.06, yellow)
+  boat.box(-1.08, 2.58, -0.63, 0.20, 0.12, 0.08, yellow)
 }
 
 function hgMiniBar(k: Kit, lamp: Kit, part: FurniturePart) {
@@ -1195,7 +1195,7 @@ function hcSpinBike(k: Kit, _lamp: Kit, part: FurniturePart) {
   k.box(-0.56, 0.28, 0, 0.18, 0.66, 0.16, ebony)
   k.box(-0.30, 0.21, 0, 0.16, 0.86, 0.16, ebony, -0.4845)
   // Brace from the mast to the crank, then the main tube over the flywheel to the fork crown
-  k.box(-0.33, 0.88, 0, 0.48, 0.14, 0.12, charcoal, 0.2954)
+  k.box(-0.33, 0.88, 0, 0.48, 0.14, 0.08, charcoal, 0.2954)
   k.box(0.13, 1.14, 0, 0.60, 0.14, 0.12, charcoal, 0.6903)
   k.box(0.43, 1.30, 0, 0.38, 0.16, 0.44, charcoal)
   // Fork blades straddling the flywheel: crown to axle, axle to front foot
@@ -1207,7 +1207,7 @@ function hcSpinBike(k: Kit, _lamp: Kit, part: FurniturePart) {
   // Signature crimson-red flywheel (+X) with crossed chrome spokes
   const flywheel = part('flywheel', 0.50, 0.80, 0, PARKED)
   cylZ(flywheel, 0.50, 0.80, 0, 0.40, 0.18, red)
-  cylZ(flywheel, 0.50, 0.80, 0, 0.16, 0.22, chrome)
+  cylZ(flywheel, 0.50, 0.80, 0, 0.16, 0.26, chrome)
   for (const rz of [-PI / 4, PI / 4]) flywheel.box(0.50, 0.45, 0, 0.07, 0.70, 0.22, chrome, rz)
   // Brake pad under the crown & red resistance dial
   k.box(0.46, 1.22, 0, 0.16, 0.12, 0.16, charcoal)
@@ -1243,10 +1243,10 @@ function hcDumbbellRack(k: Kit, _lamp: Kit, part: FurniturePart) {
     k.box(sx, 0.12, 0.08, 0.18, 1.32, 0.18, charcoal, 0, -0.16)
   }
   // Heavy slanted upper & lower steel trays
-  k.box(-0.46, 0.58, -0.20, 2.66, 0.14, 0.74, slate, 0, 0.14)
-  k.box(-0.46, 0.52, 0.16, 2.66, 0.12, 0.10, ebony)
-  k.box(-0.46, 1.24, -0.34, 2.66, 0.14, 0.64, slate, 0, 0.14)
-  k.box(-0.46, 1.18, -0.02, 2.66, 0.12, 0.10, ebony)
+  k.box(-0.46, 0.58, -0.20, 2.62, 0.14, 0.74, slate, 0, 0.14)
+  k.box(-0.46, 0.52, 0.16, 2.58, 0.12, 0.10, ebony)
+  k.box(-0.46, 1.24, -0.34, 2.62, 0.14, 0.64, slate, 0, 0.14)
+  k.box(-0.46, 1.18, -0.02, 2.58, 0.12, 0.10, ebony)
 
   // Upper tier: 5 graduated colorful fitness dumbbells
   const upper: ReadonlyArray<readonly [number, number, number]> = [
@@ -1289,7 +1289,7 @@ function hcSewingBench(k: Kit, lamp: Kit, part: FurniturePart) {
   }
   // Lower storage shelf + woven sewing basket & folded cloth stack
   k.box(0, 0.36, -0.32, 3.48, 0.14, 0.94, oak)
-  k.box(-1.02, 0.50, -0.32, 0.94, 0.44, 0.70, beech)
+  k.box(-1.02, 0.50, -0.32, 0.94, 0.42, 0.70, beech)
   k.box(-1.02, 0.84, -0.32, 0.98, 0.10, 0.74, oakDark)
   k.box(0.84, 0.50, -0.32, 0.88, 0.14, 0.64, sky)
   k.box(0.84, 0.64, -0.32, 0.82, 0.14, 0.58, pink)
@@ -1336,7 +1336,7 @@ function hcSucculentStand(k: Kit) {
     k.box(sx, 0, 0.36, 0.14, 2.26, 0.14, oakDark, 0, -0.24)
     k.box(sx, 2.12, 0, 0.16, 0.14, 0.32, oakDark)
   }
-  k.box(0, 2.13, 0, 1.54, 0.12, 0.12, oak)
+  k.box(0, 2.13, 0, 1.54, 0.12, 0.16, oak)
   // 3 thick wooden shelves tapering upward
   k.box(0, 0.34, 0, 1.62, 0.14, 1.18, oak)
   k.box(0, 1.04, 0, 1.58, 0.14, 0.84, oak)
@@ -1349,7 +1349,7 @@ function hcSucculentStand(k: Kit) {
   // Chunky copper watering can (bottom front-right)
   k.cyl(0.34, 0.48, 0.26, 0.18, 0.28, oakDark)
   k.cyl(0.58, 0.60, 0.26, 0.06, 0.24, brass, 0.08, -0.82)
-  k.box(0.14, 0.56, 0.26, 0.09, 0.20, 0.09, brass)
+  k.box(0.14, 0.56, 0.26, 0.09, 0.18, 0.09, brass)
   // Middle shelf (y=1.18): 3 pots including trailing jade
   succulentPot(k, -0.48, 1.18, 0.02, pink, 3)
   succulentPot(k, 0.00, 1.18, -0.06, terracotta, 1)
