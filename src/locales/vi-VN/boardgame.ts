@@ -18,6 +18,10 @@ export default {
     comingSoon: 'Sắp ra mắt',
     // 用途：桌游书架占位卡片副标题（宽 200px，12px 字）｜上限：全角 16／半角 30
     comingSoonDesc: 'Thêm nhiều cờ bàn đang chuẩn bị',
+    // 用途：桌游书架双六卡片与切换标签标题（宽 160px，16px 字）｜上限：全角 10／半角 18
+    sugoroku: 'Sugoroku',
+    // 用途：桌游书架双六卡片副标题（宽 200px，12px 字）｜上限：全角 16／半角 30
+    sugorokuDesc: 'Đua trang trại đầy bất ngờ',
   },
   lobby: {
     // 用途：飞行棋开局配置对局人数分区标题（宽 120px，14px 字）｜上限：全角 8／半角 15
@@ -702,6 +706,806 @@ export default {
         arrive: 'Kiểm định đơn chiếc về đích đạt. Số lượt còn lại giảm.',
         // 用途：衡尺飞行棋终局夺冠感言气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         matchWin: 'Đủ bốn chiếc về đích, Cân Thước hạng nhất. Chẩn đoán... vui.',
+      },
+    },
+  },
+  sugoroku: {
+    lobby: {
+      // 用途：双六开局配置赛程长度分区标题（宽 120px，14px 字）｜上限：全角 8／半角 15
+      courseLabel: 'Độ dài chặng',
+      // 用途：双六开局配置短途赛程按钮（宽 132px，15px 字）｜上限：全角 8／半角 16
+      courseShort: 'Chặng ngắn',
+      // 用途：双六开局配置标准赛程按钮（宽 132px，15px 字）｜上限：全角 8／半角 16
+      courseStandard: 'Tiêu chuẩn',
+      // 用途：双六开局配置冲线规则分区标题（宽 120px，14px 字）｜上限：全角 8／半角 15
+      finishLabel: 'Luật về đích',
+      // 用途：双六开局配置超出即胜按钮（宽 132px，15px 字）｜上限：全角 8／半角 16
+      finishOvershoot: 'Vượt đích thắng',
+      // 用途：双六开局配置精确冲线按钮（宽 132px，15px 字）｜上限：全角 8／半角 16
+      finishExact: 'Đúng bước đích',
+    },
+    table: {
+      // 用途：双六棋盘操作区提示条：轮到玩家掷骰（宽 220px，13px 字）｜上限：全角 16／半角 30
+      yourTurnRoll: 'Đến lượt bạn đổ xúc xắc',
+      // 用途：双六棋盘操作区提示条：提示掷骰前可使用手牌道具（宽 220px，12px 字）｜上限：全角 18／半角 33
+      yourTurnItemHint: 'Có thể dùng đạo cụ trước khi đổ',
+      // 用途：双六棋盘底部双骰激活态掷骰主按钮（宽 96px，15px 字）｜上限：全角 6／半角 11
+      rollDouble: 'Đổ đôi',
+      // 用途：双六棋盘单骰结果提示，{n} 为点数（宽 160px，13px 字）｜上限：全角 12／半角 22
+      rolled: 'Đổ được {n} nút',
+      // 用途：双六棋盘双骰结果提示，{a}、{b} 为两颗骰子点数，{n} 为总点数（宽 220px，13px 字）｜上限：全角 16／半角 30
+      rolledDouble: 'Đổ đôi được {a}+{b}={n} nút',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：茶歇停步跳过本回合（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      skipRestSelf: 'Lượt này mình uống trà nghỉ chân, lượt sau đi tiếp!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：触发连掷奖励（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      bonusRoll: 'Vận tay đỏ quá, mình đổ thêm lượt nữa!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：幸运护盾抵挡负面效果（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      shieldBlocked: 'May mà có khiên, mình chặn gọn rồi!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：同格相遇拍肩借力前冲（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      bumpBoostSelf: 'Gặp ngay bạn đồng hành, vỗ vai lấy đà vọt lên!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：道具手牌已满改为加速前冲（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      fullHandBoost: 'Đạo cụ đầy tay rồi, đổi thành tăng tốc lao tới luôn!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：使用道具，{item} 为道具名（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      useItemSelf: 'Quyết định rồi, mình dùng “{item}” đây!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：发动火箭飞冲（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      rocketSelf: 'Tên lửa khai hỏa, mình tăng tốc lao vọt!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：主动与目标互换位置，{target} 为目标角色名（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      swapSelf: 'Hì, mình đổi chỗ với {target} rồi!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：被动与目标互换位置，{target} 为目标角色名（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      swappedSelf: 'Ôi, mình bị đổi chỗ với {target} rồi!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：向目标丢出香蕉皮，{target} 为目标角色名（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      bananaThrowSelf: 'Đỡ nhé, mình ném vỏ chuối cho {target}!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：香蕉皮被目标护盾挡下，{target} 为目标角色名（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      bananaBlockedSelf: 'Ái chà, khiên {target} chặn mất chiêu mình!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：踩滑后退无格数提示（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      slippedSelf: 'Ui da, mình trượt chân lùi lại rồi!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：触发落后者追赶冲刺，{n} 为前进格数（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      catchupSelf: 'Bứt một mạch {n} ô, mình đuổi kịp rồi!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：抽到新道具，{item} 为道具名（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      gainItemSelf: 'Tuyệt quá, mình rút được “{item}”!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：踩中顺风格前冲，{n} 为前进格数（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      boostSelf: 'Gió xuôi đẩy tới, mình vọt thêm {n} ô!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：踩中打滑格后退，{n} 为后退格数（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      slipSelf: 'Ôi, mình trượt chân lùi mất {n} ô rồi!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：踩中茶歇格停步休息（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      restSelf: 'Nghỉ chút đã, mình uống ngụm trà rồi đi tiếp.',
+      // 用途：双六遥控骰子选点数弹窗标题（宽 240px，18px 字）｜上限：全角 13／半角 24
+      pickDiceTitle: 'Chọn số nút muốn đổ',
+      // 用途：双六互换或香蕉道具选目标弹窗标题（宽 240px，18px 字）｜上限：全角 13／半角 24
+      pickTargetTitle: 'Chọn bạn mục tiêu',
+      // 用途：双六棋盘各席位角落当前进度徽标，{cur} 为当前格数，{goal} 为终点格数（宽 56px，11px 字）｜上限：全角 5／半角 9
+      tileProgress: '{cur}/{goal}',
+      // 用途：双六棋盘席位状态标签：茶歇停步（宽 44px，11px 字）｜上限：全角 4／半角 7
+      restTag: 'Nghỉ trà',
+      // 用途：双六棋盘席位状态标签：持有护盾（宽 44px，11px 字）｜上限：全角 4／半角 7
+      shieldTag: 'Khiên',
+      // 用途：双六棋盘席位状态标签：双骰生效（宽 44px，11px 字）｜上限：全角 4／半角 7
+      doubleTag: 'Đổ đôi',
+      // 用途：放弃双六对局二次确认弹窗正文（宽 256px，15px 字）｜上限：每行全角 17／半角 31，最多 3 行
+      quitConfirmBody: 'Bạn chắc chắn muốn bỏ ván Sugoroku này và về Quán Cờ Bàn không?',
+      // 用途：双六开局仪式横幅主标题（横幅宽 280px，30px 字）｜上限：全角 9／半角 17
+      matchStartBanner: 'Bắt đầu ván',
+      // 用途：双六开局仪式横幅副标题先手标注，{color} 为阵营色标签（横幅宽 280px，13px 字）｜上限：全角 8／半角 15
+      firstTurnTag: '{color} đi trước',
+      // 用途：双六棋盘事件横幅：顺风前冲，{n} 为前进格数（横幅宽 280px，15px 字）｜上限：全角 18／半角 33
+      bannerBoost: 'Xuôi gió tiến thêm +{n} ô!',
+      // 用途：双六棋盘事件横幅：打滑后退，{n} 为后退格数（横幅宽 280px，15px 字）｜上限：全角 18／半角 33
+      bannerSlip: 'Trượt chân lùi {n} ô!',
+      // 用途：双六棋盘事件横幅：触发连掷奖励（横幅宽 280px，15px 字）｜上限：全角 18／半角 33
+      bannerBonus: 'Đổ thêm bất ngờ! Đổ tiếp nào!',
+      // 用途：双六棋盘事件横幅：踩中庄园茶歇停步（横幅宽 280px，15px 字）｜上限：全角 18／半角 33
+      bannerRest: 'Nghỉ trà trang trại! Dừng lượt sau',
+      // 用途：双六棋盘事件横幅：获得新道具，{item} 为道具名（横幅宽 280px，15px 字）｜上限：全角 18／半角 33
+      bannerGainItem: 'Nhận đạo cụ: {item}',
+      // 用途：双六棋盘事件横幅：手牌已满改为前冲（横幅宽 280px，15px 字）｜上限：全角 18／半角 33
+      bannerFullHand: 'Đầy đạo cụ! Đổi thành xuôi gió vọt lên',
+      // 用途：双六棋盘事件横幅：同格拍肩借力前冲（横幅宽 280px，15px 字）｜上限：全角 18／半角 33
+      bannerBumpBoost: 'Vỗ vai lấy đà! Lao vọt phía trước',
+      // 用途：双六棋盘事件横幅：幸运护盾抵挡生效（横幅宽 280px，15px 字）｜上限：全角 18／半角 33
+      bannerShield: 'Khiên May Mắn chặn gọn rắc rối!',
+      // 用途：双六棋盘事件横幅：角色使用道具，{name} 为角色名，{item} 为道具名（横幅宽 280px，15px 字）｜上限：全角 18／半角 33
+      bannerUseItem: '{name} dùng {item}!',
+      // 用途：双六棋盘事件横幅：火箭飞冲发动（横幅宽 280px，15px 字）｜上限：全角 18／半角 33
+      bannerRocket: 'Tên lửa phóng vọt! Toàn tốc tiến lên!',
+      // 用途：双六棋盘事件横幅：香蕉陷阱命中，{target} 为目标角色名（横幅宽 280px，15px 字）｜上限：全角 18／半角 33
+      bannerBanana: '{target} giẫm vỏ chuối trượt lùi!',
+      // 用途：双六棋盘事件横幅：位置互换生效，{name} 与 {target} 为双方角色名（横幅宽 280px，15px 字）｜上限：全角 18／半角 33
+      bannerSwap: '{name} đổi chỗ với {target}!',
+    },
+    items: {
+      // 用途：双六道具全名：双倍骰子（宽 120px，14px 字）｜上限：全角 8／半角 15
+      doubleDice: 'Xúc Xắc Đôi',
+      // 用途：双六道具手牌短名：双倍骰子（宽 56px，12px 字）｜上限：全角 4／半角 8
+      doubleDiceShort: 'Đổ đôi',
+      // 用途：双六道具说明：双倍骰子（宽 240px，12px 字）｜上限：每行全角 20／半角 36，最多 2 行
+      doubleDiceDesc: 'Lượt này đổ liền hai xúc xắc, đi theo tổng số nút.',
+      // 用途：双六道具全名：遥控骰子（宽 120px，14px 字）｜上限：全角 8／半角 15
+      remoteDice: 'Xúc Xắc Chọn Số',
+      // 用途：双六道具手牌短名：遥控骰子（宽 56px，12px 字）｜上限：全角 4／半角 8
+      remoteDiceShort: 'Chọn số',
+      // 用途：双六道具说明：遥控骰子（宽 240px，12px 字）｜上限：每行全角 20／半角 36，最多 2 行
+      remoteDiceDesc: 'Tự chọn nút bất kỳ từ 1–6 để đáp đúng ô mong muốn.',
+      // 用途：双六道具全名：位置互换（宽 120px，14px 字）｜上限：全角 8／半角 15
+      swapPlace: 'Hoán Đổi Vị Trí',
+      // 用途：双六道具手牌短名：位置互换（宽 56px，12px 字）｜上限：全角 4／半角 8
+      swapPlaceShort: 'Đổi chỗ',
+      // 用途：双六道具说明：位置互换（宽 240px，12px 字）｜上限：每行全角 20／半角 36，最多 2 行
+      swapPlaceDesc: 'Chọn một bạn chơi để đổi ngay vị trí trên bàn cờ.',
+      // 用途：双六道具全名：香蕉陷阱（宽 120px，14px 字）｜上限：全角 8／半角 15
+      bananaTrap: 'Bẫy Vỏ Chuối',
+      // 用途：双六道具手牌短名：香蕉陷阱（宽 56px，12px 字）｜上限：全角 4／半角 8
+      bananaTrapShort: 'Chuối',
+      // 用途：双六道具说明：香蕉陷阱（宽 240px，12px 字）｜上限：每行全角 20／半角 36，最多 2 行
+      bananaTrapDesc: 'Ném vỏ chuối vào một bạn chơi khiến họ trượt lùi lại.',
+      // 用途：双六道具全名：火箭飞冲（宽 120px，14px 字）｜上限：全角 8／半角 15
+      rocketDash: 'Tên Lửa Phóng',
+      // 用途：双六道具手牌短名：火箭飞冲（宽 56px，12px 字）｜上限：全角 4／半角 8
+      rocketDashShort: 'Tên lửa',
+      // 用途：双六道具说明：火箭飞冲（宽 240px，12px 字）｜上限：每行全角 20／半角 36，最多 2 行
+      rocketDashDesc: 'Lao vọt lên trước một đoạn dài để bứt phá ngay lập tức.',
+      // 用途：双六道具全名：幸运护盾（宽 120px，14px 字）｜上限：全角 8／半角 15
+      luckyShield: 'Khiên May Mắn',
+      // 用途：双六道具手牌短名：幸运护盾（宽 56px，12px 字）｜上限：全角 4／半角 8
+      luckyShieldShort: 'Khiên',
+      // 用途：双六道具说明：幸运护盾（宽 240px，12px 字）｜上限：每行全角 20／半角 36，最多 2 行
+      luckyShieldDesc: 'Nhận một lớp khiên tự động chặn hiệu ứng xấu kế tiếp.',
+    },
+    events: {
+      // 用途：双六惊喜事件横幅：全体顺风前冲（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      tailwindAll: 'Tiệc xuôi gió! Cả bàn cùng lao vọt về trước!',
+      // 用途：双六惊喜事件横幅：大风吹全体位置轮换（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      bigWindRotate: 'Gió lớn thổi qua! Mọi người xoay vòng đổi chỗ!',
+      // 用途：双六惊喜事件横幅：随机两人互换，{name} 与 {target} 为角色名（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      randomSwap: 'Đổi chiều bất ngờ! {name} và {target} hoán vị!',
+      // 用途：双六惊喜事件横幅：落后者追赶冲刺，{name} 为角色名，{n} 为前进格数（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      catchupDash: 'Bứt tốc ngược dòng! {name} lao lên {n} ô!',
+      // 用途：双六惊喜事件横幅：幸运双骰降临（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      luckyDouble: 'Vận may gõ cửa! Nhận ngay trợ lực Xúc Xắc Đôi!',
+      // 用途：双六惊喜事件横幅：领先者踩滑退步，{target} 为领先角色名（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      leaderSlip: 'Dẫn đầu bất cẩn! {target} trượt chân lùi bước!',
+      // 用途：双六惊喜事件横幅：领跑事件额外赠礼，{item} 为道具名（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      leaderSlipGift: 'Quà bất ngờ! Tặng thêm một {item}!',
+      // 用途：双六惊喜事件横幅：彩虹桥飞跃（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      rainbowBridge: 'Cầu vồng hiện ra! Lướt theo sắc màu vọt xa!',
+      // 用途：双六惊喜事件横幅：扭蛋派对全员领道具（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      gachaParty: 'Tiệc gacha mở hội! Cả nhà đồng loạt nhận đạo cụ!',
+    },
+    callouts: {
+      // 用途：双六特写头顶效果提示：角色使用道具，{name} 为角色名，{item} 为道具名（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      useItem: '{name} dùng “{item}”!',
+      // 用途：双六特写头顶效果提示：角色对目标使用道具，{name} 为角色名，{target} 为目标角色名，{item} 为道具名（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      useItemOnTarget: '{name} dùng “{item}” lên {target}!',
+      // 用途：双六特写头顶效果提示：使用位置互换道具，{name} 与 {target} 为双方角色名（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      swapItem: '{name} đổi chỗ với {target}!',
+      // 用途：双六特写头顶效果提示：顺风前冲，{name} 为角色名，{n} 为前进格数（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      boost: '{name} xuôi gió lao lên +{n} ô!',
+      // 用途：双六特写头顶效果提示：同格拍肩借力前冲，{name} 为角色名，{n} 为前进格数（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      bumpBoost: '{name} vỗ vai lấy đà +{n} ô!',
+      // 用途：双六特写头顶效果提示：手牌已满改为加速，{name} 为角色名，{n} 为前进格数（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      fullHandBoost: '{name} đầy đạo cụ, tăng tốc +{n} ô!',
+      // 用途：双六特写头顶效果提示：踩滑后退，{name} 为角色名，{n} 为后退格数（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      slip: '{name} trượt chân lùi -{n} ô!',
+      // 用途：双六特写头顶效果提示：触发连掷奖励，{name} 为角色名（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      bonusRoll: '{name} được đổ thêm! Đổ lần nữa!',
+      // 用途：双六特写头顶效果提示：踩中茶歇停步一回合，{name} 为角色名（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      rest: '{name} nghỉ trà, dừng 1 lượt',
+      // 用途：双六特写头顶效果提示：抽到新道具，{name} 为角色名，{item} 为道具名（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      gainItem: '{name} nhận đạo cụ “{item}”!',
+      // 用途：双六特写头顶效果提示：幸运护盾抵挡负面效果，{name} 为角色名（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      shieldBlock: 'Khiên của {name} chặn gọn rắc rối!',
+      // 用途：双六特写头顶效果提示：触发顺风气球全员前进，{name} 为触发者名，{n} 为前进格数（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      tailwindAll: '{name}: bóng xuôi gió! Cả bàn +{n} ô!',
+      // 用途：双六特写头顶效果提示：触发大风吹全员轮换位置，{name} 为触发者名（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      bigWindRotate: '{name} gọi gió lớn! Cả bàn đổi chỗ!',
+      // 用途：双六特写头顶效果提示：触发随机惊喜对调，{name} 为触发者名，{target} 为互换对象名（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      randomSwap: '{name} đổi chỗ bất ngờ với {target}!',
+      // 用途：双六特写头顶效果提示：触发借力冲刺，{name} 为角色名，{n} 为前进格数（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      catchupDash: '{name} bứt tốc đuổi kịp +{n} ô!',
+      // 用途：双六特写头顶效果提示：触发双倍好运获得双骰，{name} 为角色名（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      luckyDouble: '{name} gặp may đôi! Nhận Xúc Xắc Đôi!',
+      // 用途：双六特写头顶效果提示：触发领跑陷阱致目标打滑，{name} 为触发者名，{target} 为领先者名，{n} 为后退格数（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      leaderSlip: '{name} gài bẫy! {target} trượt -{n} ô!',
+      // 用途：双六特写头顶效果提示：架起彩虹桥飞跃前进，{name} 为角色名，{n} 为前进格数（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      rainbowBridge: '{name} bắc cầu vồng! Bay vọt +{n} ô!',
+      // 用途：双六特写头顶效果提示：开启扭蛋派对全员领道具，{name} 为触发者名（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      gachaParty: '{name} mở tiệc gacha! Cả bàn nhận đạo cụ!',
+    },
+    rulesModal: {
+      // 用途：双六规则说明弹窗标题（宽 240px，18px 字）｜上限：全角 13／半角 24
+      title: 'Luật chơi Sugoroku',
+      // 用途：双六规则弹窗段落小标题：竞速与冲线（宽 260px，15px 字）｜上限：全角 17／半角 31
+      raceTitle: 'Đua bước & Về đích',
+      // 用途：双六规则弹窗正文：竞速与冲线说明（宽 260px，13px 字）｜上限：每行全角 20／半角 36，最多 4 行
+      raceBody: 'Lần lượt đổ xúc xắc đi dọc đường trang trại, ai qua đích trước sẽ thắng; ở chế độ Đúng bước đích, bước dư phải lùi lại.',
+      // 用途：双六规则弹窗段落小标题：奇趣格子（宽 260px，15px 字）｜上限：全角 17／半角 31
+      tilesTitle: 'Ô đặc biệt thú vị',
+      // 用途：双六规则弹窗正文：奇趣格子说明（宽 260px，13px 字）｜上限：每行全角 20／半角 36，最多 4 行
+      tilesBody: 'Đường đi có các ô xuôi gió tăng tốc, trượt lùi, đổ thêm, nghỉ trà trang trại, nhận đạo cụ và sự kiện lễ hội.',
+      // 用途：双六规则弹窗段落小标题：欢快道具（宽 260px，15px 字）｜上限：全角 17／半角 31
+      itemsTitle: 'Đạo cụ vui nhộn',
+      // 用途：双六规则弹窗正文：欢快道具说明（宽 260px，13px 字）｜上限：每行全角 20／半角 36，最多 4 行
+      itemsBody: 'Trước khi đổ có thể dùng Đổ đôi, Chọn số, Đổi chỗ, Chuối, Tên lửa hoặc Khiên; đầy tay nhận thêm sẽ đổi thành lao tới.',
+      // 用途：双六规则弹窗段落小标题：拍肩借力与连锁（宽 260px，15px 字）｜上限：全角 17／半角 31
+      chainTitle: 'Vỗ vai lấy đà & Chuỗi hiệu ứng',
+      // 用途：双六规则弹窗正文：拍肩借力与连锁说明（宽 260px，13px 字）｜上限：每行全角 20／半角 36，最多 4 行
+      chainBody: 'Gặp bạn cùng ô có thể vỗ vai lấy đà vọt lên; đáp liên tiếp vào ô đặc biệt sẽ tạo chuỗi bứt phá rộn ràng.',
+    },
+    result: {
+      // 用途：双六终局排行各席位进度显示，{cur} 为最终格数，{goal} 为终点格数（宽 96px，13px 字）｜上限：全角 7／半角 13
+      progressUnit: 'Ô {cur}/{goal}',
+      // 用途：双六终局排行已冲线徽标（宽 88px，12px 字）｜上限：全角 7／半角 13
+      finishedTag: 'Đã về đích',
+    },
+    lines: {
+      tasks: {
+        female: {
+          // 用途：露斐双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Bàn cờ và thẻ đạo cụ mình xếp gọn rồi, chơi Sugoroku thôi!',
+          // 用途：露斐双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Ái chà, làn gió xuôi này tiết kiệm bao bước, vượt lịch rồi!',
+          // 用途：露斐双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Vận tay đẹp quá, mình được đổ thêm lượt, phải tính kỹ đây.',
+          // 用途：露斐双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Ôi, giẫm trúng chuối trượt lùi mất rồi! Phải xếp lại đường đi.',
+          // 用途：露斐双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Ô này đảo vị trí cả bàn lên luôn, không khí rộn ràng quá!',
+          // 用途：露斐双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Thẻ đạo cụ này mình giữ đến giờ mới dùng, thật đúng lúc.',
+          // 用途：露斐双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Dừng ô nghỉ trà thở chút, mình uống ngụm nước lượt sau đi tiếp.',
+          // 用途：露斐双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Mình cán đích đầu tiên rồi, chuyến đi sắp xếp quá chuẩn!',
+        },
+        male: {
+          // 用途：维诺双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Các ô đường và đạo cụ tôi đã kiểm đủ. Ta bắt đầu theo lượt.',
+          // 用途：维诺双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Đợt xuôi gió này rất đáng kể, lịch trình tôi vượt dự kiến.',
+          // 用途：维诺双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Nút rất tốt. Tôi được thêm lượt đổ, vừa khớp kế hoạch.',
+          // 用途：维诺双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Tôi trượt chân lùi mấy bước, đoạn vừa rồi tôi tính sót rồi.',
+          // 用途：维诺双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Sự kiện đột xuất làm đảo đội hình, tôi cần rà lại thứ tự.',
+          // 用途：维诺双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Đạo cụ này tôi để dành đúng thời điểm. Mời xem hiệu quả.',
+          // 用途：维诺双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Vừa hay nghỉ trà một lượt, tôi tranh thủ tính nước đi sau.',
+          // 用途：维诺双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Tôi về đích trước tiên, nhịp độ ván Sugoroku này rất dễ chịu.',
+        },
+      },
+      estate: {
+        female: {
+          // 用途：瑟菈双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Trà bánh và xúc xắc đã sẵn sàng, mình chơi thật thoải mái nhé.',
+          // 用途：瑟菈双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Làn gió nhẹ đưa mình tiến xa hẳn, chặng này thật thong dong.',
+          // 用途：瑟菈双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Ôi, vận may chiều lòng mình quá, lại được đổ thêm lượt rồi.',
+          // 用途：瑟菈双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Ôi, mình trượt chân lùi vài ô mất rồi, thật là sơ suất quá.',
+          // 用途：瑟菈双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Sự kiện lần này bất ngờ thật, cả bàn đều rộn ràng hẳn lên.',
+          // 用途：瑟菈双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Thất lễ nhé mọi người, mình dùng trước món đạo cụ hay này.',
+          // 用途：瑟菈双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Vừa kịp nghỉ ở ô trà, mọi người cứ đi, mình uống tách trà đã.',
+          // 用途：瑟菈双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Cảm ơn mọi người đồng hành, về đích trước mình vui lắm.',
+        },
+        male: {
+          // 用途：斐洛双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Ồ, đông đủ cả bàn rồi! Chuyến Sugoroku này so vận may thôi!',
+          // 用途：斐洛双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Đẹp mắt! Mượn đà lao vọt đoạn dài, dẫn đầu thế này ngầu chứ?',
+          // 用途：斐洛双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Khà, vận đỏ cản không nổi, xem mình đổ tiếp phát nữa nào!',
+          // 用途：斐洛双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Chậc, ai quăng chuối làm mình trượt lùi! Lượt sau đuổi lại ngay!',
+          // 用途：斐洛双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Haha, cú sự kiện này lật tung bàn cờ, thế mới đã chứ!',
+          // 用途：斐洛双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Nhìn kỹ nhé, mình tung món bảo bối này đổi nhịp ván đấu đây!',
+          // 用途：斐洛双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Thôi được, mình ngồi uống tách trà nghỉ chân, cứ chạy trước đi!',
+          // 用途：斐洛双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Haha, hạng nhất của mình! Hôm sau tụ tập chơi Sugoroku tiếp!',
+        },
+      },
+      livestock: {
+        female: {
+          // 用途：米绒双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Cừu con cũng xếp hàng cổ vũ mình đó, vào Sugoroku ngay thôi!',
+          // 用途：米绒双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Oa, xuôi gió vọt xa quá! Mình chạy nhanh hơn cả cừu con luôn!',
+          // 用途：米绒双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Hihi, hên quá chừng! Xem nè, mình lại được đổ xúc xắc tiếp!',
+          // 用途：米绒双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Á, mình giẫm vỏ chuối trượt ngã rồi! Sao bắt nạt thế cơ chứ!',
+          // 用途：米绒双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Oa, cơn gió lễ hội thổi mạnh quá, vị trí ai cũng chạy lung tung!',
+          // 用途：米绒双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Hihi, mình lén cất một thẻ hay lắm, giờ mang ra dùng nha!',
+          // 用途：米绒双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Đúng ô nghỉ trà, mình ăn bánh cùng cừu con nghỉ một lượt nhé.',
+          // 用途：米绒双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Hoan hô, mình về nhất rồi! Tối nay khao cừu con gấp đôi luôn!',
+        },
+        male: {
+          // 用途：塔珀双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Đừng vội, xếp cờ xong xuôi rồi mình thong thả dạo một vòng.',
+          // 用途：塔珀双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Khá đấy, nhờ làn gió tiến liền mấy bước, đỡ bao nhiêu sức.',
+          // 用途：塔珀双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Ồ, tiện tay đổ mà thuận thế, vậy mình đổ thêm lượt nữa.',
+          // 用途：塔珀双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Ồ, giẫm chuối trượt lùi vài bước à? Không sao, từ từ đuổi lên.',
+          // 用途：塔珀双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Haha, một trận náo nhiệt thổi tan đội hình, coi cũng vui mắt.',
+          // 用途：塔珀双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Mình cũng rút một thẻ đạo cụ góp vui, mọi người xem nhé.',
+          // 用途：塔珀双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Nghỉ chân ở ô trà, uống chén trà mát phơi nắng thật khoan khoái.',
+          // 用途：塔珀双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Haha, tà tà đi mà lại cán đích trước, hôm nay vui quá chừng.',
+        },
+      },
+      field: {
+        female: {
+          // 用途：莉芙双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Đi Sugoroku cũng như chăm mầm ruộng, vừa đi vừa ngắm cảnh nhé.',
+          // 用途：莉芙双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Kìa, nhờ gió xuôi mà tiến vọt cả đoạn, lớn nhanh thật đấy.',
+          // 用途：莉芙双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Lần này vận may tốt quá, mình lại được đổ thêm bước nữa.',
+          // 用途：莉芙双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Ôi, trượt chân lùi lại mất rồi, uổng đoạn đường vừa đi quá.',
+          // 用途：莉芙双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Bàn cờ đột nhiên đổi sắc, đường đi của ai cũng rộn ràng lên.',
+          // 用途：莉芙双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Mình mang thẻ đạo cụ cất sẵn ra dùng, mọi người chú ý nhé.',
+          // 用途：莉芙双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Dừng ô nghỉ trà thật tiện, mình ngắm thêm mấy bông hoa ven đường.',
+          // 用途：莉芙双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Mình suôn sẻ cán đích đầu tiên rồi, mùa này bội thu quá.',
+        },
+        male: {
+          // 用途：芮可双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Mỗi bước đi đều quý cả, đừng để phí hoài một nút nào nhé.',
+          // 用途：芮可双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Trúng mánh! Lời hẳn khúc đường lớn, cơn gió này quá hời!',
+          // 用途：芮可双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Tay đang thuận lại được đổ thêm, cơ hội này không thể bỏ lỡ.',
+          // 用途：芮可双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Chậc, mấy ô khó nhọc mới đi được lại trượt mất, thật phí công.',
+          // 用途：芮可双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Quậy một hồi đảo tung vị trí cả lên, mình phải giữ chặt phần lời.',
+          // 用途：芮可双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Đạo cụ quý phải dùng đúng chỗ, mình tung thẻ này ngay đây.',
+          // 用途：芮可双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Dừng nghỉ một lượt cũng đỡ tốn sức, lượt sau mình bù lại đường.',
+          // 用途：芮可双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Chắt chiu từng bước không phí, cuối cùng mình cán đích trước!',
+        },
+      },
+      mine: {
+        female: {
+          // 用途：诺珥双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: '...Mình sẵn sàng rồi. Bắt đầu Sugoroku thôi.',
+          // 用途：诺珥双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: '...Gió đẩy mình đi thật xa, nhẹ nhàng quá.',
+          // 用途：诺珥双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: '...Vận tay khá tốt. Mình được đổ thêm lượt.',
+          // 用途：诺珥双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: '...Giẫm trúng chuối trượt lùi rồi. Lần sau mình sẽ nhìn đường.',
+          // 用途：诺珥双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: '...Bàn cờ bỗng náo nhiệt hẳn, ai cũng đổi chỗ rồi.',
+          // 用途：诺珥双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: '...Thẻ đạo cụ này, mình dùng bây giờ.',
+          // 用途：诺珥双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: '...Nghỉ chút ở ô trà cũng thật yên tĩnh.',
+          // 用途：诺珥双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: '...Mình cán đích đầu tiên. Hôm nay chơi rất vui.',
+        },
+        male: {
+          // 用途：赛穆双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Lộ trình và luật đạo cụ tôi đã rà xong. Ta bắt đầu thôi.',
+          // 用途：赛穆双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Mượn đà tiến lên một quãng dài, cú tăng tốc rất vững vàng.',
+          // 用途：赛穆双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Nút rất tốt. Theo luật tôi tiếp tục lượt đổ kế tiếp.',
+          // 用途：赛穆双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Đường trơn khiến tôi lùi mấy bước, vừa nãy tôi thiếu quan sát.',
+          // 用途：赛穆双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Kích hoạt sự kiện toàn bàn, để tôi xác nhận lại từng vị trí.',
+          // 用途：赛穆双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Đúng thời cơ, tôi kích hoạt đạo cụ trong tay để đẩy thế trận.',
+          // 用途：赛穆双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Theo luật dừng một lượt ở ô nghỉ trà, nhấp ngụm trà nóng vậy.',
+          // 用途：赛穆双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Tôi hoàn thành chặng đua êm đẹp và về nhất, rất sảng khoái.',
+        },
+      },
+      fish: {
+        female: {
+          // 用途：缇澜双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Này, thi xem ai cán đích Sugoroku trước! Không nhường đâu!',
+          // 用途：缇澜双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Haha, mượn gió xuôi lao một mạch! Tốc độ này mới đã chứ!',
+          // 用途：缇澜双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Đẹp quá! Tay đang đỏ, xem mình đổ liên hoàn bỏ xa mấy cậu!',
+          // 用途：缇澜双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Hừ, ai vứt vỏ chuối dưới chân mình! Mình đuổi lại ngay đây!',
+          // 用途：缇澜双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Haha, cả bàn xáo trộn hết rồi! Càng loạn mình chạy càng sung!',
+          // 用途：缇澜双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Đỡ chiêu đi! Mình tung quân át chủ bài này vọt lên dẫn đầu!',
+          // 用途：缇澜双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Thôi được, mình uống trà dừng một lượt, mấy cậu chạy nhanh lên!',
+          // 用途：缇澜双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Nhất bảng về tay mình! Chưa phục thì đua tiếp ván nữa đi!',
+        },
+        male: {
+          // 用途：泊恩双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Vào ván Sugoroku nào! Lát nữa trượt vỏ chuối cấm cáu đấy nhé!',
+          // 用途：泊恩双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Ồ, gió xuôi đẩy mình lao thẳng lên, đi nhờ chuyến này quá lời!',
+          // 用途：泊恩双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Chà, tay mình đang nóng ran, vậy mình đổ thêm phát nữa nhé!',
+          // 用途：泊恩双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Ối giời, trượt chân tụt cả đoạn, suýt nữa thì vồ ếch rồi!',
+          // 用途：泊恩双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Ái chà, gió thổi đổi chỗ cả bàn, náo nhiệt hơn cả sóng biển!',
+          // 用途：泊恩双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Đùa chút thôi, mình cũng rút món đạo cụ góp vui cho cả bàn.',
+          // 用途：泊恩双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Ngồi uống trà lười biếng chút, cứ chạy trước, lát mình đuổi!',
+          // 用途：泊恩双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Haha, mình cán đích trước rồi, hôm sau mời cả bàn hải sản!',
+        },
+      },
+      processing: {
+        female: {
+          // 用途：芮塔双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Đừng lề mề, xúc xắc và đạo cụ đủ cả, vào ván cho gọn nào!',
+          // 用途：芮塔双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Ổn áp! Cú tăng tốc quá gọn, rút gọn hơn nửa đoạn đường!',
+          // 用途：芮塔双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Tay đang vào guồng, nhân đà nóng mình đổ thêm không nương tay!',
+          // 用途：芮塔双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Chậc, vừa chạy êm đã trượt lùi, món nợ này mình nhớ kỹ đấy!',
+          // 用途：芮塔双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Ghê thật, một ô lật ngược thế trận cả bàn, thú vị ra phết!',
+          // 用途：芮塔双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Thép tốt dùng đúng lưỡi dao, thẻ đạo cụ này ra đúng lúc lắm!',
+          // 用途：芮塔双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Được thôi, nghỉ một lượt dưỡng sức, lượt sau mình vượt lại ngay!',
+          // 用途：芮塔双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Cán đích gọn gàng! Hạng nhất rồi, ván sau chiến tiếp nào!',
+        },
+        male: {
+          // 用途：柯斐双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Đi Sugoroku như làm mộc, không vội được, cứ từng bước chắc tay.',
+          // 用途：柯斐双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Gió xuôi đẩy lên một đoạn dài, bước nối này thật êm tay.',
+          // 用途：柯斐双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Ừm, vận tốt lại được đổ thêm, tôi tính kỹ nước kế tiếp đã.',
+          // 用途：柯斐双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Tôi trượt chân lùi mấy bước. Không sao, cứ vững vàng đuổi lại.',
+          // 用途：柯斐双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Bàn cờ thoáng chốc đổi khác hẳn, sự kiện này thật bất ngờ.',
+          // 用途：柯斐双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Tôi mang thẻ đạo cụ này ra dùng để tạo chút điểm tựa vững.',
+          // 用途：柯斐双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Dừng ô nghỉ uống tách trà nóng thật hợp, nghỉ khỏe rồi đi tiếp.',
+          // 用途：柯斐双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Từng bước vững chãi tới đích, đoạt hạng nhất tôi mừng lắm.',
+        },
+      },
+      refining: {
+        female: {
+          // 用途：塞菈双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Bàn cờ và xúc xắc tôi đã lau bóng. Mời vào ván thật gọn gàng.',
+          // 用途：塞菈双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Mượn gió lướt qua liền mấy ô, đoạn đường này thật tinh tươm.',
+          // 用途：塞菈双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Vận tay ổn đấy, tôi có thêm lượt đổ để kéo giãn khoảng cách.',
+          // 用途：塞菈双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Vứt vỏ chuối ra đường... làm tôi trượt lùi, thật khó chịu.',
+          // 用途：塞菈双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Vị trí cả bàn rối tung lên hết rồi, náo nhiệt quá mức thật.',
+          // 用途：塞菈双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Tôi dùng trước đạo cụ trong tay để dọn gọn đường phía trước.',
+          // 用途：塞菈双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Dừng ô nghỉ trà lau tay nhấp ngụm trà, tôi không vội một bước.',
+          // 用途：塞菈双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Về đích đầu tiên thật gọn ghẽ, kết quả ván này rất ổn.',
+        },
+        male: {
+          // 用途：诺铎双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Nhìn kỹ đi, hôm nay tôi cho cậu thấy bản lĩnh chơi Sugoroku!',
+          // 用途：诺铎双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Haha, nương cơn gió lớn vọt thẳng lên đầu! Nước này mới chất!',
+          // 用途：诺铎双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Lực tay căn vừa chuẩn, xem tôi đổ tiếp tiến thêm bước nữa!',
+          // 用途：诺铎双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Hừ, lại giẫm trúng chuối trượt lùi vài ô. Lần sau phải nhìn kỹ.',
+          // 用途：诺铎双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Trận gió này thổi cả nhóm nghiêng ngả, coi ra cũng sảng khoái!',
+          // 用途：诺铎双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Giữ đạo cụ tốt không dùng thì phí, xem tôi tung chiêu đây!',
+          // 用途：诺铎双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Lửa chín không vội được, uống trà nghỉ một lượt rồi tôi đuổi.',
+          // 用途：诺铎双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Haha, tay nghề thật đâu cũng thắng! Hạng nhất tôi nhận nhé!',
+        },
+      },
+      warehouse: {
+        female: {
+          // 用途：薇珀双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Cạch—số ô trên đường mình kiểm đủ cả rồi, vào ván ngay thôi!',
+          // 用途：薇珀双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Cạch—cú xuôi gió này lời đậm rồi, hiệu suất tăng gấp đôi!',
+          // 用途：薇珀双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Ồ, vận đỏ còn được đổ thêm? Lượt thưởng này mình nhận luôn!',
+          // 用途：薇珀双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Ái chà, ai vứt vỏ chuối giữa đường thế? Mình ghi sổ khoản này!',
+          // 用途：薇珀双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Ha, sự kiện lớn xáo trộn sổ sách cả bàn, càng chơi càng vui!',
+          // 用途：薇珀双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Đạo cụ ngon mình xếp theo thứ tự cả rồi, giờ phát huy tác dụng!',
+          // 用途：薇珀双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Nghỉ trà một lượt cũng chẳng sao, tiện đối chiếu khoảng cách.',
+          // 用途：薇珀双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Cạch—cán đích đầu tiên nhập sổ! Tối nay mình chắc ngôi nhất!',
+        },
+        male: {
+          // 用途：米昂双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'À... mình xếp gọn quân cờ và đạo cụ rồi, mong bạn nhẹ tay.',
+          // 用途：米昂双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Ơ, gió xuôi đẩy mình đi xa quá, mình hơi không theo kịp nhịp.',
+          // 用途：米昂双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'À, mình lại nhận được lượt đổ thêm rồi, thế mình đổ tiếp nhé.',
+          // 用途：米昂双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Ui, trượt chân lùi mấy bước liền... mình phải cẩn thận hơn mới được.',
+          // 用途：米昂双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Vị trí mọi người đổi hết trong chớp mắt, náo nhiệt quá nhỉ.',
+          // 用途：米昂双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Xin lỗi nhé, mình muốn dùng thẻ đạo cụ trong tay ở chỗ này.',
+          // 用途：米昂双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Vừa hay dừng ô nghỉ trà thở chút, mình uống nước nghĩ nước đi.',
+          // 用途：米昂双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Ơ, mình cán đích đầu tiên thật sao? Lòng bàn tay nóng ran.',
+        },
+      },
+      research: {
+        female: {
+          // 用途：芙缇双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Oa, các ô ngẫu nhiên và đạo cụ của Sugoroku thú vị quá! Chơi thôi!',
+          // 用途：芙缇双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Nhìn kìa, cú tăng tốc này lao xa quá! Hiệu ứng kỳ diệu thật!',
+          // 用途：芙缇双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Oa, mình lại kích hoạt đổ thêm rồi! Đường cong may mắn tăng vọt!',
+          // 用途：芙缇双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Ủa, giẫm chuối trượt xa thế sao? Phải ghi quãng trượt vào sổ!',
+          // 用途：芙缇双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Oa, sự kiện lễ hội xáo tung cả bàn rồi! Tiếp theo sẽ ra sao nhỉ?',
+          // 用途：芙缇双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Mình thử nghiệm thực chiến thẻ đạo cụ này đây, cả nhà xem nhé!',
+          // 用途：芙缇双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Dừng ô nghỉ trà tiện quá, mình tranh thủ ghi số liệu vừa rồi.',
+          // 用途：芙缇双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Tuyệt vời! Thí nghiệm Sugoroku thành công rực rỡ, mình về nhất!',
+        },
+        male: {
+          // 用途：伊珞双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Ừm, để tôi mượn ván Sugoroku kiểm chứng phân bố độ ngẫu nhiên cao.',
+          // 用途：伊珞双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Tiến liền từng ấy ô, giá trị kỳ vọng của bước này rất khả quan.',
+          // 用途：伊珞双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Kết quả rơi đúng vùng cao, tôi tiếp tục thực hiện lượt đổ thêm.',
+          // 用途：伊珞双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Lạ thật, xác suất trượt lùi vốn thấp vậy mà tôi lại dính trúng.',
+          // 用途：伊珞双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Khoan đã, thứ hạng toàn bàn bị đảo sạch, tôi cần tính lại cục diện.',
+          // 用途：伊珞双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Theo khoảng cách hiện tại, tung đạo cụ này lúc này là tối ưu.',
+          // 用途：伊珞双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Dừng một lượt cũng tốt, tôi nhân lúc nghỉ trà đếm số ô còn lại.',
+          // 用途：伊珞双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Hừm, xem ra dù độ ngẫu nhiên cao cỡ nào, suy luận vẫn hiệu quả.',
+        },
+      },
+      merchant: {
+        female: {
+          // 用途：赛琳双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Này, chơi Sugoroku phải thoáng và đã tay! Đổ xúc xắc lên đường thôi!',
+          // 用途：赛琳双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Ồ, nương gió xuôi vọt cả khúc dài, nước này quá lời luôn!',
+          // 用途：赛琳双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Haha, vận đỏ gõ cửa lại được đổ tiếp, làm thêm phát nữa nào!',
+          // 用途：赛琳双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Ồ, ai bày bẫy chuối giữa đường thế? Suýt chút làm mình vấp ngã!',
+          // 用途：赛琳双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Haha, đợt sự kiện xoay mòng mòng cả bàn, đông vui hơn phiên chợ!',
+          // 用途：赛琳双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Hàng tốt phải tung sớm, cả bàn ngắm thử món đạo cụ của mình nhé!',
+          // 用途：赛琳双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Dừng uống chén trà chẳng mất gì, lát nữa mình vẫn giật hạng nhất!',
+          // 用途：赛琳双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Haha, mình cán đích đầu tiên cực đã! Hôm nay chơi thật sảng khoái!',
+        },
+        male: {
+          // 用途：洛缇双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Hôm nay cất cân nhỏ đi, ta dùng xúc xắc Sugoroku so vận may nhé.',
+          // 用途：洛缇双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Khéo gặp gió xuôi tiến vọt đoạn dài, nói thật bước này quá lời.',
+          // 用途：洛缇双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Chà, tay đang trơn lại được đổ thêm, tôi xin phép tiếp tục.',
+          // 用途：洛缇双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Chà, giẫm trúng chuối trượt lùi vài ô, đúng là khó phòng thật.',
+          // 用途：洛缇双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Một cơn gió lớn đổi vị trí cả bàn, cứ coi như khai trương lại.',
+          // 用途：洛缇双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Trong tay áo tôi cũng giấu món đạo cụ hay, mời cả nhà thưởng lãm.',
+          // 用途：洛缇双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Không vội, tôi thong thả nhâm nhi chén trà đã, mọi người cứ tự nhiên.',
+          // 用途：洛缇双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Bình tĩnh cán đích đầu tiên, hôm sau mời cả nhà uống trà ôn chuyện.',
+        },
+      },
+      orders: {
+        female: {
+          // 用途：茜梨双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Hứ, mình chẳng thèm chơi đâu, tiện đường nên chơi cùng một ván thôi!',
+          // 用途：茜梨双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Hứ, gió đẩy lên trước thôi mà! Mình đâu có đắc ý thầm đâu!',
+          // 用途：茜梨双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Lại được đổ thêm lượt, tay của tiểu thư đây vốn đỏ sẵn rồi!',
+          // 用途：茜梨双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Này! Ai ném vỏ chuối dưới chân mình? Cậu cố tình làm mình trượt hả!',
+          // 用途：茜梨双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Gì thế này, tự dưng xáo tung cả bàn! Đừng hòng bỏ xa mình!',
+          // 用途：茜梨双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Nhìn kỹ nhé, mình tung thẻ đạo cụ này đây, lát đừng kêu oan!',
+          // 用途：茜梨双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Hứ, mình chỉ muốn uống tách trà thôi, chẳng phải mệt đâu nhé!',
+          // 用途：茜梨双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Hạng nhất tất nhiên là của mình! Muốn gỡ lại cứ gọi lúc nào cũng được!',
+        },
+        male: {
+          // 用途：奥林双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Đã hẹn cùng bạn dạo chuyến Sugoroku, ta cứ thong thả đổ xúc xắc.',
+          // 用途：奥林双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Gió xuôi đưa tôi đi một đoạn, chặng này thật dễ chịu làm sao.',
+          // 用途：奥林双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Vận tay khá tốt, lại có thêm lượt đổ, tôi tiếp tục tiến lên.',
+          // 用途：奥林双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Tôi trượt chân lùi mấy bước. Không sao, lát nữa lại từ từ đuổi kịp.',
+          // 用途：奥林双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Sự kiện bất ngờ khiến cả bàn rộn ràng, đúng là niềm vui khó đoán.',
+          // 用途：奥林双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Tôi dùng thẻ đạo cụ trong tay, mong giữ được nhịp đi ổn định.',
+          // 用途：奥林双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Nghỉ một lượt ở ô trà cũng hay, vừa dịp trò chuyện cùng mọi người.',
+          // 用途：奥林双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Cùng mọi người vui vẻ hết ván còn hạnh phúc hơn về đích trước.',
+        },
+      },
+      construction: {
+        female: {
+          // 用途：妮娅双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Ánh sao dẫn ta bước vào bí cảnh Sugoroku! Kết giới phiêu lưu, mở!',
+          // 用途：妮娅双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Khởi động Tinh Quỹ Tật Phong! Xem ta vượt cầu vồng sao một hơi!',
+          // 用途：妮娅双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Ánh sao lại bừng sáng! Ta kích hoạt bí thuật đổ xúc xắc lần hai!',
+          // 用途：妮娅双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Oa! Ta dính bẫy chuối trượt ngã rồi, quên niệm chú chống trơn!',
+          // 用途：妮娅双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Gió sao hỗn mang quét khắp bàn! Bánh răng vận mệnh chuyển xoay!',
+          // 用途：妮娅双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Thẻ đạo cụ ma đạo đang ngủ say, hãy đáp lời ta mà hiển linh!',
+          // 用途：妮娅双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Ma đạo sĩ cũng cần nạp ma lực... Ta uống ngụm trà ngọt nghỉ một lượt.',
+          // 用途：妮娅双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Quán quân thuộc Ma đạo sĩ Tinh tú! ...Không đỏ mặt sau bản vẽ đâu!',
+        },
+        male: {
+          // 用途：赫曼双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Tôi đặt chú thỏ ở góc bàn xem rồi, mình bắt đầu Sugoroku nhé.',
+          // 用途：赫曼双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Oa, nương gió cầu vồng bay xa quá, y như dải ruy băng hồng vậy!',
+          // 用途：赫曼双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Ôi, tôi nhẹ tay đổ mà lại được đổ thêm, bất ngờ quá chừng!',
+          // 用途：赫曼双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Ừm, bàn chân to của tôi trượt lùi rồi, chú thỏ cũng lo thay tôi.',
+          // 用途：赫曼双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Gió lớn thổi mọi người đi khắp nơi, vui như hội vườn trang trại.',
+          // 用途：赫曼双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Tôi cũng cẩn thận lật một thẻ đạo cụ, mong sẽ giúp được chút ít.',
+          // 用途：赫曼双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Dừng ô nghỉ trà đúng lúc quá, tôi uống trà hoa cùng chú thỏ một lượt.',
+          // 用途：赫曼双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Tôi lại cán đích đầu tiên sao... mừng đến rưng rưng nước mắt.',
+        },
+      },
+      commerce: {
+        female: {
+          // 用途：蜜可双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Keng keng—mình không phải trẻ con! Giám đốc cũng chơi Sugoroku!',
+          // 用途：蜜可双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Tiến lên nào! Đà gió tăng vọt này đã hơn cả doanh số kịch trần!',
+          // 用途：蜜可双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Oa, lại được đổ thêm lượt! Hôm nay vận may Giám đốc bùng nổ!',
+          // 用途：蜜可双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Tức phồng má! Ai dám ném chuối vào Giám đốc, cấm bắt nạt nhé!',
+          // 用途：蜜可双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Oa, cả bàn xáo trộn hết rồi! Thị trường biến động kịch tính ghê!',
+          // 用途：蜜可双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Keng keng! Thẻ đạo cụ chủ lực của Giám đốc chính thức xuất trận!',
+          // 用途：蜜可双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Dừng ô nghỉ uống ly sữa ngọt đã, lượt sau mình vẫn lao lên nhất!',
+          // 用途：蜜可双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Giám đốc nhẹ nhàng cán đích nhất! Rung chuông ăn mừng đi nào!',
+        },
+        male: {
+          // 用途：克洛双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Đồng hồ đã đặt lại. Hãy đánh giá độ biến động ván Sugoroku này.',
+          // 用途：克洛双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Tôi đẩy gọng kính—biên độ lời bước từ cơn gió này rất đáng kể.',
+          // 用途：克洛双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Kích hoạt đổ thêm lượt, xác suất thắng lượt này đang nghiêng về tôi.',
+          // 用途：克洛双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Trượt chân mất vài ô tiến độ... Tôi đã đánh giá thấp rủi ro đường đua.',
+          // 用途：克洛双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Sự kiện đột xuất đặt lại phân bổ toàn bàn, cần định giá lại ngay.',
+          // 用途：克洛双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Triển khai chính xác đạo cụ này là quyết định tối ưu lợi nhuận.',
+          // 用途：克洛双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Dừng một lượt xem như nghỉ ngơi, tiện tôi đo lợi thế những người khác.',
+          // 用途：克洛双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Cán đích đầu tiên. Tôi khẽ đẩy kính; suy luận quả không sai.',
+        },
+      },
+      robot: {
+        female: {
+          // 用途：穗序双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Robot Tuệ Tự vào vị trí. Đã nạp giao thức đua Sugoroku.',
+          // 用途：穗序双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Phát hiện hiệu ứng tăng tốc. Tiến độ dịch chuyển tăng mạnh.',
+          // 用途：穗序双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Xác thực thưởng xúc xắc đạt. Đã mở quyền đổ thêm lượt.',
+          // 用途：穗序双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Cảnh báo: kích hoạt trượt lùi. Tọa độ đã dịch chuyển về sau.',
+          // 用途：穗序双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Phát hiện sự kiện ngẫu nhiên toàn bàn. Đã đồng bộ lại tọa độ.',
+          // 用途：穗序双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Đã phát lệnh thẻ đạo cụ. Hiệu ứng mục tiêu đang thực thi.',
+          // 用途：穗序双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Đã vào ô nghỉ trà. Lệnh di chuyển lượt tiếp theo tạm dừng.',
+          // 用途：穗序双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Đua kết thúc, Tuệ Tự về nhất. Mô-đun cảm xúc ghi: vui vẻ.',
+        },
+        male: {
+          // 用途：衡尺双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Robot Cân Thước trực tuyến. Đã kiểm ô đường Sugoroku, sẵn sàng.',
+          // 用途：衡尺双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Đã nối kênh tăng tốc dịch chuyển. Kiểm định bước tăng đạt.',
+          // 用途：衡尺双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Phát hiện thưởng xúc xắc cao. Lệnh đổ thêm đã xếp hàng đợi.',
+          // 用途：衡尺双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Đã ghi sự kiện trượt lùi. Tham số né chướng ngại sắp hiệu chỉnh.',
+          // 用途：衡尺双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Xác nhận biến động sự kiện. Ma trận vị trí toàn đội đã cập nhật.',
+          // 用途：衡尺双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Đã gọi đạo cụ trong kho. Mô-đun hỗ trợ chiến thuật khởi chạy.',
+          // 用途：衡尺双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Đã tới ô nghỉ trà. Máy thực thi chế độ chờ trong một lượt.',
+          // 用途：衡尺双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Hoàn tất toàn chặng, Cân Thước hạng nhất. Chẩn đoán... vui.',
+        },
       },
     },
   },

@@ -10,10 +10,16 @@ import {
 } from '../gl-ui/index.ts';
 import {
   LudoMatch,
+  SugorokuMatch,
   boardGameActiveMatch,
   createLudoMatch,
+  createSugorokuMatch,
   getActiveLudoCharacters,
+  isSugorokuItemUsable,
   seatColorIndexFor,
+  sugorokuGoalIndex,
+  type BoardGameId,
+  type BoardGameMatchSnapshot,
   type LudoCharacterProfile,
   type LudoColor,
   type LudoColorIndex,
@@ -26,11 +32,27 @@ import {
   type LudoSeatState,
   type LudoSpeechEvent,
   type LudoTakeoffRule,
+  type SugorokuCourseLength,
+  type SugorokuEvent,
+  type SugorokuFinishRule,
+  type SugorokuItemId,
+  type SugorokuMatchSnapshot,
+  type SugorokuRankingEntry,
+  type SugorokuSeatState,
+  type SugorokuSpeechEvent,
 } from '../game/boardgame/index.ts';
+import { sanitizeManorAppearance } from '../game/manor-profile.ts';
 import { onLocaleChange, t } from '../i18n/index.ts';
-import { graphicsProfile, mahjongPulseSlot, onGraphicsChange } from '../platform/graphics.ts';
+import { graphicsProfile, onGraphicsChange } from '../platform/graphics.ts';
 import type { BoardGameSfxKind } from '../platform/farm-audio.ts';
+import type { ManorOwner3DAppearance } from '../harbor/figures/manor-owner/index.ts';
+import { preloadImage } from '../harbor/asset-texture.ts';
+import { IdlePulse } from '../harbor/idle-pulse.ts';
 import { LudoBoard3DScene, type LudoBoard3DAnchor } from '../harbor/ludo-board-3d.ts';
+import {
+  SugorokuBoard3DScene,
+  type SugorokuActiveCalloutAnchor,
+} from '../harbor/sugoroku-board-3d.ts';
 import type { SharedThreeHost } from '../harbor/shared-renderer.ts';
 import {
   createMatchActionQueue,
@@ -64,6 +86,16 @@ import {
   type ScrollContainerHandle,
   type TextureButtonKind,
 } from './entertainment-ui.ts';
+import {
+  buildLobbyHeader,
+  buildLobbyOption,
+  computeEntertainmentLobbyLayout,
+  createLobbyButton,
+  lobbyOptionBlockWidth,
+  lobbyOptionButtonWidth,
+  settleLobbyScroll,
+  type LobbyOptionChoice,
+} from './entertainment-lobby.ts';
 import {
   buildEntertainmentResultStage,
   type EntertainmentResultRankEntry,
@@ -168,7 +200,73 @@ type OverlayState =
   | { kind: 'quitConfirm' }
   | { kind: 'finalResult' };
 
-type AnimPhase = 'idle' | 'dice_rolling' | 'piece_moving';
+type AnimPhase = 'idle' | 'dice_rolling' | 'piece_moving' | 'sugoroku_dice' | 'sugoroku_steps';
+
+type SugorokuItemSubPicker =
+  | null
+  | { kind: 'dice'; itemIndex: number }
+  | { kind: 'target'; itemIndex: number; itemId: 'swapPlace' | 'bananaTrap' };
+
+type SugorokuCalloutTone = 'good' | 'bad' | 'neutral';
+
+const SUGOROKU_CALLOUT_SFX: Record<SugorokuCalloutTone, BoardGameSfxKind> = {
+  good: 'sugorokuCalloutGood',
+  bad: 'sugorokuCalloutBad',
+  neutral: 'sugorokuCalloutNeutral',
+};
+
+type SugorokuItemVisual = {
+  readonly accent: number;
+  readonly bg: number;
+  readonly iconKey: string;
+  readonly shortKey: string;
+  readonly nameKey: string;
+};
+
+const SUGOROKU_ITEM_VISUALS: Record<SugorokuItemId, SugorokuItemVisual> = {
+  doubleDice: {
+    accent: 0xffd24c,
+    bg: 0x3b2a14,
+    iconKey: 'boardgame-item-double-dice',
+    shortKey: 'boardgame.sugoroku.items.doubleDiceShort',
+    nameKey: 'boardgame.sugoroku.items.doubleDice',
+  },
+  remoteDice: {
+    accent: 0x5ed7f2,
+    bg: 0x162f3b,
+    iconKey: 'boardgame-item-remote-dice',
+    shortKey: 'boardgame.sugoroku.items.remoteDiceShort',
+    nameKey: 'boardgame.sugoroku.items.remoteDice',
+  },
+  swapPlace: {
+    accent: 0xd388ff,
+    bg: 0x2f1c3d,
+    iconKey: 'boardgame-item-swap-place',
+    shortKey: 'boardgame.sugoroku.items.swapPlaceShort',
+    nameKey: 'boardgame.sugoroku.items.swapPlace',
+  },
+  bananaTrap: {
+    accent: 0xffe45e,
+    bg: 0x3b3314,
+    iconKey: 'boardgame-item-banana-trap',
+    shortKey: 'boardgame.sugoroku.items.bananaTrapShort',
+    nameKey: 'boardgame.sugoroku.items.bananaTrap',
+  },
+  rocketDash: {
+    accent: 0xff7b5c,
+    bg: 0x3d1e18,
+    iconKey: 'boardgame-item-rocket-dash',
+    shortKey: 'boardgame.sugoroku.items.rocketDashShort',
+    nameKey: 'boardgame.sugoroku.items.rocketDash',
+  },
+  luckyShield: {
+    accent: 0x5ae0b2,
+    bg: 0x16382d,
+    iconKey: 'boardgame-item-lucky-shield',
+    shortKey: 'boardgame.sugoroku.items.luckyShieldShort',
+    nameKey: 'boardgame.sugoroku.items.luckyShield',
+  },
+};
 
 type SpeechBubbleState = {
   seat: number;
@@ -229,8 +327,30 @@ export function mountBoardGameClub(
     inset: { ...opts.initialViewport.inset },
   };
 
-  const table3d: LudoBoard3DScene | null =
-    opts.host && opts.uiCanvas ? new LudoBoard3DScene(opts.host, opts.uiCanvas) : null;
+  // Each board is built when its first match opens and kept until the club closes.
+  let table3d: LudoBoard3DScene | null = null;
+  let sugoroku3d: SugorokuBoard3DScene | null = null;
+
+  function ensureTable3d(): LudoBoard3DScene | null {
+    if (!table3d && opts.host && opts.uiCanvas) {
+      table3d = new LudoBoard3DScene(opts.host, opts.uiCanvas);
+      table3d.setVisible(false);
+    }
+    return table3d;
+  }
+
+  // An existing board follows a changed course through setState.
+  function ensureSugoroku3d(courseLength: SugorokuCourseLength): SugorokuBoard3DScene | null {
+    if (!sugoroku3d && opts.host && opts.uiCanvas) {
+      sugoroku3d = new SugorokuBoard3DScene(opts.host, opts.uiCanvas, courseLength);
+      sugoroku3d.setVisible(false);
+    }
+    return sugoroku3d;
+  }
+
+  function resolvePlayerAppearance(world: any): ManorOwner3DAppearance {
+    return sanitizeManorAppearance(world?.manorProfile?.appearance);
+  }
 
   // Root layer stack
   const root = new Container();
@@ -309,9 +429,6 @@ export function mountBoardGameClub(
       ctx.fill();
     });
   }
-
-  // Outer padding makePanelTex leaves around a panel by default.
-  const PANEL_PAD = 10;
 
   // Deep recessed groove slot (#1a130e -> #231a13 + top 2px inner shadow + 1px bronze border)
   function makeRecessedSlotTex(bucket: Texture[], w: number, h: number, r: number): Texture {
@@ -437,17 +554,18 @@ export function mountBoardGameClub(
     },
   });
 
-  function prewarmMatchPortraits(activeMatch: LudoMatch | null): void {
+  function prewarmMatchPortraits(
+    seats: readonly { isHuman: boolean; profile?: LudoCharacterProfile }[] | null,
+  ): void {
     playerPortraits.clearFailed();
     playerPortraits.avatarTexture('smile');
     playerPortraits.avatarTexture('happy');
     playerPortraits.avatarTexture('sad');
     playerPortraits.fullTexture('happy');
-    if (!activeMatch) return;
-    const snap = activeMatch.getSnapshot();
+    if (!seats) return;
     const opponents: Array<{ role: string; gender: string }> = [];
-    for (let i = 0; i < snap.seats.length; i++) {
-      const seat = snap.seats[i];
+    for (let i = 0; i < seats.length; i++) {
+      const seat = seats[i];
       if (!seat.isHuman && seat.profile) {
         opponents.push({ role: seat.profile.role, gender: seat.profile.gender });
       }
@@ -464,12 +582,16 @@ export function mountBoardGameClub(
   let lastPlayerOwnerName = playerPortraits.ownerName(initialWorld);
 
   let roster: LudoCharacterProfile[] = getActiveLudoCharacters(initialWorld);
+  let selectedGame: BoardGameId = 'ludo';
   let playerCount: LudoPlayerCount = 4;
   let takeoffRule: LudoTakeoffRule = 'fiveOrSix';
+  let sugorokuCourse: SugorokuCourseLength = 'standard';
+  let sugorokuFinishRule: SugorokuFinishRule = 'overshoot';
   let selectedOpponents: LudoCharacterProfile[] = pickRandomDistinct(roster, 3);
 
   let screen: 'lobby' | 'table' = 'lobby';
   let match: LudoMatch | null = null;
+  let sugorokuMatch: SugorokuMatch | null = null;
   let overlay: OverlayState = null;
   let pendingMatchAction = false;
 
@@ -480,13 +602,41 @@ export function mountBoardGameClub(
   let animFallbackEndAt = 0;
   let pendingPostDiceEvent: LudoEvent | null = null;
   let pendingPostMoveEvent: LudoEvent | null = null;
+  let pendingSugorokuEvent: SugorokuEvent | null = null;
+  let pendingSugorokuBeforeSnap: SugorokuMatchSnapshot | null = null;
+  let pendingSugorokuAfterSnap: SugorokuMatchSnapshot | null = null;
+  let pendingSugorokuAutoRollAfter = false;
+  let sugorokuItemSubPicker: SugorokuItemSubPicker = null;
+  let lastSugorokuCalloutSfxKey: string | null = null;
   let hoveredPieceId: number | null = null;
   let nextStepAt = 0;
+
+  function currentActiveGame(): BoardGameId {
+    if (sugorokuMatch) return 'sugoroku';
+    if (match) return 'ludo';
+    return selectedGame;
+  }
+
+  function hasActiveMatch(): boolean {
+    return match !== null || sugorokuMatch !== null;
+  }
+
+  function isMatchEnded(): boolean {
+    if (sugorokuMatch) return sugorokuMatch.getSnapshot().phase === 'match_end';
+    if (match) return match.getSnapshot().phase === 'match_end';
+    return false;
+  }
 
   // Presentation & stage animation state
   type PendingGreetState = {
     seat: number;
     event: LudoSpeechEvent;
+    expression: LudoExpression;
+  };
+
+  type PendingSugorokuGreetState = {
+    seat: number;
+    event: SugorokuSpeechEvent;
     expression: LudoExpression;
   };
 
@@ -521,6 +671,7 @@ export function mountBoardGameClub(
 
   let openingAnim: OpeningAnimState | null = null;
   let pendingGreet: PendingGreetState | null = null;
+  let pendingSugorokuGreet: PendingSugorokuGreetState | null = null;
   let victoryCue: VictoryCueState | null = null;
   let finalResultHandle: OverlayHandle | null = null;
   let finalResultAnimStartAt = 0;
@@ -535,7 +686,7 @@ export function mountBoardGameClub(
   // Pulse animation nodes (active seat golden breathing ring + clickable dice pad aura)
   let pulseNodes: Graphics[] = [];
   let pulseFps = graphicsProfile().mahjongPulseFps;
-  let lastPulseSlot = -1;
+  const pulse = new IdlePulse();
   let pulseAlpha = 1;
   // Time spent under a dialog is left out of the pulse clock, so it resumes at the phase it held.
   let pulsePausedMs = 0;
@@ -549,7 +700,7 @@ export function mountBoardGameClub(
   let rulesScrollY = 0;
 
   // Serialized save/action transaction queue
-  const matchQueue = createMatchActionQueue<LudoMatchSnapshot>({
+  const matchQueue = createMatchActionQueue<BoardGameMatchSnapshot>({
     isDisposed: () => disposed,
     save: opts.dispatchAction
       ? (snapshot) => opts.dispatchAction!('saveBoardGameMatch', snapshot)
@@ -557,12 +708,20 @@ export function mountBoardGameClub(
   });
   let lastFlushedSeq: number | null = null;
 
-  function queueSave(snapshot: LudoMatchSnapshot, allowAfterDispose = false): void {
+  function queueSave(snapshot: BoardGameMatchSnapshot, allowAfterDispose = false): void {
     if (matchQueue.queueSave(snapshot, allowAfterDispose)) lastFlushedSeq = snapshot.eventSeq;
   }
 
   function flushBeforeExit(): void {
-    if (screen !== 'table' || !match || pendingMatchAction) return;
+    if (screen !== 'table' || pendingMatchAction) return;
+    if (sugorokuMatch) {
+      const snap = sugorokuMatch.getSnapshot();
+      if (snap.phase === 'match_end') return;
+      if (lastFlushedSeq === snap.eventSeq) return;
+      queueSave(snap, true);
+      return;
+    }
+    if (!match) return;
     const snap = match.getSnapshot();
     if (snap.phase === 'match_end') return;
     if (lastFlushedSeq === snap.eventSeq) return;
@@ -628,24 +787,26 @@ export function mountBoardGameClub(
   }
 
   function syncTable3dViewport(): void {
-    if (!table3d) return;
+    const active3d = sugorokuMatch ? sugoroku3d : table3d;
+    if (!active3d) return;
     const { W, H, inset, usableW, isLandscape, sc } = computeLayoutMetrics();
     const avSize = computeTableAvatarSize(W, H, usableW, isLandscape, sc);
+    const isSugoroku = sugorokuMatch !== null;
     if (isLandscape) {
       const shortL = H < 460;
       const sidePad = shortL ? Math.max(96, avSize + 32) : clamp(Math.max(sc(132), avSize + 44), 110, 156);
-      table3d.resize({
+      active3d.resize({
         width: W,
         height: H,
         topReserved: inset.top + 44,
-        bottomReserved: inset.bottom + 14,
+        bottomReserved: inset.bottom + (isSugoroku ? (shortL ? 18 : 22) : 14),
         leftInset: inset.left + sidePad,
         rightInset: inset.right + sidePad,
       });
     } else {
       const topReserved = inset.top + 42 + avSize + 30;
       const bottomReserved = inset.bottom + Math.max(106, avSize + 54);
-      table3d.resize({
+      active3d.resize({
         width: W,
         height: H,
         topReserved,
@@ -673,7 +834,9 @@ export function mountBoardGameClub(
     return selectedOpponents.slice(0, needed);
   }
 
-  function seatDisplayName(seat: LudoSeatState | LudoRankingEntry): string {
+  function seatDisplayName(
+    seat: LudoSeatState | LudoRankingEntry | SugorokuSeatState | SugorokuRankingEntry,
+  ): string {
     if (seat.isHuman) return playerPortraits.displayName();
     if (seat.profile) return characterName(seat.profile.role, seat.profile.gender);
     return t(teamStyleByColor(seat.color).labelKey);
@@ -681,6 +844,10 @@ export function mountBoardGameClub(
 
   function speechTextFor(profile: LudoCharacterProfile, event: LudoSpeechEvent): string {
     return t(`boardgame.lines.${profile.role}.${profile.gender}.${event}`);
+  }
+
+  function sugorokuSpeechTextFor(profile: LudoCharacterProfile, event: SugorokuSpeechEvent): string {
+    return t(`boardgame.sugoroku.lines.${profile.role}.${profile.gender}.${event}`);
   }
 
   // ── Speech bubble helpers ────────────────────────────────────────────────
@@ -740,9 +907,13 @@ export function mountBoardGameClub(
     durationMs = 2600,
     preserveOthers = false,
   ): void {
-    if (!match || !text) return;
-    const seat = match.getSnapshot().seats[seatIdx];
-    if (!seat) return;
+    if (!text) return;
+    const seats = sugorokuMatch
+      ? sugorokuMatch.getSnapshot().seats
+      : match
+        ? match.getSnapshot().seats
+        : null;
+    if (!seats || !seats[seatIdx]) return;
 
     if (!preserveOthers) {
       clearSpeech();
@@ -773,6 +944,22 @@ export function mountBoardGameClub(
     triggerSpeechText(seatIdx, text, expr, now, 2600, preserveOthers);
   }
 
+  function triggerSugorokuSpeech(
+    seatIdx: number,
+    event: SugorokuSpeechEvent,
+    expr: LudoExpression,
+    now: number,
+    preserveOthers = false,
+  ): void {
+    if (!sugorokuMatch) return;
+    const seat = sugorokuMatch.getSnapshot().seats[seatIdx];
+    if (!seat || seat.isHuman || !seat.profile) return;
+    const text = sugorokuSpeechTextFor(seat.profile, event);
+    if (!text) return;
+
+    triggerSpeechText(seatIdx, text, expr, now, 2600, preserveOthers);
+  }
+
   // ── 3D board state synchronization ───────────────────────────────────────
 
   function syncTable3dState(): void {
@@ -792,6 +979,32 @@ export function mountBoardGameClub(
     const shownMoves: readonly LudoMovePreview[] = humanChoosing ? snap.legalMoves : [];
     const hovered = humanChoosing ? hoveredPieceId : null;
     table3d.setState(snap, shownMoves, hovered, snap.turnSeat);
+  }
+
+  function canHumanRollSugoroku(snap: SugorokuMatchSnapshot): boolean {
+    const seat0 = snap.seats[0];
+    return (
+      snap.phase === 'awaiting_roll' &&
+      snap.turnSeat === 0 &&
+      Boolean(seat0?.isHuman) &&
+      seat0.skipTurns === 0 &&
+      !autoPlay &&
+      animPhase === 'idle' &&
+      openingAnim === null &&
+      victoryCue === null &&
+      !pendingMatchAction
+    );
+  }
+
+  function syncSugoroku3dState(): void {
+    if (!sugoroku3d) return;
+    const appearance = resolvePlayerAppearance(opts.getWorld());
+    if (screen !== 'table' || !sugorokuMatch) {
+      sugoroku3d.setState(null, appearance, 0, false);
+      return;
+    }
+    const snap = sugorokuMatch.getSnapshot();
+    sugoroku3d.setState(snap, appearance, snap.turnSeat, canHumanRollSugoroku(snap));
   }
 
   // ── Persistent Table Controls (Toolbar & Speed/Auto-Play, never rebuilt per turn) ─
@@ -841,13 +1054,179 @@ export function mountBoardGameClub(
     disposeTextures: () => void;
   };
 
+  type PersistentSugorokuItemDock = {
+    root: Container;
+    update: (params: {
+      visible: boolean;
+      snap: SugorokuMatchSnapshot | null;
+      items: readonly SugorokuItemId[];
+      canUseAnyItem: boolean;
+      selectedIndex: number | null;
+      x: number;
+      y: number;
+      cardW: number;
+      cardH: number;
+      cardGap: number;
+      iconSize: number;
+      labelFontSize: number;
+    }) => void;
+    resetPointerState: () => void;
+    dispose: () => void;
+  };
+
+  type PersistentSugorokuSubPicker = {
+    root: Container;
+    update: (params: {
+      picker: SugorokuItemSubPicker;
+      snap: SugorokuMatchSnapshot | null;
+      goalIndex: number;
+      W: number;
+      inset: BoardGameClubViewport['inset'];
+      usableW: number;
+      isLandscape: boolean;
+      anchorBottomY: number;
+      minTopY: number;
+    }) => void;
+    dispose: () => void;
+  };
+
+  type PersistentSugorokuHeadCallout = {
+    root: Container;
+    sync: (params: {
+      visible: boolean;
+      key: string;
+      text: string;
+      anchor: SugorokuActiveCalloutAnchor;
+      H: number;
+      inset: BoardGameClubViewport['inset'];
+      usableW: number;
+      isLandscape: boolean;
+      toolbarBottom: number;
+      avSize: number;
+    }) => boolean;
+    hide: () => boolean;
+    dispose: () => void;
+  };
+
   let speedControl: PersistentTogglePill | null = null;
   let autoControl: PersistentTogglePill | null = null;
   let rulesControl: PersistentCanvasBtn | null = null;
   let abandonControl: PersistentCanvasBtn | null = null;
   let exitControl: PersistentCanvasBtn | null = null;
+  let sugorokuItemDock: PersistentSugorokuItemDock | null = null;
+  let sugorokuSubPickerControl: PersistentSugorokuSubPicker | null = null;
+  let sugorokuHeadCallout: PersistentSugorokuHeadCallout | null = null;
   let lastTableSeat0Bounds: { x: number; y: number; w: number; h: number } | null = null;
   let lastTableSeat3Bounds: { x: number; y: number; w: number; h: number } | null = null;
+
+  function computeTableCommonLayout(metrics: {
+    W: number;
+    H: number;
+    inset: BoardGameClubViewport['inset'];
+    usableW: number;
+    isLandscape: boolean;
+    sc: (v: number) => number;
+    fs: (v: number) => number;
+  }): {
+    shortL: boolean;
+    toolbarBottom: number;
+    dicePadSize: number;
+    dicePadX: number;
+    dicePadY: number;
+    togglePillH: number;
+    pillsBottomY: number;
+    avSize: number;
+  } {
+    const { W, H, inset, usableW, isLandscape, sc } = metrics;
+    const shortL = isLandscape && H < 460;
+    const { toolbarBottom } = computeTableToolbarLayout(metrics);
+
+    const dicePadSize = isLandscape
+      ? shortL
+        ? 76
+        : clamp(sc(88), 80, 96)
+      : usableW < 350
+        ? 76
+        : 82;
+    const dicePadX = isLandscape
+      ? W - inset.right - (shortL ? 10 : 14) - dicePadSize
+      : Math.round(inset.left + (usableW - dicePadSize) * 0.5);
+    const dicePadY = isLandscape
+      ? H - inset.bottom - (shortL ? 10 : 14) - dicePadSize
+      : H - inset.bottom - 10 - dicePadSize;
+
+    const togglePillH = isLandscape ? 26 : 24;
+    const pillsBottomY = H - inset.bottom - (isLandscape ? 12 : 4) - togglePillH;
+    const avSize = computeTableAvatarSize(W, H, usableW, isLandscape, sc);
+
+    return {
+      shortL,
+      toolbarBottom,
+      dicePadSize,
+      dicePadX,
+      dicePadY,
+      togglePillH,
+      pillsBottomY,
+      avSize,
+    };
+  }
+
+  function computeSugorokuItemDockMetrics(
+    metrics: {
+      W: number;
+      H: number;
+      inset: BoardGameClubViewport['inset'];
+      usableW: number;
+      isLandscape: boolean;
+    },
+    layout: {
+      shortL: boolean;
+      toolbarBottom: number;
+      dicePadX: number;
+      dicePadY: number;
+    },
+    itemCount: number,
+  ): {
+    x: number;
+    y: number;
+    cardW: number;
+    cardH: number;
+    cardGap: number;
+    iconSize: number;
+    labelFontSize: number;
+    totalW: number;
+  } {
+    const { W, H, inset, usableW, isLandscape } = metrics;
+    const { shortL, toolbarBottom, dicePadX, dicePadY } = layout;
+    const narrowP = !isLandscape && usableW < 350;
+
+    const cardW = isLandscape ? (shortL ? 60 : 72) : narrowP ? 58 : 64;
+    const cardH = isLandscape ? (shortL ? 68 : 84) : narrowP ? 68 : 74;
+    const cardGap = isLandscape ? (shortL ? 8 : 10) : narrowP ? 8 : 10;
+    const iconSize = isLandscape ? (shortL ? 34 : 44) : narrowP ? 36 : 42;
+    const labelFontSize = isLandscape ? (shortL ? 11 : 12) : narrowP ? 11 : 11.5;
+
+    const count = Math.max(1, itemCount);
+    const totalW = count * cardW + Math.max(0, count - 1) * cardGap;
+
+    let x: number;
+    let y: number;
+    if (isLandscape) {
+      const leftClear = inset.left + 144;
+      const rightClear = dicePadX - 12;
+      const idealX =
+        rightClear - leftClear >= totalW
+          ? Math.round((leftClear + rightClear - totalW) * 0.5)
+          : Math.round(inset.left + (usableW - totalW) * 0.5);
+      x = Math.round(clamp(idealX, inset.left + 8, W - inset.right - totalW - 8));
+      y = Math.round(H - inset.bottom - cardH - 8);
+    } else {
+      x = Math.round(clamp(inset.left + (usableW - totalW) * 0.5, inset.left + 8, W - inset.right - totalW - 8));
+      y = Math.round(Math.max(toolbarBottom + 48, dicePadY - cardH - 6));
+    }
+
+    return { x, y, cardW, cardH, cardGap, iconSize, labelFontSize, totalW };
+  }
 
   function computeTableToolbarLayout(metrics: {
     W: number;
@@ -1294,29 +1673,965 @@ export function mountBoardGameClub(
     };
   }
 
+  function createPersistentSugorokuItemDock(): PersistentSugorokuItemDock {
+    const dockRoot = new Container();
+    dockRoot.label = 'boardgame-sugoroku-item-dock';
+    dockRoot.visible = false;
+
+    const cardPanelBucket: Texture[] = [];
+    const cardPanelCache = new Map<string, { tex: Texture; pad: number }>();
+    let cachedSizeKey = '';
+
+    type CardSlot = {
+      root: Container;
+      visual: Container;
+      bgSpr: Sprite;
+      goldFrame: Graphics;
+      glowUnderlay: Graphics;
+      iconSpr: Sprite;
+      labelNode: Text;
+      itemIndex: number;
+      itemId: SugorokuItemId | null;
+      usable: boolean;
+      selected: boolean;
+      hovered: boolean;
+      pressed: boolean;
+      curW: number;
+      curH: number;
+      curIconSz: number;
+      curLabel: string;
+      curFontSize: number;
+      curFontFamily: string;
+      curGlowKey: string;
+    };
+
+    const slots: CardSlot[] = [];
+
+    const getCardPanel = (
+      kind: 'normal' | 'hover',
+      w: number,
+      h: number,
+      selected: boolean,
+    ): { tex: Texture; pad: number } => {
+      const sizeKey = `${w}|${h}`;
+      if (sizeKey !== cachedSizeKey) {
+        for (let i = 0; i < slots.length; i++) {
+          if (!slots[i].bgSpr.destroyed) {
+            slots[i].bgSpr.texture = Texture.EMPTY;
+          }
+        }
+        clearDynamicTextures(cardPanelBucket);
+        cardPanelCache.clear();
+        cachedSizeKey = sizeKey;
+      }
+      const key = `${kind}|${w}|${h}|${selected ? 1 : 0}`;
+      let entry = cardPanelCache.get(key);
+      if (!entry) {
+        entry = makePanelTex(cardPanelBucket, w, h, {
+          radius: 10,
+          subCard: true,
+          pad: 6,
+          warmHighlight: selected || kind === 'hover',
+        });
+        cardPanelCache.set(key, entry);
+      }
+      return entry;
+    };
+
+    const syncSlotVisual = (slot: CardSlot): void => {
+      if (slot.root.destroyed || slot.visual.destroyed || slot.bgSpr.destroyed || !slot.itemId) {
+        return;
+      }
+      const highlight = slot.usable && (slot.hovered || slot.selected);
+      const panel = getCardPanel(highlight ? 'hover' : 'normal', slot.curW, slot.curH, slot.selected);
+      if (slot.bgSpr.texture !== panel.tex) {
+        slot.bgSpr.texture = panel.tex;
+      }
+      slot.bgSpr.position.set(-panel.pad, -panel.pad);
+
+      slot.goldFrame.visible = highlight;
+      slot.root.alpha = slot.usable ? 1 : 0.56;
+
+      if (!slot.usable) {
+        slot.visual.y = 0;
+      } else if (slot.pressed) {
+        slot.visual.y = 1;
+      } else if (slot.hovered) {
+        slot.visual.y = -4;
+      } else if (slot.selected) {
+        slot.visual.y = -2;
+      } else {
+        slot.visual.y = 0;
+      }
+    };
+
+    const ensureSlot = (idx: number): CardSlot => {
+      let slot = slots[idx];
+      if (slot && !slot.root.destroyed) return slot;
+
+      const cardRoot = new Container();
+      const visual = new Container();
+      visual.eventMode = 'none';
+      cardRoot.addChild(visual);
+
+      const bgSpr = new Sprite({ texture: Texture.EMPTY, roundPixels: true });
+      bgSpr.eventMode = 'none';
+      visual.addChild(bgSpr);
+
+      const glowUnderlay = new Graphics();
+      glowUnderlay.eventMode = 'none';
+      visual.addChild(glowUnderlay);
+
+      const iconSpr = new Sprite({ texture: Texture.EMPTY, roundPixels: true });
+      iconSpr.eventMode = 'none';
+      iconSpr.visible = false;
+      visual.addChild(iconSpr);
+
+      const labelNode = makeText('', 12, BG_PALETTE.ivoryBright, {
+        bold: true,
+        anchorX: 0.5,
+        strokeColor: 0x1b0f06,
+        strokeWidth: 2.2,
+      });
+      labelNode.eventMode = 'none';
+      visual.addChild(labelNode);
+
+      const goldFrame = new Graphics();
+      goldFrame.eventMode = 'none';
+      goldFrame.visible = false;
+      visual.addChild(goldFrame);
+
+      slot = {
+        root: cardRoot,
+        visual,
+        bgSpr,
+        goldFrame,
+        glowUnderlay,
+        iconSpr,
+        labelNode,
+        itemIndex: idx,
+        itemId: null,
+        usable: false,
+        selected: false,
+        hovered: false,
+        pressed: false,
+        curW: 0,
+        curH: 0,
+        curIconSz: 0,
+        curLabel: '',
+        curFontSize: 12,
+        curFontFamily: '',
+        curGlowKey: '',
+      };
+
+      const sRef = slot;
+      cardRoot.on('pointerover', () => {
+        if (!sRef.usable) return;
+        if (!sRef.hovered) {
+          sRef.hovered = true;
+          syncSlotVisual(sRef);
+          opts.markDirty();
+        }
+      });
+      cardRoot.on('pointerout', () => {
+        if (sRef.hovered || sRef.pressed) {
+          sRef.hovered = false;
+          sRef.pressed = false;
+          syncSlotVisual(sRef);
+          opts.markDirty();
+        }
+      });
+      cardRoot.on('pointerdown', (ev: FederatedPointerEvent) => {
+        if (!sRef.usable) return;
+        ev.stopPropagation();
+        if (!sRef.pressed) {
+          sRef.pressed = true;
+          syncSlotVisual(sRef);
+          opts.markDirty();
+        }
+      });
+      cardRoot.on('pointerup', () => {
+        if (sRef.pressed) {
+          sRef.pressed = false;
+          syncSlotVisual(sRef);
+          opts.markDirty();
+        }
+      });
+      cardRoot.on('pointerupoutside', () => {
+        if (sRef.pressed || sRef.hovered) {
+          sRef.pressed = false;
+          sRef.hovered = false;
+          syncSlotVisual(sRef);
+          opts.markDirty();
+        }
+      });
+      cardRoot.on('pointertap', (ev: FederatedPointerEvent) => {
+        ev.stopPropagation();
+        if (
+          disposed ||
+          !sRef.usable ||
+          !sRef.itemId ||
+          overlay !== null ||
+          animPhase !== 'idle' ||
+          pendingMatchAction
+        ) {
+          return;
+        }
+        sRef.pressed = false;
+        const itemId = sRef.itemId;
+        const slotIdx = sRef.itemIndex;
+        if (sugorokuItemSubPicker?.itemIndex === slotIdx) {
+          opts.playSfx?.('click');
+          sugorokuItemSubPicker = null;
+          syncTableControls();
+          opts.markDirty();
+          return;
+        }
+        if (itemId === 'remoteDice') {
+          opts.playSfx?.('click');
+          sugorokuItemSubPicker = { kind: 'dice', itemIndex: slotIdx };
+          syncTableControls();
+          opts.markDirty();
+          return;
+        }
+        if (itemId === 'swapPlace' || itemId === 'bananaTrap') {
+          opts.playSfx?.('click');
+          sugorokuItemSubPicker = { kind: 'target', itemIndex: slotIdx, itemId };
+          syncTableControls();
+          opts.markDirty();
+          return;
+        }
+        triggerSugorokuUseItem(slotIdx, undefined, performance.now(), false);
+      });
+
+      slots[idx] = slot;
+      dockRoot.addChild(cardRoot);
+      return slot;
+    };
+
+    return {
+      root: dockRoot,
+      update(params) {
+        if (dockRoot.destroyed) return;
+        if (!params.visible || !params.snap || params.items.length === 0) {
+          dockRoot.visible = false;
+          for (let i = 0; i < slots.length; i++) {
+            const s = slots[i];
+            if (s && !s.root.destroyed) {
+              s.root.visible = false;
+              s.hovered = false;
+              s.pressed = false;
+            }
+          }
+          return;
+        }
+
+        dockRoot.visible = true;
+        dockRoot.position.set(params.x, params.y);
+
+        const count = params.items.length;
+        const fontFamily = entertainmentFontFamily();
+
+        for (let i = 0; i < count; i++) {
+          const slot = ensureSlot(i);
+          const itemId = params.items[i];
+          const vis = SUGOROKU_ITEM_VISUALS[itemId];
+          const usable = params.canUseAnyItem && isSugorokuItemUsable(params.snap, i);
+          const selected = params.selectedIndex === i && usable;
+
+          slot.root.visible = true;
+          slot.root.position.set(i * (params.cardW + params.cardGap), 0);
+          slot.itemIndex = i;
+          slot.itemId = itemId;
+          slot.selected = selected;
+
+          if (slot.usable !== usable) {
+            slot.usable = usable;
+            if (!usable) {
+              slot.hovered = false;
+              slot.pressed = false;
+            }
+          }
+
+          if (usable) {
+            slot.root.eventMode = 'static';
+            slot.root.cursor = 'pointer';
+          } else {
+            slot.root.eventMode = 'none';
+            slot.root.cursor = 'default';
+          }
+          slot.root.hitArea = new Rectangle(-3, -6, params.cardW + 6, params.cardH + 10);
+
+          const sizeChanged =
+            slot.curW !== params.cardW ||
+            slot.curH !== params.cardH ||
+            slot.curIconSz !== params.iconSize;
+          slot.curW = params.cardW;
+          slot.curH = params.cardH;
+          slot.curIconSz = params.iconSize;
+
+          const glowKey = `${itemId}|${params.cardW}|${params.cardH}|${params.iconSize}`;
+          if (slot.curGlowKey !== glowKey) {
+            slot.curGlowKey = glowKey;
+            const iconCx = Math.round(params.cardW * 0.5);
+            const topAreaH = Math.max(params.iconSize + 4, params.cardH - 22);
+            const iconCy = Math.round(topAreaH * 0.52);
+            const discR = Math.round(params.iconSize * 0.46);
+            slot.glowUnderlay.clear();
+            slot.glowUnderlay
+              .ellipse(iconCx, iconCy + Math.round(params.iconSize * 0.36), discR * 0.85, Math.max(3.5, discR * 0.24))
+              .fill({ color: 0x090502, alpha: 0.36 })
+              .circle(iconCx, iconCy, discR)
+              .fill({ color: vis.accent, alpha: 0.14 })
+              .circle(iconCx, iconCy, Math.round(discR * 0.66))
+              .fill({ color: 0xfff0cc, alpha: 0.10 });
+          }
+
+          if (sizeChanged) {
+            slot.goldFrame.clear();
+            slot.goldFrame
+              .roundRect(0.5, 0.5, params.cardW - 1, params.cardH - 1, 10)
+              .stroke({ color: BG_PALETTE.goldBright, width: 2.0, alpha: 0.98 })
+              .roundRect(2.5, 2.5, params.cardW - 5, params.cardH - 5, 8)
+              .stroke({ color: 0xfff2c2, width: 0.9, alpha: 0.42 });
+          }
+
+          const iconTex = opts.uiIcon(vis.iconKey);
+          if (iconTex && !iconTex.destroyed) {
+            if (slot.iconSpr.texture !== iconTex) {
+              slot.iconSpr.texture = iconTex;
+            }
+            const topAreaH = Math.max(params.iconSize + 4, params.cardH - 22);
+            slot.iconSpr.width = params.iconSize;
+            slot.iconSpr.height = params.iconSize;
+            slot.iconSpr.position.set(
+              Math.round((params.cardW - params.iconSize) * 0.5),
+              Math.round((topAreaH - params.iconSize) * 0.52),
+            );
+            slot.iconSpr.visible = true;
+          } else {
+            if (slot.iconSpr.texture !== Texture.EMPTY) {
+              slot.iconSpr.texture = Texture.EMPTY;
+            }
+            slot.iconSpr.visible = false;
+          }
+
+          const nextLabel = t(vis.shortKey);
+          if (
+            slot.curLabel !== nextLabel ||
+            slot.curFontSize !== params.labelFontSize ||
+            slot.curFontFamily !== fontFamily
+          ) {
+            slot.curLabel = nextLabel;
+            slot.curFontSize = params.labelFontSize;
+            slot.curFontFamily = fontFamily;
+            slot.labelNode.style.fontFamily = fontFamily;
+            slot.labelNode.style.fontSize = params.labelFontSize;
+            slot.labelNode.text = nextLabel;
+          }
+          slot.labelNode.scale.set(1);
+          const maxLblW = Math.max(24, params.cardW - 8);
+          if (slot.labelNode.width > maxLblW) {
+            slot.labelNode.scale.set(maxLblW / slot.labelNode.width);
+          }
+          slot.labelNode.position.set(
+            Math.round(params.cardW * 0.5),
+            params.cardH - Math.ceil(slot.labelNode.height) - 5,
+          );
+
+          syncSlotVisual(slot);
+        }
+
+        for (let i = count; i < slots.length; i++) {
+          const s = slots[i];
+          if (s && !s.root.destroyed) {
+            s.root.visible = false;
+            s.hovered = false;
+            s.pressed = false;
+            s.itemId = null;
+          }
+        }
+      },
+      resetPointerState() {
+        for (let i = 0; i < slots.length; i++) {
+          const s = slots[i];
+          if (s && (s.hovered || s.pressed)) {
+            s.hovered = false;
+            s.pressed = false;
+            syncSlotVisual(s);
+          }
+        }
+      },
+      dispose() {
+        for (let i = 0; i < slots.length; i++) {
+          if (!slots[i].bgSpr.destroyed) {
+            slots[i].bgSpr.texture = Texture.EMPTY;
+          }
+        }
+        slots.length = 0;
+        clearContainer(dockRoot);
+        clearDynamicTextures(cardPanelBucket);
+        cardPanelCache.clear();
+        cachedSizeKey = '';
+      },
+    };
+  }
+
+  function createPersistentSugorokuSubPicker(): PersistentSugorokuSubPicker {
+    const pickerRoot = new Container();
+    pickerRoot.label = 'boardgame-sugoroku-sub-picker';
+    pickerRoot.visible = false;
+    pickerRoot.eventMode = 'none';
+    pickerRoot.on('pointertap', (ev: FederatedPointerEvent) => ev.stopPropagation());
+
+    const panelTexBucket: Texture[] = [];
+    const panelTexCache = new Map<string, { tex: Texture; pad: number }>();
+    const btnTexBucket: Texture[] = [];
+    const btnTexCache = new Map<string, ButtonTexTriplet>();
+    let lastRenderSig = '';
+
+    const getCachedPanelTex = (w: number, h: number): { tex: Texture; pad: number } => {
+      const key = `${w}|${h}`;
+      let entry = panelTexCache.get(key);
+      if (!entry) {
+        entry = makePanelTex(panelTexBucket, w, h, {
+          radius: 12,
+          subCard: true,
+          pad: 7,
+        });
+        panelTexCache.set(key, entry);
+      }
+      return entry;
+    };
+
+    const getCachedBtnTriplet = (
+      kind: TextureButtonKind,
+      w: number,
+      h: number,
+      r: number,
+    ): ButtonTexTriplet => {
+      const key = `${kind}|${w}|${h}|${r}`;
+      let entry = btnTexCache.get(key);
+      if (!entry) {
+        entry = makeBtnTriplet(btnTexBucket, kind, w, h, r);
+        btnTexCache.set(key, entry);
+      }
+      return entry;
+    };
+
+    return {
+      root: pickerRoot,
+      update(params) {
+        if (pickerRoot.destroyed) return;
+        const { picker, snap, goalIndex, W, inset, usableW, isLandscape, anchorBottomY, minTopY } =
+          params;
+        if (!picker || !snap) {
+          if (pickerRoot.visible) {
+            pickerRoot.visible = false;
+            pickerRoot.eventMode = 'none';
+            clearContainer(pickerRoot);
+            lastRenderSig = '';
+          }
+          return;
+        }
+
+        const padX = 12;
+        const padY = 9;
+        const headerH = 24;
+        const contentGap = 8;
+
+        if (picker.kind === 'dice') {
+          const btnSize = isLandscape ? 36 : usableW < 350 ? 32 : 36;
+          const btnGap = isLandscape ? 8 : 6;
+          const rowW = btnSize * 6 + btnGap * 5;
+          const panelW = Math.min(usableW - 16, Math.max(244, rowW + padX * 2));
+          const panelH = padY * 2 + headerH + contentGap + btnSize;
+          const px = Math.round(
+            clamp(inset.left + (usableW - panelW) * 0.5, inset.left + 8, W - inset.right - panelW - 8),
+          );
+          const py = Math.round(Math.max(minTopY, anchorBottomY - panelH));
+
+          const titleStr = t('boardgame.sugoroku.table.pickDiceTitle');
+          const cancelStr = t('common.cancel');
+          const sig = `dice|${picker.itemIndex}|${panelW}|${panelH}|${btnSize}|${btnGap}|${titleStr}|${cancelStr}`;
+
+          pickerRoot.visible = true;
+          pickerRoot.position.set(px, py);
+          if (sig === lastRenderSig) return;
+          lastRenderSig = sig;
+
+          clearContainer(pickerRoot);
+          pickerRoot.eventMode = 'static';
+          pickerRoot.hitArea = new Rectangle(0, 0, panelW, panelH);
+
+          const panel = getCachedPanelTex(panelW, panelH);
+          const panelSpr = new Sprite({ texture: panel.tex, roundPixels: true });
+          panelSpr.position.set(-panel.pad, -panel.pad);
+          panelSpr.eventMode = 'none';
+          pickerRoot.addChild(panelSpr);
+
+          const titleNode = makeText(titleStr, 13, BG_PALETTE.goldBright, { bold: true });
+          titleNode.position.set(padX, padY + Math.round((headerH - titleNode.height) * 0.5));
+          pickerRoot.addChild(titleNode);
+
+          const cancelW = 54;
+          const cancelH = 22;
+          const cancelBtn = createTextureButton({
+            markDirty: opts.markDirty,
+            width: cancelW,
+            height: cancelH,
+            textures: getCachedBtnTriplet('walnut', cancelW, cancelH, 11),
+            label: cancelStr,
+            fontSize: 11,
+            textColor: BG_PALETTE.ivorySoft,
+            onTap: () => {
+              opts.playSfx?.('click');
+              sugorokuItemSubPicker = null;
+              syncTableControls();
+              opts.markDirty();
+            },
+          });
+          cancelBtn.position.set(panelW - padX - cancelW, padY + Math.round((headerH - cancelH) * 0.5));
+          pickerRoot.addChild(cancelBtn);
+
+          const startX = Math.round((panelW - rowW) * 0.5);
+          const rowY = padY + headerH + contentGap;
+          const diceTriplet = getCachedBtnTriplet(
+            'gold',
+            btnSize,
+            btnSize,
+            Math.round(btnSize * 0.5),
+          );
+          for (let d = 1; d <= 6; d++) {
+            const chosen = d;
+            const itemIndex = picker.itemIndex;
+            const btn = createTextureButton({
+              markDirty: opts.markDirty,
+              width: btnSize,
+              height: btnSize,
+              textures: diceTriplet,
+              label: String(chosen),
+              fontSize: 15,
+              textColor: BG_PALETTE.inkGoldBtn,
+              onTap: () => {
+                triggerSugorokuUseItem(itemIndex, { chosenDice: chosen }, performance.now(), true);
+              },
+            });
+            btn.position.set(startX + (d - 1) * (btnSize + btnGap), rowY);
+            pickerRoot.addChild(btn);
+          }
+          return;
+        }
+
+        // Target opponent picker (swapPlace / bananaTrap)
+        const opponents = snap.seats.filter((s) => s.seat !== 0);
+        if (opponents.length === 0) {
+          pickerRoot.visible = false;
+          pickerRoot.eventMode = 'none';
+          clearContainer(pickerRoot);
+          lastRenderSig = '';
+          return;
+        }
+
+        const btnGap = 7;
+        const maxPanelW = Math.min(isLandscape ? 440 : usableW - 16, usableW - 16);
+        const btnW = Math.min(
+          128,
+          Math.max(
+            82,
+            Math.floor((maxPanelW - padX * 2 - btnGap * (opponents.length - 1)) / opponents.length),
+          ),
+        );
+        const btnH = 44;
+        const rowW = opponents.length * btnW + Math.max(0, opponents.length - 1) * btnGap;
+        const panelW = Math.min(maxPanelW, Math.max(220, rowW + padX * 2));
+        const panelH = padY * 2 + headerH + contentGap + btnH;
+        const px = Math.round(
+          clamp(inset.left + (usableW - panelW) * 0.5, inset.left + 8, W - inset.right - panelW - 8),
+        );
+        const py = Math.round(Math.max(minTopY, anchorBottomY - panelH));
+
+        const titleStr = t('boardgame.sugoroku.table.pickTargetTitle');
+        const cancelStr = t('common.cancel');
+        const oppSig = opponents
+          .map((o) => `${o.seat}:${seatDisplayName(o)}:${o.tileIndex}:${o.colorIndex}`)
+          .join(',');
+        const sig = `target|${picker.itemIndex}|${picker.itemId}|${panelW}|${panelH}|${btnW}|${goalIndex}|${titleStr}|${cancelStr}|${oppSig}`;
+
+        pickerRoot.visible = true;
+        pickerRoot.position.set(px, py);
+        if (sig === lastRenderSig) return;
+        lastRenderSig = sig;
+
+        clearContainer(pickerRoot);
+        pickerRoot.eventMode = 'static';
+        pickerRoot.hitArea = new Rectangle(0, 0, panelW, panelH);
+
+        const panel = getCachedPanelTex(panelW, panelH);
+        const panelSpr = new Sprite({ texture: panel.tex, roundPixels: true });
+        panelSpr.position.set(-panel.pad, -panel.pad);
+        panelSpr.eventMode = 'none';
+        pickerRoot.addChild(panelSpr);
+
+        const titleNode = makeText(titleStr, 13, BG_PALETTE.goldBright, { bold: true });
+        titleNode.position.set(padX, padY + Math.round((headerH - titleNode.height) * 0.5));
+        pickerRoot.addChild(titleNode);
+
+        const cancelW = 54;
+        const cancelH = 22;
+        const cancelBtn = createTextureButton({
+          markDirty: opts.markDirty,
+          width: cancelW,
+          height: cancelH,
+          textures: getCachedBtnTriplet('walnut', cancelW, cancelH, 11),
+          label: cancelStr,
+          fontSize: 11,
+          textColor: BG_PALETTE.ivorySoft,
+          onTap: () => {
+            opts.playSfx?.('click');
+            sugorokuItemSubPicker = null;
+            syncTableControls();
+            opts.markDirty();
+          },
+        });
+        cancelBtn.position.set(panelW - padX - cancelW, padY + Math.round((headerH - cancelH) * 0.5));
+        pickerRoot.addChild(cancelBtn);
+
+        const startX = Math.round((panelW - rowW) * 0.5);
+        const rowY = padY + headerH + contentGap;
+        const targetTriplet = getCachedBtnTriplet('walnut', btnW, btnH, 9);
+        const vis = SUGOROKU_ITEM_VISUALS[picker.itemId];
+
+        for (let i = 0; i < opponents.length; i++) {
+          const opp = opponents[i];
+          const tStyle = teamStyleOf(opp.colorIndex);
+          const itemIndex = picker.itemIndex;
+          const cell = new Container();
+          cell.position.set(startX + i * (btnW + btnGap), rowY);
+          cell.eventMode = 'static';
+          cell.cursor = 'pointer';
+          cell.hitArea = new Rectangle(0, 0, btnW, btnH);
+
+          const bgSpr = new Sprite({ texture: targetTriplet.normal, roundPixels: true });
+          bgSpr.width = btnW;
+          bgSpr.height = btnH;
+          bgSpr.eventMode = 'none';
+          cell.addChild(bgSpr);
+
+          const accentRing = new Graphics();
+          accentRing
+            .roundRect(0.5, 0.5, btnW - 1, btnH - 1, 9)
+            .stroke({ color: vis.accent, width: 1.4, alpha: 0.78 });
+          accentRing.eventMode = 'none';
+          cell.addChild(accentRing);
+
+          const content = new Container();
+          content.eventMode = 'none';
+          cell.addChild(content);
+
+          const avSz = 28;
+          if (opp.profile) {
+            const av = createPortraitFrame({
+              size: avSz,
+              role: opp.profile.role,
+              gender: opp.profile.gender,
+              expression: 'smile',
+              portraitTexture: opts.portraitTexture,
+              shape: 'rounded',
+              borderColor: tStyle.main,
+              borderWidth: 1.8,
+              bgColor: BG_PALETTE.plateBg,
+            });
+            av.position.set(6, Math.round((btnH - avSz) * 0.5) - 1);
+            content.addChild(av);
+          }
+
+          const textX = 6 + avSz + 6;
+          const maxTW = Math.max(30, btnW - textX - 5);
+          const nameNode = makeText(seatDisplayName(opp), 12, BG_PALETTE.ivoryBright, { bold: true });
+          if (nameNode.width > maxTW) nameNode.scale.set(maxTW / nameNode.width);
+          nameNode.position.set(textX, 6);
+          nameNode.eventMode = 'none';
+          content.addChild(nameNode);
+
+          const progStr = t('boardgame.sugoroku.table.tileProgress', {
+            cur: opp.tileIndex,
+            goal: goalIndex,
+          });
+          const progNode = makeText(progStr, 10.5, BG_PALETTE.goldWarm, { bold: true });
+          if (progNode.width > maxTW) progNode.scale.set(maxTW / progNode.width);
+          progNode.position.set(textX, btnH - progNode.height - 7);
+          progNode.eventMode = 'none';
+          content.addChild(progNode);
+
+          let cellHovered = false;
+          let cellPressed = false;
+          const syncCell = (): void => {
+            if (cell.destroyed || bgSpr.destroyed) return;
+            bgSpr.texture = cellPressed
+              ? targetTriplet.pressed
+              : cellHovered
+                ? targetTriplet.hover
+                : targetTriplet.normal;
+            content.y = cellPressed ? 1.2 : 0;
+            accentRing.alpha = cellHovered ? 1 : 0.72;
+          };
+
+          cell.on('pointerover', () => {
+            cellHovered = true;
+            syncCell();
+            opts.markDirty();
+          });
+          cell.on('pointerout', () => {
+            cellHovered = false;
+            cellPressed = false;
+            syncCell();
+            opts.markDirty();
+          });
+          cell.on('pointerdown', (ev: FederatedPointerEvent) => {
+            ev.stopPropagation();
+            cellPressed = true;
+            syncCell();
+            opts.markDirty();
+          });
+          cell.on('pointerup', () => {
+            cellPressed = false;
+            syncCell();
+            opts.markDirty();
+          });
+          cell.on('pointerupoutside', () => {
+            cellPressed = false;
+            cellHovered = false;
+            syncCell();
+            opts.markDirty();
+          });
+          cell.on('pointertap', (ev: FederatedPointerEvent) => {
+            ev.stopPropagation();
+            cellPressed = false;
+            triggerSugorokuUseItem(itemIndex, { targetSeat: opp.seat }, performance.now(), false);
+          });
+
+          pickerRoot.addChild(cell);
+        }
+      },
+      dispose() {
+        lastRenderSig = '';
+        clearContainer(pickerRoot);
+        clearDynamicTextures(panelTexBucket);
+        panelTexCache.clear();
+        clearDynamicTextures(btnTexBucket);
+        btnTexCache.clear();
+      },
+    };
+  }
+
+  function createPersistentSugorokuHeadCallout(): PersistentSugorokuHeadCallout {
+    const calloutRoot = new Container();
+    calloutRoot.label = 'boardgame-sugoroku-head-callout';
+    calloutRoot.eventMode = 'none';
+    calloutRoot.visible = false;
+
+    const bgGfx = new Graphics();
+    bgGfx.eventMode = 'none';
+    calloutRoot.addChild(bgGfx);
+
+    const labelNode = makeText('', 21, 0xfff8e6, {
+      bold: true,
+      anchorX: 0.5,
+      anchorY: 0.5,
+      strokeColor: 0x1a0c04,
+      strokeWidth: 3.4,
+    });
+    labelNode.eventMode = 'none';
+    calloutRoot.addChild(labelNode);
+
+    let curKey = '';
+    let curW = 0;
+    let curH = 0;
+    let lastX = Number.NaN;
+    let lastY = Number.NaN;
+    let lastScale = Number.NaN;
+    let lastAlpha = Number.NaN;
+
+    return {
+      root: calloutRoot,
+      sync(params) {
+        if (calloutRoot.destroyed || bgGfx.destroyed || labelNode.destroyed) return false;
+        const { visible, key, text, anchor, H, inset, usableW, isLandscape, toolbarBottom, avSize } =
+          params;
+        if (!visible || !text || anchor.alpha <= 0.005) {
+          if (calloutRoot.visible) {
+            calloutRoot.visible = false;
+            return true;
+          }
+          return false;
+        }
+
+        const shortL = isLandscape && H < 460;
+        const narrowP = !isLandscape && usableW < 350;
+        const fontSize = isLandscape ? (shortL ? 17.5 : 21) : narrowP ? 17 : 19;
+        const pillH = isLandscape ? (shortL ? 42 : 50) : narrowP ? 44 : 48;
+        const maxPillW = Math.max(
+          160,
+          isLandscape
+            ? Math.min(shortL ? 480 : 560, usableW - (shortL ? 28 : 36))
+            : usableW - 20,
+        );
+        const fontFamily = entertainmentFontFamily();
+        const renderKey = `${key}|${anchor.accentColor}|${maxPillW}|${pillH}|${fontSize}|${fontFamily}`;
+
+        let changed = false;
+        if (renderKey !== curKey) {
+          curKey = renderKey;
+          changed = true;
+
+          labelNode.style.fontFamily = fontFamily;
+          labelNode.style.fontSize = fontSize;
+          labelNode.text = text;
+          labelNode.scale.set(1);
+
+          const sidePad = isLandscape ? (shortL ? 32 : 38) : narrowP ? 30 : 34;
+          const maxTextW = Math.max(80, maxPillW - sidePad * 2);
+          if (labelNode.width > maxTextW) {
+            labelNode.scale.set(maxTextW / labelNode.width);
+          }
+
+          curW = Math.min(maxPillW, Math.ceil(labelNode.width + sidePad * 2));
+          curH = pillH;
+          const rad = Math.round(pillH * 0.5);
+
+          bgGfx.clear();
+          // Soft bottom drop shadow
+          bgGfx
+            .roundRect(0, 4, curW, curH, rad)
+            .fill({ color: 0x070402, alpha: 0.48 });
+          // Deep walnut capsule fill + subtle upper warm sheen
+          bgGfx
+            .roundRect(0, 0, curW, curH, rad)
+            .fill({ color: 0x1d130b, alpha: 0.96 });
+          bgGfx
+            .roundRect(2.5, 2.5, Math.max(4, curW - 5), Math.round(curH * 0.46), Math.max(2, rad - 2.5))
+            .fill({ color: 0x3d2a18, alpha: 0.36 });
+          // Double high-contrast champagne-gold border
+          bgGfx
+            .roundRect(0.8, 0.8, curW - 1.6, curH - 1.6, Math.max(2, rad - 0.8))
+            .stroke({ color: BG_PALETTE.goldBright, width: 2.2, alpha: 0.98 });
+          bgGfx
+            .roundRect(3.6, 3.6, Math.max(4, curW - 7.2), Math.max(4, curH - 7.2), Math.max(2, rad - 3.6))
+            .stroke({ color: 0xffeec2, width: 1.0, alpha: 0.36 });
+
+          // Symmetrical accent diamond stars flanking the centered title
+          const starInset = Math.round(sidePad * 0.52);
+          const cy = curH * 0.5;
+          const dr = shortL || narrowP ? 5.6 : 6.6;
+          const ir = dr * 0.42;
+          for (const cx of [starInset, curW - starInset]) {
+            bgGfx
+              .moveTo(cx, cy - dr)
+              .lineTo(cx + dr, cy)
+              .lineTo(cx, cy + dr)
+              .lineTo(cx - dr, cy)
+              .closePath()
+              .fill({ color: anchor.accentColor, alpha: 1 })
+              .stroke({ color: 0x241205, width: 1.4, alpha: 0.92 });
+            bgGfx
+              .moveTo(cx, cy - ir)
+              .lineTo(cx + ir, cy)
+              .lineTo(cx, cy + ir)
+              .lineTo(cx - ir, cy)
+              .closePath()
+              .fill({ color: 0xfff8e6, alpha: 0.94 });
+          }
+
+          labelNode.position.set(curW * 0.5, curH * 0.5 - 0.5);
+          // Pivot at exact capsule center so pop-in scale blooms cleanly in place
+          calloutRoot.pivot.set(Math.round(curW * 0.5), Math.round(curH * 0.5));
+        }
+
+        const effScale = clamp(anchor.scale, 0.4, 1.35);
+        const effAlpha = clamp(anchor.alpha, 0, 1);
+        const topY = isLandscape
+          ? shortL
+            ? toolbarBottom + 6
+            : Math.max(toolbarBottom + 12, Math.round(H * 0.115))
+          : Math.min(toolbarBottom + avSize + 34, Math.round(H * 0.24));
+        const px = Math.round(inset.left + usableW * 0.5);
+        const py = Math.round(topY + curH * 0.5);
+
+        if (!calloutRoot.visible) {
+          calloutRoot.visible = true;
+          changed = true;
+        }
+        if (px !== lastX || py !== lastY) {
+          lastX = px;
+          lastY = py;
+          calloutRoot.position.set(px, py);
+          changed = true;
+        }
+        if (Math.abs(effScale - lastScale) > 0.002) {
+          lastScale = effScale;
+          calloutRoot.scale.set(effScale);
+          changed = true;
+        }
+        if (Math.abs(effAlpha - lastAlpha) > 0.002) {
+          lastAlpha = effAlpha;
+          calloutRoot.alpha = effAlpha;
+          changed = true;
+        }
+
+        return changed;
+      },
+      hide() {
+        if (!calloutRoot.destroyed && calloutRoot.visible) {
+          calloutRoot.visible = false;
+          return true;
+        }
+        return false;
+      },
+      dispose() {
+        curKey = '';
+        curW = 0;
+        curH = 0;
+        lastX = Number.NaN;
+        lastY = Number.NaN;
+        lastScale = Number.NaN;
+        lastAlpha = Number.NaN;
+        clearContainer(calloutRoot);
+      },
+    };
+  }
+
+  function hideSugorokuHeadCallout(): boolean {
+    lastSugorokuCalloutSfxKey = null;
+    return sugorokuHeadCallout ? sugorokuHeadCallout.hide() : false;
+  }
+
   function resetTableControlsPointerState(): void {
     speedControl?.resetPointerState();
     autoControl?.resetPointerState();
     rulesControl?.resetPointerState();
     abandonControl?.resetPointerState();
     exitControl?.resetPointerState();
+    sugorokuItemDock?.resetPointerState();
   }
 
   function handleOpenRules(): void {
-    if (disposed || screen !== 'table' || !match || overlay !== null) return;
+    if (disposed || screen !== 'table' || !hasActiveMatch() || overlay !== null) return;
     opts.playSfx?.('click');
     openOverlay({ kind: 'rules' });
   }
 
   function handleRequestAbandon(): void {
-    if (disposed || screen !== 'table' || !match || overlay !== null || pendingMatchAction) return;
-    if (match.getSnapshot().phase === 'match_end') return;
+    if (disposed || screen !== 'table' || !hasActiveMatch() || overlay !== null || pendingMatchAction) {
+      return;
+    }
+    if (isMatchEnded()) return;
     opts.playSfx?.('click');
     openOverlay({ kind: 'quitConfirm' });
   }
 
   function handleExitFromTable(): void {
-    if (disposed || screen !== 'table' || !match || overlay !== null) return;
+    if (disposed || screen !== 'table' || !hasActiveMatch() || overlay !== null) return;
     opts.playSfx?.('click');
     clearAllPresentations(true);
     flushBeforeExit();
@@ -1324,7 +2639,7 @@ export function mountBoardGameClub(
   }
 
   function handleToggleSpeed(): void {
-    if (disposed || screen !== 'table' || !match || overlay !== null) return;
+    if (disposed || screen !== 'table' || !hasActiveMatch() || overlay !== null) return;
     opts.playSfx?.('click');
     const prevSpeed = speedMultiplier;
     const nextSpeed: 1 | 2 = prevSpeed === 2 ? 1 : 2;
@@ -1339,30 +2654,45 @@ export function mountBoardGameClub(
   }
 
   function handleToggleAutoPlay(): void {
-    if (disposed || screen !== 'table' || !match || overlay !== null) return;
+    if (disposed || screen !== 'table' || !hasActiveMatch() || overlay !== null) return;
     opts.playSfx?.('click');
     autoPlay = !autoPlay;
     hoveredPieceId = null;
+    if (autoPlay && sugorokuItemSubPicker !== null) {
+      sugorokuItemSubPicker = null;
+    }
     syncTableControls();
 
     if (animPhase === 'idle' && openingAnim === null && victoryCue === null) {
-      const snap = match.getSnapshot();
       const now = performance.now();
-      const isHumanTurn = Boolean(snap.seats[snap.turnSeat]?.isHuman);
-      if (isHumanTurn) {
-        if (autoPlay) {
-          const seat0Speech = activeSpeeches.get(0);
-          if (seat0Speech && seat0Speech.text === t('boardgame.table.yourTurnMove')) {
-            clearSpeech(0);
-          }
-        } else if (isHumanMultiChoice(snap)) {
-          triggerSpeechText(0, t('boardgame.table.yourTurnMove'), 'smile', now, 2800);
+      if (sugorokuMatch) {
+        const snap = sugorokuMatch.getSnapshot();
+        const isHumanTurn = Boolean(snap.seats[snap.turnSeat]?.isHuman);
+        syncSugoroku3dState();
+        if (isHumanTurn) {
+          scheduleNextSugorokuStep(snap, now);
+          rebuildScreen();
+        } else if (nextStepAt === 0 && snap.phase !== 'match_end') {
+          scheduleNextSugorokuStep(snap, now);
         }
-        scheduleNextStepFromSnapshot(snap, now);
-        syncTable3dState();
-        rebuildScreen();
-      } else if (nextStepAt === 0 && snap.phase !== 'match_end') {
-        scheduleNextStepFromSnapshot(snap, now);
+      } else if (match) {
+        const snap = match.getSnapshot();
+        const isHumanTurn = Boolean(snap.seats[snap.turnSeat]?.isHuman);
+        if (isHumanTurn) {
+          if (autoPlay) {
+            const seat0Speech = activeSpeeches.get(0);
+            if (seat0Speech && seat0Speech.text === t('boardgame.table.yourTurnMove')) {
+              clearSpeech(0);
+            }
+          } else if (isHumanMultiChoice(snap)) {
+            triggerSpeechText(0, t('boardgame.table.yourTurnMove'), 'smile', now, 2800);
+          }
+          scheduleNextStepFromSnapshot(snap, now);
+          syncTable3dState();
+          rebuildScreen();
+        } else if (nextStepAt === 0 && snap.phase !== 'match_end') {
+          scheduleNextStepFromSnapshot(snap, now);
+        }
       }
     }
 
@@ -1393,11 +2723,27 @@ export function mountBoardGameClub(
       exitControl = createPersistentCanvasBtn(handleExitFromTable);
       tableControlsLayer.addChild(exitControl.root);
     }
+    if (!sugorokuItemDock || sugorokuItemDock.root.destroyed) {
+      sugorokuItemDock?.dispose();
+      sugorokuItemDock = createPersistentSugorokuItemDock();
+      tableControlsLayer.addChild(sugorokuItemDock.root);
+    }
+    if (!sugorokuSubPickerControl || sugorokuSubPickerControl.root.destroyed) {
+      sugorokuSubPickerControl?.dispose();
+      sugorokuSubPickerControl = createPersistentSugorokuSubPicker();
+      tableControlsLayer.addChild(sugorokuSubPickerControl.root);
+    }
+    if (!sugorokuHeadCallout || sugorokuHeadCallout.root.destroyed) {
+      sugorokuHeadCallout?.dispose();
+      sugorokuHeadCallout = createPersistentSugorokuHeadCallout();
+      tableControlsLayer.addChild(sugorokuHeadCallout.root);
+    }
   }
 
   function syncTableControls(): void {
-    if (disposed || screen !== 'table' || !match) {
+    if (disposed || screen !== 'table' || !hasActiveMatch()) {
       tableControlsLayer.visible = false;
+      hideSugorokuHeadCallout();
       resetTableControlsPointerState();
       return;
     }
@@ -1405,7 +2751,10 @@ export function mountBoardGameClub(
     ensureTableControls();
     tableControlsLayer.visible = true;
 
-    const snap = match.getSnapshot();
+    const activePlayerCount = sugorokuMatch
+      ? sugorokuMatch.getSnapshot().playerCount
+      : match!.getSnapshot().playerCount;
+    const matchEnded = isMatchEnded();
     const metrics = computeLayoutMetrics();
     const { W, H, inset, isLandscape } = metrics;
     const togglePillH = isLandscape ? 26 : 24;
@@ -1434,7 +2783,7 @@ export function mountBoardGameClub(
       speedPadR = 3;
       autoPadL = 3;
       autoPadR = 6;
-    } else if (snap.playerCount === 4) {
+    } else if (activePlayerCount === 4) {
       const seat0Bounds = lastTableSeat0Bounds;
       const seat3Bounds = lastTableSeat3Bounds;
       speedX = seat0Bounds
@@ -1495,7 +2844,7 @@ export function mountBoardGameClub(
 
     const toolbar = computeTableToolbarLayout(metrics);
     const halfGap = Math.floor(toolbar.toolGap * 0.5);
-    const abandonDisabled = snap.phase === 'match_end' || pendingMatchAction;
+    const abandonDisabled = matchEnded || pendingMatchAction;
 
     rulesControl!.update({
       x: toolbar.rulesX,
@@ -1554,6 +2903,86 @@ export function mountBoardGameClub(
       hitPadTop: 6,
       hitPadBottom: 4,
     });
+
+    // Persistent Sugoroku Nano Banana item card dock & sub-picker
+    if (sugorokuMatch) {
+      const liveSnap = sugorokuMatch.getSnapshot();
+      const shownSnap =
+        animPhase === 'sugoroku_dice' && pendingSugorokuBeforeSnap
+          ? pendingSugorokuBeforeSnap
+          : liveSnap;
+      const humanSeat = shownSnap.seats[0];
+      const isHumanTurnReady = canHumanRollSugoroku(liveSnap) && overlay === null;
+      const canUseAnyItem = isHumanTurnReady && !liveSnap.seats[0].itemUsedThisTurn;
+
+      if (
+        sugorokuItemSubPicker !== null &&
+        (!canUseAnyItem || !isSugorokuItemUsable(liveSnap, sugorokuItemSubPicker.itemIndex))
+      ) {
+        sugorokuItemSubPicker = null;
+      }
+
+      const items = humanSeat?.items ?? [];
+      const common = computeTableCommonLayout(metrics);
+      const dockMetrics = computeSugorokuItemDockMetrics(metrics, common, items.length);
+
+      sugorokuItemDock!.update({
+        visible: items.length > 0 && liveSnap.phase !== 'match_end',
+        snap: liveSnap,
+        items,
+        canUseAnyItem,
+        selectedIndex: sugorokuItemSubPicker ? sugorokuItemSubPicker.itemIndex : null,
+        x: dockMetrics.x,
+        y: dockMetrics.y,
+        cardW: dockMetrics.cardW,
+        cardH: dockMetrics.cardH,
+        cardGap: dockMetrics.cardGap,
+        iconSize: dockMetrics.iconSize,
+        labelFontSize: dockMetrics.labelFontSize,
+      });
+
+      sugorokuSubPickerControl!.update({
+        picker: items.length > 0 ? sugorokuItemSubPicker : null,
+        snap: liveSnap,
+        goalIndex: sugorokuGoalIndex(liveSnap.courseLength),
+        W: metrics.W,
+        inset: metrics.inset,
+        usableW: metrics.usableW,
+        isLandscape: metrics.isLandscape,
+        anchorBottomY: dockMetrics.y - 8,
+        minTopY: common.toolbarBottom + 8,
+      });
+      if (overlay !== null || animPhase !== 'sugoroku_steps') {
+        hideSugorokuHeadCallout();
+      }
+    } else {
+      hideSugorokuHeadCallout();
+      sugorokuItemDock?.update({
+        visible: false,
+        snap: null,
+        items: [],
+        canUseAnyItem: false,
+        selectedIndex: null,
+        x: 0,
+        y: 0,
+        cardW: 64,
+        cardH: 74,
+        cardGap: 8,
+        iconSize: 40,
+        labelFontSize: 11.5,
+      });
+      sugorokuSubPickerControl?.update({
+        picker: null,
+        snap: null,
+        goalIndex: 0,
+        W: metrics.W,
+        inset: metrics.inset,
+        usableW: metrics.usableW,
+        isLandscape: metrics.isLandscape,
+        anchorBottomY: 0,
+        minTopY: 0,
+      });
+    }
   }
 
   // ── Overlay lifecycle ────────────────────────────────────────────────────
@@ -1564,7 +2993,11 @@ export function mountBoardGameClub(
     }
     const wasOpen = overlay !== null;
     overlay = next;
+    if (sugorokuItemSubPicker !== null) {
+      sugorokuItemSubPicker = null;
+    }
     resetTableControlsPointerState();
+    syncTableControls();
     rebuildOverlay();
     opts.markDirty();
     if (!wasOpen) opts.onOverlayChange?.(true);
@@ -1573,6 +3006,7 @@ export function mountBoardGameClub(
   function dismissOverlay(fromRoute = false): void {
     if (overlay === null) return;
     overlay = null;
+    syncTableControls();
     rebuildOverlay();
     opts.markDirty();
     if (!fromRoute) opts.onOverlayChange?.(false);
@@ -1583,22 +3017,25 @@ export function mountBoardGameClub(
   function clearAllPresentations(stop3d = true): void {
     openingAnim = null;
     pendingGreet = null;
+    pendingSugorokuGreet = null;
     victoryCue = null;
     finalResultHandle?.dispose();
     finalResultHandle = null;
     finalResultAnimStartAt = 0;
     finalResultAnimSkipped = false;
     finalResultRevealedRanks.clear();
+    hideSugorokuHeadCallout();
     clearPresentationLayer();
     if (stop3d) {
       table3d?.stopOpeningAnimation();
       table3d?.stopVictoryCelebration();
+      sugoroku3d?.stopOpeningAnimation();
+      sugoroku3d?.stopVictoryCelebration();
     }
   }
 
   function buildOpeningPresentationNodes(startedAt: number, durationMs: number): OpeningAnimState | null {
-    if (disposed || !match) return null;
-    const snap = match.getSnapshot();
+    if (disposed || !hasActiveMatch()) return null;
     const { W, H, inset, usableW, isLandscape, sc, fs } = computeLayoutMetrics();
 
     clearPresentationLayer();
@@ -1705,7 +3142,10 @@ export function mountBoardGameClub(
     presentationLayer.addChild(titleContainer);
 
     const titleFont = isLandscape ? clamp(fs(27), 22, 31) : clamp(fs(23), 20, 27);
-    const titleNode = makeText(t('boardgame.table.matchStartBanner'), titleFont, 0xffe9a8, {
+    const bannerTitleStr = sugorokuMatch
+      ? t('boardgame.sugoroku.table.matchStartBanner')
+      : t('boardgame.table.matchStartBanner');
+    const titleNode = makeText(bannerTitleStr, titleFont, 0xffe9a8, {
       bold: true,
       anchorX: 0.5,
       anchorY: 0.5,
@@ -1726,16 +3166,36 @@ export function mountBoardGameClub(
     subContainer.eventMode = 'none';
     presentationLayer.addChild(subContainer);
 
-    const modeLabel =
-      snap.playerCount === 2 ? t('boardgame.lobby.mode2p') : t('boardgame.lobby.mode4p');
-    const ruleLabel =
-      snap.takeoffRule === 'sixOnly'
-        ? t('boardgame.lobby.takeoff6')
-        : t('boardgame.lobby.takeoff56');
-    const firstTurnLabel = t('boardgame.table.firstTurnTag', {
-      color: t('boardgame.lobby.seatRed'),
-    });
-    const subStr = `${modeLabel} · ${ruleLabel} · ${firstTurnLabel}`;
+    let subStr: string;
+    if (sugorokuMatch) {
+      const sSnap = sugorokuMatch.getSnapshot();
+      const modeLabel =
+        sSnap.playerCount === 2 ? t('boardgame.lobby.mode2p') : t('boardgame.lobby.mode4p');
+      const courseLabel =
+        sSnap.courseLength === 'short'
+          ? t('boardgame.sugoroku.lobby.courseShort')
+          : t('boardgame.sugoroku.lobby.courseStandard');
+      const finishLabel =
+        sSnap.finishRule === 'exact'
+          ? t('boardgame.sugoroku.lobby.finishExact')
+          : t('boardgame.sugoroku.lobby.finishOvershoot');
+      const firstTurnLabel = t('boardgame.sugoroku.table.firstTurnTag', {
+        color: t('boardgame.lobby.seatRed'),
+      });
+      subStr = `${modeLabel} · ${courseLabel} · ${finishLabel} · ${firstTurnLabel}`;
+    } else {
+      const lSnap = match!.getSnapshot();
+      const modeLabel =
+        lSnap.playerCount === 2 ? t('boardgame.lobby.mode2p') : t('boardgame.lobby.mode4p');
+      const ruleLabel =
+        lSnap.takeoffRule === 'sixOnly'
+          ? t('boardgame.lobby.takeoff6')
+          : t('boardgame.lobby.takeoff56');
+      const firstTurnLabel = t('boardgame.table.firstTurnTag', {
+        color: t('boardgame.lobby.seatRed'),
+      });
+      subStr = `${modeLabel} · ${ruleLabel} · ${firstTurnLabel}`;
+    }
     const subFont = isLandscape ? clamp(fs(13.5), 11.5, 15) : clamp(fs(12.5), 11, 14);
     const subText = makeText(subStr, subFont, BG_PALETTE.ivoryBright, {
       bold: true,
@@ -1868,9 +3328,13 @@ export function mountBoardGameClub(
   }
 
   function startOpeningPresentation(now: number): void {
-    if (disposed || !match) return;
+    if (disposed || !hasActiveMatch()) return;
     const durationMs = speedMultiplier === 2 ? 950 : 1300;
-    table3d?.startOpeningAnimation(speedMultiplier);
+    if (sugorokuMatch) {
+      sugoroku3d?.startOpeningAnimation(speedMultiplier);
+    } else {
+      table3d?.startOpeningAnimation(speedMultiplier);
+    }
     opts.playSfx?.('matchStart');
     openingAnim = buildOpeningPresentationNodes(now, durationMs);
     applyOpeningPresentationFrame(now);
@@ -1881,11 +3345,25 @@ export function mountBoardGameClub(
     openingAnim = null;
     clearPresentationLayer();
     table3d?.stopOpeningAnimation();
+    sugoroku3d?.stopOpeningAnimation();
 
     const greet = pendingGreet;
+    const sGreet = pendingSugorokuGreet;
     pendingGreet = null;
+    pendingSugorokuGreet = null;
 
-    if (match) {
+    if (sugorokuMatch) {
+      const snap = sugorokuMatch.getSnapshot();
+      if (sGreet && snap.phase !== 'match_end') {
+        triggerSugorokuSpeech(sGreet.seat, sGreet.event, sGreet.expression, now);
+      }
+      syncSugoroku3dState();
+      if (snap.phase !== 'match_end') {
+        scheduleNextSugorokuStep(snap, now);
+      }
+      rebuildScreen();
+      opts.markDirty();
+    } else if (match) {
       const snap = match.getSnapshot();
       if (greet && snap.phase !== 'match_end') {
         triggerSpeech(greet.seat, greet.event, greet.expression, now);
@@ -1907,7 +3385,7 @@ export function mountBoardGameClub(
     winnerColorIndex: LudoColorIndex,
     winnerName: string,
   ): VictoryCueState | null {
-    if (disposed || !match) return null;
+    if (disposed || !hasActiveMatch()) return null;
     const { W, H, inset, usableW, isLandscape, sc } = computeLayoutMetrics();
     const tStyle = teamStyleOf(winnerColorIndex);
 
@@ -2106,7 +3584,7 @@ export function mountBoardGameClub(
     winnerName: string,
     now: number,
   ): void {
-    if (disposed || !match) return;
+    if (disposed || !hasActiveMatch()) return;
     const durationMs = speedMultiplier === 2 ? 850 : 1150;
     victoryCue = buildVictoryCueNodes(
       now,
@@ -2140,7 +3618,11 @@ export function mountBoardGameClub(
     } else if (victoryCue !== null) {
       const { startedAt, durationMs, lastTickAt, winnerSeat, winnerColorIndex } = victoryCue;
       let winnerName = victoryCue.winnerName;
-      if (match) {
+      if (sugorokuMatch) {
+        const snap = sugorokuMatch.getSnapshot();
+        const curSeat = snap.seats[winnerSeat];
+        if (curSeat) winnerName = seatDisplayName(curSeat);
+      } else if (match) {
         const snap = match.getSnapshot();
         const curSeat = snap.seats[winnerSeat];
         if (curSeat) winnerName = seatDisplayName(curSeat);
@@ -2167,6 +3649,12 @@ export function mountBoardGameClub(
     animFallbackEndAt = 0;
     pendingPostDiceEvent = null;
     pendingPostMoveEvent = null;
+    pendingSugorokuEvent = null;
+    pendingSugorokuBeforeSnap = null;
+    pendingSugorokuAfterSnap = null;
+    pendingSugorokuAutoRollAfter = false;
+    sugorokuItemSubPicker = null;
+    hideSugorokuHeadCallout();
     hoveredPieceId = null;
     nextStepAt = 0;
     seatExpressions.clear();
@@ -2199,18 +3687,37 @@ export function mountBoardGameClub(
     }
   }
 
-  function enterTableWithMatch(loadedMatch: LudoMatch, isFreshStart: boolean): void {
-    match = loadedMatch;
-    screen = 'table';
-    resetTableRuntimeState();
+  function scheduleNextSugorokuStep(
+    snap: SugorokuMatchSnapshot,
+    now: number,
+    extraDelayMs = 0,
+  ): void {
+    nextStepAt = 0;
+    if (snap.phase === 'match_end') return;
+    const currentSeat = snap.seats[snap.turnSeat];
+    if (!currentSeat) return;
 
-    const snap = loadedMatch.getSnapshot();
-    playerCount = snap.playerCount;
-    takeoffRule = snap.takeoffRule;
+    if (currentSeat.skipTurns > 0) {
+      nextStepAt = now + Math.round((540 + extraDelayMs) / speedMultiplier);
+      return;
+    }
 
+    if (!currentSeat.isHuman) {
+      nextStepAt = now + Math.round((560 + extraDelayMs) / speedMultiplier);
+      return;
+    }
+
+    if (autoPlay) {
+      nextStepAt = now + Math.round((420 + extraDelayMs) / speedMultiplier);
+    }
+  }
+
+  function syncSelectedOpponentsFromSeats(
+    seats: readonly { profile?: LudoCharacterProfile }[],
+  ): void {
     const matchOpps: LudoCharacterProfile[] = [];
-    for (let i = 1; i < snap.seats.length; i++) {
-      const prof = snap.seats[i]?.profile;
+    for (let i = 1; i < seats.length; i++) {
+      const prof = seats[i]?.profile;
       if (prof) matchOpps.push(prof);
     }
     if (matchOpps.length > 0) {
@@ -2225,10 +3732,26 @@ export function mountBoardGameClub(
       }
       selectedOpponents = filled;
     }
+  }
 
-    table3d?.setVisible(true);
+  function enterTableWithMatch(loadedMatch: LudoMatch, isFreshStart: boolean): void {
+    sugorokuMatch = null;
+    match = loadedMatch;
+    selectedGame = 'ludo';
+    screen = 'table';
+    resetTableRuntimeState();
+
+    const snap = loadedMatch.getSnapshot();
+    playerCount = snap.playerCount;
+    takeoffRule = snap.takeoffRule;
+    syncSelectedOpponentsFromSeats(snap.seats);
+
+    sugoroku3d?.setState(null, resolvePlayerAppearance(opts.getWorld()), 0, false);
+    sugoroku3d?.setVisible(false);
+    const t3d = ensureTable3d();
+    t3d?.setVisible(true);
     syncTable3dViewport();
-    prewarmMatchPortraits(loadedMatch);
+    prewarmMatchPortraits(snap.seats);
 
     const now = performance.now();
     if (isFreshStart && snap.phase !== 'match_end') {
@@ -2260,6 +3783,53 @@ export function mountBoardGameClub(
     opts.markDirty();
   }
 
+  function enterTableWithSugorokuMatch(loadedMatch: SugorokuMatch, isFreshStart: boolean): void {
+    match = null;
+    sugorokuMatch = loadedMatch;
+    selectedGame = 'sugoroku';
+    screen = 'table';
+    resetTableRuntimeState();
+
+    const snap = loadedMatch.getSnapshot();
+    playerCount = snap.playerCount;
+    sugorokuCourse = snap.courseLength;
+    sugorokuFinishRule = snap.finishRule;
+    syncSelectedOpponentsFromSeats(snap.seats);
+
+    table3d?.setState(null, [], null, 0);
+    table3d?.setVisible(false);
+    const s3d = ensureSugoroku3d(snap.courseLength);
+    s3d?.setVisible(true);
+    syncTable3dViewport();
+    prewarmMatchPortraits(snap.seats);
+
+    const now = performance.now();
+    if (isFreshStart && snap.phase !== 'match_end') {
+      if (snap.lastEvent?.speechSeat !== undefined && snap.lastEvent.speechEvent) {
+        pendingSugorokuGreet = {
+          seat: snap.lastEvent.speechSeat,
+          event: snap.lastEvent.speechEvent,
+          expression: snap.lastEvent.expression ?? 'smile',
+        };
+      }
+      syncSugoroku3dState();
+      startOpeningPresentation(now);
+    } else if (snap.phase === 'match_end') {
+      syncSugoroku3dState();
+      finalResultAnimStartAt = 0;
+      finalResultAnimSkipped = true;
+      finalResultRevealedRanks.clear();
+      openOverlay({ kind: 'finalResult' });
+    } else {
+      syncSugoroku3dState();
+      scheduleNextSugorokuStep(snap, now);
+    }
+
+    rebuildScreen();
+    rebuildOverlay();
+    opts.markDirty();
+  }
+
   function setMatchActionPending(pending: boolean): void {
     pendingMatchAction = pending;
   }
@@ -2275,8 +3845,51 @@ export function mountBoardGameClub(
     opts.playSfx?.('click');
     table3d?.stopOpeningAnimation();
     table3d?.stopVictoryCelebration();
+    sugoroku3d?.stopOpeningAnimation();
+    sugoroku3d?.stopVictoryCelebration();
     const opponents = activeOpponentsForMode();
     const seed = ((Math.random() * 0x100000000) >>> 0) || 1;
+    const gameId = currentActiveGame();
+
+    if (gameId === 'sugoroku') {
+      const config = {
+        gameId: 'sugoroku' as const,
+        playerCount,
+        courseLength: sugorokuCourse,
+        finishRule: sugorokuFinishRule,
+        opponents,
+        seed,
+      };
+      if (!opts.dispatchAction) {
+        const created = createSugorokuMatch(config);
+        dismissOverlay(false);
+        enterTableWithSugorokuMatch(created, true);
+        return;
+      }
+
+      runMatchAction({
+        queue: matchQueue,
+        isDisposed: () => disposed,
+        setPending: setMatchActionPending,
+        before: refreshMatchViews,
+        action: async () => {
+          const ok = await opts.dispatchAction!('startBoardGameMatch', config);
+          if (disposed || !ok) return;
+          const active = boardGameActiveMatch(opts.getWorld());
+          const created =
+            active && active.gameId === 'sugoroku'
+              ? SugorokuMatch.fromSnapshot(active.snapshot)
+              : createSugorokuMatch(config);
+          if (overlay !== null) {
+            overlay = null;
+            opts.onOverlayChange?.(false);
+          }
+          enterTableWithSugorokuMatch(created, true);
+        },
+        after: refreshMatchViews,
+      });
+      return;
+    }
 
     if (!opts.dispatchAction) {
       const created = createLudoMatch({ playerCount, takeoffRule, opponents, seed });
@@ -2292,6 +3905,7 @@ export function mountBoardGameClub(
       before: refreshMatchViews,
       action: async () => {
         const ok = await opts.dispatchAction!('startBoardGameMatch', {
+          gameId: 'ludo',
           playerCount,
           takeoffRule,
           opponents,
@@ -2299,9 +3913,10 @@ export function mountBoardGameClub(
         });
         if (disposed || !ok) return;
         const active = boardGameActiveMatch(opts.getWorld());
-        const created = active
-          ? LudoMatch.fromSnapshot(active.snapshot)
-          : createLudoMatch({ playerCount, takeoffRule, opponents, seed });
+        const created =
+          active && active.gameId === 'ludo'
+            ? LudoMatch.fromSnapshot(active.snapshot)
+            : createLudoMatch({ playerCount, takeoffRule, opponents, seed });
         if (overlay !== null) {
           overlay = null;
           opts.onOverlayChange?.(false);
@@ -2313,7 +3928,7 @@ export function mountBoardGameClub(
   }
 
   function abandonCurrentMatch(): void {
-    if (!match || pendingMatchAction) return;
+    if (!hasActiveMatch() || pendingMatchAction) return;
     opts.playSfx?.('click');
     matchQueue.dropQueuedSave();
 
@@ -2344,11 +3959,14 @@ export function mountBoardGameClub(
 
   function returnToLobby(fromRoute = false): void {
     match = null;
+    sugorokuMatch = null;
     screen = 'lobby';
     autoPlay = false;
     resetTableRuntimeState();
     table3d?.setState(null, [], null, 0);
     table3d?.setVisible(false);
+    sugoroku3d?.setState(null, resolvePlayerAppearance(opts.getWorld()), 0, false);
+    sugoroku3d?.setVisible(false);
 
     const hadOverlay = overlay !== null;
     overlay = null;
@@ -2620,12 +4238,857 @@ export function mountBoardGameClub(
     opts.markDirty();
   }
 
+  // ── Core Gameplay: Sugoroku Turn Loop, Items, Dice & Step Sequences ──────
+
+  function calloutSeatName(seat: SugorokuSeatState | undefined): string {
+    if (!seat) return '';
+    if (seat.isHuman) {
+      return playerPortraits.ownerName() || t('boardgame.lobby.youLabel');
+    }
+    return seatDisplayName(seat);
+  }
+
+  function resolveSugorokuStepCallout(
+    ev: SugorokuEvent,
+    snap: SugorokuMatchSnapshot,
+    stepIndex: number,
+  ): { text: string; tone: SugorokuCalloutTone } | null {
+    const nameOf = (seatIdx: number): string => calloutSeatName(snap.seats[seatIdx]);
+    const actorName = nameOf(ev.seat);
+
+    // Non-moving item showcase (doubleDice / remoteDice / luckyShield)
+    if (stepIndex === -1) {
+      if (!ev.usedItem) return null;
+      const itemName = t(SUGOROKU_ITEM_VISUALS[ev.usedItem].nameKey);
+      return {
+        text: t('boardgame.sugoroku.callouts.useItem', { name: actorName, item: itemName }),
+        tone: 'good',
+      };
+    }
+
+    const step = ev.steps[stepIndex];
+    if (!step) return null;
+
+    // 1. Moving / targeted item casts
+    if (ev.kind === 'use_item' && ev.usedItem) {
+      const itemName = t(SUGOROKU_ITEM_VISUALS[ev.usedItem].nameKey);
+      const targetName = ev.targetSeat !== undefined ? nameOf(ev.targetSeat) : '';
+      if (ev.usedItem === 'swapPlace') {
+        return {
+          text: t('boardgame.sugoroku.callouts.swapItem', { name: actorName, target: targetName }),
+          tone: 'neutral',
+        };
+      }
+      if (ev.usedItem === 'bananaTrap') {
+        if (step.kind === 'shieldBlock') {
+          return {
+            text: t('boardgame.sugoroku.callouts.shieldBlock', {
+              name: nameOf(step.seat) || targetName,
+            }),
+            tone: 'good',
+          };
+        }
+        return {
+          text: t('boardgame.sugoroku.callouts.useItemOnTarget', {
+            name: actorName,
+            target: targetName,
+            item: itemName,
+          }),
+          tone: 'bad',
+        };
+      }
+      return {
+        text: t('boardgame.sugoroku.callouts.useItem', { name: actorName, item: itemName }),
+        tone: 'good',
+      };
+    }
+
+    // 2. Surprise event steps
+    if (ev.surpriseEvent) {
+      switch (ev.surpriseEvent) {
+        case 'tailwindAll':
+          if (step.kind === 'boost' && step.reason === 'event') {
+            const n = Math.max(1, step.toTile - step.fromTile);
+            return {
+              text: t('boardgame.sugoroku.callouts.tailwindAll', { name: actorName, n }),
+              tone: 'good',
+            };
+          }
+          break;
+        case 'bigWindRotate':
+          if (step.kind === 'swap' && step.reason === 'bigWindRotate') {
+            return {
+              text: t('boardgame.sugoroku.callouts.bigWindRotate', { name: actorName }),
+              tone: 'neutral',
+            };
+          }
+          break;
+        case 'randomSwap':
+          if (step.kind === 'swap' && step.reason === 'randomSwap' && step.moves.length >= 2) {
+            return {
+              text: t('boardgame.sugoroku.callouts.randomSwap', {
+                name: nameOf(step.moves[0].seat),
+                target: nameOf(step.moves[1].seat),
+              }),
+              tone: 'neutral',
+            };
+          }
+          break;
+        case 'catchupDash':
+          if (step.kind === 'boost' && step.reason === 'event') {
+            const n = Math.max(1, step.toTile - step.fromTile);
+            return {
+              text: t('boardgame.sugoroku.callouts.catchupDash', {
+                name: nameOf(step.seat),
+                n,
+              }),
+              tone: 'good',
+            };
+          }
+          break;
+        case 'luckyDouble':
+          if (step.kind === 'bonusRoll') {
+            return {
+              text: t('boardgame.sugoroku.callouts.luckyDouble', { name: nameOf(step.seat) }),
+              tone: 'good',
+            };
+          }
+          break;
+        case 'leaderSlip':
+          if (step.kind === 'slip' && step.reason === 'event') {
+            const n = Math.max(1, step.fromTile - step.toTile);
+            return {
+              text: t('boardgame.sugoroku.callouts.leaderSlip', {
+                name: actorName,
+                target: nameOf(step.seat),
+                n,
+              }),
+              tone: 'bad',
+            };
+          }
+          if (step.kind === 'shieldBlock' && step.blocked === 'event') {
+            return {
+              text: t('boardgame.sugoroku.callouts.shieldBlock', { name: nameOf(step.seat) }),
+              tone: 'good',
+            };
+          }
+          if (step.kind === 'gainItem') {
+            return {
+              text: t('boardgame.sugoroku.callouts.gainItem', {
+                name: nameOf(step.seat) || actorName,
+                item: t(SUGOROKU_ITEM_VISUALS[step.item].nameKey),
+              }),
+              tone: 'good',
+            };
+          }
+          break;
+        case 'rainbowBridge':
+          if (step.kind === 'boost' && step.reason === 'event') {
+            const n = Math.max(1, step.toTile - step.fromTile);
+            return {
+              text: t('boardgame.sugoroku.callouts.rainbowBridge', {
+                name: nameOf(step.seat),
+                n,
+              }),
+              tone: 'good',
+            };
+          }
+          break;
+        case 'gachaParty':
+          if (step.kind === 'gainItem') {
+            const firstGainIdx = ev.steps.findIndex((s) => s.kind === 'gainItem');
+            if (firstGainIdx === stepIndex) {
+              return {
+                text: t('boardgame.sugoroku.callouts.gachaParty', { name: actorName }),
+                tone: 'good',
+              };
+            }
+          }
+          break;
+      }
+    }
+
+    // 3. Regular tile & chain steps
+    if (step.kind === 'boost') {
+      const n = Math.max(1, step.toTile - step.fromTile);
+      const who = nameOf(step.seat);
+      if (step.reason === 'bumpBoost') {
+        return { text: t('boardgame.sugoroku.callouts.bumpBoost', { name: who, n }), tone: 'good' };
+      }
+      if (step.reason === 'fullHandBonus') {
+        return {
+          text: t('boardgame.sugoroku.callouts.fullHandBoost', { name: who, n }),
+          tone: 'good',
+        };
+      }
+      return { text: t('boardgame.sugoroku.callouts.boost', { name: who, n }), tone: 'good' };
+    }
+    if (step.kind === 'slip') {
+      const n = Math.max(1, step.fromTile - step.toTile);
+      return {
+        text: t('boardgame.sugoroku.callouts.slip', { name: nameOf(step.seat), n }),
+        tone: 'bad',
+      };
+    }
+    if (step.kind === 'bonusRoll') {
+      return {
+        text: t('boardgame.sugoroku.callouts.bonusRoll', { name: nameOf(step.seat) }),
+        tone: 'good',
+      };
+    }
+    if (step.kind === 'restSet') {
+      return {
+        text: t('boardgame.sugoroku.callouts.rest', { name: nameOf(step.seat) }),
+        tone: 'bad',
+      };
+    }
+    if (step.kind === 'gainItem') {
+      return {
+        text: t('boardgame.sugoroku.callouts.gainItem', {
+          name: nameOf(step.seat),
+          item: t(SUGOROKU_ITEM_VISUALS[step.item].nameKey),
+        }),
+        tone: 'good',
+      };
+    }
+    if (step.kind === 'shieldBlock') {
+      return {
+        text: t('boardgame.sugoroku.callouts.shieldBlock', { name: nameOf(step.seat) }),
+        tone: 'good',
+      };
+    }
+
+    return null;
+  }
+
+  function resolveSugorokuPlayerBubble(
+    ev: SugorokuEvent,
+    snap: SugorokuMatchSnapshot,
+  ): { text: string; expr: LudoExpression } | null {
+    const actorSeat = snap.seats[ev.seat];
+    const actorName = actorSeat ? seatDisplayName(actorSeat) : '';
+
+    if (ev.kind === 'use_item' && ev.usedItem) {
+      const vis = SUGOROKU_ITEM_VISUALS[ev.usedItem];
+      const itemName = t(vis.nameKey);
+      const targetSeatState = ev.targetSeat !== undefined ? snap.seats[ev.targetSeat] : undefined;
+      const targetName = targetSeatState ? seatDisplayName(targetSeatState) : '';
+
+      if (ev.seat === 0) {
+        if (ev.usedItem === 'rocketDash') {
+          return { text: t('boardgame.sugoroku.table.rocketSelf'), expr: 'happy' };
+        }
+        if (ev.usedItem === 'swapPlace') {
+          return {
+            text: t('boardgame.sugoroku.table.swapSelf', { target: targetName }),
+            expr: 'happy',
+          };
+        }
+        if (ev.usedItem === 'bananaTrap') {
+          if (ev.steps.some((s) => s.kind === 'shieldBlock')) {
+            return {
+              text: t('boardgame.sugoroku.table.bananaBlockedSelf', { target: targetName }),
+              expr: 'sad',
+            };
+          }
+          return {
+            text: t('boardgame.sugoroku.table.bananaThrowSelf', { target: targetName }),
+            expr: 'happy',
+          };
+        }
+        return {
+          text: t('boardgame.sugoroku.table.useItemSelf', { item: itemName }),
+          expr: 'happy',
+        };
+      }
+
+      if (ev.targetSeat === 0) {
+        if (ev.steps.some((s) => s.kind === 'shieldBlock' && s.seat === 0)) {
+          return { text: t('boardgame.sugoroku.table.shieldBlocked'), expr: 'happy' };
+        }
+        if (ev.usedItem === 'bananaTrap') {
+          return { text: t('boardgame.sugoroku.table.slippedSelf'), expr: 'sad' };
+        }
+        if (ev.usedItem === 'swapPlace') {
+          return {
+            text: t('boardgame.sugoroku.table.swappedSelf', { target: actorName }),
+            expr: 'sad',
+          };
+        }
+      }
+      return null;
+    }
+
+    if (ev.kind !== 'roll_and_resolve') return null;
+
+    if (ev.surpriseEvent) {
+      const evt = ev.surpriseEvent;
+      switch (evt) {
+        case 'tailwindAll':
+          return { text: t('boardgame.sugoroku.events.tailwindAll'), expr: 'happy' };
+        case 'bigWindRotate':
+          return { text: t('boardgame.sugoroku.events.bigWindRotate'), expr: 'smile' };
+        case 'gachaParty':
+          return { text: t('boardgame.sugoroku.events.gachaParty'), expr: 'happy' };
+        case 'randomSwap': {
+          const swapStep = ev.steps.find((s) => s.kind === 'swap' && s.reason === 'randomSwap');
+          if (swapStep && swapStep.kind === 'swap' && swapStep.moves.length >= 2) {
+            const playerSwapped = swapStep.moves.some((m) => m.seat === 0);
+            if (playerSwapped) {
+              const other = swapStep.moves.find((m) => m.seat !== 0);
+              const otherSeat = other ? snap.seats[other.seat] : undefined;
+              return {
+                text: t('boardgame.sugoroku.table.swappedSelf', {
+                  target: otherSeat ? seatDisplayName(otherSeat) : '',
+                }),
+                expr: 'smile',
+              };
+            }
+            if (ev.seat !== 0) return null;
+            const sA = snap.seats[swapStep.moves[0].seat];
+            const sB = snap.seats[swapStep.moves[1].seat];
+            return {
+              text: t('boardgame.sugoroku.events.randomSwap', {
+                name: sA ? seatDisplayName(sA) : '',
+                target: sB ? seatDisplayName(sB) : '',
+              }),
+              expr: 'smile',
+            };
+          }
+          return null;
+        }
+        case 'catchupDash': {
+          const boostStep = ev.steps.find((s) => s.kind === 'boost' && s.reason === 'event');
+          const dashedSeat = boostStep && boostStep.kind === 'boost' ? boostStep.seat : ev.seat;
+          if (ev.seat !== 0 && dashedSeat !== 0) return null;
+          const delta =
+            boostStep && boostStep.kind === 'boost'
+              ? Math.max(1, boostStep.toTile - boostStep.fromTile)
+              : 3;
+          if (dashedSeat === 0) {
+            return {
+              text: t('boardgame.sugoroku.table.catchupSelf', { n: delta }),
+              expr: 'happy',
+            };
+          }
+          const dashedState = snap.seats[dashedSeat];
+          return {
+            text: t('boardgame.sugoroku.events.catchupDash', {
+              name: dashedState ? seatDisplayName(dashedState) : '',
+              n: delta,
+            }),
+            expr: 'smile',
+          };
+        }
+        case 'luckyDouble':
+          if (ev.seat !== 0) return null;
+          return { text: t('boardgame.sugoroku.events.luckyDouble'), expr: 'happy' };
+        case 'leaderSlip': {
+          const shieldStep = ev.steps.find((s) => s.kind === 'shieldBlock');
+          const giftStep = ev.steps.find((s) => s.kind === 'gainItem');
+          const fullHandStep = ev.steps.find((s) => s.kind === 'boost' && s.reason === 'fullHandBonus');
+          const slipStep = ev.steps.find((s) => s.kind === 'slip' && s.reason === 'event');
+          const involvesPlayer =
+            ev.seat === 0 ||
+            (shieldStep !== undefined && shieldStep.seat === 0) ||
+            (giftStep !== undefined && giftStep.seat === 0) ||
+            (fullHandStep !== undefined && fullHandStep.seat === 0) ||
+            (slipStep !== undefined && slipStep.seat === 0);
+          if (!involvesPlayer) return null;
+          if (shieldStep && shieldStep.seat === 0) {
+            return { text: t('boardgame.sugoroku.table.shieldBlocked'), expr: 'happy' };
+          }
+          if (giftStep && giftStep.kind === 'gainItem' && giftStep.seat === 0) {
+            return {
+              text: t('boardgame.sugoroku.table.gainItemSelf', {
+                item: t(SUGOROKU_ITEM_VISUALS[giftStep.item].nameKey),
+              }),
+              expr: 'happy',
+            };
+          }
+          if (fullHandStep && fullHandStep.seat === 0) {
+            return { text: t('boardgame.sugoroku.table.fullHandBoost'), expr: 'happy' };
+          }
+          if (slipStep && slipStep.kind === 'slip') {
+            if (slipStep.seat === 0) {
+              return { text: t('boardgame.sugoroku.table.slippedSelf'), expr: 'sad' };
+            }
+            const victim = snap.seats[slipStep.seat];
+            return {
+              text: t('boardgame.sugoroku.events.leaderSlip', {
+                target: victim ? seatDisplayName(victim) : '',
+              }),
+              expr: 'happy',
+            };
+          }
+          if (shieldStep) {
+            const shieldTarget = snap.seats[shieldStep.seat];
+            return {
+              text: t('boardgame.sugoroku.table.bananaBlockedSelf', {
+                target: shieldTarget ? seatDisplayName(shieldTarget) : '',
+              }),
+              expr: 'sad',
+            };
+          }
+          if (giftStep && giftStep.kind === 'gainItem') {
+            return {
+              text: t('boardgame.sugoroku.events.leaderSlipGift', {
+                item: t(SUGOROKU_ITEM_VISUALS[giftStep.item].nameKey),
+              }),
+              expr: 'smile',
+            };
+          }
+          return null;
+        }
+        case 'rainbowBridge':
+          if (ev.seat !== 0) return null;
+          return { text: t('boardgame.sugoroku.events.rainbowBridge'), expr: 'happy' };
+      }
+    }
+
+    if (ev.steps.some((s) => s.kind === 'shieldBlock' && s.seat === 0)) {
+      return { text: t('boardgame.sugoroku.table.shieldBlocked'), expr: 'happy' };
+    }
+
+    if (ev.seat === 0) {
+      if (ev.grantsBonusRoll) {
+        return { text: t('boardgame.sugoroku.table.bonusRoll'), expr: 'happy' };
+      }
+      for (let i = ev.steps.length - 1; i >= 0; i--) {
+        const step = ev.steps[i];
+        if (step.kind === 'gainItem' && step.seat === 0) {
+          const vis = SUGOROKU_ITEM_VISUALS[step.item];
+          return {
+            text: t('boardgame.sugoroku.table.gainItemSelf', { item: t(vis.nameKey) }),
+            expr: 'happy',
+          };
+        }
+        if (step.kind === 'boost' && step.seat === 0) {
+          if (step.reason === 'fullHandBonus') {
+            return { text: t('boardgame.sugoroku.table.fullHandBoost'), expr: 'happy' };
+          }
+          if (step.reason === 'bumpBoost') {
+            return { text: t('boardgame.sugoroku.table.bumpBoostSelf'), expr: 'happy' };
+          }
+          const delta = Math.max(1, step.toTile - step.fromTile);
+          return { text: t('boardgame.sugoroku.table.boostSelf', { n: delta }), expr: 'happy' };
+        }
+        if (step.kind === 'restSet' && step.seat === 0) {
+          return { text: t('boardgame.sugoroku.table.restSelf'), expr: 'sad' };
+        }
+        if (step.kind === 'slip' && step.seat === 0) {
+          const delta = Math.max(1, step.fromTile - step.toTile);
+          return { text: t('boardgame.sugoroku.table.slipSelf', { n: delta }), expr: 'sad' };
+        }
+      }
+    }
+
+    return null;
+  }
+
+  function triggerSugorokuEventBubbles(
+    ev: SugorokuEvent,
+    snap: SugorokuMatchSnapshot,
+    now: number,
+  ): void {
+    const primaryAiSeat =
+      ev.speechSeat !== undefined &&
+      Boolean(ev.speechEvent) &&
+      !snap.seats[ev.speechSeat]?.isHuman
+        ? ev.speechSeat
+        : null;
+    const primaryAiEvent = primaryAiSeat !== null ? ev.speechEvent! : null;
+    const primaryAiExpr: LudoExpression = ev.expression ?? 'happy';
+
+    const affectedAiReactions: Array<{
+      seat: number;
+      event: SugorokuSpeechEvent;
+      expr: LudoExpression;
+    }> = [];
+    const queuedAiSeats = new Set<number>();
+    if (primaryAiSeat !== null) queuedAiSeats.add(primaryAiSeat);
+
+    const pushAiReaction = (seatIdx: number, event: SugorokuSpeechEvent, expr: LudoExpression) => {
+      if (queuedAiSeats.has(seatIdx)) return;
+      const seat = snap.seats[seatIdx];
+      if (!seat || seat.isHuman || !seat.profile) return;
+      queuedAiSeats.add(seatIdx);
+      affectedAiReactions.push({ seat: seatIdx, event, expr });
+    };
+
+    for (let i = 0; i < ev.steps.length; i++) {
+      const step = ev.steps[i];
+      if (step.kind === 'slip' && (step.reason === 'banana' || step.reason === 'event')) {
+        pushAiReaction(step.seat, 'slip', 'angry');
+      } else if (step.kind === 'swap') {
+        if (step.reason === 'item' || step.reason === 'randomSwap') {
+          for (let j = 0; j < step.moves.length; j++) {
+            const targetIdx = step.moves[j].seat;
+            if (targetIdx !== ev.seat) {
+              pushAiReaction(targetIdx, 'event', 'sad');
+            }
+          }
+        }
+      }
+    }
+
+    const playerBubble = resolveSugorokuPlayerBubble(ev, snap);
+    const hasAnyBubble =
+      primaryAiSeat !== null || affectedAiReactions.length > 0 || playerBubble !== null;
+
+    if (!hasAnyBubble) {
+      if (ev.steps.some((s) => (s.kind === 'slip' || s.kind === 'restSet') && s.seat === 0)) {
+        seatExpressions.set(0, 'sad');
+      }
+      return;
+    }
+
+    clearSpeech();
+
+    if (primaryAiSeat !== null && primaryAiEvent) {
+      triggerSugorokuSpeech(primaryAiSeat, primaryAiEvent, primaryAiExpr, now, true);
+    }
+
+    for (let i = 0; i < affectedAiReactions.length; i++) {
+      const r = affectedAiReactions[i];
+      triggerSugorokuSpeech(r.seat, r.event, r.expr, now, true);
+    }
+
+    if (playerBubble) {
+      triggerSpeechText(
+        0,
+        playerBubble.text,
+        playerBubble.expr,
+        now,
+        Math.round(2300 / speedMultiplier),
+        true,
+      );
+    } else if (ev.steps.some((s) => (s.kind === 'slip' || s.kind === 'restSet') && s.seat === 0)) {
+      seatExpressions.set(0, 'sad');
+    }
+  }
+
+  function triggerSugorokuSkipTurn(now: number): void {
+    if (
+      !sugorokuMatch ||
+      pendingMatchAction ||
+      animPhase !== 'idle' ||
+      openingAnim !== null ||
+      victoryCue !== null ||
+      overlay !== null
+    ) {
+      return;
+    }
+    const snap = sugorokuMatch.getSnapshot();
+    if (snap.phase !== 'awaiting_roll') return;
+    const currentSeat = snap.seats[snap.turnSeat];
+    if (!currentSeat || currentSeat.skipTurns <= 0) return;
+
+    sugorokuItemSubPicker = null;
+    nextStepAt = 0;
+    pruneExpiredSpeeches(now);
+
+    const ev = sugorokuMatch.resolveSkipTurn();
+    const afterSnap = sugorokuMatch.getSnapshot();
+    opts.playSfx?.('sugorokuRest');
+
+    if (ev.seat === 0) {
+      triggerSpeechText(
+        0,
+        t('boardgame.sugoroku.table.skipRestSelf'),
+        'sad',
+        now,
+        Math.round(2200 / speedMultiplier),
+      );
+    } else if (ev.speechSeat !== undefined && ev.speechEvent) {
+      triggerSugorokuSpeech(ev.speechSeat, ev.speechEvent, ev.expression ?? 'sad', now);
+    }
+
+    syncSugoroku3dState();
+    queueSave(afterSnap);
+    scheduleNextSugorokuStep(afterSnap, now, 420);
+    rebuildScreen();
+    opts.markDirty();
+  }
+
+  function triggerSugorokuUseItem(
+    itemIndex: number,
+    options: { targetSeat?: number; chosenDice?: number } | undefined,
+    now: number,
+    autoRollAfter = false,
+  ): void {
+    if (
+      !sugorokuMatch ||
+      pendingMatchAction ||
+      animPhase !== 'idle' ||
+      openingAnim !== null ||
+      victoryCue !== null ||
+      overlay !== null
+    ) {
+      return;
+    }
+    const beforeSnap = sugorokuMatch.getSnapshot();
+    if (!isSugorokuItemUsable(beforeSnap, itemIndex)) return;
+
+    sugorokuItemSubPicker = null;
+    nextStepAt = 0;
+    if (beforeSnap.seats[beforeSnap.turnSeat]?.isHuman && !autoPlay) {
+      clearSpeech();
+    } else {
+      pruneExpiredSpeeches(now);
+    }
+
+    const ev = sugorokuMatch.useItem(itemIndex, options);
+    const afterSnap = sugorokuMatch.getSnapshot();
+
+    if (ev.usedItem === 'luckyShield') {
+      opts.playSfx?.('sugorokuShield');
+    } else {
+      opts.playSfx?.('sugorokuItem');
+    }
+
+    if (ev.steps.length > 0) {
+      animPhase = 'sugoroku_steps';
+      pendingSugorokuEvent = ev;
+      pendingSugorokuBeforeSnap = null;
+      pendingSugorokuAfterSnap = afterSnap;
+      pendingSugorokuAutoRollAfter = autoRollAfter;
+
+      if (sugoroku3d) {
+        sugoroku3d.startStepSequence(
+          ev.steps,
+          speedMultiplier,
+          (kind) => opts.playSfx?.(kind),
+          { usedItem: ev.usedItem },
+        );
+        sugoroku3d.setState(
+          afterSnap,
+          resolvePlayerAppearance(opts.getWorld()),
+          afterSnap.turnSeat,
+          false,
+        );
+        animFallbackEndAt = 0;
+      } else {
+        animFallbackEndAt = now + Math.round(520 / speedMultiplier);
+      }
+
+      rebuildScreen();
+      opts.markDirty();
+      return;
+    }
+
+    // Non-moving item showcase (doubleDice / remoteDice / luckyShield):
+    // play close-up character & item showcase (with overhead callout) before character bubble / auto-roll.
+    animPhase = 'sugoroku_steps';
+    pendingSugorokuEvent = ev;
+    pendingSugorokuBeforeSnap = null;
+    pendingSugorokuAfterSnap = afterSnap;
+    pendingSugorokuAutoRollAfter = autoRollAfter;
+
+    if (sugoroku3d && ev.usedItem) {
+      sugoroku3d.startItemShowcase(
+        ev.seat,
+        ev.usedItem,
+        speedMultiplier,
+        (kind) => opts.playSfx?.(kind),
+      );
+      sugoroku3d.setState(
+        afterSnap,
+        resolvePlayerAppearance(opts.getWorld()),
+        afterSnap.turnSeat,
+        false,
+      );
+      animFallbackEndAt = 0;
+    } else {
+      animFallbackEndAt = now + Math.round(420 / speedMultiplier);
+    }
+
+    rebuildScreen();
+    opts.markDirty();
+  }
+
+  function triggerSugorokuRoll(now: number, preserveSpeech = false): void {
+    if (
+      !sugorokuMatch ||
+      pendingMatchAction ||
+      animPhase !== 'idle' ||
+      openingAnim !== null ||
+      victoryCue !== null ||
+      overlay !== null
+    ) {
+      return;
+    }
+    const beforeSnap = sugorokuMatch.getSnapshot();
+    if (beforeSnap.phase !== 'awaiting_roll') return;
+    if ((beforeSnap.seats[beforeSnap.turnSeat]?.skipTurns ?? 0) > 0) {
+      triggerSugorokuSkipTurn(now);
+      return;
+    }
+
+    sugorokuItemSubPicker = null;
+    const rollerSeat = beforeSnap.turnSeat;
+    const rollerColor = seatColorIndexFor(beforeSnap.playerCount, rollerSeat);
+    if (!preserveSpeech && beforeSnap.seats[rollerSeat]?.isHuman && !autoPlay) {
+      clearSpeech();
+    } else {
+      pruneExpiredSpeeches(now);
+    }
+
+    const ev = sugorokuMatch.rollDice();
+    const afterSnap = sugorokuMatch.getSnapshot();
+
+    nextStepAt = 0;
+    animPhase = 'sugoroku_dice';
+    pendingSugorokuEvent = ev;
+    pendingSugorokuBeforeSnap = beforeSnap;
+    pendingSugorokuAfterSnap = afterSnap;
+    pendingSugorokuAutoRollAfter = false;
+    opts.playSfx?.('diceRoll');
+
+    if (sugoroku3d) {
+      // Keep the 3D figurines at their pre-roll positions until the dice land!
+      sugoroku3d.startDiceRoll(ev.dice ?? [1], rollerColor, speedMultiplier);
+      animFallbackEndAt = 0;
+    } else {
+      animFallbackEndAt = now + Math.round(420 / speedMultiplier);
+    }
+
+    rebuildScreen();
+    opts.markDirty();
+  }
+
+  function onSugorokuDiceComplete(now: number): void {
+    const ev = pendingSugorokuEvent;
+    const afterSnap = pendingSugorokuAfterSnap;
+
+    if (!sugorokuMatch || !ev || !afterSnap) {
+      animPhase = 'idle';
+      animFallbackEndAt = 0;
+      pendingSugorokuEvent = null;
+      pendingSugorokuBeforeSnap = null;
+      pendingSugorokuAfterSnap = null;
+      pendingSugorokuAutoRollAfter = false;
+      return;
+    }
+
+    opts.playSfx?.('diceLand');
+    pendingSugorokuBeforeSnap = null;
+
+    if (ev.dice && ev.dice.length >= 2 && ev.seat === 0) {
+      const a = ev.dice[0];
+      const b = ev.dice[1];
+      triggerSpeechText(
+        0,
+        t('boardgame.sugoroku.table.rolledDouble', { a, b, n: a + b }),
+        'happy',
+        now,
+        Math.round(2100 / speedMultiplier),
+      );
+    }
+
+    if (ev.steps.length > 0) {
+      animPhase = 'sugoroku_steps';
+      if (sugoroku3d) {
+        sugoroku3d.startStepSequence(
+          ev.steps,
+          speedMultiplier,
+          (kind) => opts.playSfx?.(kind),
+          { surpriseEvent: ev.surpriseEvent, usedItem: ev.usedItem },
+        );
+        sugoroku3d.setState(
+          afterSnap,
+          resolvePlayerAppearance(opts.getWorld()),
+          afterSnap.turnSeat,
+          false,
+        );
+        animFallbackEndAt = 0;
+      } else {
+        animFallbackEndAt = now + Math.round(540 / speedMultiplier);
+      }
+      rebuildScreen();
+      opts.markDirty();
+      return;
+    }
+
+    onSugorokuStepsComplete(now);
+  }
+
+  function onSugorokuStepsComplete(now: number): void {
+    const ev = pendingSugorokuEvent;
+    const shouldAutoRoll = pendingSugorokuAutoRollAfter;
+    pendingSugorokuEvent = null;
+    pendingSugorokuBeforeSnap = null;
+    pendingSugorokuAfterSnap = null;
+    pendingSugorokuAutoRollAfter = false;
+    animPhase = 'idle';
+    animFallbackEndAt = 0;
+    hideSugorokuHeadCallout();
+
+    if (!sugorokuMatch || !ev) return;
+    const snap = sugorokuMatch.getSnapshot();
+
+    if (ev.kind === 'match_end' || snap.phase === 'match_end') {
+      syncSugoroku3dState();
+      matchQueue.dropQueuedSave();
+      if (opts.dispatchAction) {
+        const finalSnap = snap;
+        void matchQueue.enqueue(async () => {
+          await opts.dispatchAction!('completeBoardGameMatch', finalSnap);
+        }, true);
+      }
+      opts.playSfx?.('win');
+
+      const rankings = snap.rankings ?? [];
+      const champ = rankings[0];
+      const winnerSeat = champ?.seat ?? ev.seat;
+      const winnerColorIndex: LudoColorIndex = champ
+        ? COLOR_TO_INDEX[champ.color]
+        : seatColorIndexFor(snap.playerCount, winnerSeat);
+      const winnerSeatState = snap.seats[winnerSeat];
+
+      sugoroku3d?.startVictoryCelebration(winnerSeat, winnerColorIndex, speedMultiplier);
+
+      if (winnerSeatState && !winnerSeatState.isHuman && winnerSeatState.profile) {
+        triggerSugorokuSpeech(winnerSeat, 'matchWin', 'happy', now);
+      } else {
+        clearSpeech();
+        seatExpressions.set(winnerSeat, 'happy');
+      }
+
+      const winnerName = champ
+        ? seatDisplayName(champ)
+        : winnerSeatState
+          ? seatDisplayName(winnerSeatState)
+          : t(teamStyleOf(winnerColorIndex).labelKey);
+
+      startVictoryCue(winnerSeat, winnerColorIndex, winnerName, now);
+      rebuildScreen();
+      opts.markDirty();
+      return;
+    }
+
+    const isShowcaseOnlyItem = ev.kind === 'use_item' && ev.steps.length === 0;
+    triggerSugorokuEventBubbles(ev, snap, now);
+
+    syncSugoroku3dState();
+    queueSave(snap);
+
+    if (shouldAutoRoll) {
+      triggerSugorokuRoll(now, true);
+      return;
+    }
+
+    scheduleNextSugorokuStep(snap, now, isShowcaseOnlyItem ? 120 : 0);
+
+    rebuildScreen();
+    opts.markDirty();
+  }
+
   // ── Build Lobby Screen (Airy, Single-Column Flow, Mahjong Parlor Material System) ─
 
   function buildLobbyScreen(): void {
-    const { W, H, inset, usableW, isLandscape, sc, fs } = computeLayoutMetrics();
-    const shortLandscape = isLandscape && H < 460;
-    const narrowPortrait = !isLandscape && usableW < 360;
+    const layout = computeEntertainmentLobbyLayout(viewport);
+    const { W, H, lsc, sizes, innerW, panelX, wide } = layout;
 
     // 1. Full-bleed illustrated club background + gentle atmospheric vignette
     const fallbackBg = new Graphics();
@@ -2663,425 +5126,349 @@ export function mountBoardGameClub(
     vignetteSpr.eventMode = 'none';
     screenLayer.addChild(vignetteSpr);
 
-    // 2. Transparent Top Header (NO solid horizontal bar, NO heavy wooden signboard!)
-    const headerPadX = isLandscape ? Math.max(16, sc(20)) : 10;
-    const headerTopY = inset.top + (shortLandscape ? 6 : 10);
-    const headerH = shortLandscape ? 38 : isLandscape ? sc(44) : 40;
-    const pillBtnH = shortLandscape ? 34 : isLandscape ? sc(38) : 34;
-    const pillBtnR = Math.round(pillBtnH * 0.5);
-    const exitBtnW = isLandscape ? sc(116) : narrowPortrait ? 88 : 98;
-    const rulesBtnW = isLandscape ? sc(92) : narrowPortrait ? 70 : 80;
-    const headerFont = isLandscape ? fs(14) : narrowPortrait ? 12 : 13;
-    const headerIconSz = isLandscape ? sc(17) : 15;
-
-    const exitTriplet = makeBtnTriplet(lobbyDynamicTextures, 'walnut', exitBtnW, pillBtnH, pillBtnR);
-    const exitBtn = createTextureButton({
-      markDirty: opts.markDirty,
-      width: exitBtnW,
-      height: pillBtnH,
-      textures: exitTriplet,
-      label: t('boardgame.exit'),
-      icon: opts.uiIcon('house-exit'),
-      iconSize: headerIconSz,
-      fontSize: headerFont,
-      textColor: BG_PALETTE.ivory,
-      onTap: () => {
+    // 2. Top header bar and lobby sizes (shared with the mahjong parlor)
+    buildLobbyHeader(screenLayer, layout, {
+      bucket: lobbyDynamicTextures,
+      makeButtonTextures: (w, h, r) => makeBtnTriplet(lobbyDynamicTextures, 'walnut', w, h, r),
+      title: t('boardgame.title'),
+      signIcon: opts.uiIcon('boardgame-sign'),
+      exitLabel: t('boardgame.exit'),
+      exitIcon: opts.uiIcon('house-exit'),
+      onExit: () => {
         opts.playSfx?.('click');
         opts.onExit();
       },
-    });
-    exitBtn.position.set(inset.left + headerPadX, headerTopY + Math.round((headerH - pillBtnH) * 0.5));
-    screenLayer.addChild(exitBtn);
-
-    const rulesTriplet = makeBtnTriplet(lobbyDynamicTextures, 'walnut', rulesBtnW, pillBtnH, pillBtnR);
-    const rulesBtn = createTextureButton({
-      markDirty: opts.markDirty,
-      width: rulesBtnW,
-      height: pillBtnH,
-      textures: rulesTriplet,
-      label: t('boardgame.rules'),
-      icon: opts.uiIcon('boardgame-rules'),
-      iconSize: headerIconSz,
-      fontSize: headerFont,
-      textColor: BG_PALETTE.ivory,
-      onTap: () => {
+      rulesLabel: t('boardgame.rules'),
+      rulesIcon: opts.uiIcon('boardgame-rules'),
+      onRules: () => {
         opts.playSfx?.('click');
         openOverlay({ kind: 'rules' });
       },
+      markDirty: opts.markDirty,
     });
-    rulesBtn.position.set(
-      W - inset.right - headerPadX - rulesBtnW,
-      headerTopY + Math.round((headerH - pillBtnH) * 0.5),
-    );
-    screenLayer.addChild(rulesBtn);
-
-    // Clean bright gold center title + sign icon floating directly over the scene
-    const titleGroup = new Container();
-    titleGroup.eventMode = 'none';
-    const signTex = opts.uiIcon('boardgame-sign');
-    const signSize = shortLandscape ? 24 : isLandscape ? sc(30) : narrowPortrait ? 22 : 26;
-    const showSignIcon = Boolean(signTex && !signTex.destroyed);
-    const signGap = showSignIcon ? 7 : 0;
-
-    const titleNode = makeText(
-      t('boardgame.title'),
-      shortLandscape ? 18 : isLandscape ? fs(22) : narrowPortrait ? 17 : 19,
-      BG_PALETTE.goldBright,
-      {
-        bold: true,
-        strokeColor: 0x1b0f06,
-        strokeWidth: 2.8,
-      },
-    );
-    const maxCenterW = Math.max(
-      76,
-      usableW - exitBtnW - rulesBtnW - headerPadX * 2 - 20 - (showSignIcon ? signSize + signGap : 0),
-    );
-    if (titleNode.width > maxCenterW) {
-      titleNode.scale.set(maxCenterW / titleNode.width);
-    }
-
-    const rowH = Math.max(showSignIcon ? signSize : 0, Math.ceil(titleNode.height));
-    let tx = 0;
-    if (showSignIcon && signTex) {
-      const signSpr = new Sprite({ texture: signTex, roundPixels: true });
-      signSpr.width = signSize;
-      signSpr.height = signSize;
-      signSpr.position.set(0, Math.round((rowH - signSize) * 0.5));
-      titleGroup.addChild(signSpr);
-      tx = signSize + signGap;
-    }
-    titleNode.position.set(tx, Math.round((rowH - titleNode.height) * 0.5));
-    titleGroup.addChild(titleNode);
-
-    const totalTitleW = tx + titleNode.width;
-    titleGroup.position.set(
-      Math.round(inset.left + (usableW - totalTitleW) * 0.5),
-      headerTopY + Math.round((headerH - rowH) * 0.5),
-    );
-    screenLayer.addChild(titleGroup);
 
     // 3. Centered Single-Column Scrollable Content Stream
-    const bodyTop = headerTopY + headerH + (shortLandscape ? 6 : 10);
-    const bodyAvailH = Math.max(160, H - inset.bottom - bodyTop);
-    const targetColW = isLandscape
-      ? Math.min(740, Math.round(usableW * 0.78))
-      : Math.max(240, usableW - 20);
-    const scrollW = Math.min(usableW, targetColW + PANEL_PAD * 2);
-    const colW = Math.min(targetColW, scrollW - PANEL_PAD * 2);
-    const colX = Math.round((scrollW - colW) * 0.5);
-    const scrollX = Math.round(inset.left + (usableW - scrollW) * 0.5);
-
     const scroll = createScrollContainer({
-      width: scrollW,
-      height: bodyAvailH,
+      width: layout.scrollW,
+      height: layout.bodyAvailH,
       initialScroll: lobbyScrollY,
       onScrollChange: (y) => {
         lobbyScrollY = y;
       },
       markDirty: opts.markDirty,
     });
-    scroll.root.position.set(scrollX, bodyTop);
+    scroll.root.position.set(layout.scrollX, layout.bodyTop);
     screenLayer.addChild(scroll.root);
     activeScrollHandles.push(scroll);
 
-    const contentHolder = new Container();
-    scroll.content.addChild(contentHolder);
-
-    const sectionGap = shortLandscape ? 9 : isLandscape ? sc(13) : 11;
-    const panelPadX = shortLandscape ? 12 : isLandscape ? sc(18) : narrowPortrait ? 10 : 14;
-    const panelRadius = 14;
-    let curY = shortLandscape ? 6 : PANEL_PAD;
-
-    // ── (1) Compact Game Switcher Groove Bar (~46px height) ────────────────
-    const switcherH = shortLandscape ? 40 : 46;
-    const switcherPad = 4;
-    const switcherGap = 6;
-    const switcherTex = makeRecessedSlotTex(lobbyDynamicTextures, colW, switcherH, 12);
-    const switcherSpr = new Sprite({ texture: switcherTex, roundPixels: true });
-    switcherSpr.position.set(colX, curY);
-    switcherSpr.eventMode = 'none';
-    contentHolder.addChild(switcherSpr);
-
-    const tabInnerW = colW - switcherPad * 2 - switcherGap;
-    const ludoTabW = Math.round(tabInnerW * 0.54);
-    const soonTabW = tabInnerW - ludoTabW;
-    const tabH = switcherH - switcherPad * 2;
-    const tabR = 9;
-
-    // Active tab: [ 飞行棋 ] (brushed champagne-gold)
-    const ludoTabTex = makeButtonTex(lobbyDynamicTextures, 'gold', ludoTabW, tabH, tabR, 'normal');
-    const ludoTabSpr = new Sprite({ texture: ludoTabTex, roundPixels: true });
-    ludoTabSpr.position.set(colX + switcherPad, curY + switcherPad);
-    ludoTabSpr.eventMode = 'none';
-    contentHolder.addChild(ludoTabSpr);
-
-    {
-      const iconTex = opts.uiIcon('boardgame-ludo');
-      const iconSz = shortLandscape ? 18 : 22;
-      const hasIc = Boolean(iconTex && !iconTex.destroyed);
-      const lbl = makeText(t('boardgame.games.ludo'), shortLandscape ? 14 : 15.5, BG_PALETTE.inkGoldBtn, {
-        bold: true,
-      });
-      const maxW = Math.max(30, ludoTabW - (hasIc ? iconSz + 6 : 0) - 12);
-      if (lbl.width > maxW) lbl.scale.set(maxW / lbl.width);
-      const spanW = (hasIc ? iconSz + 6 : 0) + lbl.width;
-      const sx = colX + switcherPad + Math.round((ludoTabW - spanW) * 0.5);
-      const cy = curY + switcherPad;
-      if (hasIc && iconTex) {
-        const ic = new Sprite({ texture: iconTex, roundPixels: true });
-        ic.width = iconSz;
-        ic.height = iconSz;
-        ic.position.set(sx, cy + Math.round((tabH - iconSz) * 0.5) - 1);
-        ic.eventMode = 'none';
-        contentHolder.addChild(ic);
-      }
-      lbl.position.set(sx + (hasIc ? iconSz + 6 : 0), cy + Math.round((tabH - lbl.height) * 0.5) - 1);
-      contentHolder.addChild(lbl);
-    }
-
-    // Subtle translucent placeholder tab: [ 敬请期待 ]
-    {
-      const soonX = colX + switcherPad + ludoTabW + switcherGap;
-      const soonY = curY + switcherPad;
-      const soonBg = new Graphics();
-      soonBg
-        .roundRect(soonX, soonY, soonTabW, tabH, tabR)
-        .fill({ color: 0x2c2119, alpha: 0.42 })
-        .stroke({ color: 0x6e5434, width: 0.9, alpha: 0.36 });
-      soonBg.eventMode = 'none';
-      contentHolder.addChild(soonBg);
-
-      const iconTex = opts.uiIcon('boardgame-coming-soon');
-      const iconSz = shortLandscape ? 16 : 19;
-      const hasIc = Boolean(iconTex && !iconTex.destroyed);
-      const lbl = makeText(t('boardgame.games.comingSoon'), shortLandscape ? 12.5 : 13.5, BG_PALETTE.mutedText, {
-        bold: true,
-      });
-      const maxW = Math.max(28, soonTabW - (hasIc ? iconSz + 5 : 0) - 12);
-      if (lbl.width > maxW) lbl.scale.set(maxW / lbl.width);
-      const spanW = (hasIc ? iconSz + 5 : 0) + lbl.width;
-      const sx = soonX + Math.round((soonTabW - spanW) * 0.5);
-      if (hasIc && iconTex) {
-        const ic = new Sprite({ texture: iconTex, roundPixels: true });
-        ic.width = iconSz;
-        ic.height = iconSz;
-        ic.alpha = 0.62;
-        ic.position.set(sx, soonY + Math.round((tabH - iconSz) * 0.5));
-        ic.eventMode = 'none';
-        contentHolder.addChild(ic);
-      }
-      lbl.alpha = 0.72;
-      lbl.position.set(sx + (hasIc ? iconSz + 5 : 0), soonY + Math.round((tabH - lbl.height) * 0.5));
-      contentHolder.addChild(lbl);
-    }
-
-    curY += switcherH + sectionGap;
-
-    // ── (2) Card 1: Match Settings (2 clean centered segmented rows, zero clutter) ─
-    const segPad = 4;
-    const segGap = 6;
-    const segBtnH = shortLandscape ? 32 : isLandscape ? 38 : 36;
-    const segTrayH = segBtnH + segPad * 2;
-    const segRowGap = shortLandscape ? 8 : 10;
-    const settingsPadY = shortLandscape ? 10 : 14;
-    const settingsCardH = settingsPadY * 2 + segTrayH * 2 + segRowGap;
-
-    const settingsPanel = makePanelTex(lobbyDynamicTextures, colW, settingsCardH, { radius: panelRadius });
-    const settingsSpr = new Sprite({ texture: settingsPanel.tex, roundPixels: true });
-    settingsSpr.position.set(colX - settingsPanel.pad, curY - settingsPanel.pad);
-    settingsSpr.eventMode = 'none';
-    contentHolder.addChild(settingsSpr);
-
-    const segTrayW = Math.min(colW - panelPadX * 2, isLandscape ? 436 : colW - panelPadX * 2);
-    const segTrayX = colX + Math.round((colW - segTrayW) * 0.5);
-    const segBtnW = Math.floor((segTrayW - segPad * 2 - segGap) * 0.5);
-    const segBtnR = 8;
-
-    const segTrayTex = makeRecessedSlotTex(lobbyDynamicTextures, segTrayW, segTrayH, 10);
-    const segGold = makeBtnTriplet(lobbyDynamicTextures, 'gold', segBtnW, segBtnH, segBtnR);
-    const segWalnut = makeBtnTriplet(lobbyDynamicTextures, 'walnut', segBtnW, segBtnH, segBtnR);
-    const segFont = shortLandscape ? 13 : isLandscape ? 15 : 14;
-
-    const buildSegmentedRow = (
-      rowY: number,
-      leftLabel: string,
-      leftActive: boolean,
-      onLeft: () => void,
-      rightLabel: string,
-      rightActive: boolean,
-      onRight: () => void,
-    ) => {
-      const traySpr = new Sprite({ texture: segTrayTex, roundPixels: true });
-      traySpr.position.set(segTrayX, rowY);
-      traySpr.eventMode = 'none';
-      contentHolder.addChild(traySpr);
-
-      const btnY = rowY + segPad;
-      const btnL = createTextureButton({
-        markDirty: opts.markDirty,
-        width: segBtnW,
-        height: segBtnH,
-        textures: leftActive ? segGold : segWalnut,
-        label: leftLabel,
-        fontSize: segFont,
-        textColor: leftActive ? BG_PALETTE.inkGoldBtn : BG_PALETTE.ivory,
-        onTap: onLeft,
-      });
-      btnL.position.set(segTrayX + segPad, btnY);
-      contentHolder.addChild(btnL);
-
-      const btnR = createTextureButton({
-        markDirty: opts.markDirty,
-        width: segBtnW,
-        height: segBtnH,
-        textures: rightActive ? segGold : segWalnut,
-        label: rightLabel,
-        fontSize: segFont,
-        textColor: rightActive ? BG_PALETTE.inkGoldBtn : BG_PALETTE.ivory,
-        onTap: onRight,
-      });
-      btnR.position.set(segTrayX + segPad + segBtnW + segGap, btnY);
-      contentHolder.addChild(btnR);
+    const { panelPadX, panelRadius, panelPad } = sizes;
+    const applySetting = (change: () => void) => {
+      opts.playSfx?.('click');
+      change();
+      rebuildScreen();
+      opts.markDirty();
     };
+    let curY = sizes.sectionGap;
 
-    buildSegmentedRow(
-      curY + settingsPadY,
-      t('boardgame.lobby.mode4p'),
-      playerCount === 4,
-      () => {
-        if (playerCount === 4) return;
-        opts.playSfx?.('click');
-        playerCount = 4;
-        rebuildScreen();
-        opts.markDirty();
+    // ── (1) Game Switcher Groove Bar (50/50 [ 飞行棋 ] & [ 双六 ]) ──
+    const switcherSpr = new Sprite({
+      texture: makeRecessedSlotTex(
+        lobbyDynamicTextures,
+        innerW,
+        sizes.optionTrayH,
+        sizes.optionTrayR,
+      ),
+      roundPixels: true,
+    });
+    switcherSpr.position.set(panelX, curY);
+    switcherSpr.eventMode = 'none';
+    scroll.content.addChild(switcherSpr);
+
+    const tabW = lobbyOptionButtonWidth(layout, innerW);
+    const games: ReadonlyArray<{ id: BoardGameId; label: string; icon: string }> = [
+      { id: 'ludo', label: t('boardgame.games.ludo'), icon: 'boardgame-ludo' },
+      { id: 'sugoroku', label: t('boardgame.games.sugoroku'), icon: 'boardgame-sugoroku' },
+    ];
+    games.forEach((game, idx) => {
+      const active = selectedGame === game.id;
+      const tabBtn = createLobbyButton(layout, {
+        markDirty: opts.markDirty,
+        width: tabW,
+        height: sizes.optionBtnH,
+        textures: makeBtnTriplet(
+          lobbyDynamicTextures,
+          active ? 'gold' : 'walnut',
+          tabW,
+          sizes.optionBtnH,
+          sizes.optionBtnR,
+        ),
+        label: game.label,
+        icon: opts.uiIcon(game.icon),
+        iconSize: lsc(24),
+        fontSize: sizes.optionFont,
+        textColor: active ? BG_PALETTE.inkGoldBtn : BG_PALETTE.ivory,
+        onTap: () => {
+          if (selectedGame !== game.id) applySetting(() => { selectedGame = game.id; });
+        },
+      });
+      tabBtn.position.set(
+        panelX + sizes.optionTrayPad + idx * (tabW + sizes.optionBtnGap),
+        curY + sizes.optionTrayPad,
+      );
+      scroll.content.addChild(tabBtn);
+    });
+
+    curY += sizes.optionTrayH + sizes.sectionGap;
+
+    // ── (2) Card 1: Match Settings (2 options for Ludo, 3 for Sugoroku) ───
+    const options: Array<{
+      label: string;
+      choices: readonly [LobbyOptionChoice, LobbyOptionChoice];
+    }> = [
+      {
+        label: t('boardgame.lobby.modeLabel'),
+        choices: [
+          {
+            label: t('boardgame.lobby.mode4p'),
+            active: playerCount === 4,
+            onTap: () => {
+              if (playerCount !== 4) applySetting(() => { playerCount = 4; });
+            },
+          },
+          {
+            label: t('boardgame.lobby.mode2p'),
+            active: playerCount === 2,
+            onTap: () => {
+              if (playerCount !== 2) applySetting(() => { playerCount = 2; });
+            },
+          },
+        ],
       },
-      t('boardgame.lobby.mode2p'),
-      playerCount === 2,
-      () => {
-        if (playerCount === 2) return;
-        opts.playSfx?.('click');
-        playerCount = 2;
-        rebuildScreen();
-        opts.markDirty();
-      },
+    ];
+    if (selectedGame === 'sugoroku') {
+      options.push(
+        {
+          label: t('boardgame.sugoroku.lobby.courseLabel'),
+          choices: [
+            {
+              label: t('boardgame.sugoroku.lobby.courseShort'),
+              active: sugorokuCourse === 'short',
+              onTap: () => {
+                if (sugorokuCourse !== 'short') applySetting(() => { sugorokuCourse = 'short'; });
+              },
+            },
+            {
+              label: t('boardgame.sugoroku.lobby.courseStandard'),
+              active: sugorokuCourse === 'standard',
+              onTap: () => {
+                if (sugorokuCourse !== 'standard') applySetting(() => { sugorokuCourse = 'standard'; });
+              },
+            },
+          ],
+        },
+        {
+          label: t('boardgame.sugoroku.lobby.finishLabel'),
+          choices: [
+            {
+              label: t('boardgame.sugoroku.lobby.finishOvershoot'),
+              active: sugorokuFinishRule === 'overshoot',
+              onTap: () => {
+                if (sugorokuFinishRule !== 'overshoot') applySetting(() => { sugorokuFinishRule = 'overshoot'; });
+              },
+            },
+            {
+              label: t('boardgame.sugoroku.lobby.finishExact'),
+              active: sugorokuFinishRule === 'exact',
+              onTap: () => {
+                if (sugorokuFinishRule !== 'exact') applySetting(() => { sugorokuFinishRule = 'exact'; });
+              },
+            },
+          ],
+        },
+      );
+    } else {
+      options.push({
+        label: t('boardgame.lobby.takeoffLabel'),
+        choices: [
+          {
+            label: t('boardgame.lobby.takeoff56'),
+            active: takeoffRule === 'fiveOrSix',
+            onTap: () => {
+              if (takeoffRule !== 'fiveOrSix') applySetting(() => { takeoffRule = 'fiveOrSix'; });
+            },
+          },
+          {
+            label: t('boardgame.lobby.takeoff6'),
+            active: takeoffRule === 'sixOnly',
+            onTap: () => {
+              if (takeoffRule !== 'sixOnly') applySetting(() => { takeoffRule = 'sixOnly'; });
+            },
+          },
+        ],
+      });
+    }
+
+    // Three options share one row when their button labels still fit; otherwise two per row.
+    const optionCols = !wide ? 1 : options.length === 3 && innerW >= lsc(680) ? 3 : 2;
+    const optionRows = Math.ceil(options.length / optionCols);
+    const settingsCardH =
+      sizes.optionTopPad +
+      sizes.optionBlockH * optionRows +
+      sizes.optionRowGap * (optionRows - 1) +
+      lsc(12);
+    const settingsPanel = makePanelTex(lobbyDynamicTextures, innerW, settingsCardH, {
+      radius: panelRadius,
+      pad: panelPad,
+    });
+    const settingsSpr = new Sprite({ texture: settingsPanel.tex, roundPixels: true });
+    settingsSpr.position.set(panelX - settingsPanel.pad, curY - settingsPanel.pad);
+    settingsSpr.eventMode = 'none';
+    scroll.content.addChild(settingsSpr);
+
+    const optionW = lobbyOptionBlockWidth(layout, optionCols);
+    const optionBtnW = lobbyOptionButtonWidth(layout, optionW);
+    const optionTrayTex = makeRecessedSlotTex(
+      lobbyDynamicTextures,
+      optionW,
+      sizes.optionTrayH,
+      sizes.optionTrayR,
     );
-
-    buildSegmentedRow(
-      curY + settingsPadY + segTrayH + segRowGap,
-      t('boardgame.lobby.takeoff56'),
-      takeoffRule === 'fiveOrSix',
-      () => {
-        if (takeoffRule === 'fiveOrSix') return;
-        opts.playSfx?.('click');
-        takeoffRule = 'fiveOrSix';
-        rebuildScreen();
-        opts.markDirty();
-      },
-      t('boardgame.lobby.takeoff6'),
-      takeoffRule === 'sixOnly',
-      () => {
-        if (takeoffRule === 'sixOnly') return;
-        opts.playSfx?.('click');
-        takeoffRule = 'sixOnly';
-        rebuildScreen();
-        opts.markDirty();
-      },
+    const optionGold = makeBtnTriplet(
+      lobbyDynamicTextures,
+      'gold',
+      optionBtnW,
+      sizes.optionBtnH,
+      sizes.optionBtnR,
     );
+    const optionWalnut = makeBtnTriplet(
+      lobbyDynamicTextures,
+      'walnut',
+      optionBtnW,
+      sizes.optionBtnH,
+      sizes.optionBtnR,
+    );
+    options.forEach((option, idx) => {
+      buildLobbyOption(scroll.content, layout, {
+        x: panelX + panelPadX + (idx % optionCols) * (optionW + sizes.optionColGap),
+        y:
+          curY +
+          sizes.optionTopPad +
+          Math.floor(idx / optionCols) * (sizes.optionBlockH + sizes.optionRowGap),
+        label: option.label,
+        buttonWidth: optionBtnW,
+        trayTexture: optionTrayTex,
+        activeTextures: optionGold,
+        idleTextures: optionWalnut,
+        choices: option.choices,
+        markDirty: opts.markDirty,
+      });
+    });
 
-    curY += settingsCardH + sectionGap;
+    curY += settingsCardH + sizes.sectionGap;
 
-    // ── (3) Card 2: Opponents Panel (Title + Random btn, 3-col subcards) ────
+    // ── (3) Card 2: Opponents Panel (side-by-side cards, or stacked rows in portrait) ──
     const opponents = activeOpponentsForMode();
-    const oppHeaderH = shortLandscape ? 36 : 42;
-    const oppCardGap = shortLandscape ? 8 : isLandscape ? 14 : narrowPortrait ? 6 : 10;
-    const oppAvailW = colW - panelPadX * 2;
-    const threeColW = Math.floor((oppAvailW - oppCardGap * 2) / 3);
-    const subCardW = opponents.length === 1 ? Math.min(isLandscape ? 220 : 186, Math.max(threeColW, 148)) : threeColW;
-    const avSize = shortLandscape
-      ? clamp(subCardW - 36, 48, 60)
-      : isLandscape
-        ? clamp(subCardW - 44, 68, 88)
-        : clamp(subCardW - 22, 54, 74);
-    const chgBtnH = shortLandscape ? 26 : isLandscape ? 32 : 28;
-    const subCardTopPad = shortLandscape ? 8 : 12;
-    const nameGap = shortLandscape ? 5 : 8;
-    const nameLineH = shortLandscape ? 17 : isLandscape ? 21 : 19;
-    const btnTopGap = shortLandscape ? 6 : 10;
-    const subCardBtmPad = shortLandscape ? 8 : 11;
-    const subCardH = subCardTopPad + avSize + nameGap + nameLineH + btnTopGap + chgBtnH + subCardBtmPad;
-    const oppPanelBtmPad = shortLandscape ? 10 : 14;
-    const oppPanelH = oppHeaderH + 4 + subCardH + oppPanelBtmPad;
+    const oppHeaderH = sizes.opponentHeaderH;
+    const cardGap = sizes.opponentCardGap;
+    const { rowH, rowGap } = sizes;
+    const cardNameH = lsc(26);
+    // Avatar, name and change button; these cards carry no play-style or difficulty tags.
+    const cardH =
+      lsc(12) +
+      sizes.cardAvatar +
+      lsc(4) +
+      cardNameH +
+      lsc(10) +
+      sizes.cardChangeH +
+      sizes.cardChangeBottom;
+    const oppBodyH = wide ? cardH : opponents.length * rowH + (opponents.length - 1) * rowGap;
+    const oppPanelH = oppHeaderH + oppBodyH + sizes.opponentPanelBottom;
 
-    const oppPanel = makePanelTex(lobbyDynamicTextures, colW, oppPanelH, { radius: panelRadius });
+    const oppPanel = makePanelTex(lobbyDynamicTextures, innerW, oppPanelH, {
+      radius: panelRadius,
+      pad: panelPad,
+    });
     const oppPanelSpr = new Sprite({ texture: oppPanel.tex, roundPixels: true });
-    oppPanelSpr.position.set(colX - oppPanel.pad, curY - oppPanel.pad);
+    oppPanelSpr.position.set(panelX - oppPanel.pad, curY - oppPanel.pad);
     oppPanelSpr.eventMode = 'none';
-    contentHolder.addChild(oppPanelSpr);
+    scroll.content.addChild(oppPanelSpr);
 
-    // Header row: left "同桌伙伴" + right compact "随机选人"
+    // Header row: left "同桌伙伴" + right "随机选人"
     const oppTitle = makeText(
       t('boardgame.lobby.opponentsTitle'),
-      shortLandscape ? 14.5 : isLandscape ? 16.5 : 15,
+      sizes.opponentTitleFont,
       BG_PALETTE.goldBright,
       { bold: true },
     );
-    oppTitle.position.set(colX + panelPadX, curY + Math.round((oppHeaderH - oppTitle.height) * 0.5) + 2);
-    contentHolder.addChild(oppTitle);
+    oppTitle.position.set(
+      panelX + panelPadX,
+      curY + Math.round((oppHeaderH - oppTitle.height) * 0.5),
+    );
+    scroll.content.addChild(oppTitle);
 
-    const randBtnW = shortLandscape ? 98 : isLandscape ? 114 : 102;
-    const randBtnH = shortLandscape ? 26 : 30;
-    const randTriplet = makeBtnTriplet(lobbyDynamicTextures, 'walnut', randBtnW, randBtnH, 8);
-    const randBtn = createTextureButton({
+    const randBtn = createLobbyButton(layout, {
       markDirty: opts.markDirty,
-      width: randBtnW,
-      height: randBtnH,
-      textures: randTriplet,
+      width: sizes.randomBtnW,
+      height: sizes.randomBtnH,
+      textures: makeBtnTriplet(
+        lobbyDynamicTextures,
+        'walnut',
+        sizes.randomBtnW,
+        sizes.randomBtnH,
+        sizes.randomBtnR,
+      ),
       label: t('boardgame.lobby.randomOpponents'),
       icon: opts.uiIcon('boardgame-dice'),
-      iconSize: shortLandscape ? 14 : 16,
-      fontSize: shortLandscape ? 11.5 : 12.5,
+      iconSize: sizes.randomIcon,
+      fontSize: sizes.randomFont,
       textColor: BG_PALETTE.ivory,
       onTap: () => {
-        opts.playSfx?.('click');
-        selectedOpponents = pickRandomDistinct(roster, 3);
-        rebuildScreen();
-        opts.markDirty();
+        applySetting(() => { selectedOpponents = pickRandomDistinct(roster, 3); });
       },
     });
     randBtn.position.set(
-      colX + colW - panelPadX - randBtnW,
-      curY + Math.round((oppHeaderH - randBtnH) * 0.5) + 2,
+      panelX + innerW - panelPadX - sizes.randomBtnW,
+      curY + Math.round((oppHeaderH - sizes.randomBtnH) * 0.5),
     );
-    contentHolder.addChild(randBtn);
+    scroll.content.addChild(randBtn);
 
-    // Opponent subcards row (team color indicated ONLY by crisp 2.2px avatar border!)
-    const cardsY = curY + oppHeaderH + 4;
-    const totalCardsW = subCardW * opponents.length + oppCardGap * Math.max(0, opponents.length - 1);
-    const cardsStartX = colX + Math.round((colW - totalCardsW) * 0.5);
-
-    const subCardTex = makePanelTex(lobbyDynamicTextures, subCardW, subCardH, {
-      radius: 11,
+    const cardsY = curY + oppHeaderH + lsc(2);
+    const cardsAvailW = innerW - panelPadX * 2;
+    // A single opponent keeps the width of one card in a row of three.
+    const cardW = wide ? Math.floor((cardsAvailW - cardGap * 2) / 3) : cardsAvailW;
+    const cardsStartX = wide
+      ? panelX +
+        Math.round((innerW - cardW * opponents.length - cardGap * (opponents.length - 1)) * 0.5)
+      : panelX + panelPadX;
+    const subCardTex = makePanelTex(lobbyDynamicTextures, cardW, wide ? cardH : rowH, {
+      radius: sizes.cardRadius,
       subCard: true,
-      pad: 7,
+      pad: wide ? 10 : 8,
     });
-    const chgBtnW = Math.min(isLandscape ? 112 : 84, subCardW - 14);
-    const chgTriplet = makeBtnTriplet(lobbyDynamicTextures, 'walnut', chgBtnW, chgBtnH, 8);
+    const avSize = wide ? sizes.cardAvatar : sizes.rowAvatar;
+    const chgBtnW = wide ? cardW - lsc(26) : sizes.rowChangeW;
+    const chgBtnH = wide ? sizes.cardChangeH : sizes.rowChangeH;
+    const chgTriplet = makeBtnTriplet(
+      lobbyDynamicTextures,
+      'walnut',
+      chgBtnW,
+      chgBtnH,
+      wide ? sizes.cardChangeR : sizes.rowChangeR,
+    );
 
-    for (let i = 0; i < opponents.length; i++) {
-      const opp = opponents[i];
-      const colorIdx = seatColorIndexFor(playerCount, i + 1);
-      const tStyle = teamStyleOf(colorIdx);
-      const cx = cardsStartX + i * (subCardW + oppCardGap);
+    opponents.forEach((opp, i) => {
+      // Team color is indicated ONLY by the crisp 2.2px avatar border.
+      const tStyle = teamStyleOf(seatColorIndexFor(playerCount, i + 1));
+      const cx = wide ? cardsStartX + i * (cardW + cardGap) : cardsStartX;
+      const cy = wide ? cardsY : cardsY + i * (rowH + rowGap);
 
       const cardSpr = new Sprite({ texture: subCardTex.tex, roundPixels: true });
-      cardSpr.position.set(cx - subCardTex.pad, cardsY - subCardTex.pad);
+      cardSpr.position.set(cx - subCardTex.pad, cy - subCardTex.pad);
       cardSpr.eventMode = 'none';
-      contentHolder.addChild(cardSpr);
+      scroll.content.addChild(cardSpr);
 
-      // Large crisp rounded 2D avatar with 2.2px team-color border
-      const avX = cx + Math.round((subCardW - avSize) * 0.5);
-      const avY = cardsY + subCardTopPad;
+      const avX = wide ? cx + Math.round((cardW - avSize) * 0.5) : cx + lsc(10);
+      const avY = wide ? cy + lsc(12) : cy + Math.round((rowH - avSize) * 0.5);
       const portrait = createPortraitFrame({
         size: avSize,
         role: opp.role,
@@ -3094,31 +5481,33 @@ export function mountBoardGameClub(
         bgColor: BG_PALETTE.plateBg,
       });
       portrait.position.set(avX, avY);
-      contentHolder.addChild(portrait);
+      scroll.content.addChild(portrait);
 
-      // Centered ivory character name
       const nameNode = makeText(
         characterName(opp.role, opp.gender),
-        shortLandscape ? 12.5 : isLandscape ? 15.5 : narrowPortrait ? 12.5 : 14,
+        wide ? sizes.cardNameFont : sizes.rowNameFont,
         BG_PALETTE.ivoryBright,
         { bold: true },
       );
-      const maxNameW = Math.max(36, subCardW - 12);
+      const rowNameX = avX + avSize + lsc(12);
+      const chgX = wide ? cx + sizes.cardChangeInset : cx + cardW - chgBtnW - lsc(10);
+      const maxNameW = Math.max(40, wide ? cardW - lsc(20) : chgX - rowNameX - lsc(6));
       if (nameNode.width > maxNameW) nameNode.scale.set(maxNameW / nameNode.width);
       nameNode.position.set(
-        cx + Math.round((subCardW - nameNode.width) * 0.5),
-        avY + avSize + nameGap + Math.round((nameLineH - nameNode.height) * 0.5),
+        wide ? cx + Math.round((cardW - nameNode.width) * 0.5) : rowNameX,
+        wide
+          ? avY + avSize + lsc(4) + Math.round((cardNameH - nameNode.height) * 0.5)
+          : cy + Math.round((rowH - nameNode.height) * 0.5),
       );
-      contentHolder.addChild(nameNode);
+      scroll.content.addChild(nameNode);
 
-      // Compact Change button
-      const chgBtn = createTextureButton({
+      const chgBtn = createLobbyButton(layout, {
         markDirty: opts.markDirty,
         width: chgBtnW,
         height: chgBtnH,
         textures: chgTriplet,
         label: t('boardgame.lobby.changeOpponent'),
-        fontSize: shortLandscape ? 11 : isLandscape ? 13 : 12,
+        fontSize: wide ? sizes.cardChangeFont : sizes.rowChangeFont,
         textColor: BG_PALETTE.ivory,
         onTap: () => {
           opts.playSfx?.('click');
@@ -3127,60 +5516,132 @@ export function mountBoardGameClub(
         },
       });
       chgBtn.position.set(
-        cx + Math.round((subCardW - chgBtnW) * 0.5),
-        cardsY + subCardH - chgBtnH - subCardBtmPad,
+        chgX,
+        wide
+          ? cy + cardH - chgBtnH - sizes.cardChangeBottom
+          : cy + Math.round((rowH - chgBtnH) * 0.5),
       );
-      contentHolder.addChild(chgBtn);
-    }
+      scroll.content.addChild(chgBtn);
+    });
 
-    curY += oppPanelH + (shortLandscape ? 10 : 16);
+    curY += oppPanelH + sizes.sectionGap;
 
     // ── (4) Bottom Primary CTA: Brushed Champagne-Gold 「开始对局」 ──────────
-    const ctaW = Math.min(isLandscape ? 268 : 244, colW);
-    const ctaH = shortLandscape ? 42 : 48;
-    const ctaTriplet = makeBtnTriplet(
-      lobbyDynamicTextures,
-      'gold',
-      ctaW,
-      ctaH,
-      Math.round(ctaH * 0.48),
-      true,
-    );
-    const startBtn = createTextureButton({
+    const startBtn = createLobbyButton(layout, {
       markDirty: opts.markDirty,
-      width: ctaW,
-      height: ctaH,
-      textures: ctaTriplet,
+      width: sizes.startW,
+      height: sizes.startH,
+      textures: makeBtnTriplet(
+        lobbyDynamicTextures,
+        'gold',
+        sizes.startW,
+        sizes.startH,
+        Math.round(sizes.startH * 0.48),
+        true,
+      ),
       label: t('boardgame.lobby.startMatch'),
-      icon: opts.uiIcon('boardgame-ludo'),
-      iconSize: shortLandscape ? 20 : 22,
-      fontSize: shortLandscape ? 15.5 : 17,
+      icon: opts.uiIcon(selectedGame === 'sugoroku' ? 'boardgame-sugoroku' : 'boardgame-ludo'),
+      iconSize: lsc(26),
+      fontSize: sizes.startFont,
       textColor: BG_PALETTE.inkGoldBtn,
       disabled: pendingMatchAction,
       onTap: startNewMatch,
     });
-    startBtn.position.set(colX + Math.round((colW - ctaW) * 0.5), curY);
-    contentHolder.addChild(startBtn);
+    startBtn.position.set(panelX + Math.round((innerW - sizes.startW) * 0.5), curY);
+    scroll.content.addChild(startBtn);
 
-    curY += ctaH + 16;
-
-    // Gently vertically center when content fits comfortably inside viewport
-    if (curY < bodyAvailH - 12) {
-      contentHolder.y = Math.round((bodyAvailH - curY) * 0.36);
-      scroll.setContentHeight(bodyAvailH);
-    } else {
-      scroll.setContentHeight(curY);
-    }
+    curY += sizes.startH + 12;
+    settleLobbyScroll(layout, scroll, curY);
   }
 
   // ── Build 3D Table HUD Screen (Zero Top/Bottom Bars, Board is Hero!) ─────
+
+  function renderTableAvatarsAndBubbles(params: {
+    seats: readonly (LudoSeatState | SugorokuSeatState)[];
+    playerCount: LudoPlayerCount;
+    turnSeat: number;
+    matchEnded: boolean;
+    anchors: {
+      seat0: LudoBoard3DAnchor;
+      seat1: LudoBoard3DAnchor;
+      seat2: LudoBoard3DAnchor | null;
+      seat3: LudoBoard3DAnchor | null;
+    } | null;
+    metrics: ReturnType<typeof computeLayoutMetrics>;
+    layout: ReturnType<typeof computeTableCommonLayout>;
+    bubbleSafeDiceY?: number;
+  }): void {
+    const { seats, playerCount: pCount, turnSeat, matchEnded, anchors, metrics, layout } = params;
+    const { W, H, inset, isLandscape, uiScale } = metrics;
+    const { shortL, toolbarBottom, dicePadY, pillsBottomY, avSize } = layout;
+
+    const plateBoundsMap = new Map<number, { x: number; y: number; w: number; h: number }>();
+    for (let i = 0; i < seats.length; i++) {
+      const seat = seats[i];
+      const isActive =
+        turnSeat === i && !matchEnded && openingAnim === null && victoryCue === null;
+      const built = buildMinimalSeatAvatar(seat, avSize, isActive);
+
+      const pos = resolveMinimalSeatPosition({
+        seatIndex: i,
+        playerCount: pCount,
+        anchors,
+        isLandscape,
+        shortL,
+        W,
+        H,
+        inset,
+        toolbarBottom,
+        plateW: built.width,
+        plateH: built.height,
+        dicePadY,
+        pillsTopY: pillsBottomY,
+      });
+
+      built.container.position.set(pos.x, pos.y);
+      screenLayer.addChild(built.container);
+      plateBoundsMap.set(i, { x: pos.x, y: pos.y, w: built.width, h: built.height });
+    }
+
+    lastTableSeat0Bounds = plateBoundsMap.get(0) ?? null;
+    lastTableSeat3Bounds = plateBoundsMap.get(3) ?? null;
+    syncTableControls();
+
+    if (activeSpeeches.size > 0) {
+      const placedBubbleRects: Array<{ x: number; y: number; w: number; h: number }> = [];
+      const safeDiceY = params.bubbleSafeDiceY ?? dicePadY;
+      for (const [seatIdx, speech] of activeSpeeches) {
+        if (speech.alpha <= 0.01) continue;
+        const bounds = plateBoundsMap.get(seatIdx);
+        if (!bounds) continue;
+        const node = buildSpeechBubble(
+          seatIdx,
+          speech.text,
+          bounds,
+          W,
+          H,
+          inset,
+          toolbarBottom + 6,
+          isLandscape,
+          shortL,
+          uiScale,
+          safeDiceY,
+          pillsBottomY,
+          placedBubbleRects,
+        );
+        node.alpha = speech.alpha;
+        activeSpeechNodes.set(seatIdx, node);
+        screenLayer.addChild(node);
+      }
+    }
+  }
 
   function buildTableScreen(): void {
     if (!match) return;
     const snap = match.getSnapshot();
     const metrics = computeLayoutMetrics();
-    const { W, H, inset, usableW, isLandscape, uiScale, sc } = metrics;
-    const shortL = isLandscape && H < 460;
+    const { W, H } = metrics;
+    const layout = computeTableCommonLayout(metrics);
 
     pulseNodes = [];
     activeSpeechNodes.clear();
@@ -3252,96 +5713,18 @@ export function mountBoardGameClub(
     });
     screenLayer.addChild(boardHitLayer);
 
-    // 2. Top-Right 3 Persistent Floating Buttons ([规则] [放弃] [返回庄园]) live on tableControlsLayer
-    const { toolbarBottom } = computeTableToolbarLayout(metrics);
+    // 2. Four-Corner Minimalist Avatars, Persistent Table Controls & Speech Bubbles
+    renderTableAvatarsAndBubbles({
+      seats: snap.seats,
+      playerCount: snap.playerCount,
+      turnSeat: snap.turnSeat,
+      matchEnded: snap.phase === 'match_end',
+      anchors: table3d?.getSeatAnchors() ?? null,
+      metrics,
+      layout,
+    });
 
-    // 3. Dice Pad Size & Position (Circular Green-Felt Brass Compass Button)
-    const dicePadSize = isLandscape
-      ? shortL
-        ? 76
-        : clamp(sc(88), 80, 96)
-      : usableW < 350
-        ? 76
-        : 82;
-    const dicePadX = isLandscape
-      ? W - inset.right - (shortL ? 10 : 14) - dicePadSize
-      : Math.round(inset.left + (usableW - dicePadSize) * 0.5);
-    const dicePadY = isLandscape
-      ? H - inset.bottom - (shortL ? 10 : 14) - dicePadSize
-      : H - inset.bottom - 10 - dicePadSize;
-
-    // 5. Persistent Bottom Toggle Pills live on tableControlsLayer (synced after seat bounds)
-    const togglePillH = isLandscape ? 26 : 24;
-    const pillsBottomY = H - inset.bottom - (isLandscape ? 12 : 4) - togglePillH;
-
-    // 6. Four-Corner Minimalist Floating Avatars (generous rounded 2D avatar + dark name pill)
-    const avSize = computeTableAvatarSize(W, H, usableW, isLandscape, sc);
-    const anchors = table3d?.getSeatAnchors() ?? null;
-    const plateBoundsMap = new Map<number, { x: number; y: number; w: number; h: number }>();
-
-    for (let i = 0; i < snap.seats.length; i++) {
-      const seat = snap.seats[i];
-      const isActive =
-        snap.turnSeat === i &&
-        snap.phase !== 'match_end' &&
-        openingAnim === null &&
-        victoryCue === null;
-      const built = buildMinimalSeatAvatar(seat, avSize, isActive);
-
-      const pos = resolveMinimalSeatPosition({
-        seatIndex: i,
-        playerCount: snap.playerCount,
-        anchors,
-        isLandscape,
-        shortL,
-        W,
-        H,
-        inset,
-        toolbarBottom,
-        plateW: built.width,
-        plateH: built.height,
-        dicePadY,
-        pillsTopY: pillsBottomY,
-      });
-
-      built.container.position.set(pos.x, pos.y);
-      screenLayer.addChild(built.container);
-      plateBoundsMap.set(i, { x: pos.x, y: pos.y, w: built.width, h: built.height });
-    }
-
-    lastTableSeat0Bounds = plateBoundsMap.get(0) ?? null;
-    lastTableSeat3Bounds = plateBoundsMap.get(3) ?? null;
-    syncTableControls();
-
-    // 7. Live Speech Bubbles (rendered above avatars so never covered, with overlap avoidance)
-    if (activeSpeeches.size > 0) {
-      const placedBubbleRects: Array<{ x: number; y: number; w: number; h: number }> = [];
-      for (const [seatIdx, speech] of activeSpeeches) {
-        if (speech.alpha <= 0.01) continue;
-        const bounds = plateBoundsMap.get(seatIdx);
-        if (!bounds) continue;
-        const node = buildSpeechBubble(
-          seatIdx,
-          speech.text,
-          bounds,
-          W,
-          H,
-          inset,
-          toolbarBottom + 6,
-          isLandscape,
-          shortL,
-          uiScale,
-          dicePadY,
-          pillsBottomY,
-          placedBubbleRects,
-        );
-        node.alpha = speech.alpha;
-        activeSpeechNodes.set(seatIdx, node);
-        screenLayer.addChild(node);
-      }
-    }
-
-    // 8. Circular Green-Felt Brass Dice Pad Button
+    // 3. Circular Green-Felt Brass Dice Pad Button
     const canHumanRoll =
       snap.phase === 'awaiting_roll' &&
       Boolean(snap.seats[snap.turnSeat]?.isHuman) &&
@@ -3352,11 +5735,11 @@ export function mountBoardGameClub(
       overlay === null &&
       !pendingMatchAction;
 
-    buildDicePadButton(dicePadX, dicePadY, dicePadSize, canHumanRoll);
+    buildDicePadButton(layout.dicePadX, layout.dicePadY, layout.dicePadSize, canHumanRoll);
   }
 
   function buildMinimalSeatAvatar(
-    seat: LudoSeatState,
+    seat: LudoSeatState | SugorokuSeatState,
     avSize: number,
     isActive: boolean,
   ): { container: Container; width: number; height: number } {
@@ -3733,7 +6116,14 @@ export function mountBoardGameClub(
     return bubble;
   }
 
-  function buildDicePadButton(x: number, y: number, size: number, enabled: boolean): void {
+  function buildDicePadButton(
+    x: number,
+    y: number,
+    size: number,
+    enabled: boolean,
+    customLabel?: string,
+    onRollTap?: () => void,
+  ): void {
     const holder = new Container();
     holder.position.set(x, y);
     screenLayer.addChild(holder);
@@ -3781,11 +6171,16 @@ export function mountBoardGameClub(
 
     const diceIconTex = opts.uiIcon('boardgame-dice');
     const iconSize = Math.round(size * 0.36);
-    const lbl = makeText(t('boardgame.table.rollDice'), size < 80 ? 12.5 : 14, 0xfff6dc, {
-      bold: true,
-      strokeColor: 0x0d2614,
-      strokeWidth: 2.4,
-    });
+    const lbl = makeText(
+      customLabel ?? t('boardgame.table.rollDice'),
+      size < 80 ? 12.5 : 14,
+      0xfff6dc,
+      {
+        bold: true,
+        strokeColor: 0x0d2614,
+        strokeWidth: 2.4,
+      },
+    );
     const maxLblW = Math.round(size * 0.68);
     if (lbl.width > maxLblW) lbl.scale.set(maxLblW / lbl.width);
 
@@ -3832,11 +6227,123 @@ export function mountBoardGameClub(
       });
       holder.on('pointertap', (ev: FederatedPointerEvent) => {
         ev.stopPropagation();
-        triggerRollDice(performance.now());
+        if (onRollTap) {
+          onRollTap();
+        } else {
+          triggerRollDice(performance.now());
+        }
       });
     } else {
       holder.eventMode = 'none';
     }
+  }
+
+  // ── Build Sugoroku 3D Table HUD Screen ───────────────────────────────────
+
+  function buildSugorokuTableScreen(): void {
+    if (!sugorokuMatch) return;
+    const liveSnap = sugorokuMatch.getSnapshot();
+    const snap =
+      animPhase === 'sugoroku_dice' && pendingSugorokuBeforeSnap
+        ? pendingSugorokuBeforeSnap
+        : liveSnap;
+    const metrics = computeLayoutMetrics();
+    const { W, H, isLandscape } = metrics;
+    const layout = computeTableCommonLayout(metrics);
+
+    pulseNodes = [];
+    activeSpeechNodes.clear();
+
+    // 1. Transparent 3D Board Raycast Capture Layer
+    const boardHitLayer = new Container();
+    boardHitLayer.eventMode = 'static';
+    boardHitLayer.hitArea = new Rectangle(0, 0, W, H);
+    boardHitLayer.on('pointermove', (ev: FederatedPointerEvent) => {
+      if (
+        disposed ||
+        !sugorokuMatch ||
+        !sugoroku3d ||
+        animPhase !== 'idle' ||
+        openingAnim !== null ||
+        victoryCue !== null ||
+        overlay !== null
+      ) {
+        return;
+      }
+      const cur = sugorokuMatch.getSnapshot();
+      const seat = cur.seats[cur.turnSeat];
+      if (!seat?.isHuman || autoPlay || seat.skipTurns > 0 || cur.phase !== 'awaiting_roll') {
+        boardHitLayer.cursor = 'default';
+        return;
+      }
+      const overDice = sugoroku3d.pickDice(ev.global.x, ev.global.y);
+      boardHitLayer.cursor = overDice ? 'pointer' : 'default';
+    });
+    boardHitLayer.on('pointertap', (ev: FederatedPointerEvent) => {
+      if (
+        disposed ||
+        !sugorokuMatch ||
+        overlay !== null ||
+        openingAnim !== null ||
+        victoryCue !== null
+      ) {
+        return;
+      }
+      if (sugorokuItemSubPicker !== null) {
+        sugorokuItemSubPicker = null;
+        syncTableControls();
+        opts.markDirty();
+        return;
+      }
+      if (sugoroku3d && animPhase === 'idle' && !pendingMatchAction) {
+        const cur = sugorokuMatch.getSnapshot();
+        const seat = cur.seats[cur.turnSeat];
+        if (seat?.isHuman && !autoPlay && seat.skipTurns === 0 && cur.phase === 'awaiting_roll') {
+          if (sugoroku3d.pickDice(ev.global.x, ev.global.y)) {
+            ev.stopPropagation();
+            triggerSugorokuRoll(performance.now());
+            return;
+          }
+        }
+      }
+      if (activeSpeeches.size > 0) {
+        clearSpeech();
+        opts.markDirty();
+      }
+    });
+    screenLayer.addChild(boardHitLayer);
+
+    // 2. Four-Corner Minimalist Avatars, Persistent Table Controls (incl. Item Cards) & Speech Bubbles
+    const humanSeat = snap.seats[0];
+    const hasHumanItems = Boolean(humanSeat && humanSeat.items.length > 0 && liveSnap.phase !== 'match_end');
+    const itemDockMetrics = hasHumanItems
+      ? computeSugorokuItemDockMetrics(metrics, layout, humanSeat.items.length)
+      : null;
+    const bubbleSafeDiceY =
+      !isLandscape && itemDockMetrics
+        ? Math.min(layout.dicePadY, itemDockMetrics.y)
+        : layout.dicePadY;
+
+    renderTableAvatarsAndBubbles({
+      seats: snap.seats,
+      playerCount: snap.playerCount,
+      turnSeat: snap.turnSeat,
+      matchEnded: snap.phase === 'match_end',
+      anchors: sugoroku3d?.getSeatAnchors() ?? null,
+      metrics,
+      layout,
+      bubbleSafeDiceY,
+    });
+
+    // 3. Circular Green-Felt Brass Dice Pad Button
+    const isHumanTurnReady = canHumanRollSugoroku(snap) && overlay === null;
+
+    const diceLabel = humanSeat?.doubleDiceReady
+      ? t('boardgame.sugoroku.table.rollDouble')
+      : t('boardgame.table.rollDice');
+    buildDicePadButton(layout.dicePadX, layout.dicePadY, layout.dicePadSize, isHumanTurnReady, diceLabel, () => {
+      triggerSugorokuRoll(performance.now());
+    });
   }
 
   // The shared dialogs center and clamp against the same viewport as the rest of this page.
@@ -3992,10 +6499,11 @@ export function mountBoardGameClub(
     scroll.setContentHeight(totalRows * (cellH + gap) + 4);
   }
 
-  // ── Modal 2: Ludo Rules Reference (4 Recessed Dark Walnut Cards) ─────────
+  // ── Modal 2: Rules Reference (Ludo or Sugoroku — 4 Recessed Dark Walnut Cards) ─
 
   function buildRulesModal(): void {
     const { isLandscape } = computeLayoutMetrics();
+    const isSugoroku = currentActiveGame() === 'sugoroku';
     const frame = createEntertainmentModal(overlayLayer, {
       viewport: modalViewport(),
       textures: overlayDynamicTextures,
@@ -4003,7 +6511,7 @@ export function mountBoardGameClub(
       markDirty: opts.markDirty,
       maxWidth: isLandscape ? 540 : 370,
       maxHeight: isLandscape ? 480 : 520,
-      title: t('boardgame.rulesModal.title'),
+      title: t(isSugoroku ? 'boardgame.sugoroku.rulesModal.title' : 'boardgame.rulesModal.title'),
       closeOnScrim: true,
       onClose: () => {
         opts.playSfx?.('click');
@@ -4026,12 +6534,59 @@ export function mountBoardGameClub(
     frame.card.addChild(scroll.root);
     overlayScrollHandles.push(scroll);
 
-    const sections: Array<{ num: string; titleKey: string; bodyKey: string; color: number }> = [
-      { num: '1', titleKey: 'boardgame.rulesModal.takeoffTitle', bodyKey: 'boardgame.rulesModal.takeoffBody', color: TEAM_STYLES[0].main },
-      { num: '2', titleKey: 'boardgame.rulesModal.jumpTitle', bodyKey: 'boardgame.rulesModal.jumpBody', color: TEAM_STYLES[1].main },
-      { num: '3', titleKey: 'boardgame.rulesModal.bumpTitle', bodyKey: 'boardgame.rulesModal.bumpBody', color: TEAM_STYLES[2].main },
-      { num: '4', titleKey: 'boardgame.rulesModal.finishTitle', bodyKey: 'boardgame.rulesModal.finishBody', color: TEAM_STYLES[3].main },
-    ];
+    const sections: Array<{ num: string; titleKey: string; bodyKey: string; color: number }> = isSugoroku
+      ? [
+          {
+            num: '1',
+            titleKey: 'boardgame.sugoroku.rulesModal.raceTitle',
+            bodyKey: 'boardgame.sugoroku.rulesModal.raceBody',
+            color: TEAM_STYLES[0].main,
+          },
+          {
+            num: '2',
+            titleKey: 'boardgame.sugoroku.rulesModal.tilesTitle',
+            bodyKey: 'boardgame.sugoroku.rulesModal.tilesBody',
+            color: TEAM_STYLES[1].main,
+          },
+          {
+            num: '3',
+            titleKey: 'boardgame.sugoroku.rulesModal.itemsTitle',
+            bodyKey: 'boardgame.sugoroku.rulesModal.itemsBody',
+            color: TEAM_STYLES[2].main,
+          },
+          {
+            num: '4',
+            titleKey: 'boardgame.sugoroku.rulesModal.chainTitle',
+            bodyKey: 'boardgame.sugoroku.rulesModal.chainBody',
+            color: TEAM_STYLES[3].main,
+          },
+        ]
+      : [
+          {
+            num: '1',
+            titleKey: 'boardgame.rulesModal.takeoffTitle',
+            bodyKey: 'boardgame.rulesModal.takeoffBody',
+            color: TEAM_STYLES[0].main,
+          },
+          {
+            num: '2',
+            titleKey: 'boardgame.rulesModal.jumpTitle',
+            bodyKey: 'boardgame.rulesModal.jumpBody',
+            color: TEAM_STYLES[1].main,
+          },
+          {
+            num: '3',
+            titleKey: 'boardgame.rulesModal.bumpTitle',
+            bodyKey: 'boardgame.rulesModal.bumpBody',
+            color: TEAM_STYLES[2].main,
+          },
+          {
+            num: '4',
+            titleKey: 'boardgame.rulesModal.finishTitle',
+            bodyKey: 'boardgame.rulesModal.finishBody',
+            color: TEAM_STYLES[3].main,
+          },
+        ];
 
     const innerW = frame.bodyW - 6;
     let curY = 2;
@@ -4113,7 +6668,11 @@ export function mountBoardGameClub(
       viewport: modalViewport(),
       textures: overlayDynamicTextures,
       title: t('boardgame.table.quitConfirmTitle'),
-      body: t('boardgame.table.quitConfirmBody'),
+      body: t(
+        sugorokuMatch
+          ? 'boardgame.sugoroku.table.quitConfirmBody'
+          : 'boardgame.table.quitConfirmBody',
+      ),
       cancelLabel: t('common.cancel'),
       confirmLabel: t('boardgame.table.quitConfirmOk'),
       busy: pendingMatchAction,
@@ -4129,31 +6688,99 @@ export function mountBoardGameClub(
   // ── Modal 4: Final Result & Rankings Stage (Shared Entertainment Result Stage) ─
 
   function buildFinalResultModal(): void {
-    if (!match) return;
-    const snap = match.getSnapshot();
-    const rankings: readonly LudoRankingEntry[] = snap.rankings ?? [];
-    const champ = rankings[0];
+    if (!hasActiveMatch()) return;
     const { W, H, inset } = computeLayoutMetrics();
-    const isTwoPlayer = rankings.length <= 2;
 
-    const entries: EntertainmentResultRankEntry[] = rankings.map((entry) => {
-      const tStyle = teamStyleByColor(entry.color);
-      const isFirst = entry.rank === 1;
-      return {
-        rank: entry.rank,
-        name: seatDisplayName(entry),
-        isHuman: entry.isHuman,
-        profile: entry.profile,
-        expression:
-          entry.rank === 1 ? 'happy' : entry.rank === rankings.length ? 'sad' : 'smile',
-        accentColor: tStyle.main,
-        avatarBorderColor: tStyle.main,
-        rankPillLabel: t('boardgame.result.rankLabel', { n: entry.rank }),
-        rankPillBg: isFirst ? 0xdba544 : 0x3c3227,
-        rankPillText: isFirst ? BG_PALETTE.inkGoldBtn : BG_PALETTE.ivory,
-        valueText: t('boardgame.result.arrivedUnit', { n: entry.arrivedCount }),
-      };
-    });
+    let subtitle: string;
+    let isTwoPlayer: boolean;
+    let entries: EntertainmentResultRankEntry[];
+    let champInfo: {
+      name: string;
+      isHuman: boolean;
+      profile?: LudoCharacterProfile;
+      rankLabel: string;
+      quote: string | null;
+    } | null = null;
+
+    if (sugorokuMatch) {
+      const snap = sugorokuMatch.getSnapshot();
+      const rankings: readonly SugorokuRankingEntry[] = snap.rankings ?? [];
+      const champ = rankings[0];
+      isTwoPlayer = rankings.length <= 2;
+      subtitle = `${t(snap.playerCount === 2 ? 'boardgame.lobby.mode2p' : 'boardgame.lobby.mode4p')} · ${t(snap.courseLength === 'short' ? 'boardgame.sugoroku.lobby.courseShort' : 'boardgame.sugoroku.lobby.courseStandard')} · ${t(snap.finishRule === 'exact' ? 'boardgame.sugoroku.lobby.finishExact' : 'boardgame.sugoroku.lobby.finishOvershoot')}`;
+
+      entries = rankings.map((entry) => {
+        const tStyle = teamStyleByColor(entry.color);
+        const isFirst = entry.rank === 1;
+        return {
+          rank: entry.rank,
+          name: seatDisplayName(entry),
+          isHuman: entry.isHuman,
+          profile: entry.profile,
+          expression:
+            entry.rank === 1 ? 'happy' : entry.rank === rankings.length ? 'sad' : 'smile',
+          accentColor: tStyle.main,
+          avatarBorderColor: tStyle.main,
+          rankPillLabel: t('boardgame.result.rankLabel', { n: entry.rank }),
+          rankPillBg: isFirst ? 0xdba544 : 0x3c3227,
+          rankPillText: isFirst ? BG_PALETTE.inkGoldBtn : BG_PALETTE.ivory,
+          valueText: isFirst
+            ? t('boardgame.sugoroku.result.finishedTag')
+            : t('boardgame.sugoroku.result.progressUnit', {
+                cur: entry.tileIndex,
+                goal: entry.goalIndex,
+              }),
+        };
+      });
+
+      if (champ) {
+        champInfo = {
+          name: seatDisplayName(champ),
+          isHuman: champ.isHuman,
+          profile: champ.profile,
+          rankLabel: t('boardgame.result.rankLabel', { n: 1 }),
+          quote:
+            !champ.isHuman && champ.profile
+              ? sugorokuSpeechTextFor(champ.profile, 'matchWin')
+              : null,
+        };
+      }
+    } else {
+      const snap = match!.getSnapshot();
+      const rankings: readonly LudoRankingEntry[] = snap.rankings ?? [];
+      const champ = rankings[0];
+      isTwoPlayer = rankings.length <= 2;
+      subtitle = `${t(snap.playerCount === 2 ? 'boardgame.lobby.mode2p' : 'boardgame.lobby.mode4p')} · ${t(snap.takeoffRule === 'fiveOrSix' ? 'boardgame.lobby.takeoff56' : 'boardgame.lobby.takeoff6')}`;
+
+      entries = rankings.map((entry) => {
+        const tStyle = teamStyleByColor(entry.color);
+        const isFirst = entry.rank === 1;
+        return {
+          rank: entry.rank,
+          name: seatDisplayName(entry),
+          isHuman: entry.isHuman,
+          profile: entry.profile,
+          expression:
+            entry.rank === 1 ? 'happy' : entry.rank === rankings.length ? 'sad' : 'smile',
+          accentColor: tStyle.main,
+          avatarBorderColor: tStyle.main,
+          rankPillLabel: t('boardgame.result.rankLabel', { n: entry.rank }),
+          rankPillBg: isFirst ? 0xdba544 : 0x3c3227,
+          rankPillText: isFirst ? BG_PALETTE.inkGoldBtn : BG_PALETTE.ivory,
+          valueText: t('boardgame.result.arrivedUnit', { n: entry.arrivedCount }),
+        };
+      });
+
+      if (champ) {
+        champInfo = {
+          name: seatDisplayName(champ),
+          isHuman: champ.isHuman,
+          profile: champ.profile,
+          rankLabel: t('boardgame.result.rankLabel', { n: 1 }),
+          quote: !champ.isHuman && champ.profile ? speechTextFor(champ.profile, 'matchWin') : null,
+        };
+      }
+    }
 
     finalResultHandle = buildEntertainmentResultStage(overlayLayer, {
       width: W,
@@ -4166,7 +6793,7 @@ export function mountBoardGameClub(
       showTitleSplash: false,
       titleIcon: opts.uiIcon('boardgame-trophy'),
       title: t('boardgame.result.finalTitle'),
-      subtitle: `${t(snap.playerCount === 2 ? 'boardgame.lobby.mode2p' : 'boardgame.lobby.mode4p')} · ${t(snap.takeoffRule === 'fiveOrSix' ? 'boardgame.lobby.takeoff56' : 'boardgame.lobby.takeoff6')}`,
+      subtitle,
       theme: {
         leftBg: 0x281c13,
         rightBg: 0x151c1a,
@@ -4185,15 +6812,7 @@ export function mountBoardGameClub(
         titleSplashFallbackBg: 0x6e231c,
         subtitleColor: 0xd8c7aa,
       },
-      champion: champ
-        ? {
-            name: seatDisplayName(champ),
-            isHuman: champ.isHuman,
-            profile: champ.profile,
-            rankLabel: t('boardgame.result.rankLabel', { n: 1 }),
-            quote: !champ.isHuman && champ.profile ? speechTextFor(champ.profile, 'matchWin') : null,
-          }
-        : null,
+      champion: champInfo,
       entries,
       rowHeights: isTwoPlayer
         ? {
@@ -4244,7 +6863,7 @@ export function mountBoardGameClub(
           onTap: startNewMatch,
         },
       ],
-      isHumanChampion: Boolean(champ?.isHuman),
+      isHumanChampion: Boolean(champInfo?.isHuman),
       confettiColors: [
         TEAM_STYLES[0].main,
         TEAM_STYLES[1].main,
@@ -4279,6 +6898,8 @@ export function mountBoardGameClub(
     if (screen === 'lobby') {
       buildLobbyScreen();
       syncTableControls();
+    } else if (sugorokuMatch) {
+      buildSugorokuTableScreen();
     } else {
       buildTableScreen();
     }
@@ -4322,6 +6943,14 @@ export function mountBoardGameClub(
     if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
       return;
     }
+    if (ev.code === 'Escape' && overlay === null && sugorokuItemSubPicker !== null) {
+      ev.preventDefault();
+      sugorokuItemSubPicker = null;
+      syncTableControls();
+      opts.markDirty();
+      return;
+    }
+
     if (ev.code !== 'Space') return;
 
     const now = performance.now();
@@ -4342,7 +6971,21 @@ export function mountBoardGameClub(
       return;
     }
 
-    if (overlay !== null || animPhase !== 'idle' || !match) return;
+    if (overlay !== null || animPhase !== 'idle') return;
+
+    if (sugorokuMatch) {
+      if (sugorokuItemSubPicker !== null) return;
+      const snap = sugorokuMatch.getSnapshot();
+      const seat = snap.seats[snap.turnSeat];
+      if (!seat?.isHuman || autoPlay || seat.skipTurns > 0) return;
+      if (snap.phase === 'awaiting_roll') {
+        ev.preventDefault();
+        triggerSugorokuRoll(now);
+      }
+      return;
+    }
+
+    if (!match) return;
 
     const snap = match.getSnapshot();
     const isHumanTurn = Boolean(snap.seats[snap.turnSeat]?.isHuman);
@@ -4370,7 +7013,7 @@ export function mountBoardGameClub(
   const offGraphics = onGraphicsChange(() => {
     if (disposed) return;
     pulseFps = graphicsProfile().mahjongPulseFps;
-    lastPulseSlot = -1;
+    pulse.reset();
     if (openingAnim !== null || victoryCue !== null) {
       rebuildPresentation();
     }
@@ -4382,23 +7025,37 @@ export function mountBoardGameClub(
 
   // ── Initial mount & auto-resume check ────────────────────────────────────
 
+  if (opts.host && opts.uiCanvas) {
+    // A direct link reaches the lobby before anything has attached the shared 3D canvas.
+    opts.host.mountCanvas(opts.uiCanvas);
+    // Both boards use this wood but load it only when built, after a match has opened.
+    preloadImage('art/boardgame/table-wood.webp');
+  }
   ensureArtTextures();
   playerPortraits.avatarTexture('smile');
 
   const existingActive = boardGameActiveMatch(initialWorld);
-  let resumed: LudoMatch | null = null;
+  let resumedLudo: LudoMatch | null = null;
+  let resumedSugoroku: SugorokuMatch | null = null;
   if (existingActive && existingActive.gameId === 'ludo' && existingActive.snapshot) {
     try {
-      resumed = LudoMatch.fromSnapshot(existingActive.snapshot);
+      resumedLudo = LudoMatch.fromSnapshot(existingActive.snapshot);
     } catch {
-      resumed = null;
+      resumedLudo = null;
+    }
+  } else if (existingActive && existingActive.gameId === 'sugoroku' && existingActive.snapshot) {
+    try {
+      resumedSugoroku = SugorokuMatch.fromSnapshot(existingActive.snapshot);
+    } catch {
+      resumedSugoroku = null;
     }
   }
 
-  if (resumed) {
-    enterTableWithMatch(resumed, false);
+  if (resumedLudo) {
+    enterTableWithMatch(resumedLudo, false);
+  } else if (resumedSugoroku) {
+    enterTableWithSugorokuMatch(resumedSugoroku, false);
   } else {
-    table3d?.setVisible(false);
     rebuildAll();
     opts.markDirty();
   }
@@ -4433,11 +7090,12 @@ export function mountBoardGameClub(
         if (overlayScrollHandles[i].update(now)) dirty = true;
       }
 
-      if (screen === 'table' && match) {
-        if (table3d) {
-          const needs3d = table3d.update(now, overlay !== null);
+      if (screen === 'table' && hasActiveMatch()) {
+        const active3d = sugorokuMatch ? sugoroku3d : table3d;
+        if (active3d) {
+          const needs3d = active3d.update(now, overlay !== null);
           if (active && needs3d) {
-            table3d.render();
+            active3d.render();
           }
         }
 
@@ -4459,46 +7117,151 @@ export function mountBoardGameClub(
           dirty = true;
         }
 
-        if (animPhase === 'dice_rolling') {
-          const done = table3d ? !table3d.isAnimating() : now >= animFallbackEndAt;
-          if (done) {
-            onDiceRollComplete(now);
-            dirty = true;
-          }
-        } else if (animPhase === 'piece_moving') {
-          const done = table3d ? !table3d.isAnimating() : now >= animFallbackEndAt;
-          if (done) {
-            onMoveAnimationComplete(now);
-            dirty = true;
-          }
-        } else if (
-          overlay === null &&
-          openingAnim === null &&
-          victoryCue === null &&
-          !pendingMatchAction &&
-          nextStepAt > 0 &&
-          now >= nextStepAt
-        ) {
-          nextStepAt = 0;
-          const snap = match.getSnapshot();
-          if (snap.phase === 'awaiting_roll') {
-            const seat = snap.seats[snap.turnSeat];
-            if (seat && (!seat.isHuman || autoPlay)) {
-              triggerRollDice(now);
+        if (sugorokuMatch) {
+          if (animPhase === 'sugoroku_dice') {
+            const done = sugoroku3d ? !sugoroku3d.isAnimating() : now >= animFallbackEndAt;
+            if (done) {
+              onSugorokuDiceComplete(now);
               dirty = true;
             }
-          } else if (snap.phase === 'awaiting_move') {
-            const seat = snap.seats[snap.turnSeat];
-            if (seat && !seat.isHuman) {
-              const aiPieceId = match.chooseAiMove();
-              triggerApplyMove(aiPieceId, now);
-              dirty = true;
-            } else if (seat && seat.isHuman && (snap.legalMoves.length === 1 || autoPlay)) {
-              const chosenId =
-                snap.legalMoves.length === 1 ? snap.legalMoves[0].pieceId : match.chooseAiMove();
-              triggerApplyMove(chosenId, now);
+          } else if (animPhase === 'sugoroku_steps') {
+            const done = sugoroku3d ? !sugoroku3d.isAnimating() : now >= animFallbackEndAt;
+            if (done) {
+              onSugorokuStepsComplete(now);
               dirty = true;
             }
+          } else if (
+            overlay === null &&
+            openingAnim === null &&
+            victoryCue === null &&
+            !pendingMatchAction &&
+            nextStepAt > 0 &&
+            now >= nextStepAt
+          ) {
+            nextStepAt = 0;
+            const snap = sugorokuMatch.getSnapshot();
+            if (snap.phase === 'awaiting_roll') {
+              const seat = snap.seats[snap.turnSeat];
+              if (seat) {
+                if (seat.skipTurns > 0) {
+                  triggerSugorokuSkipTurn(now);
+                  dirty = true;
+                } else if (!seat.isHuman || autoPlay) {
+                  const action = sugorokuMatch.chooseAiAction();
+                  if (action.kind === 'skip_turn') {
+                    triggerSugorokuSkipTurn(now);
+                  } else if (action.kind === 'use_item') {
+                    triggerSugorokuUseItem(
+                      action.itemIndex,
+                      { targetSeat: action.targetSeat, chosenDice: action.chosenDice },
+                      now,
+                      false,
+                    );
+                  } else {
+                    triggerSugorokuRoll(now);
+                  }
+                  dirty = true;
+                }
+              }
+            }
+          }
+        } else if (match) {
+          if (animPhase === 'dice_rolling') {
+            const done = table3d ? !table3d.isAnimating() : now >= animFallbackEndAt;
+            if (done) {
+              onDiceRollComplete(now);
+              dirty = true;
+            }
+          } else if (animPhase === 'piece_moving') {
+            const done = table3d ? !table3d.isAnimating() : now >= animFallbackEndAt;
+            if (done) {
+              onMoveAnimationComplete(now);
+              dirty = true;
+            }
+          } else if (
+            overlay === null &&
+            openingAnim === null &&
+            victoryCue === null &&
+            !pendingMatchAction &&
+            nextStepAt > 0 &&
+            now >= nextStepAt
+          ) {
+            nextStepAt = 0;
+            const snap = match.getSnapshot();
+            if (snap.phase === 'awaiting_roll') {
+              const seat = snap.seats[snap.turnSeat];
+              if (seat && (!seat.isHuman || autoPlay)) {
+                triggerRollDice(now);
+                dirty = true;
+              }
+            } else if (snap.phase === 'awaiting_move') {
+              const seat = snap.seats[snap.turnSeat];
+              if (seat && !seat.isHuman) {
+                const aiPieceId = match.chooseAiMove();
+                triggerApplyMove(aiPieceId, now);
+                dirty = true;
+              } else if (seat && seat.isHuman && (snap.legalMoves.length === 1 || autoPlay)) {
+                const chosenId =
+                  snap.legalMoves.length === 1 ? snap.legalMoves[0].pieceId : match.chooseAiMove();
+                triggerApplyMove(chosenId, now);
+                dirty = true;
+              }
+            }
+          }
+        }
+
+        if (sugorokuMatch && sugorokuHeadCallout) {
+          const canShowCallout =
+            overlay === null &&
+            openingAnim === null &&
+            victoryCue === null &&
+            animPhase === 'sugoroku_steps' &&
+            pendingSugorokuEvent !== null &&
+            sugoroku3d !== null;
+          const anchor = canShowCallout ? sugoroku3d!.getActiveCalloutAnchor() : null;
+          if (anchor && pendingSugorokuEvent) {
+            const snapForCallout = pendingSugorokuAfterSnap ?? sugorokuMatch.getSnapshot();
+            const callout = resolveSugorokuStepCallout(
+              pendingSugorokuEvent,
+              snapForCallout,
+              anchor.stepIndex,
+            );
+            if (callout) {
+              const calloutKey = `${pendingSugorokuEvent.seq}|${anchor.stepIndex}|${callout.text}`;
+              if (calloutKey !== lastSugorokuCalloutSfxKey) {
+                lastSugorokuCalloutSfxKey = calloutKey;
+                opts.playSfx?.(SUGOROKU_CALLOUT_SFX[callout.tone]);
+              }
+              const metrics = computeLayoutMetrics();
+              const { toolbarBottom } = computeTableToolbarLayout(metrics);
+              const avSize = computeTableAvatarSize(
+                metrics.W,
+                metrics.H,
+                metrics.usableW,
+                metrics.isLandscape,
+                metrics.sc,
+              );
+              if (
+                sugorokuHeadCallout.sync({
+                  visible: true,
+                  key: calloutKey,
+                  text: callout.text,
+                  anchor,
+                  H: metrics.H,
+                  inset: metrics.inset,
+                  usableW: metrics.usableW,
+                  isLandscape: metrics.isLandscape,
+                  toolbarBottom,
+                  avSize,
+                })
+              ) {
+                dirty = true;
+              }
+            } else if (hideSugorokuHeadCallout()) {
+              dirty = true;
+            }
+          } else if (hideSugorokuHeadCallout()) {
+            dirty = true;
           }
         }
 
@@ -4556,9 +7319,8 @@ export function mountBoardGameClub(
           victoryCue === null
         ) {
           const pulseNow = now - pulsePausedMs;
-          const slot = mahjongPulseSlot(pulseNow, pulseFps);
-          if (pulseFps === 0 || slot !== lastPulseSlot) {
-            lastPulseSlot = slot;
+          if (pulseFps === 0 || pulse.due(pulseNow, pulseFps)) {
+            pulse.commit(pulseNow, pulseFps);
             pulseAlpha = pulseFps > 0 ? 0.56 + 0.44 * Math.sin(pulseNow * 0.006) : 1;
             for (let i = 0; i < pulseNodes.length; i++) {
               const node = pulseNodes[i];
@@ -4610,12 +7372,13 @@ export function mountBoardGameClub(
         if (screen === 'table') {
           playerPortraits.fullTexture('happy');
         }
+        sugoroku3d?.setPlayerAppearance(resolvePlayerAppearance(world));
       }
 
       if (
         screen === 'table' &&
-        match &&
-        match.getSnapshot().phase !== 'match_end' &&
+        hasActiveMatch() &&
+        !isMatchEnded() &&
         !pendingMatchAction &&
         opts.dispatchAction &&
         !boardGameActiveMatch(world)
@@ -4648,6 +7411,12 @@ export function mountBoardGameClub(
           return true;
         }
         dismissOverlay(false);
+        return true;
+      }
+      if (sugorokuItemSubPicker !== null) {
+        sugorokuItemSubPicker = null;
+        syncTableControls();
+        opts.markDirty();
         return true;
       }
       if (screen === 'table') {
@@ -4686,6 +7455,7 @@ export function mountBoardGameClub(
     releaseBackgroundResources(): void {
       if (disposed) return;
       table3d?.releaseBackgroundResources();
+      sugoroku3d?.releaseBackgroundResources();
     },
 
     dispose(): void {
@@ -4698,9 +7468,19 @@ export function mountBoardGameClub(
       }
       clearAllPresentations(true);
       table3d?.dispose();
+      table3d = null;
+      sugoroku3d?.dispose();
+      sugoroku3d = null;
       clearScrollHandles();
       clearOverlayScrollHandles();
       clearContainer(overlayLayer);
+      sugorokuItemDock?.dispose();
+      sugorokuSubPickerControl?.dispose();
+      sugorokuHeadCallout?.dispose();
+      sugorokuItemDock = null;
+      sugorokuSubPickerControl = null;
+      sugorokuHeadCallout = null;
+      lastSugorokuCalloutSfxKey = null;
       clearContainer(tableControlsLayer);
       speedControl = null;
       autoControl = null;

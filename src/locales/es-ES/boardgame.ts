@@ -18,6 +18,10 @@ export default {
     comingSoon: 'Próximamente',
     // 用途：桌游书架占位卡片副标题（宽 200px，12px 字）｜上限：全角 16／半角 30
     comingSoonDesc: 'Más juegos en preparación',
+    // 用途：桌游书架双六卡片与切换标签标题（宽 160px，16px 字）｜上限：全角 10／半角 18
+    sugoroku: 'Sugoroku',
+    // 用途：桌游书架双六卡片副标题（宽 200px，12px 字）｜上限：全角 16／半角 30
+    sugorokuDesc: 'Alegre aventura de dados',
   },
   lobby: {
     // 用途：飞行棋开局配置对局人数分区标题（宽 120px，14px 字）｜上限：全角 8／半角 15
@@ -702,6 +706,806 @@ export default {
         arrive: 'Llegada unitaria validada. Vuelos restantes reducidos.',
         // 用途：衡尺飞行棋终局夺冠感言气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         matchWin: 'Cuatro en meta, Compás 1.º. Diagnóstico: …contento.',
+      },
+    },
+  },
+  sugoroku: {
+    lobby: {
+      // 用途：双六开局配置赛程长度分区标题（宽 120px，14px 字）｜上限：全角 8／半角 15
+      courseLabel: 'Recorrido',
+      // 用途：双六开局配置短途赛程按钮（宽 132px，15px 字）｜上限：全角 8／半角 16
+      courseShort: 'Ruta corta',
+      // 用途：双六开局配置标准赛程按钮（宽 132px，15px 字）｜上限：全角 8／半角 16
+      courseStandard: 'Estándar',
+      // 用途：双六开局配置冲线规则分区标题（宽 120px，14px 字）｜上限：全角 8／半角 15
+      finishLabel: 'Regla de meta',
+      // 用途：双六开局配置超出即胜按钮（宽 132px，15px 字）｜上限：全角 8／半角 16
+      finishOvershoot: 'Cruzar meta',
+      // 用途：双六开局配置精确冲线按钮（宽 132px，15px 字）｜上限：全角 8／半角 16
+      finishExact: 'Llegada exacta',
+    },
+    table: {
+      // 用途：双六棋盘操作区提示条：轮到玩家掷骰（宽 220px，13px 字）｜上限：全角 16／半角 30
+      yourTurnRoll: 'Te toca tirar el dado',
+      // 用途：双六棋盘操作区提示条：提示掷骰前可使用手牌道具（宽 220px，12px 字）｜上限：全角 18／半角 33
+      yourTurnItemHint: 'Usa un objeto antes de tirar',
+      // 用途：双六棋盘底部双骰激活态掷骰主按钮（宽 96px，15px 字）｜上限：全角 6／半角 11
+      rollDouble: 'Doble dado',
+      // 用途：双六棋盘单骰结果提示，{n} 为点数（宽 160px，13px 字）｜上限：全角 12／半角 22
+      rolled: 'Salió un {n}',
+      // 用途：双六棋盘双骰结果提示，{a}、{b} 为两颗骰子点数，{n} 为总点数（宽 220px，13px 字）｜上限：全角 16／半角 30
+      rolledDouble: 'Doble dado: {a}+{b}={n}',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：茶歇停步跳过本回合（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      skipRestSelf: '¡Me tomo un té este turno y sigo al siguiente!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：触发连掷奖励（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      bonusRoll: '¡Menuda racha, tiro otra vez!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：幸运护盾抵挡负面效果（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      shieldBlocked: '¡Menos mal que mi escudo lo frenó sin problema!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：同格相遇拍肩借力前冲（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      bumpBoostSelf: '¡Choque amistoso y salgo con impulso hacia delante!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：道具手牌已满改为加速前冲（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      fullHandBoost: '¡Tengo la mano llena, así que acelero a tope!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：使用手牌道具，{item} 为道具名（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      useItemSelf: '¡Allá va, uso {item}!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：发动火箭飞冲全速前进（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      rocketSelf: '¡Cohete en marcha, salgo a toda mecha!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：主动与目标互换位置，{target} 为目标角色名（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      swapSelf: '¡Je, cambio de sitio con {target}!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：被事件或对手与目标互换位置，{target} 为目标角色名（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      swappedSelf: '¡Uy, me cambié de sitio con {target}!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：向目标丢出香蕉皮，{target} 为目标角色名（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      bananaThrowSelf: '¡Toma, le lanzo un plátano a {target}!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：丢出的香蕉皮被目标护盾挡下，{target} 为目标角色名（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      bananaBlockedSelf: '¡Uy, el escudo de {target} me bloqueó!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：踩滑倒退（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      slippedSelf: '¡Ay, resbalé y retrocedí!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：触发追赶冲刺前进，{n} 为前进格数（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      catchupSelf: '¡Remonto {n} casillas, ya os alcanzo!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：抽到新道具，{item} 为道具名（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      gainItemSelf: '¡Genial, me tocó {item}!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：踩中顺风加速前冲，{n} 为前进格数（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      boostSelf: '¡Viento a favor, avanzo {n} casillas más!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：踩中打滑格后退，{n} 为后退格数（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      slipSelf: '¡Ay, resbalé y retrocedí {n} casillas!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：踩中茶歇格休息喝茶（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      restSelf: 'Descanso un rato y me tomo un té.',
+      // 用途：双六遥控骰子选点数弹窗标题（宽 240px，18px 字）｜上限：全角 13／半角 24
+      pickDiceTitle: 'Elegir resultado',
+      // 用途：双六互换或香蕉道具选目标弹窗标题（宽 240px，18px 字）｜上限：全角 13／半角 24
+      pickTargetTitle: 'Elegir objetivo',
+      // 用途：双六棋盘各席位角落当前进度徽标，{cur} 为当前格数，{goal} 为终点格数（宽 56px，11px 字）｜上限：全角 5／半角 9
+      tileProgress: '{cur}/{goal}',
+      // 用途：双六棋盘席位状态标签：茶歇停步（宽 44px，11px 字）｜上限：全角 4／半角 7
+      restTag: 'Pausa',
+      // 用途：双六棋盘席位状态标签：持有护盾（宽 44px，11px 字）｜上限：全角 4／半角 7
+      shieldTag: 'Escudo',
+      // 用途：双六棋盘席位状态标签：双骰生效（宽 44px，11px 字）｜上限：全角 4／半角 7
+      doubleTag: 'Doble',
+      // 用途：放弃双六对局二次确认弹窗正文（宽 256px，15px 字）｜上限：每行全角 17／半角 31，最多 3 行
+      quitConfirmBody: '¿Seguro que quieres dejar esta partida de Sugoroku y volver al club?',
+      // 用途：双六开局仪式横幅主标题（横幅宽 280px，30px 字）｜上限：全角 9／半角 17
+      matchStartBanner: '¡A jugar!',
+      // 用途：双六开局仪式横幅副标题先手标注，{color} 为阵营色标签（横幅宽 280px，13px 字）｜上限：全角 8／半角 15
+      firstTurnTag: '{color} inicia',
+      // 用途：双六棋盘事件横幅：顺风前冲，{n} 为前进格数（横幅宽 280px，15px 字）｜上限：全角 18／半角 33
+      bannerBoost: '¡Viento a favor! ¡+{n} casillas!',
+      // 用途：双六棋盘事件横幅：打滑后退，{n} 为后退格数（横幅宽 280px，15px 字）｜上限：全角 18／半角 33
+      bannerSlip: '¡Resbalón! ¡Retrocede {n}!',
+      // 用途：双六棋盘事件横幅：触发连掷奖励（横幅宽 280px，15px 字）｜上限：全角 18／半角 33
+      bannerBonus: '¡Tirada extra! ¡Tira otra vez!',
+      // 用途：双六棋盘事件横幅：踩中庄园茶歇停步（横幅宽 280px，15px 字）｜上限：全角 18／半角 33
+      bannerRest: '¡Pausa de té! Descansa un turno',
+      // 用途：双六棋盘事件横幅：获得新道具，{item} 为道具名（横幅宽 280px，15px 字）｜上限：全角 18／半角 33
+      bannerGainItem: 'Objeto obtenido: {item}',
+      // 用途：双六棋盘事件横幅：手牌已满改为前冲（横幅宽 280px，15px 字）｜上限：全角 18／半角 33
+      bannerFullHand: '¡Mano llena! ¡Impulso extra!',
+      // 用途：双六棋盘事件横幅：同格拍肩借力前冲（横幅宽 280px，15px 字）｜上限：全角 18／半角 33
+      bannerBumpBoost: '¡Empujón amigo! ¡Más avance!',
+      // 用途：双六棋盘事件横幅：幸运护盾抵挡生效（横幅宽 280px，15px 字）｜上限：全角 18／半角 33
+      bannerShield: '¡Escudo activo! ¡Sin rasguño!',
+      // 用途：双六棋盘事件横幅：角色使用道具，{name} 为角色名，{item} 为道具名（横幅宽 280px，15px 字）｜上限：全角 18／半角 33
+      bannerUseItem: '¡{name} usa {item}!',
+      // 用途：双六棋盘事件横幅：火箭飞冲发动（横幅宽 280px，15px 字）｜上限：全角 18／半角 33
+      bannerRocket: '¡Cohete turbo! ¡A toda mecha!',
+      // 用途：双六棋盘事件横幅：香蕉陷阱命中，{target} 为目标角色名（横幅宽 280px，15px 字）｜上限：全角 18／半角 33
+      bannerBanana: '¡{target} resbala con el plátano!',
+      // 用途：双六棋盘事件横幅：位置互换生效，{name} 与 {target} 为双方角色名（横幅宽 280px，15px 字）｜上限：全角 18／半角 33
+      bannerSwap: '¡{name} cambia puesto con {target}!',
+    },
+    items: {
+      // 用途：双六道具全名：双倍骰子（宽 120px，14px 字）｜上限：全角 8／半角 15
+      doubleDice: 'Dado doble',
+      // 用途：双六道具手牌短名：双倍骰子（宽 56px，12px 字）｜上限：全角 4／半角 8
+      doubleDiceShort: 'Doble',
+      // 用途：双六道具说明：双倍骰子（宽 240px，12px 字）｜上限：每行全角 20／半角 36，最多 2 行
+      doubleDiceDesc: 'Tira dos dados este turno y avanza la suma total.',
+      // 用途：双六道具全名：遥控骰子（宽 120px，14px 字）｜上限：全角 8／半角 15
+      remoteDice: 'Dado control',
+      // 用途：双六道具手牌短名：遥控骰子（宽 56px，12px 字）｜上限：全角 4／半角 8
+      remoteDiceShort: 'Control',
+      // 用途：双六道具说明：遥控骰子（宽 240px，12px 字）｜上限：每行全角 20／半角 36，最多 2 行
+      remoteDiceDesc: 'Elige cualquier número del 1 al 6 para caer exacto.',
+      // 用途：双六道具全名：位置互换（宽 120px，14px 字）｜上限：全角 8／半角 15
+      swapPlace: 'Cambio de sitio',
+      // 用途：双六道具手牌短名：位置互换（宽 56px，12px 字）｜上限：全角 4／半角 8
+      swapPlaceShort: 'Cambio',
+      // 用途：双六道具说明：位置互换（宽 240px，12px 字）｜上限：每行全角 20／半角 36，最多 2 行
+      swapPlaceDesc: 'Elige a un rival e intercambia al instante vuestras casillas.',
+      // 用途：双六道具全名：香蕉陷阱（宽 120px，14px 字）｜上限：全角 8／半角 15
+      bananaTrap: 'Trampa plátano',
+      // 用途：双六道具手牌短名：香蕉陷阱（宽 56px，12px 字）｜上限：全角 4／半角 8
+      bananaTrapShort: 'Plátano',
+      // 用途：双六道具说明：香蕉陷阱（宽 240px，12px 字）｜上限：每行全角 20／半角 36，最多 2 行
+      bananaTrapDesc: 'Lanza una piel de plátano para hacer retroceder a un rival.',
+      // 用途：双六道具全名：火箭飞冲（宽 120px，14px 字）｜上限：全角 8／半角 15
+      rocketDash: 'Cohete turbo',
+      // 用途：双六道具手牌短名：火箭飞冲（宽 56px，12px 字）｜上限：全角 4／半角 8
+      rocketDashShort: 'Cohete',
+      // 用途：双六道具说明：火箭飞冲（宽 240px，12px 字）｜上限：每行全角 20／半角 36，最多 2 行
+      rocketDashDesc: 'Acelera un gran tramo de golpe y deja atrás al resto.',
+      // 用途：双六道具全名：幸运护盾（宽 120px，14px 字）｜上限：全角 8／半角 15
+      luckyShield: 'Escudo suerte',
+      // 用途：双六道具手牌短名：幸运护盾（宽 56px，12px 字）｜上限：全角 4／半角 8
+      luckyShieldShort: 'Escudo',
+      // 用途：双六道具说明：幸运护盾（宽 240px，12px 字）｜上限：每行全角 20／半角 36，最多 2 行
+      luckyShieldDesc: 'Bloquea de forma automática el siguiente efecto negativo.',
+    },
+    events: {
+      // 用途：双六惊喜事件横幅：全体顺风前冲（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      tailwindAll: '¡Fiesta de viento! ¡Todos avanzan!',
+      // 用途：双六惊喜事件横幅：大风吹全体位置轮换（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      bigWindRotate: '¡Vendaval! ¡Todos rotan de sitio!',
+      // 用途：双六惊喜事件横幅：随机两人互换，{name} 与 {target} 为角色名（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      randomSwap: '¡Giro loco! ¡{name} y {target} cambian!',
+      // 用途：双六惊喜事件横幅：落后者追赶冲刺，{name} 为角色名，{n} 为前进格数（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      catchupDash: '¡Remontada! ¡{name} avanza +{n}!',
+      // 用途：双六惊喜事件横幅：幸运双骰降临（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      luckyDouble: '¡Golpe de suerte! ¡Dado doble ya!',
+      // 用途：双六惊喜事件横幅：领先者踩滑退步，{target} 为领先角色名（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      leaderSlip: '¡Descuido líder! ¡{target} resbala!',
+      // 用途：双六惊喜事件横幅：领跑事件额外赠礼，{item} 为道具名（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      leaderSlipGift: '¡Sorpresa! ¡Objeto extra: {item}!',
+      // 用途：双六惊喜事件横幅：彩虹桥飞跃（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      rainbowBridge: '¡Puente arcoíris! ¡Salto gigante!',
+      // 用途：双六惊喜事件横幅：扭蛋派对全员领道具（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      gachaParty: '¡Fiesta cápsula! ¡Objetos para todos!',
+    },
+    callouts: {
+      // 用途：双六特写头顶效果播报：使用道具，{name} 为角色名，{item} 为道具名（宽 280px，14px 字）｜上限：全角 20／半角 36
+      useItem: '¡{name} usa {item}!',
+      // 用途：双六特写头顶效果播报：对目标使用道具，{name} 为使用者，{target} 为目标，{item} 为道具名（宽 280px，14px 字）｜上限：全角 20／半角 36
+      useItemOnTarget: '¡{name} usa {item} sobre {target}!',
+      // 用途：双六特写头顶效果播报：道具互换位置，{name} 与 {target} 为双方角色名（宽 280px，14px 字）｜上限：全角 20／半角 36
+      swapItem: '¡{name} cambia puesto con {target}!',
+      // 用途：双六特写头顶效果播报：顺风前冲，{name} 为角色名，{n} 为前进格数（宽 280px，14px 字）｜上限：全角 20／半角 36
+      boost: '¡{name} avanza con viento +{n}!',
+      // 用途：双六特写头顶效果播报：拍肩借力前冲，{name} 为角色名，{n} 为前进格数（宽 280px，14px 字）｜上限：全角 20／半角 36
+      bumpBoost: '¡{name} recibe empujón +{n}!',
+      // 用途：双六特写头顶效果播报：手牌已满改为加速，{name} 为角色名，{n} 为前进格数（宽 280px，14px 字）｜上限：全角 20／半角 36
+      fullHandBoost: '¡{name} tiene mano llena: +{n}!',
+      // 用途：双六特写头顶效果播报：打滑后退，{name} 为角色名，{n} 为后退格数（宽 280px，14px 字）｜上限：全角 20／半角 36
+      slip: '¡{name} resbala -{n} casillas!',
+      // 用途：双六特写头顶效果播报：触发连掷奖励，{name} 为角色名（宽 280px，14px 字）｜上限：全角 20／半角 36
+      bonusRoll: '¡{name} logra tirada extra! ¡Repite!',
+      // 用途：双六特写头顶效果播报：茶歇停步一回合，{name} 为角色名（宽 280px，14px 字）｜上限：全角 20／半角 36
+      rest: '{name} hace pausa de té un turno',
+      // 用途：双六特写头顶效果播报：抽到道具，{name} 为角色名，{item} 为道具名（宽 280px，14px 字）｜上限：全角 20／半角 36
+      gainItem: '¡{name} obtiene: {item}!',
+      // 用途：双六特写头顶效果播报：护盾抵挡负面效果，{name} 为角色名（宽 280px，14px 字）｜上限：全角 20／半角 36
+      shieldBlock: '¡El escudo de {name} frena el golpe!',
+      // 用途：双六特写头顶效果播报：顺风气球全员前进，{name} 为触发者，{n} 为前进格数（宽 280px，14px 字）｜上限：全角 20／半角 36
+      tailwindAll: '¡{name} activa globo! ¡Todos +{n}!',
+      // 用途：双六特写头顶效果播报：大风吹全员换位，{name} 为触发者（宽 280px，14px 字）｜上限：全角 20／半角 36
+      bigWindRotate: '¡{name} desata vendaval! ¡Todos rotan!',
+      // 用途：双六特写头顶效果播报：惊喜对调互换，{name} 为触发者，{target} 为互换对象（宽 280px，14px 字）｜上限：全角 20／半角 36
+      randomSwap: '¡{name} cambia por sorpresa con {target}!',
+      // 用途：双六特写头顶效果播报：借力冲刺追赶，{name} 为角色名，{n} 为前进格数（宽 280px，14px 字）｜上限：全角 20／半角 36
+      catchupDash: '¡{name} hace remontada +{n}!',
+      // 用途：双六特写头顶效果播报：双倍好运获得双骰，{name} 为角色名（宽 280px，14px 字）｜上限：全角 20／半角 36
+      luckyDouble: '¡{name} logra suerte doble! ¡Dado doble!',
+      // 用途：双六特写头顶效果播报：陷阱令领先者打滑，{name} 为触发者，{target} 为目标角色名，{n} 为后退格数（宽 280px，14px 字）｜上限：全角 20／半角 36
+      leaderSlip: '¡{name} activa trampa! ¡{target} -{n}!',
+      // 用途：双六特写头顶效果播报：彩虹桥飞跃，{name} 为角色名，{n} 为前进格数（宽 280px，14px 字）｜上限：全角 20／半角 36
+      rainbowBridge: '¡{name} cruza puente arcoíris +{n}!',
+      // 用途：双六特写头顶效果播报：扭蛋派对全员领道具，{name} 为触发者（宽 280px，14px 字）｜上限：全角 20／半角 36
+      gachaParty: '¡{name} abre fiesta cápsula! ¡Objetos!',
+    },
+    rulesModal: {
+      // 用途：双六规则说明弹窗标题（宽 240px，18px 字）｜上限：全角 13／半角 24
+      title: 'Reglas de Sugoroku',
+      // 用途：双六规则弹窗段落小标题：竞速与冲线（宽 260px，15px 字）｜上限：全角 17／半角 31
+      raceTitle: 'Carrera y meta',
+      // 用途：双六规则弹窗正文：竞速与冲线说明（宽 260px，13px 字）｜上限：每行全角 20／半角 36，最多 4 行
+      raceBody: 'Tirad por turnos por el paseo del señorío. Quien cruce primero gana; en llegada exacta, el exceso rebota atrás.',
+      // 用途：双六规则弹窗段落小标题：奇趣格子（宽 260px，15px 字）｜上限：全角 17／半角 31
+      tilesTitle: 'Casillas sorpresa',
+      // 用途：双六规则弹窗正文：奇趣格子说明（宽 260px，13px 字）｜上限：每行全角 20／半角 36，最多 4 行
+      tilesBody: 'El camino incluye impulsos de viento, resbalones, tiradas extra, pausas de té, objetos y eventos festivos.',
+      // 用途：双六规则弹窗段落小标题：欢快道具（宽 260px，15px 字）｜上限：全角 17／半角 31
+      itemsTitle: 'Objetos festivos',
+      // 用途：双六规则弹窗正文：欢快道具说明（宽 260px，13px 字）｜上限：每行全角 20／半角 36，最多 4 行
+      itemsBody: 'Antes de tirar puedes usar doble dado, control, cambio, plátano, cohete o escudo. Con mano llena, aceleras.',
+      // 用途：双六规则弹窗段落小标题：拍肩借力与连锁（宽 260px，15px 字）｜上限：全角 17／半角 31
+      chainTitle: 'Empujón y cadenas',
+      // 用途：双六规则弹窗正文：拍肩借力与连锁说明（宽 260px，13px 字）｜上限：每行全角 20／半角 36，最多 4 行
+      chainBody: 'Coincidir con un amigo da un empujón hacia delante; encadenar casillas especiales crea avances divertidos.',
+    },
+    result: {
+      // 用途：双六终局排行各席位进度显示，{cur} 为最终格数，{goal} 为终点格数（宽 96px，13px 字）｜上限：全角 7／半角 13
+      progressUnit: 'Ruta {cur}/{goal}',
+      // 用途：双六终局排行已冲线徽标（宽 88px，12px 字）｜上限：全角 7／半角 13
+      finishedTag: 'En meta',
+    },
+    lines: {
+      tasks: {
+        female: {
+          // 用途：露斐双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Tablero y cartas de objeto en orden, ¡empezamos el Sugoroku!',
+          // 用途：露斐双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: '¡Anda, qué buen tramo me ahorra este viento a favor!',
+          // 用途：露斐双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Qué buena racha, repito tirada; ¡voy a planearla bien!',
+          // 用途：露斐双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: '¡Uy, resbalé con el plátano! Toca reorganizar mi ruta.',
+          // 用途：露斐双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Esta casilla ha revuelto a todos, ¡qué animada está la mesa!',
+          // 用途：露斐双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Guardé esta carta justo para este instante, ¡qué oportuna!',
+          // 用途：露斐双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Un respiro en la pausa de té y al turno siguiente sigo.',
+          // 用途：露斐双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: '¡Primera en cruzar la meta! ¡Aventura planeada al detalle!',
+        },
+        male: {
+          // 用途：维诺双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Casillas y objetos comprobados. Empecemos en orden.',
+          // 用途：维诺双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Un gran impulso favorable; voy muy adelantado al horario.',
+          // 用途：维诺双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Buen resultado y tirada adicional para mantener el ritmo.',
+          // 用途：维诺双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Resbalé varias casillas atrás. Pasé por alto ese tramo.',
+          // 用途：维诺双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'El imprevisto alteró el orden. Verificaré cada posición.',
+          // 用途：维诺双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Reservé este objeto para el momento justo. Observa.',
+          // 用途：维诺双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Aprovecho esta pausa de té para ordenar mis próximos pasos.',
+          // 用途：维诺双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Primero en cruzar la meta en orden. Un ritmo muy grato.',
+        },
+      },
+      estate: {
+        female: {
+          // 用途：瑟菈双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Té y dados preparados; disfrutemos con calma del Sugoroku.',
+          // 用途：瑟菈双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Esta brisa me lleva bien lejos, qué paseo tan sosegado.',
+          // 用途：瑟菈双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Vaya, hoy me acompaña la suerte y puedo tirar otra vez.',
+          // 用途：瑟菈双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Ay, me he resbalado unas casillas… qué descuido el mío.',
+          // 用途：瑟菈双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Qué giro tan inesperado; toda la mesa se ha animado.',
+          // 用途：瑟菈双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Con permiso, voy a aprovechar este buen objeto ahora.',
+          // 用途：瑟菈双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Me quedo a tomar un té; id pasando, luego os alcanzo.',
+          // 用途：瑟菈双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Gracias por acompañarme; cruzar primera me hace muy feliz.',
+        },
+        male: {
+          // 用途：斐洛双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: '¡Por fin todos en mesa! ¡A medir suerte en el Sugoroku!',
+          // 用途：斐洛双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: '¡Brutal! ¡Menudo estirón al frente! ¿Mola o no mola?',
+          // 用途：斐洛双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: '¡Ja, hoy no me frena nadie! ¡Allá va otra tirada!',
+          // 用途：斐洛双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: '¡Tsk! ¿Quién tiró ese plátano? ¡Ahora mismo remonto!',
+          // 用途：斐洛双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: '¡Ja, todo el tablero patas arriba! ¡Así sí da gusto!',
+          // 用途：斐洛双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: '¡Mira mi objeto estrella! ¡Hora de cambiar el ritmo!',
+          // 用途：斐洛双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Bueno, me tomo un té aquí; corred vosotros sin prisa.',
+          // 用途：斐洛双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: '¡Ja, victoria mía! ¡Otro día repetimos mesa de Sugoroku!',
+        },
+      },
+      livestock: {
+        female: {
+          // 用途：米绒双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: '¡Mi corderito me anima desde aquí! ¡Al lío con el Sugoroku!',
+          // 用途：米绒双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: '¡Hala, qué lejos llegué! ¡Más veloz que un cordero saltando!',
+          // 用途：米绒双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Jeje, ¡qué suerte! ¡Mira, mira, puedo tirar otra vez!',
+          // 用途：米绒双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: '¡Bua, resbalé con el plátano! ¡Eso no se hace!',
+          // 用途：米绒双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: '¡Hala, qué ventolera festiva! ¡Todos cambiamos de sitio!',
+          // 用途：米绒双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Jeje, guardé un objeto genial y ¡lo saco ahora mismo!',
+          // 用途：米绒双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: '¡Pausa de té! Comparto un dulcecito con mi corderito.',
+          // 用途：米绒双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: '¡Sí, primera en meta! ¡Doble cena para mi corderito!',
+        },
+        male: {
+          // 用途：塔珀双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Sin prisas, colocamos las fichas y paseamos el Sugoroku.',
+          // 用途：塔珀双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Oye, este viento me ahorra un buen trecho de caminata.',
+          // 用途：塔珀双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Anda, qué bien rueda hoy. Pues nada, tiro otra vez.',
+          // 用途：塔珀双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: '¿Resbalón con plátano? No pasa nada, ya remontaré.',
+          // 用途：塔珀双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Ja, menudo revuelo nos ha movido a todos. Qué curioso.',
+          // 用途：塔珀双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Saco yo también un objeto para animar un poco la tarde.',
+          // 用途：塔珀双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Un té fresquito al sol en esta pausa… qué a gusto se está.',
+          // 用途：塔珀双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Ja, sin correr y llegué el primero. Qué buen rato.',
+        },
+      },
+      field: {
+        female: {
+          // 用途：莉芙双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Como al cuidar el campo, vayamos disfrutando el paseo.',
+          // 用途：莉芙双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Mira qué estirón con el viento… ¡avanza rapidísimo!',
+          // 用途：莉芙双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Qué suerte tengo hoy, puedo tirar y avanzar un poco más.',
+          // 用途：莉芙双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Ay, me resbalé hacia atrás… con lo bien que avanzaba.',
+          // 用途：莉芙双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Cambió todo el tablero de golpe, qué caminos tan vivos.',
+          // 用途：莉芙双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Saco el objeto que tenía guardado, ¡estad atentos!',
+          // 用途：莉芙双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Descanso un poco aquí y miro las florecillas del camino.',
+          // 用途：莉芙双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Llegué primera tan tranquila… qué buena cosecha hoy.',
+        },
+        male: {
+          // 用途：芮可双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Cada paso vale oro; ¡no desperdiciemos ni una tirada!',
+          // 用途：芮可双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: '¡Bien! ¡Tanto camino gratis sí que sale rentable!',
+          // 用途：芮可双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: '¿Tirada extra con esta racha? ¡No pienso desaprovecharla!',
+          // 用途：芮可双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Tsk, tanto esfuerzo tirado por un resbalón. Qué rabia.',
+          // 用途：芮可双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: '¡Todo revuelto de golpe! Toca proteger bien mi ventaja.',
+          // 用途：芮可双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Un buen objeto se usa en el punto justo: allá va este.',
+          // 用途：芮可双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Parar un turno ahorra fuerzas; luego recupero terreno.',
+          // 用途：芮可双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: '¡Sin malgastar un paso y primero en meta! ¡Bien ganado!',
+        },
+      },
+      mine: {
+        female: {
+          // 用途：诺珥双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: '…Ya estoy lista. Empecemos el Sugoroku.',
+          // 用途：诺珥双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: '…El viento me llevó muy lejos. Qué ligero.',
+          // 用途：诺珥双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: '…Buena suerte. Puedo volver a tirar.',
+          // 用途：诺珥双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: '…Pisé un plátano. Miraré mejor el suelo.',
+          // 用途：诺珥双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: '…Todo se animó de pronto. Cambiamos de lugar.',
+          // 用途：诺珥双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: '…Este objeto lo voy a usar ahora.',
+          // 用途：诺珥双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: '…Una pausa de té. Aquí se está tranquilo.',
+          // 用途：诺珥双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: '…Crucé primera. Hoy me lo he pasado muy bien.',
+        },
+        male: {
+          // 用途：赛穆双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Rutas y reglas de objetos revisadas. Empecemos.',
+          // 用途：赛穆双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Buen empuje hacia delante. Un avance muy sólido.',
+          // 用途：赛穆双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Buen resultado. Procedo con mi tirada adicional.',
+          // 用途：赛穆双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Suelo resbaladizo y retroceso. Descuido mío.',
+          // 用途：赛穆双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Evento general. Primero compruebo las nuevas posiciones.',
+          // 用途：赛穆双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Momento oportuno. Activo este objeto para avanzar.',
+          // 用途：赛穆双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Pausa de té reglamentaria; viene bien un trago caliente.',
+          // 用途：赛穆双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Recorrido completado primero y firme. Gran partida.',
+        },
+      },
+      fish: {
+        female: {
+          // 用途：缇澜双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: '¡Oye, a ver quién cruza antes la meta! ¡Sin tregua!',
+          // 用途：缇澜双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: '¡Ja, a toda velocidad con el viento! ¡Qué subidón!',
+          // 用途：缇澜双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: '¡Toma ya! ¡En racha y vuelvo a tirar para escaparme!',
+          // 用途：缇澜双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: '¡¿Quién dejó un plátano a mis pies?! ¡Ya verás tú!',
+          // 用途：缇澜双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: '¡Ja, menudo caos! ¡Cuanto más movido, más corro yo!',
+          // 用途：缇澜双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: '¡Toma esto! ¡Saco mi carta estrella y voy a por el liderato!',
+          // 用途：缇澜双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: '¡Vale, un té rápido y paro un turno, pero corred más!',
+          // 用途：缇澜双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: '¡Primera! ¿Qué, echamos otra carrera de Sugoroku?',
+        },
+        male: {
+          // 用途：泊恩双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: '¡Al lío! ¡Prohibido picarse si os toca un plátano!',
+          // 用途：泊恩双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: '¡Oye, menudo empujón con viento en popa! ¡Qué chollo!',
+          // 用途：泊恩双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: '¡Tengo la mano caliente, así que tiro otra vez!',
+          // 用途：泊恩双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: '¡Uy, menudo patinazo hacia atrás! ¡Casi me la pego!',
+          // 用途：泊恩双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: '¡Vaya vendaval de cambios! ¡Más movido que alta mar!',
+          // 用途：泊恩双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Solo por animar la mesa, saco un objetito de broma.',
+          // 用途：泊恩双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Me tomo un té aquí; id tirando que luego os alcanzo.',
+          // 用途：泊恩双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: '¡Ja, primero en cruzar! ¡Otro día invito a marisco!',
+        },
+      },
+      processing: {
+        female: {
+          // 用途：芮塔双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: '¡Sin dormirse! Dados y objetos listos, ¡empezamos ya!',
+          // 用途：芮塔双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: '¡Eso es! ¡Acelerón limpio que recorta medio camino!',
+          // 用途：芮塔双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: '¡Aprovecho la racha y tiro otra vez sin piedad!',
+          // 用途：芮塔双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: '¡Tsk, justo en racha y resbalo! ¡Esta me la guardo!',
+          // 用途：芮塔双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: '¡Anda, una sola casilla da la vuelta a todo! ¡Me gusta!',
+          // 用途：芮塔双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: '¡Herramienta justa al instante justo: fuera mi objeto!',
+          // 用途：芮塔双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: '¡Paro un turno a coger aire y luego os paso a todos!',
+          // 用途：芮塔双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: '¡Meta cruzada limpia y primera! ¡Venga, otra ronda!',
+        },
+        male: {
+          // 用途：柯斐双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Como en la carpintería, vamos paso a paso sin prisas.',
+          // 用途：柯斐双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Buen impulso del viento; encajó de maravilla este paso.',
+          // 用途：柯斐双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Vaya, otra tirada. Pensaré con calma el siguiente paso.',
+          // 用途：柯斐双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Resbalé unas casillas; no pasa nada, luego remonto.',
+          // 用途：柯斐双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'El tablero cambió de golpe, qué sorpresa tan amena.',
+          // 用途：柯斐双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Uso este objeto ahora para afianzar un poco mi avance.',
+          // 用途：柯斐双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Un té calentito en la pausa y enseguida retomo la marcha.',
+          // 用途：柯斐双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Paso firme hasta cruzar primero… qué alegría tan grande.',
+        },
+      },
+      refining: {
+        female: {
+          // 用途：塞菈双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Tablero y dados brillan impecables. Empecemos con orden.',
+          // 用途：塞菈双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Avance suave con el viento; un tramo limpio y fluido.',
+          // 用途：塞菈双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Una tirada más, justo lo preciso para abrir ventaja.',
+          // 用途：塞菈双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Pieles de plátano por el suelo… qué falta de limpieza.',
+          // 用途：塞菈双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Todas las posiciones revueltas; demasiado alboroto.',
+          // 用途：塞菈双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Empleo este objeto ahora para despejar mi camino.',
+          // 用途：塞菈双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Aprovecho la pausa para lavarme las manos y tomar té.',
+          // 用途：塞菈双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Primera en la meta sin contratiempos. Resultado notable.',
+        },
+        male: {
+          // 用途：诺铎双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: '¡Fíjate bien, hoy verás mi temple en el Sugoroku!',
+          // 用途：诺铎双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: '¡Ja, directo al frente con este viento! ¡Eso es pulso!',
+          // 用途：诺铎双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: '¡Tirada en su punto exacto! ¡Allá voy con otra más!',
+          // 用途：诺铎双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Bah, resbalar en un plátano… habrá que fijarse mejor.',
+          // 用途：诺铎双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: '¡Este vendaval mueve a toda la mesa! ¡Tiene su gracia!',
+          // 用途：诺铎双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: '¡Un buen objeto no se guarda de adorno: mira esto!',
+          // 用途：诺铎双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'La forja no admite prisas. Un té y luego os alcanzo.',
+          // 用途：诺铎双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: '¡Ja, el buen oficio siempre gana! ¡Sugoroku para mí!',
+        },
+      },
+      warehouse: {
+        female: {
+          // 用途：薇珀双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Clic— casillas todas contadas. ¡Arranca el Sugoroku!',
+          // 用途：薇珀双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Clic— ¡este viento duplica mi rendimiento de golpe!',
+          // 用途：薇珀双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: '¡Anda, tirada extra! ¡Jamás rechazo un turno gratis!',
+          // 用途：薇珀双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: '¡Ay! ¿Quién tiró ese plátano en medio? ¡Queda apuntado!',
+          // 用途：薇珀双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: '¡Ja, se descuadran todas las cuentas! ¡Esto se anima!',
+          // 用途：薇珀双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Tenía mis objetos bien ordenados, ¡y este entra clavado!',
+          // 用途：薇珀双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'No pasa nada por parar: aprovecho para medir distancias.',
+          // 用途：薇珀双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Clic— ¡primera registrada! ¡Número uno en el balance!',
+        },
+        male: {
+          // 用途：米昂双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Eh… ya ordené mi ficha y objetos. Buena partida.',
+          // 用途：米昂双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Anda, el viento me llevó tan lejos que casi me pierdo.',
+          // 用途：米昂双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Eh, me tocó tirar otra vez… pues allá voy de nuevo.',
+          // 用途：米昂双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Ay, resbalé unas cuantas casillas… tendré más cuidado.',
+          // 用途：米昂双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Todos cambiaron de sitio a la vez, ¡qué animado está!',
+          // 用途：米昂双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Perdona, quería usar este objeto justo aquí.',
+          // 用途：米昂双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Me viene bien la pausa de té para aclarar mis ideas.',
+          // 用途：米昂双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: '¿Crucé primero de verdad? Hasta me arden las manos.',
+        },
+      },
+      research: {
+        female: {
+          // 用途：芙缇双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: '¡Qué pasada de casillas y objetos al azar! ¡Empezamos!',
+          // 用途：芙缇双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: '¡Mira, qué empujón tan brutal! ¡Qué efecto tan mágico!',
+          // 用途：芙缇双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: '¡Hala, otra tirada extra! ¡Mi curva de suerte se dispara!',
+          // 用途：芙缇双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: '¿Tanto se resbala con un plátano? ¡Apunto la distancia!',
+          // 用途：芙缇双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: '¡Hala, fiesta loca en el tablero! ¿Qué pasará ahora?',
+          // 用途：芙缇双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: '¡Voy a probar este objeto en campo real, mirad bien!',
+          // 用途：芙缇双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Genial la pausa de té: anoto los datos en mi cuaderno.',
+          // 用途：芙缇双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: '¡Éxito total del experimento Sugoroku! ¡Quedé primera!',
+        },
+        male: {
+          // 用途：伊珞双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Mmm, veamos la distribución aleatoria de este Sugoroku.',
+          // 用途：伊珞双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Un gran salto de casillas; el rendimiento esperado es alto.',
+          // 用途：伊珞双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Resultado en el tramo alto. Ejecuto mi tirada extra.',
+          // 用途：伊珞双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Qué raro… con tan poca probabilidad y justo resbalo yo.',
+          // 用途：伊珞双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Un momento, el orden se reinició. Recalculo la partida.',
+          // 用途：伊珞双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Con estas distancias, jugar este objeto es lo óptimo.',
+          // 用途：伊珞双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Buena pausa para calcular con calma las casillas restantes.',
+          // 用途：伊珞双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Je, incluso con tanto azar, mi cálculo sigue acertando.',
+        },
+      },
+      merchant: {
+        female: {
+          // 用途：赛琳双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: '¡Oye, el Sugoroku se juega claro y con brío! ¡Al lío!',
+          // 用途：赛琳双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: '¡Vaya empujón de viento! ¡Esto sí que sale a cuenta!',
+          // 用途：赛琳双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: '¡Ja, con la suerte de cara, repito tirada sin dudar!',
+          // 用途：赛琳双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: '¡Huy, qué trampa de plátano! ¡Casi me voy de bruces!',
+          // 用途：赛琳双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: '¡Ja, qué jaleo en la mesa! ¡Más vivo que día de feria!',
+          // 用途：赛琳双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: '¡El buen género se saca pronto: mirad mi objeto!',
+          // 用途：赛琳双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: '¡Un té no retrasa nada; enseguida recupero el primer puesto!',
+          // 用途：赛琳双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: '¡Ja, primera en la meta! ¡Qué mesa más estupenda hoy!',
+        },
+        male: {
+          // 用途：洛缇双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Hoy guardo la balanza y que el dado del Sugoroku decida.',
+          // 用途：洛缇双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Buen viento a favor; a decir verdad, un negocio redondo.',
+          // 用途：洛缇双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Je, con esta buena mano repito tirada con mucho gusto.',
+          // 用途：洛缇双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Je, pisar un plátano de golpe… imposible preverlo todo.',
+          // 用途：洛缇双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'El viento cambia a todos de sitio; hagamos borrón y cuenta.',
+          // 用途：洛缇双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Guardo un buen objeto en la manga; disfrutad del truco.',
+          // 用途：洛缇双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Sin apuro, saboreo un té por aquí; pasad vosotros.',
+          // 用途：洛缇双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Primero sin prisas. Otro día os invito a un té y charlamos.',
+        },
+      },
+      orders: {
+        female: {
+          // 用途：茜梨双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Bah, ¡solo juego porque pasaba por aquí! ¡Empieza ya!',
+          // 用途：茜梨双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: '¡Bah, un poco de viento! ¡Tampoco es que presuma!',
+          // 用途：茜梨双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: '¡Otra tirada! ¡Normal, yo siempre tengo esta suerte!',
+          // 用途：茜梨双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: '¡Oye! ¿Quién tiró ese plátano? ¡Lo hiciste adrede!',
+          // 用途：茜梨双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: '¡Qué lío es este de pronto! ¡A mí no me dejáis atrás!',
+          // 用途：茜梨双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: '¡Mira bien que saco mi objeto! ¡Luego no te quejes!',
+          // 用途：茜梨双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Bah, solo me apetecía un té, ¡no estoy cansada ni nada!',
+          // 用途：茜梨双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: '¡Primera, obvio! ¡Cuando quieras te doy la revancha!',
+        },
+        male: {
+          // 用途：奥林双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Como prometí, te acompaño en el Sugoroku. Sin prisas.',
+          // 用途：奥林双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'El viento me lleva un buen tramo; qué paseo tan grato.',
+          // 用途：奥林双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'La suerte me da otra tirada; sigo adelante tranquilo.',
+          // 用途：奥林双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Un pequeño resbalón; no importa, ya iré recuperando.',
+          // 用途：奥林双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Qué imprevisto tan alegre, ha animado a toda la mesa.',
+          // 用途：奥林双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Uso este objeto para mantener un ritmo bien sereno.',
+          // 用途：奥林双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Una pausa de té viene de maravilla para charlar un rato.',
+          // 用途：奥林双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Disfrutar el camino con todos vale más que ganar.',
+        },
+      },
+      construction: {
+        female: {
+          // 用途：妮娅双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: '¡Los astros me guían al Sugoroku! ¡Barrera de aventura, ya!',
+          // 用途：妮娅双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: '¡Vendaval estelar activo! ¡Cruzo el puente arcoíris de golpe!',
+          // 用途：妮娅双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: '¡Brilla el astro otra vez! ¡Invoco la segunda tirada!',
+          // 用途：妮娅双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: '¡Bua! ¡Trampa de plátano! ¡Olvidé el hechizo antideslizante!',
+          // 用途：妮娅双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: '¡Viento del caos astral! ¡Los engranajes del destino giran!',
+          // 用途：妮娅双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: '¡Carta mágica dormida, acude a mi llamado ahora mismo!',
+          // 用途：妮娅双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Toda maga recarga su maná… me tomo un té dulce un turno.',
+          // 用途：妮娅双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: '¡Victoria de la maga estelar! …¡No me sonrojo tras el plano!',
+        },
+        male: {
+          // 用途：赫曼双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Dejé mi conejito en la esquina mirando; vamos al Sugoroku.',
+          // 用途：赫曼双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: '¡Hala, qué lejos me lleva este viento como un lazo rosa!',
+          // 用途：赫曼双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: '¡Ay, tiré despacito y conseguí tirada extra! ¡Qué alegría!',
+          // 用途：赫曼双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Uy, mis pies grandes resbalaron… hasta mi conejito se apura.',
+          // 用途：赫曼双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Todo el mundo gira alegre como en una verbena del señorío.',
+          // 用途：赫曼双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Saco mi objeto con mucho cuidado; ojalá me eche una mano.',
+          // 用途：赫曼双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Pausa perfecta para tomar té de flores con mi conejito.',
+          // 用途：赫曼双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Crucé primero de verdad… casi se me saltan las lágrimas.',
+        },
+      },
+      commerce: {
+        female: {
+          // 用途：蜜可双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: '¡Tilín— no soy una niña! ¡Esta directora juega al Sugoroku!',
+          // 用途：蜜可双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: '¡A tope! ¡Este estirón sube más que una racha de ventas!',
+          // 用途：蜜可双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: '¡Hala, otra tirada extra! ¡Mi suerte hoy está por las nubes!',
+          // 用途：蜜可双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: '¡Qué rabia! ¿Quién tira plátanos a la directora? ¡No vale!',
+          // 用途：蜜可双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: '¡Hala, giro total del tablero! ¡Qué mercado tan movido!',
+          // 用途：蜜可双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: '¡Tilín! ¡Entra en acción la carta estrella de la directora!',
+          // 用途：蜜可双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: '¡Tomo leche dulce en la pausa y luego vuelvo a liderar!',
+          // 用途：蜜可双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: '¡Victoria sin esfuerzo! ¡Haced sonar mi campanilla!',
+        },
+        male: {
+          // 用途：克洛双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Reloj a cero. Evaluemos la volatilidad de este Sugoroku.',
+          // 用途：克洛双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Me ajusto las gafas… este impulso aporta un gran margen.',
+          // 用途：克洛双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Tirada extra activada. La ventaja ya se inclina hacia mí.',
+          // 用途：克洛双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Perdí varias casillas al resbalar… subestimé el riesgo.',
+          // 用途：克洛双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'El evento reinició todas las posiciones. Toca reevaluar.',
+          // 用途：克洛双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Desplegar este objeto ahora es la decisión más rentable.',
+          // 用途：克洛双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Un turno de pausa para medir con calma cada ventaja.',
+          // 用途：克洛双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Primero en meta. Me ajusto las gafas: el cálculo funciona.',
+        },
+      },
+      robot: {
+        female: {
+          // 用途：穗序双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Unidad Espiga en posición. Protocolo Sugoroku cargado.',
+          // 用途：穗序双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Aceleración detectada. Progreso propio muy incrementado.',
+          // 用途：穗序双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Bonificación de dado validada. Tirada extra activada.',
+          // 用途：穗序双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Alerta: penalización por resbalón. Coordenadas retrasadas.',
+          // 用途：穗序双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Evento aleatorio global. Posiciones resincronizadas.',
+          // 用途：穗序双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Orden de objeto emitida. Ejecutando efecto objetivo.',
+          // 用途：穗序双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Casilla de pausa alcanzada. Movimiento pausado un turno.',
+          // 用途：穗序双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Carrera concluida, Espiga 1.ª. Módulo afectivo: feliz.',
+        },
+        male: {
+          // 用途：衡尺双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Unidad Compás en línea. Casillas Sugoroku verificadas.',
+          // 用途：衡尺双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Canal de impulso conectado. Avance verificado con éxito.',
+          // 用途：衡尺双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Bonificación alta detectada. Tirada extra en cola.',
+          // 用途：衡尺双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Resbalón registrado. Ajustando parámetros de evasión.',
+          // 用途：衡尺双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Fluctuación de evento confirmada. Matriz actualizada.',
+          // 用途：衡尺双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Objeto en inventario activado. Módulo táctico en marcha.',
+          // 用途：衡尺双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Casilla de descanso alcanzada. Espera de un turno activa.',
+          // 用途：衡尺双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Meta alcanzada, Compás 1.º. Diagnóstico: …contento.',
+        },
       },
     },
   },

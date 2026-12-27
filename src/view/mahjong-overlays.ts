@@ -30,6 +30,7 @@ import {
   type TileType,
   type YakuCatalogEntry,
 } from '../game/mahjong/index.ts';
+import { IdlePulse } from '../harbor/idle-pulse.ts';
 import { t } from '../i18n/index.ts';
 import {
   buildEntertainmentResultStage,
@@ -101,6 +102,8 @@ export type MahjongOverlayContext = {
   artTexture?: (path: string) => Texture | undefined;
   /** Dialog textures; the page releases them once the overlay is cleared. */
   textures: Texture[];
+  /** Current `mahjongPulseFps`; read live so tier changes apply to an open overlay. */
+  pulseFps: () => number;
   markDirty: () => void;
 };
 
@@ -270,6 +273,11 @@ export function createTileSprite(
 export type DoraShimmerHandle = {
   update(now: number): void;
 };
+
+/** Dora shimmer rate. It marks dora tiles, so it keeps playing where the breathing glows are steady (0). */
+export function doraShimmerFps(pulseFps: number): number {
+  return pulseFps > 0 ? pulseFps : Infinity;
+}
 
 export function attachDoraShimmer(
   parent: Container,
@@ -957,6 +965,7 @@ function buildWinRoundResultOverlay(
 
   // Animation track handles (zero per-frame allocations)
   const overlayDoraShimmers: DoraShimmerHandle[] = [];
+  const shimmerPulse = new IdlePulse();
   let portraitStageGroup: Container | null = null;
   let actionSplashGroup: Container | null = null;
   let medallionGroup: Container | null = null;
@@ -2435,10 +2444,14 @@ function buildWinRoundResultOverlay(
         if (scrollHandles[i].update(now)) dirty = true;
       }
       if (overlayDoraShimmers.length > 0) {
-        for (let i = 0; i < overlayDoraShimmers.length; i++) {
-          overlayDoraShimmers[i].update(now);
+        const shimmerFps = doraShimmerFps(ctx.pulseFps());
+        if (shimmerPulse.due(now, shimmerFps)) {
+          shimmerPulse.commit(now, shimmerFps);
+          for (let i = 0; i < overlayDoraShimmers.length; i++) {
+            overlayDoraShimmers[i].update(now);
+          }
+          dirty = true;
         }
-        dirty = true;
       }
       if (animatePortraitFade(now)) dirty = true;
       if (settledFinalFrame) return dirty;
@@ -2669,6 +2682,7 @@ function buildDrawRoundResultOverlay(
     roundDoraTypes.has(tile.type) ||
     (match.mode === '3p' && tile.type === 30);
   const overlayDoraShimmers: DoraShimmerHandle[] = [];
+  const shimmerPulse = new IdlePulse();
   const shimmerPhase = { count: 0 };
 
   const seatAnims: Array<{
@@ -3157,10 +3171,14 @@ function buildDrawRoundResultOverlay(
     update(now: number): boolean {
       let dirty = scroll.update(now);
       if (overlayDoraShimmers.length > 0) {
-        for (let i = 0; i < overlayDoraShimmers.length; i++) {
-          overlayDoraShimmers[i].update(now);
+        const shimmerFps = doraShimmerFps(ctx.pulseFps());
+        if (shimmerPulse.due(now, shimmerFps)) {
+          shimmerPulse.commit(now, shimmerFps);
+          for (let i = 0; i < overlayDoraShimmers.length; i++) {
+            overlayDoraShimmers[i].update(now);
+          }
+          dirty = true;
         }
-        dirty = true;
       }
       if (settledFinalFrame) return dirty;
       const elapsed = skipped ? Infinity : Math.max(0, now - startAt);

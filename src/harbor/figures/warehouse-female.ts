@@ -43,7 +43,7 @@ export default function build({body,head,arm,leg}:Figure){
  body.flat(0,.891,.339,.231,.109,.048,gold)
  body.flat(0,.914,.365,.148,.063,.018,leather)
  body.box(0,.991,0,.982,.889,.654,vest)
- body.box(0,1.414,0,1,.465,.64,ivory)
+ body.box(0,1.414,0,1,.461,.64,ivory)
  body.flat(0,1.395,.33,.26,.47,.041,ivory)
  body.box(.44,.716,.249,.211,.348,.199,ivory,.195)
  body.flat(.466,.762,.353,.213,.042,.031,vest,.195)

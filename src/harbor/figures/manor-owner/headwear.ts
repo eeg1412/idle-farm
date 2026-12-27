@@ -25,7 +25,7 @@ function headwearF1StrawHat(head: Kit) {
 
   // Flowing left-side ribbons hanging behind the temple
   head.flat(-0.67, 2.34, -0.04, 0.085, 0.44, 0.06, leaf, -0.24)
-  head.flat(-0.63, 2.41, 0.06, 0.088, 0.38, 0.062, olive, -0.12)
+  head.flat(-0.63, 2.41, 0.064, 0.088, 0.38, 0.062, olive, -0.12)
   // Botanical leaf cluster cradling the daisy
   head.box(-0.56, 2.78, 0.33, 0.145, 0.40, 0.12, leaf, 0.90)
   head.box(-0.46, 2.84, 0.29, 0.13, 0.35, 0.135, olive, 0.28)
@@ -69,9 +69,9 @@ function headwearF2FloralWreath(head: Kit) {
     head.box(x, y, z, 0.21, 0.078, 0.082, i % 2 === 0 ? wheat : wheatLight, 0.18, 0, a)
     // Projecting botanical leaves
     head.flat(
-      Math.sin(a + 0.15) * (r + 0.030),
+      Math.sin(a + 0.15) * (r + 0.035),
       y + 0.032,
-      -0.012 + Math.cos(a + 0.15) * (r + 0.030),
+      -0.012 + Math.cos(a + 0.15) * (r + 0.035),
       0.14,
       0.058,
       0.04,
@@ -85,7 +85,7 @@ function headwearF2FloralWreath(head: Kit) {
       const fx = Math.sin(a) * (r + 0.046)
       const fz = -0.012 + Math.cos(a) * (r + 0.046)
       head.box(fx, y + 0.01, fz, 0.118, 0.118, 0.055, cornflower, 0.785, 0, a)
-      head.box(fx, y + 0.01, fz, 0.118, 0.118, 0.052, cornflowerLight, 0, 0, a)
+      head.box(fx, y + 0.01, fz, 0.118, 0.118, 0.066, cornflowerLight, 0, 0, a)
       head.box(
         Math.sin(a) * (r + 0.074),
         y + 0.04,
@@ -154,7 +154,7 @@ function headwearF4LaceBonnet(head: Kit) {
   head.cyl(0, 2.63, -0.015, 0.655, 0.38, cream, 0.595, 0, rx)
   head.cyl(0, 2.98, -0.005, 0.600, 0.14, cream, 0.415, 0, rx)
   head.cyl(0, 3.10, 0.005, 0.420, 0.065, lace, 0.24, 0, rx)
-  head.box(0, 2.24, -0.44, 0.94, 0.44, 0.30, shade)
+  head.box(0, 2.24, -0.4425, 0.94, 0.44, 0.305, shade)
 
   // Scalloped ruffled front lace brim arching gracefully over forehead & cheeks
   const ruffles = 11

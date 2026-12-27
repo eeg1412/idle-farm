@@ -61,7 +61,17 @@ export type BoardGameSfxKind =
   | 'bump'
   | 'arrive'
   | 'win'
-  | 'click';
+  | 'click'
+  | 'sugorokuBoost'
+  | 'sugorokuSlip'
+  | 'sugorokuEvent'
+  | 'sugorokuItem'
+  | 'sugorokuSwap'
+  | 'sugorokuRest'
+  | 'sugorokuShield'
+  | 'sugorokuCalloutGood'
+  | 'sugorokuCalloutBad'
+  | 'sugorokuCalloutNeutral';
 
 export function createFarmAudio() {
   let audio;
@@ -970,6 +980,181 @@ export function createFarmAudio() {
       boardGameTone('sine', hz(79), hz(79), chordStart + 0.024, 0.50, 0.13, 0.008);
       mahjongBellOvertones(84, now + 0.176, 0.42, 0.04);
       mahjongBellOvertones(91, chordStart, 0.54, 0.06);
+      return;
+    }
+
+    if (kind === 'sugorokuBoost') {
+      // Cheerful ascending bouncy arpeggio with light tailwind whoosh (~280ms).
+      boardGameSweep(now, 0.19, 900, 2900, 0.068, 2.1, 0.014);
+      modalHit(now, [
+        { freq: 720, q: 8, gain: 0.13, decay: 0.018 },
+        { freq: 1680, q: 11, gain: 0.15, decay: 0.015 },
+      ], 0.028, { jitter: 0.025, impulseDur: 0.002, noiseFreq: 2350, noiseQ: 1.6 });
+      const notes = [
+        { midi: 72, delay: 0.000, duration: 0.11, level: 0.18 },
+        { midi: 76, delay: 0.042, duration: 0.11, level: 0.20 },
+        { midi: 79, delay: 0.084, duration: 0.13, level: 0.22 },
+        { midi: 84, delay: 0.128, duration: 0.155, level: 0.24 },
+      ];
+      for (const item of notes) {
+        const t = now + item.delay;
+        const pitch = hz(item.midi);
+        boardGameTone('sine', pitch * 0.98, pitch, t, item.duration, item.level, 0.0025);
+        boardGameTone('triangle', pitch * 2, pitch * 2, t, item.duration * 0.45, item.level * 0.26, 0.002);
+      }
+      mahjongBellOvertones(84, now + 0.128, 0.15, 0.036);
+      return;
+    }
+
+    if (kind === 'sugorokuSlip') {
+      // Playful downward slide + light wooden bounce tap (~260ms).
+      boardGameSweep(now, 0.14, 2100, 720, 0.042, 2.4, 0.01);
+      boardGameTone('triangle', 840, 260, now, 0.165, 0.18, 0.006);
+      boardGameTone('sine', 1120, 340, now + 0.006, 0.155, 0.11, 0.006);
+      modalHit(now + 0.168, [
+        { freq: 520, q: 7, gain: 0.15, decay: 0.022 },
+        { freq: 1280, q: 11, gain: 0.16, decay: 0.017 },
+      ], 0.034, { jitter: 0.03, impulseDur: 0.0022, noiseFreq: 1950, noiseQ: 1.6 });
+      boardGameTone('sine', 290, 410, now + 0.172, 0.085, 0.16, 0.003);
+      return;
+    }
+
+    if (kind === 'sugorokuEvent') {
+      // Festive surprise reveal bell arpeggio F5 -> A5 -> C6 -> E6 (~360ms).
+      boardGameSweep(now, 0.15, 1100, 3100, 0.045, 2.2, 0.012);
+      modalHit(now, [
+        { freq: 860, q: 9, gain: 0.11, decay: 0.018 },
+        { freq: 2040, q: 12, gain: 0.12, decay: 0.014 },
+      ], 0.024, { jitter: 0.02, impulseDur: 0.002, noiseFreq: 2500, noiseQ: 1.7 });
+      const notes = [
+        { midi: 77, delay: 0.000, duration: 0.20, level: 0.18 },
+        { midi: 81, delay: 0.046, duration: 0.22, level: 0.19 },
+        { midi: 84, delay: 0.092, duration: 0.24, level: 0.21 },
+        { midi: 88, delay: 0.138, duration: 0.22, level: 0.22 },
+      ];
+      for (const item of notes) {
+        mahjongPluck(item.midi, now + item.delay, item.duration, item.level, { lowpass: 5000 });
+      }
+      boardGameTone('sine', hz(88), hz(88), now + 0.138, 0.22, 0.14, 0.002);
+      mahjongBellOvertones(84, now + 0.092, 0.24, 0.036);
+      mahjongBellOvertones(88, now + 0.138, 0.22, 0.052);
+      return;
+    }
+
+    if (kind === 'sugorokuItem') {
+      // Crisp gacha pop + bright ding-dong fifth G5 -> D6 (~220ms).
+      modalHit(now, [
+        { freq: 920, q: 10, gain: 0.14, decay: 0.018 },
+        { freq: 2240, q: 13, gain: 0.15, decay: 0.014 },
+      ], 0.032, { jitter: 0.025, impulseDur: 0.002, noiseFreq: 2600, noiseQ: 1.8 });
+      boardGameTone('sine', hz(79), hz(79), now + 0.010, 0.11, 0.18, 0.002);
+      mahjongPluck(79, now + 0.010, 0.12, 0.14, { lowpass: 4600 });
+      boardGameTone('sine', hz(86), hz(86), now + 0.078, 0.14, 0.21, 0.002);
+      mahjongBellOvertones(86, now + 0.078, 0.14, 0.052);
+      return;
+    }
+
+    if (kind === 'sugorokuSwap') {
+      // Playful swirling back-and-forth whoosh + twin criss-cross glides (~340ms).
+      boardGameSweep(now, 0.17, 680, 2600, 0.075, 2.2, 0.016);
+      boardGameSweep(now + 0.15, 0.185, 2400, 820, 0.072, 2.2, 0.015);
+      boardGameTone('triangle', 420, 960, now + 0.012, 0.145, 0.16, 0.008);
+      boardGameTone('triangle', 920, 480, now + 0.155, 0.155, 0.15, 0.008);
+      mahjongPluck(76, now + 0.055, 0.12, 0.15, { lowpass: 4200 });
+      mahjongPluck(79, now + 0.215, 0.125, 0.18, { lowpass: 4600 });
+      modalHit(now + 0.285, [
+        { freq: 760, q: 9, gain: 0.11, decay: 0.018 },
+        { freq: 1740, q: 11, gain: 0.11, decay: 0.014 },
+      ], 0.025, { jitter: 0.03, impulseDur: 0.002, noiseFreq: 2200, noiseQ: 1.6 });
+      return;
+    }
+
+    if (kind === 'sugorokuRest') {
+      // Warm gentle descending wooden marimba pair E5 -> C5 (~260ms).
+      const notes = [
+        { midi: 76, delay: 0.000, duration: 0.14, level: 0.18 },
+        { midi: 72, delay: 0.095, duration: 0.165, level: 0.17 },
+      ];
+      for (const item of notes) {
+        const t = now + item.delay;
+        const pitch = hz(item.midi);
+        modalHit(t, [
+          { freq: pitch * 1.9, q: 8, gain: 0.09, decay: 0.018 },
+          { freq: pitch * 3.1, q: 7, gain: 0.05, decay: 0.013 },
+        ], 0.016, { jitter: 0.02, impulseDur: 0.0022, noiseFreq: 1650, noiseQ: 1.5 });
+        boardGameTone('sine', pitch * 1.005, pitch, t, item.duration, item.level, 0.006);
+        boardGameTone('triangle', pitch * 2, pitch * 2, t, item.duration * 0.38, item.level * 0.16, 0.005);
+      }
+      return;
+    }
+
+    if (kind === 'sugorokuShield') {
+      // Bright crystalline shield deflect chime (~240ms).
+      modalHit(now, [
+        { freq: 1480, q: 14, gain: 0.16, decay: 0.022 },
+        { freq: 3250, q: 16, gain: 0.14, decay: 0.018 },
+      ], 0.03, { jitter: 0.02, impulseDur: 0.002, noiseFreq: 3200, noiseQ: 2.0 });
+      boardGameTone('sine', hz(83), hz(84), now + 0.004, 0.16, 0.19, 0.002);
+      boardGameTone('triangle', hz(88), hz(88) * 1.01, now + 0.024, 0.15, 0.09, 0.003);
+      mahjongBellOvertones(84, now + 0.004, 0.23, 0.062);
+      mahjongBellOvertones(91, now + 0.032, 0.205, 0.042);
+      return;
+    }
+
+    if (kind === 'sugorokuCalloutGood') {
+      // Instant joyful party celesta: G5->C6 spring + C6/E6 major-third attack -> G6 hop -> C7 major bloom (~365ms).
+      boardGameTone('sine', hz(79), hz(84), now, 0.032, 0.14, 0.0015);
+      boardGameTone('sine', hz(84), hz(84), now, 0.15, 0.19, 0.002);
+      boardGameTone('triangle', hz(84) * 2, hz(84) * 2, now, 0.065, 0.05, 0.002);
+      boardGameTone('sine', hz(88), hz(88), now, 0.15, 0.16, 0.002);
+      mahjongBellOvertones(88, now, 0.14, 0.042);
+
+      const stepStart = now + 0.064;
+      boardGameTone('sine', hz(91), hz(91), stepStart, 0.14, 0.20, 0.002);
+      boardGameTone('triangle', hz(91) * 2, hz(91) * 2, stepStart, 0.055, 0.042, 0.002);
+      mahjongBellOvertones(91, stepStart, 0.14, 0.046);
+      boardGameTone('sine', hz(88), hz(88), stepStart, 0.11, 0.09, 0.002);
+
+      const peakStart = now + 0.124;
+      boardGameTone('sine', hz(96) * 0.992, hz(96), peakStart, 0.24, 0.22, 0.002);
+      mahjongBellOvertones(96, peakStart, 0.24, 0.068);
+      boardGameTone('sine', hz(91), hz(91), peakStart, 0.22, 0.13, 0.003);
+      boardGameTone('sine', hz(88), hz(88), peakStart, 0.21, 0.12, 0.003);
+      boardGameTone('sine', hz(100), hz(100), now + 0.132, 0.18, 0.045, 0.004);
+      return;
+    }
+
+    if (kind === 'sugorokuCalloutBad') {
+      // Playful descending "uh-oh" drop F5 -> D5 -> Bb4 with comedic droop + muted wooden tap (~215ms).
+      const notes = [
+        { midi: 77, delay: 0.000, duration: 0.068, triFrom: 1.02, triTo: 0.99, sineTo: 0.985, triLevel: 0.13, sineLevel: 0.12 },
+        { midi: 74, delay: 0.056, duration: 0.072, triFrom: 1.02, triTo: 0.985, sineTo: 0.98, triLevel: 0.13, sineLevel: 0.12 },
+        { midi: 70, delay: 0.114, duration: 0.100, triFrom: 1.015, triTo: 0.935, sineTo: 0.94, triLevel: 0.14, sineLevel: 0.13 },
+      ];
+      for (const item of notes) {
+        const t = now + item.delay;
+        const pitch = hz(item.midi);
+        boardGameTone('triangle', pitch * item.triFrom, pitch * item.triTo, t, item.duration, item.triLevel, 0.003);
+        boardGameTone('sine', pitch, pitch * item.sineTo, t, item.duration, item.sineLevel, 0.003);
+      }
+      modalHit(now + 0.148, [
+        { freq: 440, q: 5.5, gain: 0.14, decay: 0.028 },
+        { freq: 960, q: 8.5, gain: 0.11, decay: 0.020 },
+      ], 0.026, { jitter: 0.025, impulseDur: 0.0026, noiseFreq: 1350, noiseQ: 1.4 });
+      return;
+    }
+
+    if (kind === 'sugorokuCalloutNeutral') {
+      // Crisp wooden sign-pop + suspended perfect-fourth chime E5 -> A5 (~185ms).
+      modalHit(now, [
+        { freq: 760, q: 9, gain: 0.12, decay: 0.018 },
+        { freq: 1840, q: 12, gain: 0.13, decay: 0.014 },
+      ], 0.024, { jitter: 0.02, impulseDur: 0.002, noiseFreq: 2300, noiseQ: 1.7 });
+      mahjongPluck(76, now + 0.008, 0.095, 0.14, { lowpass: 4200 });
+      boardGameTone('sine', hz(76), hz(76), now + 0.008, 0.088, 0.14, 0.002);
+      mahjongPluck(81, now + 0.068, 0.117, 0.16, { lowpass: 4800 });
+      boardGameTone('sine', hz(81), hz(81), now + 0.068, 0.117, 0.16, 0.002);
+      mahjongBellOvertones(81, now + 0.068, 0.117, 0.038);
       return;
     }
 

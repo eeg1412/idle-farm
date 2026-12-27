@@ -27,7 +27,7 @@ export default function build({body,head,arm,leg}:Figure){
  head.cyl(-.07,3.09,-.045,.735,.175,olive,.43,.1)
  head.cyl(-.08,3.245,-.045,.097,.065,edge,.082,.1)
  head.box(.065,2.833,.526,.94,.075,.43,edge,.1,.14)
- head.box(.064,2.86,.522,.946,.074,.43,olive,.1,.14)
+ head.box(.064,2.86,.522,.954,.074,.43,olive,.1,.14)
  disc(head,-.46,2.855,.453,.104,dark,.085)
  disc(head,-.46,2.855,.497,.08,brass)
  head.cyl(.205,2.934,.604,.036,.33,hair,.047,-.39)
@@ -48,7 +48,7 @@ export default function build({body,head,arm,leg}:Figure){
   body.flat(x,1.711,.357,.166,.118,.033,brass)
   body.flat(x,1.734,.376,.118,.072,.018,leather)
   for(const y of [1.065,1.381]){
-   body.box(x,y,.37,.267,.25,.12,olive)
+   body.box(x,y,.37,.255,.249,.12,olive)
    body.flat(x,y+.167,.43,.273,.087,.04,edge)
    body.flat(x,y+.14,.452,.055,.064,.023,brass)
   }
@@ -72,7 +72,7 @@ export default function build({body,head,arm,leg}:Figure){
    l.flat(-.548,.786,.043,.04,.089,.38,0x946550)
    l.flat(-.569,.768,.043,.024,.057,.063,brass)
   }else{
-   l.flat(lx,.756,0,.481,.078,.586,dark)
+   l.flat(lx,.756,0,.49,.078,.586,dark)
    l.flat(lx,.744,.293,.121,.104,.039,brass)
    l.flat(lx,.766,.318,.074,.06,.018,leather)
   }

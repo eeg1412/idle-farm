@@ -32,7 +32,7 @@ export interface GraphicsProfile {
   interiorFireflyRatio: number
   /** Pixel cap of the mahjong table's drawing buffer. */
   mahjongPixels: number
-  /** Update rate of the mahjong table's breathing glows. 0 = steady glow, Infinity = every frame */
+  /** Update rate of the mahjong and board game breathing glows. 0 = steady glow, Infinity = paced to 60 by IdlePulse */
   mahjongPulseFps: number
   /** Texture anisotropy cap of the mahjong table. */
   mahjongAnisotropy: number
@@ -184,7 +184,7 @@ export function graphicsProfile(): GraphicsProfile {
   return { ...base, maxFps, mahjongPulseFps, powerPreference: gpu }
 }
 
-/** Time slot of the mahjong breathing glows. They update when the slot differs from the last drawn one. */
+/** Time slot of the breathing glows. They update when the slot differs from the last drawn one. IdlePulse uses it for finite rates. */
 export function mahjongPulseSlot(now: number, fps: number): number {
   return Number.isFinite(fps) ? Math.floor(now * fps / 1000) : now
 }

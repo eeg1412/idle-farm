@@ -64,27 +64,27 @@ export default function build({body,head,arm,leg}:Figure){
  body.flat(-.105,1.101,.45,.164,.107,.025,leather,-.112)
  for(const s of sides){
   body.box(s*.537,.624,-.003,.166,.473,.78,coat,s*.158)
-  body.flat(s*.47,.633,.393,.04,.453,.04,gold,s*.158)
+  body.flat(s*.47,.633,.387,.04,.453,.04,gold,s*.158)
   body.box(s*.579,.577,-.006,.164,.088,.761,ivory,s*.158)
 
   const sleeve=arm(s), x=s*.665
   sleeve.box(x,1.211,0,.304,.604,.417,plum)
   sleeve.box(x,1.583,0,.355,.297,.483,coat)
-  sleeve.flat(x,1.566,0,.357,.043,.484,gold)
+  sleeve.flat(x,1.566,0,.367,.043,.495,gold)
   sleeve.box(x,1.255,0,.349,.178,.461,coat)
   sleeve.flat(x,1.256,0,.355,.039,.468,gold)
-  sleeve.box(x,1.18,0,.338,.093,.457,ivory)
+  sleeve.box(x,1.18,0,.338,.093,.449,ivory)
   hand(sleeve,s,skin)
 
   const foot=leg(s), bx=s*.25
   foot.box(bx,.23,0,.465,.69,.57,ivory)
   foot.box(bx,.238,0,.473,.326,.595,leather)
-  foot.box(bx,.497,0,.489,.112,.617,cuff)
-  foot.flat(bx,.493,0,.49,.032,.622,gold)
+  foot.box(bx,.497,0,.485,.112,.617,cuff)
+  foot.flat(bx,.493,0,.495,.032,.628,gold)
   foot.flat(bx,.307,.302,.145,.175,.027,cuff)
   foot.flat(bx,.333,.317,.168,.026,.019,gold,.71)
   foot.flat(bx,.425,.32,.168,.026,.019,gold,-.71)
-  foot.flat(bx,.255,.31,.144,.081,.039,gold)
+  foot.flat(bx,.255,.31,.156,.081,.039,gold)
   boot(foot,s,leather,0x342331)
  }
 }

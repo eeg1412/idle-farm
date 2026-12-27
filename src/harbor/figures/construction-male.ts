@@ -16,7 +16,7 @@ export default function build({ body, head, arm, leg }: Figure) {
   // Short trimmed beard along the jawline and chin on head.features.
   const features = head.features
   features.flat(0, 2.005, .528, .44, .12, .058, hairDark)
-  features.flat(0, 2.09, .534, .28, .05, .042, hair)
+  features.flat(0, 2.09, .542, .28, .05, .042, hair)
   for (const s of sides) {
     features.flat(s * .335, 2.04, .43, .24, .16, .06, hairDark, s * .2, 0, s * .68)
     features.flat(s * .485, 2.13, .22, .12, .22, .24, hairDark, 0, 0, s * .25)
@@ -69,7 +69,7 @@ export default function build({ body, head, arm, leg }: Figure) {
 
   // Denim bib chest pocket with rivets and tiny pink heart stitching.
   body.box(.12, 1.02, .38, .44, .34, .07, denimLight)
-  body.flat(.12, 1.33, .42, .44, .032, .022, denimDark)
+  body.flat(.12, 1.334, .42, .45, .032, .022, denimDark)
   disc(body, -.06, 1.32, .425, .024, gold, .02)
   disc(body, .3, 1.32, .425, .024, gold, .02)
   disc(body, .16, 1.12, .425, .036, bunnyPink, .016)

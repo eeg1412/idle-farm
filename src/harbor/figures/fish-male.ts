@@ -45,7 +45,7 @@ export default function build({body,head,arm,leg}:Figure){
  body.box(0,1.094,0,1,.786,.66,wool)
  body.cyl(0,1.815,0,.369,.151,0xe6c39f,.404)
  body.cyl(0,1.885,0,.421,.087,wool)
- for(let i=0;i<3;i++)body.flat(0,1.223+i*.226,0,1.004,.11,.666,navy)
+ for(let i=0;i<3;i++)body.flat(0,1.223+i*.226,0,1.012,.11,.672,navy)
  body.box(0,.854,0,.987,.346,.678,oilskin)
  body.box(0,1.129,.321,.813,.424,.107,oilskin)
  body.box(0,1.127,-.317,.778,.352,.088,oilskin)

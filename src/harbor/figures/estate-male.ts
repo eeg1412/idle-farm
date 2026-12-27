@@ -37,7 +37,7 @@ export default function build({body,head,arm,leg}:Figure){
  // Open coat over a buff waistcoat, with a cravat pinned at the collar.
  body.box(0,.854,0,1,1.026,.66,coat)
  body.flat(0,.95,.33,.482,.68,.06,0xb48b67)
- body.flat(0,1.506,.335,.478,.361,.073,linen)
+ body.flat(0,1.506,.335,.47,.361,.073,linen)
  body.flat(0,1.452,.387,.194,.197,.057,0xa94c2a,.785)
  body.box(0,1.565,.385,.185,.25,.073,0xc76131)
  disc(body,0,1.755,.434,.095,gold,.061)
@@ -55,7 +55,7 @@ export default function build({body,head,arm,leg}:Figure){
    disc(body,s*(.297+(y-1.283)*.235),y,.388,.042,gold)
   // Split tails behind the thighs keep the front of each leg clear.
   body.box(s*.302,.595,-.366,.547,.474,.128,shade,s*.149,.33)
-  body.flat(s*.333,.59,-.436,.553,.062,.138,gold,s*.149,.33)
+  body.flat(s*.333,.59,-.436,.562,.062,.144,gold,s*.149,.33)
   body.box(s*.523,.652,-.115,.118,.419,.491,coat,s*.233,.15)
   body.flat(s*.57,.645,-.142,.131,.056,.501,gold,s*.233,.15)
 
@@ -74,7 +74,7 @@ export default function build({body,head,arm,leg}:Figure){
   boot(l,s,leather,0x392529)
   l.box(s*.25,.25,0,.47,.209,.589,leather)
   l.box(s*.25,.386,0,.486,.112,.612,0x805748)
-  l.flat(s*.25,.38,0,.489,.032,.619,gold)
+  l.flat(s*.25,.38,0,.496,.032,.623,gold)
   l.flat(s*.31,.291,.299,.097,.088,.033,gold)
  }
 }

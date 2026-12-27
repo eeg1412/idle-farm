@@ -30,3 +30,8 @@ export function loadTexture(path: string, ready?: (texture: T.Texture) => void):
   })
   return texture
 }
+
+// Warms the browser cache only. A failure stays silent: loadTexture reports and retries it.
+export function preloadImage(path: string): void {
+  new T.ImageLoader().load(assetUrl(path))
+}

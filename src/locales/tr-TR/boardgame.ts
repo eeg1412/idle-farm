@@ -18,6 +18,10 @@ export default {
     comingSoon: 'Çok Yakında',
     // 用途：桌游书架占位卡片副标题（宽 200px，12px 字）｜上限：全角 16／半角 30
     comingSoonDesc: 'Yeni oyunlar hazırlanıyor',
+    // 用途：桌游书架双六卡片与切换标签标题（宽 160px，16px 字）｜上限：全角 10／半角 18
+    sugoroku: 'Sugoroku',
+    // 用途：桌游书架双六卡片副标题（宽 200px，12px 字）｜上限：全角 16／半角 30
+    sugorokuDesc: 'Bol sürprizli çiftlik macerası',
   },
   lobby: {
     // 用途：飞行棋开局配置对局人数分区标题（宽 120px，14px 字）｜上限：全角 8／半角 15
@@ -702,6 +706,806 @@ export default {
         arrive: 'Tek birim varışı onaylandı. Kalan görev sayısı azaldı.',
         // 用途：衡尺飞行棋终局夺冠感言气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
         matchWin: 'Dört birim vardı, Ölçer 1. sırada. Tanı sonucu: mutlu.',
+      },
+    },
+  },
+  sugoroku: {
+    lobby: {
+      // 用途：双六开局配置赛程长度分区标题（宽 120px，14px 字）｜上限：全角 8／半角 15
+      courseLabel: 'Parkur Uzunluğu',
+      // 用途：双六开局配置短途赛程按钮（宽 132px，15px 字）｜上限：全角 8／半角 16
+      courseShort: 'Kısa Parkur',
+      // 用途：双六开局配置标准赛程按钮（宽 132px，15px 字）｜上限：全角 8／半角 16
+      courseStandard: 'Standart',
+      // 用途：双六开局配置冲线规则分区标题（宽 120px，14px 字）｜上限：全角 8／半角 15
+      finishLabel: 'Bitiş Kuralı',
+      // 用途：双六开局配置超出即胜按钮（宽 132px，15px 字）｜上限：全角 8／半角 16
+      finishOvershoot: 'Geçen Kazanır',
+      // 用途：双六开局配置精确冲线按钮（宽 132px，15px 字）｜上限：全角 8／半角 16
+      finishExact: 'Tam Sayı Bitiş',
+    },
+    table: {
+      // 用途：双六棋盘操作区提示条：轮到玩家掷骰（宽 220px，13px 字）｜上限：全角 16／半角 30
+      yourTurnRoll: 'Zar atma sırası sende',
+      // 用途：双六棋盘操作区提示条：提示掷骰前可使用手牌道具（宽 220px，12px 字）｜上限：全角 18／半角 33
+      yourTurnItemHint: 'Önce eşya kullanıp sonra zar atabilirsin',
+      // 用途：双六棋盘底部双骰激活态掷骰主按钮（宽 96px，15px 字）｜上限：全角 6／半角 11
+      rollDouble: 'Çift Zar',
+      // 用途：双六棋盘单骰结果提示，{n} 为点数（宽 160px，13px 字）｜上限：全角 12／半角 22
+      rolled: '{n} geldi',
+      // 用途：双六棋盘双骰结果提示，{a}、{b} 为两颗骰子点数，{n} 为总点数（宽 220px，13px 字）｜上限：全角 16／半角 30
+      rolledDouble: 'Çift zar: {a}+{b}={n}',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：茶歇停步跳过本回合（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      skipRestSelf: 'Bu tur çay içip dinleneyim, sonra devam!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：触发连掷奖励（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      bonusRoll: 'Şansım yaver gitti, bir kez daha atıyorum!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：幸运护盾抵挡负面效果（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      shieldBlocked: 'İyi ki kalkanım vardı, sorunsuz atlattım!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：同格相遇拍肩借力前冲（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      bumpBoostSelf: 'Dostuma rastladım, omuz verip öne fırladım!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：道具手牌已满改为加速前冲（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      fullHandBoost: 'Elim dolu, yerine hızlanıp ileri atılıyorum!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：使用道具，{item} 为道具名（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      useItemSelf: 'Karar verdim, “{item}” kullanıyorum!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：发动火箭飞冲（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      rocketSelf: 'Roket ateşlendi, tam gaz ileri fırlıyorum!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：主动与目标互换位置，{target} 为目标角色名（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      swapSelf: 'Hey, {target} ile yer değiştirdim!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：被动与目标互换位置，{target} 为目标角色名（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      swappedSelf: 'Vay, {target} ile yerim değişti!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：向目标丢出香蕉皮，{target} 为目标角色名（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      bananaThrowSelf: 'Al bakalım, {target} için muz kabuğu attım!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：香蕉皮被目标护盾挡下，{target} 为目标角色名（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      bananaBlockedSelf: 'Tüh, {target} kalkanla hamlemi engelledi!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：踩滑后退无格数提示（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      slippedSelf: 'Eyvah, ayağım kayıp geriledim!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：触发落后者追赶冲刺，{n} 为前进格数（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      catchupSelf: 'Tek hamlede {n} kare ilerleyip yetiştim!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：抽到新道具，{item} 为道具名（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      gainItemSelf: 'Harika, “{item}” eşyasını kaptım!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：踩中顺风格前冲，{n} 为前进格数（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      boostSelf: 'Rüzgâr desteğiyle {n} kare daha fırladım!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：踩中打滑格后退，{n} 为后退格数（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      slipSelf: 'Aman, ayağım kayıp {n} kare geriledim!',
+      // 用途：双六棋盘玩家角色气泡第一人称台词：踩中茶歇格停步休息（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      restSelf: 'Biraz dinleneyim, çayımı içip yola çıkarım.',
+      // 用途：双六遥控骰子选点数弹窗标题（宽 240px，18px 字）｜上限：全角 13／半角 24
+      pickDiceTitle: 'Zar Sayısı Seç',
+      // 用途：双六互换或香蕉道具选目标弹窗标题（宽 240px，18px 字）｜上限：全角 13／半角 24
+      pickTargetTitle: 'Hedef Arkadaş Seç',
+      // 用途：双六棋盘各席位角落当前进度徽标，{cur} 为当前格数，{goal} 为终点格数（宽 56px，11px 字）｜上限：全角 5／半角 9
+      tileProgress: '{cur}/{goal}',
+      // 用途：双六棋盘席位状态标签：茶歇停步（宽 44px，11px 字）｜上限：全角 4／半角 7
+      restTag: 'Mola',
+      // 用途：双六棋盘席位状态标签：持有护盾（宽 44px，11px 字）｜上限：全角 4／半角 7
+      shieldTag: 'Kalkan',
+      // 用途：双六棋盘席位状态标签：双骰生效（宽 44px，11px 字）｜上限：全角 4／半角 7
+      doubleTag: 'Çift Zar',
+      // 用途：放弃双六对局二次确认弹窗正文（宽 256px，15px 字）｜上限：每行全角 17／半角 31，最多 3 行
+      quitConfirmBody: 'Mevcut Sugoroku oyunundan çıkıp Oyun Kulübü’ne dönülsün mü?',
+      // 用途：双六开局仪式横幅主标题（横幅宽 280px，30px 字）｜上限：全角 9／半角 17
+      matchStartBanner: 'Oyun Başlıyor',
+      // 用途：双六开局仪式横幅副标题先手标注，{color} 为阵营色标签（横幅宽 280px，13px 字）｜上限：全角 8／半角 15
+      firstTurnTag: '{color} başlar',
+      // 用途：双六棋盘事件横幅：顺风前冲，{n} 为前进格数（横幅宽 280px，15px 字）｜上限：全角 18／半角 33
+      bannerBoost: 'Rüzgârla +{n} kare ileri!',
+      // 用途：双六棋盘事件横幅：打滑后退，{n} 为后退格数（横幅宽 280px，15px 字）｜上限：全角 18／半角 33
+      bannerSlip: 'Kaydı, {n} kare geri!',
+      // 用途：双六棋盘事件横幅：触发连掷奖励（横幅宽 280px，15px 字）｜上限：全角 18／半角 33
+      bannerBonus: 'Sürpriz ek zar! Tekrar at!',
+      // 用途：双六棋盘事件横幅：踩中庄园茶歇停步（横幅宽 280px，15px 字）｜上限：全角 18／半角 33
+      bannerRest: 'Çay molası! Sonraki tur dinlenme',
+      // 用途：双六棋盘事件横幅：获得新道具，{item} 为道具名（横幅宽 280px，15px 字）｜上限：全角 18／半角 33
+      bannerGainItem: 'Eşya kazanıldı: {item}',
+      // 用途：双六棋盘事件横幅：手牌已满改为前冲（横幅宽 280px，15px 字）｜上限：全角 18／半角 33
+      bannerFullHand: 'Eşyalar dolu! Yerine ileri atıl!',
+      // 用途：双六棋盘事件横幅：同格拍肩借力前冲（横幅宽 280px，15px 字）｜上限：全角 18／半角 33
+      bannerBumpBoost: 'Omuz desteği! İleri sıçra!',
+      // 用途：双六棋盘事件横幅：幸运护盾抵挡生效（横幅宽 280px，15px 字）｜上限：全角 18／半角 33
+      bannerShield: 'Şans Kalkanı devrede! Tehlike savuldu',
+      // 用途：双六棋盘事件横幅：角色使用道具，{name} 为角色名，{item} 为道具名（横幅宽 280px，15px 字）｜上限：全角 18／半角 33
+      bannerUseItem: '{name} kullandı: {item}!',
+      // 用途：双六棋盘事件横幅：火箭飞冲发动（横幅宽 280px，15px 字）｜上限：全角 18／半角 33
+      bannerRocket: 'Roket fırladı! Tam gaz ileri!',
+      // 用途：双六棋盘事件横幅：香蕉陷阱命中，{target} 为目标角色名（横幅宽 280px，15px 字）｜上限：全角 18／半角 33
+      bannerBanana: '{target} muzla kayıp geriledi!',
+      // 用途：双六棋盘事件横幅：位置互换生效，{name} 与 {target} 为双方角色名（横幅宽 280px，15px 字）｜上限：全角 18／半角 33
+      bannerSwap: '{name} ile {target} yer değiştirdi!',
+    },
+    items: {
+      // 用途：双六道具全名：双倍骰子（宽 120px，14px 字）｜上限：全角 8／半角 15
+      doubleDice: 'Çift Zar',
+      // 用途：双六道具手牌短名：双倍骰子（宽 56px，12px 字）｜上限：全角 4／半角 8
+      doubleDiceShort: 'Çift',
+      // 用途：双六道具说明：双倍骰子（宽 240px，12px 字）｜上限：每行全角 20／半角 36，最多 2 行
+      doubleDiceDesc: 'Bu tur iki zar birden atıp toplamı kadar ilerle.',
+      // 用途：双六道具全名：遥控骰子（宽 120px，14px 字）｜上限：全角 8／半角 15
+      remoteDice: 'Kumandalı Zar',
+      // 用途：双六道具手牌短名：遥控骰子（宽 56px，12px 字）｜上限：全角 4／半角 8
+      remoteDiceShort: 'Kumanda',
+      // 用途：双六道具说明：遥控骰子（宽 240px，12px 字）｜上限：每行全角 20／半角 36，最多 2 行
+      remoteDiceDesc: '1–6 arası istediğin sayıyı seçip tam kareye in.',
+      // 用途：双六道具全名：位置互换（宽 120px，14px 字）｜上限：全角 8／半角 15
+      swapPlace: 'Yer Değiştir',
+      // 用途：双六道具手牌短名：位置互换（宽 56px，12px 字）｜上限：全角 4／半角 8
+      swapPlaceShort: 'Takas',
+      // 用途：双六道具说明：位置互换（宽 240px，12px 字）｜上限：每行全角 20／半角 36，最多 2 行
+      swapPlaceDesc: 'Bir arkadaş seç ve tahtadaki yerlerinizi hemen değiştir.',
+      // 用途：双六道具全名：香蕉陷阱（宽 120px，14px 字）｜上限：全角 8／半角 15
+      bananaTrap: 'Muz Tuzağı',
+      // 用途：双六道具手牌短名：香蕉陷阱（宽 56px，12px 字）｜上限：全角 4／半角 8
+      bananaTrapShort: 'Muz',
+      // 用途：双六道具说明：香蕉陷阱（宽 240px，12px 字）｜上限：每行全角 20／半角 36，最多 2 行
+      bananaTrapDesc: 'Bir arkadaşa muz kabuğu atıp kayarak gerilet.',
+      // 用途：双六道具全名：火箭飞冲（宽 120px，14px 字）｜上限：全角 8／半角 15
+      rocketDash: 'Roket Atılışı',
+      // 用途：双六道具手牌短名：火箭飞冲（宽 56px，12px 字）｜上限：全角 4／半角 8
+      rocketDashShort: 'Roket',
+      // 用途：双六道具说明：火箭飞冲（宽 240px，12px 字）｜上限：每行全角 20／半角 36，最多 2 行
+      rocketDashDesc: 'Anında büyük bir mesafe atlayarak farkı aç.',
+      // 用途：双六道具全名：幸运护盾（宽 120px，14px 字）｜上限：全角 8／半角 15
+      luckyShield: 'Şans Kalkanı',
+      // 用途：双六道具手牌短名：幸运护盾（宽 56px，12px 字）｜上限：全角 4／半角 8
+      luckyShieldShort: 'Kalkan',
+      // 用途：双六道具说明：幸运护盾（宽 240px，12px 字）｜上限：每行全角 20／半角 36，最多 2 行
+      luckyShieldDesc: 'Bir kalkan kazan ve sonraki olumsuz etkiyi otomatik engelle.',
+    },
+    events: {
+      // 用途：双六惊喜事件横幅：全体顺风前冲（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      tailwindAll: 'Rüzgâr partisi! Herkes birlikte ileri fırladı!',
+      // 用途：双六惊喜事件横幅：大风吹全体位置轮换（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      bigWindRotate: 'Fırtına esti! Herkes sırayla yer değiştirdi!',
+      // 用途：双六惊喜事件横幅：随机两人互换，{name} 与 {target} 为角色名（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      randomSwap: 'Sürpriz takas! {name} ile {target} yer değişti!',
+      // 用途：双六惊喜事件横幅：落后者追赶冲刺，{name} 为角色名，{n} 为前进格数（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      catchupDash: 'Büyük atak! {name} {n} kare ileri fırladı!',
+      // 用途：双六惊喜事件横幅：幸运双骰降临（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      luckyDouble: 'Şans gülümsedi! Anında Çift Zar desteği!',
+      // 用途：双六惊喜事件横幅：领先者踩滑退步，{target} 为领先角色名（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      leaderSlip: 'Lider tökezledi! {target} kayıp geriledi!',
+      // 用途：双六惊喜事件横幅：领跑事件额外赠礼，{item} 为道具名（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      leaderSlipGift: 'Sürpriz ödül! Ek hediye: {item}!',
+      // 用途：双六惊喜事件横幅：彩虹桥飞跃（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      rainbowBridge: 'Gökkuşağı köprüsü kuruldu! Büyük sıçrayış!',
+      // 用途：双六惊喜事件横幅：扭蛋派对全员领道具（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      gachaParty: 'Kapsül partisi! Herkes yeni bir eşya kaptı!',
+    },
+    callouts: {
+      // 用途：双六特写头顶效果提示：角色使用道具，{name} 为角色名，{item} 为道具名（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      useItem: '{name} kullandı: “{item}”!',
+      // 用途：双六特写头顶效果提示：角色对目标使用道具，{name} 为角色名，{target} 为目标角色名，{item} 为道具名（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      useItemOnTarget: '{name} → {target}: “{item}” kullandı!',
+      // 用途：双六特写头顶效果提示：使用位置互换道具，{name} 与 {target} 为双方角色名（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      swapItem: '{name} ile {target} yer değiştirdi!',
+      // 用途：双六特写头顶效果提示：顺风前冲，{name} 为角色名，{n} 为前进格数（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      boost: '{name} rüzgârla +{n} kare ileri!',
+      // 用途：双六特写头顶效果提示：同格拍肩借力前冲，{name} 为角色名，{n} 为前进格数（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      bumpBoost: '{name} omuz desteğiyle +{n} kare!',
+      // 用途：双六特写头顶效果提示：手牌已满改为加速，{name} 为角色名，{n} 为前进格数（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      fullHandBoost: '{name}: el dolu, hızlanma +{n} kare!',
+      // 用途：双六特写头顶效果提示：踩滑后退，{name} 为角色名，{n} 为后退格数（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      slip: '{name} kaydı, -{n} kare!',
+      // 用途：双六特写头顶效果提示：触发连掷奖励，{name} 为角色名（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      bonusRoll: '{name}: ek zar! Bir kez daha at!',
+      // 用途：双六特写头顶效果提示：踩中茶歇停步一回合，{name} 为角色名（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      rest: '{name}: çay molası, 1 tur dinlenme',
+      // 用途：双六特写头顶效果提示：抽到新道具，{name} 为角色名，{item} 为道具名（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      gainItem: '{name} eşya kazandı: “{item}”!',
+      // 用途：双六特写头顶效果提示：幸运护盾抵挡负面效果，{name} 为角色名（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      shieldBlock: '{name}: kalkan tehlikeyi engelledi!',
+      // 用途：双六特写头顶效果提示：触发顺风气球全员前进，{name} 为触发者名，{n} 为前进格数（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      tailwindAll: '{name}: rüzgâr balonu! Herkes +{n}!',
+      // 用途：双六特写头顶效果提示：触发大风吹全员轮换位置，{name} 为触发者名（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      bigWindRotate: '{name}: fırtına! Herkes yer değişti!',
+      // 用途：双六特写头顶效果提示：触发随机惊喜对调，{name} 为触发者名，{target} 为互换对象名（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      randomSwap: '{name} ile {target}: sürpriz takas!',
+      // 用途：双六特写头顶效果提示：触发借力冲刺，{name} 为角色名，{n} 为前进格数（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      catchupDash: '{name}: büyük atak +{n} kare!',
+      // 用途：双六特写头顶效果提示：触发双倍好运获得双骰，{name} 为角色名（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      luckyDouble: '{name}: çifte şans! Çift Zar kazandı!',
+      // 用途：双六特写头顶效果提示：触发领跑陷阱致目标打滑，{name} 为触发者名，{target} 为领先者名，{n} 为后退格数（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      leaderSlip: '{name}: tuzak! {target} kaydı -{n}!',
+      // 用途：双六特写头顶效果提示：架起彩虹桥飞跃前进，{name} 为角色名，{n} 为前进格数（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      rainbowBridge: '{name}: gökkuşağı köprüsü! +{n} kare!',
+      // 用途：双六特写头顶效果提示：开启扭蛋派对全员领道具，{name} 为触发者名（横幅宽 280px，14px 字）｜上限：全角 20／半角 36
+      gachaParty: '{name}: kapsül partisi! Herkese eşya!',
+    },
+    rulesModal: {
+      // 用途：双六规则说明弹窗标题（宽 240px，18px 字）｜上限：全角 13／半角 24
+      title: 'Sugoroku Kuralları',
+      // 用途：双六规则弹窗段落小标题：竞速与冲线（宽 260px，15px 字）｜上限：全角 17／半角 31
+      raceTitle: 'Yarış ve Bitiş',
+      // 用途：双六规则弹窗正文：竞速与冲线说明（宽 260px，13px 字）｜上限：每行全角 20／半角 36，最多 4 行
+      raceBody: 'Sırayla zar atıp çiftlik yolunda ilerle, bitişe ilk ulaşan kazanır. Tam Sayı Bitiş modunda fazla adımlar geri seker.',
+      // 用途：双六规则弹窗段落小标题：奇趣格子（宽 260px，15px 字）｜上限：全角 17／半角 31
+      tilesTitle: 'Sürpriz Kareler',
+      // 用途：双六规则弹窗正文：奇趣格子说明（宽 260px，13px 字）｜上限：每行全角 20／半角 36，最多 4 行
+      tilesBody: 'Yolda rüzgâr hızı, kaygan geri adım, ek zar, çay molası, eşya kutusu ve parti olay kareleri bulunur.',
+      // 用途：双六规则弹窗段落小标题：欢快道具（宽 260px，15px 字）｜上限：全角 17／半角 31
+      itemsTitle: 'Eğlenceli Eşyalar',
+      // 用途：双六规则弹窗正文：欢快道具说明（宽 260px，13px 字）｜上限：每行全角 20／半角 36，最多 4 行
+      itemsBody: 'Zar öncesi Çift Zar, Kumanda, Takas, Muz, Roket ve Kalkan kullanılabilir. El doluyken yeni eşya ileri atılışa döner.',
+      // 用途：双六规则弹窗段落小标题：拍肩借力与连锁（宽 260px，15px 字）｜上限：全角 17／半角 31
+      chainTitle: 'Omuz Desteği ve Zincir',
+      // 用途：双六规则弹窗正文：拍肩借力与连锁说明（宽 260px，13px 字）｜上限：每行全角 20／半角 36，最多 4 行
+      chainBody: 'Bir arkadaşla aynı kareye inince omuz desteğiyle öne fırlarsın. Özel kareler peş peşe gelirse zincir etki başlar.',
+    },
+    result: {
+      // 用途：双六终局排行各席位进度显示，{cur} 为最终格数，{goal} 为终点格数（宽 96px，13px 字）｜上限：全角 7／半角 13
+      progressUnit: 'Kare {cur}/{goal}',
+      // 用途：双六终局排行已冲线徽标（宽 88px，12px 字）｜上限：全角 7／半角 13
+      finishedTag: 'Bitişe Vardı',
+    },
+    lines: {
+      tasks: {
+        female: {
+          // 用途：露斐双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Tahtayı ve kartları dizdim, hadi Sugoroku’ya başlayalım!',
+          // 用途：露斐双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Vay, bu rüzgâr bayağı adım kazandırdı, öne fırladım!',
+          // 用途：露斐双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Elim uğurlu! Bir kez daha atacağım, sırayı iyi kurayım.',
+          // 用途：露斐双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Eyvah, muza basıp geriledim! Hemen yeni rota yapmalıyım.',
+          // 用途：露斐双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Bu kare herkesin yerini karıştırdı, ortalık şenlendi!',
+          // 用途：露斐双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Bu kartı tam bu an için saklamıştım, çok işe yarayacak.',
+          // 用途：露斐双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Çay molasında biraz nefesleneyim, sonraki tur devam.',
+          // 用途：露斐双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Bitişi ilk ben geçtim! Bu macerayı harika planladım!',
+        },
+        male: {
+          // 用途：维诺双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Parkur ve eşyaları tek tek kontrol ettim. Sırayla başlayalım.',
+          // 用途：维诺双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Bu rüzgâr desteği oldukça verimli, planın önüne geçtim.',
+          // 用途：维诺双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Güzel sonuç. Ek zar hakkı kazandım, ilerlemeye devam.',
+          // 用途：维诺双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Ayağım kayıp birkaç kare geriledim. Bu riski atlamışım.',
+          // 用途：维诺双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Ani olay tüm düzeni bozdu, sıralamayı yeniden hesaplayayım.',
+          // 用途：维诺双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Bu eşyayı doğru ana sakladım. Etkisini görelim.',
+          // 用途：维诺双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Çay molasında bir tur beklerken sonraki adımları planlarım.',
+          // 用途：维诺双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Bitişi ilk ben geçtim. Bu Sugoroku turu oldukça keyifliydi.',
+        },
+      },
+      estate: {
+        female: {
+          // 用途：瑟菈双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Çay ikramı ve zarlar hazır. Keyifle Sugoroku oynayalım.',
+          // 用途：瑟菈双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Hoş bir esinti beni epey öne taşıdı, ne rahat bir yol.',
+          // 用途：瑟菈双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Aman, bugün şans yüzüme gülüyor, bir kez daha atayım.',
+          // 用途：瑟菈双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Aman, ayağım kayıp geriledim. Bir anlık dalgınlık işte.',
+          // 用途：瑟菈双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Ne beklenmedik bir olay, herkesin neşesi yerine geldi.',
+          // 用途：瑟菈双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Müsaadenizle, bu güzel eşyamı şimdi değerlendireyim.',
+          // 用途：瑟菈双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Siz buyurun, ben bir fincan çay içip hemen yetişirim.',
+          // 用途：瑟菈双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Eşlik ettiğiniz için sağ olun, ilk varmak beni çok sevindirdi.',
+        },
+        male: {
+          // 用途：斐洛双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Sonunda masa tamamlandı! Hadi bu Sugoroku’da yarışalım!',
+          // 用途：斐洛双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Harika! Bu hızla fırladım gitti, liderlik yakışmadı mı?',
+          // 用途：斐洛双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Hey, şansımı tutabilen yok! İzle, bir zar daha atıyorum!',
+          // 用途：斐洛双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Tüh, kim attı o muzu önüme! Bir sonraki tur yakalarım!',
+          // 用途：斐洛双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Haha, bu olay masayı altüst etti! İşte heyecan budur!',
+          // 用途：斐洛双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'İyi izle! Bu gizli kozumu çıkarıp tempoyu değiştiriyorum!',
+          // 用途：斐洛双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Peki, çay molasında biraz soluklanayım; siz önden koşun!',
+          // 用途：斐洛双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Haha, zirve benim! Yakında yine toplanıp Sugoroku atalım!',
+        },
+      },
+      livestock: {
+        female: {
+          // 用途：米绒双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Kuzucuk da yanımda sıralandı, hadi Sugoroku macerasına!',
+          // 用途：米绒双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Vay, rüzgârla ne uçtum! Koşan kuzucuktan bile hızlıyım!',
+          // 用途：米绒双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Hihi, şansım süper! Bak bak, bir kez daha atıyorum!',
+          // 用途：米绒双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Aa, muza basıp kaydım! Böyle haksızlık yapılır mı ama!',
+          // 用途：米绒双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Vay, koca parti rüzgârı esti, herkesin yeri karıştı!',
+          // 用途：米绒双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Hihi, gizlice güzel bir kart saklamıştım, şimdi oynuyorum!',
+          // 用途：米绒双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Tam çay molası! Kuzucukla bir kurabiye yiyip dinlenelim.',
+          // 用途：米绒双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Yaşasın, ilk ben geçtim! Kuzucuğa çifte ziyafet var!',
+        },
+        male: {
+          // 用途：塔珀双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Acele yok, taşları dizip bu parkuru ağırdan gezelim.',
+          // 用途：塔珀双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Güzel, rüzgâr birkaç adım öne itti, bayağı rahatladım.',
+          // 用途：塔珀双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Vay, öylesine attım şansım tuttu. Bir daha atayım bari.',
+          // 用途：塔珀双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Oho, muzla birkaç adım geriledim mi? Sorun yok, yetişirim.',
+          // 用途：塔珀双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Haha, bu curcuna herkesi savurdu, doğrusu pek eğlenceli.',
+          // 用途：塔珀双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Ben de şenliğe katılıp elimdeki kartı çıkarayım bakalım.',
+          // 用途：塔珀双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Çay molasında serin bir bardak içip güneşlenmek ne güzel.',
+          // 用途：塔珀双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Haha, ağırdan gezerek birinci oldum, ne keyifli gündü.',
+        },
+      },
+      field: {
+        female: {
+          // 用途：莉芙双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Sugoroku da fide bakmak gibi, manzarayı izleyerek gidelim.',
+          // 用途：莉芙双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Bak, rüzgârla bir anda epey ilerledim, ne çabuk uzadı.',
+          // 用途：莉芙双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Bu sefer şansım güzel, bir kez daha atıp ilerleyeceğim.',
+          // 用途：莉芙双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Ah, ayağım kayıp geri döndüm, az önceki adımlara yazık oldu.',
+          // 用途：莉芙双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Tahta bir anda değişti, herkesin yolu şenleniverdi.',
+          // 用途：莉芙双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Sakladığım eşya kartını çıkarıyorum, dikkat edin lütfen.',
+          // 用途：莉芙双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Çay molası iyi oldu, yol kenarındaki çiçeklere de bakarım.',
+          // 用途：莉芙双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Sorunsuzca ilk ben vardım, bugün bereketli geçti.',
+        },
+        male: {
+          // 用途：芮可双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Her adım kıymetli, tek kareyi bile boşa harcamayalım!',
+          // 用途：芮可双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Harika! Bedavadan koca mesafe kazandım, ne kârlı rüzgâr!',
+          // 用途：芮可双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Ek zar şansı geldi, bu fırsatı asla boşa kaçırmam.',
+          // 用途：芮可双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Tüh, onca emekle gittiğim kareler kayıp gitti, yazık oldu.',
+          // 用途：芮可双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Bu kargaşa her şeyi karıştırdı, yerimi sıkı korumalıyım.',
+          // 用途：芮可双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'İyi eşya tam zamanında kullanılır, bunu şimdi harcıyorum.',
+          // 用途：芮可双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Bir tur dinlenmek enerji tasarrufu, sonra açığı kapatırım.',
+          // 用途：芮可双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Tek adım ziyan etmedim, sonunda bitişi ilk ben geçtim!',
+        },
+      },
+      mine: {
+        female: {
+          // 用途：诺珥双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: '...Hazırım. Hadi Sugoroku’ya başlayalım.',
+          // 用途：诺珥双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: '...Rüzgâr beni epey ileri itti. Ne hafif.',
+          // 用途：诺珥双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: '...Şansım iyi. Bir kez daha atabilirim.',
+          // 用途：诺珥双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: '...Muza basıp kaydım. Bir dahakine önüme bakarım.',
+          // 用途：诺珥双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: '...Tahta birden şenlendi, herkes yer değiştirdi.',
+          // 用途：诺珥双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: '...Bu eşyayı şimdi kullanıyorum.',
+          // 用途：诺珥双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: '...Çay molasında dinlenmek ne sakin.',
+          // 用途：诺珥双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: '...İlk ben vardım. Bugün çok eğlendim.',
+        },
+        male: {
+          // 用途：赛穆双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Parkur ve eşya kurallarını inceledim. Başlayabiliriz.',
+          // 用途：赛穆双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Rüzgârla sağlam bir mesafe aldım, çok dengeli bir hızlanma.',
+          // 用途：赛穆双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'İyi sayı geldi. Kural gereği ek zarımı atıyorum.',
+          // 用途：赛穆双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Kaygan zemin beni geriletti, az önce gözümden kaçmış.',
+          // 用途：赛穆双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Genel olay tetiklendi. Önce herkesin yerini kontrol edeyim.',
+          // 用途：赛穆双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Zamanlama uygun, elimdeki eşyayla durumu ilerletiyorum.',
+          // 用途：赛穆双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Kural gereği çay molasında bir tur durup soluklanayım.',
+          // 用途：赛穆双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Parkuru sorunsuz bitirip birinci oldum, çok keyifliydi.',
+        },
+      },
+      fish: {
+        female: {
+          // 用途：缇澜双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Bakalım bitişe ilk kim varacak! Hiç taviz vermem!',
+          // 用途：缇澜双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Haha, rüzgârla son sürat fırladım! İşte hız budur!',
+          // 用途：缇澜双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Süper! Elim ısındı, seri atışla hepinizi geçeceğim!',
+          // 用途：缇澜双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Kahretsin, muzu önüme kim attı! Hemen yetişeceğim!',
+          // 用途：缇澜双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Haha, ortalık karıştı! Ne kadar hareket, o kadar keyif!',
+          // 用途：缇澜双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Hazır ol! As kartımı açıp en öne fırlıyorum!',
+          // 用途：缇澜双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Peki, bir tur çay molası! Siz çabuk koşun da yetişeyim!',
+          // 用途：缇澜双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Birincilik benim! Rövanşa var mısın, bir tur daha!',
+        },
+        male: {
+          // 用途：泊恩双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Hey, Sugoroku açıldı! Muzla kayan sakın kızmasın ha!',
+          // 用途：泊恩双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Oho, rüzgâr sırtımdan itti! Ne tatlı beleş yolculuk!',
+          // 用途：泊恩双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Vay, elim iyice ısındı! Öyleyse bir zar daha gelsin!',
+          // 用途：泊恩双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Hay aksi, ayağım kayıp geri gittim, az kalsın düşüyordum!',
+          // 用途：泊恩双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Vay canına, rüzgârla herkes savruldu; dalgalı deniz gibi!',
+          // 用途：泊恩双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Şaka bir yana, eğlence olsun diye ufak bir eşya atayım.',
+          // 用途：泊恩双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Çay içip biraz tembellik edeyim, dinlenince yakalarım.',
+          // 用途：泊恩双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Haha, çizgiyi ilk ben geçtim! Deniz mahsulü benden!',
+        },
+      },
+      processing: {
+        female: {
+          // 用途：芮塔双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Oyalanmayın, zar ve eşyalar hazır, çabuk başlayalım!',
+          // 用途：芮塔双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Tamamdır! Tek hamlede yarı yolu kısalttım, tertemiz!',
+          // 用途：芮塔双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Ritim tuttu, hızımı kesmeden bir kez daha atıyorum!',
+          // 用途：芮塔双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Tüh, tam hızlanmışken kayıp geriledim! Bunu unutmam!',
+          // 用途：芮塔双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Vay, tek kare tüm dengeyi altüst etti, ilginç oldu!',
+          // 用途：芮塔双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'İyi malzeme doğru yerde kullanılır, bu eşya tam uydu!',
+          // 用途：芮塔双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Peki, bir tur dinlenip güç toplayayım, sonra sollarım!',
+          // 用途：芮塔双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Tertemiz bitiş! Birinciyim, hemen yenisine geçelim!',
+        },
+        male: {
+          // 用途：柯斐双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Sugoroku da ahşap işlemek gibidir, sakince oynayalım.',
+          // 用途：柯斐双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Rüzgâr beni epey ileri taşıdı, bu adım pek uyumlu oldu.',
+          // 用途：柯斐双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Güzel, ek zar geldi. Sonraki hamlemi sakince düşüneyim.',
+          // 用途：柯斐双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Ayağım kayıp biraz geriledim. Sorun değil, yine yetişirim.',
+          // 用途：柯斐双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Tahta bir anda bambaşka oldu, ne şaşırtıcı bir olay.',
+          // 用途：柯斐双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Şu eşyayı çıkarıp kendime sağlam bir zemin hazırlayayım.',
+          // 用途：柯斐双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Çay molasında sıcak bir çay iyi gider, sonra devam ederim.',
+          // 用途：柯斐双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Adım adım bitişe ulaştım, birinci olmaya çok sevindim.',
+        },
+      },
+      refining: {
+        female: {
+          // 用途：塞菈双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Tahtayı ve zarları parlattım. Buyurun, tertemiz başlayalım.',
+          // 用途：塞菈双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Rüzgârla birkaç kareyi pürüzsüzce geçtim, pek ferah.',
+          // 用途：塞菈双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Şansım iyi, bir ek zar kazandım. Arayı açalım.',
+          // 用途：塞菈双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Yolda muz kabuğu mu olur... kayıp gerilemek hiç hoş değil.',
+          // 用途：塞菈双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Herkesin yeri birbirine girdi, biraz fazla curcuna oldu.',
+          // 用途：塞菈双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Önce elimdeki eşyayı kullanıp önümdeki yolu düzene sokayım.',
+          // 用途：塞菈双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Çay molasında ellerimi silip soluklanayım, acelem yok.',
+          // 用途：塞菈双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Tertemiz ilk ben vardım, sonuçtan gayet memnunum.',
+        },
+        male: {
+          // 用途：诺铎双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'İyi izle, bugün sana Sugoroku ustalığı göstereyim!',
+          // 用途：诺铎双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Haha, bu koca rüzgârla en öne fırladım! İşte hamle budur!',
+          // 用途：诺铎双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Bilek ayarım tam tuttu! Hız kesmeden bir zar daha!',
+          // 用途：诺铎双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Hıh, muza basıp geriledim. Bir dahaki sefere gözümü açarım.',
+          // 用途：诺铎双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Bu fırtına herkesi sağa sola savurdu, fena da olmadı!',
+          // 用途：诺铎双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'İyi eşyayı bekletmek olmaz, şimdi şu kozu görelim!',
+          // 用途：诺铎双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Kıvam aceleye gelmez. Çay içip dinleneyim, yine yakalarım.',
+          // 用途：诺铎双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Haha, gerçek hüner her yerde işler! Birincilik benim!',
+        },
+      },
+      warehouse: {
+        female: {
+          // 用途：薇珀双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Tık— tüm kareleri tek tek saydım. Hadi başlayalım!',
+          // 用途：薇珀双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Tık— bu rüzgâr desteği kâr getirdi, verim ikiye katlandı!',
+          // 用途：薇珀双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Vay, bir de ek zar mı? Bu fırsatı hiç kaçırmam!',
+          // 用途：薇珀双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Eyvah, yola muz kabuğu kim bıraktı? Bu hesabı yazdım!',
+          // 用途：薇珀双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Ha, büyük olay tüm hesapları altüst etti, iş kızıştı!',
+          // 用途：薇珀双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'İyi eşyalarımı sırayla saklarım, şimdi tam zamanı!',
+          // 用途：薇珀双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Bir tur çay molası sorun değil, aradaki mesafeyi ölçerim.',
+          // 用途：薇珀双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Tık— ilk varış kayda geçti! Bu akşam birincilik bende!',
+        },
+        male: {
+          // 用途：米昂双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Şey... taşları ve kartları dizdim. İyi oyunlar.',
+          // 用途：米昂双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Aa, rüzgâr beni birden çok itti, tempoya yetişemiyorum.',
+          // 用途：米昂双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Şey, ek zar hakkı kazandım... Bir kez daha atayım bari.',
+          // 用途：米昂双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Eyvah, kayıp birkaç adım geriledim... Daha dikkatli olmalıyım.',
+          // 用途：米昂双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Herkesin yeri bir anda değişti, ortalık epey şenlendi.',
+          // 用途：米昂双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Kusura bakma, elimdeki bu eşyayı burada kullanmak istiyorum.',
+          // 用途：米昂双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Çay molasında biraz su içip kafamı toparlayayım.',
+          // 用途：米昂双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Aa, bitişi ilk ben mi geçtim? Ellerim biraz ısındı.',
+        },
+      },
+      research: {
+        female: {
+          // 用途：芙缇双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Vay, sürpriz kareler ve eşyalar ne ilginç! Hadi başlayalım!',
+          // 用途：芙缇双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Bak bak, bu hızlanmayla ne uzağa uçtum! Müthiş bir etki!',
+          // 用途：芙缇双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Vay, yine ek zar açıldı! Bugün şans eğrim tavan yaptı!',
+          // 用途：芙缇双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Ha? Muzla bu kadar mı kayılıyor? Mesafeyi not almalıyım!',
+          // 用途：芙缇双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Vay, ani parti olayı her şeyi karıştırdı! Sırada ne var?',
+          // 用途：芙缇双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Bu eşyanın sahadaki etkisini test ediyorum, iyi izleyin!',
+          // 用途：芙缇双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Çay molası harika oldu, az önceki verileri deftere yazayım.',
+          // 用途：芙缇双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Harika! Sugoroku deneyi tam başarı, bitişi ilk ben geçtim!',
+        },
+        male: {
+          // 用途：伊珞双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Hmm, bu Sugoroku’da yüksek rastgele dağılımı inceleyeyim.',
+          // 用途：伊珞双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Tek hamlede bu kadar ilerlemek, beklenen kazanç çok yüksek.',
+          // 用途：伊珞双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Sonuç üst aralıkta kaldı. Ek zar hakkımı kullanıyorum.',
+          // 用途：伊珞双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Tuhaf, kayma olasılığı düşüktü ama tam bana denk geldi.',
+          // 用途：伊珞双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Bir dakika, tüm sıralama değişti. Durumu yeniden hesaplayayım.',
+          // 用途：伊珞双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Mevcut mesafeye göre bu eşyayı şimdi açmak en uygun hamle.',
+          // 用途：伊珞双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Bir tur beklemek iyi oldu, kalan kareleri hesaplarım.',
+          // 用途：伊珞双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Heh, rastgelelik ne kadar artsa da hesabım yine tuttu.',
+        },
+      },
+      merchant: {
+        female: {
+          // 用途：赛琳双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Hey, Sugoroku dediğin gönül rahatlığıyla oynanır! Başlayalım!',
+          // 用途：赛琳双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Vay, rüzgârla koca mesafe kaptım! Bu adım gerçekten kârlı!',
+          // 用途：赛琳双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Haha, şans kapıyı çaldı, ek zar geldi! Devam edelim!',
+          // 用途：赛琳双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Vay, yola muz tuzağı kim kurdu? Az kalsın tepetaklak oluyordum!',
+          // 用途：赛琳双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Haha, bu olay ortalığı karıştırdı, pazar yerinden canlı!',
+          // 用途：赛琳双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'İyi mal erkenden çıkarılır! Şu eşyama bir bakın bakalım!',
+          // 用途：赛琳双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Bir bardak çay vakit kaybettirmez, liderliği yine alırım!',
+          // 用途：赛琳双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Haha, ilk ben geçtim! Bugün masada harika eğlendik!',
+        },
+        male: {
+          // 用途：洛缇双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Bugün terazi kenarda, Sugoroku zarlarıyla şans ölçelim.',
+          // 用途：洛缇双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Rüzgârı arkama alıp epey ilerledim; doğrusu zarar etmedim.',
+          // 用途：洛缇双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Heh, şans akıyor. Çekinmeden bir kez daha atayım.',
+          // 用途：洛缇双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Heh, muza basıp birkaç kare kaydım; hiç beklemiyordum.',
+          // 用途：洛缇双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Rüzgâr tüm masayı karıştırdı, yeni açılış sayalım gitsin.',
+          // 用途：洛缇双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Yenimde sakladığım güzel bir eşyam var, buyurun görün.',
+          // 用途：洛缇双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Acelem yok, ben çay molasında yudumlayayım, siz buyurun.',
+          // 用途：洛缇双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Ağırdan gidip ilk vardım. Bir gün çay eşliğinde konuşuruz.',
+        },
+      },
+      orders: {
+        female: {
+          // 用途：茜梨双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Hıh, canım çektiğinden değil, yolum düştü diye oynuyorum!',
+          // 用途：茜梨双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Hıh, rüzgâr öne attı işte! Hiç de böbürlenmiyorum!',
+          // 用途：茜梨双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Bir ek zar daha! Şansım zaten her zaman böyle iyi!',
+          // 用途：茜梨双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Hey! Ayağımın dibine muzu kim attı? Bilerek yaptın değil mi!',
+          // 用途：茜梨双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Ne oluyor ya, ortalık karıştı! Beni geride bırakamazsın!',
+          // 用途：茜梨双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'İyi bak, bu eşyayı açıyorum! Sonra mızmızlanmak yok!',
+          // 用途：茜梨双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Hıh, canım çay istedi diye durdum, yorulduğumdan değil!',
+          // 用途：茜梨双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Birincilik tabii ki benim! Rövanş istersen her zaman varım!',
+        },
+        male: {
+          // 用途：奥林双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Söz verdiğim Sugoroku macerası başlıyor. Ağırdan atalım.',
+          // 用途：奥林双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Rüzgâr beni ileri taşıdı, bu etap gerçekten pek huzurlu.',
+          // 用途：奥林双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Şansım iyi, bir zar hakkım daha var. Devam edelim.',
+          // 用途：奥林双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Ayağım kayıp birkaç adım geriledim. Sorun değil, yetişirim.',
+          // 用途：奥林双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Beklenmedik olay herkesi neşelendirdi, hoş bir sürpriz oldu.',
+          // 用途：奥林双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Elimdeki bu eşyayı kullanayım, umarım tempomu dengeler.',
+          // 用途：奥林双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Çay molasında bir tur durmak güzel, herkesle sohbet ederiz.',
+          // 用途：奥林双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Herkesle neşeyle bitirmek birinci olmaktan bile güzel.',
+        },
+      },
+      construction: {
+        female: {
+          // 用途：妮娅双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Yıldızlar beni Sugoroku diyarına çağırdı! Macera başlasın!',
+          // 用途：妮娅双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Yıldız rüzgârı büyüsü! Gökkuşağı köprüsünü tek hamlede aştım!',
+          // 用途：妮娅双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Yıldız ışığı yine parladı! İkinci zar büyüsünü açıyorum!',
+          // 用途：妮娅双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Vaaay! Muz tuzağında kaydım, kaymazlık büyüsünü unuttum!',
+          // 用途：妮娅双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Kaos yıldız rüzgârı esti! Kader çarkları hızla dönüyor!',
+          // 用途：妮娅双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Uyuyan sihirli eşya kartı, çağrıma uy ve ortaya çık!',
+          // 用途：妮娅双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Yıldız büyücüsüne de mana lazım... Tatlı çayla bir tur mola.',
+          // 用途：妮娅双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Zirve yıldız büyücüsünün! ...Planın ardında kızarmadım!',
+        },
+        male: {
+          // 用途：赫曼双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Tavşancığı masanın köşesine oturttum, Sugoroku’ya başlayalım.',
+          // 用途：赫曼双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Vay, gökkuşağı rüzgârıyla süzüldüm, pembe kurdele gibi!',
+          // 用途：赫曼双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Aa, usulca attım ek zar çıktı! Ne tatlı bir sürpriz!',
+          // 用途：赫曼双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Ah, koca ayaklarım kayıp geriledi, tavşancık da endişelendi.',
+          // 用途：赫曼双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Rüzgâr herkesi savurdu, çiftlik şenliği gibi pek neşeli.',
+          // 用途：赫曼双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Ben de usulca bir eşya kartı açayım, umarım işe yarar.',
+          // 用途：赫曼双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Çay molası tam oldu, tavşancıkla bitki çayı içip dinlenelim.',
+          // 用途：赫曼双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Bitişi ilk ben mi geçtim... Sevinçten gözlerim doldu.',
+        },
+      },
+      commerce: {
+        female: {
+          // 用途：蜜可双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Çın-çın— çocuk değilim ben! Müdür de Sugoroku oynayacak!',
+          // 用途：蜜可双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Tam gaz ileri! Bu rüzgâr yükselişi satış rekorundan iyi!',
+          // 用途：蜜可双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Vay, yine ek zar! Müdürün şansı bugün zirvede!',
+          // 用途：蜜可双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Hıh! Müdüre kim muz atmaya cesaret etti? Haksızlık bu!',
+          // 用途：蜜可双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Vay, tüm masa karıştı! Bu piyasa dalgası acayip heyecanlı!',
+          // 用途：蜜可双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Çın-çın! Müdürün as eşya kartı resmen sahneye çıktı!',
+          // 用途：蜜可双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Çay molasında tatlı süt içeyim, sonraki tur yine birinciyim!',
+          // 用途：蜜可双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Müdür rahatça bitişi geçti! Kutlama çıngırağını çalın!',
+        },
+        male: {
+          // 用途：克洛双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Cep saati sıfırlandı. Bu Sugoroku’nun dalgalanmasını ölçelim.',
+          // 用途：克洛双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Gözlüğümü düzelttim— bu rüzgâr mesafesinin primi hayli yüksek.',
+          // 用途：克洛双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Ek zar açıldı. Bu turun kazanma beklentisi bana eğiliyor.',
+          // 用途：克洛双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Kayarak birkaç kare kaybettim... parkur riskini azımsamışım.',
+          // 用途：克洛双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Ani olay tüm dağılımı sıfırladı, hemen yeniden değerleyeyim.',
+          // 用途：克洛双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Bu eşyayı tam zamanında kullanmak en kârlı karar.',
+          // 用途：克洛双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Bir tur mola iyidir, bu arada rakiplerin farkını hesaplarım.',
+          // 用途：克洛双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'İlk ben vardım. Gözlüğümü düzelttim; hesabım yine tuttu.',
+        },
+      },
+      robot: {
+        female: {
+          // 用途：穗序双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Birim Ekin yerini aldı. Sugoroku yarış protokolü yüklendi.',
+          // 用途：穗序双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Hızlanma etkisi tespit edildi. Konum ilerlemesi büyük arttı.',
+          // 用途：穗序双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Zar bonusu doğrulandı. Ek zar yetkisi etkinleştirildi.',
+          // 用途：穗序双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Uyarı: Kayma cezası tetiklendi. Birim konumu geri çekildi.',
+          // 用途：穗序双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Genel rastgele olay algılandı. Tüm konumlar yeniden eşlendi.',
+          // 用途：穗序双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Eşya kartı komutu iletildi. Hedef etki uygulanıyor.',
+          // 用途：穗序双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Çay molası karesine girildi. Sonraki tur hareketi askıda.',
+          // 用途：穗序双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Yarış bitti, Ekin ilk sırada. Duygu modülü: memnun.',
+        },
+        male: {
+          // 用途：衡尺双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Birim Ölçer çevrimiçi. Sugoroku parkuru doğrulandı, hazır.',
+          // 用途：衡尺双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Hızlandırma kanalına bağlanıldı. Mesafe artışı doğrulandı.',
+          // 用途：衡尺双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Yüksek zar ödülü algılandı. Ek zar komutu sıraya alındı.',
+          // 用途：衡尺双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Kayma gerilemesi kaydedildi. Engel kaçınma güncellenecek.',
+          // 用途：衡尺双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Rastgele olay dalgası onaylandı. Konum matrisi güncellendi.',
+          // 用途：衡尺双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Envanter eşyası çağrıldı. Taktik destek modülü aktif.',
+          // 用途：衡尺双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Mola karesine ulaşıldı. Tek turluk bekleme programı etkin.',
+          // 用途：衡尺双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Parkur tamamlandı, Ölçer 1. sırada. Tanı sonucu: mutlu.',
+        },
       },
     },
   },

@@ -24,7 +24,7 @@ export default function build({body,head,arm,leg}:Figure){
  body.box(0,.854,0,1,1.026,.66,coat)
  body.flat(0,.902,.333,.618,.857,.049,0xa6543d)
  body.flat(0,1.51,.361,.303,.366,.037,linen)
- body.flat(0,.917,.35,.977,.115,.056,leather,-.107)
+ body.flat(0,.917,.35,.977,.114,.072,leather,-.107)
  body.flat(.095,.904,.388,.202,.122,.03,gold,-.107)
  body.flat(.095,.93,.406,.134,.07,.019,leather,-.107)
  body.cyl(0,1.845,0,.353,.122,linen,.335)
@@ -45,12 +45,12 @@ export default function build({body,head,arm,leg}:Figure){
   // 后摆左右分开，金边沿外侧折到下摆。
   body.box(s*.294,.502,-.353,.496,.552,.132,coat,s*.233)
   body.flat(s*.54,.552,-.352,.033,.469,.142,gold,s*.233)
-  body.flat(s*.35,.506,-.353,.486,.039,.145,gold,s*.233)
+  body.flat(s*.35,.506,-.353,.499,.039,.145,gold,s*.233)
 
   const sleeve=arm(s)
   sleeve.box(s*.665,1.18,0,.32,.7,.45,coat)
   sleeve.box(s*.665,1.573,0,.353,.29,.484,lapel)
-  sleeve.flat(s*.665,1.564,0,.356,.04,.487,gold)
+  sleeve.flat(s*.665,1.564,0,.363,.04,.494,gold)
   sleeve.box(s*.665,1.163,0,.342,.084,.473,linen)
   disc(sleeve,s*.685,1.323,.229,.033,gold)
   hand(sleeve,s,skin)

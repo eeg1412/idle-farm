@@ -333,7 +333,7 @@ export function computeLegalMovesForState(
 }
 
 export class LudoMatch {
-  private readonly gameId: BoardGameId = 'ludo';
+  private readonly gameId = 'ludo' as const;
   private readonly playerCount: LudoPlayerCount;
   private readonly takeoffRule: LudoTakeoffRule;
   private phase: LudoPhase;

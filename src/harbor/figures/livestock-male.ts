@@ -66,7 +66,7 @@ export default function build({body,head,arm,leg}:Figure){
   const a=arm(s), l=leg(s), x=s*.25
   a.box(s*.665,1.26,0,.323,.61,.449,linen)
   a.box(s*.665,1.224,0,.369,.17,.493,0xe5c7b9)
-  a.box(s*.665,1.333,0,.373,.074,.498,linen)
+  a.box(s*.665,1.333,0,.381,.074,.505,linen)
   hand(a,s,skin)
 
   l.box(x,.23,0,.465,.69,.57,0x624339)

@@ -7,7 +7,7 @@ export default function build({body,head,arm,leg}:Figure){
  face(head,skin)
 
  // 偏在画面左侧的高马尾，发束在肩后收卷。
- head.cyl(0,2.12,-.26,.36,.73,auburn,.45)
+ head.cyl(0,2.12,-.26,.36,.727,auburn,.45)
  head.cyl(0,2.65,-.045,.61,.29,hair,.59)
  head.cyl(0,2.90,-.055,.59,.225,hair,.38)
  head.cyl(-.53,2.79,-.32,.31,.47,hair,.22,-.52)
@@ -83,7 +83,7 @@ export default function build({body,head,arm,leg}:Figure){
   const shin=leg(s), foot=s*.25
   shin.box(foot,.23,0,.465,.69,.57,skin)
   shin.box(foot,.25,0,.47,.426,.58,0x714341)
-  shin.flat(foot,.608,0,.474,.042,.588,gold)
+  shin.flat(foot,.608,0,.48,.042,.59,gold)
   shin.box(foot,.359,0,.49,.104,.609,blue)
   boot(shin,s,leather,0x39252b)
   shin.box(foot,.215,0,.482,.16,.601,leather)

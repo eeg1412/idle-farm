@@ -1,6 +1,8 @@
 export type {
   BoardCoord,
   BoardGameId,
+  BoardGameMatchConfig,
+  BoardGameMatchSnapshot,
   LudoBumpedTarget,
   LudoCharacterProfile,
   LudoColor,
@@ -19,6 +21,21 @@ export type {
   LudoSpeechEvent,
   LudoStyle,
   LudoTakeoffRule,
+  SugorokuCourseLength,
+  SugorokuEvent,
+  SugorokuEventKind,
+  SugorokuFinishRule,
+  SugorokuItemId,
+  SugorokuMatchConfig,
+  SugorokuMatchSnapshot,
+  SugorokuPhase,
+  SugorokuRankingEntry,
+  SugorokuSeatState,
+  SugorokuSpeechEvent,
+  SugorokuStepAnimation,
+  SugorokuSurpriseEventId,
+  SugorokuTileKind,
+  SugorokuTileSpec,
 } from './types.ts';
 
 export type {
@@ -83,6 +100,26 @@ export {
   createLudoMatch,
   seatColorIndexFor,
 } from './ludo-engine.ts';
+
+export {
+  SUGOROKU_ALL_EVENTS,
+  SUGOROKU_ALL_ITEMS,
+  SUGOROKU_BOARD_HALF_X,
+  SUGOROKU_BOARD_HALF_Z,
+  SUGOROKU_MAX_HAND,
+  getSugorokuBoard,
+  sugorokuGoalIndex,
+} from './sugoroku-board.ts';
+
+export { pickSugorokuAiAction } from './sugoroku-ai.ts';
+export type { SugorokuAiAction } from './sugoroku-ai.ts';
+
+export {
+  SugorokuMatch,
+  computeSugorokuRankings,
+  createSugorokuMatch,
+  isSugorokuItemUsable,
+} from './sugoroku-engine.ts';
 
 export {
   abandonBoardGameMatch,

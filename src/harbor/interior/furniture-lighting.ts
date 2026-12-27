@@ -421,7 +421,7 @@ function blBrassWallSconce(k: Kit, lamp: Kit) {
   cylZ(k, 0, 2.18, -0.79, 0.26, 0.14, brass)
   cylZ(k, 0, 2.18, -0.70, 0.17, 0.08, gold)
   // Sturdy horizontal arm + stout vertical stem with bottom finial
-  cylZ(k, 0, 2.18, -0.56, 0.075, 0.34, brass)
+  cylZ(k, 0, 2.18, -0.56, 0.05, 0.34, brass)
   k.cyl(0, 1.76, -0.40, 0.075, 0.56, brass)
   k.cyl(0, 1.64, -0.40, 0.055, 0.14, gold, 0.10)
   k.cyl(0, 2.26, -0.40, 0.14, 0.12, gold, 0.20)
@@ -1263,18 +1263,19 @@ function blCloudFlushCeiling(k: Kit, lamp: Kit) {
   // Chunky ceiling mount hub flush at y = 4.20
   k.cyl(0, 4.06, 0, 0.72, 0.14, cream, 0.68)
 
-  // Overlapping puffy chunky cloud lobes: [x, z, radius]
-  const lobes: ReadonlyArray<readonly [number, number, number]> = [
-    [0.0, 0.04, 0.90],
-    [-0.82, 0.14, 0.70],
-    [0.84, 0.12, 0.68],
-    [-0.46, -0.52, 0.64],
-    [0.48, -0.48, 0.66],
-    [0.02, 0.56, 0.58],
+  // Overlapping puffy chunky cloud lobes: [x, z, radius, housing height]
+  // Overlapping housings differ by 0.02 in height, so their tops never share a plane
+  const lobes: ReadonlyArray<readonly [number, number, number, number]> = [
+    [0.0, 0.04, 0.90, 0.22],
+    [-0.82, 0.14, 0.70, 0.20],
+    [0.84, 0.12, 0.68, 0.20],
+    [-0.46, -0.52, 0.64, 0.18],
+    [0.48, -0.48, 0.66, 0.16],
+    [0.02, 0.56, 0.58, 0.18],
   ]
-  for (const [lx, lz, r] of lobes) {
-    // Chunky cream-ivory contoured outer cloud housing shell (y = 3.96..4.18)
-    k.cyl(lx, 3.96, lz, r + 0.08, 0.22, ivory, r + 0.04)
+  for (const [lx, lz, r, h] of lobes) {
+    // Chunky cream-ivory contoured outer cloud housing shell (y = 3.96..4.18 at the middle lobe)
+    k.cyl(lx, 3.96, lz, r + 0.08, h, ivory, r + 0.04)
     // Bold brushed-gold perimeter rim tracing the cloud silhouette
     k.cyl(lx, 3.88, lz, r + 0.10, 0.10, gold, r + 0.10)
     // Plump warm glowing cloud diffuser body (y = 3.68..3.96)
@@ -1325,7 +1326,7 @@ function blStarryRingCeiling(k: Kit, lamp: Kit) {
     const px = innerCx + cos(a) * innerR
     const pz = innerCz + sin(a) * innerR
     seg(k, 0, 4.08, 0, px, 4.08, pz, 0.12, brassDark, 0.10, 0.04)
-    k.cyl(px, 4.12, pz, 0.11, 0.08, gold)
+    k.cyl(px, 4.12, pz, 0.11, 0.06, gold)
     k.cyl(px, 3.64, pz, 0.085, 0.48, brass)
   }
   // Central constellation pendant orb inside inner ring on a thick gold stem
@@ -1639,13 +1640,14 @@ function hlGeoGridCeiling(k: Kit, lamp: Kit) {
   k.cyl(0, 4.04, dz, 0.42, 0.16, ebony, 0.40)
 
   // 3 edge-sharing interlocking hexagonal light frames meeting cleanly at (0, dz)
-  const hexes: ReadonlyArray<readonly [number, number, number]> = [
-    [R * sqrt3Over2, dz + R * 0.5, neonCyan],
-    [-R * sqrt3Over2, dz + R * 0.5, coolSpaWhite],
-    [0, dz - R, rgbBlue],
+  // Neighbours share vertices: the last two values step the bulb radius and length there into nested tiers
+  const hexes: ReadonlyArray<readonly [number, number, number, number, number]> = [
+    [R * sqrt3Over2, dz + R * 0.5, neonCyan, 0.05, 0.08],
+    [-R * sqrt3Over2, dz + R * 0.5, coolSpaWhite, 0.075, 0.06],
+    [0, dz - R, rgbBlue, 0.10, 0.04],
   ]
 
-  for (const [cx, cz, glowColor] of hexes) {
+  for (const [cx, cz, glowColor, bulbR, bulbH] of hexes) {
     // Stout dark-metal ceiling spider beam & hex hub
     seg(k, 0, 4.12, dz, cx, 4.12, cz, 0.13, charcoal, 0.12, 0.04)
     k.cyl(cx, 4.06, cz, 0.20, 0.14, ebony)
@@ -1666,13 +1668,13 @@ function hlGeoGridCeiling(k: Kit, lamp: Kit) {
       const vx = cx + cos(va) * R
       const vz = cz + sin(va) * R
       k.cyl(vx, 3.64, vz, 0.11, 0.30, charcoal)
-      lamp.cyl(vx, 3.58, vz, 0.075, 0.06, glowColor)
+      lamp.cyl(vx, 3.64 - bulbH, vz, bulbR, bulbH, glowColor)
     }
   }
 
   // Prominent chunky central 3-way black metallic hub node at the shared vertex
   k.cyl(0, 3.62, dz, 0.17, 0.44, ebony)
-  lamp.cyl(0, 3.56, dz, 0.11, 0.08, neonCyan)
+  lamp.cyl(0, 3.56, dz, 0.125, 0.08, neonCyan)
 }
 
 export const furnitureLighting: Readonly<Record<string, FurnitureBuilder>> = {

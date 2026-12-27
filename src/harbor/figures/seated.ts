@@ -14,8 +14,10 @@ const SHIN_TOP = seatedKneeY + 0.12
 const SEAT_Y = 0.607
 // Parts of the shin above this can end up inside the bent thigh.
 const COVERED_Y = 0.315
-const LEG_WIDTH = 0.465
-const COVERED_WIDTH = 0.452
+// The widest ring there, just inside the 0.465 of the thigh.
+const COVERED_WIDTH = 0.455
+// Difference in width or length between layers, so that no two faces lie close enough to flicker.
+const LAYER_STEP = 0.01
 const MIN_HEIGHT = 0.1
 
 type Piece = { readonly shape: string; readonly color: number; readonly matrix: Matrix4 }
@@ -60,15 +62,24 @@ function span(piece: Piece, from: number, to: number): Piece {
   return { ...piece, matrix }
 }
 
-// Narrows a ring just enough to stay within the sides of the bent thigh. Wider rings stay the wider ones.
-function tuckIn(piece: Piece): Piece {
-  if (isRing(piece) && topOf(piece) > COVERED_Y) {
-    const e = piece.matrix.elements
-    e[0] = e[0] <= LEG_WIDTH
-      ? (e[0] * COVERED_WIDTH) / LEG_WIDTH
-      : COVERED_WIDTH + (e[0] - LEG_WIDTH) * 0.42
+const widthOf = (ring: Piece): number => +ring.matrix.elements[0].toFixed(4)
+
+// Every width once, the widest first.
+function widthsOf(rings: readonly Piece[]): number[] {
+  return [...new Set(rings.map(widthOf))].sort((a, b) => b - a)
+}
+
+// Narrows the rings just enough to stay within the sides of the bent thigh. Wider rings stay the wider ones.
+function tuckIn(pieces: readonly Piece[]): void {
+  const rings = pieces.filter((piece) => isRing(piece) && topOf(piece) > COVERED_Y)
+  const tucked = new Map<number, number>()
+  let limit = COVERED_WIDTH
+  for (const width of widthsOf(rings)) {
+    const next = Math.min(width, limit)
+    tucked.set(width, next)
+    limit = next - LAYER_STEP
   }
-  return piece
+  for (const ring of rings) ring.matrix.elements[0] = tucked.get(widthOf(ring)) ?? COVERED_WIDTH
 }
 
 function bendLeg(leg: Kit): { thigh: Kit; shin: Kit; color: number | null } {
@@ -106,10 +117,18 @@ function bendLeg(leg: Kit): { thigh: Kit; shin: Kit; color: number | null } {
   if (highest >= 0 && topOf(shins[highest]) < SHIN_TOP) {
     shins[highest] = span(shins[highest], bottomOf(shins[highest]), SHIN_TOP)
   }
+  // Shells cut at the same height would share the front of the bent knee. The outer one covers the rest.
+  const cut = thighs.filter((piece) => isRing(piece) && Math.abs(bottomOf(piece) - THIGH_END) < 1e-6)
+  const widths = widthsOf(cut)
+  for (const piece of cut) {
+    const end = THIGH_END + widths.indexOf(widthOf(piece)) * LAYER_STEP
+    thighs[thighs.indexOf(piece)] = span(piece, end, topOf(piece))
+  }
   const thigh = new Kit()
   const shin = new Kit()
   for (const piece of thighs) put(thigh, piece)
-  for (const piece of shins) put(shin, tuckIn(piece))
+  tuckIn(shins)
+  for (const piece of shins) put(shin, piece)
   return { thigh, shin, color: (hip ?? thighs[0] ?? shins[0])?.color ?? null }
 }
 

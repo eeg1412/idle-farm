@@ -61,7 +61,7 @@ export default function build({body,head,arm,leg}:Figure){
 
  // 雨衣下摆前面敞开，反光带绕到背面。
  body.box(0,.567,-.392,1.15,.58,.113,shell)
- body.flat(0,.662,-.45,1.15,.086,.021,white)
+ body.flat(0,.662,-.45,1.162,.086,.021,white)
  for(const s of sides){
   body.box(s*.556,.558,-.073,.123,.602,.638,shell,-s*.197)
   body.flat(s*.654,.659,-.073,.023,.086,.638,white,-s*.197)

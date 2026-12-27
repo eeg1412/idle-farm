@@ -18,8 +18,17 @@ import {
   computeSeatProgressScore,
   seatColorIndexFor,
 } from './ludo-engine.ts';
+import {
+  SUGOROKU_ALL_EVENTS,
+  SUGOROKU_ALL_ITEMS,
+  SUGOROKU_MAX_HAND,
+  sugorokuGoalIndex,
+} from './sugoroku-board.ts';
+import { SugorokuMatch } from './sugoroku-engine.ts';
 import type {
   BoardGameId,
+  BoardGameMatchConfig,
+  BoardGameMatchSnapshot,
   LudoBumpedTarget,
   LudoCharacterProfile,
   LudoEvent,
@@ -36,12 +45,25 @@ import type {
   LudoSpeechEvent,
   LudoStyle,
   LudoTakeoffRule,
+  SugorokuCourseLength,
+  SugorokuEvent,
+  SugorokuEventKind,
+  SugorokuFinishRule,
+  SugorokuItemId,
+  SugorokuMatchConfig,
+  SugorokuMatchSnapshot,
+  SugorokuPhase,
+  SugorokuRankingEntry,
+  SugorokuSeatState,
+  SugorokuSpeechEvent,
+  SugorokuStepAnimation,
+  SugorokuSurpriseEventId,
+  SugorokuTileKind,
 } from './types.ts';
 
-export type BoardGameActiveMatchRecord = {
-  gameId: BoardGameId;
-  snapshot: LudoMatchSnapshot;
-};
+export type BoardGameActiveMatchRecord =
+  | { gameId: 'ludo'; snapshot: LudoMatchSnapshot }
+  | { gameId: 'sugoroku'; snapshot: SugorokuMatchSnapshot };
 
 export type BoardGameWorldState = {
   activeMatch?: BoardGameActiveMatchRecord;
@@ -84,6 +106,75 @@ const VALID_EXPRESSIONS: ReadonlySet<string> = new Set<LudoExpression>([
   'happy',
   'angry',
   'sad',
+]);
+
+const VALID_SUGOROKU_PHASES: ReadonlySet<string> = new Set<SugorokuPhase>([
+  'awaiting_roll',
+  'match_end',
+]);
+
+const VALID_SUGOROKU_TILE_KINDS: ReadonlySet<string> = new Set<SugorokuTileKind>([
+  'start',
+  'goal',
+  'normal',
+  'boost',
+  'slip',
+  'bonus',
+  'rest',
+  'event',
+  'item',
+]);
+
+const VALID_SUGOROKU_ITEMS: ReadonlySet<string> = new Set<SugorokuItemId>(SUGOROKU_ALL_ITEMS);
+
+const VALID_SUGOROKU_SURPRISE_EVENTS: ReadonlySet<string> = new Set<SugorokuSurpriseEventId>(
+  SUGOROKU_ALL_EVENTS,
+);
+
+const VALID_SUGOROKU_EVENT_KINDS: ReadonlySet<string> = new Set<SugorokuEventKind>([
+  'match_start',
+  'skip_turn',
+  'use_item',
+  'roll_and_resolve',
+  'match_end',
+]);
+
+const VALID_SUGOROKU_SPEECH_EVENTS: ReadonlySet<string> = new Set<SugorokuSpeechEvent>([
+  'greet',
+  'boost',
+  'bonusRoll',
+  'slip',
+  'event',
+  'useItem',
+  'rest',
+  'matchWin',
+]);
+
+const VALID_SUGOROKU_BOOST_REASONS: ReadonlySet<string> = new Set([
+  'tile',
+  'rocket',
+  'bumpBoost',
+  'event',
+  'fullHandBonus',
+]);
+
+const VALID_SUGOROKU_SLIP_REASONS: ReadonlySet<string> = new Set([
+  'tile',
+  'banana',
+  'event',
+]);
+
+const VALID_SUGOROKU_SWAP_REASONS: ReadonlySet<string> = new Set([
+  'item',
+  'randomSwap',
+  'bigWindRotate',
+]);
+
+const VALID_SUGOROKU_SHIELD_BLOCKED: ReadonlySet<string> = new Set([
+  'slip',
+  'rest',
+  'banana',
+  'event',
 ]);
 
 function assertValid(condition: unknown, field: string): asserts condition {
@@ -345,10 +436,9 @@ function asRankings(
   });
 }
 
-export function validateBoardGameSnapshot(raw: unknown): LudoMatchSnapshot {
-  const obj = asObject(raw, 'snapshot');
+function validateLudoSnapshot(obj: Record<string, any>): LudoMatchSnapshot {
   assertValid(obj.gameId === 'ludo', 'snapshot.gameId');
-  const gameId: BoardGameId = 'ludo';
+  const gameId = 'ludo' as const;
 
   assertValid(obj.playerCount === 2 || obj.playerCount === 4, 'snapshot.playerCount');
   const playerCount: LudoPlayerCount = obj.playerCount;
@@ -448,6 +538,448 @@ export function validateBoardGameSnapshot(raw: unknown): LudoMatchSnapshot {
   return copy;
 }
 
+function asSugorokuSeat(
+  value: unknown,
+  expectedSeat: number,
+  playerCount: LudoPlayerCount,
+  goalIndex: number,
+  field: string,
+): SugorokuSeatState {
+  const obj = asObject(value, field);
+  assertValid(obj.seat === expectedSeat, `${field}.seat`);
+  const expectedColorIndex = seatColorIndexFor(playerCount, expectedSeat);
+  assertValid(obj.colorIndex === expectedColorIndex, `${field}.colorIndex`);
+  assertValid(obj.color === LUDO_COLORS[expectedColorIndex], `${field}.color`);
+
+  const isHuman = expectedSeat === 0;
+  assertValid(obj.isHuman === isHuman, `${field}.isHuman`);
+
+  let profile: LudoCharacterProfile | undefined;
+  if (isHuman) {
+    assertValid(!Object.hasOwn(obj, 'profile') || obj.profile === undefined, `${field}.profile`);
+  } else {
+    profile = asLudoProfile(obj.profile, `${field}.profile`);
+  }
+
+  const tileIndex = asSafeInt(obj.tileIndex, `${field}.tileIndex`, 0, goalIndex);
+
+  assertValid(
+    Array.isArray(obj.items) && obj.items.length <= SUGOROKU_MAX_HAND,
+    `${field}.items`,
+  );
+  const items: SugorokuItemId[] = obj.items.map((item: unknown, idx: number) => {
+    assertValid(
+      typeof item === 'string' && VALID_SUGOROKU_ITEMS.has(item),
+      `${field}.items.${idx}`,
+    );
+    return item as SugorokuItemId;
+  });
+
+  const skipTurns = asSafeInt(obj.skipTurns, `${field}.skipTurns`, 0, 1);
+  const shielded = asBoolean(obj.shielded, `${field}.shielded`);
+  const doubleDiceReady = asBoolean(obj.doubleDiceReady, `${field}.doubleDiceReady`);
+
+  let fixedDiceValue: number | null;
+  if (obj.fixedDiceValue === null) {
+    fixedDiceValue = null;
+  } else {
+    fixedDiceValue = asSafeInt(obj.fixedDiceValue, `${field}.fixedDiceValue`, 1, 6);
+  }
+
+  const itemUsedThisTurn = asBoolean(obj.itemUsedThisTurn, `${field}.itemUsedThisTurn`);
+
+  return {
+    seat: expectedSeat,
+    color: LUDO_COLORS[expectedColorIndex],
+    colorIndex: expectedColorIndex,
+    isHuman,
+    ...(profile !== undefined ? { profile } : {}),
+    tileIndex,
+    items,
+    skipTurns,
+    shielded,
+    doubleDiceReady,
+    fixedDiceValue,
+    itemUsedThisTurn,
+  };
+}
+
+function asSugorokuStepAnimation(
+  value: unknown,
+  playerCount: LudoPlayerCount,
+  goalIndex: number,
+  field: string,
+): SugorokuStepAnimation {
+  const obj = asObject(value, field);
+  assertValid(typeof obj.kind === 'string', `${field}.kind`);
+
+  switch (obj.kind) {
+    case 'walk': {
+      const seat = asSafeInt(obj.seat, `${field}.seat`, 0, playerCount - 1);
+      assertValid(Array.isArray(obj.path) && obj.path.length >= 1, `${field}.path`);
+      const path = obj.path.map((tile: unknown, idx: number) =>
+        asSafeInt(tile, `${field}.path.${idx}`, 0, goalIndex),
+      );
+      let bounced: boolean | undefined;
+      if (Object.hasOwn(obj, 'bounced') && obj.bounced !== undefined) {
+        bounced = asBoolean(obj.bounced, `${field}.bounced`);
+      }
+      return {
+        kind: 'walk',
+        seat,
+        path,
+        ...(bounced !== undefined ? { bounced } : {}),
+      };
+    }
+
+    case 'boost': {
+      const seat = asSafeInt(obj.seat, `${field}.seat`, 0, playerCount - 1);
+      const fromTile = asSafeInt(obj.fromTile, `${field}.fromTile`, 0, goalIndex);
+      const toTile = asSafeInt(obj.toTile, `${field}.toTile`, 0, goalIndex);
+      assertValid(
+        typeof obj.reason === 'string' && VALID_SUGOROKU_BOOST_REASONS.has(obj.reason),
+        `${field}.reason`,
+      );
+      return {
+        kind: 'boost',
+        seat,
+        fromTile,
+        toTile,
+        reason: obj.reason as 'tile' | 'rocket' | 'bumpBoost' | 'event' | 'fullHandBonus',
+      };
+    }
+
+    case 'slip': {
+      const seat = asSafeInt(obj.seat, `${field}.seat`, 0, playerCount - 1);
+      const fromTile = asSafeInt(obj.fromTile, `${field}.fromTile`, 0, goalIndex);
+      const toTile = asSafeInt(obj.toTile, `${field}.toTile`, 0, goalIndex);
+      assertValid(
+        typeof obj.reason === 'string' && VALID_SUGOROKU_SLIP_REASONS.has(obj.reason),
+        `${field}.reason`,
+      );
+      return {
+        kind: 'slip',
+        seat,
+        fromTile,
+        toTile,
+        reason: obj.reason as 'tile' | 'banana' | 'event',
+      };
+    }
+
+    case 'swap': {
+      assertValid(Array.isArray(obj.moves) && obj.moves.length >= 1, `${field}.moves`);
+      const moves = obj.moves.map((entry: unknown, idx: number) => {
+        const moveField = `${field}.moves.${idx}`;
+        const m = asObject(entry, moveField);
+        return {
+          seat: asSafeInt(m.seat, `${moveField}.seat`, 0, playerCount - 1),
+          fromTile: asSafeInt(m.fromTile, `${moveField}.fromTile`, 0, goalIndex),
+          toTile: asSafeInt(m.toTile, `${moveField}.toTile`, 0, goalIndex),
+        };
+      });
+      assertValid(
+        typeof obj.reason === 'string' && VALID_SUGOROKU_SWAP_REASONS.has(obj.reason),
+        `${field}.reason`,
+      );
+      return {
+        kind: 'swap',
+        moves,
+        reason: obj.reason as 'item' | 'randomSwap' | 'bigWindRotate',
+      };
+    }
+
+    case 'shieldBlock': {
+      const seat = asSafeInt(obj.seat, `${field}.seat`, 0, playerCount - 1);
+      assertValid(
+        typeof obj.blocked === 'string' && VALID_SUGOROKU_SHIELD_BLOCKED.has(obj.blocked),
+        `${field}.blocked`,
+      );
+      return {
+        kind: 'shieldBlock',
+        seat,
+        blocked: obj.blocked as 'slip' | 'rest' | 'banana' | 'event',
+      };
+    }
+
+    case 'gainItem': {
+      const seat = asSafeInt(obj.seat, `${field}.seat`, 0, playerCount - 1);
+      assertValid(
+        typeof obj.item === 'string' && VALID_SUGOROKU_ITEMS.has(obj.item),
+        `${field}.item`,
+      );
+      return {
+        kind: 'gainItem',
+        seat,
+        item: obj.item as SugorokuItemId,
+      };
+    }
+
+    case 'restSet': {
+      const seat = asSafeInt(obj.seat, `${field}.seat`, 0, playerCount - 1);
+      return { kind: 'restSet', seat };
+    }
+
+    case 'bonusRoll': {
+      const seat = asSafeInt(obj.seat, `${field}.seat`, 0, playerCount - 1);
+      return { kind: 'bonusRoll', seat };
+    }
+
+    default:
+      throw new Error(`Invalid boardgame snapshot field: ${field}.kind`);
+  }
+}
+
+function asSugorokuEvent(
+  value: unknown,
+  playerCount: LudoPlayerCount,
+  goalIndex: number,
+  field: string,
+): SugorokuEvent {
+  const obj = asObject(value, field);
+  const seq = asSafeInt(obj.seq, `${field}.seq`, 0);
+  assertValid(
+    typeof obj.kind === 'string' && VALID_SUGOROKU_EVENT_KINDS.has(obj.kind),
+    `${field}.kind`,
+  );
+  const seat = asSafeInt(obj.seat, `${field}.seat`, 0, playerCount - 1);
+
+  let dice: number[] | undefined;
+  if (Object.hasOwn(obj, 'dice') && obj.dice !== undefined) {
+    assertValid(
+      Array.isArray(obj.dice) && obj.dice.length >= 1 && obj.dice.length <= 2,
+      `${field}.dice`,
+    );
+    dice = obj.dice.map((d: unknown, idx: number) =>
+      asSafeInt(d, `${field}.dice.${idx}`, 1, 6),
+    );
+  }
+
+  let usedItem: SugorokuItemId | undefined;
+  if (Object.hasOwn(obj, 'usedItem') && obj.usedItem !== undefined) {
+    assertValid(
+      typeof obj.usedItem === 'string' && VALID_SUGOROKU_ITEMS.has(obj.usedItem),
+      `${field}.usedItem`,
+    );
+    usedItem = obj.usedItem as SugorokuItemId;
+  }
+
+  let targetSeat: number | undefined;
+  if (Object.hasOwn(obj, 'targetSeat') && obj.targetSeat !== undefined) {
+    targetSeat = asSafeInt(obj.targetSeat, `${field}.targetSeat`, 0, playerCount - 1);
+  }
+
+  let chosenDice: number | undefined;
+  if (Object.hasOwn(obj, 'chosenDice') && obj.chosenDice !== undefined) {
+    chosenDice = asSafeInt(obj.chosenDice, `${field}.chosenDice`, 1, 6);
+  }
+
+  let surpriseEvent: SugorokuSurpriseEventId | undefined;
+  if (Object.hasOwn(obj, 'surpriseEvent') && obj.surpriseEvent !== undefined) {
+    assertValid(
+      typeof obj.surpriseEvent === 'string' &&
+        VALID_SUGOROKU_SURPRISE_EVENTS.has(obj.surpriseEvent),
+      `${field}.surpriseEvent`,
+    );
+    surpriseEvent = obj.surpriseEvent as SugorokuSurpriseEventId;
+  }
+
+  let landedTileKind: SugorokuTileKind | undefined;
+  if (Object.hasOwn(obj, 'landedTileKind') && obj.landedTileKind !== undefined) {
+    assertValid(
+      typeof obj.landedTileKind === 'string' && VALID_SUGOROKU_TILE_KINDS.has(obj.landedTileKind),
+      `${field}.landedTileKind`,
+    );
+    landedTileKind = obj.landedTileKind as SugorokuTileKind;
+  }
+
+  assertValid(Array.isArray(obj.steps), `${field}.steps`);
+  const steps = obj.steps.map((step: unknown, idx: number) =>
+    asSugorokuStepAnimation(step, playerCount, goalIndex, `${field}.steps.${idx}`),
+  );
+
+  let grantsBonusRoll: boolean | undefined;
+  if (Object.hasOwn(obj, 'grantsBonusRoll') && obj.grantsBonusRoll !== undefined) {
+    grantsBonusRoll = asBoolean(obj.grantsBonusRoll, `${field}.grantsBonusRoll`);
+  }
+
+  let speechSeat: number | undefined;
+  if (Object.hasOwn(obj, 'speechSeat') && obj.speechSeat !== undefined) {
+    speechSeat = asSafeInt(obj.speechSeat, `${field}.speechSeat`, 0, playerCount - 1);
+  }
+
+  let speechEvent: SugorokuSpeechEvent | undefined;
+  if (Object.hasOwn(obj, 'speechEvent') && obj.speechEvent !== undefined) {
+    assertValid(
+      typeof obj.speechEvent === 'string' && VALID_SUGOROKU_SPEECH_EVENTS.has(obj.speechEvent),
+      `${field}.speechEvent`,
+    );
+    speechEvent = obj.speechEvent as SugorokuSpeechEvent;
+  }
+
+  let expression: LudoExpression | undefined;
+  if (Object.hasOwn(obj, 'expression') && obj.expression !== undefined) {
+    assertValid(
+      typeof obj.expression === 'string' && VALID_EXPRESSIONS.has(obj.expression),
+      `${field}.expression`,
+    );
+    expression = obj.expression as LudoExpression;
+  }
+
+  return {
+    seq,
+    kind: obj.kind as SugorokuEventKind,
+    seat,
+    ...(dice !== undefined ? { dice } : {}),
+    ...(usedItem !== undefined ? { usedItem } : {}),
+    ...(targetSeat !== undefined ? { targetSeat } : {}),
+    ...(chosenDice !== undefined ? { chosenDice } : {}),
+    ...(surpriseEvent !== undefined ? { surpriseEvent } : {}),
+    ...(landedTileKind !== undefined ? { landedTileKind } : {}),
+    steps,
+    ...(grantsBonusRoll !== undefined ? { grantsBonusRoll } : {}),
+    ...(speechSeat !== undefined ? { speechSeat } : {}),
+    ...(speechEvent !== undefined ? { speechEvent } : {}),
+    ...(expression !== undefined ? { expression } : {}),
+  };
+}
+
+function asSugorokuRankings(
+  value: unknown,
+  seats: readonly SugorokuSeatState[],
+  playerCount: LudoPlayerCount,
+  goalIndex: number,
+  field: string,
+): SugorokuRankingEntry[] {
+  assertValid(Array.isArray(value) && value.length === playerCount, field);
+  const seenSeats = new Set<number>();
+
+  return value.map((entry: unknown, idx: number) => {
+    const itemField = `${field}.${idx}`;
+    const obj = asObject(entry, itemField);
+    const rank = asSafeInt(obj.rank, `${itemField}.rank`, 1, playerCount);
+    assertValid(rank === idx + 1, `${itemField}.rank`);
+    const seat = asSafeInt(obj.seat, `${itemField}.seat`, 0, playerCount - 1);
+    assertValid(!seenSeats.has(seat), `${itemField}.seat`);
+    seenSeats.add(seat);
+
+    const seatState = seats[seat];
+    assertValid(obj.color === seatState.color, `${itemField}.color`);
+    assertValid(obj.isHuman === seatState.isHuman, `${itemField}.isHuman`);
+
+    let profile: LudoCharacterProfile | undefined;
+    if (seatState.isHuman) {
+      assertValid(!Object.hasOwn(obj, 'profile') || obj.profile === undefined, `${itemField}.profile`);
+    } else {
+      profile = asLudoProfile(obj.profile, `${itemField}.profile`);
+    }
+
+    const tileIndex = asSafeInt(obj.tileIndex, `${itemField}.tileIndex`, 0, goalIndex);
+    assertValid(tileIndex === seatState.tileIndex, `${itemField}.tileIndex`);
+    const entryGoalIndex = asSafeInt(obj.goalIndex, `${itemField}.goalIndex`, goalIndex, goalIndex);
+
+    return {
+      rank,
+      seat,
+      color: seatState.color,
+      isHuman: seatState.isHuman,
+      ...(profile !== undefined ? { profile } : {}),
+      tileIndex,
+      goalIndex: entryGoalIndex,
+    };
+  });
+}
+
+function validateSugorokuSnapshot(obj: Record<string, any>): SugorokuMatchSnapshot {
+  assertValid(obj.gameId === 'sugoroku', 'snapshot.gameId');
+
+  assertValid(obj.playerCount === 2 || obj.playerCount === 4, 'snapshot.playerCount');
+  const playerCount: LudoPlayerCount = obj.playerCount;
+
+  assertValid(
+    obj.courseLength === 'short' || obj.courseLength === 'standard',
+    'snapshot.courseLength',
+  );
+  const courseLength: SugorokuCourseLength = obj.courseLength;
+
+  assertValid(
+    obj.finishRule === 'overshoot' || obj.finishRule === 'exact',
+    'snapshot.finishRule',
+  );
+  const finishRule: SugorokuFinishRule = obj.finishRule;
+
+  const goalIndex = sugorokuGoalIndex(courseLength);
+
+  assertValid(
+    typeof obj.phase === 'string' && VALID_SUGOROKU_PHASES.has(obj.phase),
+    'snapshot.phase',
+  );
+  const phase = obj.phase as SugorokuPhase;
+
+  const turnSeat = asSafeInt(obj.turnSeat, 'snapshot.turnSeat', 0, playerCount - 1);
+  const turnNumber = asSafeInt(obj.turnNumber, 'snapshot.turnNumber', 1);
+
+  assertValid(Array.isArray(obj.seats) && obj.seats.length === playerCount, 'snapshot.seats');
+  const seats = obj.seats.map((seat: unknown, idx: number) =>
+    asSugorokuSeat(seat, idx, playerCount, goalIndex, `snapshot.seats.${idx}`),
+  );
+
+  const lastEvent =
+    obj.lastEvent === null
+      ? null
+      : asSugorokuEvent(obj.lastEvent, playerCount, goalIndex, 'snapshot.lastEvent');
+
+  let winnerSeat: number | null;
+  let rankings: SugorokuRankingEntry[] | null;
+  if (phase === 'match_end') {
+    winnerSeat = asSafeInt(obj.winnerSeat, 'snapshot.winnerSeat', 0, playerCount - 1);
+    assertValid(seats[winnerSeat].tileIndex === goalIndex, 'snapshot.winnerSeat');
+    rankings = asSugorokuRankings(obj.rankings, seats, playerCount, goalIndex, 'snapshot.rankings');
+    assertValid(rankings[0].seat === winnerSeat, 'snapshot.rankings.0.seat');
+  } else {
+    assertValid(obj.winnerSeat === null, 'snapshot.winnerSeat');
+    assertValid(obj.rankings === null, 'snapshot.rankings');
+    for (let i = 0; i < seats.length; i += 1) {
+      assertValid(seats[i].tileIndex < goalIndex, `snapshot.seats.${i}.tileIndex`);
+    }
+    winnerSeat = null;
+    rankings = null;
+  }
+
+  const rngState = asSafeInt(obj.rngState, 'snapshot.rngState', 0, 0xffffffff);
+  const eventSeq = asSafeInt(obj.eventSeq, 'snapshot.eventSeq', 0);
+
+  const copy: SugorokuMatchSnapshot = {
+    gameId: 'sugoroku',
+    playerCount,
+    courseLength,
+    finishRule,
+    phase,
+    turnSeat,
+    turnNumber,
+    seats,
+    lastEvent,
+    winnerSeat,
+    rankings,
+    rngState,
+    eventSeq,
+  };
+
+  // Confirm full round-trip restoration succeeds cleanly.
+  SugorokuMatch.fromSnapshot(copy);
+  return copy;
+}
+
+export function validateBoardGameSnapshot(raw: unknown): BoardGameMatchSnapshot {
+  const obj = asObject(raw, 'snapshot');
+  if (obj.gameId === 'ludo') {
+    return validateLudoSnapshot(obj);
+  }
+  if (obj.gameId === 'sugoroku') {
+    return validateSugorokuSnapshot(obj);
+  }
+  throw new Error('Invalid boardgame snapshot field: snapshot.gameId');
+}
+
 function hasPlacedBoardGameClub(world: any): boolean {
   return (
     Array.isArray(world?.decorations) &&
@@ -466,13 +998,15 @@ export function boardGameActiveMatch(world: any): BoardGameActiveMatchRecord | u
   return world?.boardGame?.activeMatch;
 }
 
-export function startBoardGameMatch(world: any, config: LudoMatchConfig): boolean {
+export function startBoardGameMatch(world: any, config: BoardGameMatchConfig): boolean {
   if (!world || typeof world !== 'object') return false;
   if (!hasPlacedBoardGameClub(world)) return false;
   if (boardGameActiveMatch(world)) return false;
   if (!config || typeof config !== 'object' || Array.isArray(config)) return false;
   if (config.playerCount !== 2 && config.playerCount !== 4) return false;
-  if (config.takeoffRule !== 'fiveOrSix' && config.takeoffRule !== 'sixOnly') return false;
+
+  const gameId = config.gameId ?? 'ludo';
+  if (gameId !== 'ludo' && gameId !== 'sugoroku') return false;
 
   const expectedOpponents = config.playerCount - 1;
   if (!Array.isArray(config.opponents) || config.opponents.length !== expectedOpponents) {
@@ -496,9 +1030,42 @@ export function startBoardGameMatch(world: any, config: LudoMatchConfig): boolea
     seed = defaultBoardGameSeed(world);
   }
 
+  if (gameId === 'sugoroku') {
+    const sugoConfig = config as SugorokuMatchConfig;
+    if (sugoConfig.courseLength !== 'short' && sugoConfig.courseLength !== 'standard') {
+      return false;
+    }
+    if (sugoConfig.finishRule !== 'overshoot' && sugoConfig.finishRule !== 'exact') {
+      return false;
+    }
+
+    const match = new SugorokuMatch({
+      gameId: 'sugoroku',
+      playerCount: sugoConfig.playerCount,
+      courseLength: sugoConfig.courseLength,
+      finishRule: sugoConfig.finishRule,
+      opponents,
+      seed,
+    });
+    const snapshot = match.getSnapshot();
+
+    world.boardGame = {
+      activeMatch: {
+        gameId: 'sugoroku',
+        snapshot,
+      },
+    };
+    return true;
+  }
+
+  const ludoConfig = config as LudoMatchConfig;
+  if (ludoConfig.takeoffRule !== 'fiveOrSix' && ludoConfig.takeoffRule !== 'sixOnly') {
+    return false;
+  }
+
   const match = new LudoMatch({
-    playerCount: config.playerCount,
-    takeoffRule: config.takeoffRule,
+    playerCount: ludoConfig.playerCount,
+    takeoffRule: ludoConfig.takeoffRule,
     opponents,
     seed,
   });
@@ -513,42 +1080,63 @@ export function startBoardGameMatch(world: any, config: LudoMatchConfig): boolea
   return true;
 }
 
-export function saveBoardGameMatch(world: any, snapshot: LudoMatchSnapshot): boolean {
+export function saveBoardGameMatch(world: any, snapshot: BoardGameMatchSnapshot): boolean {
   if (!world || typeof world !== 'object') return false;
   const active = boardGameActiveMatch(world);
   if (!active) return false;
 
-  let checked: LudoMatchSnapshot;
+  let checked: BoardGameMatchSnapshot;
   try {
     checked = validateBoardGameSnapshot(snapshot);
   } catch {
     return false;
   }
 
+  if (checked.gameId !== active.gameId || checked.phase === 'match_end') {
+    return false;
+  }
+
+  if (active.gameId === 'ludo') {
+    const ludoChecked = checked as LudoMatchSnapshot;
+    if (
+      ludoChecked.playerCount !== active.snapshot.playerCount ||
+      ludoChecked.takeoffRule !== active.snapshot.takeoffRule
+    ) {
+      return false;
+    }
+    world.boardGame = {
+      activeMatch: {
+        gameId: 'ludo',
+        snapshot: ludoChecked,
+      },
+    };
+    return true;
+  }
+
+  const sugoChecked = checked as SugorokuMatchSnapshot;
   if (
-    checked.gameId !== active.gameId ||
-    checked.playerCount !== active.snapshot.playerCount ||
-    checked.takeoffRule !== active.snapshot.takeoffRule ||
-    checked.phase === 'match_end'
+    sugoChecked.playerCount !== active.snapshot.playerCount ||
+    sugoChecked.courseLength !== active.snapshot.courseLength ||
+    sugoChecked.finishRule !== active.snapshot.finishRule
   ) {
     return false;
   }
 
   world.boardGame = {
     activeMatch: {
-      gameId: checked.gameId,
-      snapshot: checked,
+      gameId: 'sugoroku',
+      snapshot: sugoChecked,
     },
   };
   return true;
 }
 
-export function completeBoardGameMatch(world: any, snapshot: LudoMatchSnapshot): boolean {
+export function completeBoardGameMatch(world: any, snapshot: BoardGameMatchSnapshot): boolean {
   if (!world || typeof world !== 'object') return false;
   const active = boardGameActiveMatch(world);
   if (!active) return false;
 
-  let checked: LudoMatchSnapshot;
+  let checked: BoardGameMatchSnapshot;
   try {
     checked = validateBoardGameSnapshot(snapshot);
   } catch {
@@ -559,11 +1147,28 @@ export function completeBoardGameMatch(world: any, snapshot: LudoMatchSnapshot):
     checked.phase !== 'match_end' ||
     checked.winnerSeat === null ||
     checked.rankings === null ||
-    checked.gameId !== active.gameId ||
-    checked.playerCount !== active.snapshot.playerCount ||
-    checked.takeoffRule !== active.snapshot.takeoffRule
+    checked.gameId !== active.gameId
   ) {
     return false;
+  }
+
+  if (active.gameId === 'ludo') {
+    const ludoChecked = checked as LudoMatchSnapshot;
+    if (
+      ludoChecked.playerCount !== active.snapshot.playerCount ||
+      ludoChecked.takeoffRule !== active.snapshot.takeoffRule
+    ) {
+      return false;
+    }
+  } else {
+    const sugoChecked = checked as SugorokuMatchSnapshot;
+    if (
+      sugoChecked.playerCount !== active.snapshot.playerCount ||
+      sugoChecked.courseLength !== active.snapshot.courseLength ||
+      sugoChecked.finishRule !== active.snapshot.finishRule
+    ) {
+      return false;
+    }
   }
 
   delete world.boardGame;

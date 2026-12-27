@@ -48,7 +48,7 @@ export default function build({body,head,arm,leg}:Figure){
   hand(sleeve,s,skin)
   trouser.box(s*.25,.269,0,.465,.651,.57,indigo)
   boot(trouser,s,0x834237,0x482b26)
-  trouser.box(s*.25,.233,0,.47,.127,.58,0x73392e)
+  trouser.box(s*.25,.233,0,.487,.127,.59,0x73392e)
   for(const y of [.192,.27])trouser.flat(s*.25,y,.294,.18,.032,.035,0x492826,s*.16)
  }
  for(const y of [1.048,1.226,1.54])disc(body,0,y,.37,.037,brass,.036)

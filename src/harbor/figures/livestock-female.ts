@@ -25,9 +25,9 @@ export default function build({body,head,arm,leg}:Figure){
  head.cyl(0,2.46,-.381,.624,.09,fold,.61,0,.44)
  head.box(0,2.19,-.787,.19,.18,.16,dark)
  for(const s of sides)head.box(.155*s,2.002,-.803,.14,.351,.1,0x704334,.94*s)
- head.box(-.061,3.015,.251,.073,.28,.095,copper,.43)
+ head.box(-.061,3.015,.251,.073,.28,.102,copper,.43)
  head.box(.025,3.249,.25,.303,.076,.09,light,-.03)
- head.box(.163,3.136,.25,.068,.155,.086,copper,.24)
+ head.box(.163,3.136,.25,.068,.155,.078,copper,.24)
 
  body.box(0,.854,0,1,.697,.66,leather)
  body.box(0,1.513,0,.99,.367,.651,linen)

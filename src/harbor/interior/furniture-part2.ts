@@ -831,8 +831,8 @@ function btFreeTub(k: Kit) {
   k.water.cyl(cx - 0.88, 0.28, 0, 0.56, 0.66, C.waterBlue)
   k.water.cyl(cx + 0.88, 0.28, 0, 0.56, 0.66, C.waterBlue)
   // Chunky soap foam puffs & playful yellow rubber ducky.
-  for (const [bx, bz, r] of [[-0.70, 0.20, 0.18], [-0.46, 0.28, 0.13], [0.34, -0.22, 0.15]]) {
-    k.cyl(bx, 0.92, bz, r, 0.08, C.white)
+  for (const [bx, by, bz, r] of [[-0.70, 0.92, 0.20, 0.18], [-0.46, 0.945, 0.28, 0.13], [0.34, 0.92, -0.22, 0.15]]) {
+    k.cyl(bx, by, bz, r, 0.08, C.white)
   }
   k.box(-0.08, 0.92, 0.10, 0.22, 0.14, 0.16, C.ochre, 0, 0, 0.25)
   k.box(0.02, 1.04, 0.12, 0.14, 0.12, 0.14, C.ochre, 0, 0, 0.25)
@@ -842,7 +842,7 @@ function btFreeTub(k: Kit) {
   k.cyl(1.66, 0, -0.34, 0.20, 0.10, C.chromeDark)
   k.cyl(1.66, 0.10, -0.34, 0.09, 1.46, C.chromeLight)
   k.box(1.42, 1.42, -0.34, 0.54, 0.12, 0.12, C.chromeLight)
-  k.cyl(1.20, 1.32, -0.34, 0.06, 0.14, C.chrome)
+  k.cyl(1.225, 1.32, -0.34, 0.06, 0.14, C.chrome)
   k.box(1.66, 1.34, -0.18, 0.08, 0.08, 0.24, C.chrome)
   k.cyl(1.66, 1.06, -0.52, 0.06, 0.34, C.chromeDark)
 }
@@ -890,7 +890,7 @@ function btClawfootTub(k: Kit) {
   // Chunky vintage golden brass bath filler & telephone shower cradle on right end.
   k.cyl(1.54, 1.12, -0.20, 0.08, 0.36, C.brass)
   k.cyl(1.54, 1.12, 0.20, 0.08, 0.36, C.brass)
-  cylZ(k, 1.54, 1.42, 0, 0.08, 0.52, C.brassLight)
+  cylZ(k, 1.54, 1.42, 0, 0.104, 0.52, C.brassLight)
   k.box(1.30, 1.38, 0, 0.44, 0.10, 0.10, C.brassLight)
   for (const sz of [-0.22, 0.22]) {
     k.box(1.54, 1.50, sz, 0.18, 0.07, 0.07, C.brass)
@@ -936,7 +936,7 @@ function btGlassShower(k: Kit) {
   cylZ(k, -0.26, 1.49, -1.46, 0.08, 0.10, C.chrome)
   cylZ(k, 0.26, 1.49, -1.46, 0.08, 0.10, C.chrome)
   k.cyl(0, 1.54, -1.58, 0.08, 1.48, C.chromeLight)
-  k.box(0, 2.94, -1.04, 0.14, 0.14, 1.18, C.chromeLight)
+  k.box(0, 2.94, -1.04, 0.184, 0.14, 1.18, C.chromeLight)
   k.box(0, 2.82, -0.50, 0.74, 0.14, 0.74, C.chrome)
   k.box(0, 2.78, -0.50, 0.62, 0.06, 0.62, C.chromeDark)
 
@@ -1047,7 +1047,8 @@ function btSpaJacuzzi(k: Kit) {
     [0.62, 0.60, 0.13], [0.06, -0.18, 0.16], [-0.16, -0.06, 0.12],
   ]
   for (const [bx, bz, br] of bubbles) {
-    k.cyl(bx, 0.96, bz, br, 0.08, C.white)
+    // Small bubbles ride 0.025 higher, so overlapping tops never share a plane.
+    k.cyl(bx, br < 0.15 ? 0.985 : 0.96, bz, br, 0.08, C.white)
   }
 
   // Scented spa candles on left front corner & rolled spa towels on right front corner.
@@ -1088,7 +1089,7 @@ function bnPedestalSink(k: Kit) {
   // Chunky chrome gooseneck faucet & dual cross knobs.
   k.cyl(0, 1.56, -0.58, 0.07, 0.34, C.chromeLight)
   k.box(0, 1.84, -0.42, 0.10, 0.10, 0.38, C.chromeLight)
-  k.cyl(0, 1.74, -0.26, 0.06, 0.14, C.chrome)
+  k.cyl(0, 1.74, -0.26, 0.083, 0.14, C.chrome)
   for (const sx of [-0.28, 0.28]) {
     k.cyl(sx, 1.56, -0.58, 0.07, 0.12, C.chrome)
     k.box(sx, 1.66, -0.58, 0.16, 0.06, 0.06, C.chromeLight)
@@ -1270,7 +1271,7 @@ function bnBrassVintage(k: Kit, lamp: Kit) {
   cylX(k, 0, 1.74, -0.60, 0.065, 0.56, C.brass)
   k.cyl(0, 1.74, -0.60, 0.065, 0.36, C.brassLight)
   k.box(0, 2.02, -0.44, 0.10, 0.10, 0.38, C.brassLight)
-  k.cyl(0, 1.92, -0.28, 0.06, 0.14, C.brass)
+  k.cyl(0, 1.92, -0.28, 0.083, 0.14, C.brass)
 
   // Chunky vertical oval antique brass mirror (y = 1.86..3.12, Z_back = -0.86).
   // The boxes only fill the waist between the two discs, recessed 0.02 from their faces.
@@ -1308,7 +1309,7 @@ function tfClassicWhite(k: Kit) {
   k.cyl(tx, 0.82, 0.18, 0.46, 0.08, C.porcelain)
   k.box(tx, 0.82, -0.10, 0.86, 0.06, 0.44, C.porcelain)
   k.cyl(tx, 0.88, 0.18, 0.42, 0.08, C.white)
-  k.box(tx, 0.88, -0.08, 0.80, 0.06, 0.40, C.white)
+  k.box(tx, 0.88, -0.08, 0.845, 0.06, 0.40, C.white)
   k.box(tx, 0.88, -0.32, 0.46, 0.10, 0.10, C.chrome)
 
   // Thick rear cistern tank (Z_back = -0.86) + chunky chrome flush lever.

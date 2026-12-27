@@ -175,7 +175,7 @@ const noodles: Dish = {
     noodleBundle(-0.075, -0.05, -0.2),
     noodleBundle(0.02, 0.005, 1.2),
     k => {
-      k.cyl(PLATE_X + 0.095, BROTH_Y - 0.03, -0.045, 0.062, 0.078, white, 0.056)
+      k.cyl(PLATE_X + 0.095, BROTH_Y - 0.03, -0.045, 0.062, 0.084, white, 0.056)
       k.cyl(PLATE_X + 0.095, BROTH_Y, -0.045, 0.034, 0.072, orange, 0.03)
     },
     k => {
@@ -193,7 +193,7 @@ const steakStrip = (index: number) => (k: Kit): void => {
   const x = PLATE_X - 0.135 + index * 0.058
   k.box(x, PLATE_Y, 0.035, 0.054, 0.075, 0.17, index === 0 ? 0x5b2a17 : 0x7a3a1e)
   // Grill marks on the crust, and the pink inside that shows once the slice in front has gone.
-  for (const z of [-0.012, 0.075]) k.flat(x, PLATE_Y + 0.05, z, 0.05, 0.046, 0.018, 0x32160d)
+  for (const z of [-0.012, 0.075]) k.flat(x, PLATE_Y + 0.05, z, 0.042, 0.046, 0.018, 0x32160d)
   k.flat(x + 0.02, PLATE_Y + 0.018, 0.035, 0.022, 0.034, 0.14, 0xd8685a)
 }
 

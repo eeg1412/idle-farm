@@ -32,7 +32,7 @@ export default function build({body,head,arm,leg}:Figure){
  for(const [x,y,h,a] of [[-.692,2.41,.49,-.72],[-.591,2.244,.62,-.25]]){
   head.box(x,y,-.47,.137,h,.071,wine,a)
   const t=h/2-.067
-  head.flat(x+t*Math.sin(a),y+h/2-t*Math.cos(a)-.02,-.47,.14,.04,.076,gold,a)
+  head.flat(x+t*Math.sin(a),y+h/2-t*Math.cos(a)-.02,-.47,.147,.04,.081,gold,a)
  }
 
  body.box(0,.854,0,1,1.026,.66,wine)
@@ -62,7 +62,7 @@ export default function build({body,head,arm,leg}:Figure){
   const sleeve=arm(s), x=s*.665
   sleeve.box(x,1.533,0,.316,.34,.45,shade)
   sleeve.box(x,1.661,0,.352,.218,.482,wine,-s*.105)
-  sleeve.flat(x,1.655,0,.358,.05,.486,gold,-s*.105)
+  sleeve.flat(x,1.655,0,.362,.05,.492,gold,-s*.105)
   sleeve.box(x,1.433,0,.332,.123,.473,cream)
   sleeve.box(x,1.313,0,.273,.144,.381,skin)
   sleeve.box(x,1.18,0,.304,.175,.41,glove)

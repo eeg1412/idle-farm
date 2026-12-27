@@ -1,6 +1,6 @@
 import type { ManagerGender, ManagerRoleId } from '../manager-roster.ts';
 
-export type BoardGameId = 'ludo';
+export type BoardGameId = 'ludo' | 'sugoroku';
 
 export type LudoPlayerCount = 2 | 4;
 
@@ -117,7 +117,7 @@ export type LudoMatchConfig = {
 };
 
 export type LudoMatchSnapshot = {
-  gameId: BoardGameId;
+  gameId: 'ludo';
   playerCount: LudoPlayerCount;
   takeoffRule: LudoTakeoffRule;
   phase: LudoPhase;
@@ -133,3 +133,165 @@ export type LudoMatchSnapshot = {
   rngState: number;
   eventSeq: number;
 };
+
+export type SugorokuCourseLength = 'short' | 'standard';
+
+export type SugorokuFinishRule = 'overshoot' | 'exact';
+
+export type SugorokuTileKind =
+  | 'start'
+  | 'goal'
+  | 'normal'
+  | 'boost'
+  | 'slip'
+  | 'bonus'
+  | 'rest'
+  | 'event'
+  | 'item';
+
+export type SugorokuItemId =
+  | 'doubleDice'
+  | 'remoteDice'
+  | 'swapPlace'
+  | 'bananaTrap'
+  | 'rocketDash'
+  | 'luckyShield';
+
+export type SugorokuSurpriseEventId =
+  | 'tailwindAll'
+  | 'bigWindRotate'
+  | 'randomSwap'
+  | 'catchupDash'
+  | 'luckyDouble'
+  | 'leaderSlip'
+  | 'rainbowBridge'
+  | 'gachaParty';
+
+export type SugorokuSpeechEvent =
+  | 'greet'
+  | 'boost'
+  | 'bonusRoll'
+  | 'slip'
+  | 'event'
+  | 'useItem'
+  | 'rest'
+  | 'matchWin';
+
+export type SugorokuTileSpec = {
+  readonly index: number;
+  readonly kind: SugorokuTileKind;
+  readonly amount?: number;
+  readonly x: number;
+  readonly z: number;
+  readonly colorIndex: number; // 0..5
+};
+
+export type SugorokuSeatState = {
+  seat: number;
+  color: LudoColor;
+  colorIndex: LudoColorIndex;
+  isHuman: boolean;
+  profile?: LudoCharacterProfile;
+  tileIndex: number;
+  items: SugorokuItemId[];
+  skipTurns: number;
+  shielded: boolean;
+  doubleDiceReady: boolean;
+  fixedDiceValue: number | null;
+  itemUsedThisTurn: boolean;
+};
+
+export type SugorokuPhase = 'awaiting_roll' | 'match_end';
+
+export type SugorokuStepAnimation =
+  | { readonly kind: 'walk'; readonly seat: number; readonly path: number[]; readonly bounced?: boolean }
+  | {
+      readonly kind: 'boost';
+      readonly seat: number;
+      readonly fromTile: number;
+      readonly toTile: number;
+      readonly reason: 'tile' | 'rocket' | 'bumpBoost' | 'event' | 'fullHandBonus';
+    }
+  | {
+      readonly kind: 'slip';
+      readonly seat: number;
+      readonly fromTile: number;
+      readonly toTile: number;
+      readonly reason: 'tile' | 'banana' | 'event';
+    }
+  | {
+      readonly kind: 'swap';
+      readonly moves: readonly { seat: number; fromTile: number; toTile: number }[];
+      readonly reason: 'item' | 'randomSwap' | 'bigWindRotate';
+    }
+  | {
+      readonly kind: 'shieldBlock';
+      readonly seat: number;
+      readonly blocked: 'slip' | 'rest' | 'banana' | 'event';
+    }
+  | { readonly kind: 'gainItem'; readonly seat: number; readonly item: SugorokuItemId }
+  | { readonly kind: 'restSet'; readonly seat: number }
+  | { readonly kind: 'bonusRoll'; readonly seat: number };
+
+export type SugorokuEventKind =
+  | 'match_start'
+  | 'skip_turn'
+  | 'use_item'
+  | 'roll_and_resolve'
+  | 'match_end';
+
+export type SugorokuEvent = {
+  seq: number;
+  kind: SugorokuEventKind;
+  seat: number;
+  dice?: number[];
+  usedItem?: SugorokuItemId;
+  targetSeat?: number;
+  chosenDice?: number;
+  surpriseEvent?: SugorokuSurpriseEventId;
+  landedTileKind?: SugorokuTileKind;
+  steps: SugorokuStepAnimation[];
+  grantsBonusRoll?: boolean;
+  speechSeat?: number;
+  speechEvent?: SugorokuSpeechEvent;
+  expression?: LudoExpression;
+};
+
+export type SugorokuRankingEntry = {
+  rank: number;
+  seat: number;
+  color: LudoColor;
+  isHuman: boolean;
+  profile?: LudoCharacterProfile;
+  tileIndex: number;
+  goalIndex: number;
+};
+
+export type SugorokuMatchConfig = {
+  gameId: 'sugoroku';
+  playerCount: LudoPlayerCount;
+  courseLength: SugorokuCourseLength;
+  finishRule: SugorokuFinishRule;
+  opponents: LudoCharacterProfile[];
+  seed?: number;
+};
+
+export type SugorokuMatchSnapshot = {
+  gameId: 'sugoroku';
+  playerCount: LudoPlayerCount;
+  courseLength: SugorokuCourseLength;
+  finishRule: SugorokuFinishRule;
+  phase: SugorokuPhase;
+  turnSeat: number;
+  turnNumber: number;
+  seats: SugorokuSeatState[];
+  lastEvent: SugorokuEvent | null;
+  winnerSeat: number | null;
+  rankings: SugorokuRankingEntry[] | null;
+  rngState: number;
+  eventSeq: number;
+};
+
+export type BoardGameMatchConfig = (LudoMatchConfig & { gameId?: 'ludo' }) | SugorokuMatchConfig;
+
+export type BoardGameMatchSnapshot = LudoMatchSnapshot | SugorokuMatchSnapshot;

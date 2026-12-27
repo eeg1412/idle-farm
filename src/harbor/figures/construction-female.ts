@@ -62,7 +62,7 @@ export default function build({ body, head, arm, leg }: Figure) {
   head.flat(-.59, 2.08, .02, .075, .13, .05, gold, .78)
 
   // Black double-breasted work tunic with white shirt collar and brown crossbody strap.
-  body.box(0, .86, 0, .96, 1.0, .64, charcoal)
+  body.box(0, .86, 0, .97, .994, .64, charcoal)
   body.cyl(0, 1.84, 0, .33, .1, charcoalDark)
   body.flat(0, 1.04, .335, .04, .74, .025, charcoalDark)
   for (const y of [1.06, 1.24, 1.42]) {
@@ -70,7 +70,7 @@ export default function build({ body, head, arm, leg }: Figure) {
   }
   // Brown leather crossbody strap with gold buckle.
   body.flat(0, 1.18, .348, .86, .1, .038, leather, .68)
-  body.flat(.14, 1.32, .372, .14, .12, .032, gold, .68)
+  body.flat(.14, 1.32, .368, .14, .12, .032, gold, .68)
   body.flat(.14, 1.32, .388, .08, .07, .018, leather, .68)
   body.box(0, .86, 0, .98, .1, .67, leather)
   body.flat(0, .86, .35, .15, .1, .032, gold)
@@ -111,7 +111,7 @@ export default function build({ body, head, arm, leg }: Figure) {
     // Charcoal work shorts/trousers and sturdy brown leather boots.
     trouser.box(s * .25, .26, 0, .46, .66, .565, charcoalDark)
     boot(trouser, s, leather, sole)
-    trouser.box(s * .25, .23, 0, .475, .12, .585, charcoal)
+    trouser.box(s * .25, .23, 0, .487, .12, .59, charcoal)
     trouser.flat(s * .25, .27, .298, .14, .07, .03, gold)
   }
 

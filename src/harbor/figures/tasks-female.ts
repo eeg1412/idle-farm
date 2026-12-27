@@ -35,7 +35,7 @@ export default function build({body,head,arm,leg}:Figure){
  head.flat(-.646,2.665,.342,.06,.06,.039,navy,.785,0,-.6)
  // The little loop of hair projects above the front of the cap.
  head.flat(.021,2.918,.407,.061,.301,.082,hair,.097)
- head.flat(.118,3.174,.407,.238,.063,.084,light,.16)
+ head.flat(.118,3.174,.407,.238,.063,.092,light,.16)
  head.flat(.238,3.092,.407,.061,.143,.082,hair,.24)
  head.flat(.188,3.074,.407,.105,.049,.074,hair,-.08)
 
@@ -78,8 +78,8 @@ export default function build({body,head,arm,leg}:Figure){
 
   const foot=leg(s), t=s*.25
   foot.box(t,.463,0,.465,.457,.57,skin)
-  foot.box(t,.237,0,.467,.327,.573,stockings)
-  foot.flat(t,.511,0,.473,.029,.58,gold)
+  foot.box(t,.3,0,.475,.264,.58,stockings)
+  foot.flat(t,.511,0,.485,.029,.59,gold)
   boot(foot,s,leather,sole)
   foot.box(t,.253,0,.487,.122,.612,linen)
   foot.flat(t,.24,.313,.087,.12,.037,leather)

@@ -17,7 +17,7 @@ export default function build({body,head,arm,leg}:Figure){
  head.box(.047,2.475,.515,.19,.313,.122,hair,-.68)
  head.box(-.156,2.548,.484,.157,.245,.13,light,-.57)
  for(let i=0;i<4;i++){
-  head.box(-.502-i*.077,2.375-i*.082,-.301,.201,.145,.186,i%2?hair:light,i%2?.65:-.38)
+  head.box(-.502-i*.077,2.375-i*.082,-.301,.201,.145,i%2?.196:.186,i%2?hair:light,i%2?.65:-.38)
  }
  head.box(-.855,1.992,-.308,.125,.223,.145,hair,-.43)
  for(const s of sides)head.box(-.807+s*.077,2.086,-.301,.144,.092,.213,0x853e50,s*.38)
@@ -72,7 +72,7 @@ export default function build({body,head,arm,leg}:Figure){
   l.box(x,.251,0,.418,.601,.522,skin)
   l.box(x,.739,0,.465,.181,.57,coat)
   l.flat(x,.692,0,.474,.09,.582,0x806f82)
-  l.flat(x,.553,0,.443,.07,.542,dark)
+  l.flat(x,.553,0,.466,.07,.542,dark)
   l.flat(x+s*.113,.537,.275,.096,.1,.034,steel)
   l.box(x,.316,0,.438,.119,.544,coat)
   boot(l,s,dark,0x2e252f)

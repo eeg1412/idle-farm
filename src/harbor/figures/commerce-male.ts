@@ -64,7 +64,7 @@ export default function build({ body, head, arm, leg }: Figure) {
 
   // Dark emerald waistcoat front panel with V-neck and cream ruffled cravat.
   body.flat(0, 1.02, .315, .64, .82, .085, vest)
-  body.flat(0, 1.56, .322, .34, .32, .085, cream)
+  body.flat(0, 1.56, .322, .34, .326, .085, cream)
   // Layered cream cravat/jabot at center chest.
   body.flat(0, 1.72, .388, .17, .12, .062, cream)
   body.flat(0, 1.56, .395, .21, .22, .068, cream)
@@ -73,7 +73,7 @@ export default function build({ body, head, arm, leg }: Figure) {
   // Open burgundy coat fronts with gold trim, frog clasps, and shoulder epaulets.
   for (const s of sides) {
     body.flat(s * .14, 1.795, .365, .22, .09, .058, cream, s * .34)
-    body.flat(s * .23, 1.61, .354, .125, .31, .048, vestDark, -s * .28)
+    body.flat(s * .23, 1.61, .35625, .125, .31, .0525, vestDark, -s * .28)
     // Coat front lapel & gold vertical border.
     body.flat(s * .355, 1.04, .346, .16, .86, .062, burgundy)
     body.flat(s * .285, 1.04, .372, .038, .86, .032, gold)

@@ -20,7 +20,7 @@ export default function build({body,head,arm,leg}:Figure){
  head.cyl(-.126,2.596,.501,.114,.28,hair,.179,-.53)
  head.cyl(.048,2.485,.55,.051,.4,glint,.178,-.39)
  head.box(.088,3.087,.01,.081,.218,.094,glint,-.53)
- head.box(.026,3.235,.01,.246,.078,.09,hair,-.17)
+ head.box(.026,3.235,.01,.246,.078,.084,hair,-.17)
 
  // Brass goggles sit above the fringe with the lenses tilted up.
  head.cyl(0,2.79,-.025,.645,.124,leather,.61)
@@ -50,7 +50,7 @@ export default function build({body,head,arm,leg}:Figure){
  for(const s of sides){
   body.box(s*.541,.423,0,.156,.604,.755,coat,s*.145)
   body.flat(s*.528,.477,.379,.161,.077,.03,lining,s*.145)
-  body.flat(s*.269,1.561,.356,.106,.338,.055,leather,s*.29)
+  body.flat(s*.269,1.561,.351,.106,.338,.055,leather,s*.29)
   body.flat(s*.41,1.38,.356,.142,.464,.055,gold,-s*.279)
   body.flat(s*.421,1.39,.374,.116,.467,.033,coat,-s*.279)
   body.box(s*.098,1.737,.381,.204,.133,.1,bow,s*.244)
@@ -66,7 +66,7 @@ export default function build({body,head,arm,leg}:Figure){
  for(const s of sides){
   const a=arm(s), l=leg(s), x=s*.665, foot=s*.25
   a.box(x,1.525,0,.334,.355,.46,coat)
-  a.box(x,1.47,0,.34,.102,.458,leather)
+  a.box(x,1.47,0,.344,.101,.47,leather)
   a.flat(x,1.465,.23,.143,.111,.036,gold)
   a.box(x,1.235,0,.323,.247,.441,coat)
   a.flat(x,1.217,0,.306,.054,.42,gold)
@@ -77,7 +77,7 @@ export default function build({body,head,arm,leg}:Figure){
   l.box(foot,.23,0,.465,.418,.57,apron)
   l.flat(foot,.601,0,.47,.031,.576,0xd59a85)
   boot(l,s,0x916253,0x493439)
-  l.box(foot,.254,0,.478,.105,.621,coat)
+  l.box(foot,.254,0,.487,.105,.621,coat)
   l.flat(foot,.225,.316,.098,.141,.042,leather)
   l.flat(foot,.275,.341,.064,.064,.026,gold,.785)
  }

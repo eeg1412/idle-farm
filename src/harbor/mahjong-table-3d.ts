@@ -3,11 +3,11 @@ import { persistentContext2D } from '../gl-ui/index.ts';
 import type { SharedThreeHost } from './shared-renderer.ts';
 import {
   graphicsProfile,
-  mahjongPulseSlot,
   onGraphicsChange,
   type GraphicsProfile,
 } from '../platform/graphics.ts';
 import { loadTexture } from './asset-texture.ts';
+import { IdlePulse } from './idle-pulse.ts';
 import {
   MAHJONG_ATLAS_COLS,
   MAHJONG_ATLAS_ROWS,
@@ -588,7 +588,10 @@ export class MahjongTable3DScene {
   private lastDiscardWorldPos: T.Vector3 | null = null;
   private dropAnimStart = 0;
   private dropAnimActive = false;
-  private pulseSlot = -1;
+  private readonly idlePulse = new IdlePulse();
+  // Idle glow clock = real time minus every paused span
+  private idlePauseStartMs = -1;
+  private idlePausedTotalMs = 0;
 
   // Scratch vectors to avoid per-frame allocations
   private readonly tmpProj = new T.Vector3();
@@ -1058,8 +1061,20 @@ export class MahjongTable3DScene {
     return this.projectWorldPoint(this.lastDiscardWorldPos);
   }
 
-  update(now: number, active: boolean): boolean {
-    if (this.disposed || !this.visible || !active) return false;
+  /** `idlePaused` freezes only the breathing glows; the discard drop keeps running. */
+  update(now: number, active: boolean, idlePaused = false): boolean {
+    if (this.disposed) return false;
+
+    // Runs before the hidden and inactive early returns so pauses toggled meanwhile are still counted
+    if (idlePaused) {
+      if (this.idlePauseStartMs < 0) this.idlePauseStartMs = now;
+    } else if (this.idlePauseStartMs >= 0) {
+      this.idlePausedTotalMs += now - this.idlePauseStartMs;
+      this.idlePauseStartMs = -1;
+    }
+    const idleNow = (idlePaused ? this.idlePauseStartMs : now) - this.idlePausedTotalMs;
+
+    if (!this.visible || !active) return false;
 
     this.host.syncGraphicsIfNeeded();
     if (this.contextLost || this.host.contextLost || this.renderer.getContext().isContextLost()) {
@@ -1068,15 +1083,15 @@ export class MahjongTable3DScene {
     if (this.viewport.width <= 0 || this.viewport.height <= 0) return false;
 
     const pulseFps = this.graphics.mahjongPulseFps;
-    const pulseSlot = mahjongPulseSlot(now, pulseFps);
     const pulseDue =
+      !idlePaused &&
       (this.lastDiscardGroup !== null || this.activeTurnSide !== null) &&
-      pulseSlot !== this.pulseSlot;
+      this.idlePulse.due(idleNow, pulseFps);
 
     if (!this.needsRender && !this.dropAnimActive && !pulseDue && this.bufferFits()) {
       return false;
     }
-    this.pulseSlot = pulseSlot;
+    this.idlePulse.commit(idleNow, pulseFps);
 
     // 1. Latest discard smooth drop animation (150ms cubic ease-out)
     if (this.dropAnimActive && this.lastDiscardGroup) {
@@ -1092,7 +1107,7 @@ export class MahjongTable3DScene {
 
     // 2. Latest discard tile warm-golden breathing glow pulse (1.6s smooth cycle)
     if (this.lastDiscardGroup !== null) {
-      const pulse = pulseFps > 0 ? 0.5 + 0.5 * Math.sin(now * LAST_DISCARD_PULSE_RAD_MS) : 1;
+      const pulse = pulseFps > 0 ? 0.5 + 0.5 * Math.sin(idleNow * LAST_DISCARD_PULSE_RAD_MS) : 1;
       this.matLastDiscardBase.opacity = 0.52 + 0.40 * pulse;
       this.matLastDiscardOuter.opacity = 0.34 + 0.32 * pulse;
       this.matLastDiscardInner.opacity = 0.58 + 0.34 * pulse;
@@ -1103,7 +1118,7 @@ export class MahjongTable3DScene {
     if (this.activeTurnSide) {
       const bar = this.turnBars.get(this.activeTurnSide);
       if (bar) {
-        const pulse = pulseFps > 0 ? 0.5 + 0.5 * Math.sin(now * 0.0055) : 1;
+        const pulse = pulseFps > 0 ? 0.5 + 0.5 * Math.sin(idleNow * 0.0055) : 1;
         bar.coreMat.opacity = 0.68 + 0.30 * pulse;
         bar.glowMat.opacity = 0.22 + 0.26 * pulse;
       }

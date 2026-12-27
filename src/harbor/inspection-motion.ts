@@ -77,7 +77,7 @@ function makeTool(kind:string){
       break
     case 'F':
       // Offset the shaft to clear the outside of the claw.
-      k.box(.143,-.48,0,.075,.535,.075,brass)
+      k.box(.143,-.48,0,.075,.529,.075,brass)
       for(let i=0;i<12;i++){
         const a=i*Math.PI/6
         k.box(.143+.242*Math.cos(a),-.718+.242*Math.sin(a)-.026,0,.052,.143,.063,teal,a)
@@ -107,7 +107,7 @@ function makeTool(kind:string){
     case 'P':
       // Both shoulders lift together. The opposite grip is 1.392 units away.
       k.box(-.696,-.061,0,1.72,.122,.119,brass)
-      for(let i=-5;i<=5;i++)k.flat(-.696+i*.114,-.068,0,.035,.022,i%5===0?.116:.063,steel)
+      for(let i=-5;i<=5;i++)k.flat(-.696+i*.114,-.068,0,.035,.022,i%5===0?.107:.063,steel)
       break
   }
   const tool=k.build()

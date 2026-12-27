@@ -1036,7 +1036,7 @@ function kaCoffeeBar(k: Kit) {
   k.cyl(-0.34, 1.88, 0.08, 0.11, 0.12, chrome, 0.11)
   k.box(-0.34, 1.90, 0.32, 0.09, 0.08, 0.30, walnutDark)
   k.cyl(-0.34, 1.72, 0.08, 0.085, 0.12, pureWhite, 0.095)
-  k.cyl(-0.60, 1.78, 0.08, 0.045, 0.24, chrome, 0.045)
+  k.cyl(-0.575, 1.78, 0.08, 0.045, 0.24, chrome, 0.045)
 
   // Chunky coffee grinder on right-back.
   k.box(0.48, 1.60, -0.26, 0.40, 0.36, 0.40, iron)
@@ -1342,7 +1342,7 @@ function bbCanopyGrand(k: Kit) {
   }
   k.box(0, 0.60, 2.34, 2.66, 0.14, 0.84, walnut)
   k.box(0, 0.74, 2.34, 2.60, 0.22, 0.80, ivory)
-  for (const bx of [-1.18, 1.18]) {
+  for (const bx of [-1.155, 1.155]) {
     k.cyl(bx, 1.02 - 0.34, 2.34, 0.14, 0.68, champagne, 0.14, 0, Math.PI / 2)
   }
 }

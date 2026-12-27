@@ -32,13 +32,13 @@ export default function build({ body, head, arm, leg }: Figure) {
   head.flat(-.26, 2.78, .31, .08, .21, .05, jade, -.12, -.12, -.38)
 
   // Crisp white blouse under crimson & gold short capelet merchant uniform.
-  body.box(0, 1.24, 0, .96, .66, .64, cream)
+  body.box(0, 1.24, 0, .96, .654, .64, cream)
   body.cyl(0, 1.84, 0, .34, .095, cream)
   body.cyl(0, 1.895, 0, .345, .048, emerald)
   // Short crimson shoulder capelet with gold hem and twin clasp buttons.
   body.box(0, 1.54, -.04, 1.08, .36, .74, crimson)
   body.flat(0, 1.49, -.04, 1.11, .065, .765, gold)
-  body.box(0, 1.43, -.35, 1.02, .24, .12, wine)
+  body.box(0, 1.43, -.344, 1.02, .24, .12, wine)
   for (const s of sides) {
     body.box(s * .29, 1.54, .345, .34, .34, .085, crimson, s * .14)
     body.flat(s * .28, 1.49, .395, .35, .055, .035, gold, s * .14)
@@ -56,7 +56,7 @@ export default function build({ body, head, arm, leg }: Figure) {
   body.box(0, .86, 0, 1.04, .28, .72, crimson)
   body.flat(0, .845, 0, 1.055, .045, .735, gold)
   body.box(.31, .92, .365, .24, .18, .08, leather, .06)
-  body.flat(.31, 1.03, .41, .24, .04, .025, gold, .06)
+  body.flat(.31, 1.03, .41, .255, .04, .025, gold, .06)
 
   for (const s of sides) {
     const sleeve = arm(s), trouser = leg(s), x = s * .665

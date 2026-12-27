@@ -4,11 +4,11 @@ import { persistentContext2D } from '../gl-ui/index.ts';
 import type { SharedThreeHost } from './shared-renderer.ts';
 import {
   graphicsProfile,
-  mahjongPulseSlot,
   onGraphicsChange,
   type GraphicsProfile,
 } from '../platform/graphics.ts';
 import { loadTexture } from './asset-texture.ts';
+import { IdlePulse } from './idle-pulse.ts';
 import {
   LUDO_BOARD_SPAN,
   LUDO_FINISH_STEP,
@@ -407,6 +407,8 @@ type VictoryAnimState = {
   ring1EndMs: number;
   ring2StartMs: number;
   ring2EndMs: number;
+  /** Pulse rate 0 only: the static final frame is applied, so nothing moves until a redraw is forced. */
+  settled: boolean;
 };
 
 type MoveAnimState = {
@@ -1487,7 +1489,7 @@ export class LudoBoard3DScene {
   private visible = false;
   private disposed = false;
   private needsRender = true;
-  private pulseSlot = -1;
+  private readonly idlePulse = new IdlePulse();
   // Idle glow clock = real time minus every paused span
   private idlePauseStartMs = -1;
   private idlePausedTotalMs = 0;
@@ -1554,6 +1556,7 @@ export class LudoBoard3DScene {
     ring1EndMs: 680,
     ring2StartMs: 220,
     ring2EndMs: 940,
+    settled: false,
   };
 
   // Scratch math objects (zero per-frame allocations)
@@ -2193,6 +2196,7 @@ export class LudoBoard3DScene {
     this.victoryAnim.ring1EndMs = Math.round(680 / speed);
     this.victoryAnim.ring2StartMs = Math.round(220 / speed);
     this.victoryAnim.ring2EndMs = Math.round(940 / speed);
+    this.victoryAnim.settled = false;
 
     if (this.victoryRings[0]) {
       this.victoryRings[0].mat.color.setHex(TEAM_PALETTES[winnerColorIndex].glow);
@@ -2294,8 +2298,10 @@ export class LudoBoard3DScene {
       changed = true;
     }
     if (this.victoryAnim.active) {
-      this.stepVictoryAnim(now, pulseFps > 0);
-      changed = true;
+      const moving = pulseFps > 0 || !this.victoryAnim.settled;
+      // A settled pose is only re-applied when the frame is redrawn anyway
+      if (moving || changed || this.needsRender) this.stepVictoryAnim(now, pulseFps > 0);
+      if (moving) changed = true;
     }
 
     if (!this.visible) {
@@ -2303,15 +2309,14 @@ export class LudoBoard3DScene {
     }
 
     // 6. Idle breathing glows, selectable plane hover bob & preview beacon pulse
-    const nextPulseSlot = mahjongPulseSlot(idleNow, pulseFps);
     const hasIdlePulse =
       this.diceIdleActive ||
       this.previewVisible ||
       this.selectableHitTargets.length > 0;
-    const pulseDue = hasIdlePulse && nextPulseSlot !== this.pulseSlot;
+    const pulseDue = hasIdlePulse && this.idlePulse.due(idleNow, pulseFps);
 
     if (pulseDue || changed || this.needsRender) {
-      this.pulseSlot = nextPulseSlot;
+      this.idlePulse.commit(idleNow, pulseFps);
       this.stepIdleVisuals(idleNow, pulseFps > 0);
       if (pulseDue) changed = true;
     }
@@ -2324,7 +2329,7 @@ export class LudoBoard3DScene {
       this.needsRender ||
       animActive ||
       this.openingAnim.active ||
-      this.victoryAnim.active ||
+      (this.victoryAnim.active && !this.victoryAnim.settled) ||
       !this.bufferFits()
     );
   }
@@ -4201,6 +4206,8 @@ export class LudoBoard3DScene {
     if (anim.startTime < 0) anim.startTime = now;
     const elapsed = Math.max(0, now - anim.startTime);
     this.applyVictoryFrame(elapsed, animated);
+    // Pulse rate 0 still plays both rings; the frame at ring2EndMs hides the last one
+    anim.settled = !animated && elapsed >= anim.ring2EndMs;
   }
 
   private stepIdleVisuals(now: number, animated: boolean): void {

@@ -65,7 +65,7 @@ export default function build({body,head,arm,leg}:Figure){
  for(const s of sides){
   const sleeve=arm(s), trouser=leg(s), x=s*.665
   sleeve.box(x,1.52,0,.343,.36,.472,cream)
-  sleeve.box(x,1.445,0,.319,.11,.452,leather)
+  sleeve.box(x,1.445,0,.319,.11,.46,leather)
   sleeve.flat(x,1.443,.236,.121,.111,.035,gold)
   sleeve.flat(x,1.465,.26,.075,.065,.018,dark)
   sleeve.box(x,1.251,0,.33,.203,.45,cream)

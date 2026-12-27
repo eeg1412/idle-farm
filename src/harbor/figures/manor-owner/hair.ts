@@ -26,7 +26,7 @@ function crownBase(head: Kit, main: number, shade: number, underClosedHat: boole
   // Cohesive rounded cylindrical occiput & nape with subtle lower nape shadow rim
   head.cyl(0, 2.10, -0.10, 0.515, 0.58, main, 0.560)
   head.cyl(0, 2.07, -0.095, 0.502, 0.14, shade, 0.514)
-  head.cyl(0, 2.54, -0.06, 0.585, 0.32, main, 0.585)
+  head.cyl(0, 2.54, -0.06, 0.590, 0.32, main, 0.590)
 }
 
 // Chunky, proud LEGO parted crown arches + upper side-crown drape waves modeled after
@@ -129,7 +129,7 @@ function hairF1CreamBraids(head: Kit, underClosedHat: boolean) {
     for (const d of sides) {
       head.box(s * 0.445 + d * 0.068, 1.965, 0.42, 0.135, 0.075, 0.068, bow, d * 0.32)
     }
-    disc(head, s * 0.445, 2.002, 0.456, 0.032, gold, 0.034)
+    disc(head, s * 0.445, 2.002, 0.464, 0.032, gold, 0.034)
 
     // 5 alternating angled weave blocks (inspired by field-male braid craft)
     for (let i = 0; i < 5; i++) {
@@ -140,7 +140,8 @@ function hairF1CreamBraids(head: Kit, underClosedHat: boolean) {
         0.416,
         0.132,
         0.165,
-        0.118,
+        // Overlapping blocks differ in depth on both faces.
+        0.118 + [0, 0.012, -0.012][i % 3],
         i % 3 === 0 ? light : alt > 0 ? main : shade,
         alt * 0.52,
       )
@@ -170,7 +171,7 @@ function hairF2CherrySidepony(head: Kit, underClosedHat: boolean) {
     head.box(-0.14, 3.04, -0.02, 0.36, 0.14, 0.46, light, 0.26, 0.04, 0.22)
     head.box(-0.26, 2.95, -0.18, 0.30, 0.15, 0.34, main, 0.42, -0.18, 0.34)
     head.box(0.08, 3.12, -0.06, 0.14, 0.13, 0.14, main, -0.26)
-    head.box(-0.04, 3.20, -0.05, 0.24, 0.08, 0.12, light, 0.18)
+    head.box(-0.04, 3.20, -0.044, 0.24, 0.08, 0.12, light, 0.18)
     roundedBackLocks(head, main, light, shade, true)
   }
 
@@ -611,7 +612,7 @@ function hairF7LavenderHime(head: Kit, underClosedHat: boolean) {
   if (underClosedHat) {
     head.box(0, 2.525, 0.515, 0.52, 0.185, 0.14, main)
     for (const s of sides) {
-      head.box(s * 0.22, 2.525, 0.512, 0.18, 0.185, 0.135, light, 0, 0, s * 0.22)
+      head.box(s * 0.22, 2.525, 0.512, 0.18, 0.174, 0.135, light, 0, 0, s * 0.22)
     }
   } else {
     head.box(0, 2.585, 0.49, 0.52, 0.355, 0.17, main, 0, -0.22)
@@ -625,13 +626,13 @@ function hairF7LavenderHime(head: Kit, underClosedHat: boolean) {
     // Signature straight jaw-length blunt hime sidelocks
     head.box(s * 0.43, 2.48, 0.39, 0.19, 0.30, 0.19, light, s * 0.30, 0, s * 0.52)
     head.box(s * 0.505, 2.04, 0.26, 0.165, 0.52, 0.21, main, 0, 0, s * 0.44)
-    head.flat(s * 0.51, 2.045, 0.315, 0.155, 0.045, 0.11, shade, 0, 0, s * 0.44)
+    head.flat(s * 0.51, 2.045, 0.320, 0.155, 0.045, 0.11, shade, 0, 0, s * 0.44)
     head.box(s * 0.48, 2.15, -0.14, 0.23, 0.62, 0.40, main, s * 0.07, 0, -s * 0.28)
 
     // Sleek straight waist-length side panels behind torso (z <= -0.40)
     head.box(s * 0.36, 1.54, -0.49, 0.28, 0.90, 0.18, light, s * 0.04)
     head.box(s * 0.35, 0.98, -0.51, 0.28, 0.60, 0.16, main, s * 0.02)
-    head.box(s * 0.33, 0.86, -0.52, 0.24, 0.18, 0.14, shade)
+    head.box(s * 0.33, 0.86, -0.526, 0.24, 0.18, 0.14, shade)
   }
 
   head.box(0, 1.48, -0.50, 0.78, 0.96, 0.18, main)
@@ -709,7 +710,7 @@ function hairF9SapphireHalfup(head: Kit, underClosedHat: boolean) {
     head.box(0, 2.34, -0.52, 0.78, 0.38, 0.20, main, 0, -0.18)
     // Rear half-up gathered knot (omitted under closed hats to keep occiput z >= -0.575)
     head.box(0, 2.32, -0.57, 0.30, 0.12, 0.11, light)
-    head.box(0, 2.33, -0.60, 0.10, 0.11, 0.08, shade)
+    head.box(0, 2.33, -0.60, 0.10, 0.116, 0.08, shade)
   }
 
   if (underClosedHat) {
@@ -749,7 +750,7 @@ function hairF9SapphireHalfup(head: Kit, underClosedHat: boolean) {
 
     // Romantic big-wave rear side cascades (strictly z <= -0.40)
     head.box(s * 0.45, 1.98, -0.17, 0.23, 0.72, 0.38, main, -s * 0.08, 0, -s * 0.24)
-    head.box(s * 0.38, 1.64, -0.51, 0.32, 0.68, 0.21, light, s * 0.22)
+    head.box(s * 0.38, 1.64, -0.516, 0.32, 0.68, 0.21, light, s * 0.22)
     head.box(s * 0.42, 1.28, -0.54, 0.32, 0.44, 0.20, main, -s * 0.40)
     head.box(s * 0.36, 1.00, -0.56, 0.27, 0.34, 0.18, light, s * 0.44)
     head.cyl(s * 0.33, 0.84, -0.57, 0.052, 0.24, shade, 0.115, -s * 0.34)

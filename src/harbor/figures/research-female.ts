@@ -21,7 +21,7 @@ export default function build({body,head,arm,leg}:Figure){
  }
  head.box(-.267,2.576,.44,.234,.367,.192,hair,.53,0,-.42)
  head.box(-.091,2.607,.498,.204,.366,.196,shine,.34)
- head.box(.089,2.527,.519,.174,.412,.158,hair,.24)
+ head.box(.089,2.527,.522,.174,.412,.158,hair,.24)
  head.box(.255,2.627,.454,.189,.338,.188,shine,.49,0,.4)
 
  // 发束由后脑左上绕回发髻底部，在折返处扎蝴蝶结。
@@ -44,7 +44,7 @@ export default function build({body,head,arm,leg}:Figure){
  head.cyl(-.134,3.139,-.057,.796,.117,plum,.564,.19)
  head.box(-.574,2.732,.361,.358,.262,.196,velvet,.24)
  head.flat(-.626,2.494,.398,.111,.321,.084,plum,.32)
- head.flat(-.521,2.538,.413,.095,.267,.091,bow,-.06)
+ head.flat(-.521,2.538,.408,.095,.267,.091,bow,-.06)
  for(const angle of [0,Math.PI/3,-Math.PI/3]){
   const dx=Math.cos(angle), dy=Math.sin(angle), z=.47+angle*.005
   for(const s of sides){
@@ -83,7 +83,7 @@ export default function build({body,head,arm,leg}:Figure){
   body.box(s*.465,.684,.035,.178,.294,.725,plum,s*.184)
   body.flat(s*.482,.708,.404,.178,.035,.025,gold,s*.184)
   const sleeve=arm(s), x=s*.665
-  sleeve.box(x,1.354,0,.32,.526,.45,plum)
+  sleeve.box(x,1.354,0,.32,.52,.45,plum)
   sleeve.box(x,1.706,0,.369,.173,.529,velvet)
   sleeve.flat(x,1.696,0,.374,.036,.537,gold)
   sleeve.box(x,1.277,0,.369,.259,.527,plum)
@@ -94,10 +94,10 @@ export default function build({body,head,arm,leg}:Figure){
   const foot=leg(s), lx=s*.25
   foot.box(lx,.642,0,.465,.278,.57,skin)
   foot.box(lx,.23,0,.467,.425,.578,0x55384f)
-  foot.flat(lx,.616,0,.471,.025,.582,gold)
+  foot.flat(lx,.616,0,.477,.025,.588,gold)
   boot(foot,s,leather,dark)
-  foot.box(lx,.251,0,.471,.106,.59,leather)
-  foot.box(lx,.344,0,.485,.085,.604,ivory)
+  foot.box(lx,.251,0,.477,.106,.59,leather)
+  foot.box(lx,.344,0,.487,.085,.604,ivory)
   disc(foot,lx,.386,.302,.032,gold,.034)
  }
 }

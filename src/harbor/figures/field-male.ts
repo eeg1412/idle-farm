@@ -43,7 +43,7 @@ export default function build({body,head,arm,leg}:Figure){
  // Open olive waistcoat, edged lapels and laced shirt.
  body.box(0,.854,0,.971,.239,.63,trousers)
  body.box(0,1.04,0,1,.84,.66,olive)
- body.box(0,1.118,.315,.365,.762,.073,linen)
+ body.box(0,1.118,.315,.365,.756,.073,linen)
  for(const s of sides){
   body.flat(s*.205,1.408,.367,.136,.457,.054,bronze,-s*.365)
   body.flat(s*.211,1.432,.38,.121,.441,.054,leaf,-s*.365)
@@ -55,10 +55,10 @@ export default function build({body,head,arm,leg}:Figure){
  body.flat(.088,1.036,.398,.158,.105,.024,leather)
 
  // The braid below the shoulder rests on the vest when the head turns.
- body.box(-.409,1.797,.151,.178,.15,.56,0xbc7951,0,.052)
+ body.box(-.409,1.797,.151,.17,.15,.56,0xbc7951,0,.052)
  for(let i=0;i<4;i++){
   const sign=i%2===0?-1:1
-  body.box(-.398+sign*.025,1.767-i*.093,.417,.132,.184,.114,
+  body.box(-.398+sign*.025,1.767-i*.093,.417,.132,.184,sign===1?.114:.126,
    sign===1?0xe59c60:0xf2b575,sign*.54)
  }
  body.box(-.397,1.304,.411,.119,.205,.11,straw,-.23)
@@ -85,7 +85,7 @@ export default function build({body,head,arm,leg}:Figure){
    l.flat(-.528,.787,0,.033,.102,.36,0xa76e49)
   }else{
    l.box(.373,.597,.307,.211,.353,.081,linen,.091)
-   l.flat(.385,.642,.352,.209,.033,.024,olive,.091)
+   l.flat(.385,.642,.352,.225,.033,.024,olive,.091)
   }
  }
 }

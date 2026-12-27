@@ -88,12 +88,12 @@ function buildSeatedLegs(figure: OutfitFigure, shin: LegKit, color: number) {
 // reaches further towards the knee, which stays bare. Trims stand 0.022 proud of the main colour and
 // lie side by side.
 function buildSeatedSkirt(figure: OutfitFigure, look: SeatedSkirt) {
-  figure.body.box(0, 0.607, -0.15, 1.10, 0.383, 0.40, look.main)
+  figure.body.box(0, 0.607, -0.153, 1.10, 0.383, 0.406, look.main)
   figure.body.box(0, 0.612, -0.15, 1.144, 0.05, 0.44, look.hem)
   for (const s of sides) {
     const l = figure.leg(s)
     const trim = s * 0.281
-    l.box(s * 0.27, 0.432, 0.021, 0.56, 0.46, 0.572, look.main)
+    l.box(s * 0.273, 0.432, 0.021, 0.554, 0.46, 0.572, look.main)
     l.box(trim, 0.412, 0.0245, 0.582, 0.045, 0.609, look.hem)
     if (look.band !== undefined) l.flat(trim, 0.457, 0.0245, 0.582, 0.03, 0.609, look.band)
     if (look.line !== undefined) l.flat(trim, 0.507, 0.0245, 0.582, 0.025, 0.609, look.line)
@@ -217,7 +217,7 @@ function outfitF3VineyardCardigan(fig: OutfitFigure, skin: SkinPalette, fit: Fit
   fig.body.box(0, 0.854, 0, 1.0, 1.026, 0.66, wine)
   // Ivory ruffled blouse center + collar & pearl brooch
   fig.body.box(0, 1.02, 0.312, 0.34, 0.84, 0.078, ivory)
-  fig.body.box(0, 1.77, 0, 0.72, 0.11, 0.69, ivory)
+  fig.body.box(0, 1.77, 0, 0.72, 0.117, 0.69, ivory)
   fig.body.box(0, 1.56, 0.37, 0.28, 0.135, 0.088, ivory)
   disc(fig.body, 0, 1.755, 0.415, 0.085, gold, 0.048)
   disc(fig.body, 0, 1.755, 0.442, 0.056, wineDark, 0.028)
@@ -231,7 +231,7 @@ function outfitF3VineyardCardigan(fig: OutfitFigure, skin: SkinPalette, fit: Fit
   }
 
   // Leather belt + gold buckle
-  fig.body.box(0, 1.01, 0, 1.03, 0.125, 0.70, leather)
+  fig.body.box(0, 1.01, 0, 1.03, 0.125, 0.714, leather)
   fig.body.flat(0, 1.005, 0.368, 0.22, 0.138, 0.052, gold)
   fig.body.flat(0, 1.035, 0.396, 0.142, 0.078, 0.024, leather)
 
@@ -279,7 +279,7 @@ function outfitF4ApricotTea(fig: OutfitFigure, skin: SkinPalette, fit: Fit): Leg
 
   // Sage-green satin waist sash + sculpted bow & ribbons
   fig.body.box(0, 1.02, 0, 1.04, 0.135, 0.72, sage)
-  fig.body.box(0, 1.015, 0.38, 0.125, 0.115, 0.06, sageDark)
+  fig.body.box(0, 1.015, 0.384, 0.125, 0.115, 0.06, sageDark)
   for (const s of sides) {
     fig.body.box(s * 0.16, 1.01, 0.375, 0.165, 0.105, 0.055, sage, s * 0.22)
     fig.skirt.flat(s * 0.09, 0.81, 0.39, 0.082, 0.23, 0.036, sage, s * 0.12)
@@ -323,7 +323,7 @@ function outfitF5OrangeOveralls(fig: OutfitFigure, skin: SkinPalette, fit: Fit):
   fig.body.box(0, 0.854, 0, 1.025, 0.31, 0.685, denim)
   fig.body.box(0, 1.14, 0.325, 0.64, 0.44, 0.088, denim)
   fig.body.flat(0, 1.24, 0.382, 0.38, 0.22, 0.032, denimDark)
-  fig.body.flat(0, 1.43, 0.398, 0.38, 0.026, 0.02, brass)
+  fig.body.flat(0, 1.429, 0.398, 0.392, 0.026, 0.02, brass)
   fig.body.box(0, 1.05, 0, 1.04, 0.095, 0.70, denimDark)
 
   for (const s of sides) {
@@ -356,7 +356,7 @@ function outfitM1LeatherVest(fig: OutfitFigure, skin: SkinPalette, fit: Fit): Le
 
   fig.body.box(0, 0.854, 0, 0.98, 0.24, 0.64, jeans)
   fig.body.box(0, 1.04, 0, 1.0, 0.84, 0.66, vest)
-  fig.body.box(0, 1.16, 0.315, 0.36, 0.72, 0.072, linen)
+  fig.body.box(0, 1.16, 0.315, 0.36, 0.727, 0.072, linen)
 
   for (const s of sides) {
     fig.body.flat(s * 0.205, 1.41, 0.365, 0.135, 0.45, 0.052, bronze, -s * 0.36)
@@ -491,7 +491,7 @@ function outfitM4OatmealVest(fig: OutfitFigure, skin: SkinPalette, fit: Fit): Le
   }
 
   // White shirt V-collar + tailored green tie + gold tie bar
-  fig.body.box(0, 1.54, 0.322, 0.32, 0.34, 0.08, shirt)
+  fig.body.box(0, 1.54, 0.322, 0.32, 0.347, 0.08, shirt)
   for (const s of sides) {
     fig.body.box(s * 0.185, 1.755, 0.352, 0.185, 0.13, 0.085, shirt, -s * 0.40)
     fig.body.flat(s * 0.15, 1.56, 0.365, 0.055, 0.30, 0.032, oatmealShade, -s * 0.42)
@@ -575,11 +575,11 @@ function outfitF6StrawberrySweet(fig: OutfitFigure, skin: SkinPalette, fit: Fit)
   // Standard manager torso (cream blouse base) + pink JSK bodice
   fig.body.box(0, 0.854, 0, 1.0, 1.026, 0.66, cream)
   fig.body.box(0, 1.02, 0, 1.015, 0.56, 0.68, pink)
-  fig.body.box(0, 1.79, 0.01, 0.62, 0.09, 0.68, lace)
+  fig.body.box(0, 1.79, 0.01, 0.62, 0.104, 0.694, lace)
 
   // JSK shoulder straps with front lace trim & bodice princess seams
   for (const s of sides) {
-    fig.body.box(s * 0.34, 1.54, 0, 0.165, 0.34, 0.70, pink)
+    fig.body.box(s * 0.34, 1.54, 0, 0.165, 0.347, 0.70, pink)
     fig.body.flat(s * 0.25, 1.598, 0.358, 0.042, 0.262, 0.026, lace)
     fig.body.flat(s * 0.18, 1.12, 0.354, 0.036, 0.40, 0.024, pinkLight)
     // Berry-red neck bow wings & ribbon tails
@@ -608,7 +608,7 @@ function outfitF6StrawberrySweet(fig: OutfitFigure, skin: SkinPalette, fit: Fit)
     fig.skirt.flat(s * 0.576, 0.84, 0, 0.022, 0.030, 0.75, lace)
     // Front strawberry motifs (disc berries + green calyx)
     disc(fig.skirt, s * 0.36, 0.79, 0.412, 0.042, berry, 0.026)
-    fig.skirt.flat(s * 0.36, 0.822, 0.414, 0.056, 0.022, 0.022, leaf)
+    fig.skirt.flat(s * 0.36, 0.822, 0.420, 0.056, 0.022, 0.022, leaf)
     // Shortcake motifs flanked by strawberries
     fig.skirt.flat(s * 0.13, 0.755, 0.410, 0.092, 0.054, 0.024, cake)
     fig.skirt.flat(s * 0.13, 0.796, 0.414, 0.098, 0.024, 0.022, lace)
@@ -656,7 +656,7 @@ function outfitF7MidnightGothic(fig: OutfitFigure, skin: SkinPalette, fit: Fit):
     fig.body.flat(s * 0.215, 1.12, 0.346, 0.036, 0.44, 0.024, white)
     // Royal purple neck bow wings & tails
     fig.body.box(s * 0.145, 1.65, 0.368, 0.175, 0.11, 0.058, purple, s * 0.24)
-    fig.body.flat(s * 0.08, 1.51, 0.364, 0.068, 0.16, 0.034, purpleDark, s * 0.20)
+    fig.body.flat(s * 0.08, 1.51, 0.369, 0.068, 0.16, 0.034, purpleDark, s * 0.20)
   }
   // Silver rose brooch at neckline
   disc(fig.body, 0, 1.705, 0.405, 0.054, silver, 0.036)
@@ -745,7 +745,7 @@ function outfitF8RoseClassic(fig: OutfitFigure, skin: SkinPalette, fit: Fit): Le
     fig.skirt.flat(s * 0.44, 0.82, 0.402, 0.24, 0.16, 0.028, burgundyDark, s * 0.26)
     fig.skirt.flat(0, 0.758, s * 0.402, 1.13, 0.022, 0.022, gold)
     fig.skirt.flat(0, 0.835, s * 0.402, 1.13, 0.022, 0.022, gold)
-    fig.skirt.flat(s * 0.585, 0.77, 0, 0.022, 0.065, 0.74, gold)
+    fig.skirt.flat(s * 0.585, 0.77, 0, 0.022, 0.065, 0.752, gold)
   }
   for (const rx of [-0.38, -0.19, 0, 0.19, 0.38]) {
     disc(fig.skirt, rx, 0.806, 0.412, 0.030, gold, 0.022)
@@ -777,7 +777,7 @@ function outfitF9SkyAlice(fig: OutfitFigure, skin: SkinPalette, fit: Fit): LegCo
 
   fig.body.box(0, 0.854, 0, 1.0, 1.026, 0.66, white)
   fig.body.box(0, 1.01, 0, 1.015, 0.56, 0.68, sky)
-  fig.body.box(0, 1.79, 0.01, 0.64, 0.09, 0.68, white)
+  fig.body.box(0, 1.79, 0.01, 0.64, 0.104, 0.694, white)
 
   // Front white apron bib with sky-blue criss-cross lacing
   fig.body.flat(0, 1.12, 0.352, 0.38, 0.44, 0.024, white)
@@ -787,7 +787,7 @@ function outfitF9SkyAlice(fig: OutfitFigure, skin: SkinPalette, fit: Fit): LegCo
   }
 
   for (const s of sides) {
-    fig.body.box(s * 0.34, 1.54, 0, 0.17, 0.34, 0.70, sky)
+    fig.body.box(s * 0.34, 1.54, 0, 0.17, 0.347, 0.70, sky)
     fig.body.box(s * 0.44, 1.56, 0, 0.08, 0.30, 0.72, white)
     // Navy neck bow & tails
     fig.body.box(s * 0.135, 1.66, 0.368, 0.16, 0.095, 0.056, navy, s * 0.24)
@@ -809,7 +809,7 @@ function outfitF9SkyAlice(fig: OutfitFigure, skin: SkinPalette, fit: Fit): LegCo
   fig.skirt.box(0, 0.68, 0, 1.20, 0.082, 0.825, white)
   fig.skirt.box(0, 0.74, 0, 1.15, 0.26, 0.785, sky)
   fig.skirt.box(0, 0.815, 0.402, 0.80, 0.185, 0.044, lace)
-  fig.skirt.box(0, 0.835, 0.412, 0.72, 0.165, 0.042, white)
+  fig.skirt.box(0, 0.835, 0.412, 0.72, 0.172, 0.042, white)
   for (const s of sides) {
     // Heart-shaped apron pockets (sky-blue outline + staggered white heart fill to prevent Z-fighting)
     disc(fig.skirt, s * 0.21 - 0.028, 0.916, 0.440, 0.042, skyLight, 0.022)
@@ -823,7 +823,7 @@ function outfitF9SkyAlice(fig: OutfitFigure, skin: SkinPalette, fit: Fit): LegCo
     fig.skirt.flat(s * 0.585, 0.762, 0, 0.020, 0.022, 0.75, gold)
     // Tiny teacup motifs along front hem
     fig.skirt.flat(s * 0.17, 0.768, 0.408, 0.056, 0.036, 0.022, white)
-    fig.skirt.flat(s * 0.17, 0.760, 0.410, 0.074, 0.014, 0.020, gold)
+    fig.skirt.flat(s * 0.17, 0.760, 0.415, 0.074, 0.014, 0.020, gold)
   }
   // Golden pocket-watch motifs along the sky-blue border
   for (const wx of [-0.35, 0, 0.35]) {

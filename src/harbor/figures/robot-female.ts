@@ -142,7 +142,7 @@ export default function build({ body, head, arm, leg }: Figure) {
 
  // 前左侧（+X）浅米卡其半身围裙 + 带黄铜扣翻盖口袋。
  body.box(.31, .692, .474, .56, .265, .044, apron, 0, -.22)
- body.flat(.055, .698, .508, .042, .255, .024, apronShade, 0, -.22)
+ body.flat(.066, .698, .508, .042, .255, .024, apronShade, 0, -.22)
  body.box(.648, .692, .16, .042, .255, .40, apron, .22)
  body.box(.32, .725, .518, .24, .13, .042, apronShade, 0, -.22)
  body.flat(.32, .825, .536, .255, .056, .034, apron, 0, -.22)
@@ -167,11 +167,11 @@ export default function build({ body, head, arm, leg }: Figure) {
 
   a.box(s * .665, 1.448, 0, .215, .062, .265, ivory)
   // 肘部深金属轴 + 侧面与正面黄铜环 + 青绿核心。
-  sideDisc(a, s * .665, 1.412, 0, .058, darkMetal, .215, s)
+  sideDisc(a, s * .665, 1.412, 0, .058, darkMetal, .205, s)
   sideDisc(a, s * .782, 1.412, 0, .052, brass, .034, s)
   sideDisc(a, s * .804, 1.412, 0, .031, teal, .034, s)
   disc(a, s * .665, 1.412, .105, .056, darkMetal, .048)
-  disc(a, s * .665, 1.412, .135, .047, brass, .034)
+  disc(a, s * .665, 1.412, .142, .047, brass, .034)
   disc(a, s * .665, 1.412, .158, .028, teal, .03)
 
   // 象牙白陶瓷前臂 + 铆扣/青绿传感点/细暗缝。

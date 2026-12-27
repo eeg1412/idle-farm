@@ -19,7 +19,7 @@
 - 文件所有权互斥，共享文件修改和共享资产生成各由一个所有者完成。记录代理、目标、成果物及所有权状态；转交时先明确结束旧所有权，再由新所有者接手，并交接实际成果物与未完成项。先冻结跨任务接口，再分配可并行任务；后继任务等待前置成果物和接口交接，不并发改写依赖输出。需要改接口、扩大读取或写入范围时，子代理先报告项目经理，由项目经理更新任务卡和相关任务。
 - 子代理只读任务必需资料并完成指定小任务，不自行扩展范围，不覆盖或撤销其他人的改动。按接手、阶段完成、阻塞、交付持续汇报，说明输入、实际文件、接口、剩余项和验证状态；项目经理汇总后向用户定期同步。无人值守期间在已有授权内继续完成可独立推进的工作。
 - 项目经理以实际调用路径和源证据核对交付，记录需求对应的接入点、完成情况及剩余限制；不能仅凭子代理报告、素材存在或测试数量宣布行为正确。用户再次报告失败时，重新打开持久反馈项，旧完成记录或通过的检查不能代替本次问题确认。
-- 渲染、编译、测试、冒烟、预览、`art:check`、语法或运行时检查及同类验证，只在用户于当前任务中提到时执行，且只执行提到的项目。用户未提到时不执行，也不询问用户是否执行，直接交付并注明「未验证」。过去任务的指示不延续到后续任务，创建 skill 也不授权运行其验证脚本。用户要求发布时，发布步骤规定的编译视为已提到。用户提到编译时，由项目经理在所有模块、资料与资源接齐后执行。界面渲染见[界面渲染与视觉审查](#界面渲染与视觉审查)。正常的文件阅读、实现、资源生成与转换属于交付工作。
+- 渲染、编译、测试、冒烟、预览、`art:check`、语法或运行时检查及同类验证，只在用户于当前任务中提到时执行，且只执行提到的项目。用户未提到时不执行，也不询问用户是否执行，直接交付并注明「未验证」。过去任务的指示不延续到后续任务，创建 skill 也不授权运行其验证脚本。唯一例外是[共面扫描铁律](../AGENTS.md)：修改室内家具、三维小人或手持道具的模型后，必须运行对应的共面扫描脚本。用户要求发布时，发布步骤规定的编译视为已提到。用户提到编译时，由项目经理在所有模块、资料与资源接齐后执行。界面渲染见[界面渲染与视觉审查](#界面渲染与视觉审查)。正常的文件阅读、实现、资源生成与转换属于交付工作。
 - 如需授权后的验收，使用 [验收步骤](verification.md) 与扩展式样书中的验收用例。
 
 ## 脚本语言
@@ -143,8 +143,9 @@
 
 - 建造分类与游客交互：娱乐建筑（当前包含麻将馆 `mahjongParlor` 与桌游社 `boardGameClub`）归属建造菜单「娱乐」分类（`entertainmentTab`），位于房屋分类（`houseTab`）之后；游客进出逻辑经 `isEnterableDecoration` 接入（桌游社播放双门内开动画）。
 - 大地图进行中对局快捷入口：仅有一款已摆放娱乐建筑存在未完对局时，大地图右下角直接显示该建筑对应快捷按钮（「麻将」或「桌游」）；存在复数已摆放娱乐建筑同时有未完对局时，合并显示单一「对局」按钮（图标 `entertainment-hub`），点击打开「进行中的对局」选择弹窗进入目标对局。
-- 共用实现：麻将馆与桌游社的同类界面和流程使用同一套实现，规则、牌桌、棋盘和大厅排版由各自文件负责。
+- 共用实现：麻将馆与桌游社的同类界面和流程使用同一套实现，规则、牌桌、棋盘和大厅卡片内容由各自文件负责。
   - `src/view/entertainment-ui.ts`：文字、标签、头像框、滚动区、贴图按钮、弹窗外壳（`createEntertainmentModal`）、确认弹窗（`buildEntertainmentConfirm`）与语音气泡底图（`createBubbleBackground`）。选对手、规则（役种一览）与退出确认弹窗在两座建筑中使用同一样式；确认弹窗默认高 204 逻辑像素，正文放不下时加高，达到屏幕可用高度后缩小正文。
+  - `src/view/entertainment-lobby.ts`：大厅的缩放比例、控件尺寸与字号、顶部横条、选项行和滚动区定位。两座大厅的同类控件从 `computeEntertainmentLobbyLayout` 的 `sizes` 读取尺寸，不在各自文件另写数值；麻将馆与桌游社的顶部横条均由 `buildLobbyHeader` 绘制。
   - `src/view/entertainment-session.ts`：庄园主头像与立绘缓存、对局存档队列、开始与放弃对局的提交流程。
   - `src/view/entertainment-result-stage.ts`：终局结算页。
   - `src/view/canvas-ui.ts` 的 `createEntertainmentPage`：页面打开、关闭、返回、直达链接与图片请求，每座建筑登记一个实例。
@@ -152,11 +153,11 @@
   - 弹窗贴图写入页面提供的贴图池，弹窗重建和离开页面时先清空容器再释放贴图。
 - 新增角色娱乐建筑登记：后续新增任何管理员或角色岗位时，必须同步完成麻将馆与桌游社两套登记：
   1. 在 `src/game/mahjong/characters.ts` 的 `MAHJONG_CHARACTER_PROFILES` 登记 `female` 与 `male` 两项 `MahjongCharacterProfile`，并在全部 12 语种的 `src/locales/<code>/mahjong.ts` 补齐 `lines.<role>.{female,male}.{greet,riichi,call,calledChi,calledPon,calledKan,reactAnkan,reactKita,reactRiichi,win,dealIn,matchWin}`。
-  2. 在 `src/game/boardgame/characters.ts` 的 `LUDO_CHARACTER_PROFILES` 登记 `female` 与 `male` 两项飞行棋隐性选子倾向配置（`aggressive`／`cautious`／`balanced`），并在全部 12 语种的 `src/locales/<code>/boardgame.ts` 补齐该岗位 `female` 与 `male` 的 8 类飞行棋情境台词（`greet`、`rollSix`、`takeoff`、`shortcut`、`bumpAttack`、`bumped`、`arrive`、`matchWin`）。
+  2. 在 `src/game/boardgame/characters.ts` 的 `LUDO_CHARACTER_PROFILES` 登记 `female` 与 `male` 两项桌游隐性倾向配置（`aggressive`／`cautious`／`balanced`，供飞行棋与双六共用），并在全部 12 语种的 `src/locales/<code>/boardgame.ts` 补齐该岗位 `female` 与 `male` 的 8 类飞行棋情境台词（`greet`、`rollSix`、`takeoff`、`shortcut`、`bumpAttack`、`bumped`、`arrive`、`matchWin`）与 8 类双六情境台词（`sugoroku.lines`：`greet`、`boost`、`bonusRoll`、`slip`、`event`、`useItem`、`rest`、`matchWin`）。
   详见[麻将馆牌风、难度与新增角色检查项](npc-personalities.md#麻将馆牌风难度与新增角色检查项)。
 - 存档校验与序列化：`src/platform/world-save.ts` 校验娱乐建筑放置上限（`entertainmentDefinitions[kind].maxCount`），以及两项可选字段：
   - `world.mahjong`：麻将馆欠账与进行中牌局快照；无欠账且无进行中牌局的默认态在序列化中省略。
-  - `world.boardGame`：桌游社状态（内含 `activeMatch?: { gameId: 'ludo', snapshot }`）；无进行中对局的默认态在序列化中省略。
+  - `world.boardGame`：桌游社状态（内含 `activeMatch?: { gameId: 'ludo', snapshot } | { gameId: 'sugoroku', snapshot }`）；无进行中对局的默认态在序列化中省略。
 - 售庄重置：出售庄园时调用 `resetMahjongRun` 作废麻将馆进行中牌局并保留麻将馆欠账，调用 `resetBoardGameRun` 作废桌游社进行中对局；在地图收回或移动娱乐建筑保留其进行中对局。
 
 #### 角色头顶心愿气泡

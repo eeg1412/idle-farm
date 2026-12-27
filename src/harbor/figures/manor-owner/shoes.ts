@@ -16,10 +16,10 @@ function sockColumn(
   if (legCoverage !== 'skirt') return
   leg.box(t, 0.23, 0, 0.476, 0.24, 0.584, color)
   if (ruffleColor !== undefined) {
-    leg.box(t, 0.435, 0, 0.488, 0.068, 0.598, ruffleColor)
+    leg.box(t, 0.435, 0, 0.486, 0.068, 0.598, ruffleColor)
   }
   if (trimColor !== undefined) {
-    leg.flat(t, 0.472, 0, 0.492, 0.036, 0.604, trimColor)
+    leg.flat(t, 0.472, 0, 0.496, 0.036, 0.608, trimColor)
   }
 }
 
@@ -132,7 +132,8 @@ function shoesM1Oxfords(fig: Figure, _skin: SkinPalette, legCoverage: LegCoverag
   for (const s of sides) {
     const l = fig.leg(s)
     const t = s * 0.25
-    sockColumn(l, t, sock, legCoverage)
+    // Sock top overlaps the boot collar, slightly wider than the 0.477 upper.
+    if (legCoverage === 'skirt') l.box(t, 0.266, 0, 0.488, 0.204, 0.598, sock)
     boot(l, s, chestnut, sole)
     l.flat(t, 0.09, 0.32, 0.482, 0.11, 0.19, chestnutDark)
     l.flat(t, 0.22, 0.312, 0.22, 0.032, 0.03, sole)
@@ -141,8 +142,8 @@ function shoesM1Oxfords(fig: Figure, _skin: SkinPalette, legCoverage: LegCoverag
 }
 
 // 7. Tall dark-chocolate leather riding boots (overOutfit: true)
-// Shaft (0.495 × 0.615 at x = s * 0.252) completely envelops manager 0.465 × 0.57 trousers
-// while keeping a clean 0.009 center clearance between left and right boots (zero Z-fighting).
+// Shaft (0.491 × 0.615 at x = s * 0.252) completely envelops manager 0.465 × 0.57 trousers
+// while keeping a clean 0.013 center clearance between left and right shafts, 0.003 between their bands.
 // Seated, the shaft stands above the knee's underside in front only, clear of the bent thigh.
 function shoesM2RidingBoots(fig: Figure, _skin: SkinPalette, _legCoverage: LegCoverage, seated: boolean) {
   const brown = 0x5f3829
@@ -155,14 +156,15 @@ function shoesM2RidingBoots(fig: Figure, _skin: SkinPalette, _legCoverage: LegCo
     const bx = s * 0.252
     boot(l, s, brown, sole)
     if (seated) {
-      l.box(bx, 0.23, 0, 0.495, 0.11, 0.615, brown)
-      l.box(bx, 0.33, 0.1525, 0.495, 0.25, 0.31, brown)
-      l.box(bx, 0.555, 0.1525, 0.498, 0.06, 0.325, brownDark)
+      l.box(bx, 0.23, 0, 0.491, 0.11, 0.615, brown)
+      l.box(bx, 0.33, 0.1525, 0.491, 0.25, 0.31, brown)
+      // Outer side at 0.506, clear of the 0.50 torso it reaches when seated.
+      l.box(s * 0.2535, 0.555, 0.1525, 0.505, 0.06, 0.325, brownDark)
     } else {
-      l.box(bx, 0.23, 0, 0.495, 0.45, 0.615, brown)
-      l.box(bx, 0.635, 0, 0.496, 0.06, 0.620, brownDark)
+      l.box(bx, 0.23, 0, 0.491, 0.45, 0.615, brown)
+      l.box(bx, 0.635, 0, 0.501, 0.06, 0.626, brownDark)
     }
-    l.flat(bx, 0.29, 0, 0.497, 0.056, 0.624, brownDark)
+    l.flat(bx, 0.29, 0, 0.501, 0.056, 0.626, brownDark)
     l.flat(bx + s * 0.254, 0.285, 0.08, 0.03, 0.072, 0.082, buckle)
   }
 }
@@ -197,11 +199,12 @@ function shoesM4CanvasSneakers(fig: Figure, _skin: SkinPalette, legCoverage: Leg
   for (const s of sides) {
     const l = fig.leg(s)
     const t = s * 0.25
-    sockColumn(l, t, white, legCoverage)
+    // Sock top overlaps the sneaker collar, slightly wider than the 0.477 upper.
+    if (legCoverage === 'skirt') l.box(t, 0.235, 0, 0.488, 0.235, 0.598, white)
     l.box(t, 0, bootCenter, 0.484, 0.095, bootDepth, white)
     l.flat(t, 0.048, bootCenter, 0.494, 0.022, bootDepth + 0.012, stripe)
     l.box(t, 0.088, bootCenter, 0.477, 0.175, bootDepth - 0.016, navy)
-    l.box(t, 0.088, 0.32, 0.480, 0.12, 0.22, white)
+    l.box(t, 0.088, 0.32, 0.488, 0.12, 0.22, white)
     l.flat(t, 0.195, 0.295, 0.24, 0.03, 0.03, white)
     l.flat(t, 0.25, 0.295, 0.22, 0.03, 0.03, white)
   }
@@ -217,7 +220,8 @@ function shoesM5Loafers(fig: Figure, _skin: SkinPalette, legCoverage: LegCoverag
   for (const s of sides) {
     const l = fig.leg(s)
     const t = s * 0.25
-    sockColumn(l, t, sock, legCoverage)
+    // Sock top overlaps the loafer collar, slightly wider than the 0.477 upper.
+    if (legCoverage === 'skirt') l.box(t, 0.266, 0, 0.488, 0.204, 0.598, sock)
     boot(l, s, caramel, sole)
     l.flat(t, 0.21, 0.19, 0.484, 0.055, 0.13, saddle)
     l.flat(t, 0.225, 0.264, 0.16, 0.028, 0.025, caramel)

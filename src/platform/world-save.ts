@@ -1078,7 +1078,7 @@ function boardGameRecord(world) {
   const hasActive = Object.hasOwn(source, 'activeMatch') && source.activeMatch !== undefined;
   if (!hasActive) return undefined;
   const am = object(source.activeMatch, 'boardGame.activeMatch');
-  valid(am.gameId === 'ludo', 'boardGame.activeMatch.gameId');
+  valid(am.gameId === 'ludo' || am.gameId === 'sugoroku', 'boardGame.activeMatch.gameId');
   const snapshot = validateBoardGameSnapshot(am.snapshot);
   valid(am.gameId === snapshot.gameId, 'boardGame.activeMatch.gameId');
   return {

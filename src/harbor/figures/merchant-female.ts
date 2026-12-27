@@ -76,7 +76,7 @@ export default function build({body,head,arm,leg}:Figure){
 
   const stocking=leg(s)
   stocking.box(s*.25,.23,0,.465,.69,.57,0x603945)
-  stocking.flat(s*.25,.68,0,.469,.045,.577,gold)
+  stocking.flat(s*.25,.68,0,.477,.045,.582,gold)
   boot(stocking,s,leather,0x44252a)
   stocking.box(s*.25,.258,0,.479,.218,.597,leather)
   stocking.box(s*.25,.433,0,.489,.105,.616,ivory)
@@ -91,7 +91,7 @@ export default function build({body,head,arm,leg}:Figure){
  body.box(.436,1.781,.174,.232,.226,.506,curl,.12,-.27)
  for(let i=0;i<4;i++){
   const s=i%2?1:-1
-  body.box(.43+s*.037,1.685-i*.14,.406,.181,.24,.184,i%2?hair:shine,s*.58)
+  body.box(.43+s*.037,1.685-i*.14,.406,.181,.24,i%2?.184:.196,i%2?hair:shine,s*.58)
  }
  disc(body,.414,1.714,.506,.087,velvet)
  body.box(.436,1.067,.43,.152,.247,.15,hair,-.25)

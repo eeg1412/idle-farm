@@ -92,7 +92,7 @@ function roundStool(k: Kit, x: number, z: number, seatY: number, r: number, legC
   if (ringY > 0) {
     for (let i = 0; i < 8; i++) {
       const a = (i * PI) / 4
-      k.box(x + sin(a) * r * 0.64, ringY, z + cos(a) * r * 0.64, r * 0.56, 0.09, 0.09, charcoal, 0, 0, a)
+      k.box(x + sin(a) * r * 0.64, ringY, z + cos(a) * r * 0.64, r * 0.70, 0.09, 0.09, charcoal, 0, 0, a)
     }
   }
   k.cyl(x, seatY, z, r, 0.16, seatColor)
@@ -871,7 +871,7 @@ function hmPotteryWheel(k: Kit, _lamp: Kit, part: FurniturePart) {
     k.cyl(-0.18 + cos(a) * 0.42, 0, -0.28 + sin(a) * 0.42, 0.09, 1.08, slate)
   }
   // Heavy motor body, teal splash pan & spinning chrome wheelhead (top y=1.35)
-  k.box(-0.18, 0.84, -0.28, 0.88, 0.26, 0.88, steel)
+  k.box(-0.18, 0.84, -0.28, 0.93, 0.26, 0.88, steel)
   k.cyl(-0.18, 1.08, -0.28, 0.54, 0.24, teal, 0.58)
   const wheel = part('wheel', -0.18, 1.27, -0.28, PARKED)
   wheel.cyl(-0.18, 1.27, -0.28, 0.44, 0.08, chrome)
@@ -1120,7 +1120,7 @@ function hgMiniBar(k: Kit, lamp: Kit, part: FurniturePart) {
   }
   // Chunky brass footrail + brackets
   cylX(k, 0, 0.28, 0.37, 0.06, 3.56, brass)
-  for (const bx of [-1.40, 0, 1.40]) k.box(bx, 0.23, 0.32, 0.10, 0.10, 0.14, brass)
+  for (const bx of [-1.40, 0, 1.40]) k.box(bx, 0.205, 0.32, 0.10, 0.10, 0.14, brass)
   // Glowing under-bar warm accent light strip
   lamp.box(0, 1.66, 0.31, 3.44, 0.09, 0.08, 0xffcf73)
   // Thick cream marble countertop (y=1.76..1.90)
