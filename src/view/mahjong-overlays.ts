@@ -4,10 +4,8 @@ import {
   Rectangle,
   Sprite,
   Text,
-  TextStyle,
   Texture,
   type FederatedPointerEvent,
-  type FederatedWheelEvent,
 } from '../gl-ui/index.ts';
 import {
   YAKU_CATALOG,
@@ -32,76 +30,35 @@ import {
   type TileType,
   type YakuCatalogEntry,
 } from '../game/mahjong/index.ts';
-import { localeTypography, t } from '../i18n/index.ts';
-import managerPortraits from '../content/manager-portraits.json' with { type: 'json' };
-import { drawPixelIcon, type DrawnIcon } from './drawn-icons.ts';
+import { t } from '../i18n/index.ts';
 import {
   buildEntertainmentResultStage,
   type EntertainmentResultRankEntry,
 } from './entertainment-result-stage.ts';
+import {
+  ENTERTAINMENT_PALETTE,
+  brightenColor,
+  buildEntertainmentConfirm,
+  characterName,
+  characterTitle,
+  clamp01,
+  coverSprite,
+  createButton,
+  createEntertainmentModal,
+  createPill,
+  createPlayerAvatarFrame,
+  createPortraitFrame,
+  createScrollContainer,
+  darkenColor,
+  drawGoldCornerOrnaments,
+  makeText,
+  type OverlayHandle,
+  type ScrollContainerHandle,
+} from './entertainment-ui.ts';
 import { compact } from './numbers.ts';
 import { MAHJONG_TILE_RATIO, type MahjongTileAtlas } from './mahjong-tiles.ts';
 
-type PortraitMetric = {
-  width: number;
-  height: number;
-  faceX: number;
-  inkLeft: number;
-  inkRight: number;
-};
-
-const PORTRAIT_METRICS = managerPortraits as Record<string, Record<string, PortraitMetric>>;
-
-export const MJ_PALETTE = {
-  bgDark: 0x160f09,
-  panelBg: 0x1f1712,
-  panelBgAlt: 0x291f18,
-  panelCard: 0x2c221b,
-  panelCardHover: 0x382b22,
-  jadeDark: 0x10211a,
-  jadeFelt: 0x134e37,
-  jadeBorder: 0x2b6b50,
-  gold: 0xdba544,
-  goldBright: 0xffe48f,
-  goldMuted: 0x8f6b2f,
-  goldDark: 0x5c4218,
-  ivory: 0xfff7e8,
-  ivorySoft: 0xe2d3b8,
-  muted: 0xa99a82,
-  inkDark: 0x24160a,
-  crimson: 0xc9312b,
-  crimsonDark: 0x7d1c19,
-  emerald: 0x28995d,
-  emeraldDark: 0x165936,
-  amber: 0xd98a26,
-  sapphire: 0x2566ad,
-  teal: 0x1c8570,
-  violet: 0x7544ab,
-  cyan: 0x2187a6,
-  cyanGlow: 0x45e6ff,
-  slate: 0x47505a,
-  slateDark: 0x2e353d,
-  bubbleBg: 0xfff8ea,
-  bubbleBorder: 0x997335,
-  bubbleInk: 0x291c0e,
-  // Warm parchment + solid layered palette (aligned with Harbor main UI)
-  paper: 0xfcf2e2,
-  card: 0xfffdf7,
-  sand: 0xf2e4cc,
-  sandTrack: 0xe8d9be,
-  ink: 0x172f1b,
-  inkMuted: 0x625d4c,
-  warmBorder: 0xc8aa7e,
-  wood: 0x4b2f1d,
-  woodHeader: 0x3d2718,
-  woodDark: 0x3a2416,
-  emeraldBtn: 0x1f824e,
-  emeraldBtnLip: 0x125431,
-  goldBtn: 0xd99b26,
-  softJadeBg: 0xe5f0e7,
-  softGoldBg: 0xf6ead2,
-  softChampBg: 0xfff2cc,
-} as const;
+export const MJ_PALETTE = ENTERTAINMENT_PALETTE;
 
 export const STYLE_COLORS: Record<MahjongStyleId, number> = {
   riichiAttack: 0xc4362d,
@@ -142,13 +99,9 @@ export type MahjongOverlayContext = {
   scoreFlowExpressions: Map<number, MahjongExpression>;
   playerName: () => string;
   artTexture?: (path: string) => Texture | undefined;
+  /** Dialog textures; the page releases them once the overlay is cleared. */
+  textures: Texture[];
   markDirty: () => void;
-};
-
-export type OverlayHandle = {
-  update?(now: number): boolean;
-  skipAnimation?(): boolean;
-  dispose(): void;
 };
 
 type OverlaySfxKind =
@@ -162,10 +115,6 @@ type OverlaySfxKind =
   | 'draw'
   | 'scoreFlow'
   | 'matchEnd';
-
-function clamp01(v: number): number {
-  return v <= 0 ? 0 : v >= 1 ? 1 : v;
-}
 
 function easeOutCubic(t: number): number {
   const u = 1 - clamp01(t);
@@ -202,10 +151,6 @@ function lerpBigInt(from: bigint, to: bigint, t: number): bigint {
   return from + (diff * scaled) / 10000n;
 }
 
-export function mjFontFamily(): string {
-  return localeTypography().fontFamily;
-}
-
 export function formatPoints(value: number): string {
   const sign = value < 0 ? '-' : '';
   const abs = Math.abs(Math.round(value));
@@ -231,14 +176,6 @@ export function formatUmaDelta(delta: number): string {
   if (delta > 0) return `+${fixed}`;
   if (delta < 0) return `-${fixed}`;
   return '0.0';
-}
-
-export function characterName(role: string, gender: string): string {
-  return t(`managers.roles.${role}.${gender}.name`);
-}
-
-export function characterTitle(role: string): string {
-  return t(`managers.roles.${role}.title`);
 }
 
 export function windLabel(wind: number): string {
@@ -307,713 +244,6 @@ export function readYakuExample(entry: YakuCatalogEntry): readonly TileType[] {
     exampleTiles?: readonly TileType[];
   };
   return anyEntry.example ?? anyEntry.exampleTiles ?? [];
-}
-
-export function makeText(
-  content: string,
-  fontSize: number,
-  fill: number,
-  opts?: {
-    bold?: boolean;
-    align?: 'left' | 'center' | 'right';
-    wordWrapWidth?: number;
-    anchorX?: number;
-    anchorY?: number;
-    strokeColor?: number;
-    strokeWidth?: number;
-  },
-): Text {
-  const style = new TextStyle({
-    fontFamily: mjFontFamily(),
-    fontSize,
-    fontWeight: opts?.bold ? '700' : '500',
-    fill,
-    align: opts?.align ?? 'left',
-    wordWrap: opts?.wordWrapWidth !== undefined,
-    wordWrapWidth: opts?.wordWrapWidth ?? 200,
-    breakWords: opts?.wordWrapWidth !== undefined,
-    lineHeight: Math.round(fontSize * 1.32),
-    ...(opts?.strokeColor !== undefined
-      ? { stroke: { color: opts.strokeColor, width: opts.strokeWidth ?? 2 } }
-      : {}),
-  });
-  const node = new Text({ text: content, style, roundPixels: true });
-  node.eventMode = 'none';
-  if (opts?.anchorX !== undefined || opts?.anchorY !== undefined) {
-    node.anchor.set(opts.anchorX ?? 0, opts.anchorY ?? 0);
-  }
-  return node;
-}
-
-export type ButtonTone = 'plain' | 'green' | 'gold' | 'danger' | 'crimson' | 'wood';
-
-export type ButtonOptions = {
-  width: number;
-  height: number;
-  label?: string;
-  icon?: Texture;
-  /** Icon drawn in code, for icons without an image file; used when `icon` is absent. */
-  drawnIcon?: DrawnIcon;
-  iconSize?: number;
-  sealTexture?: Texture;
-  skinTexture?: Texture;
-  tone?: ButtonTone;
-  bgColor?: number;
-  bgHoverColor?: number;
-  lipColor?: number;
-  borderColor?: number;
-  borderWidth?: number;
-  innerBorderColor?: number;
-  innerBorderAlpha?: number;
-  textColor?: number;
-  fontSize?: number;
-  radius?: number;
-  bold?: boolean;
-  disabled?: boolean;
-  highlightTop?: boolean;
-  crystal?: boolean;
-  metallicGold?: boolean;
-  onTap?: () => void;
-  markDirty?: () => void;
-};
-
-type MatteTonePalette = {
-  fill: number;
-  hover: number;
-  lip: number;
-  border: number;
-  text: number;
-  innerStroke: boolean;
-};
-
-const BUTTON_TONE_PALETTES: Record<ButtonTone, MatteTonePalette> = {
-  plain: {
-    fill: 0xfaefd9,
-    hover: 0xfff5e3,
-    lip: 0xe2c9a6,
-    border: 0xc8aa7e,
-    text: 0x172f1b,
-    innerStroke: true,
-  },
-  gold: {
-    fill: 0xffd56c,
-    hover: 0xffe08a,
-    lip: 0xb77919,
-    border: 0xd69a24,
-    text: 0x172f1b,
-    innerStroke: true,
-  },
-  green: {
-    fill: 0x297b34,
-    hover: 0x318c3d,
-    lip: 0x205e28,
-    border: 0x226328,
-    text: 0xfffdf7,
-    innerStroke: false,
-  },
-  danger: {
-    fill: 0xf5ddce,
-    hover: 0xfbe7da,
-    lip: 0xd8b19a,
-    border: 0xc88e72,
-    text: 0xa03221,
-    innerStroke: true,
-  },
-  crimson: {
-    fill: 0xc43129,
-    hover: 0xd63b32,
-    lip: 0x871d18,
-    border: 0x99231d,
-    text: 0xfffdf7,
-    innerStroke: false,
-  },
-  wood: {
-    fill: 0x5c3e28,
-    hover: 0x6e4b31,
-    lip: 0x3a2416,
-    border: 0x4b2f1d,
-    text: 0xfffdf7,
-    innerStroke: false,
-  },
-};
-
-const DISABLED_TONE: MatteTonePalette = {
-  fill: 0xede5d7,
-  hover: 0xede5d7,
-  lip: 0xd6cbb8,
-  border: 0xc8beac,
-  text: 0x8c8475,
-  innerStroke: false,
-};
-
-export function drawGoldCornerOrnaments(
-  gfx: Graphics,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  arm = 9,
-  color: number = MJ_PALETTE.goldBright,
-  alpha = 0.82,
-): void {
-  const inset = 5;
-  const x0 = x + inset;
-  const y0 = y + inset;
-  const x1 = x + w - inset;
-  const y1 = y + h - inset;
-  const a = Math.min(arm, Math.floor(Math.min(w, h) * 0.22));
-  if (a < 3) return;
-  gfx
-    .moveTo(x0, y0 + a).lineTo(x0, y0).lineTo(x0 + a, y0)
-    .moveTo(x1 - a, y0).lineTo(x1, y0).lineTo(x1, y0 + a)
-    .moveTo(x0, y1 - a).lineTo(x0, y1).lineTo(x0 + a, y1)
-    .moveTo(x1 - a, y1).lineTo(x1, y1).lineTo(x1, y1 - a)
-    .stroke({ color, width: 1.4, alpha });
-}
-
-export function createButton(opts: ButtonOptions): Container {
-  const root = new Container();
-  const radius = opts.radius ?? 11;
-  const disabled = Boolean(opts.disabled);
-  const hasSkin = Boolean(opts.skinTexture && !opts.skinTexture.destroyed);
-  const isCrystal = Boolean(opts.crystal && !hasSkin);
-  const isMetallicGold = Boolean(opts.metallicGold && !hasSkin && !isCrystal);
-  const hasSeal = Boolean(opts.sealTexture && !opts.sealTexture.destroyed && !hasSkin && !isCrystal);
-
-  const preset = opts.tone ? BUTTON_TONE_PALETTES[opts.tone] : undefined;
-  const baseFill = preset
-    ? preset.fill
-    : (opts.bgColor ?? (isMetallicGold ? 0xc48b2c : BUTTON_TONE_PALETTES.plain.fill));
-  const baseHover = preset
-    ? preset.hover
-    : (opts.bgHoverColor ?? brightenColor(baseFill, 0.10));
-  const baseLip =
-    opts.lipColor !== undefined
-      ? opts.lipColor
-      : preset
-        ? preset.lip
-        : isMetallicGold
-          ? 0x6e4a14
-          : darkenColor(baseFill, 0.28);
-  const baseBorder =
-    opts.borderColor !== undefined
-      ? opts.borderColor
-      : preset
-        ? preset.border
-        : isMetallicGold
-          ? 0xf2cb6c
-          : darkenColor(baseFill, 0.20);
-  const strokeWidth = opts.borderWidth ?? 1.5;
-  const textColor =
-    disabled && !hasSkin
-      ? isCrystal
-        ? 0x9b8e7b
-        : DISABLED_TONE.text
-      : opts.textColor !== undefined
-        ? opts.textColor
-        : preset
-          ? preset.text
-          : isMetallicGold
-            ? MJ_PALETTE.inkDark
-            : opts.bgColor !== undefined
-              ? MJ_PALETTE.ivory
-              : BUTTON_TONE_PALETTES.plain.text;
-  const hasInnerStroke =
-    !disabled &&
-    !isCrystal &&
-    (opts.innerBorderColor !== undefined || (preset ? preset.innerStroke : opts.bgColor === undefined && !isMetallicGold));
-  const innerStrokeColor = opts.innerBorderColor ?? 0xfff5db;
-  const innerStrokeAlpha = opts.innerBorderAlpha ?? 0.85;
-
-  const lipOffset = opts.height < 22 ? 1.5 : 2.5;
-  const bodyH = hasSkin || isCrystal ? opts.height : Math.max(8, opts.height - lipOffset);
-
-  let bg: Graphics | null = null;
-  let skinSpr: Sprite | null = null;
-  let sealSpr: Sprite | null = null;
-  let borderGfx: Graphics | null = null;
-  if (hasSkin && opts.skinTexture) {
-    skinSpr = new Sprite({ texture: opts.skinTexture, roundPixels: true });
-    skinSpr.width = opts.width;
-    skinSpr.height = opts.height;
-    skinSpr.eventMode = 'none';
-    root.addChild(skinSpr);
-  } else {
-    bg = new Graphics();
-    root.addChild(bg);
-    if (hasSeal && opts.sealTexture) {
-      sealSpr = new Sprite({ texture: opts.sealTexture, roundPixels: true });
-      sealSpr.width = Math.max(4, opts.width - 2);
-      sealSpr.height = Math.max(4, Math.min(bodyH - 2, opts.height - 4));
-      sealSpr.x = Math.round((opts.width - sealSpr.width) * 0.5);
-      sealSpr.eventMode = 'none';
-      root.addChild(sealSpr);
-      borderGfx = new Graphics();
-      borderGfx.eventMode = 'none';
-      root.addChild(borderGfx);
-    }
-  }
-
-  let hovered = false;
-  let pressed = false;
-
-  const content = new Container();
-  content.eventMode = 'none';
-  if (hasSkin && disabled) {
-    content.alpha = 0.65;
-  }
-  root.addChild(content);
-
-  const drawBg = () => {
-    if (skinSpr) {
-      const pressY = pressed && !disabled ? 2 : 0;
-      skinSpr.y = pressY;
-      skinSpr.alpha = disabled ? 0.50 : 1;
-      skinSpr.tint = disabled
-        ? 0xa6a098
-        : pressed
-          ? 0xe8e0d5
-          : hovered
-            ? 0xffffff
-            : 0xfaf7f2;
-      content.y = pressY;
-      return;
-    }
-    if (!bg) return;
-    bg.clear();
-    if (borderGfx) borderGfx.clear();
-    if (isCrystal) {
-      const fill = disabled
-        ? 0x352c24
-        : pressed
-          ? darkenColor(baseFill, 0.08)
-          : hovered
-            ? baseHover
-            : baseFill;
-      const strokeCol = disabled ? 0x5c4c3a : baseBorder;
-      const pressY = pressed && !disabled ? 1 : 0;
-
-      // Dark translucent drop shadow
-      bg.roundRect(0, 2, opts.width, Math.max(8, opts.height - 1), radius)
-        .fill({ color: 0x050302, alpha: 0.36 });
-      // Crystal body with thin gold line border
-      bg.roundRect(0, pressY, opts.width, Math.max(8, opts.height - 1), radius)
-        .fill({ color: fill, alpha: disabled ? 0.82 : 0.96 })
-        .stroke({ color: strokeCol, width: strokeWidth, alpha: disabled ? 0.72 : 0.96 });
-      // Top translucent white crystal reflection band
-      if (!disabled && opts.width > 8 && opts.height > 10) {
-        const glossH = Math.max(4, Math.round(opts.height * 0.42));
-        bg.roundRect(2, pressY + 2, opts.width - 4, glossH, Math.max(2, radius - 2))
-          .fill({ color: 0xffffff, alpha: opts.highlightTop ? 0.22 : 0.14 });
-      }
-      content.y = pressY;
-      return;
-    }
-    const fill = disabled
-      ? DISABLED_TONE.fill
-      : pressed
-        ? darkenColor(baseFill, 0.07)
-        : hovered
-          ? baseHover
-          : baseFill;
-    const lipCol = disabled ? DISABLED_TONE.lip : baseLip;
-    const strokeCol = disabled ? DISABLED_TONE.border : baseBorder;
-    const pressY = pressed && !disabled ? lipOffset : 0;
-
-    // 1. Solid matte 3D bottom lip
-    bg.roundRect(0, lipOffset, opts.width, Math.max(8, opts.height - lipOffset), radius)
-      .fill({ color: lipCol, alpha: 1 });
-
-    // 2. Solid matte main button face
-    if (isMetallicGold && !disabled) {
-      // Brushed warm-gold layered solid metallic finish (no translucent white glass strip)
-      const lowerBronze = darkenColor(fill, 0.08);
-      const upperWarmGold = brightenColor(fill, 0.22);
-      const splitH = Math.max(6, Math.round(bodyH * 0.54));
-      bg.roundRect(0, pressY, opts.width, bodyH, radius)
-        .fill({ color: lowerBronze, alpha: 1 });
-      bg.roundRect(1, pressY + 1, Math.max(2, opts.width - 2), splitH, Math.max(2, radius - 1))
-        .fill({ color: upperWarmGold, alpha: 1 });
-      // Subtle top brushed-gold edge highlight hairline
-      const lineInset = Math.min(radius, Math.floor(opts.width * 0.25));
-      if (opts.width - lineInset * 2 > 4) {
-        bg.moveTo(lineInset, pressY + 1.5)
-          .lineTo(opts.width - lineInset, pressY + 1.5)
-          .stroke({ color: 0xffe69c, width: 1.1, alpha: 0.62 });
-      }
-    } else {
-      bg.roundRect(0, pressY, opts.width, bodyH, radius)
-        .fill({ color: fill, alpha: 1 });
-    }
-
-    // 3. Optional centered filigree seal texture overlay above matte face
-    if (sealSpr) {
-      sealSpr.y = pressY + Math.round((bodyH - sealSpr.height) * 0.5);
-      sealSpr.alpha = disabled ? 0.16 : hovered ? 0.42 : 0.38;
-    }
-
-    // 4. Crisp outer stroke + optional subtle inner slot stroke (drawn above sealSpr when present)
-    const strokeTarget = borderGfx ?? bg;
-    strokeTarget
-      .roundRect(0, pressY, opts.width, bodyH, radius)
-      .stroke({ color: strokeCol, width: strokeWidth });
-    if (hasInnerStroke && opts.width > 6 && bodyH > 6) {
-      strokeTarget
-        .roundRect(
-          1.5,
-          pressY + 1,
-          Math.max(2, opts.width - 3),
-          Math.max(2, bodyH - 2),
-          Math.max(2, radius - 1),
-        )
-        .stroke({ color: innerStrokeColor, width: 1, alpha: innerStrokeAlpha });
-    }
-
-    content.y = pressY;
-  };
-  drawBg();
-
-  let totalW = 0;
-  const gap = 5;
-  let iconSprite: Sprite | null = null;
-  let labelText: Text | null = null;
-
-  if (opts.icon && !opts.icon.destroyed) {
-    const iconSize = opts.iconSize ?? Math.min(20, Math.round(bodyH * 0.62));
-    iconSprite = new Sprite({ texture: opts.icon, roundPixels: true });
-    iconSprite.width = iconSize;
-    iconSprite.height = iconSize;
-    iconSprite.eventMode = 'none';
-    content.addChild(iconSprite);
-    totalW += iconSize;
-  }
-  const drawnIconSize = opts.drawnIcon && !iconSprite
-    ? (opts.iconSize ?? Math.min(20, Math.round(bodyH * 0.62)))
-    : 0;
-  totalW += drawnIconSize;
-
-  if (opts.label) {
-    const fontSize = opts.fontSize ?? 14;
-    labelText = makeText(opts.label, fontSize, textColor, {
-      bold: opts.bold ?? true,
-    });
-    const maxTextW = Math.max(20, opts.width - 14 - (iconSprite ? iconSprite.width + gap : drawnIconSize ? drawnIconSize + gap : 0));
-    if (labelText.width > maxTextW) {
-      const scale = maxTextW / labelText.width;
-      labelText.scale.set(scale);
-    }
-    content.addChild(labelText);
-    if (iconSprite || drawnIconSize) totalW += gap;
-    totalW += labelText.width;
-  }
-
-  let curX = Math.round((opts.width - totalW) * 0.5);
-  if (iconSprite) {
-    iconSprite.position.set(curX, Math.round((bodyH - iconSprite.height) * 0.5));
-    curX += iconSprite.width + gap;
-  } else if (drawnIconSize) {
-    drawPixelIcon(content, opts.drawnIcon, curX, (bodyH - drawnIconSize) * 0.5, drawnIconSize, drawnIconSize);
-    curX += drawnIconSize + gap;
-  }
-  if (labelText) {
-    labelText.position.set(curX, Math.round((bodyH - labelText.height) * 0.5));
-  }
-
-  if (!disabled) {
-    root.eventMode = 'static';
-    root.cursor = 'pointer';
-    root.hitArea = new Rectangle(0, 0, opts.width, opts.height);
-    root.on('pointerover', () => {
-      hovered = true;
-      drawBg();
-      opts.markDirty?.();
-    });
-    root.on('pointerout', () => {
-      hovered = false;
-      pressed = false;
-      drawBg();
-      opts.markDirty?.();
-    });
-    root.on('pointerdown', () => {
-      pressed = true;
-      drawBg();
-      opts.markDirty?.();
-    });
-    root.on('pointerup', () => {
-      pressed = false;
-      drawBg();
-      opts.markDirty?.();
-    });
-    root.on('pointertap', (ev: FederatedPointerEvent) => {
-      ev.stopPropagation();
-      opts.onTap?.();
-    });
-  } else {
-    root.eventMode = 'none';
-  }
-
-  return root;
-}
-
-export function createPill(
-  label: string,
-  bgColor: number,
-  textColor: number,
-  opts?: {
-    borderColor?: number;
-    fontSize?: number;
-    padX?: number;
-    height?: number;
-    bold?: boolean;
-    maxWidth?: number;
-  },
-): { container: Container; width: number; height: number } {
-  const fontSize = opts?.fontSize ?? 11;
-  const padX = opts?.padX ?? 8;
-  const height = opts?.height ?? Math.round(fontSize + 9);
-  const textNode = makeText(label, fontSize, textColor, { bold: opts?.bold ?? true });
-  if (opts?.maxWidth !== undefined) {
-    const innerMax = Math.max(16, opts.maxWidth - padX * 2);
-    if (textNode.width > innerMax) {
-      textNode.scale.set(innerMax / textNode.width);
-    }
-  }
-  const width = Math.ceil(textNode.width + padX * 2);
-  const container = new Container();
-  container.eventMode = 'none';
-  const bg = new Graphics();
-  bg.roundRect(0, 0, width, height, Math.round(height * 0.48))
-    .fill({ color: bgColor, alpha: 0.92 });
-  if (opts?.borderColor !== undefined) {
-    bg.stroke({ color: opts.borderColor, width: 1.2, alpha: 0.95 });
-  }
-  container.addChild(bg);
-  textNode.position.set(Math.round((width - textNode.width) * 0.5), Math.round((height - textNode.height) * 0.5));
-  container.addChild(textNode);
-  return { container, width, height };
-}
-
-export function brightenColor(hex: number, amount: number): number {
-  const r = Math.min(255, Math.round(((hex >> 16) & 0xff) + (255 - ((hex >> 16) & 0xff)) * amount));
-  const g = Math.min(255, Math.round(((hex >> 8) & 0xff) + (255 - ((hex >> 8) & 0xff)) * amount));
-  const b = Math.min(255, Math.round((hex & 0xff) + (255 - (hex & 0xff)) * amount));
-  return (r << 16) | (g << 8) | b;
-}
-
-export function darkenColor(hex: number, amount: number): number {
-  const k = Math.max(0, 1 - amount);
-  const r = Math.round(((hex >> 16) & 0xff) * k);
-  const g = Math.round(((hex >> 8) & 0xff) * k);
-  const b = Math.round((hex & 0xff) * k);
-  return (r << 16) | (g << 8) | b;
-}
-
-export type PortraitFrameOptions = {
-  size: number;
-  role: string;
-  gender: string;
-  expression: MahjongExpression;
-  portraitTexture: (role: string, gender: string, expression: string) => Texture | undefined;
-  shape?: 'circle' | 'rounded';
-  borderColor?: number;
-  borderWidth?: number;
-  bgColor?: number;
-};
-
-export function createPortraitFrame(opts: PortraitFrameOptions): Container {
-  const { size, role, gender, expression } = opts;
-  const shape = opts.shape ?? 'rounded';
-  const radius = Math.round(size * 0.22);
-  const root = new Container();
-  root.eventMode = 'none';
-
-  const bg = new Graphics();
-  if (shape === 'circle') {
-    bg.circle(size * 0.5, size * 0.5, size * 0.5).fill({ color: opts.bgColor ?? 0x2b221a, alpha: 0.95 });
-  } else {
-    bg.roundRect(0, 0, size, size, radius).fill({ color: opts.bgColor ?? 0x2b221a, alpha: 0.95 });
-  }
-  root.addChild(bg);
-
-  const mask = new Graphics();
-  if (shape === 'circle') {
-    mask.circle(size * 0.5, size * 0.5, Math.max(2, size * 0.5 - 1)).fill({ color: 0xffffff });
-  } else {
-    mask.roundRect(1, 1, Math.max(2, size - 2), Math.max(2, size - 2), Math.max(2, radius - 1)).fill({ color: 0xffffff });
-  }
-  root.addChild(mask);
-
-  const clipped = new Container();
-  clipped.eventMode = 'none';
-  clipped.mask = mask;
-  root.addChild(clipped);
-
-  const tex = opts.portraitTexture(role, gender, expression) ?? opts.portraitTexture(role, gender, 'smile');
-  if (tex && !tex.destroyed) {
-    const metric = PORTRAIT_METRICS[role]?.[gender];
-    const sprite = new Sprite({ texture: tex, roundPixels: true });
-    sprite.eventMode = 'none';
-    const srcW = metric?.width ?? tex.width ?? 480;
-    const srcH = metric?.height ?? tex.height ?? 289;
-    const faceX = metric?.faceX ?? srcW * 0.5;
-    const isMaleRobot = role === 'robot' && gender === 'male';
-    const scale = (size * (isMaleRobot ? 1.88 : 1.56)) / Math.max(1, srcH);
-    sprite.width = srcW * scale;
-    sprite.height = srcH * scale;
-    sprite.x = Math.round(size * 0.5 - faceX * scale);
-    sprite.y = Math.round(isMaleRobot ? -size * 0.04 : -size * 0.02);
-    clipped.addChild(sprite);
-  }
-
-  const border = new Graphics();
-  const bw = opts.borderWidth ?? 2;
-  if (shape === 'circle') {
-    border.circle(size * 0.5, size * 0.5, size * 0.5 - bw * 0.5)
-      .stroke({ color: opts.borderColor ?? MJ_PALETTE.gold, width: bw });
-  } else {
-    border.roundRect(bw * 0.5, bw * 0.5, size - bw, size - bw, radius)
-      .stroke({ color: opts.borderColor ?? MJ_PALETTE.gold, width: bw });
-  }
-  root.addChild(border);
-
-  return root;
-}
-
-export function createHalfBodyPortrait(opts: {
-  width: number;
-  height: number;
-  role: string;
-  gender: string;
-  expression: MahjongExpression;
-  portraitTexture: (role: string, gender: string, expression: string) => Texture | undefined;
-  topRadius?: number;
-}): Container {
-  const { width, height, role, gender, expression } = opts;
-  const r = opts.topRadius ?? 12;
-  const root = new Container();
-  root.eventMode = 'none';
-
-  const mask = new Graphics();
-  // Rounded top corners, flat bottom edge flush with the pastel band bottom
-  mask
-    .moveTo(0, r)
-    .quadraticCurveTo(0, 0, r, 0)
-    .lineTo(width - r, 0)
-    .quadraticCurveTo(width, 0, width, r)
-    .lineTo(width, height)
-    .lineTo(0, height)
-    .closePath()
-    .fill({ color: 0xffffff });
-  root.addChild(mask);
-
-  const clipped = new Container();
-  clipped.eventMode = 'none';
-  clipped.mask = mask;
-  root.addChild(clipped);
-
-  const tex = opts.portraitTexture(role, gender, expression) ?? opts.portraitTexture(role, gender, 'smile');
-  if (tex && !tex.destroyed) {
-    const metric = PORTRAIT_METRICS[role]?.[gender];
-    const sprite = new Sprite({ texture: tex, roundPixels: true });
-    sprite.eventMode = 'none';
-    const srcW = metric?.width ?? tex.width ?? 480;
-    const srcH = metric?.height ?? tex.height ?? 289;
-    const faceX = metric?.faceX ?? srcW * 0.5;
-    const isMaleRobot = role === 'robot' && gender === 'male';
-    // Show full uncropped bust & headwear cleanly standing on the bottom edge of the band
-    const scale = (height * (isMaleRobot ? 1.16 : 1.06)) / Math.max(1, srcH);
-    sprite.width = Math.round(srcW * scale);
-    sprite.height = Math.round(srcH * scale);
-    sprite.x = Math.round(width * 0.5 - faceX * scale);
-    sprite.y = Math.round(height - sprite.height + (isMaleRobot ? height * 0.08 : height * 0.02));
-    clipped.addChild(sprite);
-  }
-
-  return root;
-}
-
-export type PlayerAvatarFrameOptions = {
-  size: number;
-  playerAvatarTexture: (expression: MahjongExpression) => Texture | undefined;
-  expression?: MahjongExpression;
-  playerName?: string;
-  shape?: 'circle' | 'rounded';
-  borderColor?: number;
-  borderWidth?: number;
-  bgColor?: number;
-};
-
-export function createPlayerAvatarFrame(opts: PlayerAvatarFrameOptions): Container {
-  const { size } = opts;
-  const shape = opts.shape ?? 'rounded';
-  const radius = Math.round(size * 0.22);
-  const bw = opts.borderWidth ?? 2;
-  const borderCol = opts.borderColor ?? MJ_PALETTE.gold;
-  const root = new Container();
-  root.eventMode = 'none';
-
-  const rawTex = opts.playerAvatarTexture(opts.expression ?? 'smile');
-  const tex = rawTex && !rawTex.destroyed ? rawTex : undefined;
-
-  const bg = new Graphics();
-  if (shape === 'circle') {
-    bg.circle(size * 0.5, size * 0.5, size * 0.5)
-      .fill({ color: opts.bgColor ?? 0x2b221a, alpha: 0.95 });
-  } else {
-    bg.roundRect(0, 0, size, size, radius)
-      .fill({ color: opts.bgColor ?? 0x2b221a, alpha: 0.95 });
-  }
-  root.addChild(bg);
-
-  const mask = new Graphics();
-  const maskInset = bw > 0 ? 1 : 0;
-  if (shape === 'circle') {
-    mask.circle(size * 0.5, size * 0.5, Math.max(2, size * 0.5 - maskInset)).fill({ color: 0xffffff });
-  } else {
-    mask
-      .roundRect(
-        maskInset,
-        maskInset,
-        Math.max(2, size - maskInset * 2),
-        Math.max(2, size - maskInset * 2),
-        Math.max(2, radius - maskInset),
-      )
-      .fill({ color: 0xffffff });
-  }
-  root.addChild(mask);
-
-  const clipped = new Container();
-  clipped.eventMode = 'none';
-  clipped.mask = mask;
-  root.addChild(clipped);
-
-  if (tex && !tex.destroyed) {
-    const spr = new Sprite({ texture: tex, roundPixels: true });
-    spr.eventMode = 'none';
-    const zoom = 1.26;
-    spr.width = Math.round(size * zoom);
-    spr.height = Math.round(size * zoom);
-    spr.x = Math.round((size - spr.width) * 0.5);
-    spr.y = Math.round(-size * 0.13);
-    clipped.addChild(spr);
-  }
-
-  // Single crisp frame matching opponent createPortraitFrame (no double nested rings)
-  if (bw > 0) {
-    const border = new Graphics();
-    if (shape === 'circle') {
-      border
-        .circle(size * 0.5, size * 0.5, Math.max(2, size * 0.5 - bw * 0.5))
-        .stroke({ color: borderCol, width: bw });
-    } else {
-      border
-        .roundRect(bw * 0.5, bw * 0.5, size - bw, size - bw, radius)
-        .stroke({ color: borderCol, width: bw });
-    }
-    root.addChild(border);
-  }
-
-  return root;
 }
 
 export function createTileSprite(
@@ -1210,464 +440,6 @@ export function buildMeldStrip(
   return { container: root, width: Math.max(0, curX - 1), height: tileH };
 }
 
-export type ScrollContainerHandle = {
-  readonly root: Container;
-  readonly content: Container;
-  setContentHeight(height: number): void;
-  setScroll(y: number): void;
-  getScroll(): number;
-  update(now: number): boolean;
-  dispose(): void;
-};
-
-export function createScrollContainer(opts: {
-  width: number;
-  height: number;
-  initialScroll?: number;
-  onScrollChange?: (y: number) => void;
-  onBackgroundTap?: () => void;
-  markDirty: () => void;
-}): ScrollContainerHandle {
-  const { width, height } = opts;
-  const root = new Container();
-  root.eventMode = 'static';
-  root.hitArea = new Rectangle(0, 0, width, height);
-
-  const mask = new Graphics();
-  mask.rect(0, 0, width, height).fill({ color: 0xffffff });
-  root.addChild(mask);
-
-  const clipped = new Container();
-  clipped.mask = mask;
-  root.addChild(clipped);
-
-  const content = new Container();
-  clipped.addChild(content);
-
-  const thumb = new Graphics();
-  thumb.visible = false;
-  thumb.eventMode = 'none';
-  thumb.cursor = 'ns-resize';
-  root.addChild(thumb);
-
-  let contentHeight = height;
-  let scrollY = Math.max(0, opts.initialScroll ?? 0);
-  let thumbH = 22;
-  let thumbRange = 1;
-  let thumbHover = false;
-  let scrollActivity = performance.now();
-  let drag: {
-    pointerId: number;
-    startY: number;
-    at: number;
-    thumb: boolean;
-    lastScroll: number;
-    lastTime: number;
-    velocity: number;
-  } | null = null;
-  let didDrag = false;
-  let lastWasDrag = false;
-  let coast: { velocity: number; lastTime: number } | null = null;
-
-  const clampScroll = (next: number): number => {
-    const maxScroll = Math.max(0, contentHeight - height);
-    return Math.max(0, Math.min(maxScroll, next));
-  };
-
-  const updateThumbAlpha = (now: number): boolean => {
-    if (!thumb.visible) return false;
-    const idle = clamp01((now - scrollActivity - 550) / 520);
-    const alpha = (drag?.thumb || thumbHover) ? 0.72 : 0.56 - 0.32 * idle;
-    if (thumb.alpha !== alpha) {
-      thumb.alpha = alpha;
-      return true;
-    }
-    return false;
-  };
-
-  const renderScrollbar = () => {
-    const maxScroll = Math.max(0, contentHeight - height);
-    if (maxScroll <= 0) {
-      thumb.visible = false;
-      thumb.eventMode = 'none';
-      thumb.clear();
-      return;
-    }
-    thumbH = Math.max(22, Math.round((height * height) / contentHeight));
-    thumbRange = Math.max(1, height - thumbH);
-    thumb.clear();
-    thumb.roundRect(width - 5, 0, 5, thumbH, 2.5).fill({ color: MJ_PALETTE.gold });
-    thumb.hitArea = new Rectangle(width - 14, 0, 14, thumbH);
-    thumb.visible = true;
-    thumb.eventMode = 'static';
-    thumb.y = thumbRange * (scrollY / maxScroll);
-    updateThumbAlpha(performance.now());
-  };
-
-  const applyScroll = (next: number, active = true) => {
-    const clamped = clampScroll(next);
-    const changed = Math.abs(clamped - scrollY) > 0.25;
-    scrollY = clamped;
-    content.y = -Math.round(scrollY);
-    const maxScroll = Math.max(0, contentHeight - height);
-    if (maxScroll > 0 && thumb.visible) {
-      thumb.y = thumbRange * (scrollY / maxScroll);
-    }
-    const now = performance.now();
-    if (active) scrollActivity = now;
-    const alphaChanged = updateThumbAlpha(now);
-    if (changed) {
-      opts.onScrollChange?.(scrollY);
-      opts.markDirty();
-    } else if (alphaChanged) {
-      opts.markDirty();
-    }
-  };
-
-  const beginDrag = (ev: FederatedPointerEvent, isThumb: boolean) => {
-    const maxScroll = Math.max(0, contentHeight - height);
-    if (maxScroll <= 0 || !ev.isPrimary || ev.button !== 0) return;
-    coast = null;
-    didDrag = false;
-    lastWasDrag = false;
-    content.interactiveChildren = true;
-    const now = performance.now();
-    drag = {
-      pointerId: ev.pointerId,
-      startY: root.toLocal(ev.global).y,
-      at: scrollY,
-      thumb: isThumb,
-      lastScroll: scrollY,
-      lastTime: now,
-      velocity: 0,
-    };
-    scrollActivity = now;
-    if (updateThumbAlpha(now)) opts.markDirty();
-  };
-
-  const onThumbDown = (ev: FederatedPointerEvent) => {
-    if (!ev.isPrimary || ev.button !== 0) return;
-    ev.stopPropagation();
-    beginDrag(ev, true);
-  };
-
-  const onThumbOver = () => {
-    thumbHover = true;
-    if (updateThumbAlpha(performance.now())) opts.markDirty();
-  };
-
-  const onThumbOut = () => {
-    thumbHover = false;
-    if (updateThumbAlpha(performance.now())) opts.markDirty();
-  };
-
-  const onThumbTap = (ev: FederatedPointerEvent) => {
-    ev.stopPropagation();
-  };
-
-  const onWheel = (ev: FederatedWheelEvent) => {
-    if (contentHeight <= height) return;
-    ev.stopPropagation();
-    coast = null;
-    const unit = ev.deltaMode === 1 ? 18 : ev.deltaMode === 2 ? height : 1;
-    applyScroll(scrollY + ev.deltaY * unit, true);
-  };
-
-  const onPointerDown = (ev: FederatedPointerEvent) => {
-    coast = null;
-    beginDrag(ev, false);
-  };
-
-  const onGlobalMove = (ev: FederatedPointerEvent) => {
-    if (!drag || ev.pointerId !== drag.pointerId) return;
-    const maxScroll = Math.max(0, contentHeight - height);
-    if (maxScroll <= 0) return;
-    const distance = root.toLocal(ev.global).y - drag.startY;
-    if (!didDrag && Math.abs(distance) > (drag.thumb ? 0 : 7)) {
-      didDrag = true;
-      content.interactiveChildren = false;
-    }
-    if (!didDrag) return;
-    const ratio = drag.thumb ? maxScroll / thumbRange : -1;
-    applyScroll(drag.at + distance * ratio, true);
-    const now = performance.now();
-    const instantaneous = (scrollY - drag.lastScroll) / Math.max(10, now - drag.lastTime);
-    drag.velocity = Math.max(-2.6, Math.min(2.6, drag.velocity * 0.28 + instantaneous * 0.72));
-    drag.lastScroll = scrollY;
-    drag.lastTime = now;
-  };
-
-  const endDrag = (ev: FederatedPointerEvent, cancelled: boolean) => {
-    if (!drag || ev.pointerId !== drag.pointerId) return;
-    const wasDragging = didDrag;
-    const wasThumb = drag.thumb;
-    const now = performance.now();
-    if (
-      wasDragging &&
-      !wasThumb &&
-      !cancelled &&
-      now - drag.lastTime < 95 &&
-      Math.abs(drag.velocity) > 0.06
-    ) {
-      coast = { velocity: drag.velocity, lastTime: now };
-    }
-    lastWasDrag = wasDragging;
-    drag = null;
-    didDrag = false;
-    if (updateThumbAlpha(now)) opts.markDirty();
-    if (wasDragging) {
-      queueMicrotask(() => {
-        if (!content.destroyed) content.interactiveChildren = true;
-      });
-    }
-  };
-
-  const onPointerUp = (ev: FederatedPointerEvent) => endDrag(ev, false);
-  const onPointerCancel = (ev: FederatedPointerEvent) => endDrag(ev, true);
-
-  const onPointerTap = (ev: FederatedPointerEvent) => {
-    if (lastWasDrag) {
-      lastWasDrag = false;
-      ev.stopPropagation();
-      return;
-    }
-    if (opts.onBackgroundTap) {
-      ev.stopPropagation();
-      opts.onBackgroundTap();
-    }
-  };
-
-  thumb.on('pointerdown', onThumbDown);
-  thumb.on('pointerover', onThumbOver);
-  thumb.on('pointerout', onThumbOut);
-  thumb.on('pointertap', onThumbTap);
-
-  root.on('wheel', onWheel);
-  root.on('pointerdown', onPointerDown);
-  root.on('globalpointermove', onGlobalMove);
-  root.on('pointerup', onPointerUp);
-  root.on('pointerupoutside', onPointerUp);
-  root.on('pointercancel', onPointerCancel);
-  root.on('pointertap', onPointerTap);
-
-  return {
-    root,
-    content,
-    setContentHeight(h: number) {
-      contentHeight = Math.max(height, h);
-      renderScrollbar();
-      applyScroll(scrollY, false);
-    },
-    setScroll(y: number) {
-      coast = null;
-      applyScroll(y, true);
-    },
-    getScroll() {
-      return scrollY;
-    },
-    update(now: number): boolean {
-      let dirty = false;
-      if (coast) {
-        const maxScroll = Math.max(0, contentHeight - height);
-        if (maxScroll <= 0) {
-          coast = null;
-        } else {
-          const elapsed = Math.min(40, Math.max(0, now - coast.lastTime));
-          coast.lastTime = now;
-          const next = scrollY + coast.velocity * elapsed;
-          applyScroll(next, true);
-          coast.velocity *= Math.exp(-elapsed / 165);
-          if (next <= 0 || next >= maxScroll || Math.abs(coast.velocity) < 0.03) {
-            coast = null;
-          }
-          dirty = true;
-        }
-      }
-      if (updateThumbAlpha(now)) {
-        dirty = true;
-      }
-      return dirty;
-    },
-    dispose() {
-      drag = null;
-      coast = null;
-      thumb.off('pointerdown', onThumbDown);
-      thumb.off('pointerover', onThumbOver);
-      thumb.off('pointerout', onThumbOut);
-      thumb.off('pointertap', onThumbTap);
-      root.off('wheel', onWheel);
-      root.off('pointerdown', onPointerDown);
-      root.off('globalpointermove', onGlobalMove);
-      root.off('pointerup', onPointerUp);
-      root.off('pointerupoutside', onPointerUp);
-      root.off('pointercancel', onPointerCancel);
-      root.off('pointertap', onPointerTap);
-    },
-  };
-}
-
-function createModalFrame(
-  parent: Container,
-  ctx: MahjongOverlayContext,
-  opts: {
-    maxWidth: number;
-    maxHeight: number;
-    title: string;
-    titleIcon?: Texture;
-    subtitlePill?: string;
-    onClose?: () => void;
-    closeOnScrim?: boolean;
-    onBackgroundTap?: () => void;
-  },
-): {
-  scrim: Graphics;
-  card: Container;
-  titleIconNode?: Sprite;
-  headerH: number;
-  bodyX: number;
-  bodyY: number;
-  bodyW: number;
-  bodyH: number;
-  cardX: number;
-  cardY: number;
-  cardW: number;
-  cardH: number;
-} {
-  const scrim = new Graphics();
-  scrim.rect(0, 0, ctx.width, ctx.height).fill({ color: 0x090604, alpha: 0.70 });
-  scrim.eventMode = 'static';
-  scrim.hitArea = new Rectangle(0, 0, ctx.width, ctx.height);
-  scrim.on('pointertap', (ev: FederatedPointerEvent) => {
-    ev.stopPropagation();
-    if (opts.onBackgroundTap) {
-      opts.onBackgroundTap();
-    } else if (opts.closeOnScrim && opts.onClose) {
-      opts.onClose();
-    }
-  });
-  parent.addChild(scrim);
-
-  const availW = Math.max(280, ctx.width - ctx.inset.left - ctx.inset.right - 20);
-  const availH = Math.max(280, ctx.height - ctx.inset.top - ctx.inset.bottom - 20);
-  const cardW = Math.min(opts.maxWidth, availW);
-  const cardH = Math.min(opts.maxHeight, availH);
-  const cardX = Math.round(ctx.inset.left + (ctx.width - ctx.inset.left - ctx.inset.right - cardW) * 0.5);
-  const cardY = Math.round(ctx.inset.top + (ctx.height - ctx.inset.top - ctx.inset.bottom - cardH) * 0.5);
-
-  const card = new Container();
-  card.position.set(cardX, cardY);
-  card.eventMode = 'static';
-  card.hitArea = new Rectangle(0, 0, cardW, cardH);
-  card.on('pointertap', (ev: FederatedPointerEvent) => {
-    ev.stopPropagation();
-    opts.onBackgroundTap?.();
-  });
-  parent.addChild(card);
-
-  const headerH = 52;
-  const bg = new Graphics();
-  // Deep layered drop shadow
-  bg.roundRect(-2, 6, cardW + 4, cardH + 2, 18).fill({ color: 0x050302, alpha: 0.56 });
-  // Dark walnut main panel + bronze-gold outer border
-  bg.roundRect(0, 0, cardW, cardH, 16)
-    .fill({ color: 0x221711, alpha: 1 })
-    .stroke({ color: 0xa8854c, width: 2, alpha: 1 });
-  // Darker walnut lacquer header band (rounded top, flat bottom)
-  bg.roundRect(2, 2, cardW - 4, headerH - 2, 14).fill({ color: 0x180f0a, alpha: 1 });
-  bg.rect(2, headerH - 14, cardW - 4, 14).fill({ color: 0x180f0a, alpha: 1 });
-  // Bronze divider under header
-  bg.rect(2, headerH, cardW - 4, 1.4).fill({ color: 0x9c7b43, alpha: 0.80 });
-  // 4px inset thin bronze inner frame
-  bg.roundRect(4, 4, cardW - 8, cardH - 8, 12)
-    .stroke({ color: 0xcdaa72, width: 1, alpha: 0.25 });
-  // Four corner bronze rivets matching lobby panels
-  const rivetInset = 8;
-  const rivetPts: Array<[number, number]> = [
-    [rivetInset, rivetInset],
-    [cardW - rivetInset, rivetInset],
-    [rivetInset, cardH - rivetInset],
-    [cardW - rivetInset, cardH - rivetInset],
-  ];
-  for (let i = 0; i < rivetPts.length; i++) {
-    const [rx, ry] = rivetPts[i];
-    bg.circle(rx, ry, 2.0).fill({ color: 0xcdaa72, alpha: 0.72 });
-  }
-  card.addChild(bg);
-
-  let titleX = 16;
-  let titleIconNode: Sprite | undefined;
-  if (opts.titleIcon && !opts.titleIcon.destroyed) {
-    const ic = new Sprite({ texture: opts.titleIcon, roundPixels: true });
-    ic.anchor.set(0.5, 0.5);
-    ic.width = 22;
-    ic.height = 22;
-    ic.position.set(titleX + 11, Math.round(headerH * 0.5));
-    ic.eventMode = 'none';
-    card.addChild(ic);
-    titleIconNode = ic;
-    titleX += 28;
-  }
-
-  const titleNode = makeText(opts.title, cardW < 360 ? 16 : 18, MJ_PALETTE.goldBright, {
-    bold: true,
-    strokeColor: 0x140c06,
-    strokeWidth: 2,
-  });
-  const closeReserve = opts.onClose ? 56 : 16;
-  const maxTitleW = Math.max(80, cardW - titleX - closeReserve);
-  if (titleNode.width > maxTitleW) {
-    titleNode.scale.set(maxTitleW / titleNode.width);
-  }
-  titleNode.position.set(titleX, Math.round((headerH - titleNode.height) * 0.5));
-  card.addChild(titleNode);
-
-  if (opts.subtitlePill) {
-    const pill = createPill(opts.subtitlePill, 0x15422e, 0xf5e2a6, {
-      borderColor: 0x3f7a5c,
-      fontSize: 11,
-      height: 22,
-    });
-    const pillX = titleX + titleNode.width + 8;
-    if (pillX + pill.width < cardW - closeReserve) {
-      pill.container.position.set(pillX, Math.round((headerH - pill.height) * 0.5));
-      card.addChild(pill.container);
-    }
-  }
-
-  if (opts.onClose) {
-    const closeBtn = createButton({
-      width: 36,
-      height: 34,
-      drawnIcon: { kind: 'close', color: 0xfff5e4 },
-      iconSize: 18,
-      bgColor: 0x453528,
-      bgHoverColor: 0x584434,
-      lipColor: 0x1a110b,
-      borderColor: 0x9e7d4b,
-      radius: 10,
-      onTap: opts.onClose,
-      markDirty: ctx.markDirty,
-    });
-    closeBtn.position.set(cardW - 48, Math.round((headerH - 34) * 0.5));
-    card.addChild(closeBtn);
-  }
-
-  return {
-    scrim,
-    card,
-    titleIconNode,
-    headerH,
-    bodyX: 12,
-    bodyY: headerH + 10,
-    bodyW: cardW - 24,
-    bodyH: cardH - headerH - 22,
-    cardX,
-    cardY,
-    cardW,
-    cardH,
-  };
-}
-
 // ============================================================================
 // 1. Opponent Picker Overlay
 // ============================================================================
@@ -1685,13 +457,17 @@ export function buildOpponentPickerOverlay(
     onClose: () => void;
   },
 ): OverlayHandle {
-  const modal = createModalFrame(parent, ctx, {
+  const modal = createEntertainmentModal(parent, {
+    viewport: ctx,
+    textures: ctx.textures,
     maxWidth: 740,
     maxHeight: Math.min(640, ctx.height - 28),
     title: t('mahjong.lobby.pickTitle'),
     subtitlePill: opts.seatLabel,
+    bodyPadX: 12,
     onClose: opts.onClose,
     closeOnScrim: true,
+    markDirty: ctx.markDirty,
   });
 
   const scroll = createScrollContainer({
@@ -1890,13 +666,17 @@ export function buildYakuReferenceOverlay(
     onClose: () => void;
   },
 ): OverlayHandle {
-  const modal = createModalFrame(parent, ctx, {
+  const modal = createEntertainmentModal(parent, {
+    viewport: ctx,
+    textures: ctx.textures,
     maxWidth: 760,
     maxHeight: Math.min(680, ctx.height - 24),
     title: t('mahjong.rules'),
     titleIcon: ctx.uiIcon('mahjong-rules'),
+    bodyPadX: 12,
     onClose: opts.onClose,
     closeOnScrim: true,
+    markDirty: ctx.markDirty,
   });
 
   const scroll = createScrollContainer({
@@ -2018,16 +798,6 @@ export function buildYakuReferenceOverlay(
 // ============================================================================
 // 3. Round Result Overlay (Mahjong Soul Cinema Win + Upgraded Draw Modal)
 // ============================================================================
-function fitCoverSprite(sprite: Sprite, tex: Texture, w: number, h: number): void {
-  const tw = Math.max(1, tex.width || 1);
-  const th = Math.max(1, tex.height || 1);
-  const scale = Math.max(w / tw, h / th);
-  sprite.width = Math.ceil(tw * scale);
-  sprite.height = Math.ceil(th * scale);
-  sprite.x = Math.round((w - sprite.width) * 0.5);
-  sprite.y = Math.round((h - sprite.height) * 0.5);
-}
-
 const WIN_PORTRAIT_FADE_MS = 220;
 
 function buildWinRoundResultOverlay(
@@ -2131,7 +901,7 @@ function buildWinRoundResultOverlay(
   if (boardTex && !boardTex.destroyed) {
     const boardSpr = new Sprite({ texture: boardTex, roundPixels: true });
     boardSpr.eventMode = 'none';
-    fitCoverSprite(boardSpr, boardTex, stageW, stageH);
+    coverSprite(boardSpr, boardTex, stageW, stageH);
     boardBgLayer.addChild(boardSpr);
 
     // Subtle dark readability veil over right/lower data zone so text & tiles pop
@@ -3792,7 +2562,7 @@ function buildDrawRoundResultOverlay(
   if (boardTex && !boardTex.destroyed) {
     const boardSpr = new Sprite({ texture: boardTex, roundPixels: true });
     boardSpr.eventMode = 'none';
-    fitCoverSprite(boardSpr, boardTex, stageW, stageH);
+    coverSprite(boardSpr, boardTex, stageW, stageH);
     boardBgLayer.addChild(boardSpr);
   }
 
@@ -5853,65 +4623,16 @@ export function buildQuitConfirmOverlay(
         buyIn: formatCoins(opts.buyIn),
       });
 
-  const modal = createModalFrame(parent, ctx, {
-    maxWidth: 392,
-    maxHeight: 248,
+  return buildEntertainmentConfirm(parent, {
+    viewport: ctx,
+    textures: ctx.textures,
     title: t('mahjong.table.quitConfirmTitle'),
-    onClose: opts.busy ? undefined : opts.onCancel,
-    closeOnScrim: !opts.busy,
-  });
-
-  const body = makeText(bodyStr, 14, 0xf5ebd8, {
-    wordWrapWidth: modal.bodyW - 12,
-    align: 'center',
-    anchorX: 0.5,
-  });
-  const availBodyH = Math.max(40, modal.cardH - modal.bodyY - 64);
-  if (body.height > availBodyH) {
-    body.scale.set(availBodyH / body.height);
-  }
-  body.position.set(modal.cardW * 0.5, modal.bodyY + Math.round((availBodyH - body.height) * 0.5));
-  modal.card.addChild(body);
-
-  const gap = 12;
-  const btnW = Math.min(148, Math.floor((modal.bodyW - gap) * 0.5));
-  const startX = Math.round((modal.cardW - (btnW * 2 + gap)) * 0.5);
-  const btnY = modal.cardH - 54;
-
-  const cancelBtn = createButton({
-    width: btnW,
-    height: 40,
-    label: t('common.cancel'),
-    bgColor: 0x453528,
-    bgHoverColor: 0x584434,
-    lipColor: 0x1a110b,
-    borderColor: 0x9e7d4b,
-    textColor: 0xfff5e4,
-    fontSize: 14,
-    radius: 11,
-    disabled: opts.busy,
-    onTap: opts.onCancel,
+    body: bodyStr,
+    cancelLabel: t('common.cancel'),
+    confirmLabel: t('mahjong.table.quitConfirmOk'),
+    busy: opts.busy,
+    onCancel: opts.onCancel,
+    onConfirm: opts.onConfirm,
     markDirty: ctx.markDirty,
   });
-  cancelBtn.position.set(startX, btnY);
-  modal.card.addChild(cancelBtn);
-
-  const okBtn = createButton({
-    width: btnW,
-    height: 40,
-    label: t('mahjong.table.quitConfirmOk'),
-    tone: 'crimson',
-    fontSize: 14,
-    radius: 11,
-    bold: true,
-    disabled: opts.busy,
-    onTap: opts.onConfirm,
-    markDirty: ctx.markDirty,
-  });
-  okBtn.position.set(startX + btnW + gap, btnY);
-  modal.card.addChild(okBtn);
-
-  return {
-    dispose() {},
-  };
 }

@@ -7,9 +7,9 @@ import {
   Texture,
   type FederatedPointerEvent,
 } from '../gl-ui/index.ts';
-import type { MahjongExpression } from '../game/mahjong/index.ts';
 import {
-  MJ_PALETTE,
+  ENTERTAINMENT_PALETTE,
+  coverSprite,
   createButton,
   createPill,
   createPlayerAvatarFrame,
@@ -17,9 +17,10 @@ import {
   createScrollContainer,
   makeText,
   type ButtonTone,
+  type EntertainmentExpression,
   type OverlayHandle,
   type ScrollContainerHandle,
-} from './mahjong-overlays.ts';
+} from './entertainment-ui.ts';
 
 export type EntertainmentResultStageTheme = {
   leftBg: number;
@@ -45,7 +46,7 @@ export type EntertainmentResultRankEntry = {
   name: string;
   isHuman: boolean;
   profile?: { role: string; gender: string };
-  expression: MahjongExpression;
+  expression: EntertainmentExpression;
   accentColor: number;
   avatarBorderColor: number;
   rankPillLabel: string;
@@ -107,8 +108,8 @@ export type EntertainmentResultStageOptions = {
   };
   portraitTexture: (role: string, gender: string, expression: string) => Texture | undefined;
   fullPortraitTexture?: (role: string, gender: string) => Texture | undefined;
-  playerAvatarTexture: (expression: MahjongExpression) => Texture | undefined;
-  playerFullPortraitTexture: (expression?: MahjongExpression) => Texture | undefined;
+  playerAvatarTexture: (expression: EntertainmentExpression) => Texture | undefined;
+  playerFullPortraitTexture: (expression?: EntertainmentExpression) => Texture | undefined;
   playerName: () => string;
   buildExtraBody?: (
     parent: Container,
@@ -147,16 +148,6 @@ function setTextIfChanged(node: Text, next: string): void {
   if (node.text !== next) {
     node.text = next;
   }
-}
-
-function fitCoverSprite(sprite: Sprite, tex: Texture, w: number, h: number): void {
-  const tw = Math.max(1, tex.width || 1);
-  const th = Math.max(1, tex.height || 1);
-  const scale = Math.max(w / tw, h / th);
-  sprite.width = Math.ceil(tw * scale);
-  sprite.height = Math.ceil(th * scale);
-  sprite.x = Math.round((w - sprite.width) * 0.5);
-  sprite.y = Math.round((h - sprite.height) * 0.5);
 }
 
 export function buildEntertainmentResultStage(
@@ -254,7 +245,7 @@ export function buildEntertainmentResultStage(
   if (boardTex && !boardTex.destroyed) {
     const boardSpr = new Sprite({ texture: boardTex, roundPixels: true });
     boardSpr.eventMode = 'none';
-    fitCoverSprite(boardSpr, boardTex, stageW, stageH);
+    coverSprite(boardSpr, boardTex, stageW, stageH);
     boardBgLayer.addChild(boardSpr);
 
     const readVeil = new Graphics();
@@ -302,7 +293,7 @@ export function buildEntertainmentResultStage(
     cardSheenGfx = new Graphics();
     cardSheenGfx
       .poly([-34, 0, 32, 0, 4, 56, -62, 56], true)
-      .fill({ color: MJ_PALETTE.goldBright, alpha: 0.44 });
+      .fill({ color: ENTERTAINMENT_PALETTE.goldBright, alpha: 0.44 });
     cardSheenGfx.eventMode = 'none';
     cardSheenGfx.alpha = 0;
     cardSheenWrap.addChild(cardSheenGfx);
@@ -386,7 +377,7 @@ export function buildEntertainmentResultStage(
       rx = iconSize + 8;
     }
 
-    const titleTxt = makeText(opts.title, titleFs, MJ_PALETTE.goldBright, {
+    const titleTxt = makeText(opts.title, titleFs, ENTERTAINMENT_PALETTE.goldBright, {
       bold: true,
       strokeColor: 0x260805,
       strokeWidth: 4,
@@ -469,7 +460,7 @@ export function buildEntertainmentResultStage(
         sheenGfx = new Graphics();
         sheenGfx
           .poly([-26, 0, 22, 0, -4, rowH, -52, rowH], true)
-          .fill({ color: MJ_PALETTE.goldBright, alpha: 0.36 });
+          .fill({ color: ENTERTAINMENT_PALETTE.goldBright, alpha: 0.36 });
         sheenGfx.alpha = 0;
         sheenWrap.addChild(sheenGfx);
       }
@@ -516,7 +507,7 @@ export function buildEntertainmentResultStage(
       const valText = makeText(
         entry.valueText,
         isFirst ? (tightRow ? 17 : 20) : tightRow ? 15 : 17,
-        isFirst ? MJ_PALETTE.goldBright : MJ_PALETTE.ivory,
+        isFirst ? ENTERTAINMENT_PALETTE.goldBright : ENTERTAINMENT_PALETTE.ivory,
         {
           bold: true,
           anchorX: 1,
@@ -536,7 +527,7 @@ export function buildEntertainmentResultStage(
       const nameNode = makeText(
         entry.name,
         isFirst ? (tightRow ? 15 : 17) : tightRow ? 14 : 15,
-        isFirst ? 0xfff5d6 : MJ_PALETTE.ivory,
+        isFirst ? 0xfff5d6 : ENTERTAINMENT_PALETTE.ivory,
         { bold: true },
       );
       const maxNameW = Math.max(48, usableW - 14 - valText.width - 14 - nameX);
@@ -570,7 +561,7 @@ export function buildEntertainmentResultStage(
   };
 
   const actionButtons: Container[] = [];
-  const subtitleColor = theme.subtitleColor ?? MJ_PALETTE.ivorySoft;
+  const subtitleColor = theme.subtitleColor ?? ENTERTAINMENT_PALETTE.ivorySoft;
 
   if (isWide) {
     // ========================================================================
@@ -675,7 +666,7 @@ export function buildEntertainmentResultStage(
       // Bottom-left slanted Champion Nameplate
       const npW = Math.max(170, leftW - 22);
       const quoteNode = champ.quote
-        ? makeText(champ.quote, compactWide ? 11 : 11.5, MJ_PALETTE.ivorySoft, {
+        ? makeText(champ.quote, compactWide ? 11 : 11.5, ENTERTAINMENT_PALETTE.ivorySoft, {
             wordWrapWidth: npW - (compactWide ? 22 : 28),
           })
         : null;
@@ -691,7 +682,7 @@ export function buildEntertainmentResultStage(
       npBg.position.set(npX, npY);
       champStageGroup.addChild(npBg);
 
-      const rank1Pill = createPill(champ.rankLabel, MJ_PALETTE.gold, MJ_PALETTE.inkDark, {
+      const rank1Pill = createPill(champ.rankLabel, ENTERTAINMENT_PALETTE.gold, ENTERTAINMENT_PALETTE.inkDark, {
         fontSize: 12,
         height: 22,
         padX: 8,
@@ -700,7 +691,7 @@ export function buildEntertainmentResultStage(
       rank1Pill.container.position.set(npX + 10, npY + 10);
       champStageGroup.addChild(rank1Pill.container);
 
-      const champNameNode = makeText(champ.name, 18, MJ_PALETTE.ivory, { bold: true });
+      const champNameNode = makeText(champ.name, 18, ENTERTAINMENT_PALETTE.ivory, { bold: true });
       const maxChampNameW = Math.max(60, npW - rank1Pill.width - 34);
       if (champNameNode.width > maxChampNameW) {
         champNameNode.scale.set(maxChampNameW / champNameNode.width);
@@ -946,7 +937,7 @@ export function buildEntertainmentResultStage(
       npBg.position.set(6, heroH - npH - 4);
       champStageGroup.addChild(npBg);
 
-      const npText = makeText(`${champ.rankLabel} · ${champ.name}`, 11.5, MJ_PALETTE.ivory, {
+      const npText = makeText(`${champ.rankLabel} · ${champ.name}`, 11.5, ENTERTAINMENT_PALETTE.ivory, {
         bold: true,
       });
       if (npText.width > leftW - 22) npText.scale.set((leftW - 22) / npText.width);
@@ -986,7 +977,7 @@ export function buildEntertainmentResultStage(
     }
 
     if (champQuote) {
-      const qTxt = makeText(champQuote, 11, MJ_PALETTE.ivorySoft, {
+      const qTxt = makeText(champQuote, 11, ENTERTAINMENT_PALETTE.ivorySoft, {
         wordWrapWidth: rw - 8,
         align: 'center',
         anchorX: 0.5,
@@ -1094,7 +1085,7 @@ export function buildEntertainmentResultStage(
     const colors =
       opts.confettiColors && opts.confettiColors.length > 0
         ? opts.confettiColors
-        : [MJ_PALETTE.goldBright, MJ_PALETTE.gold, 0xfff7d6, 0x62f0a0, 0xff7b73];
+        : [ENTERTAINMENT_PALETTE.goldBright, ENTERTAINMENT_PALETTE.gold, 0xfff7d6, 0x62f0a0, 0xff7b73];
     const count = 28;
     for (let i = 0; i < count; i++) {
       const g = new Graphics();

@@ -1,10 +1,9 @@
 import {
-  CanvasSource,
   Container,
   Graphics,
   Rectangle,
   Sprite,
-  Texture,
+  type Texture,
   type FederatedPointerEvent,
   type Text,
 } from '../gl-ui/index.ts';
@@ -38,18 +37,35 @@ import {
   type WaitHint,
 } from '../game/mahjong/index.ts';
 import { onLocaleChange, t } from '../i18n/index.ts';
-import managerPortraits from '../content/manager-portraits.json' with { type: 'json' };
-import {
-  sanitizeManorAppearance,
-  type ManorExpressionId,
-  type ManorOwnerAppearance,
-} from '../game/manor-profile.ts';
 import { graphicsProfile, mahjongPulseSlot, onGraphicsChange } from '../platform/graphics.ts';
 import {
-  createManorOwnerAvatarTexture,
-  createManorOwnerFullTexture,
-  manorAppearanceKey,
-} from './manor-owner-2d.ts';
+  PORTRAIT_METRICS,
+  brightenColor,
+  characterName,
+  characterTitle,
+  clearContainer,
+  clearDynamicTextures,
+  coverSprite,
+  createBubbleBackground,
+  createButton,
+  createDynamicCanvasTex,
+  createPill,
+  createPlayerAvatarFrame,
+  createPortraitFrame,
+  createScrollContainer,
+  createTextureButton,
+  darkenColor,
+  makeText,
+  pickRandomDistinct,
+  roundedRect2d,
+  type OverlayHandle,
+  type ScrollContainerHandle,
+} from './entertainment-ui.ts';
+import {
+  createMatchActionQueue,
+  createPlayerPortraits,
+  runMatchAction,
+} from './entertainment-session.ts';
 import {
   MAHJONG_TILE_RATIO,
   createMahjongTileAtlas,
@@ -60,7 +76,6 @@ import {
   MJ_PALETTE,
   STYLE_COLORS,
   attachDoraShimmer,
-  brightenColor,
   buildFinalResultOverlay,
   buildMeldStrip,
   buildOpponentPickerOverlay,
@@ -68,25 +83,14 @@ import {
   buildRoundResultOverlay,
   buildScoreFlowOverlay,
   buildYakuReferenceOverlay,
-  characterName,
-  characterTitle,
-  createButton,
-  createPill,
-  createPlayerAvatarFrame,
-  createPortraitFrame,
-  createScrollContainer,
   createTileSprite,
-  darkenColor,
   formatCoins,
   formatPoints,
   limitTierLabel,
-  makeText,
   roundLabel,
   windLabel,
   type DoraShimmerHandle,
   type MahjongOverlayContext,
-  type OverlayHandle,
-  type ScrollContainerHandle,
 } from './mahjong-overlays.ts';
 import type { SharedThreeHost } from '../harbor/shared-renderer.ts';
 import {
@@ -95,16 +99,6 @@ import {
   type MahjongTable3DSeatSnapshot,
   type MahjongTable3DState,
 } from '../harbor/mahjong-table-3d.ts';
-
-type PortraitMetric = {
-  width: number;
-  height: number;
-  faceX: number;
-  inkLeft: number;
-  inkRight: number;
-};
-
-const PORTRAIT_METRICS = managerPortraits as Record<string, Record<string, PortraitMetric>>;
 
 export type MahjongSfxKind =
   | 'select'
@@ -372,31 +366,6 @@ const MAHJONG_ART_PATHS = [
   'art/mahjong/table-btn-forfeit.webp',
 ] as const;
 
-function mahjongToManorExpression(expr: MahjongExpression): ManorExpressionId {
-  return expr === 'sad' ? 'unhappy' : expr;
-}
-
-function coverSprite(sprite: Sprite, tex: Texture, w: number, h: number): void {
-  const tw = Math.max(1, tex.width || 1);
-  const th = Math.max(1, tex.height || 1);
-  const scale = Math.max(w / tw, h / th);
-  sprite.width = Math.ceil(tw * scale);
-  sprite.height = Math.ceil(th * scale);
-  sprite.x = Math.round((w - sprite.width) * 0.5);
-  sprite.y = Math.round((h - sprite.height) * 0.5);
-}
-
-function pickRandomDistinct<T>(list: readonly T[], count: number): T[] {
-  const copy = list.slice();
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    const tmp = copy[i];
-    copy[i] = copy[j];
-    copy[j] = tmp;
-  }
-  return copy.slice(0, Math.min(count, copy.length));
-}
-
 export function mountMahjongParlor(
   parent: Container,
   opts: MahjongParlorOptions,
@@ -474,21 +443,8 @@ export function mountMahjongParlor(
   let activeOverlayHandle: OverlayHandle | null = null;
   let lobbyScrollHandle: ScrollContainerHandle | null = null;
   const lobbyDynamicTextures: Texture[] = [];
-
-  function clearLobbyDynamicTextures(): void {
-    if (lobbyDynamicTextures.length === 0) return;
-    for (let i = 0; i < lobbyDynamicTextures.length; i++) {
-      const tex = lobbyDynamicTextures[i];
-      if (!tex || tex.destroyed) continue;
-      const res = tex.source?.resource as HTMLCanvasElement | null | undefined;
-      tex.destroy(true);
-      if (res && 'width' in res) {
-        res.width = 0;
-        res.height = 0;
-      }
-    }
-    lobbyDynamicTextures.length = 0;
-  }
+  // Textures of the open overlay; released with each overlay rebuild.
+  const overlayDynamicTextures: Texture[] = [];
   let roundAnimRef: RoundResult | null = null;
   let roundAnimStartAt = 0;
   let roundAnimSkipped = false;
@@ -503,10 +459,12 @@ export function mountMahjongParlor(
   let finalAnimSkipped = false;
 
   // Serialized transaction queue (prevents colliding with quietAction's waiting lock)
-  let actionChain: Promise<void> = Promise.resolve();
-  let queuedSaveSnapshot: MahjongMatchSnapshot | null = null;
-  let saveLoopScheduled = false;
-  let allowSaveAfterDispose = false;
+  const matchQueue = createMatchActionQueue<MahjongMatchSnapshot>({
+    isDisposed: () => disposed,
+    save: opts.dispatchAction
+      ? (snapshot) => opts.dispatchAction!('saveMahjongMatch', snapshot)
+      : undefined,
+  });
   let lastFlushedMatchRef: MahjongMatch | null = null;
   let lastFlushedEventSeq: number | null = null;
 
@@ -515,60 +473,34 @@ export function mountMahjongParlor(
   let lastKnownDebt: bigint =
     typeof initialWorld?.mahjong?.debt === 'bigint' ? initialWorld.mahjong.debt : 0n;
 
-  type CachedManorTex = { texture: Texture; destroy: () => void };
-  const playerAvatarCache = new Map<string, CachedManorTex>();
-  const playerFullCache = new Map<string, CachedManorTex>();
-  const playerTexturePending = new Set<string>();
-  // Full portraits that could not be made: not requested again until the next match or appearance.
-  const playerFullFailed = new Set<string>();
+  const playerPortraits = createPlayerPortraits({
+    getWorld: opts.getWorld,
+    isDisposed: () => disposed,
+    youLabel: () => t('mahjong.lobby.youLabel'),
+    onAvatarReady: () => {
+      rebuildAll();
+      opts.markDirty();
+    },
+    onFullReady: () => {
+      rebuildAll();
+      opts.markDirty();
+    },
+    onFullFailed: () => {
+      if (screen !== 'table') return;
+      rebuildOverlay();
+      opts.markDirty();
+    },
+  });
+  const {
+    avatarTexture: playerAvatarTexture,
+    avatarReady: playerAvatarReady,
+    fullTexture: playerFullPortraitTexture,
+    fullFailed: playerFullPortraitFailed,
+    displayName: playerDisplayName,
+  } = playerPortraits;
 
-  function getPlayerAppearance(world: any = opts.getWorld()): ManorOwnerAppearance {
-    return sanitizeManorAppearance(world?.manorProfile?.appearance);
-  }
-
-  function getPlayerAppearanceSig(world: any = opts.getWorld()): string {
-    return manorAppearanceKey(getPlayerAppearance(world), 'smile');
-  }
-
-  function rawPlayerOwnerName(world: any = opts.getWorld()): string {
-    const raw = world?.manorProfile?.ownerName;
-    return typeof raw === 'string' ? raw.trim() : '';
-  }
-
-  function playerDisplayName(): string {
-    const raw = rawPlayerOwnerName();
-    const base = raw || t('manorProfile.defaultOwnerName');
-    return `${base}(${t('mahjong.lobby.youLabel')})`;
-  }
-
-  let lastPlayerAppearanceSig: string = getPlayerAppearanceSig(initialWorld);
-  let lastPlayerOwnerName: string = rawPlayerOwnerName(initialWorld);
-
-  function clearPlayerTextureCaches(): void {
-    for (const entry of playerAvatarCache.values()) {
-      entry.destroy();
-    }
-    playerAvatarCache.clear();
-    for (const entry of playerFullCache.values()) {
-      entry.destroy();
-    }
-    playerFullCache.clear();
-    playerTexturePending.clear();
-    playerFullFailed.clear();
-  }
-
-  function playerAvatarReady(expr: MahjongExpression): boolean {
-    const cached = playerAvatarCache.get(
-      manorAppearanceKey(getPlayerAppearance(), mahjongToManorExpression(expr)),
-    );
-    return Boolean(cached && !cached.texture.destroyed);
-  }
-
-  function playerFullPortraitFailed(): boolean {
-    return playerFullFailed.has(
-      manorAppearanceKey(getPlayerAppearance(), mahjongToManorExpression('happy')),
-    );
-  }
+  let lastPlayerAppearanceSig: string = playerPortraits.appearanceSig(initialWorld);
+  let lastPlayerOwnerName: string = playerPortraits.ownerName(initialWorld);
 
   function prewarmPlayerPortraits(): void {
     playerAvatarTexture('smile');
@@ -581,105 +513,13 @@ export function mountMahjongParlor(
   // Loads every portrait the win and score flow screens of this match can show.
   function prewarmMatchPortraits(): void {
     if (!match) return;
-    playerFullFailed.clear();
+    playerPortraits.clearFailed();
     const opponents: MahjongCharacterProfile[] = [];
     for (const seat of match.seats) {
       if (!seat.isHuman && seat.profile) opponents.push(seat.profile);
     }
     opts.prewarmPortraits?.(opponents);
     prewarmPlayerPortraits();
-  }
-
-  function playerAvatarTexture(expr: MahjongExpression): Texture | undefined {
-    const appearance = getPlayerAppearance();
-    const manorExpr = mahjongToManorExpression(expr);
-    const key = manorAppearanceKey(appearance, manorExpr);
-    const cached = playerAvatarCache.get(key);
-    if (cached && !cached.texture.destroyed) return cached.texture;
-
-    const pendingKey = `avatar:${key}`;
-    if (!playerTexturePending.has(pendingKey)) {
-      playerTexturePending.add(pendingKey);
-      const expectedSig = manorAppearanceKey(appearance, 'smile');
-      void createManorOwnerAvatarTexture(appearance, manorExpr, 128).then(
-        (created) => {
-          playerTexturePending.delete(pendingKey);
-          if (disposed || getPlayerAppearanceSig() !== expectedSig) {
-            created.destroy();
-            return;
-          }
-          const existing = playerAvatarCache.get(key);
-          if (existing && existing !== created) {
-            existing.destroy();
-          }
-          playerAvatarCache.set(key, created);
-          rebuildAll();
-          opts.markDirty();
-        },
-        () => {
-          playerTexturePending.delete(pendingKey);
-        },
-      );
-    }
-
-    if (manorExpr !== 'smile') {
-      const smileKey = manorAppearanceKey(appearance, 'smile');
-      const smileCached = playerAvatarCache.get(smileKey);
-      if (smileCached && !smileCached.texture.destroyed) return smileCached.texture;
-    }
-    return undefined;
-  }
-
-  function playerFullPortraitTexture(expr: MahjongExpression = 'happy'): Texture | undefined {
-    const appearance = getPlayerAppearance();
-    const manorExpr = mahjongToManorExpression(expr);
-    const key = manorAppearanceKey(appearance, manorExpr);
-    const cached = playerFullCache.get(key);
-    if (cached && !cached.texture.destroyed) return cached.texture;
-
-    const pendingKey = `full:${key}`;
-    if (!playerTexturePending.has(pendingKey) && !playerFullFailed.has(key)) {
-      playerTexturePending.add(pendingKey);
-      const expectedSig = manorAppearanceKey(appearance, 'smile');
-      void createManorOwnerFullTexture(appearance, manorExpr).then(
-        (created) => {
-          playerTexturePending.delete(pendingKey);
-          if (disposed || getPlayerAppearanceSig() !== expectedSig) {
-            created.destroy();
-            return;
-          }
-          const existing = playerFullCache.get(key);
-          if (existing && existing !== created) {
-            existing.destroy();
-          }
-          playerFullCache.set(key, created);
-          rebuildAll();
-          opts.markDirty();
-        },
-        () => {
-          playerTexturePending.delete(pendingKey);
-          if (disposed || getPlayerAppearanceSig() !== expectedSig) return;
-          // Marked before the rebuild, which then draws the avatar instead of requesting again.
-          playerFullFailed.add(key);
-          if (screen === 'table') {
-            rebuildOverlay();
-            opts.markDirty();
-          }
-        },
-      );
-    }
-
-    if (manorExpr !== 'smile') {
-      const smileKey = manorAppearanceKey(appearance, 'smile');
-      const smileCached = playerFullCache.get(smileKey);
-      if (smileCached && !smileCached.texture.destroyed) return smileCached.texture;
-    }
-    if (manorExpr !== 'happy') {
-      const happyKey = manorAppearanceKey(appearance, 'happy');
-      const happyCached = playerFullCache.get(happyKey);
-      if (happyCached && !happyCached.texture.destroyed) return happyCached.texture;
-    }
-    return undefined;
   }
 
   // Persistent scroll positions during icon/resize refreshes
@@ -941,15 +781,9 @@ export function mountMahjongParlor(
       scoreFlowExpressions,
       playerName: playerDisplayName,
       artTexture: getArtTexture,
+      textures: overlayDynamicTextures,
       markDirty: opts.markDirty,
     };
-  }
-
-  function clearContainer(container: Container): void {
-    const removed = container.removeChildren();
-    for (let i = 0; i < removed.length; i++) {
-      removed[i].destroy({ children: true });
-    }
   }
 
   function clearTenpaiHoldPopupLayer(): void {
@@ -2076,6 +1910,7 @@ export function mountMahjongParlor(
       activeOverlayHandle = null;
     }
     clearContainer(overlayLayer);
+    clearDynamicTextures(overlayDynamicTextures);
   }
 
   function openOverlay(next: Exclude<OverlayState, null>): void {
@@ -2275,47 +2110,12 @@ export function mountMahjongParlor(
     });
   }
 
-  function enqueueAction<T>(fn: () => Promise<T>, allowAfterDispose = false): Promise<T | undefined> {
-    const run = async (): Promise<T | undefined> => {
-      if (disposed && !allowAfterDispose) return undefined;
-      return await fn();
-    };
-    const next = actionChain.then(run, run);
-    actionChain = next.then(
-      () => undefined,
-      () => undefined,
-    );
-    return next;
-  }
-
-  function queueSave(snapshot: MahjongMatchSnapshot, allowAfterDispose = false): void {
-    if (!opts.dispatchAction || snapshot.phase === 'match_end') return;
-    if (allowAfterDispose) allowSaveAfterDispose = true;
-    queuedSaveSnapshot = snapshot;
-    if (saveLoopScheduled) return;
-    saveLoopScheduled = true;
-    void enqueueAction(async () => {
-      saveLoopScheduled = false;
-      while (queuedSaveSnapshot) {
-        if (disposed && !allowSaveAfterDispose) {
-          queuedSaveSnapshot = null;
-          return;
-        }
-        const snap = queuedSaveSnapshot;
-        queuedSaveSnapshot = null;
-        if (snap.phase === 'match_end') continue;
-        await opts.dispatchAction!('saveMahjongMatch', snap);
-      }
-      allowSaveAfterDispose = false;
-    }, true);
-  }
-
   function flushBeforeExit(): void {
     if (screen !== 'table' || !match || match.phase === 'match_end' || pendingMatchAction) return;
     if (lastFlushedMatchRef === match && lastFlushedEventSeq === match.lastEvent?.seq) return;
     lastFlushedMatchRef = match;
     lastFlushedEventSeq = match.lastEvent?.seq ?? null;
-    queueSave(match.serialize(), true);
+    matchQueue.queueSave(match.serialize(), true);
   }
 
   function extractCutInTiles(m: MahjongMatch, ev: MahjongEvent): TileInstance[] {
@@ -3601,11 +3401,11 @@ export function mountMahjongParlor(
           match.mode,
           match.length,
         );
-        queuedSaveSnapshot = null;
+        matchQueue.dropQueuedSave();
         if (opts.dispatchAction) {
           const snap = match.serialize();
           pendingMatchAction = true;
-          void enqueueAction(async () => {
+          void matchQueue.enqueue(async () => {
             try {
               await opts.dispatchAction!('completeMahjongMatch', snap);
             } finally {
@@ -3625,7 +3425,7 @@ export function mountMahjongParlor(
         match.phase === 'round_end' ||
         ev?.kind === 'round_start')
     ) {
-      queueSave(match.serialize());
+      matchQueue.queueSave(match.serialize());
     }
 
     // Track player drawn-tile entry animation & converge animations on round/match end
@@ -3656,7 +3456,7 @@ export function mountMahjongParlor(
     if (!match) return;
     clearLobbyScroll();
     clearContainer(screenLayer);
-    clearLobbyDynamicTextures();
+    clearDynamicTextures(lobbyDynamicTextures);
     screen = 'table';
     const hadOverlay = overlay !== null;
     overlay = null;
@@ -3712,12 +3512,19 @@ export function mountMahjongParlor(
       enterTableForNewMatch();
       return;
     }
-    pendingMatchAction = true;
-    rebuildScreen();
-    rebuildOverlay();
-    opts.markDirty();
-    void enqueueAction(async () => {
-      try {
+    const refresh = (): void => {
+      rebuildScreen();
+      rebuildOverlay();
+      opts.markDirty();
+    };
+    runMatchAction({
+      queue: matchQueue,
+      isDisposed: () => disposed,
+      setPending: (pending) => {
+        pendingMatchAction = pending;
+      },
+      before: refresh,
+      action: async () => {
         const ok = await opts.dispatchAction!('startMahjongMatch', {
           mode,
           length,
@@ -3730,44 +3537,42 @@ export function mountMahjongParlor(
         match = deserializeMahjongMatch(active.snapshot);
         currentBuyIn = active.buyIn;
         enterTableForNewMatch();
-      } finally {
-        pendingMatchAction = false;
-        if (!disposed) {
-          rebuildScreen();
-          rebuildOverlay();
-          opts.markDirty();
-        }
-      }
+      },
+      after: refresh,
     });
   }
 
   function abandonCurrentMatch(): void {
     if (!match || pendingMatchAction) return;
-    queuedSaveSnapshot = null;
+    matchQueue.dropQueuedSave();
     if (!opts.dispatchAction) {
       returnToLobby();
       return;
     }
     const snap = match.serialize();
-    pendingMatchAction = true;
-    syncAbandonControlDisabled();
-    rebuildOverlay();
-    opts.markDirty();
-    void enqueueAction(async () => {
-      try {
+    runMatchAction({
+      queue: matchQueue,
+      isDisposed: () => disposed,
+      setPending: (pending) => {
+        pendingMatchAction = pending;
+      },
+      before: () => {
+        syncAbandonControlDisabled();
+        rebuildOverlay();
+        opts.markDirty();
+      },
+      action: async () => {
         const ok = await opts.dispatchAction!('abandonMahjongMatch', snap);
         if (disposed) return;
         if (ok || !mahjongActiveMatch(opts.getWorld())) {
           returnToLobby();
         }
-      } finally {
-        pendingMatchAction = false;
-        if (!disposed) {
-          rebuildScreen();
-          rebuildOverlay();
-          opts.markDirty();
-        }
-      }
+      },
+      after: () => {
+        rebuildScreen();
+        rebuildOverlay();
+        opts.markDirty();
+      },
     });
   }
 
@@ -4497,7 +4302,7 @@ export function mountMahjongParlor(
     table3d?.setVisible(false);
     clearLobbyScroll();
     clearContainer(screenLayer);
-    clearLobbyDynamicTextures();
+    clearDynamicTextures(lobbyDynamicTextures);
     pulseNodes = [];
     doraShimmers = [];
     speechBubbleNodes.clear();
@@ -4524,50 +4329,7 @@ export function mountMahjongParlor(
       height: number,
       label: string,
       draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => void,
-    ): Texture => {
-      const w = Math.max(2, Math.ceil(width));
-      const h = Math.max(2, Math.ceil(height));
-      const source = new CanvasSource({
-        width: w,
-        height: h,
-        resolution: 2,
-        transparent: true,
-        scaleMode: 'linear',
-        label,
-      });
-      const ctx = source.context2D;
-      ctx.save();
-      ctx.scale(2, 2);
-      ctx.clearRect(0, 0, w, h);
-      draw(ctx, w, h);
-      ctx.restore();
-      source.update();
-      const tex = new Texture({ source, label });
-      lobbyDynamicTextures.push(tex);
-      return tex;
-    };
-
-    const roundedRect2d = (
-      ctx: CanvasRenderingContext2D,
-      x: number,
-      y: number,
-      w: number,
-      h: number,
-      r: number,
-    ): void => {
-      const rad = Math.max(0, Math.min(r, w * 0.5, h * 0.5));
-      ctx.beginPath();
-      ctx.moveTo(x + rad, y);
-      ctx.lineTo(x + w - rad, y);
-      ctx.arcTo(x + w, y, x + w, y + rad, rad);
-      ctx.lineTo(x + w, y + h - rad);
-      ctx.arcTo(x + w, y + h, x + w - rad, y + h, rad);
-      ctx.lineTo(x + rad, y + h);
-      ctx.arcTo(x, y + h, x, y + h - rad, rad);
-      ctx.lineTo(x, y + rad);
-      ctx.arcTo(x, y, x + rad, y, rad);
-      ctx.closePath();
-    };
+    ): Texture => createDynamicCanvasTex(lobbyDynamicTextures, width, height, label, draw);
 
     const PANEL_PAD = 12;
 
@@ -5179,124 +4941,35 @@ export function mountMahjongParlor(
       textStrokeWidth?: number;
       disabled?: boolean;
       onTap?: () => void;
-    }): Container => {
-      const btnRoot = new Container();
-      const pad = bOpts.pad ?? 0;
-      const disabled = Boolean(bOpts.disabled);
-
-      const bgSpr = new Sprite({
-        texture: disabled ? (bOpts.disabledTex ?? bOpts.normalTex) : bOpts.normalTex,
-        roundPixels: true,
-      });
-      bgSpr.width = bOpts.width + pad * 2;
-      bgSpr.height = bOpts.height + pad * 2;
-      bgSpr.position.set(-pad, -pad);
-      bgSpr.eventMode = 'none';
-      btnRoot.addChild(bgSpr);
-
-      const content = new Container();
-      content.eventMode = 'none';
-      btnRoot.addChild(content);
-
-      const hasIcon = Boolean(bOpts.icon && !bOpts.icon.destroyed);
-      const iconSz = hasIcon ? (bOpts.iconSize ?? Math.round(bOpts.height * 0.48)) : 0;
-      const iconGap = hasIcon ? lsc(6) : 0;
-
-      const labelNode = makeText(
-        bOpts.label,
-        bOpts.fontSize,
-        disabled ? (bOpts.disabledTextColor ?? 0xa59e92) : bOpts.textColor,
-        {
-          bold: true,
-          strokeColor: bOpts.textStrokeColor,
-          strokeWidth: bOpts.textStrokeWidth,
+    }): Container =>
+      createTextureButton({
+        width: bOpts.width,
+        height: bOpts.height,
+        pad: bOpts.pad,
+        textures: {
+          normal: bOpts.normalTex,
+          hover: bOpts.hoverTex,
+          pressed: bOpts.pressedTex,
+          disabled: bOpts.disabledTex,
         },
-      );
-      const maxLabelW = Math.max(24, bOpts.width - iconSz - iconGap - lsc(18));
-      if (labelNode.width > maxLabelW) {
-        labelNode.scale.set(maxLabelW / labelNode.width);
-      }
-
-      const totalW = iconSz + iconGap + labelNode.width;
-      const startX = Math.round((bOpts.width - totalW) * 0.5);
-      const visualShiftY = pad > 0 ? 0 : -1;
-
-      if (hasIcon && bOpts.icon) {
-        const iconSpr = new Sprite({ texture: bOpts.icon, roundPixels: true });
-        iconSpr.width = iconSz;
-        iconSpr.height = iconSz;
-        iconSpr.position.set(startX, Math.round((bOpts.height - iconSz) * 0.5) + visualShiftY);
-        iconSpr.eventMode = 'none';
-        content.addChild(iconSpr);
-      }
-      labelNode.position.set(
-        startX + iconSz + iconGap,
-        Math.round((bOpts.height - labelNode.height) * 0.5) + visualShiftY,
-      );
-      content.addChild(labelNode);
-
-      if (disabled) {
-        btnRoot.eventMode = 'none';
-        content.alpha = 0.72;
-        return btnRoot;
-      }
-
-      btnRoot.eventMode = 'static';
-      btnRoot.cursor = 'pointer';
-      btnRoot.hitArea = new Rectangle(0, 0, bOpts.width, bOpts.height);
-
-      let hovered = false;
-      let pressed = false;
-      const syncBtnVisual = () => {
-        if (btnRoot.destroyed || bgSpr.destroyed) return;
-        bgSpr.texture = pressed
-          ? bOpts.pressedTex
-          : hovered
-            ? bOpts.hoverTex
-            : bOpts.normalTex;
-        content.y = pressed ? 1.5 : 0;
-        opts.markDirty();
-      };
-
-      btnRoot.on('pointerover', () => {
-        if (!hovered) {
-          hovered = true;
-          syncBtnVisual();
-        }
+        label: bOpts.label,
+        icon: bOpts.icon,
+        iconSize: bOpts.iconSize,
+        iconGap: lsc(6),
+        labelReserve: lsc(18),
+        minLabelWidth: 24,
+        fontSize: bOpts.fontSize,
+        textColor: bOpts.textColor,
+        disabledTextColor: bOpts.disabledTextColor ?? 0xa59e92,
+        textStrokeColor: bOpts.textStrokeColor,
+        textStrokeWidth: bOpts.textStrokeWidth,
+        contentShiftY: (bOpts.pad ?? 0) > 0 ? 0 : -1,
+        pressShiftY: 1.5,
+        disabledAlpha: 0.72,
+        disabled: bOpts.disabled,
+        onTap: bOpts.onTap,
+        markDirty: opts.markDirty,
       });
-      btnRoot.on('pointerout', () => {
-        if (hovered || pressed) {
-          hovered = false;
-          pressed = false;
-          syncBtnVisual();
-        }
-      });
-      btnRoot.on('pointerdown', () => {
-        pressed = true;
-        syncBtnVisual();
-      });
-      btnRoot.on('pointerup', () => {
-        if (pressed) {
-          pressed = false;
-          syncBtnVisual();
-        }
-      });
-      btnRoot.on('pointerupoutside', () => {
-        if (pressed || hovered) {
-          pressed = false;
-          hovered = false;
-          syncBtnVisual();
-        }
-      });
-      btnRoot.on('pointertap', (ev: FederatedPointerEvent) => {
-        ev.stopPropagation();
-        pressed = false;
-        syncBtnVisual();
-        bOpts.onTap?.();
-      });
-
-      return btnRoot;
-    };
 
     // 1. Full-bleed sunset tea-house parlor background + warm dark wood atmosphere veil
     const fallbackBg = new Graphics();
@@ -6605,7 +6278,7 @@ export function mountMahjongParlor(
     x: number;
     y: number;
     align: 'left' | 'right' | 'center';
-    tailDir?: 'up' | 'down' | 'left' | 'right';
+    tailDir: 'up' | 'down' | 'left' | 'right';
     tailTargetX?: number;
     tailTargetY?: number;
     maxW?: number;
@@ -6658,108 +6331,33 @@ export function mountMahjongParlor(
     const tailLen = Math.max(6, Math.round(7 * uiScale));
     const tailHalf = Math.max(4.5, Math.round(5.5 * uiScale * 10) / 10);
 
-    // Pre-clamped tail anchors guaranteed strictly inside the straight edge between rounded corners
-    const horizTailHalf = Math.min(tailHalf, Math.max(0, (bw - 2 * r) * 0.48));
-    const vertTailHalf = Math.min(tailHalf, Math.max(0, (bh - 2 * r) * 0.48));
     const rawTx =
       layout.tailTargetX !== undefined ? Math.round(layout.tailTargetX - bx) : Math.round(bw * 0.5);
     const rawTy =
       layout.tailTargetY !== undefined ? Math.round(layout.tailTargetY - by) : Math.round(bh * 0.5);
-    const tx = Math.max(r + horizTailHalf, Math.min(bw - r - horizTailHalf, rawTx));
-    const ty = Math.max(r + vertTailHalf, Math.min(bh - r - vertTailHalf, rawTy));
-
-    // Pre-composite unified silhouette + soft shadow on a single 2x HD offscreen CanvasSource
-    // so container alpha fade-out never exposes tail-base seams or layered shadow ghosting.
+    // One pre-composited silhouette (body + tail + shadow), so fading never exposes a seam.
     const shadowPad = 10;
     const padL = shadowPad + (layout.tailDir === 'left' ? tailLen : 0);
     const padR = shadowPad + (layout.tailDir === 'right' ? tailLen : 0);
     const padT = shadowPad + (layout.tailDir === 'up' ? tailLen : 0);
     const padB = shadowPad + 3 + (layout.tailDir === 'down' ? tailLen : 0);
-    const texW = Math.ceil(bw + padL + padR);
-    const texH = Math.ceil(bh + padT + padB);
-
-    const res = 2;
-    const source = new CanvasSource({
-      width: texW,
-      height: texH,
-      resolution: res,
-      transparent: true,
-      scaleMode: 'linear',
+    const bgSpr = createBubbleBackground({
+      textures: lobbyDynamicTextures,
       label: `mj-speech-bubble-${seatIdx}`,
+      width: bw,
+      height: bh,
+      radius: r,
+      tailSide: layout.tailDir,
+      tailLen,
+      tailHalf,
+      tailX: rawTx,
+      tailY: rawTy,
+      pad: { left: padL, right: padR, top: padT, bottom: padB },
+      fill: 'rgba(36, 24, 16, 0.92)',
+      stroke: 'rgba(158, 125, 75, 0.94)',
+      strokeWidth: 1.3,
+      shadow: { color: 'rgba(5, 3, 2, 0.42)', blur: 7, offsetY: 2 },
     });
-    const ctx = source.context2D;
-    ctx.save();
-    ctx.scale(res, res);
-    ctx.clearRect(0, 0, texW, texH);
-
-    const ox = padL;
-    const oy = padT;
-    ctx.beginPath();
-    ctx.moveTo(ox + r, oy);
-    // Top edge
-    if (layout.tailDir === 'up' && horizTailHalf >= 1.5) {
-      ctx.lineTo(ox + tx - horizTailHalf, oy);
-      ctx.lineTo(ox + tx, oy - tailLen);
-      ctx.lineTo(ox + tx + horizTailHalf, oy);
-    }
-    ctx.lineTo(ox + bw - r, oy);
-    ctx.quadraticCurveTo(ox + bw, oy, ox + bw, oy + r);
-
-    // Right edge
-    if (layout.tailDir === 'right' && vertTailHalf >= 1.5) {
-      ctx.lineTo(ox + bw, oy + ty - vertTailHalf);
-      ctx.lineTo(ox + bw + tailLen, oy + ty);
-      ctx.lineTo(ox + bw, oy + ty + vertTailHalf);
-    }
-    ctx.lineTo(ox + bw, oy + bh - r);
-    ctx.quadraticCurveTo(ox + bw, oy + bh, ox + bw - r, oy + bh);
-
-    // Bottom edge
-    if (layout.tailDir === 'down' && horizTailHalf >= 1.5) {
-      ctx.lineTo(ox + tx + horizTailHalf, oy + bh);
-      ctx.lineTo(ox + tx, oy + bh + tailLen);
-      ctx.lineTo(ox + tx - horizTailHalf, oy + bh);
-    }
-    ctx.lineTo(ox + r, oy + bh);
-    ctx.quadraticCurveTo(ox, oy + bh, ox, oy + bh - r);
-
-    // Left edge
-    if (layout.tailDir === 'left' && vertTailHalf >= 1.5) {
-      ctx.lineTo(ox, oy + ty + vertTailHalf);
-      ctx.lineTo(ox - tailLen, oy + ty);
-      ctx.lineTo(ox, oy + ty - vertTailHalf);
-    }
-    ctx.lineTo(ox, oy + r);
-    ctx.quadraticCurveTo(ox, oy, ox + r, oy);
-    ctx.closePath();
-
-    // Single pass fill with soft drop shadow along the unified closed silhouette
-    ctx.save();
-    ctx.shadowColor = 'rgba(5, 3, 2, 0.42)';
-    ctx.shadowBlur = 7;
-    ctx.shadowOffsetX = 0;
-    ctx.shadowOffsetY = 2;
-    ctx.fillStyle = 'rgba(36, 24, 16, 0.92)';
-    ctx.fill();
-    ctx.restore();
-
-    // Crisp warm brass outer border along the exact same unified path
-    ctx.strokeStyle = 'rgba(158, 125, 75, 0.94)';
-    ctx.lineWidth = 1.3;
-    ctx.lineJoin = 'round';
-    ctx.stroke();
-
-    ctx.restore();
-    source.update();
-
-    const bgTex = new Texture({ source, label: `mj-speech-bubble-${seatIdx}` });
-    lobbyDynamicTextures.push(bgTex);
-
-    const bgSpr = new Sprite({ texture: bgTex, roundPixels: true });
-    bgSpr.width = texW;
-    bgSpr.height = texH;
-    bgSpr.position.set(-padL, -padT);
-    bgSpr.eventMode = 'none';
     bubble.addChild(bgSpr);
 
     txt.position.set(padX, padY);
@@ -7017,7 +6615,7 @@ export function mountMahjongParlor(
   function buildTable(): void {
     clearLobbyScroll();
     clearContainer(screenLayer);
-    clearLobbyDynamicTextures();
+    clearDynamicTextures(lobbyDynamicTextures);
     pulseNodes = [];
     doraShimmers = [];
     speechBubbleNodes.clear();
@@ -9159,7 +8757,7 @@ export function mountMahjongParlor(
       buildLobby();
     } else {
       clearContainer(screenLayer);
-      clearLobbyDynamicTextures();
+      clearDynamicTextures(lobbyDynamicTextures);
       buildTable();
     }
   }
@@ -9529,15 +9127,15 @@ export function mountMahjongParlor(
       lastKnownCoins = nextCoins;
       lastKnownDebt = nextDebt;
 
-      const nextAppearanceSig = getPlayerAppearanceSig(world);
-      const nextOwnerName = rawPlayerOwnerName(world);
+      const nextAppearanceSig = playerPortraits.appearanceSig(world);
+      const nextOwnerName = playerPortraits.ownerName(world);
       const appearanceChanged = nextAppearanceSig !== lastPlayerAppearanceSig;
       const ownerNameChanged = nextOwnerName !== lastPlayerOwnerName;
       lastPlayerAppearanceSig = nextAppearanceSig;
       lastPlayerOwnerName = nextOwnerName;
 
       if (appearanceChanged) {
-        clearPlayerTextureCaches();
+        playerPortraits.clear();
         scoreFlowExpressions.delete(0);
         playerAvatarTexture('smile');
       }
@@ -9645,7 +9243,7 @@ export function mountMahjongParlor(
 
     onIconsLoaded() {
       if (disposed) return;
-      playerFullFailed.clear();
+      playerPortraits.clearFailed();
       ensureBgTextures();
       rebuildAll();
       opts.markDirty();
@@ -9673,8 +9271,8 @@ export function mountMahjongParlor(
       clearContainer(roundBannerLayer);
       clearContainer(cutInLayer);
       clearContainer(screenLayer);
-      clearLobbyDynamicTextures();
-      clearPlayerTextureCaches();
+      clearDynamicTextures(lobbyDynamicTextures);
+      playerPortraits.clear();
       atlas.dispose();
       if (root.parent) {
         root.parent.removeChild(root);

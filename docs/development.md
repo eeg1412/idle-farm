@@ -143,6 +143,13 @@
 
 - 建造分类与游客交互：娱乐建筑（当前包含麻将馆 `mahjongParlor` 与桌游社 `boardGameClub`）归属建造菜单「娱乐」分类（`entertainmentTab`），位于房屋分类（`houseTab`）之后；游客进出逻辑经 `isEnterableDecoration` 接入（桌游社播放双门内开动画）。
 - 大地图进行中对局快捷入口：仅有一款已摆放娱乐建筑存在未完对局时，大地图右下角直接显示该建筑对应快捷按钮（「麻将」或「桌游」）；存在复数已摆放娱乐建筑同时有未完对局时，合并显示单一「对局」按钮（图标 `entertainment-hub`），点击打开「进行中的对局」选择弹窗进入目标对局。
+- 共用实现：麻将馆与桌游社的同类界面和流程使用同一套实现，规则、牌桌、棋盘和大厅排版由各自文件负责。
+  - `src/view/entertainment-ui.ts`：文字、标签、头像框、滚动区、贴图按钮、弹窗外壳（`createEntertainmentModal`）、确认弹窗（`buildEntertainmentConfirm`）与语音气泡底图（`createBubbleBackground`）。选对手、规则（役种一览）与退出确认弹窗在两座建筑中使用同一样式；确认弹窗默认高 204 逻辑像素，正文放不下时加高，达到屏幕可用高度后缩小正文。
+  - `src/view/entertainment-session.ts`：庄园主头像与立绘缓存、对局存档队列、开始与放弃对局的提交流程。
+  - `src/view/entertainment-result-stage.ts`：终局结算页。
+  - `src/view/canvas-ui.ts` 的 `createEntertainmentPage`：页面打开、关闭、返回、直达链接与图片请求，每座建筑登记一个实例。
+  - `src/harbor/plaque-sign.ts`：建筑牌匾图标的加载、重试与释放。
+  - 弹窗贴图写入页面提供的贴图池，弹窗重建和离开页面时先清空容器再释放贴图。
 - 新增角色娱乐建筑登记：后续新增任何管理员或角色岗位时，必须同步完成麻将馆与桌游社两套登记：
   1. 在 `src/game/mahjong/characters.ts` 的 `MAHJONG_CHARACTER_PROFILES` 登记 `female` 与 `male` 两项 `MahjongCharacterProfile`，并在全部 12 语种的 `src/locales/<code>/mahjong.ts` 补齐 `lines.<role>.{female,male}.{greet,riichi,call,calledChi,calledPon,calledKan,reactAnkan,reactKita,reactRiichi,win,dealIn,matchWin}`。
   2. 在 `src/game/boardgame/characters.ts` 的 `LUDO_CHARACTER_PROFILES` 登记 `female` 与 `male` 两项飞行棋隐性选子倾向配置（`aggressive`／`cautious`／`balanced`），并在全部 12 语种的 `src/locales/<code>/boardgame.ts` 补齐该岗位 `female` 与 `male` 的 8 类飞行棋情境台词（`greet`、`rollSix`、`takeoff`、`shortcut`、`bumpAttack`、`bumped`、`arrive`、`matchWin`）。
