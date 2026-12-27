@@ -4319,7 +4319,7 @@ export class HouseInteriorScene {
 
     // The robot and the owner do not stop for a chat while there is a meal to cook, eat or clear.
     if (this.meal?.busy) return
-    // Nor while the owner is receiving a visitor or doing something together with one.
+    // Nor during a visit: the owner keeps to the visitor.
     if (this.visit?.directing) return
 
     // Idle cooldown for triggering occasional social chat
@@ -4385,12 +4385,10 @@ export class HouseInteriorScene {
   private startSeatedTalk(kind: PairKind): boolean {
     const { robot, owner } = this
     if (!robot || !owner) return false
-    const claimed = this.visit?.guest?.getActorState().claimedFurnitureUids
     return this.robotTalk.start(owner, robot, findPairs(kind, {
       nav: owner.getNav(),
       rng: this.sceneRng,
       isMounted: (uid) => this.placedEntries.has(uid),
-      isTaken: claimed && ((uid) => claimed.includes(uid)),
       lastUid: this.robotTalk.uid,
     }))
   }

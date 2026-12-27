@@ -35,6 +35,7 @@ import {
   type NavPoint,
   type ReachableSet,
 } from './robot-nav'
+import { shuffled } from './shared-run'
 import type { RobotTimePeriod } from './robot-actor'
 import type { InteriorEditPreview } from './scene'
 
@@ -100,6 +101,15 @@ export type SharedUse = {
   broken: boolean
 }
 export type SharedUsePlan = { readonly approachCell: NavCell }
+// Way to a piece used alone, with the spot and the facing there.
+export type AloneUsePlan = {
+  readonly uid: number
+  readonly id: string
+  readonly approachCell: NavCell
+  readonly useWx: number
+  readonly useWz: number
+  readonly useYaw: number
+}
 
 export type OwnerActorState = {
   readonly active: boolean
@@ -141,8 +151,12 @@ export type HouseOwnerController = {
   cancelSocial: () => void
   // While false the owner picks no bed and gets out of the one in use.
   setSleepAllowed: (allowed: boolean) => void
-  // While false the owner heads for no furniture. A use in progress goes on.
+  // While false the owner heads for no furniture unasked. A use in progress goes on, and goAlone() still works.
   setSoloUseAllowed: (allowed: boolean) => void
+  // Every piece the owner could use now, in random order. Empty unless free.
+  planAlone: () => readonly AloneUsePlan[]
+  // Sets off to use that piece alone. Taken only while free. The task stays 'none'.
+  goAlone: (plan: AloneUsePlan) => boolean
   // Walks to the point and stands there facing (lookWx, lookWz). Taken only while free, false without a way.
   goAndWait: (point: NavPoint, lookWx: number, lookWz: number) => boolean
   // Way to one slot of a piece for two. `taken` cells are left to the other one.
@@ -1860,12 +1874,45 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     }
   }
 
-  function setOff(target: OwnerTarget): boolean {
+  function planAlone(): readonly UsePlan[] {
+    const plans: UsePlan[] = []
+    const start = currentIndoorNavPoint()
+    if (!isFree() || !start.cell) return plans
+    const reachable = nav.computeReachable(start)
+    const avoid = cellsToAvoid()
+    for (const placed of nav.getFurnitureList()) {
+      const plan = isClaimed(placed.uid) ? null : buildUsePlan(placed, reachable, avoid)
+      if (plan) plans.push(plan)
+    }
+    return shuffled(plans, rng)
+  }
+
+  function goAlone(plan: AloneUsePlan): boolean {
+    const usePlan = plan as UsePlan
+    if (!isFree() || !isUseStillIntact(usePlan)) return false
+    const target: OwnerTarget = {
+      key: `owner:use:${usePlan.uid}`,
+      kind: 'use',
+      point: { wx: usePlan.approachWx, wz: usePlan.approachWz, y: 0, zone: 'indoor', cell: usePlan.approachCell },
+      faceYaw: usePlan.approachFaceYaw,
+      usePlan,
+    }
+    const route = routeTo(target)
+    if (!route) return false
+    walkTo(target, route)
+    return true
+  }
+
+  function routeTo(target: OwnerTarget): NavPoint[] | null {
     const start = currentIndoorNavPoint().cell
     const goal = target.point.cell
-    if (!start || !goal) return false
+    if (!start || !goal) return null
     // With someone in the only passage, walk up to them: they move on or make room.
-    const route = nav.findIndoorPath(start, goal, cellsToAvoid()) ?? nav.findIndoorPath(start, goal)
+    return nav.findIndoorPath(start, goal, cellsToAvoid()) ?? nav.findIndoorPath(start, goal)
+  }
+
+  function setOff(target: OwnerTarget): boolean {
+    const route = routeTo(target)
     if (!route) return false
     task = 'going'
     walkTo(target, withEndPoint(route, target))
@@ -3205,6 +3252,8 @@ export function createHouseOwner(opts: HouseOwnerOptions): HouseOwnerController 
     cancelSocial,
     setSleepAllowed,
     setSoloUseAllowed,
+    planAlone,
+    goAlone,
     goAndWait,
     planShared,
     goToShared,

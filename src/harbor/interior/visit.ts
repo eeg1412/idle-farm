@@ -1,10 +1,11 @@
-import type { HouseLayoutDef } from '../../game/house-catalog.ts'
-import type { HouseInterior } from '../../game/house-interior.ts'
+import { furnitureById, type HouseLayoutDef } from '../../game/house-catalog.ts'
+import { doorClearanceCells, type HouseInterior } from '../../game/house-interior.ts'
 import type { ManagerGender, ManagerRoleId } from '../../game/manager-roster.ts'
 import { cellSize, cellToWorld, worldToCell } from './materials'
-import type { HouseFigureSource, HouseOwnerController } from './owner-actor'
+import type { AloneUsePlan, HouseFigureSource, HouseOwnerController } from './owner-actor'
+import { pairUse } from './owner-use'
 import type { HouseRobotController } from './robot-actor'
-import type { InteriorNavigator, NavPoint } from './robot-nav'
+import type { InteriorNavigator, NavCell, NavPoint } from './robot-nav'
 import type { InteriorEditPreview } from './scene'
 import { createSharedRun, findPairs, shuffled, type PairKind } from './shared-run'
 
@@ -36,7 +37,7 @@ export type HouseVisit = {
   readonly guest: HouseOwnerController | null
   // The visitor may be served. Holds until a meal that began in time is over.
   readonly staying: boolean
-  // The manor owner is spoken for.
+  // From the welcome of a visitor to the farewell. The manor owner has no time for anyone else.
   readonly directing: boolean
   // No new meal now.
   readonly holdsMeals: boolean
@@ -69,12 +70,18 @@ type Phase =
 
 type Spot = { readonly point: NavPoint; readonly lookWx: number; readonly lookWz: number }
 
-const FIRST_MIN_SEC = 20
-const FIRST_RANGE_SEC = 20
+// 'use' shares a piece, 'company' has the owner stand by while the visitor uses one for one person.
+type JointKind = 'use' | 'company' | 'talk'
+const JOINT_KINDS: readonly JointKind[] = ['use', 'company', 'talk']
+const JOINT_WEIGHT: Readonly<Record<JointKind, number>> = { use: 0.5, company: 0.25, talk: 0.25 }
+
+const FIRST_MIN_SEC = 10
+const FIRST_RANGE_SEC = 10
 const AGAIN_MIN_SEC = 120
 const AGAIN_RANGE_SEC = 60
 const RECHECK_SEC = 5
-const VISIT_CHANCE = 0.3
+const FIRST_CHANCE = 0.6
+const AGAIN_CHANCE = 0.3
 const VISIT_MS = 600_000
 const LAST_MEAL_MS = 100_000
 const WRAP_UP_SEC = 60
@@ -94,11 +101,9 @@ const DEPART_SEC = 15
 const DEPART_REACH = 3
 const THRESHOLD_INSET = 0.85
 
-const JOINT_MIN_SEC = 10
-const JOINT_RANGE_SEC = 15
-const JOINT_RETRY_SEC = 5
-const GATHER_LIMIT_SEC = 45
-const PLAY_CHANCE = 0.65
+const JOINT_MIN_SEC = 2
+const JOINT_RANGE_SEC = 3
+const JOINT_RETRY_SEC = 3
 const CHAT_MIN_SEC = 8
 const CHAT_RANGE_SEC = 3
 const CHAT_MAX_STEPS = 16
@@ -107,9 +112,28 @@ const CHAT_STEP_SEC = 0.9
 const CHAT_BEAT = 1.7
 const CHAT_DISTANCE = 1.9
 
+const COMPANY_PIECES = 4
+const COMPANY_PATHS = 12
+const COMPANY_NEAR = 2.2
+const COMPANY_FAR = 5
+const COMPANY_IDEAL = 3
+// From where the visitor gets on and off, so that the two never block each other there.
+const COMPANY_CLEARANCE = 1.9
+const COMPANY_STEP_COST = 0.15
+// In front of a sofa the owner would hide the television. Only for want of anything else.
+const COMPANY_VIEW_COS = 0.77
+const COMPANY_VIEW_COST = 10
+// Beside a door the owner would hold up the robot.
+const COMPANY_DOOR_COST = 5
+const GESTURE_MIN_SEC = 3
+const GESTURE_RANGE_SEC = 2
+const GESTURE_GAP_MIN_SEC = 3
+const GESTURE_GAP_RANGE_SEC = 3
+
 export function createHouseVisit(opts: HouseVisitOptions): HouseVisit {
   const { layout, robot, owner, rng } = opts
   const run = createSharedRun(rng)
+  const doorCells = doorClearanceCells(layout)
   const entCenterX = (layout.entrance.x + layout.entrance.span / 2) * cellSize - layout.width
   const doorWz = layout.depth - THRESHOLD_INSET
 
@@ -123,6 +147,9 @@ export function createHouseVisit(opts: HouseVisitOptions): HouseVisit {
   // Before anyone comes.
   let waiting = false
   let rollIn = 0
+  let isFirstRoll = false
+  // No meal before the first roll, so that a visitor finds the table free.
+  let isExpecting = false
   let serial = 0
   let loading = false
   let figure: HouseFigureSource | null = null
@@ -142,11 +169,16 @@ export function createHouseVisit(opts: HouseVisitOptions): HouseVisit {
 
   // What the two do together.
   let jointIn = 0
-  let gathering = false
-  let gatherSec = 0
+  let lastJoint: JointKind | null = null
   let chat: 'none' | 'approach' | 'talk' = 'none'
   let chatTimer = 0
   let chatLimit = 0
+  // What the visitor uses alone, and whether the owner stands beside it.
+  let company: AloneUsePlan | null = null
+  let isBeside = false
+  let besideIn = 0
+  let gestureIn = 0
+  let lastCompanyUid: number | null = null
 
   function isFree(actor: HouseOwnerController): boolean {
     return actor.getActorState().freeForSocial
@@ -157,12 +189,8 @@ export function createHouseVisit(opts: HouseVisitOptions): HouseVisit {
     return meal === 'wanted' || meal === 'going' || meal === 'dining'
   }
 
-  function setSolo(allowed: boolean): void {
-    owner.setSoloUseAllowed(allowed)
-    guest?.setSoloUseAllowed(allowed)
-  }
-
   function rollLater(): void {
+    isExpecting = false
     rollIn = AGAIN_MIN_SEC + rng() * AGAIN_RANGE_SEC
   }
 
@@ -184,10 +212,13 @@ export function createHouseVisit(opts: HouseVisitOptions): HouseVisit {
     if (rollIn > 0) return
     const candidates = source ? source.candidates() : []
     if (candidates.length === 0) {
+      isExpecting = false
       rollIn = RECHECK_SEC
       return
     }
-    if (rng() >= VISIT_CHANCE) {
+    const chance = isFirstRoll ? FIRST_CHANCE : AGAIN_CHANCE
+    isFirstRoll = false
+    if (rng() >= chance) {
       rollLater()
       return
     }
@@ -280,7 +311,9 @@ export function createHouseVisit(opts: HouseVisitOptions): HouseVisit {
     guest = opts.createGuest(next)
     guest.setSleepAllowed(false)
     owner.setSleepAllowed(false)
-    setSolo(false)
+    // From now on the two only do what is arranged here.
+    guest.setSoloUseAllowed(false)
+    owner.setSoloUseAllowed(false)
     phase = 'receive'
     timer = 0
     setSpot(ownerSpot())
@@ -293,22 +326,15 @@ export function createHouseVisit(opts: HouseVisitOptions): HouseVisit {
 
   function settleIn(): void {
     phase = 'stay'
-    chat = 'none'
-    gathering = false
-    jointIn = JOINT_MIN_SEC + rng() * JOINT_RANGE_SEC
-    setSolo(true)
+    lastJoint = null
+    lastCompanyUid = null
+    pauseJoint()
   }
 
   // --- Together ---
 
-  function stopGathering(wait: number): void {
-    gathering = false
-    jointIn = wait
-    setSolo(true)
-  }
-
-  function jointPause(): number {
-    return JOINT_MIN_SEC + rng() * JOINT_RANGE_SEC
+  function pauseJoint(): void {
+    jointIn = JOINT_MIN_SEC + rng() * JOINT_RANGE_SEC
   }
 
   function startPair(kind: PairKind): boolean {
@@ -359,6 +385,7 @@ export function createHouseVisit(opts: HouseVisitOptions): HouseVisit {
     guest?.cancelTask()
     guest?.cancelSocial()
     owner.cancelSocial()
+    pauseJoint()
   }
 
   function updateChat(dt: number): void {
@@ -385,38 +412,225 @@ export function createHouseVisit(opts: HouseVisitOptions): HouseVisit {
     if (o.socialState !== 'chatting' || g.socialState !== 'chatting' || chatTimer >= chatLimit) endChat()
   }
 
+  // --- Keeping company ---
+
+  // There are seats for both: better used together.
+  function canShare({ uid, id }: AloneUsePlan): boolean {
+    const slots = pairUse(id)?.slots
+    return slots !== undefined && slots.some(([a, b]) =>
+      (owner.planShared(uid, a, []) !== null && guest!.planShared(uid, b, []) !== null) ||
+      (owner.planShared(uid, b, []) !== null && guest!.planShared(uid, a, []) !== null))
+  }
+
+  // Where the owner has the visitor in view without standing in the way.
+  function findCompanySpot({ uid, id, approachCell, useWx, useWz, useYaw }: AloneUsePlan): Spot | null {
+    const nav = owner.getNav()
+    const from = owner.getActorState().cell
+    const g = guest!.getActorState()
+    if (!from) return null
+    const room = nav.getRoomIdAtCell(approachCell.x, approachCell.z)
+    const approach = cellToWorld(layout, approachCell.x, approachCell.z)
+    const isSofa = furnitureById[id].sub === 'livingSofa'
+    const places: { cell: NavCell; wx: number; wz: number; cost: number }[] = []
+    for (let z = 0; z < layout.depth; z++) {
+      for (let x = 0; x < layout.width; x++) {
+        if (!nav.isCellWalkable(x, z) || nav.getRoomIdAtCell(x, z) !== room) continue
+        if (g.cell && g.cell.x === x && g.cell.z === z) continue
+        const { wx, wz } = cellToWorld(layout, x, z)
+        const dx = wx - useWx
+        const dz = wz - useWz
+        const distance = Math.hypot(dx, dz)
+        if (distance < COMPANY_NEAR || distance > COMPANY_FAR) continue
+        if (Math.hypot(wx - approach.wx, wz - approach.wz) < COMPANY_CLEARANCE) continue
+        const isInView = isSofa && dx * Math.sin(useYaw) + dz * Math.cos(useYaw) > COMPANY_VIEW_COS * distance
+        places.push({
+          cell: { x, z }, wx, wz,
+          cost: Math.abs(distance - COMPANY_IDEAL) + 0.5 * rng() + (isInView ? COMPANY_VIEW_COST : 0) +
+            (doorCells.some((it) => it.x === x && it.z === z) ? COMPANY_DOOR_COST : 0),
+        })
+      }
+    }
+    places.sort((a, b) => a.cost - b.cost)
+
+    // Someone already on the piece needs no way there.
+    const walker = g.occupiedFurnitureUids.includes(uid) ? null : g.cell
+    let best: (typeof places)[number] | null = null
+    let bestCost = Infinity
+    for (const place of places.slice(0, COMPANY_PATHS)) {
+      if (place.cost >= bestCost) break
+      const steps = nav.findIndoorCellStepCount(from, place.cell)
+      const cost = place.cost + steps * COMPANY_STEP_COST
+      if (steps < 0 || cost >= bestCost) continue
+      if (walker && !nav.findIndoorPath(walker, approachCell, place.cell)) continue
+      best = place
+      bestCost = cost
+    }
+    if (!best) return null
+    const { cell, wx, wz } = best
+    return {
+      point: { wx, wz, y: 0, zone: 'indoor', cell: { x: cell.x, z: cell.z } },
+      lookWx: useWx,
+      lookWz: useWz,
+    }
+  }
+
+  // What the visitor could use alone, with the piece of last time at the end.
+  function alonePlans(): AloneUsePlan[] {
+    const plans = guest!.planAlone()
+    return [
+      ...plans.filter((it) => it.uid !== lastCompanyUid),
+      ...plans.filter((it) => it.uid === lastCompanyUid),
+    ]
+  }
+
+  function pauseGestures(): void {
+    gestureIn = GESTURE_GAP_MIN_SEC + rng() * GESTURE_GAP_RANGE_SEC
+  }
+
+  function beginCompany(plan: AloneUsePlan): void {
+    company = plan
+    lastCompanyUid = plan.uid
+    isBeside = false
+    besideIn = RETRY_SEC
+  }
+
+  function goBeside(plan: AloneUsePlan): boolean {
+    const place = findCompanySpot(plan)
+    return place !== null && owner.goAndWait(place.point, place.lookWx, place.lookWz)
+  }
+
+  function startCompany(): boolean {
+    let tries = 0
+    for (const plan of alonePlans()) {
+      if (canShare(plan)) continue
+      if (++tries > COMPANY_PIECES) break
+      if (!goBeside(plan)) continue
+      if (guest!.goAlone(plan)) {
+        beginCompany(plan)
+        return true
+      }
+      owner.cancelTask()
+    }
+    return false
+  }
+
+  // The owner is eating and joins in later.
+  function startWithoutOwner(): boolean {
+    const plan = alonePlans().slice(0, COMPANY_PIECES).find((it) => guest!.goAlone(it))
+    if (!plan) return false
+    beginCompany(plan)
+    return true
+  }
+
+  function leaveSide(): void {
+    isBeside = false
+    owner.cancelTask()
+    owner.cancelSocial()
+  }
+
+  function endCompany(): void {
+    if (!company) return
+    company = null
+    leaveSide()
+    pauseJoint()
+  }
+
+  function updateCompany(plan: AloneUsePlan, dt: number): void {
+    const g = guest!.getActorState()
+    if (!g.claimedFurnitureUids.includes(plan.uid)) {
+      endCompany()
+      return
+    }
+    const isCalled = wantsMeal(owner)
+    // With a meal for both, the owner waits for the visitor.
+    if (isCalled && !wantsMeal(guest!)) {
+      leaveSide()
+      return
+    }
+    const o = owner.getActorState()
+    if (o.task === 'going') return
+    if (o.task === 'ready') {
+      owner.startSocialWait(plan.useWx, plan.useWz, 'mate')
+      isBeside = true
+      pauseGestures()
+      return
+    }
+    if (o.socialState === 'chatting') return
+    if (o.socialState === 'waiting') {
+      if (isCalled || !g.occupiedFurnitureUids.includes(plan.uid)) return
+      gestureIn -= dt
+      if (gestureIn > 0) return
+      owner.startSocialChat(g.wx, g.wz, GESTURE_MIN_SEC + rng() * GESTURE_RANGE_SEC)
+      pauseGestures()
+      return
+    }
+    if (isBeside) {
+      // A gesture is over, unless the owner is being moved off a cell that has just been built over.
+      const isStill = o.moveDx === 0 && o.moveDz === 0
+      if (o.freeForSocial || (isStill && owner.getMealPhase() === 'wanted')) {
+        owner.startSocialWait(plan.useWx, plan.useWz, 'mate')
+        return
+      }
+      isBeside = false
+    }
+    besideIn -= dt
+    if (besideIn > 0 || !o.freeForSocial) return
+    besideIn = RETRY_SEC
+    goBeside(plan)
+  }
+
+  // --- What comes next ---
+
+  // Drawn by weight, with the kind of last time at the end.
+  function jointOrder(): JointKind[] {
+    const left = JOINT_KINDS.filter((kind) => kind !== lastJoint)
+    const order: JointKind[] = []
+    while (left.length > 0) {
+      let r = rng() * left.reduce((sum, kind) => sum + JOINT_WEIGHT[kind], 0)
+      let i = 0
+      while (i < left.length - 1 && (r -= JOINT_WEIGHT[left[i]]) > 0) i++
+      order.push(...left.splice(i, 1))
+    }
+    if (lastJoint) order.push(lastJoint)
+    return order
+  }
+
+  function startJoint(): boolean {
+    for (const kind of jointOrder()) {
+      if (kind === 'use' ? startPair('use') : kind === 'company' ? startCompany() : startTalk()) {
+        lastJoint = kind
+        return true
+      }
+    }
+    return false
+  }
+
   function updateStay(dt: number, now: number): void {
     if (run.active) {
       run.update(dt)
-      if (!run.active) jointIn = jointPause()
+      if (!run.active) pauseJoint()
       return
     }
     if (chat !== 'none') {
       updateChat(dt)
-      if (chat === 'none') jointIn = jointPause()
+      return
+    }
+    if (company) {
+      updateCompany(company, dt)
       return
     }
     if (now >= endsAt) {
-      gathering = false
-      setSolo(false)
       phase = 'farewell'
       timer = 0
       return
     }
-    if (!gathering) {
-      jointIn -= dt
-      if (jointIn > 0 || wantsMeal(owner) || wantsMeal(guest!)) return
-      // Whoever is done first strolls about until the other one is free as well.
-      gathering = true
-      gatherSec = 0
-      setSolo(false)
-    }
-    gatherSec += dt
-    if (isFree(owner) && isFree(guest!)) {
-      const started = rng() < PLAY_CHANCE ? startPair('use') || startTalk() : startTalk()
-      stopGathering(started ? 0 : JOINT_RETRY_SEC)
-    } else if (gatherSec >= GATHER_LIMIT_SEC || wantsMeal(owner) || wantsMeal(guest!)) {
-      stopGathering(JOINT_RETRY_SEC)
+    jointIn -= dt
+    if (jointIn > 0 || !isFree(guest!)) return
+    if (isFree(owner)) {
+      if (!startJoint()) jointIn = JOINT_RETRY_SEC
+    } else if (wantsMeal(owner) && !ate) {
+      // The only seat within reach went to the owner.
+      if (!startWithoutOwner()) jointIn = JOINT_RETRY_SEC
     }
   }
 
@@ -430,13 +644,13 @@ export function createHouseVisit(opts: HouseVisitOptions): HouseVisit {
   function endVisit(): void {
     run.cancel()
     endChat()
+    endCompany()
     releaseOwner()
     const leaver = guest
     guest = null
     phase = 'off'
     open = false
     ate = false
-    gathering = false
     spot = null
     figure = null
     loading = false
@@ -539,6 +753,7 @@ export function createHouseVisit(opts: HouseVisitOptions): HouseVisit {
     }
     run.cancel()
     endChat()
+    endCompany()
     ownerGreets = false
     if (phase === 'leaving') {
       endVisit()
@@ -575,11 +790,12 @@ export function createHouseVisit(opts: HouseVisitOptions): HouseVisit {
       return open && guest !== null && (phase === 'stay' || phase === 'farewell')
     },
     get directing() {
-      return phase !== 'off' && (phase !== 'stay' || gathering || run.active || chat !== 'none')
+      return phase !== 'off'
     },
     get holdsMeals() {
-      if (phase === 'off') return false
-      return phase !== 'stay' || run.talk || performance.now() >= endsAt - LAST_MEAL_MS
+      if (phase === 'off') return waiting && (isExpecting || loading || figure !== null)
+      // `open` first: a meal begun before the visitor may be served would be for one.
+      return !open || phase !== 'stay' || run.talk
     },
     get usesDoor() {
       return guest !== null && phase !== 'receive' && phase !== 'door'
@@ -590,6 +806,8 @@ export function createHouseVisit(opts: HouseVisitOptions): HouseVisit {
     arrive() {
       if (disposed || phase !== 'off') return
       waiting = true
+      isFirstRoll = true
+      isExpecting = true
       serial++
       loading = false
       figure = null

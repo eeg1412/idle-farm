@@ -29,7 +29,6 @@ export type PairSearch = {
   readonly rng: () => number
   // Its model is in place.
   readonly isMounted: (uid: number) => boolean
-  readonly isTaken?: (uid: number) => boolean
   // Offered last, so that the same piece does not come up twice in a row.
   readonly lastUid?: number | null
 }
@@ -83,13 +82,13 @@ function seatPairs(id: string, spec: PairSpec, isTable: boolean, rng: () => numb
 
 // Pieces two can share, in the order to try them.
 export function findPairs(kind: PairKind, search: PairSearch): PairChoice[] {
-  const { nav, rng, isMounted, isTaken, lastUid } = search
+  const { nav, rng, isMounted, lastUid } = search
   const placedList = nav.getFurnitureList()
   const found: { choice: PairChoice; rank: number }[] = []
   for (const placed of shuffled(placedList, rng)) {
     if (!Object.hasOwn(furnitureById, placed.id)) continue
     const spec = pairSpec(placed, kind)
-    if (!spec || !isMounted(placed.uid) || isTaken?.(placed.uid)) continue
+    if (!spec || !isMounted(placed.uid)) continue
 
     let companionUid: number | null = null
     const isSofa = furnitureById[placed.id].sub === 'livingSofa'
@@ -98,8 +97,7 @@ export function findPairs(kind: PairKind, search: PairSearch): PairChoice[] {
       const devices = placedList.filter((it) =>
         isSofaCompanion(it.id) &&
         nav.getRoomIdAtCell(it.x, it.z) === room &&
-        isMounted(it.uid) &&
-        !isTaken?.(it.uid))
+        isMounted(it.uid))
       if (devices.length > 0) companionUid = devices[Math.floor(rng() * devices.length)].uid
     }
     // A sofa with nothing to watch or listen to comes after everything else.
