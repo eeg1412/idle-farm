@@ -53,6 +53,7 @@ const state = {
     captionAlpha: 1,
   },
   activeShot: null,
+  encoderWarmed: false,
   cameraAnim: null,
   interiorCameraAnim: null,
   fadeAnim: null,
@@ -127,8 +128,13 @@ function drawCaption(ctx, width, height, caption, captionAlpha = 1) {
   const subtitle = typeof opts.subtitle === 'string' ? opts.subtitle.trim() : ''
   if (!text && !subtitle) return
 
+  const position = opts.position || 'bottom'
+  const isCenter = position === 'center'
   const minSide = Math.min(width, height)
-  const fontSize = Math.round(opts.fontSize || clamp(minSide * 0.044, 24, 58))
+  const defaultFontSize = isCenter
+    ? clamp(minSide * 0.052, 30, 62)
+    : clamp(minSide * 0.034, 22, 40)
+  const fontSize = Math.round(opts.fontSize || defaultFontSize)
   const subSize = Math.round(fontSize * 0.62)
   const fontFamily = opts.fontFamily || '"PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif'
   const lines = text ? text.split('\n') : []
@@ -147,18 +153,17 @@ function drawCaption(ctx, width, height, caption, captionAlpha = 1) {
   ctx.font = `500 ${subSize}px ${fontFamily}`
   for (const line of subLines) maxWidth = Math.max(maxWidth, ctx.measureText(line).width)
 
-  const padX = Math.round(fontSize * 0.9)
-  const padY = Math.round(fontSize * 0.48)
+  const padX = Math.round(fontSize * (isCenter ? 0.9 : 0.72))
+  const padY = Math.round(fontSize * (isCenter ? 0.48 : 0.34))
   const textBlockH = lines.length * lineGap + (lines.length && subLines.length ? Math.round(fontSize * 0.25) : 0) + subLines.length * subGap
   const boxW = Math.min(width - 48, maxWidth + padX * 2)
   const boxH = textBlockH + padY * 2
   const boxX = (width - boxW) / 2
 
   let boxY
-  const position = opts.position || 'bottom'
-  if (position === 'top') boxY = Math.round(height * 0.08)
-  else if (position === 'center') boxY = Math.round((height - boxH) / 2)
-  else boxY = Math.round(height - boxH - height * 0.055)
+  if (position === 'top') boxY = Math.round(height * 0.06)
+  else if (isCenter) boxY = Math.round((height - boxH) / 2)
+  else boxY = Math.round(height - boxH - height * 0.038)
 
   const bgAlpha = opts.bgAlpha !== undefined ? clamp(opts.bgAlpha, 0, 1) : 0.68
   if (bgAlpha > 0.001) {
@@ -326,6 +331,77 @@ function pickMimeType(requested, hasAudio) {
     if (MediaRecorder.isTypeSupported(mime)) return mime
   }
   return ''
+}
+
+export async function warmEncoder({ durationMs = 350, mimeType, force = false } = {}) {
+  if (!state.initialized) throw new Error('Promo recorder is not initialized')
+  if (state.encoderWarmed && !force) {
+    return { warmed: true, skipped: true }
+  }
+  if (state.activeShot) {
+    return { warmed: state.encoderWarmed, skipped: true }
+  }
+
+  attachTicker()
+  await nextFrame()
+  await nextFrame()
+  compositeFrame()
+
+  const stream = state.canvas.captureStream(state.fps)
+  let hasAudioTrack = false
+  if (state.captureAudio) {
+    const audioTracks = globalThis.__promoAudioDest?.stream?.getAudioTracks?.() || []
+    for (const track of audioTracks) {
+      if (track.readyState === 'live') {
+        stream.addTrack(track.clone())
+        hasAudioTrack = true
+      }
+    }
+  }
+
+  const chosenMime = pickMimeType(mimeType, hasAudioTrack)
+  const recorderOptions = {
+    videoBitsPerSecond: state.bitrate,
+  }
+  if (chosenMime) recorderOptions.mimeType = chosenMime
+  if (hasAudioTrack) recorderOptions.audioBitsPerSecond = 192_000
+
+  const recorder = new MediaRecorder(stream, recorderOptions)
+  recorder.ondataavailable = () => {}
+  const warmMs = Math.max(100, Number(durationMs) || 350)
+
+  try {
+    recorder.start(100)
+    await new Promise(resolve => setTimeout(resolve, warmMs))
+    if (recorder.state !== 'inactive') {
+      await new Promise(resolve => {
+        const done = () => resolve()
+        recorder.addEventListener('stop', done, { once: true })
+        recorder.addEventListener('error', done, { once: true })
+        try {
+          recorder.stop()
+        } catch {
+          resolve()
+        }
+      })
+    }
+    state.encoderWarmed = true
+  } finally {
+    for (const track of stream.getTracks()) {
+      try {
+        track.stop()
+      } catch {
+        // Ignore already-stopped tracks.
+      }
+    }
+  }
+
+  return {
+    warmed: true,
+    skipped: false,
+    mimeType: chosenMime || recorder.mimeType || 'video/webm',
+    durationMs: warmMs,
+  }
 }
 
 export async function startShot({ shotId, mimeType } = {}) {
@@ -1078,6 +1154,7 @@ globalThis.__promoRecorder = {
   fadeTo,
   fadeCaptionTo,
   waitForStableFps,
+  warmEncoder,
   renderGameBgm,
   getState,
 }

@@ -291,6 +291,23 @@ export function createDirector({
     if (!keepRewards) {
       await dismissRewards()
     }
+    await warmEncoder({ durationMs: 350 })
+    // Absorb Harbor's first dynamic backdrop/shadow rebuild before FPS stabilization.
+    await page.evaluate(async () => {
+      if (location.hash.startsWith('#/house')) return
+      const h = globalThis.__promoHarbor
+      if (!h) return
+      const origZoom = h.zoom
+      const raf = () => new Promise(resolve => requestAnimationFrame(resolve))
+      h.zoom = origZoom * 1.002
+      h.view()
+      await raf()
+      await raf()
+      h.zoom = origZoom
+      h.view()
+      await raf()
+      await raf()
+    })
     if (waitStable !== false) {
       await waitStableFps(stableOpts)
     }
@@ -557,6 +574,36 @@ export function createDirector({
         return i.lightsOn
       }, on)
     },
+    async setLayoutEditMode(active) {
+      return page.evaluate(next => {
+        const i = globalThis.__promoInterior
+        if (!i || i.disposed) throw new Error('HouseInteriorScene is not active')
+        i.setLayoutEditMode(Boolean(next))
+        return Boolean(next)
+      }, active)
+    },
+    async setEditPreview(preview) {
+      return page.evaluate(next => {
+        const i = globalThis.__promoInterior
+        if (!i || i.disposed) throw new Error('HouseInteriorScene is not active')
+        i.setEditPreview(next ?? null)
+        return Boolean(next)
+      }, preview)
+    },
+    async placeFurniture(houseId, furnitureId, x, z, turn = 0) {
+      return page.evaluate(async ({ houseId, furnitureId, x, z, turn }) => {
+        const g = globalThis.__promoGame
+        if (!g?.dispatch) throw new Error('Game dispatch is not active')
+        return g.dispatch('placeHouseFurniture', houseId, furnitureId, x, z, turn)
+      }, { houseId, furnitureId, x, z, turn })
+    },
+    async applySurface(houseId, kind, styleId, targetId) {
+      return page.evaluate(async ({ houseId, kind, styleId, targetId }) => {
+        const g = globalThis.__promoGame
+        if (!g?.dispatch) throw new Error('Game dispatch is not active')
+        return g.dispatch('applyHouseSurface', houseId, kind, styleId, targetId)
+      }, { houseId, kind, styleId, targetId })
+    },
     async state() {
       return page.evaluate(() => {
         const i = globalThis.__promoInterior
@@ -768,6 +815,15 @@ export function createDirector({
     }
   }
 
+  async function warmEncoder(opts = {}) {
+    if (!opened) throw new Error('Call promo.open() before promo.warmEncoder()')
+    await ensureRecorder()
+    return page.evaluate(
+      arg => globalThis.__promoRecorder.warmEncoder(arg),
+      opts,
+    )
+  }
+
   async function waitStableFps(opts = {}) {
     if (!opened) throw new Error('Call promo.open() before promo.waitStableFps()')
     await ensureRecorder()
@@ -789,6 +845,7 @@ export function createDirector({
     warmupMs = 200,
     waitStable = true,
     stableOpts,
+    prerollMs = 400,
     mimeType,
     keepRewards = false,
   } = {}) {
@@ -808,7 +865,10 @@ export function createDirector({
         Boolean(globalThis.__promoGame?.app.stage.getChildByLabel('reward-notice', true)?.visible))
       if (rewardShown) await dismissRewards()
     }
+    await warmEncoder({ durationMs: 350, mimeType })
     const stability = waitStable !== false ? await waitStableFps(stableOpts) : null
+    const effectivePrerollMs = Math.max(0, Number(prerollMs) || 0)
+    const prerollSec = effectivePrerollMs > 0 ? Number((effectivePrerollMs / 1000).toFixed(3)) : 0
 
     chunkStore.prepareShot(name)
     let started = false
@@ -822,6 +882,9 @@ export function createDirector({
         { shotId: name, mimeType },
       )
       started = true
+      if (effectivePrerollMs > 0) {
+        await pause(effectivePrerollMs)
+      }
       const startWall = Date.now()
       let pausedAt = null
       let pausedMs = 0
@@ -885,6 +948,7 @@ export function createDirector({
       mimeType: stopResult.mimeType,
       ext: stopResult.ext,
       durationMs: stopResult.durationMs,
+      prerollSec,
       bytes: stopResult.bytes,
       stability,
       telemetry,
@@ -901,26 +965,51 @@ export function createDirector({
   function resolveClipSpec(item) {
     if (typeof item === 'string') {
       const byName = shots.find(s => s.name === item)
-      if (byName) return { path: byName.path }
-      if (existsSync(item)) return { path: resolve(item) }
+      if (byName) {
+        return {
+          path: resolve(byName.path),
+          ...(byName.prerollSec > 0 ? { trimStart: byName.prerollSec } : {}),
+        }
+      }
+      if (existsSync(item)) {
+        const resolvedPath = resolve(item)
+        const matched = shots.find(s => s.path && resolve(s.path) === resolvedPath)
+        return {
+          path: resolvedPath,
+          ...(matched?.prerollSec > 0 ? { trimStart: matched.prerollSec } : {}),
+        }
+      }
       const inRaw = join(rawDir, item)
-      if (existsSync(inRaw)) return { path: inRaw }
+      if (existsSync(inRaw)) {
+        const resolvedPath = resolve(inRaw)
+        const matched = shots.find(s => s.path && resolve(s.path) === resolvedPath)
+        return {
+          path: resolvedPath,
+          ...(matched?.prerollSec > 0 ? { trimStart: matched.prerollSec } : {}),
+        }
+      }
       throw new Error(`Clip not found: ${item}`)
     }
     if (item && typeof item === 'object') {
       let clipPath = item.path
+      let matched = null
       if (!clipPath && item.name) {
-        const byName = shots.find(s => s.name === item.name)
-        if (byName) clipPath = byName.path
+        matched = shots.find(s => s.name === item.name) ?? null
+        if (matched) clipPath = matched.path
       }
       if (!clipPath) throw new Error('Clip entry must specify a path or recorded shot name')
       if (!existsSync(clipPath)) {
         const inRaw = join(rawDir, clipPath)
         if (existsSync(inRaw)) clipPath = inRaw
       }
+      const resolvedPath = resolve(clipPath)
+      matched ??= shots.find(s => s.path && resolve(s.path) === resolvedPath) ?? null
+      const defaultTrimStart = item.trimStart === undefined && matched?.prerollSec > 0
+        ? matched.prerollSec
+        : item.trimStart
       return {
-        path: resolve(clipPath),
-        trimStart: item.trimStart,
+        path: resolvedPath,
+        trimStart: defaultTrimStart,
         trimEnd: item.trimEnd,
         duration: item.duration,
         fadeIn: item.fadeIn,
@@ -1159,6 +1248,7 @@ export function createDirector({
       camera,
       interior,
       wait: pause,
+      warmEncoder,
       waitStableFps,
       settle,
       tap,

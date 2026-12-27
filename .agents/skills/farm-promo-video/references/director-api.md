@@ -86,7 +86,7 @@ export default async function (promo) {
 | `intro` | `false` | `false` 跳过开场新手引导；`true` 保留新手引导流程 |
 | `fresh` | `false` | `true` 强制清空已有种子存档，以全新空档启动 |
 | `keepRewards` | `false` | `false` 在场景就绪后自动清理残留的 `reward-notice` 全屏弹窗；仅当专门拍摄奖励弹窗本身时显式设为 `true` |
-| `waitStable` | `true` | `true` 在场景就绪后执行 `promo.waitStableFps(stableOpts)`，等待着色器编译与纹理上传抖动期结束、帧率连续达标后再返回；仅当需紧接加载幕淡出瞬间抢拍首帧动画时显式设为 `false` |
+| `waitStable` | `true` | `true` 在场景就绪后先自动执行一次静默内存编码器预热（`warmEncoder`，预热 `captureStream` GPU 回读与 `MediaRecorder` 编码线程池，不落盘）并触发大地图微幅预热重绘以消化首动 `Backdrop`／阴影缓存重建，再执行 `promo.waitStableFps(stableOpts)` 等待帧率连续达标后返回；仅当需紧接加载幕淡出瞬间抢拍首帧动画时显式设为 `false` |
 | `stableOpts` | 未设置 | 可选对象，透传给 `promo.waitStableFps()`，可覆写 `targetFps`、`consecutiveFrames`、`maxFrameMs`、`minWarmupMs`、`timeoutMs` |
 
 ### 3.2 环境与叠层控制
@@ -173,7 +173,7 @@ export default async function (promo) {
 
 ### 3.5 独立分镜录制
 
-#### `await promo.shot(name, fn, { warmupMs = 200, mimeType, keepRewards = false, waitStable = true, stableOpts } = {})`
+#### `await promo.shot(name, fn, { warmupMs = 200, prerollMs = 400, mimeType, keepRewards = false, waitStable = true, stableOpts } = {})`
 
 在页面内激活双画布合成（底层的三维场景画布 + 按 `--ui` / `promo.setUiMode()` 控制的 `src/gl-ui` 界面画布 + 可选叠层），经 `captureStream(promo.fps)` 与 `MediaRecorder` 流式录制单镜母带至 `promo-work/output/<tag>/raw/<name>.<ext>`。
 
@@ -183,6 +183,7 @@ export default async function (promo) {
   - `resume()`：恢复录制器写入。
   - `elapsed()`：返回当前分镜已录制的有效毫秒时长。
 - `warmupMs`：进入录制前的附加等待毫秒数，默认 `200`。
+- `prerollMs`：非负数值（毫秒），默认 `400`。在 `MediaRecorder` 启动后先稳态空录 `prerollMs` 毫秒再进入 `fn` 执行分镜动作，并将换算后的秒数写入返回值与 `manifest.json` 的 `prerollSec` 字段，供 `promo.compose()` 自动裁掉开头起步段、消除首帧时间戳抖动与开局卡顿；抢拍加载幕淡出瞬间（如 `03-welcome-home`）显式传 `prerollMs: 0`。
 - `mimeType`：可选，显式指定 `MediaRecorder` 编码格式（省略时由宿主按浏览器支持度自动选择高码率 WebM/MP4 格式）。
 - `keepRewards`：布尔值，默认 `false`。为 `false` 时，开拍前自动清理残留的 `reward-notice` 全屏弹窗，避免奖励弹窗遮挡镜头；仅当该分镜专门拍摄奖励弹窗本身时显式设为 `true`。
 - `waitStable`：布尔值，默认 `true`。为 `true` 时，启动 `MediaRecorder` 前先执行 `promo.waitStableFps(stableOpts)` 完成双画布合成预热与帧率稳定门禁，并将返回结果写入 `ShotResult.stability` 与 `manifest.json`。仅当该镜必须紧接加载幕淡出瞬间抢拍开场动画（如进门迎宾第 0 秒）时，才允许显式传入缩短窗口（`stableOpts: { consecutiveFrames: 10, minWarmupMs: 0 }`）或 `waitStable: false`。
@@ -195,6 +196,7 @@ export default async function (promo) {
   name: '01-harbor-dawn',
   path: 'promo-work/output/<tag>/raw/01-harbor-dawn.webm',
   durationMs: 5200,
+  prerollSec: 0.4,
   bytes: 15843210,
   mimeType: 'video/webm;codecs=vp9',
   stability: {
@@ -235,7 +237,7 @@ export default async function (promo) {
 
 | 选项 | 类型与默认值 | 说明 |
 | --- | --- | --- |
-| `clips` | 必填数组 | 参与合成的分镜列表（可传入 `promo.shot()` 返回对象、文件路径字符串，或带裁剪/音量参数的对象） |
+| `clips` | 必填数组 | 参与合成的分镜列表（可传入 `promo.shot()` 返回对象、文件路径字符串，或带 `trimStart`／`trimEnd`／`duration` 等裁剪参数的对象）。当分镜未显式指定 `trimStart` 时，自动按该分镜记录的 `prerollSec`（默认 `0.4` 秒）裁掉开头预卷起步段；显式传入 `trimStart`（含 `0`）时以显式值为准 |
 | `output` | 字符串；默认 `'promo.mp4'` | 输出文件名，写入 `promo-work/output/<tag>/<output>` |
 | `transition` | 字符串；默认 `'fade'` | 镜头衔接方式：`'none'` 为硬切；其余取值对应 FFmpeg `xfade` 转场名（如 `'fade'`、`'dissolve'`、`'wipeleft'`） |
 | `transitionDuration` | 数值（秒）；默认 `0.4` | `xfade` 转场重叠时长（`transition: 'none'` 时忽略） |
@@ -260,7 +262,7 @@ export default async function (promo) {
 
 ### 3.7 别墅室内场景与串门编排（`promo.interior`）
 
-进入别墅室内三维场景后，通过 `promo.interior` 控制室内镜头、墙体剖切、灯具开关、庄园主家具互动及管理员串门节奏。所有方法均需在别墅室内场景已打开或即将挂载时调用。
+进入别墅室内三维场景后，通过 `promo.interior` 控制室内镜头、墙体剖切、灯具开关、室内装修演示、庄园主家具互动及管理员串门节奏。所有方法均需在别墅室内场景已打开或即将挂载时调用。
 
 #### 场景就绪、环境与角色互动
 
@@ -273,6 +275,15 @@ export default async function (promo) {
 | `await promo.interior.ownerAct(preferredIds)` | `preferredIds`: `string[]`（家具目录 ID 列表） | `{ ok, id, uid }` | 驱动室内庄园主按 `preferredIds` 顺序优先选取当前室内已摆放且可达的家具执行互动动作 |
 | `await promo.interior.parkRobot({ x, z, act, sec, faceYaw })` | `x`、`z`: 室内网格坐标；`act`: 可选动作标识；`sec`: 可选停驻时长（秒）；`faceYaw`: 可选面朝弧度 | 调度结果或机器人状态 | 将家政机器人调度至指定室内工作位停驻或执行动作，用于在玄关迎宾／道别等关键门口镜头中避免机器人挡住门口动线 |
 | `await promo.interior.releaseRobot()` | 无 | 释放结果或机器人状态 | 解除 `parkRobot` 定点控制，恢复家政机器人的自主巡检与互动逻辑 |
+
+#### 室内装修演示
+
+| 接口 | 参数 | 返回值 | 说明 |
+| --- | --- | --- | --- |
+| `await promo.interior.setLayoutEditMode(active)` | `active`: `boolean` | 生效后的编辑模式状态 | 开启或退出室内装修编辑模式；开启时隐藏角色并显示网格；房屋由未达标变为达标后退出编辑模式会自动触发游戏原生迎宾流程 |
+| `await promo.interior.setEditPreview(preview)` | `preview`: `{ furnitureId, x, z, turn, valid } \| null` | 设置结果 | 显示或清除真实 3D 家具摆放预览；传入 `null` 清除当前预览 |
+| `await promo.interior.placeFurniture(houseId, furnitureId, x, z, turn)` | `houseId`: 房屋实例 ID；`furnitureId`: 家具目录 ID；`x`、`z`: 网格坐标；`turn`: 朝向（`0–3`） | 动作执行结果 | 通过游戏真实动作 `placeHouseFurniture` 落位家具 |
+| `await promo.interior.applySurface(houseId, kind, styleId, targetId)` | `houseId`: 房屋实例 ID；`kind`: 饰面类别（地板／墙面／内门）；`styleId`: 饰面款式 ID；`targetId`: 目标房间或内门标识 | 动作执行结果 | 通过游戏真实动作 `applyHouseSurface` 更换地板、墙面或内门饰面 |
 
 #### 室内镜头编排（`promo.interior.camera`）
 

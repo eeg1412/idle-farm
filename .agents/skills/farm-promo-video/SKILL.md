@@ -36,7 +36,9 @@ description: 为《放置庄园》制作高画质 60fps 游戏内宣传片与实
    - 仅当某个镜头需要保留角色头顶情境气泡（如家政机器人迎宾气泡）时，在该镜切换为 `promo.setUiMode('bubbles')`（保留情境气泡，继续隐藏四周 HUD 按钮）；仅当专门展示游戏菜单／功能界面交互时，才显式启用 `--ui on` 或在该镜切换为 `promo.setUiMode('on')`。
 8. **帧率稳定门禁与预热**
    - 禁止在页面刚加载、切换路由、进入室内场景或大幅切机位后的着色器编译与纹理上传抖动期直接开始录制。
+   - `promo.open()` 在帧率稳定检测前自动执行一次静默内存编码器预热（`warmEncoder`，预热 `captureStream` GPU 回读与 `MediaRecorder` 编码线程池，不落盘），并触发大地图微幅预热重绘以消化首动 `Backdrop`／阴影缓存重建。
    - `promo.open()` 与 `promo.shot()` 默认启用 `waitStable: true`：启动 `MediaRecorder` 前先在 `app.ticker` 预热双画布合成通路并实时监测帧间隔，须在最低预热时长（默认 `300 ms`）后连续达到稳定窗口（默认连续 `30` 帧单帧间隔均 `<= (1000 / targetFps) × 1.35` ms，60fps 下 `<= 22.5 ms`，等待上限 `8000 ms`）才正式开录；等待结果记录在 `manifest.json` 各分镜的 `stability` 字段中。
+   - `promo.shot()` 默认启用 `prerollMs: 400`（在 `MediaRecorder` 启动后先稳态空录 `400 ms` 再执行分镜动作），并在 `promo.compose()` 未显式指定 `trimStart` 时自动按 `prerollSec` 裁掉每镜开头起步段，消除首帧时间戳抖动与开局卡顿；抢拍加载幕淡出瞬间（如 `03-welcome-home`）显式传 `prerollMs: 0`。
    - 仅当某镜必须紧接加载幕淡出瞬间抢拍开场动画（如进门迎宾第 0 秒）时，才允许显式传入缩短窗口（`stableOpts: { consecutiveFrames: 10, minWarmupMs: 0 }`）或 `waitStable: false`。
 9. **游戏内 BGM 后期统一铺底（音画分离）**
    - 宣传片默认配乐选用《放置庄园》游戏内置 BGM（`src/content/page-bgm.ts` 曲目池：`field`、`tasks`、`management`、`research`、`warehouse`、`merchant`、`processing`、`orders`、`livestock`、`fish`，默认 `field`，支持 `random` 随机选取），但**禁止在实时录屏阶段录制游戏内正在播放的 BGM**（避免多镜头剪辑、切场景与转场造成音乐断音、错拍或重影）。
