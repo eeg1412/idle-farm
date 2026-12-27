@@ -24,6 +24,7 @@ Options:
   --audio <on|off>      Capture in-game Web Audio (default: off)
   --bgm <id|file|none>  Post-production BGM track ID, "random", file or "none" (default: field)
   --ui <off|bubbles|on> Game UI visibility in video (default: off)
+  --encoder <mode>      Video encoder: auto|gpu|nvenc|amf|qsv|videotoolbox|cpu (default: auto)
   --dev-ui <off|on>     Enable __DEV_TEST_MODE__ UI controls (default: off)
   --allow-sw            Allow SwiftShader/software WebGL fallback (default: false)
   --ffmpeg <path>       Explicit ffmpeg executable path
@@ -48,6 +49,7 @@ const { values: options, positionals } = parseArgs({
     audio: { type: 'string', default: 'off' },
     bgm: { type: 'string', default: 'field' },
     ui: { type: 'string', default: 'off' },
+    encoder: { type: 'string', default: 'auto' },
     'dev-ui': { type: 'string', default: 'off' },
     'allow-sw': { type: 'boolean', default: false },
     ffmpeg: { type: 'string' },
@@ -94,6 +96,12 @@ if (options.audio !== 'on' && options.audio !== 'off') {
 if (options.ui !== 'off' && options.ui !== 'bubbles' && options.ui !== 'on') {
   throw new Error(`Invalid --ui "${options.ui}". Expected "off", "bubbles" or "on".`)
 }
+const VALID_ENCODERS = new Set(['auto', 'gpu', 'nvenc', 'amf', 'qsv', 'videotoolbox', 'cpu'])
+if (!VALID_ENCODERS.has(options.encoder)) {
+  throw new Error(
+    `Invalid --encoder "${options.encoder}". Expected one of: auto, gpu, nvenc, amf, qsv, videotoolbox, cpu.`,
+  )
+}
 if (options['dev-ui'] !== 'on' && options['dev-ui'] !== 'off') {
   throw new Error(`Invalid --dev-ui "${options['dev-ui']}". Expected "on" or "off".`)
 }
@@ -102,6 +110,7 @@ const locale = options.locale
 const audio = options.audio
 const bgmSpec = options.bgm
 const uiMode = options.ui
+const encoder = options.encoder
 const devUi = options['dev-ui'] === 'on'
 const allowSw = options['allow-sw']
 const overwrite = options.overwrite
@@ -716,7 +725,9 @@ try {
       `Hardware GPU WebGL2 renderer required, got "${backend}". Pass --allow-sw to allow software rendering.`,
     )
   }
-  console.log(`[promo] tag=${tag} size=${size.width}x${size.height}@${fps}fps ui=${uiMode} bgm=${bgmSpec} gpu="${backend}"`)
+  console.log(
+    `[promo] tag=${tag} size=${size.width}x${size.height}@${fps}fps ui=${uiMode} bgm=${bgmSpec} encoder=${encoder} gpu="${backend}"`,
+  )
 
   const command = ['node', 'scripts/record-promo.mjs', ...process.argv.slice(2)].join(' ')
   const { director, writeManifest } = createDirector({
@@ -733,6 +744,7 @@ try {
     audio,
     bgmSpec,
     uiMode,
+    encoder,
     devUi,
     tag,
     outputDir,

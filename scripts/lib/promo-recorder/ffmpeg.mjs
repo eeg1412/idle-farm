@@ -10,6 +10,16 @@ const LOCAL_TOOLS_BIN = fileURLToPath(new URL('../../../.tools/ffmpeg/bin', impo
 const LOCAL_FFMPEG = join(LOCAL_TOOLS_BIN, process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg')
 const LOCAL_FFPROBE = join(LOCAL_TOOLS_BIN, process.platform === 'win32' ? 'ffprobe.exe' : 'ffprobe')
 
+const HARDWARE_ENCODERS = {
+  nvenc: { codec: 'h264_nvenc', hardware: true, name: 'nvenc' },
+  amf: { codec: 'h264_amf', hardware: true, name: 'amf' },
+  qsv: { codec: 'h264_qsv', hardware: true, name: 'qsv' },
+  videotoolbox: { codec: 'h264_videotoolbox', hardware: true, name: 'videotoolbox' },
+}
+const CPU_ENCODER = { codec: 'libx264', hardware: false, name: 'cpu' }
+const VALID_ENCODER_MODES = new Set(['auto', 'gpu', 'nvenc', 'amf', 'qsv', 'videotoolbox', 'cpu'])
+const encoderProbeCache = new Map()
+
 function canRunBinary(bin, args = ['-version']) {
   try {
     execFileSync(bin, args, { stdio: 'ignore', windowsHide: true })
@@ -17,6 +27,201 @@ function canRunBinary(bin, args = ['-version']) {
   } catch {
     return false
   }
+}
+
+function probeVideoEncoder(ffmpegPath, codec) {
+  const key = `${ffmpegPath}|${codec}`
+  if (encoderProbeCache.has(key)) return encoderProbeCache.get(key)
+  const nullSink = process.platform === 'win32' ? 'NUL' : '/dev/null'
+  let ok = false
+  try {
+    execFileSync(
+      ffmpegPath,
+      [
+        '-v', 'error',
+        '-f', 'lavfi',
+        '-i', 'color=c=black:s=256x256:d=0.05',
+        '-frames:v', '1',
+        '-c:v', codec,
+        '-pix_fmt', 'yuv420p',
+        '-f', 'null',
+        nullSink,
+      ],
+      { stdio: 'ignore', windowsHide: true },
+    )
+    ok = true
+  } catch {
+    ok = false
+  }
+  encoderProbeCache.set(key, ok)
+  return ok
+}
+
+export function resolveVideoEncoder(ffmpegPath, mode = 'auto') {
+  if (mode && typeof mode === 'object' && typeof mode.codec === 'string') {
+    return { ...mode }
+  }
+  const normalized = String(mode ?? 'auto').toLowerCase()
+  if (!VALID_ENCODER_MODES.has(normalized)) {
+    throw new Error(
+      `Invalid encoder mode "${mode}". Expected one of: auto, gpu, nvenc, amf, qsv, videotoolbox, cpu.`,
+    )
+  }
+  if (normalized === 'cpu') return { ...CPU_ENCODER }
+
+  const bin = ffmpegPath || resolveFfmpeg()
+  const order = process.platform === 'darwin'
+    ? ['videotoolbox', 'nvenc', 'amf', 'qsv']
+    : ['nvenc', 'amf', 'qsv']
+
+  if (Object.hasOwn(HARDWARE_ENCODERS, normalized)) {
+    const spec = HARDWARE_ENCODERS[normalized]
+    if (probeVideoEncoder(bin, spec.codec)) return { ...spec }
+    throw new Error(
+      `Requested hardware encoder "${normalized}" (${spec.codec}) is unavailable on this machine. ` +
+      'Check GPU drivers or retry with --encoder auto or --encoder cpu.',
+    )
+  }
+
+  for (const name of order) {
+    const spec = HARDWARE_ENCODERS[name]
+    if (probeVideoEncoder(bin, spec.codec)) return { ...spec }
+  }
+
+  if (normalized === 'gpu') {
+    throw new Error(
+      `No usable GPU hardware H.264 encoder found (probed: ${order.join(', ')}). ` +
+      'Check GPU drivers or retry with --encoder cpu.',
+    )
+  }
+  return { ...CPU_ENCODER }
+}
+
+export function buildH264VideoArgs({
+  encoder,
+  fps = 60,
+  crf = 18,
+  bitrateK = null,
+  maxrateK = null,
+  bufsizeK = null,
+  cpuPreset = 'slow',
+  fast = false,
+  gopSeconds = 2,
+} = {}) {
+  const codec = typeof encoder === 'string' ? encoder : (encoder?.codec || 'libx264')
+  const gop = gopSeconds > 0 ? Math.max(1, Math.round(fps * gopSeconds)) : 0
+  const hasBitrate = Number(bitrateK) > 0
+  const hasMaxrate = Number(maxrateK) > 0
+  const hasBufsize = Number(bufsizeK) > 0
+  const maxrateArgs = [
+    ...(hasMaxrate ? ['-maxrate', `${Math.round(Number(maxrateK))}k`] : []),
+    ...(hasBufsize ? ['-bufsize', `${Math.round(Number(bufsizeK))}k`] : []),
+  ]
+
+  if (codec === 'h264_nvenc') {
+    const args = [
+      '-c:v', 'h264_nvenc',
+      '-profile:v', 'high',
+      '-level:v', '4.2',
+      '-pix_fmt', 'yuv420p',
+      '-preset', fast ? 'p4' : 'p7',
+      '-tune', 'hq',
+    ]
+    if (hasBitrate) {
+      args.push('-rc', 'vbr', '-multipass', 'fullres', '-b:v', `${Math.round(Number(bitrateK))}k`, ...maxrateArgs)
+    } else {
+      args.push(
+        '-rc', 'vbr',
+        '-cq', String(crf),
+        '-b:v', '0',
+        ...(fast ? [] : ['-multipass', 'fullres']),
+        ...maxrateArgs,
+      )
+    }
+    if (!fast) {
+      args.push('-spatial-aq', '1', '-temporal-aq', '1', '-rc-lookahead', '32', '-bf', '2')
+    }
+    if (gop > 0) {
+      args.push('-g', String(gop), '-forced-idr', '1')
+    }
+    return args
+  }
+
+  if (codec === 'h264_amf') {
+    const args = [
+      '-c:v', 'h264_amf',
+      '-profile:v', 'high',
+      '-level', '4.2',
+      '-pix_fmt', 'yuv420p',
+      '-quality', fast ? 'speed' : 'quality',
+    ]
+    if (hasBitrate) {
+      args.push('-rc', 'vbr_peak', '-b:v', `${Math.round(Number(bitrateK))}k`, ...maxrateArgs)
+    } else if (hasMaxrate) {
+      args.push('-rc', 'vbr_peak', '-b:v', `${Math.round(Number(maxrateK) * 0.72)}k`, ...maxrateArgs)
+    } else {
+      args.push('-rc', 'cqp', '-qp_i', String(crf), '-qp_p', String(crf), '-qp_b', String(crf + 2))
+    }
+    if (gop > 0) {
+      args.push('-g', String(gop))
+    }
+    return args
+  }
+
+  if (codec === 'h264_qsv') {
+    const args = [
+      '-c:v', 'h264_qsv',
+      '-profile:v', 'high',
+      '-level', '4.2',
+      '-pix_fmt', 'yuv420p',
+      '-preset', fast ? 'veryfast' : 'veryslow',
+    ]
+    if (hasBitrate) {
+      args.push('-b:v', `${Math.round(Number(bitrateK))}k`, ...maxrateArgs)
+    } else {
+      args.push('-global_quality', String(crf), ...maxrateArgs)
+    }
+    if (gop > 0) {
+      args.push('-g', String(gop), '-bf', '2')
+    }
+    return args
+  }
+
+  if (codec === 'h264_videotoolbox') {
+    const args = [
+      '-c:v', 'h264_videotoolbox',
+      '-profile:v', 'high',
+      '-level', '4.2',
+      '-pix_fmt', 'yuv420p',
+    ]
+    if (hasBitrate) {
+      args.push('-b:v', `${Math.round(Number(bitrateK))}k`, ...maxrateArgs)
+    } else {
+      const qv = Math.max(1, Math.min(100, Math.round(100 - Number(crf) * 2)))
+      args.push('-q:v', String(qv))
+    }
+    if (gop > 0) {
+      args.push('-g', String(gop))
+    }
+    return args
+  }
+
+  const args = [
+    '-c:v', 'libx264',
+    '-profile:v', 'high',
+    '-level:v', '4.2',
+    '-pix_fmt', 'yuv420p',
+    '-preset', cpuPreset,
+  ]
+  if (hasBitrate) {
+    args.push('-b:v', `${Math.round(Number(bitrateK))}k`, ...maxrateArgs)
+  } else {
+    args.push('-crf', String(crf), ...maxrateArgs)
+  }
+  if (gop > 0) {
+    args.push('-g', String(gop), '-keyint_min', String(Math.max(1, Math.round(fps))), '-sc_threshold', '0', '-bf', '2')
+  }
+  return args
 }
 
 export function resolveFfmpeg(overridePath) {
@@ -194,6 +399,8 @@ export async function transcodeClip(opts) {
     fadeOut = 0,
     crf = 14,
     preset = 'veryfast',
+    encoder = 'auto',
+    fast = false,
     audioSampleRate = 48000,
     ffmpegPath,
     ffprobePath,
@@ -206,6 +413,7 @@ export async function transcodeClip(opts) {
 
   const ffmpeg = resolveFfmpeg(ffmpegPath)
   const ffprobe = ffprobePath || resolveFfprobe(ffmpeg)
+  const resolvedEncoder = resolveVideoEncoder(ffmpeg, encoder)
   const source = await probeMedia(input, { ffmpegPath: ffmpeg, ffprobePath: ffprobe })
   if (!source.hasVideo) throw new Error(`Input clip has no video stream: ${input}`)
 
@@ -285,13 +493,8 @@ export async function transcodeClip(opts) {
     '-filter_complex', filterComplex,
     '-map', '[vout]',
     '-map', '[aout]',
-    '-c:v', 'libx264',
-    '-profile:v', 'high',
-    '-level', '4.2',
-    '-pix_fmt', 'yuv420p',
+    ...buildH264VideoArgs({ encoder: resolvedEncoder, fps, crf, cpuPreset: preset, fast }),
     '-r', String(fps),
-    '-crf', String(crf),
-    '-preset', preset,
     '-c:a', 'aac',
     '-b:a', '192k',
     '-ar', String(audioSampleRate),
@@ -306,6 +509,8 @@ export async function transcodeClip(opts) {
   return {
     ...probed,
     hadSourceAudio: source.hasAudio,
+    videoEncoder: resolvedEncoder.codec,
+    hardwareEncoder: resolvedEncoder.hardware,
   }
 }
 
@@ -325,6 +530,7 @@ export async function concatClips(opts) {
     gameAudioVolume = 0.6,
     crf = 18,
     preset = 'slow',
+    encoder = 'auto',
     tempDir,
     keepTemp = false,
     ffmpegPath,
@@ -341,6 +547,7 @@ export async function concatClips(opts) {
 
   const ffmpeg = resolveFfmpeg(ffmpegPath)
   const ffprobe = ffprobePath || resolveFfprobe(ffmpeg)
+  const resolvedEncoder = resolveVideoEncoder(ffmpeg, encoder)
   const workDir = tempDir || join(dirname(output), '.tmp')
   await mkdir(dirname(output), { recursive: true })
   await mkdir(workDir, { recursive: true })
@@ -363,8 +570,10 @@ export async function concatClips(opts) {
         trimStart: clip.trimStart,
         trimEnd: clip.trimEnd,
         duration: clip.duration,
-        crf: 12,
+        crf: 14,
         preset: 'veryfast',
+        encoder: resolvedEncoder,
+        fast: true,
         ffmpegPath: ffmpeg,
         ffprobePath: ffprobe,
       })
@@ -498,13 +707,8 @@ export async function concatClips(opts) {
       '-filter_complex', filters.join(';'),
       '-map', '[vfinal]',
       '-map', `[${finalAudioLabel}]`,
-      '-c:v', 'libx264',
-      '-profile:v', 'high',
-      '-level', '4.2',
-      '-pix_fmt', 'yuv420p',
+      ...buildH264VideoArgs({ encoder: resolvedEncoder, fps, crf, cpuPreset: preset, fast: false }),
       '-r', String(fps),
-      '-crf', String(crf),
-      '-preset', preset,
       '-c:a', 'aac',
       '-b:a', '192k',
       '-ar', '48000',
@@ -525,6 +729,8 @@ export async function concatClips(opts) {
       clipCount: normalized.length,
       transition: useXfade ? transition : 'none',
       hasBgm: Boolean(bgm),
+      videoEncoder: resolvedEncoder.codec,
+      hardwareEncoder: resolvedEncoder.hardware,
     }
   } finally {
     if (!keepTemp) {

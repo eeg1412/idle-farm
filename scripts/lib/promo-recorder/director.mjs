@@ -46,6 +46,7 @@ export function createDirector({
   audio,
   bgmSpec = 'field',
   uiMode = 'off',
+  encoder = 'auto',
   devUi,
   tag,
   outputDir,
@@ -1031,6 +1032,7 @@ export function createDirector({
       audio,
       bgm: bgmSpec,
       uiMode: currentUiMode,
+      encoder,
       devUi,
       backend,
       shots,
@@ -1101,6 +1103,7 @@ export function createDirector({
     gameAudioVolume = 0.6,
     crf = 18,
     preset = 'slow',
+    encoder: composeEncoder = encoder,
   } = {}) {
     const normalizedClips = clips.map(resolveClipSpec)
     if (!normalizedClips.length) {
@@ -1171,6 +1174,7 @@ export function createDirector({
       gameAudioVolume,
       crf,
       preset,
+      encoder: composeEncoder,
       tempDir: join(outputDir, '.tmp'),
       ffmpegPath,
     })
@@ -1184,7 +1188,8 @@ export function createDirector({
     await writeManifest()
     console.log(
       `[promo] composed ${composed.clipCount} clip(s) (${composed.duration.toFixed(2)}s, ` +
-      `${composed.width}x${composed.height}@${composed.fps}fps, bgm=${bgmSource}${resolvedBgmTrack ? ':' + resolvedBgmTrack : ''}) ` +
+      `${composed.width}x${composed.height}@${composed.fps}fps, enc=${composed.videoEncoder}, ` +
+      `bgm=${bgmSource}${resolvedBgmTrack ? ':' + resolvedBgmTrack : ''}) ` +
       `-> ${relative(outputDir, composed.path).replaceAll('\\', '/')}`,
     )
     return composed
@@ -1228,6 +1233,7 @@ export function createDirector({
       locale,
       get bgm() { return bgmSpec },
       get uiMode() { return currentUiMode },
+      get encoder() { return encoder },
       tag,
       outputDir,
       rawDir,

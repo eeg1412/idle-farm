@@ -22,6 +22,7 @@ description: 为《放置庄园》制作高画质 60fps 游戏内宣传片与实
 4. **工具、依赖与脚本语言边界**
    - 不新增任何 npm 依赖包，复用仓库已有的 `vite`、`playwright-core` 与本机 Chrome。
    - 后期剪辑、分镜拼接、转场、混音、标准 MP4 封装与封面抽取统一调用本机 `ffmpeg` / `ffprobe`。二进制文件不提交进仓库，解析优先级固定为 `--ffmpeg` → 项目本地 `.tools/ffmpeg/bin/` → 环境变量 `FFMPEG_PATH` → 系统 `PATH`。未安装时使用 `farm-install-ffmpeg` 技能运行 `node scripts/install-ffmpeg.mjs` 安装至项目目录 `.tools/ffmpeg/bin/`（不占用 C 盘空间且已被 `.gitignore` 忽略）。
+   - FFmpeg 后期合成默认启用 `--encoder auto`，自动探测并优先使用本机可用 GPU 硬件 H.264 编码器（`h264_nvenc` → `h264_amf` → `h264_qsv`／macOS `h264_videotoolbox`），无可用硬件编码器时自动回退 CPU `libx264`；支持通过 `--encoder gpu|nvenc|amf|qsv|videotoolbox|cpu` 显式指定。
    - 仓库禁止新增 `.py` 文件；通用录制宿主与一次性宣传片导演脚本一律使用 Node.js `.mjs`。
 5. **代码二分与 Git 隔离铁律**
    - **通用代码（入库）**：`scripts/record-promo.mjs` 与 `scripts/lib/promo-recorder/`（`client.mjs`、`director.mjs`、`ffmpeg.mjs`），承载所有宣传片共用的无头录制宿主、游戏内双画布合成录制器、平滑运镜／时间／天气控制与 FFmpeg 后期合成能力。只有跨宣传片复用的能力才写入通用代码。
@@ -85,11 +86,11 @@ description: 为《放置庄园》制作高画质 60fps 游戏内宣传片与实
 ### 常用命令
 
 ```sh
-# 16:9 横屏 1080p 60fps（默认）
+# 16:9 横屏 1080p 60fps（默认 --encoder auto 优先 GPU 硬件压制）
 node scripts/record-promo.mjs promo-work/scripts/launch-trailer.mjs --tag launch-v1
 
-# 9:16 竖屏短视频，覆盖旧标签
-node scripts/record-promo.mjs promo-work/scripts/short-vertical.mjs --tag short-v1 --size 1080x1920 --overwrite
+# 9:16 竖屏短视频，显式指定 GPU 硬件编码并覆盖旧标签
+node scripts/record-promo.mjs promo-work/scripts/short-vertical.mjs --tag short-v1 --size 1080x1920 --encoder gpu --overwrite
 
 # 录制英文版、后期铺入指定游戏内置 BGM 并保留游戏音效（实时音乐关闭），显式指定 ffmpeg
 node scripts/record-promo.mjs promo-work/scripts/launch-trailer.mjs --tag launch-en --locale en-US --bgm management --audio on --ffmpeg C:\tools\ffmpeg\bin\ffmpeg.exe
@@ -99,7 +100,7 @@ node scripts/record-promo.mjs promo-work/scripts/launch-trailer.mjs --tag launch
 
 | 分组 | 接口 | 职责 |
 | --- | --- | --- |
-| 只读属性 | `promo.page`、`promo.size`、`promo.fps`、`promo.locale`、`promo.uiMode`、`promo.bgm`、`promo.tag`、`promo.outputDir`、`promo.rawDir`、`promo.shots` | 访问当前页面实例、分辨率、帧率、语言、UI 显示模式、默认 BGM 配置、输出目录与已录制分镜列表 |
+| 只读属性 | `promo.page`、`promo.size`、`promo.fps`、`promo.locale`、`promo.uiMode`、`promo.bgm`、`promo.encoder`、`promo.tag`、`promo.outputDir`、`promo.rawDir`、`promo.shots` | 访问当前页面实例、分辨率、帧率、语言、UI 显示模式、默认 BGM 配置、编码器策略、输出目录与已录制分镜列表 |
 | 存档与开屏 | `promo.seedSave(mutatorFn, args, opts)`、`promo.grant(opts)`、`promo.open(hash, opts)` | 写入跳过引导并默认静默结算奖励的隔离存档、构造满解锁存档、打开页面并等待 `openingReady` |
 | 环境与叠层 | `promo.setTime(hour, opts)`、`promo.clearTime()`、`promo.setWeather(rain)`、`promo.clearWeather()`、`promo.setUiMode(mode)`、`promo.setOverlay(opts)`、`promo.fadeTo(alpha, durationMs)`、`promo.showCaption(caption, opts)`、`promo.hideCaption(opts)`、`promo.captionTo(alpha, durationMs, easing)` | 锁定或推进昼夜日照、设置晴雨、切换 UI 显示模式（`off`/`bubbles`/`on`）、控制黑场淡入淡出与叠层字幕淡入淡出 |
 | 镜头编排 | `promo.camera.get()`、`promo.camera.set(state)`、`promo.camera.home()`、`promo.camera.focus(x, z)`、`promo.camera.move({ to, durationMs, easing })` | 读取、瞬切与 60fps 逐帧缓动控制大地图三维镜头 |

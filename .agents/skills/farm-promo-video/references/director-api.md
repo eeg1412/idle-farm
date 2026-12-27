@@ -20,6 +20,7 @@ node scripts/record-promo.mjs promo-work/scripts/<campaign>.mjs --tag <tag> [opt
 | `--ui <off\|bubbles\|on>` | 枚举；默认 `off` | 控制录制画布中游戏 UI 层的可见性。`off`（默认）仅采集纯三维世界画面与宣传片叠层，隐藏顶部信息栏、金币／铂金币栏、菜单按钮、半墙／开灯／重置视角／装修按钮及底部导航按钮；`bubbles` 仅保留角色头顶情境气泡（如迎宾气泡），继续隐藏四周 HUD 按钮；`on` 完整叠加游戏 UI 画布，仅用于展示菜单或功能界面交互 |
 | `--bgm <trackId\|file\|none>` | 字符串；默认 `field` | 指定后期铺底 BGM 来源。支持 `src/content/page-bgm.ts` 曲目 ID（`field`、`tasks`、`management`、`research`、`warehouse`、`merchant`、`processing`、`orders`、`livestock`、`fish`）、`random`（随机选取游戏内置曲目）、本地音频文件路径（外部 BGM）或 `none`（无配乐） |
 | `--audio <on\|off>` | 枚举；默认 `off` | 是否捕获游戏内 Web Audio 音效与环境音。默认 `off` 仅录纯画面；需保留交互音效／环境音时设为 `on`，此时 `promo.seedSave` 默认关闭实时音乐（`world.settings.music = 0`）仅保留音效（`world.settings.sound = 80`），禁止在实时录屏阶段录制游戏内正在播放的 BGM |
+| `--encoder <auto\|gpu\|nvenc\|amf\|qsv\|videotoolbox\|cpu>` | 枚举；默认 `auto` | 指定 FFmpeg 后期压制视频的 H.264 编码器策略。`auto`（默认）按 `h264_nvenc` → `h264_amf` → `h264_qsv`（macOS 为 `h264_videotoolbox`）探测本机可用 GPU 硬件编码器，无可用硬件编码器时自动回退 CPU `libx264`；`gpu` 仅允许 GPU 硬件编码器（均不可用时报错退出）；其余取值显式锁定对应硬件或 CPU 编码器 |
 | `--dev-ui <off\|on>` | 枚举；默认 `off` | 是否显示开发测试界面元素。默认 `off` 隐藏大地图开发测试扳手按钮，保持正式版界面 |
 | `--allow-sw` | 布尔开关；默认 `false` | 无头硬件 GPU 不可用时默认中止报错；仅本地调试链路时允许传 `--allow-sw` 回退软件渲染，正式出片严禁启用 |
 | `--ffmpeg <path>` | 文件路径；默认未设置 | 显式指定 `ffmpeg` 可执行文件路径。解析优先级：`--ffmpeg` → 项目本地 `.tools/ffmpeg/bin/` → 环境变量 `FFMPEG_PATH` → 系统 `PATH`。未安装时运行 `node scripts/install-ffmpeg.mjs` 安装至 `.tools/ffmpeg/bin/` |
@@ -47,6 +48,7 @@ export default async function (promo) {
 | `promo.locale` | `string` | 当前生效的语言代码 |
 | `promo.uiMode` | `'off' \| 'bubbles' \| 'on'` | 当前生效的录制 UI 显示模式（初始值由 CLI `--ui` 决定，默认 `'off'`） |
 | `promo.bgm` | `string` | 当前 CLI `--bgm` 配置值（曲目 ID、`'random'`、外部文件路径或 `'none'`，默认 `'field'`） |
+| `promo.encoder` | `string` | 当前 CLI `--encoder` 编码器策略（`'auto'`、`'gpu'`、`'nvenc'`、`'amf'`、`'qsv'`、`'videotoolbox'` 或 `'cpu'`，默认 `'auto'`） |
 | `promo.tag` | `string` | 当前输出标签 |
 | `promo.outputDir` | `string` | 当前成片与清单输出目录（`promo-work/output/<tag>`） |
 | `promo.rawDir` | `string` | 当前分镜母带输出目录（`promo-work/output/<tag>/raw`） |
@@ -247,8 +249,9 @@ export default async function (promo) {
 | `bgmFadeIn` | 数值（秒）；默认 `1.0` | BGM 开头淡入时长 |
 | `bgmFadeOut` | 数值（秒）；默认 `2.0` | BGM 结尾淡出时长 |
 | `gameAudioVolume` | 数值；默认 `0.6` | 开启 `--audio on` 录制游戏内交互音效／环境音时，游戏音效轨在混音中的音量系数 |
-| `crf` | 整数；默认 `18` | `libx264` 视觉质量参数（数值越小画质越高、体积越大） |
-| `preset` | 字符串；默认 `'slow'` | `libx264` 编码预设（如 `'slow'`、`'medium'`） |
+| `encoder` | 枚举；默认沿用 CLI `--encoder`（缺省 `'auto'`） | H.264 编码器策略（`'auto'`、`'gpu'`、`'nvenc'`、`'amf'`、`'qsv'`、`'videotoolbox'`、`'cpu'`）；默认自动探测优先使用 GPU 硬件编码器，不可用时回退 CPU `libx264` |
+| `crf` | 整数；默认 `18` | H.264 视觉质量目标值（数值越小画质越高、体积越大；GPU 硬件编码器按该值映射对应恒定质量参数） |
+| `preset` | 字符串；默认 `'slow'` | CPU `libx264` 编码预设（如 `'slow'`、`'medium'`；`h264_nvenc` 使用高画质 `p7` 预设） |
 
 `bgm` / `bgmTrack` / `--bgm` 三档解析规则：
 
@@ -417,7 +420,7 @@ export default async function (promo) {
 - 环境未安装 FFmpeg 时，按 `farm-install-ffmpeg` 技能运行 `node scripts/install-ffmpeg.mjs`，将静态可执行文件安装至项目本地 `.tools/ffmpeg/bin/`（不占用 C 盘空间，目录已由 `.gitignore` 忽略）。
 - 最终成片封装规范：
   - 容器：MP4（启用 `+faststart` 使 moov atom 前置，支持网页与流媒体即点即播）。
-  - 视频流：H.264（`libx264`），像素格式 `yuv420p`，恒定帧率 CFR（与 `--fps` 一致，默认 `60` fps），默认 `crf: 18`、`preset: 'slow'`。
+  - 视频流：H.264，像素格式 `yuv420p`，恒定帧率 CFR（与 `--fps` 一致，默认 `60` fps），默认 `crf: 18`。默认采用 `--encoder auto` 优先调用本机可用 GPU 硬件 H.264 编码器（探测顺序：`h264_nvenc` → `h264_amf` → `h264_qsv`／macOS `h264_videotoolbox`，其中 `h264_nvenc` 采用 `p7` + `multipass fullres` + `spatial/temporal AQ` 配置），无可用硬件编码器时自动回退 CPU `libx264`（默认 `preset: 'slow'`）。
   - 音频流：AAC，采样率 `48000` Hz。默认由内置离线合成器（`OfflineAudioContext`）将游戏内置 BGM 渲染为 48 kHz 立体声整轨 WAV 后由 FFmpeg 统一铺底输出（开启 `--audio on` 时与录得的游戏音效混音，实时游戏音乐保持关闭）；仅当显式指定 `--bgm none` / `bgm: 'none'` 且 `--audio off` 时输出无音频轨版本。
 
 ### 5.2 成片核对方法
