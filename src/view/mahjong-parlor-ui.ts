@@ -1645,8 +1645,9 @@ export function mountMahjongParlor(
       }
     | {
         kind: 'centeredAboveHand';
-        fieldX: number;
-        fieldW: number;
+        centerX: number;
+        minX: number;
+        maxRightX: number;
         bottomY: number;
         minY: number;
       };
@@ -1729,7 +1730,9 @@ export function mountMahjongParlor(
       panelX = Math.round(Math.max(anchor.minX, Math.min(clampedMaxX, rawX)));
       panelY = Math.round(Math.max(anchor.minY, anchor.btnBounds.y - sc(8) - panelH));
     } else {
-      panelX = Math.round(anchor.fieldX + (anchor.fieldW - panelW) * 0.5);
+      const rawX = Math.round(anchor.centerX - panelW * 0.5);
+      const clampedMaxX = Math.max(anchor.minX, anchor.maxRightX - panelW);
+      panelX = Math.round(Math.max(anchor.minX, Math.min(clampedMaxX, rawX)));
       panelY = Math.round(Math.max(anchor.minY, anchor.bottomY - panelH));
     }
 
@@ -8182,37 +8185,23 @@ export function mountMahjongParlor(
       }
     }
 
-    if (discardPreviewHints.length > 0 && comboPicker === null) {
-      const panelBottomY = tenpaiBtnBounds
-        ? Math.min(floatBarBottomY, tenpaiBtnBounds.y - sc(6))
-        : floatBarBottomY;
-      const previewCardBounds = renderTenpaiWaitCard({
-        targetLayer: screenLayer,
-        waitHints: discardPreviewHints,
-        isDoraTileType,
-        shimmerOut: doraShimmers,
-        shimmerPhase,
-        maxWidth: fieldW,
-        anchor: {
-          kind: 'centeredAboveHand',
-          fieldX,
-          fieldW,
-          bottomY: panelBottomY,
-          minY: playTopY + sc(4),
-        },
-        interactiveBg: true,
-      });
-      floatBarBottomY = previewCardBounds.y - sc(8);
-    }
-
     // 8. Riichi Selection Banner OR Contextual Action Call Bar
     // Centered directly above the player's own closed hand so calls are never missed.
     const handCenterX = handBaseX + closedTotalW * 0.5;
+    const floatMinX = fieldX + sc(4);
+    const floatMaxRightX = fieldX + fieldW - sc(4);
+    const floatMaxW = Math.max(1, floatMaxRightX - floatMinX);
     const centerAboveHandX = (barW: number): number => {
-      const minX = fieldX + sc(4);
-      const maxX = Math.max(minX, fieldX + fieldW - barW - sc(4));
-      return Math.max(minX, Math.min(maxX, Math.round(handCenterX - barW * 0.5)));
+      const maxX = Math.max(floatMinX, floatMaxRightX - barW);
+      return Math.max(floatMinX, Math.min(maxX, Math.round(handCenterX - barW * 0.5)));
     };
+    let previewAnchorCenterX = handCenterX;
+
+    // Reserve a dedicated layer below section 8 controls so even on ultra-short viewports
+    // (when minY clamping brings the preview card close to or overlapping the bar),
+    // interactive action / cancel buttons remain on top and clickable.
+    const tenpaiPreviewLayer = new Container();
+    screenLayer.addChild(tenpaiPreviewLayer);
 
     if (riichiSelectMode && isHumanTurn) {
       const banH = sc(42);
@@ -8264,6 +8253,9 @@ export function mountMahjongParlor(
       });
       cancelBtn.position.set(banX + banW - cancelW - sc(8), banY + Math.round((banH - cancelH) * 0.5));
       screenLayer.addChild(cancelBtn);
+
+      previewAnchorCenterX = banX + banW * 0.5;
+      floatBarBottomY = banY - sc(8);
     } else if (match.phase === 'awaiting_player_turn' || match.phase === 'awaiting_player_reaction') {
       type ActionSpec = {
         label: string;
@@ -8511,8 +8503,33 @@ export function mountMahjongParlor(
           screenLayer.addChild(btn);
         });
 
+        previewAnchorCenterX = capsuleX + capsuleW * 0.5;
         floatBarBottomY = capsuleY - sc(8);
       }
+    }
+
+    if (discardPreviewHints.length > 0 && comboPicker === null) {
+      const panelBottomY = tenpaiBtnBounds
+        ? Math.min(floatBarBottomY, tenpaiBtnBounds.y - sc(6))
+        : floatBarBottomY;
+      const previewCardBounds = renderTenpaiWaitCard({
+        targetLayer: tenpaiPreviewLayer,
+        waitHints: discardPreviewHints,
+        isDoraTileType,
+        shimmerOut: doraShimmers,
+        shimmerPhase,
+        maxWidth: floatMaxW,
+        anchor: {
+          kind: 'centeredAboveHand',
+          centerX: previewAnchorCenterX,
+          minX: floatMinX,
+          maxRightX: floatMaxRightX,
+          bottomY: panelBottomY,
+          minY: playTopY + sc(4),
+        },
+        interactiveBg: true,
+      });
+      floatBarBottomY = previewCardBounds.y - sc(8);
     }
 
     // 9. Inline Combo Picker (for multiple Chi / Pon / Kan options)

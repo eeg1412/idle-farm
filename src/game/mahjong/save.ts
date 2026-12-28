@@ -935,6 +935,7 @@ export function startMahjongMatch(world: any, config: MahjongMatchConfig): boole
   if (config.length !== 'east' && config.length !== 'south') return false;
 
   const expectedOpponents = config.mode === '4p' ? 3 : 2;
+  const playerCount = config.mode === '4p' ? 4 : 3;
   if (!Array.isArray(config.opponents) || config.opponents.length !== expectedOpponents) return false;
 
   let opponents: MahjongCharacterProfile[];
@@ -952,6 +953,19 @@ export function startMahjongMatch(world: any, config: MahjongMatchConfig): boole
     seed = defaultMahjongSeed(world);
   }
 
+  let initialDealerSeat: number | undefined;
+  if (config.initialDealerSeat !== undefined) {
+    if (
+      typeof config.initialDealerSeat !== 'number' ||
+      !Number.isSafeInteger(config.initialDealerSeat) ||
+      config.initialDealerSeat < 0 ||
+      config.initialDealerSeat >= playerCount
+    ) {
+      return false;
+    }
+    initialDealerSeat = config.initialDealerSeat;
+  }
+
   const cost = mahjongEntryCost(world, config.mode);
   if (!cost.affordable) return false;
 
@@ -960,6 +974,7 @@ export function startMahjongMatch(world: any, config: MahjongMatchConfig): boole
     length: config.length,
     opponents,
     seed,
+    ...(initialDealerSeat !== undefined ? { initialDealerSeat } : {}),
   });
   const snapshot = match.serialize();
 

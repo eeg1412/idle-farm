@@ -211,9 +211,18 @@ test('4P and 3P decks, active tiles, dora wrap-around, and opening wall counts m
   assert.deepEqual(snap4.seats.map((s) => s.score), [25000, 25000, 25000, 25000]);
   assert.equal(snap4.wall.length, 74);
   assert.equal(snap4.liveWallRemaining, 69);
-  assert.equal(snap4.seats[0].hand.length, 13);
-  assert.notEqual(snap4.seats[0].drawnTile, null);
-  assert.equal(snap4.phase, 'awaiting_player_turn');
+  assert.ok(snap4.dealerSeat >= 0 && snap4.dealerSeat < match4.playerCount);
+  assert.equal(snap4.turnSeat, snap4.dealerSeat);
+  assert.equal(snap4.phase, snap4.dealerSeat === 0 ? 'awaiting_player_turn' : 'playing');
+  for (let s = 0; s < match4.playerCount; s++) {
+    assert.equal(snap4.seats[s].hand.length, 13);
+    assert.equal(snap4.seats[s].seatWind, (s - snap4.dealerSeat + match4.playerCount) % match4.playerCount);
+    if (s === snap4.dealerSeat) {
+      assert.notEqual(snap4.seats[s].drawnTile, null);
+    } else {
+      assert.equal(snap4.seats[s].drawnTile, null);
+    }
+  }
   assert.equal(snap4.doraIndicators.length, 1);
 
   const match3 = createMahjongMatch({ mode: '3p', length: 'east', opponents: opponents3p, seed: 7 });
@@ -222,8 +231,18 @@ test('4P and 3P decks, active tiles, dora wrap-around, and opening wall counts m
   assert.deepEqual(snap3.seats.map((s) => s.score), [35000, 35000, 35000]);
   assert.equal(snap3.wall.length, 59);
   assert.equal(snap3.liveWallRemaining, 54);
-  assert.equal(snap3.seats[0].hand.length, 13);
-  assert.notEqual(snap3.seats[0].drawnTile, null);
+  assert.ok(snap3.dealerSeat >= 0 && snap3.dealerSeat < match3.playerCount);
+  assert.equal(snap3.turnSeat, snap3.dealerSeat);
+  assert.equal(snap3.phase, snap3.dealerSeat === 0 ? 'awaiting_player_turn' : 'playing');
+  for (let s = 0; s < match3.playerCount; s++) {
+    assert.equal(snap3.seats[s].hand.length, 13);
+    assert.equal(snap3.seats[s].seatWind, (s - snap3.dealerSeat + match3.playerCount) % match3.playerCount);
+    if (s === snap3.dealerSeat) {
+      assert.notEqual(snap3.seats[s].drawnTile, null);
+    } else {
+      assert.equal(snap3.seats[s].drawnTile, null);
+    }
+  }
 });
 
 // ---------------------------------------------------------------------------
@@ -439,7 +458,13 @@ test('seeded 4P and 3P East matches run deterministically to match_end with cons
 
 test('tsumogiri, riichi, discard/riichi furiten, calls (chi/pon/ankan/daiminkan), 3P kita, draw, and tsumo settlement work as specified', () => {
   const inertAiTypes = [0, 2, 4, 6, 8, 9, 11, 13, 15, 17, 18, 20, 22];
-  const base4 = createMahjongMatch({ mode: '4p', length: 'east', opponents: opponents4p, seed: 11 }).serialize();
+  const base4 = createMahjongMatch({
+    mode: '4p',
+    length: 'east',
+    opponents: opponents4p,
+    seed: 11,
+    initialDealerSeat: 0,
+  }).serialize();
 
   // Tsumogiri vs tedashi
   {
@@ -633,7 +658,13 @@ test('tsumogiri, riichi, discard/riichi furiten, calls (chi/pon/ankan/daiminkan)
 
   // 3P Kita (North extraction draws replacement tile)
   {
-    const base3 = createMahjongMatch({ mode: '3p', length: 'east', opponents: opponents3p, seed: 19 }).serialize();
+    const base3 = createMahjongMatch({
+      mode: '3p',
+      length: 'east',
+      opponents: opponents3p,
+      seed: 19,
+      initialDealerSeat: 0,
+    }).serialize();
     const inert3p = [0, 8, 9, 11, 13, 15, 17, 18, 20, 22, 24, 26, 31];
     base3.seats[0].drawnTile = { id: base3.seats[0].drawnTile.id, type: 30 };
     base3.seats[1].hand = tilesOf(inert3p, [], 20);
@@ -686,7 +717,13 @@ test('tsumogiri, riichi, discard/riichi furiten, calls (chi/pon/ankan/daiminkan)
 });
 
 test('WaitHint exposes han/limitTier/yakumanCount, honors assumeRiichi preview, and getDiscardTenpaiHints maps tenpai discards', () => {
-  const base4 = createMahjongMatch({ mode: '4p', length: 'east', opponents: opponents4p, seed: 11 }).serialize();
+  const base4 = createMahjongMatch({
+    mode: '4p',
+    length: 'east',
+    opponents: opponents4p,
+    seed: 11,
+    initialDealerSeat: 0,
+  }).serialize();
 
   // 1. Closed yaku-less tenpai: assumeRiichi=false -> hasYaku:false/han:0; assumeRiichi=true -> riichi (1 han) or doubleRiichi (2 han), without leaking ura-dora
   {
@@ -888,7 +925,13 @@ test('serializing and deserializing mid-match across player turn, reaction windo
 
   // Phase 2: awaiting_player_reaction (guaranteed via valid reaction snapshot)
   {
-    const snap = createMahjongMatch({ mode: '4p', length: 'east', opponents: opponents4p, seed: 99 }).serialize();
+    const snap = createMahjongMatch({
+      mode: '4p',
+      length: 'east',
+      opponents: opponents4p,
+      seed: 99,
+      initialDealerSeat: 0,
+    }).serialize();
     const hand = tilesOf([31, 31, 0, 1, 2, 12, 13, 14, 19, 20, 21, 25, 26], [], 0);
     const targetTile = { id: 92, type: 31 };
     snap.seats[0].hand = hand;
@@ -1229,5 +1272,190 @@ test('zh-CN mahjong locale covers all 15 manager roles x 2 genders and every YAK
   for (const extraId of ['dora', 'akaDora', 'uraDora', 'kitaDora', 'nagashiMangan']) {
     assert.equal(typeof mahjongZh.yaku[extraId], 'string', `missing yaku.${extraId}`);
     assert.ok(mahjongZh.yaku[extraId].trim().length > 0, `empty yaku.${extraId}`);
+  }
+});
+
+// ---------------------------------------------------------------------------
+// 8. Random Starting Dealer, Tie-Break Priority & initialDealerSeat Validation
+// ---------------------------------------------------------------------------
+
+test('random initial dealer covers all seats, non-human dealer plays to match_end, starting-seat tie-breaks hold, and invalid initialDealerSeat is rejected', () => {
+  // (a) Random initial dealer covers every seat in 4P and 3P and aligns winds/turn/draw/phase
+  for (const [mode, opponents, playerCount] of [
+    ['4p', opponents4p, 4],
+    ['3p', opponents3p, 3],
+  ]) {
+    const seenDealers = new Set();
+    for (let seed = 1; seed <= 64; seed++) {
+      const match = createMahjongMatch({ mode, length: 'east', opponents, seed });
+      const snap = match.serialize();
+      assert.ok(Number.isInteger(snap.dealerSeat) && snap.dealerSeat >= 0 && snap.dealerSeat < playerCount);
+      assert.equal(snap.turnSeat, snap.dealerSeat);
+      assert.equal(snap.phase, snap.dealerSeat === 0 ? 'awaiting_player_turn' : 'playing');
+      for (let s = 0; s < playerCount; s++) {
+        assert.equal(snap.seats[s].seatWind, (s - snap.dealerSeat + playerCount) % playerCount);
+        if (s === snap.dealerSeat) {
+          assert.notEqual(snap.seats[s].drawnTile, null);
+        } else {
+          assert.equal(snap.seats[s].drawnTile, null);
+        }
+      }
+      seenDealers.add(snap.dealerSeat);
+    }
+    assert.equal(seenDealers.size, playerCount);
+  }
+
+  // (b) Non-human starting dealer (seat 2) completes a full match with conserved score total
+  {
+    const match = createMahjongMatch({
+      mode: '4p',
+      length: 'east',
+      opponents: opponents4p,
+      seed: 2027,
+      initialDealerSeat: 2,
+    });
+    assert.equal(match.dealerSeat, 2);
+    assert.equal(match.turnSeat, 2);
+    assert.equal(match.phase, 'playing');
+    let steps = 0;
+    while (match.phase !== 'match_end' && steps < 10_000) {
+      stepMatchOnce(match);
+      steps++;
+    }
+    assert.equal(match.phase, 'match_end');
+    assert.ok(match.matchResult);
+    assert.equal(match.matchResult.rankings.length, 4);
+    const total = match.seats.reduce((acc, s) => acc + s.score, 0);
+    assert.equal(total, 100_000);
+  }
+
+  // (c) Starting-dealer seat order breaks ties in finalizeMatch (2 -> 3 -> 0 -> 1) and All-Last agari/tenpai-yame
+  const inertAiTypes = [0, 2, 4, 6, 8, 9, 11, 13, 15, 17, 18, 20, 22];
+  const tenpaiTypes = [0, 1, 2, 12, 13, 14, 24, 25, 26, 19, 20, 13, 13];
+
+  // (c1) finalizeMatch full four-way tie with starting dealer = seat 2 (Sudden Death South 4, dealer = seat 1)
+  {
+    const snap = createMahjongMatch({
+      mode: '4p',
+      length: 'east',
+      opponents: opponents4p,
+      seed: 101,
+      initialDealerSeat: 2,
+    }).serialize();
+    snap.roundWind = 1;
+    snap.roundNumber = 3;
+    snap.dealerSeat = 1;
+    snap.turnSeat = 0;
+    snap.phase = 'awaiting_player_turn';
+    snap.wallFrontIdx = snap.wallBackIdx - 3;
+    snap.liveWallRemaining = 0;
+    for (let s = 0; s < 4; s++) {
+      snap.seats[s].score = 25000;
+      snap.seats[s].seatWind = (s - snap.dealerSeat + 4) % 4;
+      snap.seats[s].hand = tilesOf(inertAiTypes, [], 20 * s);
+      snap.seats[s].drawnTile = null;
+    }
+    snap.seats[0].drawnTile = { id: 13, type: 5 };
+
+    const match = deserializeMahjongMatch(validateMahjongSnapshot(snap));
+    assert.ok(match.playerDiscard(13));
+    assert.equal(match.phase, 'round_end');
+    assert.equal(match.roundResult.matchEndsAfterRound, true);
+    assert.ok(match.advanceNextRound());
+    assert.equal(match.phase, 'match_end');
+    assert.deepEqual(match.matchResult.rankings.map((r) => r.seat), [2, 3, 0, 1]);
+  }
+
+  // (c2) All-Last tenpai-yame: non-starting dealer (seat 1, starting dealer = seat 2) tied at 32,000 with starting dealer seat 2 does NOT end the match
+  {
+    const snap = createMahjongMatch({
+      mode: '4p',
+      length: 'east',
+      opponents: opponents4p,
+      seed: 102,
+      initialDealerSeat: 2,
+    }).serialize();
+    snap.roundWind = 0;
+    snap.roundNumber = 3;
+    snap.dealerSeat = 1;
+    snap.turnSeat = 0;
+    snap.phase = 'awaiting_player_turn';
+    snap.wallFrontIdx = snap.wallBackIdx - 3;
+    snap.liveWallRemaining = 0;
+    const preScores = [20000, 29000, 33000, 18000];
+    for (let s = 0; s < 4; s++) {
+      snap.seats[s].score = preScores[s];
+      snap.seats[s].seatWind = (s - snap.dealerSeat + 4) % 4;
+      snap.seats[s].hand = tilesOf(s === 1 ? tenpaiTypes : inertAiTypes, [], 20 * s);
+      snap.seats[s].drawnTile = null;
+    }
+    snap.seats[0].drawnTile = { id: 13, type: 5 };
+
+    const match = deserializeMahjongMatch(validateMahjongSnapshot(snap));
+    assert.ok(match.playerDiscard(13));
+    assert.equal(match.phase, 'round_end');
+    assert.deepEqual(match.roundResult.scoresAfter, [19000, 32000, 32000, 17000]);
+    assert.equal(match.roundResult.dealerContinues, true);
+    assert.equal(match.roundResult.matchEndsAfterRound, false);
+  }
+
+  // (d) startMahjongMatch and createMahjongMatch reject invalid initialDealerSeat values
+  {
+    for (const badSeat of [-1, 4, 1.5, Number.NaN]) {
+      assert.throws(() => createMahjongMatch({
+        mode: '4p',
+        length: 'east',
+        opponents: opponents4p,
+        seed: 1,
+        initialDealerSeat: badSeat,
+      }));
+    }
+    assert.throws(() => createMahjongMatch({
+      mode: '3p',
+      length: 'east',
+      opponents: opponents3p,
+      seed: 1,
+      initialDealerSeat: 3,
+    }));
+
+    const world = worldWithParlor(100_000n);
+    for (const badSeat of [-1, 4, 1.5, Number.NaN]) {
+      assert.equal(
+        startMahjongMatch(world, {
+          mode: '4p',
+          length: 'east',
+          opponents: opponents4p,
+          seed: 1,
+          initialDealerSeat: badSeat,
+        }),
+        false,
+      );
+      assert.equal(world.coins, 100_000n);
+      assert.equal(mahjongActiveMatch(world), undefined);
+    }
+    assert.equal(
+      startMahjongMatch(world, {
+        mode: '3p',
+        length: 'east',
+        opponents: opponents3p,
+        seed: 1,
+        initialDealerSeat: 3,
+      }),
+      false,
+    );
+    assert.equal(world.coins, 100_000n);
+    assert.equal(mahjongActiveMatch(world), undefined);
+
+    assert.equal(
+      startMahjongMatch(world, {
+        mode: '4p',
+        length: 'east',
+        opponents: opponents4p,
+        seed: 1,
+        initialDealerSeat: 2,
+      }),
+      true,
+    );
+    assert.equal(world.mahjong.activeMatch.snapshot.dealerSeat, 2);
   }
 });

@@ -190,6 +190,7 @@ export type MahjongMatchConfig = {
   readonly length: MahjongLength;
   readonly opponents: readonly MahjongCharacterProfile[];
   readonly seed?: number;
+  readonly initialDealerSeat?: number;
 };
 
 export type MahjongPendingWindowSnapshot = {
@@ -524,6 +525,21 @@ export class MahjongMatch implements AiEngineView {
     const seed = config.seed ?? Math.floor(Math.random() * 0x7fffffff);
     this.rng = createStatefulRng(seed);
 
+    if (config.initialDealerSeat !== undefined) {
+      if (
+        !Number.isInteger(config.initialDealerSeat) ||
+        config.initialDealerSeat < 0 ||
+        config.initialDealerSeat >= this.playerCount
+      ) {
+        throw new Error(
+          `Invalid initialDealerSeat ${String(config.initialDealerSeat)} for ${config.mode} mode`,
+        );
+      }
+      this.dealerSeat = config.initialDealerSeat;
+    } else {
+      this.dealerSeat = Math.floor(this.rng.next() * this.playerCount);
+    }
+
     const startScore = this.mode === '4p' ? 25000 : 35000;
     this.seats = [];
     for (let s = 0; s < this.playerCount; s++) {
@@ -532,7 +548,7 @@ export class MahjongMatch implements AiEngineView {
         isHuman: s === 0,
         ...(s === 0 ? {} : { profile: cloneProfile(config.opponents[s - 1]) }),
         score: startScore,
-        seatWind: s,
+        seatWind: (s - this.dealerSeat + this.playerCount) % this.playerCount,
         hand: [],
         drawnTile: null,
         melds: [],
@@ -1976,7 +1992,8 @@ export class MahjongMatch implements AiEngineView {
         (s) =>
           s.seat === this.dealerSeat ||
           dealerScore > s.score ||
-          (dealerScore === s.score && this.dealerSeat < s.seat),
+          (dealerScore === s.score &&
+            this.startingSeatOrder(this.dealerSeat) < this.startingSeatOrder(s.seat)),
       );
       if (dealerIsFirst && dealerScore >= targetScore) {
         return {
@@ -2312,11 +2329,22 @@ export class MahjongMatch implements AiEngineView {
     return this.emit('draw_round', this.dealerSeat);
   }
 
+  private get startingDealerSeat(): number {
+    return (
+      (((this.dealerSeat - this.roundNumber) % this.playerCount) + this.playerCount) %
+      this.playerCount
+    );
+  }
+
+  private startingSeatOrder(seat: number): number {
+    return (seat - this.startingDealerSeat + this.playerCount) % this.playerCount;
+  }
+
   private finalizeMatch(): MahjongEvent {
     // Award any remaining riichi sticks to 1st place
     const sortedSeats = this.seats.slice().sort((a, b) => {
       if (b.score !== a.score) return b.score - a.score;
-      return a.seat - b.seat;
+      return this.startingSeatOrder(a.seat) - this.startingSeatOrder(b.seat);
     });
 
     if (this.riichiSticks > 0 && sortedSeats.length > 0) {
