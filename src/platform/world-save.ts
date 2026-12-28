@@ -7,6 +7,7 @@ import { achievementStatKeys, dailyTaskPool } from '../game/daily-task-pool.ts';
 import { decorationUnlocked } from '../game/crop-decorations.ts';
 import { countDecorations } from '../game/decoration-economy.ts';
 import { entertainmentDefinitions, isEntertainmentKind } from '../game/entertainment-catalog.ts';
+import { readEntertainmentStats } from '../game/entertainment-stats.ts';
 import { mahjongBuyIn, validateMahjongSnapshot } from '../game/mahjong/save.ts';
 import { validateBoardGameSnapshot } from '../game/boardgame/save.ts';
 import {
@@ -855,6 +856,10 @@ function amounts(world, convert, convertSigned) {
   if (mahjong !== undefined) result.mahjong = mahjong;
   const boardGame = boardGameRecord(world);
   if (boardGame !== undefined) result.boardGame = boardGame;
+  // Match statistics arrived without a schema bump; older records have none.
+  const entertainmentStats = world.entertainmentStats === undefined
+    ? undefined : readEntertainmentStats(world.entertainmentStats, convertSigned);
+  if (entertainmentStats !== undefined) result.entertainmentStats = entertainmentStats;
   result.houseFloorsUnlocked = houseSurfaceUnlockedRecord(world, 'houseFloorsUnlocked', floorById);
   result.houseWallsUnlocked = houseSurfaceUnlockedRecord(world, 'houseWallsUnlocked', wallById);
   result.houseDoorsUnlocked = houseSurfaceUnlockedRecord(world, 'houseDoorsUnlocked', doorById);

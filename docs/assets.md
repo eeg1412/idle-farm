@@ -45,6 +45,8 @@ python3 scripts/export-item-icons.py --check
 
 麻将馆牌匾、界面图标与牌桌背景素材均由 `node scripts/export-mahjong-art.mjs` 导出：建筑牌匾图标 `public/ui-icons/mahjong-sign.webp` 为 96×96 透明 WebP，源图为原生透明 PNG `assets/source/ui-icons/raw/mahjong-sign.png`，提示词记录于 `assets/source/ui-icons/mahjong-sign-prompt.txt`；4 张麻将界面图标 `public/ui-icons/mahjong-{rules,shuffle,riichi,trophy}.webp` 为 96×96 透明 WebP，从 2×2 原生透明 PNG `assets/source/ui-icons/raw/mahjong-ui-icons.png` 裁切导出，提示词记录于 `assets/source/ui-icons/mahjong-ui-icons-prompt.txt`；大厅背景 `public/art/mahjong/parlor-bg.webp` 与牌桌台面 `public/art/mahjong/table-felt.webp` 为 1440×810 WebP（质量 78），源 PNG 保存在 `assets/source/art/mahjong/`。
 
+双六 8 种惊喜事件图标 `public/ui-icons/boardgame-event-<名称>.webp` 为 128×128 透明 WebP，与 6 张道具图标 `boardgame-item-*` 同尺寸，用于战绩窗口的双六「道具」页。原图为 `assets/source/ui-icons/raw/boardgame-event-<名称>.png`，每张单独绘制，导出命令为 `node scripts/export-boardgame-art.mjs events`。见[规格与提示词](tasks/2026-12-28-sugoroku-event-icons.md)与[审图记录](art-reviews/2026-12-28-sugoroku-event-icons.md)。
+
 大地图选中产线虚影后，底栏删除按钮使用 `public/ui-icons/harbor-delete.webp`，与取消按钮同组加载。图标为 96×96 透明红色像素垃圾桶，桶盖带提手，桶身有三道竖槽。取自透明 2×2 原图 `assets/source/ui-icons/raw/harbor-delete.png` 的左上格，提示词见 `assets/source/ui-icons/harbor-delete-prompt.txt`。单独导出用 `node scripts/export-harbor-icons.mjs delete`，随操作图标整组导出用 `node scripts/export-harbor-icons.mjs actions`。见[原图、发布图与底栏尺寸对照](art-reviews/2026-12-17-harbor-delete.md)。
 
 城镇牌匾和菜单共用 `public/ui-icons/menu-<建筑ID>.webp`。料坊、工房和订单中心分别来自 `assets/source/ui-icons/raw/harbor-production-orders.png` 的左上、右上和左下格。单独导出这三张用 `node scripts/export-harbor-icons.mjs production-orders`。参数 `town` 导出整组城镇图标。替换城镇贴图时，按 Alpha ≥ 92 的首末行同步更新 `src/harbor/plaques.ts` 的可见范围。见[原画与发布图](art-reviews/2026-12-16-production-orders.md)。

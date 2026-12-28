@@ -152,6 +152,7 @@
   - `src/view/entertainment-lobby.ts`：大厅的缩放比例、控件尺寸与字号、顶部横条、选项行和滚动区定位。两座大厅的同类控件从 `computeEntertainmentLobbyLayout` 的 `sizes` 读取尺寸，不在各自文件另写数值；麻将馆与桌游社的顶部横条均由 `buildLobbyHeader` 绘制。
   - `src/view/entertainment-session.ts`：庄园主头像与立绘缓存、对局存档队列、开始与放弃对局的提交流程。
   - `src/view/entertainment-result-stage.ts`：终局结算页。
+  - `src/view/entertainment-stats.ts`：战绩统计窗口。数据取自 `src/game/entertainment-stats.ts`，式样见[战绩统计](tasks/2026-12-28-entertainment-stats.md)。
   - `src/view/canvas-ui.ts` 的 `createEntertainmentPage`：页面打开、关闭、返回、直达链接与图片请求，每座建筑登记一个实例。
   - `src/harbor/plaque-sign.ts`：建筑牌匾图标的加载、重试与释放。
   - 弹窗贴图写入页面提供的贴图池，弹窗重建和离开页面时先清空容器再释放贴图。
@@ -159,10 +160,11 @@
   1. 在 `src/game/mahjong/characters.ts` 的 `MAHJONG_CHARACTER_PROFILES` 登记 `female` 与 `male` 两项 `MahjongCharacterProfile`，并在全部 12 语种的 `src/locales/<code>/mahjong.ts` 补齐 `lines.<role>.{female,male}.{greet,riichi,call,calledChi,calledPon,calledKan,reactAnkan,reactKita,reactRiichi,win,dealIn,matchWin}`。
   2. 在 `src/game/boardgame/characters.ts` 的 `LUDO_CHARACTER_PROFILES` 登记 `female` 与 `male` 两项桌游隐性倾向配置（`aggressive`／`cautious`／`balanced`，供飞行棋与双六共用），并在全部 12 语种的 `src/locales/<code>/boardgame.ts` 补齐该岗位 `female` 与 `male` 的 8 类飞行棋情境台词（`greet`、`rollSix`、`takeoff`、`shortcut`、`bumpAttack`、`bumped`、`arrive`、`matchWin`）与 8 类双六情境台词（`sugoroku.lines`：`greet`、`boost`、`bonusRoll`、`slip`、`event`、`useItem`、`rest`、`matchWin`）。
   详见[麻将馆牌风、难度与新增角色检查项](npc-personalities.md#麻将馆牌风难度与新增角色检查项)。
-- 存档校验与序列化：`src/platform/world-save.ts` 校验娱乐建筑放置上限（`entertainmentDefinitions[kind].maxCount`），以及两项可选字段：
+- 存档校验与序列化：`src/platform/world-save.ts` 校验娱乐建筑放置上限（`entertainmentDefinitions[kind].maxCount`），以及三项可选字段：
   - `world.mahjong`：麻将馆欠账与进行中牌局快照；无欠账且无进行中牌局的默认态在序列化中省略。
   - `world.boardGame`：桌游社状态（内含 `activeMatch?: { gameId: 'ludo', snapshot } | { gameId: 'sugoroku', snapshot }`）；无进行中对局的默认态在序列化中省略。
-- 售庄重置：出售庄园时调用 `resetMahjongRun` 作废麻将馆进行中牌局并保留麻将馆欠账，调用 `resetBoardGameRun` 作废桌游社进行中对局；在地图收回或移动娱乐建筑保留其进行中对局。
+  - `world.entertainmentStats`：麻将馆与桌游社的累计战绩；没有记录时在序列化中省略。
+- 售庄重置：出售庄园时调用 `resetMahjongRun` 作废麻将馆进行中牌局并保留麻将馆欠账，调用 `resetBoardGameRun` 作废桌游社进行中对局，作废的对局记为中途离席，累计战绩保留；在地图收回或移动娱乐建筑保留其进行中对局。
 
 #### 角色头顶心愿气泡
 

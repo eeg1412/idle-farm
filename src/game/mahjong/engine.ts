@@ -21,6 +21,8 @@ import { evaluateHand } from './yaku.ts';
 import type { LimitTier, ScoreResult, WinContext, YakuEntry } from './yaku.ts';
 import type { MahjongCharacterProfile } from './characters.ts';
 import { chooseAiReaction, chooseAiTurnAction } from './ai.ts';
+import { cloneTally, countMahjongHand, emptyMahjongTally } from '../entertainment-stats.ts';
+import type { MahjongTally } from '../entertainment-stats.ts';
 import type {
   AiDiscardEntry,
   AiEngineView,
@@ -244,6 +246,8 @@ export type MahjongMatchSnapshot = {
   readonly anyCallMade: boolean;
   readonly pendingWindow: MahjongPendingWindowSnapshot | null;
   readonly nextRoundPlan: MahjongNextRoundPlan | null;
+  /** The player's hands so far; absent in matches started before statistics existed. */
+  readonly tally?: MahjongTally;
 };
 
 const DESERIALIZE_TAG = Symbol('MahjongMatch.deserialize');
@@ -494,6 +498,7 @@ export class MahjongMatch implements AiEngineView {
   private anyCallMade = false;
   private pendingWindow: PendingReactionWindow | null = null;
   private nextRoundPlan: MahjongNextRoundPlan | null = null;
+  private tally: MahjongTally | undefined = emptyMahjongTally();
 
   constructor(config: MahjongMatchConfig);
   constructor(config: MahjongMatchConfig | DeserializeArg) {
@@ -580,6 +585,7 @@ export class MahjongMatch implements AiEngineView {
     this.anyCallMade = snap.anyCallMade;
     this.pendingWindow = snap.pendingWindow ? deserializePendingWindow(snap.pendingWindow) : null;
     this.nextRoundPlan = snap.nextRoundPlan ? { ...snap.nextRoundPlan } : null;
+    this.tally = snap.tally && cloneTally(snap.tally);
   }
 
   public serialize(): MahjongMatchSnapshot {
@@ -618,6 +624,7 @@ export class MahjongMatch implements AiEngineView {
       anyCallMade: this.anyCallMade,
       pendingWindow: this.pendingWindow ? serializePendingWindow(this.pendingWindow) : null,
       nextRoundPlan: this.nextRoundPlan ? { ...this.nextRoundPlan } : null,
+      ...(this.tally && { tally: cloneTally(this.tally) }),
     };
   }
 
@@ -2116,6 +2123,7 @@ export class MahjongMatch implements AiEngineView {
       matchEndsAfterRound: plan.matchEnds,
     };
 
+    if (this.tally) countMahjongHand(this.tally, this.roundResult, this.seats[0]);
     this.phase = 'round_end';
     return this.emit('tsumo', winnerSeat, {
       fromSeat: winnerSeat,
@@ -2189,6 +2197,7 @@ export class MahjongMatch implements AiEngineView {
       matchEndsAfterRound: plan.matchEnds,
     };
 
+    if (this.tally) countMahjongHand(this.tally, this.roundResult, this.seats[0]);
     this.phase = 'round_end';
     const primaryWinner = winnerSeats[0];
     return this.emit('ron', primaryWinner, {
@@ -2220,6 +2229,7 @@ export class MahjongMatch implements AiEngineView {
       matchEndsAfterRound: plan.matchEnds,
     };
 
+    if (this.tally) countMahjongHand(this.tally, this.roundResult, this.seats[0]);
     this.phase = 'round_end';
     return this.emit('draw_round', this.turnSeat);
   }
@@ -2297,6 +2307,7 @@ export class MahjongMatch implements AiEngineView {
       matchEndsAfterRound: plan.matchEnds,
     };
 
+    if (this.tally) countMahjongHand(this.tally, this.roundResult, this.seats[0]);
     this.phase = 'round_end';
     return this.emit('draw_round', this.dealerSeat);
   }

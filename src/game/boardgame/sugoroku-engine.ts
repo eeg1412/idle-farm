@@ -2,6 +2,8 @@ import { LUDO_COLORS } from './ludo-board.ts';
 import { seatColorIndexFor } from './ludo-engine.ts';
 import { pickSugorokuAiAction } from './sugoroku-ai.ts';
 import type { SugorokuAiAction } from './sugoroku-ai.ts';
+import { cloneTally, countSugorokuEvent, emptySugorokuTally } from '../entertainment-stats.ts';
+import type { SugorokuTally } from '../entertainment-stats.ts';
 import {
   SUGOROKU_ALL_EVENTS,
   SUGOROKU_ALL_ITEMS,
@@ -250,6 +252,7 @@ export class SugorokuMatch {
   private rankings: SugorokuRankingEntry[] | null;
   private rngState: number;
   private eventSeq: number;
+  private tally: SugorokuTally | undefined = emptySugorokuTally();
 
   constructor(config: SugorokuMatchConfig) {
     if (config.gameId !== 'sugoroku') {
@@ -337,6 +340,7 @@ export class SugorokuMatch {
     match.rankings = snapshot.rankings ? snapshot.rankings.map(cloneRanking) : null;
     match.rngState = snapshot.rngState >>> 0;
     match.eventSeq = snapshot.eventSeq;
+    match.tally = snapshot.tally && cloneTally(snapshot.tally);
     return match;
   }
 
@@ -355,6 +359,7 @@ export class SugorokuMatch {
       rankings: this.rankings ? this.rankings.map(cloneRanking) : null,
       rngState: this.rngState,
       eventSeq: this.eventSeq,
+      ...(this.tally && { tally: cloneTally(this.tally) }),
     };
   }
 
@@ -1076,6 +1081,7 @@ export class SugorokuMatch {
 
   private emitEvent(payload: Omit<SugorokuEvent, 'seq'>): SugorokuEvent {
     this.eventSeq += 1;
+    if (this.tally) countSugorokuEvent(this.tally, payload);
     return {
       seq: this.eventSeq,
       ...payload,

@@ -41,6 +41,7 @@ import {
   type SugorokuSeatState,
   type SugorokuSpeechEvent,
 } from '../game/boardgame/index.ts';
+import { ludoStats, sugorokuStats } from '../game/entertainment-stats.ts';
 import { sanitizeManorAppearance } from '../game/manor-profile.ts';
 import { onLocaleChange, t } from '../i18n/index.ts';
 import { graphicsProfile, onGraphicsChange } from '../platform/graphics.ts';
@@ -100,6 +101,12 @@ import {
   buildEntertainmentResultStage,
   type EntertainmentResultRankEntry,
 } from './entertainment-result-stage.ts';
+import {
+  buildEntertainmentStatsModal,
+  ludoStatsView,
+  sugorokuStatsView,
+  type EntertainmentStatsPage,
+} from './entertainment-stats.ts';
 
 export type { BoardGameSfxKind } from '../platform/farm-audio.ts';
 
@@ -197,6 +204,7 @@ type OverlayState =
   | null
   | { kind: 'opponentPicker'; slotIndex: number }
   | { kind: 'rules' }
+  | { kind: 'stats'; tab: BoardGameId; page: EntertainmentStatsPage }
   | { kind: 'quitConfirm' }
   | { kind: 'finalResult' };
 
@@ -698,6 +706,7 @@ export function mountBoardGameClub(
   let lobbyScrollY = 0;
   let pickerScrollY = 0;
   let rulesScrollY = 0;
+  let statsScrollY = 0;
 
   // Serialized save/action transaction queue
   const matchQueue = createMatchActionQueue<BoardGameMatchSnapshot>({
@@ -3003,6 +3012,12 @@ export function mountBoardGameClub(
     if (!wasOpen) opts.onOverlayChange?.(true);
   }
 
+  function openStats(tab: BoardGameId, page: EntertainmentStatsPage = 'overview'): void {
+    opts.playSfx?.('click');
+    statsScrollY = 0;
+    openOverlay({ kind: 'stats', tab, page });
+  }
+
   function dismissOverlay(fromRoute = false): void {
     if (overlay === null) return;
     overlay = null;
@@ -3937,6 +3952,8 @@ export function mountBoardGameClub(
       return;
     }
 
+    // The match as shown, which may be ahead of the last saved snapshot.
+    const snap = (sugorokuMatch ?? match)!.getSnapshot();
     runMatchAction({
       queue: matchQueue,
       isDisposed: () => disposed,
@@ -3947,7 +3964,7 @@ export function mountBoardGameClub(
         opts.markDirty();
       },
       action: async () => {
-        const ok = await opts.dispatchAction!('abandonBoardGameMatch');
+        const ok = await opts.dispatchAction!('abandonBoardGameMatch', snap);
         if (disposed) return;
         if (ok || !boardGameActiveMatch(opts.getWorld())) {
           returnToLobby(false);
@@ -5138,6 +5155,9 @@ export function mountBoardGameClub(
         opts.playSfx?.('click');
         opts.onExit();
       },
+      statsLabel: t('entertainment.stats.button'),
+      statsIcon: opts.uiIcon('statistics'),
+      onStats: () => openStats(selectedGame),
       rulesLabel: t('boardgame.rules'),
       rulesIcon: opts.uiIcon('boardgame-rules'),
       onRules: () => {
@@ -6661,6 +6681,36 @@ export function mountBoardGameClub(
     frame.card.addChild(okBtn);
   }
 
+  // ── Statistics (shared with the mahjong parlor) ──────────────────────────
+
+  function buildStatsModal(tab: BoardGameId, page: EntertainmentStatsPage): void {
+    const world = opts.getWorld();
+    const scroll = buildEntertainmentStatsModal(overlayLayer, {
+      viewport: modalViewport(),
+      textures: overlayDynamicTextures,
+      uiIcon: opts.uiIcon,
+      portraitTexture: opts.portraitTexture,
+      tabs: (['ludo', 'sugoroku'] as const).map((game) => ({
+        label: t(game === 'ludo' ? 'boardgame.games.ludo' : 'boardgame.games.sugoroku'),
+        active: game === tab,
+        onSelect: (kept) => openStats(game, kept),
+      })),
+      view: tab === 'ludo' ? ludoStatsView(ludoStats(world)) : sugorokuStatsView(sugorokuStats(world)),
+      page,
+      onPage: (next) => openStats(tab, next),
+      initialScroll: statsScrollY,
+      onScrollChange: (y) => {
+        statsScrollY = y;
+      },
+      onClose: () => {
+        opts.playSfx?.('click');
+        dismissOverlay(false);
+      },
+      markDirty: opts.markDirty,
+    });
+    overlayScrollHandles.push(scroll);
+  }
+
   // ── Modal 3: Quit Confirmation (Shared Entertainment Confirm Dialog) ──────
 
   function buildQuitConfirmModal(): void {
@@ -6920,6 +6970,8 @@ export function mountBoardGameClub(
       buildOpponentPickerModal(overlay.slotIndex);
     } else if (overlay.kind === 'rules') {
       buildRulesModal();
+    } else if (overlay.kind === 'stats') {
+      buildStatsModal(overlay.tab, overlay.page);
     } else if (overlay.kind === 'quitConfirm') {
       buildQuitConfirmModal();
     } else if (overlay.kind === 'finalResult') {

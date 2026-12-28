@@ -36,6 +36,7 @@ import {
   type TileType,
   type WaitHint,
 } from '../game/mahjong/index.ts';
+import { mahjongStats } from '../game/entertainment-stats.ts';
 import { onLocaleChange, t } from '../i18n/index.ts';
 import { graphicsProfile, onGraphicsChange } from '../platform/graphics.ts';
 import {
@@ -74,6 +75,11 @@ import {
   createPlayerPortraits,
   runMatchAction,
 } from './entertainment-session.ts';
+import {
+  buildEntertainmentStatsModal,
+  mahjongStatsView,
+  type EntertainmentStatsPage,
+} from './entertainment-stats.ts';
 import {
   MAHJONG_TILE_RATIO,
   createMahjongTileAtlas,
@@ -166,6 +172,7 @@ type OverlayState =
   | null
   | { kind: 'pickOpponent'; slotIndex: number }
   | { kind: 'yaku' }
+  | { kind: 'stats'; tab: MahjongMode; page: EntertainmentStatsPage }
   | { kind: 'quitConfirm' };
 
 type ComboPickerState =
@@ -536,6 +543,7 @@ export function mountMahjongParlor(
   let lobbyScrollY = 0;
   let pickerScrollY = 0;
   let yakuScrollY = 0;
+  let statsScrollY = 0;
 
   // Table interaction state
   let selectedTileId: number | null = null;
@@ -1933,6 +1941,11 @@ export function mountMahjongParlor(
     rebuildOverlay();
     opts.markDirty();
     if (!wasOpen) opts.onOverlayChange?.(true);
+  }
+
+  function openStats(tab: MahjongMode, page: EntertainmentStatsPage = 'overview'): void {
+    statsScrollY = 0;
+    openOverlay({ kind: 'stats', tab, page });
   }
 
   function dismissOverlay(fromRoute = false): void {
@@ -4214,6 +4227,33 @@ export function mountMahjongParlor(
       return;
     }
 
+    if (overlay?.kind === 'stats') {
+      const { tab, page } = overlay;
+      activeOverlayHandle = buildEntertainmentStatsModal(overlayLayer, {
+        viewport,
+        textures: overlayDynamicTextures,
+        uiIcon: opts.uiIcon,
+        portraitTexture: opts.portraitTexture,
+        tabs: (['4p', '3p'] as const).map((key) => ({
+          label: t(key === '4p' ? 'mahjong.lobby.mode4p' : 'mahjong.lobby.mode3p'),
+          active: key === tab,
+          onSelect: (kept) => openStats(key, kept),
+        })),
+        view: mahjongStatsView(mahjongStats(opts.getWorld(), tab), tab, limitTierLabel),
+        page,
+        onPage: (next) => openStats(tab, next),
+        initialScroll: statsScrollY,
+        onScrollChange: (y) => {
+          statsScrollY = y;
+        },
+        onClose: () => {
+          dismissOverlay(false);
+        },
+        markDirty: opts.markDirty,
+      });
+      return;
+    }
+
     if (overlay?.kind === 'quitConfirm') {
       activeOverlayHandle = buildQuitConfirmOverlay(overlayLayer, ctx, {
         buyIn: currentBuyIn,
@@ -4992,6 +5032,9 @@ export function mountMahjongParlor(
       exitLabel: t('mahjong.exit'),
       exitIcon: opts.uiIcon('house-exit'),
       onExit: () => opts.onExit(),
+      statsLabel: t('entertainment.stats.button'),
+      statsIcon: opts.uiIcon('statistics'),
+      onStats: () => openStats(mode),
       rulesLabel: t('mahjong.rules'),
       rulesIcon: opts.uiIcon('mahjong-rules'),
       onRules: () => openOverlay({ kind: 'yaku' }),

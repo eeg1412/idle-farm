@@ -21,6 +21,7 @@ import harbor from './harbor.ts';
 import house from './house.ts';
 import mahjong from './mahjong.ts';
 import boardgame from './boardgame.ts';
+import entertainment from './entertainment.ts';
 import manorProfile from './manorProfile.ts';
 import game from './game.ts';
 import items from './items.ts';
@@ -37,6 +38,7 @@ export default {
     house,
     mahjong,
     boardgame,
+    entertainment,
     manorProfile,
     common, boot, save, nav, hud, language, estate, management, production, research,
     managers, dialogue, help, orders, merchant, commerce, onboarding, playGuide, game, items, subjects,

@@ -5,6 +5,7 @@ import type { LimitTier, ScoreResult, YakuEntry, YakuId } from './yaku.ts';
 import { MAHJONG_CHARACTER_PROFILES } from './characters.ts';
 import type { MahjongCharacterProfile, MahjongDifficulty, MahjongStyleId } from './characters.ts';
 import type { ManagerRoleId } from '../manager-roster.ts';
+import { readMahjongTally, recordMahjongMatch } from '../entertainment-stats.ts';
 import type { AiReactionDecision } from './ai.ts';
 import { MahjongMatch } from './engine.ts';
 import type {
@@ -839,6 +840,7 @@ export function validateMahjongSnapshot(raw: unknown): MahjongMatchSnapshot {
     anyCallMade,
     pendingWindow,
     nextRoundPlan,
+    ...(obj.tally !== undefined && { tally: readMahjongTally(obj.tally, 'snapshot.tally') }),
   };
 
   // Confirm full round-trip restoration succeeds without error.
@@ -1036,6 +1038,7 @@ export function completeMahjongMatch(world: any, snapshot: MahjongMatchSnapshot)
   );
 
   world.coins = world.coins + summary.payout - summary.penaltyPaid;
+  recordMahjongMatch(world, checked, 'completed', summary.netCoins - summary.debtAdded);
   const nextDebt = mahjongDebt(world) + summary.debtAdded;
   if (nextDebt === 0n) {
     delete world.mahjong;
@@ -1082,6 +1085,7 @@ export function abandonMahjongMatch(world: any, snapshot?: MahjongMatchSnapshot)
   );
 
   world.coins -= summary.penaltyPaid;
+  recordMahjongMatch(world, targetSnapshot, 'abandoned', summary.netCoins - summary.debtAdded);
   const nextDebt = mahjongDebt(world) + summary.debtAdded;
   if (nextDebt === 0n) {
     delete world.mahjong;
@@ -1093,6 +1097,8 @@ export function abandonMahjongMatch(world: any, snapshot?: MahjongMatchSnapshot)
 
 export function resetMahjongRun(world: any): void {
   if (!world || typeof world !== 'object') return;
+  const active = mahjongActiveMatch(world);
+  if (active) recordMahjongMatch(world, active.snapshot, 'abandoned', -active.buyIn);
   const debt = mahjongDebt(world);
   if (debt > 0n) {
     world.mahjong = { debt };

@@ -16,6 +16,8 @@ import {
   outerTileIndex,
 } from './ludo-board.ts';
 import { pickAiMove } from './ludo-ai.ts';
+import { cloneTally, countLudoEvent, emptyLudoTally } from '../entertainment-stats.ts';
+import type { LudoTally } from '../entertainment-stats.ts';
 import type {
   BoardGameId,
   LudoBumpedTarget,
@@ -348,6 +350,7 @@ export class LudoMatch {
   private rankings: LudoRankingEntry[] | null;
   private rngState: number;
   private eventSeq: number;
+  private tally: LudoTally | undefined = emptyLudoTally();
 
   constructor(config: LudoMatchConfig) {
     if (config.playerCount !== 2 && config.playerCount !== 4) {
@@ -442,6 +445,7 @@ export class LudoMatch {
     match.rankings = snapshot.rankings ? snapshot.rankings.map(cloneRanking) : null;
     match.rngState = snapshot.rngState >>> 0;
     match.eventSeq = snapshot.eventSeq;
+    match.tally = snapshot.tally && cloneTally(snapshot.tally);
     return match;
   }
 
@@ -462,6 +466,7 @@ export class LudoMatch {
       rankings: this.rankings ? this.rankings.map(cloneRanking) : null,
       rngState: this.rngState,
       eventSeq: this.eventSeq,
+      ...(this.tally && { tally: cloneTally(this.tally) }),
     };
   }
 
@@ -698,6 +703,7 @@ export class LudoMatch {
 
   private emitEvent(payload: Omit<LudoEvent, 'seq'>): LudoEvent {
     this.eventSeq += 1;
+    if (this.tally) countLudoEvent(this.tally, payload);
     return {
       seq: this.eventSeq,
       ...payload,

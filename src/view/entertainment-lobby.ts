@@ -142,7 +142,7 @@ export function createLobbyButton(
   });
 }
 
-/** Full-width walnut bar with the exit button, the building's sign and title, and the rules button. */
+/** Full-width walnut bar with the exit button, the building's sign and title, and the statistics and rules buttons. */
 export function buildLobbyHeader(
   layer: Container,
   layout: EntertainmentLobbyLayout,
@@ -154,6 +154,9 @@ export function buildLobbyHeader(
     exitLabel: string;
     exitIcon?: Texture;
     onExit: () => void;
+    statsLabel: string;
+    statsIcon?: Texture;
+    onStats: () => void;
     rulesLabel: string;
     rulesIcon?: Texture;
     onRules: () => void;
@@ -199,15 +202,30 @@ export function buildLobbyHeader(
   const btnH = lsc(40);
   const sidePad = lsc(14);
   const btnY = headerY + Math.round((headerH - btnH) * 0.5);
+  const btnGap = lsc(8);
+  // The title is centered, so the wider side is kept free on both sides of it.
+  const titleRoom = (sideW: number): number => usableW - (sideW + sidePad) * 2 - lsc(24);
+  // Without room for two labelled buttons, the right pair shows icons and spans the exit button's width.
+  const labelled = titleRoom(btnW * 2 + btnGap) >= lsc(170);
+  const pairBtnW = labelled ? btnW : Math.floor((btnW - btnGap) * 0.5);
+  const pairW = pairBtnW * 2 + btnGap;
   const textures = opts.makeButtonTextures(btnW, btnH, lsc(10));
-  const addSideButton = (x: number, label: string, icon: Texture | undefined, onTap: () => void) => {
+  const pairTextures = labelled ? textures : opts.makeButtonTextures(pairBtnW, btnH, lsc(10));
+  const addSideButton = (
+    x: number,
+    label: string,
+    icon: Texture | undefined,
+    onTap: () => void,
+    paired = false,
+  ) => {
+    const iconOnly = paired && !labelled && Boolean(icon && !icon.destroyed);
     const btn = createLobbyButton(layout, {
-      width: btnW,
+      width: paired ? pairBtnW : btnW,
       height: btnH,
-      textures,
-      label,
+      textures: paired ? pairTextures : textures,
+      label: iconOnly ? undefined : label,
       icon,
-      iconSize: lsc(18),
+      iconSize: iconOnly ? lsc(24) : lsc(18),
       fontSize: lfs(narrow ? 13 : 15),
       textColor: LOBBY_IVORY,
       onTap,
@@ -217,7 +235,9 @@ export function buildLobbyHeader(
     layer.addChild(btn);
   };
   addSideButton(inset.left + sidePad, opts.exitLabel, opts.exitIcon, opts.onExit);
-  addSideButton(W - inset.right - btnW - sidePad, opts.rulesLabel, opts.rulesIcon, opts.onRules);
+  const pairX = W - inset.right - sidePad - pairW;
+  addSideButton(pairX, opts.statsLabel, opts.statsIcon, opts.onStats, true);
+  addSideButton(pairX + pairBtnW + btnGap, opts.rulesLabel, opts.rulesIcon, opts.onRules, true);
 
   const titleGroup = new Container();
   titleGroup.eventMode = 'none';
@@ -235,7 +255,7 @@ export function buildLobbyHeader(
     strokeColor: 0x140c06,
     strokeWidth: 2.6,
   });
-  const maxTitleW = Math.max(80, usableW - btnW * 2 - sidePad * 2 - lsc(24) - titleX);
+  const maxTitleW = Math.max(80, titleRoom(Math.max(btnW, pairW)) - titleX);
   if (titleText.width > maxTitleW) titleText.scale.set(maxTitleW / titleText.width);
   const rowH = Math.max(signSize, Math.ceil(titleText.height));
   titleText.position.set(titleX, Math.round((rowH - titleText.height) * 0.5));

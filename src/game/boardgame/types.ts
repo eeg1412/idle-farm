@@ -1,3 +1,4 @@
+import type { LudoTally, SugorokuTally } from '../entertainment-stats.ts';
 import type { ManagerGender, ManagerRoleId } from '../manager-roster.ts';
 
 export type BoardGameId = 'ludo' | 'sugoroku';
@@ -132,6 +133,8 @@ export type LudoMatchSnapshot = {
   rankings: LudoRankingEntry[] | null;
   rngState: number;
   eventSeq: number;
+  /** The player's match so far; absent in matches started before statistics existed. */
+  tally?: LudoTally;
 };
 
 export type SugorokuCourseLength = 'short' | 'standard';
@@ -290,6 +293,8 @@ export type SugorokuMatchSnapshot = {
   rankings: SugorokuRankingEntry[] | null;
   rngState: number;
   eventSeq: number;
+  /** The player's match so far; absent in matches started before statistics existed. */
+  tally?: SugorokuTally;
 };
 
 export type BoardGameMatchConfig = (LudoMatchConfig & { gameId?: 'ludo' }) | SugorokuMatchConfig;

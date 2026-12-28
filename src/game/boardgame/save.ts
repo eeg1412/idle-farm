@@ -1,4 +1,5 @@
 import type { ManagerRoleId } from '../manager-roster.ts';
+import { readLudoTally, readSugorokuTally, recordBoardGameMatch } from '../entertainment-stats.ts';
 import { LUDO_CHARACTER_PROFILES } from './characters.ts';
 import {
   LUDO_COLORS,
@@ -531,6 +532,7 @@ function validateLudoSnapshot(obj: Record<string, any>): LudoMatchSnapshot {
     rankings,
     rngState,
     eventSeq,
+    ...(obj.tally !== undefined && { tally: readLudoTally(obj.tally, 'snapshot.tally') }),
   };
 
   // Confirm full round-trip restoration succeeds cleanly.
@@ -962,6 +964,7 @@ function validateSugorokuSnapshot(obj: Record<string, any>): SugorokuMatchSnapsh
     rankings,
     rngState,
     eventSeq,
+    ...(obj.tally !== undefined && { tally: readSugorokuTally(obj.tally, 'snapshot.tally') }),
   };
 
   // Confirm full round-trip restoration succeeds cleanly.
@@ -1131,6 +1134,19 @@ export function saveBoardGameMatch(world: any, snapshot: BoardGameMatchSnapshot)
   return true;
 }
 
+/** Whether a snapshot belongs to the same game and rules as the saved match. */
+function sameBoardGameRules(active: BoardGameActiveMatchRecord, checked: BoardGameMatchSnapshot): boolean {
+  if (checked.playerCount !== active.snapshot.playerCount) return false;
+  if (active.gameId === 'ludo') {
+    return checked.gameId === 'ludo' && checked.takeoffRule === active.snapshot.takeoffRule;
+  }
+  return (
+    checked.gameId === 'sugoroku' &&
+    checked.courseLength === active.snapshot.courseLength &&
+    checked.finishRule === active.snapshot.finishRule
+  );
+}
+
 export function completeBoardGameMatch(world: any, snapshot: BoardGameMatchSnapshot): boolean {
   if (!world || typeof world !== 'object') return false;
   const active = boardGameActiveMatch(world);
@@ -1146,45 +1162,42 @@ export function completeBoardGameMatch(world: any, snapshot: BoardGameMatchSnaps
   if (
     checked.phase !== 'match_end' ||
     checked.winnerSeat === null ||
-    checked.rankings === null ||
-    checked.gameId !== active.gameId
+    checked.rankings === null
   ) {
     return false;
   }
 
-  if (active.gameId === 'ludo') {
-    const ludoChecked = checked as LudoMatchSnapshot;
-    if (
-      ludoChecked.playerCount !== active.snapshot.playerCount ||
-      ludoChecked.takeoffRule !== active.snapshot.takeoffRule
-    ) {
-      return false;
-    }
-  } else {
-    const sugoChecked = checked as SugorokuMatchSnapshot;
-    if (
-      sugoChecked.playerCount !== active.snapshot.playerCount ||
-      sugoChecked.courseLength !== active.snapshot.courseLength ||
-      sugoChecked.finishRule !== active.snapshot.finishRule
-    ) {
-      return false;
-    }
-  }
+  if (!sameBoardGameRules(active, checked)) return false;
 
+  recordBoardGameMatch(world, checked, 'completed');
   delete world.boardGame;
   return true;
 }
 
-export function abandonBoardGameMatch(world: any): boolean {
+/** Gives the match up as it stands in `snapshot`, or as last saved when that is missing or not this match. */
+export function abandonBoardGameMatch(world: any, snapshot?: BoardGameMatchSnapshot): boolean {
   if (!world || typeof world !== 'object') return false;
   const active = boardGameActiveMatch(world);
   if (!active) return false;
 
+  let ended: BoardGameMatchSnapshot = active.snapshot;
+  if (snapshot !== undefined) {
+    try {
+      const checked = validateBoardGameSnapshot(snapshot);
+      if (sameBoardGameRules(active, checked)) ended = checked;
+    } catch {
+      // A snapshot that cannot be read must not keep the player in the match.
+    }
+  }
+
+  recordBoardGameMatch(world, ended, 'abandoned');
   delete world.boardGame;
   return true;
 }
 
 export function resetBoardGameRun(world: any): void {
   if (!world || typeof world !== 'object') return;
+  const active = boardGameActiveMatch(world);
+  if (active) recordBoardGameMatch(world, active.snapshot, 'abandoned');
   delete world.boardGame;
 }

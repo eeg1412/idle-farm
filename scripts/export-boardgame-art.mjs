@@ -55,7 +55,7 @@ function alphaBoundingBox(rawBuf, width, height, channels, region) {
   };
 }
 
-async function exportIconWebp(rawBuf, width, height, channels, region, outWebpPath, targetSpan = 84) {
+async function exportIconWebp(rawBuf, width, height, channels, region, outWebpPath, targetSpan = 84, size = 96) {
   const box = alphaBoundingBox(rawBuf, width, height, channels, region);
   const trimmed = await sharp(rawBuf, { raw: { width, height, channels } })
     .extract(box)
@@ -63,10 +63,10 @@ async function exportIconWebp(rawBuf, width, height, channels, region, outWebpPa
     .png()
     .toBuffer({ resolveWithObject: true });
 
-  const padLeft = Math.floor((96 - trimmed.info.width) / 2);
-  const padTop = Math.floor((96 - trimmed.info.height) / 2);
+  const padLeft = Math.floor((size - trimmed.info.width) / 2);
+  const padTop = Math.floor((size - trimmed.info.height) / 2);
   await sharp({
-    create: { width: 96, height: 96, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
+    create: { width: size, height: size, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
   })
     .composite([{ input: trimmed.data, left: padLeft, top: padTop }])
     .webp({ quality: 70, alphaQuality: 100 })
@@ -96,6 +96,24 @@ async function exportOpaqueScene(inputPath, outPngPath, outWebpPath, width = 144
     .resize(width, height, { fit: 'cover' })
     .webp({ quality })
     .toFile(outWebpPath);
+}
+
+// `node scripts/export-boardgame-art.mjs events` exports only the sugoroku event icons, at the item icons' size.
+if (process.argv[2] === 'events') {
+  for (const name of [
+    'tailwind-all', 'big-wind-rotate', 'random-swap', 'catchup-dash',
+    'lucky-double', 'leader-slip', 'rainbow-bridge', 'gacha-party',
+  ]) {
+    const { buf, width, height, channels } = await assertNativeTransparent(
+      `assets/source/ui-icons/raw/boardgame-event-${name}.png`,
+    );
+    const output = `public/ui-icons/boardgame-event-${name}.webp`;
+    await exportIconWebp(
+      buf, width, height, channels, { left: 0, top: 0, w: width, h: height }, output, 116, 128,
+    );
+    console.log(output);
+  }
+  process.exit(0);
 }
 
 const artifactDir = process.argv[2] ?? '';
