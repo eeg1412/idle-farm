@@ -1181,26 +1181,39 @@ export default {
       restock: 'Có cửa hàng trống kệ và kho tổng còn hàng. Bấm 「Nhập nhanh mọi tiệm」.',
     },
   },
-  // 「全部产线」弹窗管理员横幅的情境提示（help）。none：六类合计没有产线；idle：有空闲产线且「智能排产」可用。
-  // 「」内文字与 harbor.build、production.manage.autoPlan 逐字一致。
+  // 「全部产线」弹窗管理员横幅的情境提示（help）。none：六类合计没有产线；idle：有空闲产线且「智能排产」可用；
+  // plan 用于「智能排产」弹窗、upgrade 用于「产线升级」弹窗。
+  // 「」内文字与 harbor.build、production.manage.autoPlan、production.autoPlan.confirm、production.common.upgrade 逐字一致。
   lineOverview: {
     robot: {
       // 用途：夜班代工机器人·全部产线·六类合计没有产线，引导到大地图建造｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
       none: 'Không phát hiện dây chuyền. Bấm 「Xây dựng」 trên bản đồ để đặt.',
       // 用途：夜班代工机器人·全部产线·有空闲产线，count 为六类空闲产线合计（传入前已缩写，可能为 1）｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
       idle: 'Phát hiện {count} dây chuyền trống. Bấm 「Lịch tự động」 để xếp việc.',
+      // 用途：夜班代工机器人·「智能排产」弹窗，引导选范围、看改动后执行｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
+      plan: 'Chọn phạm vi. Kiểm tra thay đổi rồi bấm 「Thực hiện」.',
+      // 用途：夜班代工机器人·「产线升级」弹窗，引导用进度条定投入金币后升级｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
+      upgrade: 'Kéo thanh trượt để đặt số vàng, sau đó bấm 「Nâng cấp」.',
     },
     female: {
       // 用途：瑟菈·全部产线·六类合计没有产线，引导到大地图建造｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
       none: 'Ta chưa có dây chuyền nào. Bạn bấm 「Xây dựng」 trên bản đồ nhé.',
       // 用途：瑟菈·全部产线·有空闲产线，count 为六类空闲产线合计（传入前已缩写，可能为 1）｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
       idle: 'Còn {count} dây chuyền đang trống. Bạn bấm 「Lịch tự động」 giúp nhé.',
+      // 用途：瑟菈·「智能排产」弹窗，引导选范围、看改动后执行｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
+      plan: 'Bạn chọn phạm vi trước, xem qua thay đổi rồi bấm 「Thực hiện」 nhé.',
+      // 用途：瑟菈·「产线升级」弹窗，引导用进度条定投入金币后升级｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
+      upgrade: 'Bạn kéo thanh trượt chọn số vàng muốn dùng, rồi bấm 「Nâng cấp」 nhé.',
     },
     male: {
       // 用途：斐洛·全部产线·六类合计没有产线，引导到大地图建造｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
       none: 'Chưa có dây chuyền nào! Ra bản đồ bấm 「Xây dựng」 mở một cái đi!',
       // 用途：斐洛·全部产线·有空闲产线，count 为六类空闲产线合计（传入前已缩写，可能为 1）｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
       idle: 'Này, {count} dây chuyền đang rảnh kìa! Bấm 「Lịch tự động」 xếp việc nào!',
+      // 用途：斐洛·「智能排产」弹窗，引导选范围、看改动后执行｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
+      plan: 'Nào nào, chọn phạm vi đi! Thấy thay đổi ưng ý thì bấm 「Thực hiện」!',
+      // 用途：斐洛·「产线升级」弹窗，引导用进度条定投入金币后升级｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
+      upgrade: 'Muốn chi bao nhiêu vàng? Kéo thanh trượt rồi bấm 「Nâng cấp」 là xong!',
     },
   },
   // 各角色在自己页面的情境提示（help）。none：尚无设施；locked：尚无设施且该类无已解锁品种；empty：有空位；

@@ -7,6 +7,7 @@ import {
   onGraphicsChange,
   type GraphicsProfile,
 } from '../platform/graphics.ts';
+import { canvasPresented } from '../platform/canvas-cover.ts';
 import { loadTexture } from './asset-texture.ts';
 import { IdlePulse } from './idle-pulse.ts';
 import {
@@ -2370,6 +2371,7 @@ export class LudoBoard3DScene {
     r.outputColorSpace = prevColorSpace;
 
     this.needsRender = false;
+    canvasPresented('scene', r.getContext());
   }
 
   pickSelectablePiece(clientX: number, clientY: number): number | null {

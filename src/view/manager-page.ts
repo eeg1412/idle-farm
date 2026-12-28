@@ -525,13 +525,14 @@ export function renderShopManager(ui, shopKind: ShopKind) {
   renderManager(ui, 'commerce', false, '商业', undefined, hint);
 }
 
-// The banner of 「全部产线」: `count` lines of all kinds; `idle` is above 0 only while 「智能排产」 can be used.
-export function renderLineOverviewManager(ui, { count, idle }) {
+// The banner of 「全部产线」 and its two dialogs. `hint`: a line of help.lineOverview ('none', 'idle' with the
+// idle line count, 'plan' or 'upgrade'); without one the manager greets.
+export function renderLineOverviewManager(ui, hint?: string, idle = 0) {
   const role = ui.nightShift ? 'robot' : 'estate';
   const voice = role === 'robot' ? 'robot' : managerStatus(ui.w, role).gender;
-  const text = !count ? t('help.lineOverview.' + voice + '.none')
-    : idle > 0 ? t('help.lineOverview.' + voice + '.idle', { count: compact(idle) }) : null;
-  renderManager(ui, 'estate', false, '经营', undefined, text && characterHelpMessage(text));
+  const message = hint ? characterHelpMessage(t('help.lineOverview.' + voice + '.' + hint,
+    hint === 'idle' ? { count: compact(idle) } : undefined)) : null;
+  renderManager(ui, 'estate', false, '经营', undefined, message);
 }
 
 

@@ -33,6 +33,7 @@ import managerPortraits from '../content/manager-portraits.json' with { type: 'j
 import { compact } from './numbers.ts';
 import { performanceMonitorEnabled } from '../platform/graphics.ts';
 import { mark, setDiagnosticSampler, traceFrame } from '../platform/diagnostics.ts';
+import { onCanvasReveal } from '../platform/canvas-cover.ts';
 import type { createPerformanceHud } from './performance-hud.ts';
 import { getLocale, localeTypography, locales, onLocaleChange, setLocale, t } from '../i18n/index.ts';
 import { itemName, itemSubject } from '../i18n/game-text.ts';
@@ -637,6 +638,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let dialogDrawer;
   // Closed drawers still sliding out: { layer, side, distance, from, started, above }.
   const leavingDrawers = [];
+  // The dialog under one sliding in over it: { layer, over }, `over` being the opened dialog.
+  let coveredDrawer;
   // Top-left HUD staggered fade left/right cross-fade between manor info block and balance pills.
   const HUD_SWAP_MS = 260;
   let hudDisplayMode: 'manor' | 'balances' | undefined;
@@ -831,6 +834,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let frameDirty = true;
   let lastRenderAt = -Infinity;
   const markDirty = () => { frameDirty = true; };
+  const stopCanvasReveal = onCanvasReveal(markDirty);
   const openingTasks = createLoadingTasks(markDirty);
   const estateWeatherSession = createEstateWeatherSession();
   let estateDayPreview = new URLSearchParams(browser?.location?.search).get('estateDay') === '60';
@@ -1642,6 +1646,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   openingScreen = createLoadingScreen(app, {
     tasks: openingTasks, load: loadOpeningImage, markDirty, retry: retryOpeningResources, stage: harborStage,
+    waitingArt: true,
     retryStartup: () => saveManagement.retryInitialization?.(),
     onComplete: () => {
       harborReturn = undefined;
@@ -2734,11 +2739,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   function managerBannerDialog(top = modal) {
     for (let dialog = top; dialog; dialog = dialog.parentDialog) {
-      if (dialog.lineDetailKind || dialog.buildMenu || dialog.shopKind || dialog.lineOverview) return dialog;
+      if (dialog.lineDetailKind || dialog.buildMenu || dialog.shopKind || dialog.lineBanner) return dialog;
     }
   }
 
-  // Line details, the build menu, shops and 「全部产线」 own their conversations through the dialogs opened over them.
+  // Line details, the build menu, shops, 「全部产线」, 「智能排产」 and 「产线升级」 own their conversations through
+  // the dialogs opened over them that have no banner of their own.
   function managerBannerOwner() {
     return managerBannerDialog() ?? locals[current];
   }
@@ -2846,8 +2852,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const currentIndex = help.findIndex((line) => line.text === currentText);
     const another = help.find((line, index) => index > currentIndex && line.text !== currentText)
       ?? help.find((line) => line.text !== currentText);
-    // A build tab and 「全部产线」 have one hint. Continue from the last greeting when the hint is tapped again.
-    const previousGreeting = (owner.buildMenu || owner.lineOverview) && !inCard ? managerDailyLines.get(speech)?.text : undefined;
+    // A build tab and a `lineBanner` dialog have one hint. Continue from the last greeting when it is tapped again.
+    const previousGreeting = (owner.buildMenu || owner.lineBanner) && !inCard ? managerDailyLines.get(speech)?.text : undefined;
     const daily = !another && nextDaily?.(previousGreeting ?? currentText);
     const selected = another ?? (daily ? { text: daily, expression: 'smile', priority: 0 } : undefined);
     if (!selected) return;
@@ -8689,10 +8695,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   // 「全部产线」 (docs/tasks/2026-12-28-line-overview-upgrade.md): all six line kinds in one dialog over
-  // the map. `lineOverview` gives it the manager banner (managerBannerDialog) and lets a page opened
-  // from it show the house instead of ‹ (topBar).
+  // the map. `lineOverview` lets a page opened from it show the house instead of ‹ (topBar); `lineBanner`
+  // names the manager banner of this dialog and of the two opened from it (renderLineOverviewBanner).
   function openLineOverview() {
-    setDialog(() => t('production.overview.title'), renderLineOverview, { flow: 'line-overview', lineOverview: true });
+    setDialog(() => t('production.overview.title'), renderLineOverview, { flow: 'line-overview', lineOverview: true, lineBanner: 'overview' });
   }
 
   function isCommerceBuildEligible(kind) {
@@ -10335,6 +10341,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     applyHudSwapFrame(now);
   }
 
+  // Whether `target` is one of the dialogs under `dialog`: a completed gift closes two at once.
+  function openedOver(dialog, target) {
+    for (let under = dialog?.parentDialog; under; under = under.parentDialog) if (under === target) return true;
+    return false;
+  }
+
   function createDrawer(previous, key, top, dialog = false) {
     const { left, right, bottom } = layout.inset;
     const available = frame.width - left - right;
@@ -10359,7 +10371,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const bodyTop = top + header;
     const bodyHeight = Math.max(1, frame.height - bottom - bodyTop - 6);
     const same = previous?.key === key;
-    const returning = dialog && previous?.key.parentDialog === key;
+    const returning = dialog && openedOver(previous?.key, key);
     // A page opened from, or returned to from, another page replaces the open drawer in place.
     const kept = same || (!dialog && Boolean(previous));
     return { key, guard, layer, x, edge, top, width, distance, side, header, bodyTop, bodyHeight, dialog,
@@ -10371,23 +10383,53 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     return Boolean((dialogDrawer && !dialogDrawer.settled) || (pageDrawer && !pageDrawer.settled));
   }
 
+  // Takes a drawer's layer out of the coming rebuild, inert and at its current offset.
+  function detachDrawer(drawer) {
+    drawer.layer.removeFromParent();
+    drawer.layer.eventMode = 'none';
+    drawer.layer.interactiveChildren = false;
+  }
+
   // A drawer that closes slides back out the way it came. Its layer survives the rebuild that
   // dropped it, inert, until it is off screen.
   function retireDrawer(drawer, stays) {
     if (!drawer || stays || drawer.layer.destroyed) return;
-    drawer.layer.removeFromParent();
-    drawer.layer.eventMode = 'none';
-    drawer.layer.interactiveChildren = false;
+    detachDrawer(drawer);
     // A closing dialog slides out over whatever it leaves behind; a closing page under a dialog
     // that opens at the same time stays below that dialog.
     leavingDrawers.push({ layer: drawer.layer, side: drawer.side, distance: drawer.distance,
       from: drawer.settled ? 0 : drawer.offset ?? drawer.distance, started: undefined, above: drawer.dialog });
   }
 
+  // A dialog opened over the shown one slides in above it: the shown one keeps its drawn layer,
+  // through rebuilds too, until the new one has settled. Any other change of dialog drops it.
+  function keepCoveredDrawer(hasWorld) {
+    const opening = Boolean(hasWorld && modal && dialogDrawer && modal.parentDialog === dialogDrawer.key);
+    if (opening || !hasWorld || coveredDrawer?.over !== modal) dropCoveredDrawer();
+    if (opening && !dialogDrawer.layer.destroyed) {
+      detachDrawer(dialogDrawer);
+      coveredDrawer = { layer: dialogDrawer.layer, over: modal };
+    } else coveredDrawer?.layer.removeFromParent();
+  }
+
+  function mountCoveredDrawer() {
+    if (!coveredDrawer) return;
+    if (dialogDrawer?.key !== coveredDrawer.over || dialogDrawer.settled) dropCoveredDrawer();
+    else root.addChildAt(coveredDrawer.layer, root.getChildIndex(dialogDrawer.guard));
+  }
+
+  function dropCoveredDrawer() {
+    const layer = coveredDrawer?.layer;
+    coveredDrawer = undefined;
+    if (!layer || layer.destroyed) return;
+    layer.destroy({ children: true });
+    markDirty();
+  }
+
   function mountLeavingDrawers() {
     for (const leaving of leavingDrawers) {
       if (leaving.above) { root.addChild(leaving.layer); continue; }
-      const anchor = [dialogDrawer?.guard, dialogDrawer?.layer].find((node) => node?.parent === root);
+      const anchor = [coveredDrawer?.layer, dialogDrawer?.guard, dialogDrawer?.layer].find((node) => node?.parent === root);
       if (anchor) root.addChildAt(leaving.layer, root.getChildIndex(anchor));
       else root.addChild(leaving.layer);
     }
@@ -10408,10 +10450,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     markDirty();
   }
 
-  function insideLeavingDrawer(node) {
+  // Inside a layer kept from an earlier build: a drawer sliding out, or the dialog under one sliding in.
+  function insideKeptDrawer(node) {
     if (!node || node.destroyed) return false;
     for (let parent = node.parent; parent; parent = parent.parent) {
-      if (leavingDrawers.some((leaving) => leaving.layer === parent)) return true;
+      if (parent === coveredDrawer?.layer || leavingDrawers.some((leaving) => leaving.layer === parent)) return true;
     }
     return false;
   }
@@ -10441,6 +10484,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (!drawerMoving()) return;
     positionDrawer(pageDrawer, now, visible);
     positionDrawer(dialogDrawer, now, visible);
+    // The opened dialog now hides the one under it completely.
+    if (dialogDrawer?.settled) dropCoveredDrawer();
     const moving = drawerMoving();
     if (onboardingMount && !onboardingUnderModal) onboardingMount.layer.visible = !moving;
     if (!moving) {
@@ -10668,9 +10713,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       syncLinePreviews();
       for (const [key, view] of liveLinePreviews) {
         if (view.slot) continue;
-        // A closing drawer slides out with its 3D previews still in place. Destroying its
-        // layer at the end of the slide destroys the slot's art, which releases the preview.
-        if (insideLeavingDrawer(view.last?.art)) {
+        // A closing drawer, or a dialog another one slides in over, keeps its 3D previews in place.
+        // Destroying its layer at the end of the slide destroys the slot's art, which releases the preview.
+        if (insideKeptDrawer(view.last?.art)) {
           view.slot = view.last;
           view.slot.art.addChild(view.holder);
         } else releaseLinePreview(key);
@@ -10687,8 +10732,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       recordRoute();
       requestRender();
     } else rememberContext();
-    // A drawer sliding out still shows its images; trim on a later rebuild.
-    if (!leavingDrawers.length) trimImages();
+    // A drawer kept during a slide still shows its images; trim on a later rebuild.
+    if (!leavingDrawers.length && !coveredDrawer) trimImages();
     flushDeferredOffline();
     consumePendingHouseRoute();
     for (const page of entertainmentPages) page.consumePendingRoute();
@@ -10816,9 +10861,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
     if (activeHouse) activeHouse.layer.removeFromParent();
     activeEntertainment()?.layer.removeFromParent();
-    // A page drawer stays while a page is shown; a dialog stays unless it closes or returns to its parent.
+    // A page drawer stays while a page is shown; a dialog stays unless it closes or returns to one under it.
     retireDrawer(pageDrawer, Boolean(hasWorld && !isHome && !activeHouse && !activeEntertainment()));
-    retireDrawer(dialogDrawer, Boolean(modal && hasWorld && dialogDrawer?.key.parentDialog !== modal));
+    retireDrawer(dialogDrawer, Boolean(modal && hasWorld && !openedOver(dialogDrawer?.key, modal)));
+    keepCoveredDrawer(hasWorld);
     for (const leaving of leavingDrawers) leaving.layer.removeFromParent();
     rewardNotice.layer.removeFromParent();
     performanceHud?.layer.removeFromParent();
@@ -11083,8 +11129,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           renderShopManager(ui, bannerDialog.shopKind);
           return;
         }
-        if (bannerDialog.lineOverview) {
-          renderLineOverviewBanner(ui);
+        if (bannerDialog.lineBanner) {
+          renderLineOverviewBanner(ui, bannerDialog.lineBanner);
           return;
         }
         const page = productionPages[bannerDialog.lineDetailKind];
@@ -11121,6 +11167,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       scrollArea(layer, x + 12, bodyTop + topPadding, width - 24, Math.max(1, bodyHeight - topPadding - 4), modal, draw,
         showBanner ? 12 : 10, { captureFooter: true, backdrop: palette.card });
     } else dialogDrawer = undefined;
+    mountCoveredDrawer();
     mountLeavingDrawers();
     if (!onboardingUnderModal) {
       onboardingMount = undefined;
@@ -11258,6 +11305,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   wheelCanvas.addEventListener('wheel', preventScrollWheel, { passive: false });
   root.on('destroyed', () => {
     stopAssetRetry();
+    stopCanvasReveal();
     resetHudSwap();
     rewardNotice.reset();
     centerInput.dispose();
@@ -11859,6 +11907,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     resetHarborReturn();
     pageDrawer = undefined;
     dialogDrawer = undefined;
+    dropCoveredDrawer();
     dropLeavingDrawers();
     resetHudSwap();
     mapActionAfterReturn = undefined;

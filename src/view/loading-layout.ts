@@ -9,6 +9,17 @@ export const LOADING_SCENE_BOUNDS = Object.freeze({ x: 0, y: 0, width: 1024, hei
 export const LOADING_FACE_BOUNDS = Object.freeze({ x: 358.4, y: 460.8, width: 307.2, height: 307.2 });
 export const LOADING_LOGO_INK = Object.freeze({ x: 0, y: 85, width: 1024, height: 220 });
 
+// The viewport's own orientation picks which of an image's two versions to show.
+export const orientationOf = (box) => (box && box.width >= box.height ? 'landscape' : 'portrait');
+
+// The image fills the viewport. `focus` is the share of the cut-off part that lies left of and above it.
+export function coverBox({ x = 0, y = 0, width, height }, art: any) {
+  const scale = Math.max(width / art.width, height / art.height);
+  const focus = art.focus ?? { x: 0.5, y: 0.5 };
+  return { x: x + (width - art.width * scale) * focus.x, y: y + (height - art.height * scale) * focus.y,
+    width: art.width * scale, height: art.height * scale, scale };
+}
+
 // The logo and the progress group depend only on the viewport, never on which image is shown:
 // they keep their size and place while the save is restored, the role is drawn and either
 // orientation's image arrives.
@@ -57,10 +68,8 @@ export function loadingLayout(viewport, { scene: art, failed = false, problem = 
     : portraitOverlay(viewport, usableHeight, insetTop);
   const sourceWidth = art?.width ?? LOADING_SCENE_BOUNDS.width;
   const sourceHeight = art?.height ?? LOADING_SCENE_BOUNDS.height;
-  const sceneScale = Math.max(width / sourceWidth, height / sourceHeight);
-  const scene = { x: x + (width - sourceWidth * sceneScale) / 2,
-    y: y + (height - sourceHeight * sceneScale) / 2,
-    width: sourceWidth * sceneScale, height: sourceHeight * sceneScale, scale: sceneScale };
+  const scene = coverBox(viewport, { width: sourceWidth, height: sourceHeight });
+  const sceneScale = scene.scale;
   const faceSource = art?.faceBounds ?? LOADING_FACE_BOUNDS;
   const face = { x: scene.x + faceSource.x * sceneScale, y: scene.y + faceSource.y * sceneScale,
     width: faceSource.width * sceneScale, height: faceSource.height * sceneScale };

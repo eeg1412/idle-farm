@@ -71,6 +71,7 @@ import { pottedLight } from './potted-light'
 import { captureSunResponse, liveSunRain } from '../sun-response'
 import type { SharedThreeHost } from '../shared-renderer'
 import { graphicsProfile, onGraphicsChange, type GraphicsProfile } from '../../platform/graphics'
+import { canvasPresented } from '../../platform/canvas-cover.ts'
 
 declare const __DEV_TEST_MODE__: boolean
 const development = typeof __DEV_TEST_MODE__ !== 'undefined' && __DEV_TEST_MODE__
@@ -2748,6 +2749,7 @@ export class HouseInteriorScene {
       r.info.render.frame++
     }
     this.atmosphere.draw(r, day.twilight, this.night, this.rain)
+    canvasPresented('scene', r.getContext())
     return true
   }
 

@@ -40,6 +40,7 @@ import { EventSystem } from '../events/EventSystem.ts'
 import { GlBatchRenderer } from './GlBatchRenderer.ts'
 import { SceneSource } from './SceneSource.ts'
 import { armFrameTrace, mark } from '../../platform/diagnostics.ts'
+import { canvasPresented } from '../../platform/canvas-cover.ts'
 
 /** pixi.js RendererType (TypeScript enum layout). */
 export const RendererType = {
@@ -308,6 +309,7 @@ export class Renderer extends EventEmitter {
       worldColorAlpha: group.worldColorAlpha,
       clearColor,
     })
+    canvasPresented('ui', this.gl)
     this._gcLastDraw = now
     if (this._gcActive && now >= this._gcNextRun) {
       this._gcNextRun = now + this._gcFrequency

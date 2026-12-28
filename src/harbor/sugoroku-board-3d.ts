@@ -7,6 +7,7 @@ import {
   onGraphicsChange,
   type GraphicsProfile,
 } from '../platform/graphics.ts';
+import { canvasPresented } from '../platform/canvas-cover.ts';
 import { loadTexture } from './asset-texture.ts';
 import { IdlePulse } from './idle-pulse.ts';
 import { brickPlastic } from './bricks.ts';
@@ -2925,6 +2926,7 @@ export class SugorokuBoard3DScene {
     r.outputColorSpace = prevColorSpace;
 
     this.needsRender = false;
+    canvasPresented('scene', r.getContext());
   }
 
   releaseBackgroundResources(): void {

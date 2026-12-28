@@ -17,6 +17,7 @@ import {roofGlow} from './roof-glow'
 import {applyNaturalLighting,renderSunDirection,skylight} from './daylight'
 import {Atmosphere} from './atmosphere'
 import {mark,traceFrame} from '../platform/diagnostics.ts'
+import {canvasPresented} from '../platform/canvas-cover.ts'
 import {DeferredPrograms,OpeningPrograms,type GpuProgram} from './program-warmup.ts'
 import {shopTotalStock} from '../game/commerce.ts'
 import {isEnterableDecoration,validPlacement} from '../game/production-lines.ts'
@@ -1114,7 +1115,11 @@ export class Harbor {
    if(!this.advanceOpening())return false
   }
   const session=mapPerformanceSession()
-  if(!session)return traceFrame('map-frame',()=>this.drawFrame(now,clock,sample,rain,force))
+  if(!session){
+   const shown=traceFrame('map-frame',()=>this.drawFrame(now,clock,sample,rain,force))
+   if(shown)canvasPresented('scene',this.renderer.getContext())
+   return shown
+  }
   // 各 pass 共用一份计数，保留 Three 的 render.frame 和外层已有的累计值。
   const info=this.renderer.info,autoReset=info.autoReset
   if(autoReset)info.reset()
@@ -1130,6 +1135,7 @@ export class Harbor {
    if(!completed)invalidateMapTimer()
   }
   if(!drawn)return false
+  canvasPresented('scene',this.renderer.getContext())
   const r=info.render
   if(session===mapPerformanceSession()&&!this.contextLost)
    session.listener.frame(performance.now()-start,r.calls-calls,r.triangles-triangles,r.points-points,r.lines-lines)

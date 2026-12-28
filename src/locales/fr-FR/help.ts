@@ -1181,26 +1181,39 @@ export default {
       restock: "Boutique vide détectée et stock disponible. Appuyer sur 「Remplir les boutiques」.",
     },
   },
-  // 「全部产线」弹窗管理员横幅的情境提示（help）。none：六类合计没有产线；idle：有空闲产线且「智能排产」可用。
-  // 「」内文字与 harbor.build、production.manage.autoPlan 逐字一致。
+  // 「全部产线」弹窗管理员横幅的情境提示（help）。none：六类合计没有产线；idle：有空闲产线且「智能排产」可用；
+  // plan 用于「智能排产」弹窗、upgrade 用于「产线升级」弹窗。
+  // 「」内文字与 harbor.build、production.manage.autoPlan、production.autoPlan.confirm、production.common.upgrade 逐字一致。
   lineOverview: {
     robot: {
       // 用途：夜班代工机器人·全部产线·六类合计没有产线，引导到大地图建造｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
       none: 'Aucune ligne détectée. Sur la carte, en placer via 「Construire」.',
       // 用途：夜班代工机器人·全部产线·有空闲产线，count 为六类空闲产线合计（传入前已缩写，可能为 1）｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
       idle: 'Lignes vides : {count}. Toucher 「Plan auto」 pour planifier.',
+      // 用途：夜班代工机器人·「智能排产」弹窗，引导选范围、看改动后执行｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
+      plan: 'Choisir la portée. Vérifier les changements, puis 「Lancer」.',
+      // 用途：夜班代工机器人·「产线升级」弹窗，引导用进度条定投入金币后升级｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
+      upgrade: 'Régler les pièces avec le curseur, puis toucher 「Améliorer」.',
     },
     female: {
       // 用途：瑟菈·全部产线·六类合计没有产线，引导到大地图建造｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
       none: 'Pas encore de ligne au manoir. Voyez 「Construire」 sur la carte.',
       // 用途：瑟菈·全部产线·有空闲产线，count 为六类空闲产线合计（传入前已缩写，可能为 1）｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
       idle: 'Je vois {count} de nos lignes au repos. Touchez donc 「Plan auto」.',
+      // 用途：瑟菈·「智能排产」弹窗，引导选范围、看改动后执行｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
+      plan: 'Choisissez la portée, voyez les changements, puis touchez 「Lancer」.',
+      // 用途：瑟菈·「产线升级」弹窗，引导用进度条定投入金币后升级｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
+      upgrade: 'Réglez les pièces à investir avec le curseur, puis 「Améliorer」.',
     },
     male: {
       // 用途：斐洛·全部产线·六类合计没有产线，引导到大地图建造｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
       none: 'On n’a pas encore de ligne ! Touche 「Construire」 sur la carte !',
       // 用途：斐洛·全部产线·有空闲产线，count 为六类空闲产线合计（传入前已缩写，可能为 1）｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
       idle: 'Hé, {count} de nos lignes sans boulot ! On lance 「Plan auto」 ?',
+      // 用途：斐洛·「智能排产」弹窗，引导选范围、看改动后执行｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
+      plan: 'Allez, choisis la portée ! Les changements te vont ? 「Lancer」 !',
+      // 用途：斐洛·「产线升级」弹窗，引导用进度条定投入金币后升级｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
+      upgrade: 'On y met combien de pièces ? Règle le curseur et 「Améliorer」 !',
     },
   },
   // 各角色在自己页面的情境提示（help）。none：尚无设施；locked：尚无设施且该类无已解锁品种；empty：有空位；

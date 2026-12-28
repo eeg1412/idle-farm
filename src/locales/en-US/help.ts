@@ -1179,26 +1179,39 @@ export default {
       restock: 'Empty shop detected with Warehouse stock available. Press 「Restock All Shops」.',
     },
   },
-  // 「全部产线」弹窗管理员横幅的情境提示（help）。none：六类合计没有产线；idle：有空闲产线且「智能排产」可用。
-  // 「」内文字与 harbor.build、production.manage.autoPlan 逐字一致。
+  // 「全部产线」弹窗管理员横幅的情境提示（help）。none：六类合计没有产线；idle：有空闲产线且「智能排产」可用；
+  // plan 用于「智能排产」弹窗、upgrade 用于「产线升级」弹窗。
+  // 「」内文字与 harbor.build、production.manage.autoPlan、production.autoPlan.confirm、production.common.upgrade 逐字一致。
   lineOverview: {
     robot: {
       // 用途：夜班代工机器人·全部产线·六类合计没有产线，引导到大地图建造｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
       none: 'No lines detected. Press 「Build」 on the map and place one.',
       // 用途：夜班代工机器人·全部产线·有空闲产线，count 为六类空闲产线合计（传入前已缩写，可能为 1）｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
       idle: 'Idle lines: {count}. Press 「Smart Plan」 to assign production.',
+      // 用途：夜班代工机器人·「智能排产」弹窗，引导选范围、看改动后执行｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
+      plan: 'Select a scope. Review the changes, then press 「Run」.',
+      // 用途：夜班代工机器人·「产线升级」弹窗，引导用进度条定投入金币后升级｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
+      upgrade: 'Drag the slider to set the coins, then press 「Upgrade」.',
     },
     female: {
       // 用途：瑟菈·全部产线·六类合计没有产线，引导到大地图建造｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
       none: 'The manor has no lines yet. Please tap 「Build」 on the map.',
       // 用途：瑟菈·全部产线·有空闲产线，count 为六类空闲产线合计（传入前已缩写，可能为 1）｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
       idle: 'I see {count} of our lines sitting idle. Please tap 「Smart Plan」.',
+      // 用途：瑟菈·「智能排产」弹窗，引导选范围、看改动后执行｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
+      plan: 'Please pick a scope, look over the changes, then tap 「Run」.',
+      // 用途：瑟菈·「产线升级」弹窗，引导用进度条定投入金币后升级｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
+      upgrade: 'Set your coins with the slider, then tap 「Upgrade」. No rush.',
     },
     male: {
       // 用途：斐洛·全部产线·六类合计没有产线，引导到大地图建造｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
       none: 'We’ve got no lines yet! Tap 「Build」 on the map to start one!',
       // 用途：斐洛·全部产线·有空闲产线，count 为六类空闲产线合计（传入前已缩写，可能为 1）｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
       idle: 'Hey, {count} of our lines could use a job! Tap 「Smart Plan」!',
+      // 用途：斐洛·「智能排产」弹窗，引导选范围、看改动后执行｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
+      plan: 'Come on, pick a scope! Like the changes? Then hit 「Run」!',
+      // 用途：斐洛·「产线升级」弹窗，引导用进度条定投入金币后升级｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
+      upgrade: 'How many coins are we spending? Drag the slider, hit 「Upgrade」!',
     },
   },
   // 各角色在自己页面的情境提示（help）。none：尚无设施；locked：尚无设施且该类无已解锁品种；empty：有空位；

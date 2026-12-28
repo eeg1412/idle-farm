@@ -796,7 +796,7 @@ function smartPlan(ui) {
         await panel.close();
       } },
     ]));
-  });
+  }, { lineBanner: 'plan' });
 }
 
 // One kind's line count, idle lines (no recipe and no batch) and level text ('' without lines).
@@ -896,15 +896,19 @@ function lineUpgrade(ui) {
       if (done) await dlg.close();
       else dlg.refresh();
     }, pending || !quote?.count, undefined, reason);
-  });
+  }, { lineBanner: 'upgrade' });
 }
 
 // Whether 「智能排产」 has any line it may change.
 const autoPlanReady = (world) => Object.values(autoLineCounts(world)).some((count) => count > 0);
 
-// The banner of 「全部产线」. Dialogs opened over it draw it on a hidden ui, which has only `w`, `local`,
-// `nightShift` and `managerBanner`. Idle lines are told only while 「智能排产」, which the hint names, can be used.
-export function renderLineOverviewBanner(ui) {
+// The banner of 「全部产线」 ('overview'), 「智能排产」 ('plan') or 「产线升级」 ('upgrade'). Dialogs opened over
+// one draw it on a hidden ui, which has only `w`, `local`, `nightShift` and `managerBanner`.
+export function renderLineOverviewBanner(ui, lineBanner) {
+  if (lineBanner !== 'overview') {
+    renderLineOverviewManager(ui, lineBanner);
+    return;
+  }
   let count = 0;
   let idle = 0;
   for (const [kind] of lineTabPages) {
@@ -912,7 +916,8 @@ export function renderLineOverviewBanner(ui) {
     count += lines.count;
     idle += lines.idle;
   }
-  renderLineOverviewManager(ui, { count, idle: idle && autoPlanReady(ui.w) ? idle : 0 });
+  // Idle lines are told only while 「智能排产」, which the hint names, can be used.
+  renderLineOverviewManager(ui, !count ? 'none' : idle && autoPlanReady(ui.w) ? 'idle' : undefined, idle);
 }
 
 // 「全部产线」: one card per line kind, leading to its page, and below them what acts on every kind.

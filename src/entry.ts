@@ -1,4 +1,5 @@
-import { getLocale, initI18n, onLocaleChange, t } from './i18n/index.ts';
+import { getLocale, hasText, initI18n, onLocaleChange, t } from './i18n/index.ts';
+import { startCanvasCover } from './platform/canvas-cover.ts';
 
 declare const __DEV_TEST_MODE__: boolean;
 
@@ -25,6 +26,8 @@ if (typeof __DEV_TEST_MODE__ !== 'undefined' && __DEV_TEST_MODE__) {
   }
   try { log?.startCrashLog(); } catch (error) { console.error(error); }
 }
+
+startCanvasCover(() => (hasText('boot.loading.retry') ? t('boot.loading.retry') : undefined));
 
 // The language pack must be ready before any screen, including the opening overlay, is created.
 await initI18n();

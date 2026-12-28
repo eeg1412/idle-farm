@@ -166,6 +166,17 @@ L02 仓库牛奶使用奶桶图：规范透明 96px PNG 持久保存在 `assets/
 
 旧群像与背景两层仅作历史留存，运行开屏不以它们回退。独立场景 CG 须保留真实背景、角色身份参考与场景登记，禁止程序拼立绘或用纯色背景替代。
 
+### 空庄园图
+
+画面只有庄园与风车，没有人物，用于启动时尚未确定角色的等待图，以及画布丢失时的遮挡图。规则见[画布遮挡图与启动等待图](tasks/2026-12-28-canvas-cover.md)。
+
+| 方向 | 源图 | 发布图 | 尺寸 | 取景 |
+| --- | --- | --- | --- | --- |
+| 竖版 | `assets/source/art/loading/empty/portrait.png` | `public/art/loading/empty/portrait.webp` | 1024×1536 | 铺满裁切，水平 60%、垂直 50% |
+| 横版 | `assets/source/art/loading/empty/landscape.png` | `public/art/loading/empty/landscape.webp` | 1672×941 | 铺满裁切，水平 50%、垂直 0% |
+
+源图由用户提供。发布图由 `sharp` 按 WebP 质量 70、effort 6 转换，尺寸不变，采样为 linear。路径、尺寸与取景只登记在 `src/platform/canvas-cover.ts` 的 `coverArt`，铺满位置由 `loading-layout.ts` 的 `coverBox` 计算，开屏与遮挡共用。
+
 ### 房屋室内进入加载背景
 
 进入四款房屋（`studioCabin`、`villa`、`villaLuxury`、`villaPalace`）三维室内场景时的加载画面使用 8 张独立场景插画，按视口方向区分竖版与横版：

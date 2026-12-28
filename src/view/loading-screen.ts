@@ -1,5 +1,6 @@
 import { Container, Graphics, Rectangle, Sprite, Text } from '../gl-ui/index.ts';
-import { loadingLayout } from './loading-layout.ts';
+import { coverBox, loadingLayout, orientationOf } from './loading-layout.ts';
+import { coverArt, openingPresented } from '../platform/canvas-cover.ts';
 import loadingScenes from '../content/loading-scenes.json' with { type: 'json' };
 import houseLoadingScenes from '../content/house-loading-scenes.json' with { type: 'json' };
 import { managerDefaultGenders } from '../game/managers.ts';
@@ -35,21 +36,29 @@ const allOpeningLogoPaths = [...new Set([defaultOpeningLogoPath, ...Object.value
 const openingRoles = [...new Set(loadingScenes.scenes.map(({ role }) => role))];
 // Every opening image the overlay can request (build-time manifest check).
 export const openingAssetPaths = () => [...allOpeningLogoPaths,
+  coverArt.portrait.path, coverArt.landscape.path,
   ...loadingScenes.scenes.flatMap((scene) => [scene.path, scene.landscape.path]),
   ...Object.values(houseLoadingScenes.houses).flatMap((house) => [house.portrait.path, house.landscape.path])];
 // Each scene has a portrait image and a landscape one; the viewport picks which to show.
-const orientationOf = (box) => (box && box.width >= box.height ? 'landscape' : 'portrait');
 const sceneVariant = (scene, orientation) => (orientation === 'landscape' ? scene.landscape : scene);
 
 // Bar units given to the map's download, build and first frame, next to one unit per task.
 const mapStageWeight = 6;
+const sceneFadeMs = 300;
 
 // A single UI overlay shares the game's canvas; it never pauses page construction.
 // `stage` returns the map's own progress (0-1), or undefined when this opening shows no map.
-export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryStartup, onComplete, preparedArt, logoTexture, stage }: any) {
+// `waitingArt` shows the empty estate until the scene arrives: at startup the role is not known yet.
+export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryStartup, onComplete, preparedArt, logoTexture, stage,
+  waitingArt = false }: any) {
   const layer = app.stage.addChild(new Container({ label: 'opening-screen' }));
   layer.eventMode = 'static';
   const shade = layer.addChild(new Graphics());
+  const waiting = waitingArt ? layer.addChild(new Sprite({ label: 'opening-waiting', roundPixels: true })) : undefined;
+  if (waiting) {
+    waiting.visible = false;
+    waiting.eventMode = 'none';
+  }
   let currentLogoPath = openingLogoPathFor();
   let logoRequestId = 0;
   let logoLoadingPath: string | undefined;
@@ -72,6 +81,7 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
   let displayedLogoPath = art[1].visible ? currentLogoPath : undefined;
   const mask = layer.addChild(new Graphics());
   for (const sprite of art) sprite.mask = mask;
+  if (waiting) waiting.mask = mask;
   const houseTitleSurface = layer.addChild(new Graphics());
   const { fontFamily } = localeTypography();
   const houseTitleLabel = layer.addChild(new Text({ text: '', style: {
@@ -127,6 +137,14 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
   // toward opening progress; the other one loads quietly after a rotation and may fail.
   const sceneTextures = { portrait: preparedArt?.textures.portrait, landscape: preparedArt?.textures.landscape };
   const sceneRequests = new Set();
+  // The waiting art is optional: it never counts toward progress, blocks or fails the opening.
+  const waitingTextures: any = {};
+  const waitingRequests = new Set();
+  let waitingRendered = false;
+  let waitingFailed = false;
+  let presented = false;
+  // The scene fades in over a waiting image that was on screen. Undefined when no fade is running.
+  let sceneFade: { elapsed: number; tick?: number } | undefined;
   let requiredOrientation;
   let completedArt;
   let shownMs = 0;
@@ -134,10 +152,11 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
   let wasVisible = !document.hidden;
   const resetVisibleTime = () => {
     lastTick = undefined; wasVisible = !document.hidden; fadeAt = undefined; stableFrames = 0;
+    if (sceneFade) sceneFade.tick = undefined;
   };
   document.addEventListener('visibilitychange', resetVisibleTime);
   let firstCompleteRendered = false;
-  // The scene image has been part of a rendered frame, or its required request ended without one.
+  // The scene image has been part of a rendered frame at full opacity, or its required request ended without one.
   let sceneRendered = false;
   let sceneUnavailable = false;
   let fadeAt;
@@ -201,19 +220,36 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
   }
 
   // The viewport's own orientation when loaded, else the other one until it arrives.
-  function shownOrientation() {
+  function shownOrientation(textures = sceneTextures) {
     const current = orientationOf(viewport);
-    const live = (o) => sceneTextures[o] && !sceneTextures[o].destroyed;
+    const live = (o) => textures[o] && !textures[o].destroyed;
     if (live(current)) return current;
     const other = current === 'landscape' ? 'portrait' : 'landscape';
     return live(other) ? other : undefined;
+  }
+
+  function arrangeWaiting() {
+    if (!waiting) return;
+    if (art[0].visible && !sceneFade) { waiting.visible = false; return; }
+    const shown = shownOrientation(waitingTextures);
+    if (!shown) return;
+    const box = coverBox(viewport, coverArt[shown]);
+    waiting.texture = waitingTextures[shown];
+    waiting.scale.set(box.width / waiting.texture.width);
+    waiting.position.set(box.x, box.y);
+    waiting.visible = true;
   }
 
   function arrange() {
     if (!viewport) return;
     const { x, y, width, height } = viewport;
     const shown = shownOrientation();
-    if (shown && art[0].texture !== sceneTextures[shown]) { art[0].texture = sceneTextures[shown]; art[0].visible = true; }
+    if (shown && art[0].texture !== sceneTextures[shown]) {
+      if (!art[0].visible && waitingRendered) { sceneFade = { elapsed: 0 }; art[0].alpha = 0; }
+      art[0].texture = sceneTextures[shown];
+      art[0].visible = true;
+    }
+    arrangeWaiting();
     const sceneArt = selectedScene && sceneVariant(selectedScene, shown ?? orientationOf(viewport));
     shade.clear().rect(0, 0, app.screen.width, app.screen.height).fill(0x000000)
       .rect(x, y, width, height).fill(0x172b20);
@@ -296,6 +332,19 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
       arrange();
     });
   }
+  function requestWaiting() {
+    if (!waiting || !load || done || !viewport || art[0].visible) return;
+    const orientation = orientationOf(viewport);
+    if (waitingTextures[orientation] || waitingRequests.has(orientation)) return;
+    waitingRequests.add(orientation);
+    load(assetUrl(coverArt[orientation].path), 'linear', false).then((texture) => {
+      waitingRequests.delete(orientation);
+      if (done) return;
+      if (!texture || texture.destroyed) { waitingFailed = true; markDirty(); return; }
+      waitingTextures[orientation] = texture;
+      arrange();
+    });
+  }
   function requestLogo() {
     const logo = art[1];
     if (!load || done || logo.destroyed) return;
@@ -319,6 +368,7 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
   }
   function loadArt() {
     requestLogo();
+    requestWaiting();
     if (!selectedScene || !viewport) return;
     requiredOrientation ??= orientationOf(viewport);
     // A retained opening can outlive an evicted texture. With no usable
@@ -384,7 +434,15 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
       if (!problem && revealedProblem) { revealedProblem = false; layer.visible = true; markDirty(); }
     },
     afterRender() {
-      if (!done && layer.visible && art[0].visible) sceneRendered = true;
+      // The map build waits for the end of the fade, which it would stall.
+      if (!done && layer.visible && art[0].visible && !sceneFade) sceneRendered = true;
+      if (waiting && !done && layer.visible && (!waitingRendered || !presented) && !app.renderer?.gl?.isContextLost()) {
+        if (waiting.visible) waitingRendered = true;
+        if (!presented && (waiting.visible || art[0].visible || waitingFailed || retryButton.visible)) {
+          presented = true;
+          openingPresented();
+        }
+      }
       const logoReady = (art[1].visible && displayedLogoPath === currentLogoPath) || logoFailed;
       const artReady = (art[0].visible || sceneFailed) && logoReady;
       if (!done && !firstCompleteRendered && layer.visible && artReady) {
@@ -399,6 +457,13 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
       lastTick = now;
       wasVisible = visible;
       if (firstCompleteRendered && layer.visible && visible) shownMs += elapsed;
+      if (sceneFade && visible) {
+        sceneFade.elapsed += sceneFade.tick === undefined ? 0 : Math.max(0, now - sceneFade.tick);
+        sceneFade.tick = now;
+        art[0].alpha = Math.min(1, sceneFade.elapsed / sceneFadeMs);
+        if (art[0].alpha === 1) { sceneFade = undefined; waiting.visible = false; }
+        markDirty();
+      }
       const state = snapshot();
       const failed = state.failed.length > 0 || Boolean(startupProblem);
       const total = state.total + 1;
