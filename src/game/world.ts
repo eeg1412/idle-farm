@@ -1004,6 +1004,164 @@ export function upgradeProductionBatch(world, kind, indices, steps, expectedCost
   return true;
 }
 
+// Line upgrade across all six kinds (docs/tasks/2026-12-28-line-overview-upgrade.md).
+export const upgradeLineKinds = ['C', 'L', 'F', 'M', 'I', 'P'];
+
+// Whether `value` is a valid saved kind choice: a subset of the six kinds without repeats, possibly empty.
+export function validLineUpgradeKinds(value) {
+  return Array.isArray(value) && value.every((kind) => upgradeLineKinds.includes(kind)) && new Set(value).size === value.length;
+}
+
+// The saved kind choice in upgradeLineKinds order; missing or invalid reads as all six kinds.
+export function lineUpgradeKinds(world) {
+  const value = world.settings?.lineUpgradeKinds;
+  return validLineUpgradeKinds(value) ? upgradeLineKinds.filter((kind) => value.includes(kind)) : [...upgradeLineKinds];
+}
+
+const lineSlots = (world, kind) => world.stations[kind] ?? world.facilities[kind] ?? [];
+
+const lowestLevel = (levels) => levels.reduce((lowest, level) => (lowest === null || level < lowest ? level : lowest), null);
+
+// The budget is `percent` of the coins held now, rounded down. The rule is one level at a time: among
+// the lines whose next level fits the remaining budget, the lowest level goes first, ties by kind order
+// and then line index. The plan reaches the same levels in two shortcuts.
+//
+// 1. While some line is below level N and the budget covers raising every such line to N, the lowest
+//    line always fits, so the rule spends exactly that fill first. Costs along one line telescope, so
+//    the fill costs its cumulative end points. N is the highest level whose fill fits.
+// 2. A step costs more at every higher level of a kind, so a kind's lowest line is also its cheapest,
+//    and a kind whose lowest line does not fit is finished because the remaining budget only shrinks.
+//    The kind with the lowest level therefore keeps its turn through all its lines at that level.
+function lineUpgradePlan(world, kinds, percent) {
+  if (!validLineUpgradeKinds(kinds) || !Number.isInteger(percent) || percent < 0 || percent > 100) return null;
+  const budget: bigint = world.coins * BigInt(percent) / 100n;
+  const groups = upgradeLineKinds.filter((kind) => kinds.includes(kind)).map((kind) => {
+    const station = Object.hasOwn(stationTypes, kind);
+    const slots = lineSlots(world, kind);
+    const costTo = (level): bigint => (station ? stationUpgradeTotal(stationTypes[kind], level)
+      : facilityUpgradeTotal(world, facilityTypes[kind], level));
+    const targets: bigint[] = slots.map((slot) => BigInt(slot.level));
+    const order: number[] = slots.map((slot, index) => index)
+      .sort((a, b) => (targets[a] < targets[b] ? -1 : targets[a] > targets[b] ? 1 : a - b));
+    // paid[m] is the cumulative cost already behind the m lowest lines.
+    const paid = [0n];
+    let level = 0n;
+    let total = 0n;
+    for (const index of order) {
+      if (targets[index] !== level) {
+        level = targets[index];
+        total = costTo(level);
+      }
+      paid.push(paid[paid.length - 1] + total);
+    }
+    return { station, slots, costTo, targets, order, paid };
+  }).filter(({ slots }) => slots.length);
+  if (!groups.length) return { budget, cost: 0n, nextCost: null, upgrades: [] };
+
+  const lowest = groups.map(({ targets, order }) => targets[order[0]]);
+  const nextCost = groups.map(({ costTo }, position) => costTo(lowest[position] + 1n) - costTo(lowest[position]))
+    .reduce((least, cost) => (cost < least ? cost : least));
+
+  const countBelow = ({ targets, order }, level) => {
+    let lower = 0;
+    let upper = order.length;
+    while (lower < upper) {
+      const middle = (lower + upper) >> 1;
+      if (targets[order[middle]] < level) lower = middle + 1;
+      else upper = middle;
+    }
+    return lower;
+  };
+  const fillCost = (level) => groups.reduce((sum, group) => {
+    const count = countBelow(group, level);
+    return count ? sum + BigInt(count) * group.costTo(level) - group.paid[count] : sum;
+  }, 0n);
+  let common: bigint = lowestLevel(lowest);
+  let step = 1n;
+  while (fillCost(common + step) <= budget) {
+    common += step;
+    step *= 2n;
+  }
+  let above = common + step;
+  while (above - common > 1n) {
+    const middle = (common + above) / 2n;
+    if (fillCost(middle) <= budget) common = middle;
+    else above = middle;
+  }
+  let remaining = budget - fillCost(common);
+
+  // `queue` holds a kind's lines at its lowest level in index order; `next` points at the first line above it.
+  const open = (turn) => {
+    const { targets, order, costTo } = turn.group;
+    while (turn.next < order.length && targets[order[turn.next]] === turn.level) turn.queue.push(order[turn.next++]);
+    turn.queue.sort((a, b) => a - b);
+    turn.stepCost = costTo(turn.level + 1n) - costTo(turn.level);
+    return turn;
+  };
+  const turns = groups.map((group) => {
+    const filled = countBelow(group, common);
+    const queue = group.order.slice(0, filled);
+    for (const index of queue) group.targets[index] = common;
+    return open({ group, queue, next: filled, level: filled ? common : group.targets[group.order[0]], stepCost: 0n });
+  });
+  for (;;) {
+    let turn = null;
+    for (const candidate of turns) {
+      if (candidate.stepCost <= remaining && (!turn || candidate.level < turn.level)) turn = candidate;
+    }
+    if (!turn) break;
+    const { group, queue, level, stepCost } = turn;
+    const fit = remaining / stepCost;
+    const count = fit < BigInt(queue.length) ? Number(fit) : queue.length;
+    for (let position = 0; position < count; position += 1) group.targets[queue[position]] = level + 1n;
+    remaining -= stepCost * BigInt(count);
+    // A partly raised queue leaves less than one step, so this kind gets no further turn.
+    if (count < queue.length) continue;
+    turn.level = level + 1n;
+    open(turn);
+  }
+
+  const upgrades = groups.flatMap(({ station, slots, targets }) => slots
+    .map((slot, index) => ({ slot, station, target: targets[index] }))
+    .filter(({ slot, target }) => target > BigInt(slot.level)));
+  return { budget, cost: budget - remaining, nextCost, upgrades };
+}
+
+// Preview of spending `percent` (0 to 100) of the coins held now on the lines of `kinds`, or null for
+// malformed arguments. `count` is the number of raised lines, `nextCost` the cheapest single level now
+// (null without lines), and `levels` each kind's lowest level before and after (null without lines).
+export function lineUpgradeOffer(world, kinds, percent) {
+  const plan = lineUpgradePlan(world, kinds, percent);
+  if (!plan) return null;
+  const targets = new Map(plan.upgrades.map(({ slot, target }) => [slot, target]));
+  const levels = Object.fromEntries(upgradeLineKinds.map((kind) => {
+    const slots = lineSlots(world, kind);
+    if (!slots.length) return [kind, null];
+    return [kind, { from: lowestLevel(slots.map((slot) => BigInt(slot.level))),
+      to: lowestLevel(slots.map((slot) => targets.get(slot) ?? BigInt(slot.level))) }];
+  }));
+  return { budget: plan.budget, cost: plan.cost, count: plan.upgrades.length, nextCost: plan.nextCost, levels };
+}
+
+// The player chooses a share of the coins, not an amount: the plan is made anew from the coins held at
+// execution, so coins gained or spent since the preview change how far lines rise and never refuse the
+// upgrade. Returns the number of raised lines (0 leaves the world as it was), or false only for
+// malformed arguments.
+export function upgradeLines(world, kinds, percent) {
+  const plan = lineUpgradePlan(world, kinds, percent);
+  if (!plan) return false;
+  if (!plan.upgrades.length) return 0;
+  world.coins -= plan.cost;
+  for (const { slot, station, target } of plan.upgrades) {
+    const output = !station && slot.batch ? facilitySnapshotOutput(slot.batch, target) : null;
+    applyProductionUpgrade(slot, { target, output }, station);
+  }
+  settleProduction(world);
+  recordOrderCapacity(world);
+  recordDailyEvent(world, 'dailyUpgrade', 1);
+  return plan.upgrades.length;
+}
+
 // Only the level changes; a running batch keeps its paid inputs and its output.
 export function upgradeStation(world, kind, index, steps) {
   const quote = stationUpgradeOffer(world, kind, index, steps);

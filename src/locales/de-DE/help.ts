@@ -1180,6 +1180,28 @@ export default {
       restock: 'Leerer Laden bei verfügbarem Lagerbestand erkannt. 「Alle Läden auffüllen」 drücken.',
     },
   },
+  // 「全部产线」弹窗管理员横幅的情境提示（help）。none：六类合计没有产线；idle：有空闲产线且「智能排产」可用。
+  // 「」内文字与 harbor.build、production.manage.autoPlan 逐字一致。
+  lineOverview: {
+    robot: {
+      // 用途：夜班代工机器人·全部产线·六类合计没有产线，引导到大地图建造｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
+      none: 'Keine Linie erkannt. Auf der Karte mit 「Bauen」 platzieren.',
+      // 用途：夜班代工机器人·全部产线·有空闲产线，count 为六类空闲产线合计（传入前已缩写，可能为 1）｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
+      idle: 'Freie Linien: {count}. Mit 「Autoplan」 Produktion zuweisen.',
+    },
+    female: {
+      // 用途：瑟菈·全部产线·六类合计没有产线，引导到大地图建造｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
+      none: 'Noch haben wir keine Linie. Wähl bitte 「Bauen」 auf der Karte.',
+      // 用途：瑟菈·全部产线·有空闲产线，count 为六类空闲产线合计（传入前已缩写，可能为 1）｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
+      idle: 'Ich sehe {count} unserer Linien ruhen. Tipp bitte auf 「Autoplan」.',
+    },
+    male: {
+      // 用途：斐洛·全部产线·六类合计没有产线，引导到大地图建造｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
+      none: 'Hey, noch keine Linie da! Tipp auf der Karte mal auf 「Bauen」!',
+      // 用途：斐洛·全部产线·有空闲产线，count 为六类空闲产线合计（传入前已缩写，可能为 1）｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
+      idle: 'Hey, für {count} unserer Linien fehlt Arbeit! Tipp auf 「Autoplan」!',
+    },
+  },
   // 各角色在自己页面的情境提示（help）。none：尚无设施；locked：尚无设施且该类无已解锁品种；empty：有空位；
   // missing：工位缺料（{name} 为材料）；idle：工位闲置。
   character: {

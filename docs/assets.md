@@ -139,6 +139,8 @@ L02 仓库牛奶使用奶桶图：规范透明 96px PNG 持久保存在 `assets/
 | 程序绘制图标 | `src/view/drawn-icons.ts` 的 `drawnIcons` | `drawPixelIcon` 直接绘制，按底色传入 `color`。没有图片文件，`imageAssetPath()` 对这些 ID 返回 `undefined` |
 | 图片图标 | `src/view/canvas-ui.ts` 的 `uiIconKeys` 与物品目录 | 普通页面用 `drawImage`，独立场景用传入的 `uiIcon(id)` |
 
+程序绘制图标 `line-home` 为小房子图案，用于产线管理页标题栏左侧，点击打开「全部产线」弹窗，显示条件见[标题栏左侧按钮](ui/pages/fields.md#标题栏左侧按钮)。
+
 新增或修改图标、图片引用时，提交前逐项核对：
 
 1. 在 `drawnIcons` 中查找该 ID。已登记的用 `drawPixelIcon` 绘制，不另做同名图片。

@@ -5,7 +5,7 @@ import { AccessibilitySystem, Application, extensions, UPDATE_PRIORITY } from '.
 import {
   advanceWorld, newWorld, settleProduction,
   buyFacility, upgradeFacility, assignFacility, clearFacility, buyStation, upgradeStation, arrangeStation, clearStation,
-  assignProductionBatch, clearProductionBatch, upgradeProductionBatch,
+  assignProductionBatch, clearProductionBatch, upgradeProductionBatch, upgradeLines, validLineUpgradeKinds,
   setStationPriority, reserve, sell, sellBatch, sellFarm, synchronizeWorldCalendar, recordOrderCapacity, completeIntro,
   updateManorProfile, deliverLockedOrder, abandonLockedOrder,
 } from './game/world.ts';
@@ -132,14 +132,16 @@ function updateSettings(draft, partial) {
       key === 'giftAllMode' ? value === 'cap' || value === 'all' :
       key === 'cardZoom' ? validCardZoomPartial(value) :
       key === 'autoPlan' ? validAutoPlanSettings(value) :
+      key === 'lineUpgradeKinds' ? validLineUpgradeKinds(value) :
       ['music', 'sound'].includes(key) && Number.isInteger(value) && value >= 0 && value <= 100;
     if (!valid) return false;
   }
-  const { cardZoom, autoPlan, ...rest } = partial;
+  const { cardZoom, autoPlan, lineUpgradeKinds, ...rest } = partial;
   Object.assign(draft.settings, rest);
   if (cardZoom) draft.settings.cardZoom = { ...defaultCardZoom, ...draft.settings.cardZoom, ...cardZoom };
   // The plan items are always written (ruling 46): a setting saved without them reads as 'produced'.
   if (autoPlan) draft.settings.autoPlan = { price: autoPlan.price, kinds: [...autoPlan.kinds], items: autoPlan.items ?? 'produced' };
+  if (lineUpgradeKinds) draft.settings.lineUpgradeKinds = [...lineUpgradeKinds];
   return true;
 }
 
@@ -173,7 +175,7 @@ const actions: any = {
   completeBoardGameMatch,
   abandonBoardGameMatch,
   giftManager, giftAllManagers, claimManagerGift, claimAllManagerGifts, switchManagerAppearance,
-  useCapsules, claimTaskCapsules, rushOrder, rushChallengeCooldown, applyOrderLines, applyAutoLines, completeIntro,
+  useCapsules, claimTaskCapsules, rushOrder, rushChallengeCooldown, applyOrderLines, applyAutoLines, upgradeLines, completeIntro,
   updateManorProfile, claimEstateSurprise,
   acceptPlayGuide, declinePlayGuide, finishPlayGuide,
 };
@@ -732,6 +734,10 @@ function feedback(name, args, revenueBefore, after, actionResult, researchBefore
   // applyAutoLines returns the lines it actually changed (0 is a success with nothing to show).
   if (name === 'applyAutoLines') {
     return actionResult > 0 ? { float: t('boot.toast.autoPlanned', { count: String(actionResult) }), sound: 'success' } : {};
+  }
+  // upgradeLines returns the lines it raised; 0 (the share buys no level) is a success with nothing to show.
+  if (name === 'upgradeLines') {
+    return actionResult > 0 ? { float: t('boot.toast.linesUpgraded', { count: String(actionResult) }), sound: 'success' } : {};
   }
   if (name === 'clearProductionBatch') return { float: t('boot.toast.cleared') };
   if (name === 'reserve') return { float: t('boot.toast.reserveSaved') };

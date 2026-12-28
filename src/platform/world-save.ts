@@ -38,7 +38,7 @@ import { decorationChoice, decorationKinds, layoutOf, lineBounds, lineTechKeys, 
   plots, returnCoveredDecorations, validDecorationPlacement, validPlacement } from '../game/production-lines.ts';
 import { decorationFootprint, isRoadside, parkingTurns } from '../game/parking.ts';
 import { isShopKind, itemSoldInShop, shopKinds, shopMaxMarketingLevel, shopMaxStorageLevel } from '../game/shop-catalog.ts';
-import { facilitySnapshotOutput, updateWorldWallTime, worldSchemaVersion } from '../game/world.ts';
+import { facilitySnapshotOutput, updateWorldWallTime, validLineUpgradeKinds, worldSchemaVersion } from '../game/world.ts';
 import { prestigeLedgerVersion } from '../game/prestige-ledger.ts';
 
 const databaseName = 'idle-farm-v7';
@@ -756,6 +756,9 @@ function amounts(world, convert, convertSigned) {
   const autoPlan = validAutoPlanSettings(settings.autoPlan)
     ? { price: settings.autoPlan.price, kinds: [...settings.autoPlan.kinds],
       ...(settings.autoPlan.items !== undefined && { items: settings.autoPlan.items }) } : null;
+  // The line upgrade kinds follow the same rule: a missing or invalid choice is not written and reads as
+  // all six kinds (world.ts lineUpgradeKinds).
+  const lineUpgradeKinds = validLineUpgradeKinds(settings.lineUpgradeKinds) ? [...settings.lineUpgradeKinds] : null;
   const accountSeed = Object.hasOwn(world, 'accountSeed') ? world.accountSeed : null;
   valid(accountSeed === null || typeof accountSeed === 'string' && seedPattern.test(accountSeed), 'accountSeed');
   const affinityWorld = { managers: { roles: Object.fromEntries(['estate', 'merchant', 'warehouse'].map((id) => {
@@ -789,7 +792,8 @@ function amounts(world, convert, convertSigned) {
     quality: world.quality,
     tech,
     facilities: facilityRecords(world),
-    settings: { music, sound, pickerIconsOnly, giftAllMode, giftAllEven, batchUpgradeEven, cardZoom, ...(autoPlan && { autoPlan }) },
+    settings: { music, sound, pickerIconsOnly, giftAllMode, giftAllEven, batchUpgradeEven, cardZoom, ...(autoPlan && { autoPlan }),
+      ...(lineUpgradeKinds && { lineUpgradeKinds }) },
     taskRewards,
     achievementStats: achievementStatRecord(world, convert),
     achievementTimes: achievementTimeRecord(world, taskRewards),

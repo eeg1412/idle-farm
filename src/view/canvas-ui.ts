@@ -58,7 +58,7 @@ import { createLoadingTasks, loadWithDeadline } from './loading-tasks.ts';
 import { createLoadingScreen, openingAssetPaths, openingLogoPathFor } from './loading-screen.ts';
 import { assetUrl, normalizeAssetPath, onAssetRetry, reportAssetLoadFailure } from './asset-url.ts';
 import {
-  renderProduction, renderWorkshop, openMappedLine, drawPlotChoices, renderBuildManager, drawVarietyChoices, capsuleDuration,
+  renderProduction, renderWorkshop, renderLineOverview, renderLineOverviewBanner, openMappedLine, drawPlotChoices, renderBuildManager, drawVarietyChoices, capsuleDuration,
 } from './production-pages.ts';
 import miningVisuals from '../content/mining-visuals.json' with { type: 'json' };
 import { renderResearch, researchReadyTabs, techArt } from './research-page.ts';
@@ -2734,11 +2734,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   function managerBannerDialog(top = modal) {
     for (let dialog = top; dialog; dialog = dialog.parentDialog) {
-      if (dialog.lineDetailKind || dialog.buildMenu || dialog.shopKind) return dialog;
+      if (dialog.lineDetailKind || dialog.buildMenu || dialog.shopKind || dialog.lineOverview) return dialog;
     }
   }
 
-  // Line details and the build menu own their conversations through profile, gift and result dialogs.
+  // Line details, the build menu, shops and 「全部产线」 own their conversations through the dialogs opened over them.
   function managerBannerOwner() {
     return managerBannerDialog() ?? locals[current];
   }
@@ -2846,8 +2846,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const currentIndex = help.findIndex((line) => line.text === currentText);
     const another = help.find((line, index) => index > currentIndex && line.text !== currentText)
       ?? help.find((line) => line.text !== currentText);
-    // A build tab has one hint. Continue from its last greeting when the hint is tapped again.
-    const previousGreeting = owner.buildMenu && !inCard ? managerDailyLines.get(speech)?.text : undefined;
+    // A build tab and 「全部产线」 have one hint. Continue from the last greeting when the hint is tapped again.
+    const previousGreeting = (owner.buildMenu || owner.lineOverview) && !inCard ? managerDailyLines.get(speech)?.text : undefined;
     const daily = !another && nextDaily?.(previousGreeting ?? currentText);
     const selected = another ?? (daily ? { text: daily, expression: 'smile', priority: 0 } : undefined);
     if (!selected) return;
@@ -3113,6 +3113,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // A page with its own steps (the catalog's item trail) goes back one step before leaving the page.
   function canStepBack() {
     return Boolean(current !== homePage && locals[current].canStepBack?.());
+  }
+
+  // A production page entered from the map or from 「全部产线」 shows the house in place of ‹. The line
+  // tabs keep the page's origin, so switching them does not change this.
+  function lineHomeShown() {
+    if (!Object.hasOwn(productionPageKinds, current) || canStepBack()) return false;
+    return !hasParentDrawer() || (pageParent.page === homePage && Boolean(pageParent.modal?.lineOverview));
   }
 
   function backToParentDrawer() {
@@ -8681,6 +8688,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       { flow: 'build', buildMenu: true, center: true, minHeight: 350, maxHeight: 510 });
   }
 
+  // 「全部产线」 (docs/tasks/2026-12-28-line-overview-upgrade.md): all six line kinds in one dialog over
+  // the map. `lineOverview` gives it the manager banner (managerBannerDialog) and lets a page opened
+  // from it show the house instead of ‹ (topBar).
+  function openLineOverview() {
+    setDialog(() => t('production.overview.title'), renderLineOverview, { flow: 'line-overview', lineOverview: true });
+  }
+
   function isCommerceBuildEligible(kind) {
     if (!kind || !isShopKind(kind) || !world) return false;
     if (world.decorations?.some((d) => d.kind === kind)) return false;
@@ -10455,11 +10469,16 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     title.y = y + (height - title.height) / 2;
     // A page or dialog opened from another one shows ‹, which returns one level; × always closes the
     // whole stack back to the map.
+    // A production page entered from the map or 「全部产线」 has the house there instead: it returns to
+    // that dialog, or closes the page and opens the dialog over the map.
     // A dialog's `closeGuide` (ui.dialog option) marks the button that closes it: ‹ back to the page
     // or dialog under it when there is one (the guide stays there), otherwise ×.
     const withParent = dialog ? dialogHasParent(dialog) : hasParentDrawer() || canStepBack();
     const closeGuide = dialog?.closeGuide;
-    if (withParent) {
+    if (!dialog && lineHomeShown()) {
+      buttonAt(parent, x + 6, y + (height - 48) / 2, 48, 48, t('production.overview.title'),
+        withParent ? backToParentDrawer : () => { void replaceWithMapAction(openLineOverview); }, { iconOnly: 'line-home' });
+    } else if (withParent) {
       buttonAt(parent, x + 6, y + (height - 48) / 2, 48, 48, t('common.back'),
         dialog ? closeDialog : backToParentDrawer, { iconOnly: 'chevron-left', ...(closeGuide && { guide: closeGuide }) });
     }
@@ -10977,8 +10996,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           }, { icon: 'entertainment-hub', leadingIconSize: 34, tone: 'gold', compactLabel: true, labelSize: 17 });
         }
         // 「产线」 above 「建造」 (same size, tone and gap as the build button's to the bottom edge):
-        // opens the farming line page as the field building does.
-        buttonAt(root, left + w - bw, bottom - 110, bw, 48, t('harbor.linesEntry'), () => openEstateSite('field'),
+        // opens 「全部产线」 over the map.
+        buttonAt(root, left + w - bw, bottom - 110, bw, 48, t('harbor.linesEntry'), () => openLineOverview(),
           { icon: 'harbor-lines', leadingIconSize: 34, tone: 'gold', compactLabel: true, labelSize: 17 });
         buttonAt(root, left + w - bw, bottom - 55, bw, 48, t('harbor.build'), () => openBuildMenu(),
           { icon: 'harbor-build', leadingIconSize: 34, tone: 'gold', compactLabel: true, labelSize: 17, indicator: !!world.pendingLines?.length, guide: 'map.build' });
@@ -11062,6 +11081,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       const renderDialogBanner = (ui) => {
         if (bannerDialog.shopKind) {
           renderShopManager(ui, bannerDialog.shopKind);
+          return;
+        }
+        if (bannerDialog.lineOverview) {
+          renderLineOverviewBanner(ui);
           return;
         }
         const page = productionPages[bannerDialog.lineDetailKind];

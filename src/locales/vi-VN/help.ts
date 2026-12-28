@@ -1181,6 +1181,28 @@ export default {
       restock: 'Có cửa hàng trống kệ và kho tổng còn hàng. Bấm 「Nhập nhanh mọi tiệm」.',
     },
   },
+  // 「全部产线」弹窗管理员横幅的情境提示（help）。none：六类合计没有产线；idle：有空闲产线且「智能排产」可用。
+  // 「」内文字与 harbor.build、production.manage.autoPlan 逐字一致。
+  lineOverview: {
+    robot: {
+      // 用途：夜班代工机器人·全部产线·六类合计没有产线，引导到大地图建造｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
+      none: 'Không phát hiện dây chuyền. Bấm 「Xây dựng」 trên bản đồ để đặt.',
+      // 用途：夜班代工机器人·全部产线·有空闲产线，count 为六类空闲产线合计（传入前已缩写，可能为 1）｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
+      idle: 'Phát hiện {count} dây chuyền trống. Bấm 「Lịch tự động」 để xếp việc.',
+    },
+    female: {
+      // 用途：瑟菈·全部产线·六类合计没有产线，引导到大地图建造｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
+      none: 'Ta chưa có dây chuyền nào. Bạn bấm 「Xây dựng」 trên bản đồ nhé.',
+      // 用途：瑟菈·全部产线·有空闲产线，count 为六类空闲产线合计（传入前已缩写，可能为 1）｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
+      idle: 'Còn {count} dây chuyền đang trống. Bạn bấm 「Lịch tự động」 giúp nhé.',
+    },
+    male: {
+      // 用途：斐洛·全部产线·六类合计没有产线，引导到大地图建造｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
+      none: 'Chưa có dây chuyền nào! Ra bản đồ bấm 「Xây dựng」 mở một cái đi!',
+      // 用途：斐洛·全部产线·有空闲产线，count 为六类空闲产线合计（传入前已缩写，可能为 1）｜上限：多行，单段建议全角 33／半角 60 以内（管理员气泡）
+      idle: 'Này, {count} dây chuyền đang rảnh kìa! Bấm 「Lịch tự động」 xếp việc nào!',
+    },
+  },
   // 各角色在自己页面的情境提示（help）。none：尚无设施；locked：尚无设施且该类无已解锁品种；empty：有空位；
   // missing：工位缺料（{name} 为材料）；idle：工位闲置。
   character: {

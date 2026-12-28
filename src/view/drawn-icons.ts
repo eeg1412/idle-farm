@@ -4,7 +4,7 @@ import { Graphics } from '../gl-ui/index.ts';
 const inkColor = 0x172f1b;
 
 export type DrawnIcon = {
-  kind: 'grid' | 'list' | 'close' | 'chevron' | 'arrow';
+  kind: 'grid' | 'list' | 'close' | 'chevron' | 'arrow' | 'home';
   direction?: 'left' | 'right' | 'up' | 'down';
   color?: number;
   outline?: number;
@@ -15,6 +15,8 @@ export const drawnIcons = {
   'view-grid': { kind: 'grid' },
   'view-list': { kind: 'list' },
   close: { kind: 'close' },
+  // Title bar entry of a production page to 「全部产线」.
+  'line-home': { kind: 'home' },
   ...Object.fromEntries(['left', 'right', 'up', 'down'].flatMap((direction) => [
     ['chevron-' + direction, { kind: 'chevron', direction }],
     ['arrow-' + direction, { kind: 'arrow', direction }],
@@ -51,6 +53,9 @@ export function drawPixelIcon(parent, icon, x, y, width, height) {
         art.roundRect(cx - 9 * unit, cy + dy * unit, 4 * unit, 4 * unit, unit).fill(inkColor);
         art.roundRect(cx - 2 * unit, cy + dy * unit, 11 * unit, 4 * unit, unit).fill(inkColor);
       }
+    } else if (icon.kind === 'home') {
+      const outline = [0, -10, 11, 0, 8, 0, 8, 10, 3, 10, 3, 3, -3, 3, -3, 10, -8, 10, -8, 0, -11, 0];
+      art.poly(outline.map((value, index) => (index % 2 ? cy : cx) + value * unit)).fill(icon.color ?? inkColor);
     } else if (icon.kind === 'chevron' || icon.kind === 'arrow') {
       const angle = { right: 0, down: Math.PI / 2, left: Math.PI, up: -Math.PI / 2 }[icon.direction];
       const outline = icon.kind === 'chevron'

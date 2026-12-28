@@ -1,6 +1,6 @@
 import {
-  batchUpgradeOffer, catalog, facilityOffer, productionDurationMs, quantity, stationOffer,
-  stationRequirements, stationUpgradeOffer,
+  batchUpgradeOffer, catalog, facilityOffer, lineUpgradeKinds, lineUpgradeOffer, productionDurationMs, quantity,
+  stationOffer, stationRequirements, stationUpgradeOffer, upgradeLineKinds,
 } from '../game/world.ts';
 import { marketRate, marketUnitPrice } from '../game/market.ts';
 import { decorationGroups, pendingLines } from '../game/harbor.ts';
@@ -14,7 +14,7 @@ import { capsuleStep, capsuleUseLimit, capsuleUseOffer, previewCapsuleUse } from
 import { autoPlanCounts, autoPlanKinds, autoPlanSettings, planAutoLines } from '../game/auto-plan.ts';
 import { computeAutoPlan } from '../platform/plan-compute.ts';
 import { hoursLabel, reservePanel } from './management-pages.ts';
-import { renderManager } from './manager-page.ts';
+import { renderLineOverviewManager, renderManager } from './manager-page.ts';
 import { compact } from './numbers.ts';
 import { t } from '../i18n/index.ts';
 import { itemName, itemSubject, sourceLabel } from '../i18n/game-text.ts';
@@ -30,6 +30,9 @@ const emptyProductionIcons = {
   C: 'facility-empty-field', L: 'facility-empty-barn', F: 'facility-empty-pond', M: 'facility-empty-mine', ...emptyStationArt,
 };
 const emptyListIcons = { C: 'facility-field', L: 'facility-hen', F: 'facility-fish', M: 'mining-tab' };
+const lineKindIcons = {
+  C: 'menu-field', L: 'menu-livestock', F: 'menu-fish', M: 'menu-mine', I: 'menu-processing', P: 'menu-refining',
+};
 const upgradeOptions = [
   { label: '+1', steps: 1n }, { label: '+10', steps: 10n },
   { label: '+100', steps: 100n }, { labelKey: 'production.manage.maxUpgrade', steps: 'max' },
@@ -45,6 +48,22 @@ const facilityName = (kind) => t('production.facility.' + kind);
 const stationName = (kind) => t('production.stationName.' + kind);
 const purchaseLabel = (kind) => t('production.purchase.' + kind);
 const levelText = (level) => t('production.common.level', { level: compact(level) });
+// The lowest and highest of a non-empty list of bigint levels.
+function levelSpan(levels) {
+  let from = levels[0];
+  let to = from;
+  for (const level of levels) {
+    if (level < from) from = level;
+    if (level > to) to = level;
+  }
+  return { from, to };
+}
+// A level span as text; one level when they are all equal.
+function levelRangeText(levels) {
+  const { from, to } = levelSpan(levels);
+  return from === to ? levelText(from)
+    : t('production.common.levelRange', { from: compact(from), to: compact(to) });
+}
 const upgradeOptionLabel = (option) => option.labelKey ? t(option.labelKey) : option.label;
 const sourceList = (item) => item.sources.map(sourceLabel).join(' · ');
 
@@ -428,16 +447,8 @@ function batchUpgrade(ui, kind, targets) {
       t('production.batch.upgradableCount', { count: quote?.count ?? targets.length, total: targets.length }));
     if (quote) {
       const slots = isWorkshop(kind) ? dlg.w.stations[kind] : dlg.w.facilities[kind];
-      const lowest = (list) => list.reduce((value, level) => level < value ? level : value);
-      const highest = (list) => list.reduce((value, level) => level > value ? level : value);
       const before = targets.map((index) => BigInt(slots[index].level));
-      const range = (list) => {
-        const from = lowest(list);
-        const to = highest(list);
-        return from === to ? levelText(from)
-          : t('production.common.levelRange', { from: compact(from), to: compact(to) });
-      };
-      dlg.row(t('production.common.levelLabel'), { from: range(before), to: range(quote.levels) }, { style: 'comparison' });
+      dlg.row(t('production.common.levelLabel'), { from: levelRangeText(before), to: levelRangeText(quote.levels) }, { style: 'comparison' });
       // The comparison row ends with a divider; keep the step buttons clear of it.
       dlg.space(9);
     }
@@ -543,9 +554,9 @@ function autoCountKey(world) {
   return parts.join(';');
 }
 
-// Adjustable line count per kind for the button row. The displayed world is a new object on every
-// frame, so the counts are kept by the structural key above: building it walks the lines once without
-// the chain classification, which runs only when the key changes.
+// Adjustable line count per kind for the 「智能排产」 button of 「全部产线」. The displayed world is a new
+// object on every frame, so the counts are kept by the structural key above: building it walks the
+// lines once without the chain classification, which runs only when the key changes.
 let autoCountMemo = { key: undefined, counts: {} };
 const autoCountWorlds = new WeakMap();
 function autoLineCounts(world) {
@@ -788,6 +799,145 @@ function smartPlan(ui) {
   });
 }
 
+// One kind's line count, idle lines (no recipe and no batch) and level text ('' without lines).
+function lineSummary(world, kind) {
+  const slots = (isWorkshop(kind) ? world.stations[kind] : world.facilities[kind]) ?? [];
+  let levels = '';
+  if (slots.length) {
+    const { from, to } = levelSpan(slots.map((slot) => BigInt(slot.level)));
+    levels = from === to ? t('production.overview.level', { level: compact(from) })
+      : t('production.overview.levelRange', { from: compact(from), to: compact(to) });
+  }
+  return { count: slots.length, idle: slots.filter((slot) => !slot.recipe && !slot.batch).length, levels };
+}
+
+// 「产线升级」 (docs/tasks/2026-12-28-line-overview-upgrade.md): the player picks kinds and a share of the
+// coins, never an amount. A run sends just those two and the logic spends that share of the coins held
+// then, so the offer drawn here is a preview only and is never compared or submitted. Every world
+// change redraws the dialog (render() in canvas-ui.ts), which updates the preview and the button;
+// the kinds and the share live in this closure and stay as chosen.
+function lineUpgrade(ui) {
+  // Chosen kinds, in upgradeLineKinds order; read from the saved setting on the first draw.
+  let kinds;
+  let percent = 100;
+  let pending = false;
+  let saving;
+  // Saves the kinds in the background, after the frame that shows the choice (a save blocks taps while
+  // it runs). A choice made meanwhile is saved next, so the last one is kept. quietAction refuses to
+  // start while another action runs, so the save waits for it. A failed save is not repeated: the
+  // choice still holds in this dialog.
+  const persist = async (panel) => {
+    await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
+    let target;
+    while (target !== kinds) {
+      if (panel.isBusy()) {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        continue;
+      }
+      target = kinds;
+      await panel.quietAction('updateSettings', { lineUpgradeKinds: target });
+    }
+  };
+  ui.dialog(() => t('production.lineUpgrade.title'), (dlg) => {
+    kinds ??= lineUpgradeKinds(dlg.w);
+    const lines = Object.fromEntries(upgradeLineKinds.map((kind) => [kind, lineSummary(dlg.w, kind)]));
+    // A chosen kind without lines is shown unticked and left out; the choice itself is kept.
+    const scope = kinds.filter((kind) => lines[kind].count > 0);
+    const quote = lineUpgradeOffer(dlg.w, scope, percent);
+    dlg.text(t('production.lineUpgrade.note'), { muted: true });
+    const kindButton = (kind) => {
+      const { count, levels } = lines[kind];
+      const on = scope.includes(kind);
+      const change = on ? quote?.levels[kind] : null;
+      const detail = !count ? t('production.lineUpgrade.none')
+        : change && change.to !== change.from
+          ? t('production.lineUpgrade.change', { from: compact(change.from), to: compact(change.to) }) : levels;
+      return {
+        label: t('nav.lineTabs.' + kind) + '\n' + detail,
+        checked: on, disabled: !count || pending,
+        onClick: () => {
+          if (pending) return;
+          kinds = on ? kinds.filter((item) => item !== kind)
+            : upgradeLineKinds.filter((item) => item === kind || kinds.includes(item));
+          dlg.refresh();
+          saving ??= persist(dlg).finally(() => {
+            saving = undefined;
+          });
+        },
+      };
+    };
+    // Three rows of two in page-tab order.
+    for (let index = 0; index < upgradeLineKinds.length; index += 2) {
+      dlg.buttons(upgradeLineKinds.slice(index, index + 2).map(kindButton), { style: 'filter', size: 'large', compact: true });
+    }
+    dlg.heading(t('production.lineUpgrade.budget'), { size: 16 });
+    dlg.slider(percent, (value) => {
+      if (pending) return;
+      percent = value;
+      dlg.refresh();
+    }, { bubble: true });
+    coinCostRow(dlg, { cost: quote?.cost ?? 0n, affordable: true });
+    const { coins } = dlg.w;
+    const reason = pending ? undefined : !scope.length ? t('production.lineUpgrade.pickKind')
+      : percent > 0 && quote?.nextCost > coins ? coinShortfall(quote.nextCost, coins) : t('production.lineUpgrade.lowBudget');
+    dialogButtons(dlg, t(pending ? 'production.common.upgrading' : 'production.common.upgrade'), async () => {
+      if (pending || !dlg.isActive()) return;
+      pending = true;
+      dlg.refresh();
+      let done = false;
+      try {
+        // A running settings save would refuse the upgrade.
+        await saving;
+        if (dlg.isActive()) done = Boolean(await dlg.action('upgradeLines', scope, percent));
+      } finally {
+        pending = false;
+      }
+      if (!dlg.isActive()) return;
+      if (done) await dlg.close();
+      else dlg.refresh();
+    }, pending || !quote?.count, undefined, reason);
+  });
+}
+
+// Whether 「智能排产」 has any line it may change.
+const autoPlanReady = (world) => Object.values(autoLineCounts(world)).some((count) => count > 0);
+
+// The banner of 「全部产线」. Dialogs opened over it draw it on a hidden ui, which has only `w`, `local`,
+// `nightShift` and `managerBanner`. Idle lines are told only while 「智能排产」, which the hint names, can be used.
+export function renderLineOverviewBanner(ui) {
+  let count = 0;
+  let idle = 0;
+  for (const [kind] of lineTabPages) {
+    const lines = lineSummary(ui.w, kind);
+    count += lines.count;
+    idle += lines.idle;
+  }
+  renderLineOverviewManager(ui, { count, idle: idle && autoPlanReady(ui.w) ? idle : 0 });
+}
+
+// 「全部产线」: one card per line kind, leading to its page, and below them what acts on every kind.
+// The manager banner above the cards is drawn by the dialog (canvas-ui.ts).
+export function renderLineOverview(dlg) {
+  const kinds = lineTabPages.map(([kind, page]) => ({ kind, page, ...lineSummary(dlg.w, kind) }));
+  dlg.scrollList(kinds, (cell, { kind, page, count, idle, levels }) => cell.card((card) => {
+    const line = { fontSize: 13, muted: true, wrap: false };
+    // The empty value keeps a long kind name on one line, shrunk to the card (row `noWrap`).
+    card.row(t('nav.lineTabs.' + kind), '', { compact: true, noWrap: true, icon: lineKindIcons[kind] });
+    card.text(idle ? t('production.overview.countIdle', { count: compact(count), idle: compact(idle) })
+      : t('production.overview.count', { count: compact(count) }), line);
+    if (levels) card.text(levels, line);
+  }, {
+    // `id: null` drops the item an earlier visit focused, as entering from the building does.
+    padding: 8, showArrow: false, onClick: () => dlg.go(isWorkshop(kind) ? '工坊' : '庄园', { tab: page, id: null }),
+  }), { columns: 2, equalHeight: true });
+  const noLines = t('production.manage.noAutoLines');
+  dlg.footer((footer) => footer.buttons([
+    { label: t('production.manage.autoPlan'), disabled: !autoPlanReady(dlg.w), reason: noLines, onClick: () => smartPlan(dlg) },
+    { label: t('production.overview.upgrade'), tone: 'gold', disabled: !kinds.some(({ count }) => count), reason: noLines,
+      onClick: () => lineUpgrade(dlg) },
+  ]));
+}
+
 // Production list zoom levels: full cards, compact cards, tiles (icon, name, progress bar).
 const zoomFull = 0;
 const zoomCompact = 1;
@@ -805,12 +955,10 @@ function productionLayout(ui, kind, list, scope, source?) {
     if (value === level) return;
     ui.quietAction('updateSettings', { cardZoom: { [kind]: value } });
   }
-  const adjustable = Object.values(autoLineCounts(ui.w)).some((count) => count > 0);
   ui.buttons([
     { label: t('production.manage.button'), tone: 'gold', disabled: !list.length,
       reason: t(isWorkshop(kind) && source !== sources[0] && ui.w.stations[kind].length ? 'production.manage.noneInFilter' : 'production.manage.noneYet',
         { place: placeName(kind) }), onClick: () => manageProduction(ui, kind, scope, source) },
-    { label: t('production.manage.autoPlan'), disabled: !adjustable, reason: t('production.manage.noAutoLines'), onClick: () => smartPlan(ui) },
     { label: t('production.manage.zoomOut'), disabled: level === zoomTiles, reason: t('production.manage.zoomedOut'), onClick: () => zoom(level + 1) },
     { label: t('production.manage.zoomIn'), disabled: level === zoomFull, reason: t('production.manage.zoomedIn'), onClick: () => zoom(level - 1) },
     // One row at every width and scale: the labels share the smallest fitted size instead of wrapping.

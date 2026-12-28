@@ -111,6 +111,8 @@ export default {
     ordersScheduled: 'Eingeplant',
     // 用途：执行智能排产后的中央浮字，count 为调整的产线条数（浮字宽 210px，17px 字）｜上限：全角 12／半角 22
     autoPlanned: '{count} Linien angepasst',
+    // 用途：执行产线升级后的中央浮字，count 为等级提高的产线条数（浮字宽 210px，17px 字）｜上限：全角 12／半角 22
+    linesUpgraded: '{count} Linien ausgebaut',
     // 用途：清空产线后的中央浮字（浮字宽 210px，17px 字）｜上限：全角 12／半角 22
     cleared: 'Geleert',
     // 用途：保存仓库留存数量后的中央浮字（浮字宽 210px，17px 字）｜上限：全角 12／半角 22

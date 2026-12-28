@@ -525,6 +525,15 @@ export function renderShopManager(ui, shopKind: ShopKind) {
   renderManager(ui, 'commerce', false, '商业', undefined, hint);
 }
 
+// The banner of 「全部产线」: `count` lines of all kinds; `idle` is above 0 only while 「智能排产」 can be used.
+export function renderLineOverviewManager(ui, { count, idle }) {
+  const role = ui.nightShift ? 'robot' : 'estate';
+  const voice = role === 'robot' ? 'robot' : managerStatus(ui.w, role).gender;
+  const text = !count ? t('help.lineOverview.' + voice + '.none')
+    : idle > 0 ? t('help.lineOverview.' + voice + '.idle', { count: compact(idle) }) : null;
+  renderManager(ui, 'estate', false, '经营', undefined, text && characterHelpMessage(text));
+}
+
 
 export const managerDirectoryOrder = ['tasks', 'estate', 'field', 'livestock', 'fish', 'mine',
   'processing', 'refining', 'warehouse', 'research', 'merchant', 'orders', 'construction', 'commerce', 'robot'];
