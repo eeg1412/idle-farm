@@ -107,14 +107,4 @@ export default function build({ body, head, arm, leg }: Figure) {
     boot(trouser, s, leather, sole)
     trouser.flat(s * .25, .25, .292, .16, .032, .03, sole)
   }
-
-  // Antique bronze-gold pocket watch held in the left hand (s = +1).
-  const leftArm = arm(1)
-  disc(leftArm, .71, 1.07, .355, .132, bronze, .048)
-  disc(leftArm, .71, 1.07, .382, .102, cream, .016)
-  leftArm.flat(.71, 1.095, .395, .018, .065, .014, darkDeep)
-  leftArm.flat(.735, 1.07, .395, .055, .018, .014, darkDeep)
-  // Open hinged pocket-watch lid and top crown loop.
-  disc(leftArm, .71, 1.245, .34, .112, gold, .026)
-  leftArm.flat(.71, 1.195, .358, .042, .042, .03, bronze)
 }

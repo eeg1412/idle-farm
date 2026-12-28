@@ -8,7 +8,6 @@ export default function build({ body, head, arm, leg }: Figure) {
   const denim = 0x2c435c, denimDark = 0x1f3044, denimLight = 0x3f5b7a
   const gold = 0xf0bd4f, goldDark = 0xc58d2d
   const bunny = 0xfff5e8, bunnyPink = 0xe8809b, bunnyPinkDark = 0xc45e79, bunnyEye = 0x5c3b2e
-  const timber = 0x9c6538, timberEnd = 0xd49c62, timberDark = 0x6f4422
   const leather = 0x5d3726, sole = 0x2d1b15
 
   face(head, skin)
@@ -90,15 +89,6 @@ export default function build({ body, head, arm, leg }: Figure) {
   body.flat(bx + .055, 1.32, bz + .088, .1, .065, .03, bunnyPink, -.28)
   disc(body, bx, 1.35, bz + .105, .032, bunnyPinkDark, .026)
   body.box(bx + .11, 1.29, bz + .05, .085, .085, .08, bunny)
-
-  // Heavy wooden timber beam carried over his left shoulder (x > 0), angled cleanly clear of the head.
-  const tx = .8, ty = 1.9, tz = .04
-  body.box(tx, ty, tz, .3, .3, 2.08, timber, 0, -.12, .16)
-  body.box(tx, ty + .03, tz, .312, .045, 2.06, timberDark, 0, -.12, .16)
-  body.box(tx, ty + .22, tz, .312, .04, 2.06, timberDark, 0, -.12, .16)
-  // Bright wood-grain end caps on front and rear of the beam.
-  body.flat(tx + .165, ty + .145, tz + 1.02, .26, .26, .03, timberEnd, 0, -.12, .16)
-  body.flat(tx - .165, ty - .105, tz - 1.02, .26, .26, .03, timberEnd, 0, -.12, .16)
 
   for (const s of sides) {
     const sleeve = arm(s), trouser = leg(s), x = s * .69

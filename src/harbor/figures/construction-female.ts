@@ -9,7 +9,6 @@ export default function build({ body, head, arm, leg }: Figure) {
   const cloak = 0xe0a23b, cloakLight = 0xf2bc54, cloakLining = 0x253052
   const charcoal = 0x2a2b35, charcoalDark = 0x1e1f28, shirt = 0xf7f2eb
   const leather = 0x6e3f2c, sole = 0x2d1d1a
-  const wood = 0x6f442c, woodLight = 0x8b593c, woodDark = 0x4f2e1d
 
   face(head, skin)
 
@@ -114,24 +113,4 @@ export default function build({ body, head, arm, leg }: Figure) {
     trouser.box(s * .25, .23, 0, .487, .12, .59, charcoal)
     trouser.flat(s * .25, .27, .298, .14, .07, .03, gold)
   }
-
-  // Oversized wooden engineering mallet held in the right hand (arm(-1)).
-  const rightArm = arm(-1)
-  const mx = -.696
-  // Mallet handle passing through the right grip, angled forward and up.
-  rightArm.cyl(mx, .98, .42, .072, .86, wood, .068, 0, .82)
-  rightArm.cyl(mx, .86, .1, .092, .09, gold, .092, 0, .82)
-  rightArm.cyl(mx, 1.46, .62, .105, .08, gold, .105, 0, .82)
-  // Heavy wooden mallet head with twin gold bands and teal gem emblem.
-  rightArm.box(mx, 1.46, .74, .64, .38, .38, wood, 0, .82)
-  rightArm.box(mx, 1.48, .75, .66, .34, .34, woodLight, 0, .82)
-  for (const s of sides) {
-    rightArm.box(mx + s * .2, 1.45, .74, .075, .41, .41, gold, 0, .82)
-    rightArm.box(mx + s * .335, 1.5, .74, .035, .3, .3, woodDark, 0, .82)
-  }
-  // Top gold boss and front star-gem crest on the mallet head.
-  rightArm.cyl(mx, 1.76, .89, .085, .055, gold, .085, 0, .82)
-  rightArm.flat(mx, 1.55, .94, .18, .055, .035, gold, 0, .82)
-  rightArm.flat(mx, 1.49, .94, .055, .18, .035, gold, 0, .82)
-  disc(rightArm, mx, 1.58, .965, .052, gem, .028)
 }
