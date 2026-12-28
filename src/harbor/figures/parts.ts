@@ -138,11 +138,15 @@ export function glasses({features:head}:Head,color:number,round:boolean) {
   head.flat(0,2.413,.577,.104,.035,.04,color)
 }
 
+// Extra lift of a working arm, about the shoulder. The poses and grips are laid
+// out for a palm .125 ahead of the middle of the arm, and this brings it there.
+export const handLift=.177
+// A solid flat plate with the outline of a U seen from the side, centred under
+// the cuff.
 export function hand(k:Kit,s:number,color:number) {
   const x=s*.696
-  k.cyl(x,1.091,.066,.113,.144,color)
-  k.cyl(x,1.014,.118,.183,.2,color,.183,Math.PI/2)
-  for(const d of sides)k.box(x,1.098+d*.124,.231,.183,.089,.195,color)
+  k.cyl(x,1.15,.04,.09,.078,color)
+  k.mitt(x,.91,0,.2,.275,.37,color)
 }
 
 // Keep the sole footprint in sync with stepLeg's heel and toe pivots.

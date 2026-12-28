@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { Kit, release } from '../bricks'
+import { handLift } from '../figures/parts'
 
 export type RobotActionId =
   | 'sweep'
@@ -81,12 +82,12 @@ export type RobotMotionController = {
   dispose: () => void
 }
 
-// Right-hand grip offset relative to the right shoulder bone, aligned with figures/parts.ts hand().
+// Right-hand grip offset relative to the right shoulder, inside figures/parts.ts hand() once the arm has its handLift.
 const GRIP_X = 0.046
 const GRIP_Y = -0.655
 const GRIP_Z = 0.231
 
-// Carried tray, in actor space above the hips: middle of its underside. The fingertips reach under both edges.
+// Carried tray, in actor space above the hips: middle of its underside. The front edges of the hands reach under both sides.
 const TRAY_Y = 1.012
 const TRAY_Z = 0.87
 const TRAY_LIFT = 1.32
@@ -187,7 +188,7 @@ function buildCloth(): Kit {
   const skyLight = 0x9ce7f7
   const trim = 0xdaf7fc
 
-  // Pinched cloth core inside the claw prongs.
+  // Pinched cloth core inside the hand.
   k.box(0, -0.055, 0.015, 0.21, 0.11, 0.16, skyDeep)
   // Plump layered folded square towel extending forward for clear silhouette.
   k.box(0, -0.015, 0.165, 0.34, 0.085, 0.27, sky, 0.04, 0.08, 0)
@@ -263,7 +264,7 @@ function buildWateringCan(): Kit {
   const brassBright = 0xffe07d
 
   // Upright axis is tool-local +Z; forward pouring direction is tool-local -Y.
-  // Rear handle gripped directly inside the claw at (0, 0, 0).
+  // Rear handle gripped directly inside the hand at (0, 0, 0).
   k.box(0, -0.045, 0.0, 0.085, 0.09, 0.28, emeraldDark)
   k.box(0, -0.21, 0.11, 0.08, 0.18, 0.072, emeraldDark)
   k.box(0, -0.21, -0.11, 0.08, 0.18, 0.072, emeraldDark)
@@ -300,7 +301,7 @@ function buildShears(): Kit {
   const bladeTip = 0xebf1f7
 
   // Iconic dual green handles forming a true X through pivot (-0.08, -0.34).
-  // Right handle passes directly through the claw at (0, 0, 0); companion handle mirrors to -X.
+  // Right handle passes directly through the hand at (0, 0, 0); companion handle mirrors to -X.
   k.box(-0.03, -0.35, 0, 0.082, 0.38, 0.082, green, -0.26)
   k.box(-0.13, -0.35, 0, 0.082, 0.38, 0.082, green, 0.26)
   // Textured dark-green grip cuffs (wider by 0.024 -> zero Z-fighting).
@@ -815,7 +816,7 @@ export function poseCarry(
   const { body, left, right } = bones
   if (weight > 0) {
     const lean = body.rotation.x
-    const lift = TRAY_LIFT + lean + TRAY_LEAN_LIFT * (1 - Math.cos(lean))
+    const lift = TRAY_LIFT + handLift + lean + TRAY_LEAN_LIFT * (1 - Math.cos(lean))
     body.rotation.y *= 1 - weight
     left.rotation.set(
       mix(left.rotation.x, -lift, weight),
@@ -910,6 +911,9 @@ export function createRobotMotion(
   propMaterial?: T.Material,
 ): RobotMotionController {
   const toolCache = new Map<ActiveToolId, T.Group>()
+  // Takes the handLift back out, so that the tool follows the pose alone.
+  const toolHolder = new T.Group()
+  bones.right.add(toolHolder)
   let activeToolId: ActiveToolId | null = null
   let activeToolGroup: T.Group | null = null
   const context: MotionContext = {
@@ -988,7 +992,7 @@ export function createRobotMotion(
       }
     }
     group.visible = false
-    bones.right.add(group)
+    toolHolder.add(group)
     toolCache.set(id, group)
     return group
   }
@@ -1197,6 +1201,12 @@ export function createRobotMotion(
     context.toolTurnZ = 0
     context.toolSlide = 0
     MOTION_REGISTRY[act.action](context)
+    // poseCarry() lifts the arms of the other two.
+    if (act.action !== 'serve' && act.action !== 'collect') {
+      bones.left.rotateX(-handLift * w)
+      bones.right.rotateX(-handLift * w)
+      toolHolder.rotation.x = handLift * w
+    }
 
     const tool = context.tool
     const toolScale =
@@ -1232,6 +1242,7 @@ export function createRobotMotion(
       release(group)
     }
     toolCache.clear()
+    toolHolder.removeFromParent()
     particleRoot.removeFromParent()
     particleRoot.clear()
     particleGeo.dispose()

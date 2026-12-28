@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { Kit, release } from '../bricks'
 import { seatedKneeY } from '../figures/manor-owner'
+import { handLift } from '../figures/parts'
 import type { FurniturePlay, PartPose } from './furniture'
 import { DINING } from './kitchen-spots'
 import { fadeClone } from './materials'
@@ -802,14 +803,14 @@ function holdAt(x: number, y: number, z: number): Hold {
   return { right, left: new T.Vector3(-right.x, right.y, right.z), length }
 }
 
-// The same grip point as the robot's tools.
+// The same grip point as the robot's tools, seen from the arm with its handLift.
 const GRIP_X = 0.046
-const GRIP_Y = -0.655
-const GRIP_Z = 0.231
-const PALM = holdAt(GRIP_X, -0.7, 0.15)
+const GRIP_Y = -0.686
+const GRIP_Z = 0.112
+const PALM = holdAt(GRIP_X, -0.716, 0.025)
 const GRIP = holdAt(GRIP_X, GRIP_Y, GRIP_Z)
 // Tip of the brush held along the arm.
-const BRUSH_TIP = holdAt(GRIP_X, -1.033, 0.327)
+const BRUSH_TIP = holdAt(GRIP_X, -1.075, 0.14)
 // How far a shoulder may slide to put a hand exactly on its target.
 const SHRUG = 0.13
 
@@ -980,7 +981,7 @@ export function createOwnerUseStage(propMaterial: T.Material, talkOnly = false):
   // Lifts a straight arm forward and up, with the shoulder back in place.
   function raise(arm: Arm, lift: number, spread: number, w: number): void {
     if (w <= 0) return
-    q1.setFromEuler(euler.set(-lift, 0, arm.side * spread, 'XYZ'))
+    q1.setFromEuler(euler.set(-lift - handLift, 0, arm.side * spread, 'XYZ'))
     arm.bone.quaternion.slerp(q1, w)
     arm.bone.position.lerp(arm.rest, w)
   }
@@ -2375,8 +2376,10 @@ export function createOwnerUseStage(propMaterial: T.Material, talkOnly = false):
     // Lies along the arm, as BRUSH_TIP assumes.
     props.brush.holdTurn.setFromUnitVectors(
       v1.set(-sin(BRUSH_TILT), cos(BRUSH_TILT), 0),
-      v2.set(0, -0.97, 0.247).normalize(),
+      v2.set(0, -0.997, 0.073).normalize(),
     )
+    // Level bars while the arms hang.
+    for (const { holdTurn } of [props.db1, props.db2]) holdTurn.setFromAxisAngle(AXIS_X, handLift)
     // Neck to the left bone's side and slightly up, strings forward. Undoes the slant it has on the stand.
     props.guitar.holdPos.set(0.28, 0.44, 0.49)
     props.guitar.holdTurn

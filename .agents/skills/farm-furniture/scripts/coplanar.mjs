@@ -68,9 +68,13 @@ function intersect(subject, clip) {
 
 const show = v => typeof v !== 'number' ? v : v > 4096 ? `0x${v.toString(16).padStart(6, '0')}` : +v.toFixed(4)
 
+// 小人手掌的侧面轮廓，由 bricks.ts 提供。
+let mittOutline = []
+
 // 从此刻起，Kit 新增的每块零件都在矩阵上记下调用参数；矩阵复制后仍保留。
 export function traceParts(Kit) {
-  for (const method of ['box', 'flat', 'cyl']) {
+  mittOutline = Kit.mittOutline
+  for (const method of ['box', 'flat', 'cyl', 'mitt']) {
     const original = Kit.prototype[method]
     Kit.prototype[method] = function (...params) {
       const before = new Map([...this.parts].map(([shape, list]) => [shape, list.length]))
@@ -99,7 +103,7 @@ export function solidsOf(kit, label, tag, move) {
   for (const [key, list] of kit.parts) {
     const at = key.indexOf(':'), shape = key.slice(at + 1)
     if (shape === 'stud' || shape === 'groundStud') continue
-    const round = shape !== 'b' && shape !== 't'
+    const round = !['b', 't', 'mitt'].includes(shape)
     for (const part of list) {
       const matrix = move ? move(part.matrix.clone()) : part.matrix
       const e = matrix.elements
@@ -129,6 +133,15 @@ function faces(solid, mesh) {
     if (middle.sub(solid.centre).dot(normal) < 0) normal.negate()
     return { normal, origin: outline[0], depth: outline[0].dot(normal), outline, even }
   }
+  if (solid.shape === 'mitt') {
+    return [
+      ...[-0.5, 0.5].map(x => face(mittOutline.map(([y, z]) => at(x, y, z)), true)),
+      ...mittOutline.map((p, i) => {
+        const q = mittOutline[(i + 1) % mittOutline.length]
+        return face([at(-0.5, ...p), at(0.5, ...p), at(0.5, ...q), at(-0.5, ...q)], true)
+      }),
+    ]
+  }
   if (!solid.round) {
     const h = solid.shape === 'b' && large ? 0.445 : 0.5
     return [0, 1, 2].flatMap(axis => [-0.5, 0.5].map(sign => face([[-h, -h], [h, -h], [h, h], [-h, h]].map(([i, j]) => {
@@ -156,6 +169,9 @@ function faces(solid, mesh) {
 function contains(solid, point) {
   const q = point.clone().applyMatrix4(solid.inverse)
   if (Math.abs(q.y) > 0.5) return false
+  if (solid.shape === 'mitt') {
+    return Math.abs(q.x) <= 0.5 && mittOutline.every((p, i) => side(p, mittOutline[(i + 1) % mittOutline.length], [q.y, q.z]) >= 0)
+  }
   if (!solid.round) return Math.abs(q.x) <= 0.5 && Math.abs(q.z) <= 0.5
   const radius = 0.5 + (solid.ratio * 0.5 - 0.5) * Math.min(1, (q.y + 0.5) / 0.925)
   return Math.hypot(q.x, q.z) <= radius * 0.95

@@ -56,7 +56,7 @@ export default function build({body,head,arm,leg}:Figure){
   sleeve.box(s*.665,1.203,0,.32,.677,.45,coat)
   sleeve.box(s*.665,1.252,0,.357,.193,.479,lapel)
   sleeve.flat(s*.665,1.245,0,.365,.048,.49,gold)
-  sleeve.box(s*.665,1.178,0,.295,.092,.371,shirt)
+  sleeve.box(s*.665,1.178,0,.295,.092,.36,shirt)
   hand(sleeve,s,skin)
   thigh.box(s*.25,.23,0,.465,.69,.57,trousers)
   boot(thigh,s,leather,0x332532)

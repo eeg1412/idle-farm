@@ -131,7 +131,7 @@ await withModules(async load => {
   if (has('visitors')) {
     const { visitorModel } = await load('/src/harbor/visitor-model.ts')
     // visitor-model.ts 中 bake() 的零件顺序。
-    const bones = [1, 2, 3, 4, 5, 0, 1, 6, 7, 8, 9]
+    const bones = [1, 2, 3, 4, 5, 0, 1, 6, 7]
     for (let seed = 1; seed <= VISITORS; seed++) {
       if (only && !`visitor${seed}`.includes(only)) continue
       const kits = built(() => visitorModel(seed * 7919))

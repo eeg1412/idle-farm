@@ -81,6 +81,30 @@ function button(){
  mesh.setAttribute('color',new T.Float32BufferAttribute(tint,3))
  return mesh
 }
+// Side view of a minifigure hand as [y, z] in a unit box: straight edges and a
+// rounded lower end. Convex, counterclockwise seen from +X.
+const mittOutline=(()=>{
+ const ry=.545,rz=.405,step=Math.PI/6
+ const corner=[2.5,1.5,.5].map(i=>[ry-.5-ry*Math.cos(i*step)/Math.cos(step/2),.5-rz+rz*Math.sin(i*step)/Math.cos(step/2)])
+ return [[.5,.5],...corner,...corner.map(([y,z])=>[y,-z]).reverse(),[.5,-.5]]
+})()
+// One closed mesh. Overlapping bricks would show their joints as fine cracks.
+function mitt(){
+ const xyz:number[]=[],n=mittOutline.length
+ const add=(...points:number[][])=>{for(const [x,y,z] of points)xyz.push(x,y,z)}
+ mittOutline.forEach((p,i)=>{
+  const q=mittOutline[(i+1)%n],[a,b,c,d]=[[.5,...p],[-.5,...p],[-.5,...q],[.5,...q]]
+  add(a,b,c,a,c,d)
+  if(i>0&&i<n-1){
+   const o=mittOutline[0]
+   add([.5,...o],a,d,[-.5,...o],c,b)
+  }
+ })
+ const mesh=new T.BufferGeometry()
+ mesh.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
+ mesh.computeVertexNormals()
+ return mergeVertices(mesh)
+}
 const shapes=new Map<string,T.BufferGeometry>()
 function geometry(shape:string) {
  let geo=shapes.get(shape)
@@ -92,6 +116,7 @@ function geometry(shape:string) {
   round.deleteAttribute('uv')
   geo=mergeVertices(round)
  }else if(shape==='t')geo=new T.BoxGeometry()
+ else if(shape==='mitt')geo=mitt()
  else{
   const ratio=+shape
   const profile=[[0,-.5],[.46,-.5],[.5,-.45],[ratio*.5,.425],[ratio*.45,.5],[0,.5]]
@@ -112,6 +137,8 @@ type Baked={
  sphere:T.Sphere,order:number,cast:boolean,receive:boolean,tags:Record<string,unknown>
 }
 export class Kit{
+ // Read by the coplanar scan.
+ static readonly mittOutline=mittOutline
  private wet?:Kit
  private below?:Kit
  private baked?:Baked[]
@@ -140,6 +167,7 @@ export class Kit{
  cyl(x:number,y:number,z:number,r:number,h:number,c:Color,top=r,rz=0,rx=0){
   this.add(String(+(top/r).toFixed(3)),x,y,z,r*2,h,r*2,c,rz,rx)
  }
+ mitt(x:number,y:number,z:number,w:number,h:number,d:number,c:Color){this.add('mitt',x,y,z,w,h,d,c)}
  stud(x:number,y:number,z:number,c:Color,ground=false){this.add(ground?'groundStud':'stud',x,y,z,.613,.196,.613,c)}
  // A 7×7 board has its origin on a stud. World-space kits instead have
  // their origin at a corner. Reject a misplaced pin, never snap it off its support.

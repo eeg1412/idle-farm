@@ -63,7 +63,7 @@ function outfit(seed:number){
   const pants=[0x294771,0x6197ad,0x644354,0xc08a52,0x415f4b][choice(5)]
   const shoes=[ink,0x8a5335,shirt,cream][choice(4)]
   const cut=choice(4),shorts=choice(2),style=choice(6),specs=choice(6),bag=choice(2)
-  const leftHand=new Kit(),rightHand=new Kit(),camera=new Kit(),strap=new Kit()
+  const camera=new Kit(),strap=new Kit()
   const parts=mould(({head,body,arm,leg})=>{
     face(head,skin)
     haircut(head,style,hair,highlight,shirt)
@@ -99,14 +99,14 @@ function outfit(seed:number){
       sleeve.box(s*.665,1.399,0,.346,.481,.459,shirt)
       sleeve.box(s*.673,1.176,0,.289,.277,.35,cut%2?shirt:skin)
       sleeve.box(s*.665,cut%2?1.228:1.382,0,.355,.098,.474,accent)
-      hand(s<0?leftHand:rightHand,s,skin)
+      hand(sleeve,s,skin)
       limb.box(s*.25,.23,0,.465,.69,.57,shorts?skin:pants)
       if(shorts)limb.box(s*.25,.534,0,.481,.385,.592,pants)
       boot(limb,s,shoes,cream)
       limb.flat(s*.25,.196,.348,.301,.046,.032,accent)
     }
   },!!choice(2),hair)
-  // Wrist and camera bones use the same bind-space coordinates as the mould.
+  // The camera bone uses the same bind-space coordinates as the mould.
   camera.box(0,-.194,0,.904,.389,.241,ink)
   camera.box(0,.116,0,.887,.083,.246,0xbdc7cc)
   camera.box(0,.168,0,.25,.154,.219,ink)
@@ -115,7 +115,7 @@ function outfit(seed:number){
   disc(camera,0,0,.249,.177,ink,.144)
   disc(camera,0,0,.325,.114,0x327497,.028)
   disc(camera,-.041,.041,.341,.043,0xacf4ff,.018)
-  parts.push({kit:camera,bone:6},{kit:leftHand,bone:7},{kit:rightHand,bone:8},{kit:strap,bone:9})
+  parts.push({kit:camera,bone:6},{kit:strap,bone:7})
   return parts
 }
 
@@ -189,8 +189,8 @@ export function visitorModel(seed:number){
   const geometry=bake(outfit(seed),true)
   const mesh=figureMesh(geometry)
   const {material}=mesh
-  const joints=Array.from({length:10},()=>new T.Bone())
-  const [body,head,left,right,legL,legR,camera,wristL,wristR,strap]=joints
+  const joints=Array.from({length:8},()=>new T.Bone())
+  const [body,head,left,right,legL,legR,camera,strap]=joints
   const hips=new T.Bone()
   hips.position.y=hipHeight
   hips.add(body,legL,legR)
@@ -200,10 +200,6 @@ export function visitorModel(seed:number){
   right.position.set(.65,.861,0)
   legL.position.x=-.25
   legR.position.x=.25
-  left.add(wristL)
-  right.add(wristR)
-  wristL.position.set(-.046,-.639,.04)
-  wristR.position.set(.046,-.639,.04)
   camera.position.y=-hipHeight
   strap.position.set(0,1.844-hipHeight,.329)
   mesh.add(hips)
@@ -246,15 +242,13 @@ export function visitorModel(seed:number){
     body.rotation.y=-.039*swing
     head.rotation.y=.074*Math.sin(distance*1.3)*walk
 
-    // First grasp the resting camera. Then rotate both shoulders while the
-    // wrists counter-rotate, keeping the viewfinder level through the arc.
+    // First grasp the resting camera. Then rotate both shoulders and carry the
+    // camera between the hands, keeping the viewfinder level through the arc.
     grip.set(-.79-1.3*lift,0,-.26)
     const roll=T.MathUtils.lerp(.019,grip.z,reach)
     left.rotation.set(.163*swing+grip.x*reach,0,-roll)
     right.rotation.set(-.163*swing+grip.x*reach,0,roll)
-    wristL.quaternion.copy(left.quaternion).invert()
-    wristR.quaternion.copy(right.quaternion).invert()
-    camera.position.copy(wristR.position).applyEuler(grip)
+    camera.position.set(.046,-.639,.04).applyEuler(grip)
     camera.position.x=0
     camera.position.y+=right.position.y+.054
     camera.position.z+=.208

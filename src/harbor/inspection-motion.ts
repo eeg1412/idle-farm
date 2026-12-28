@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {Kit,release} from './bricks'
+import {handLift} from './figures/parts'
 import {LocalEmitter} from './local-light-pass'
 
 export type Inspection={kind:string,progress:number}
@@ -62,8 +63,8 @@ function makeLantern(tool:T.Group){
   return {point,fade,dispose}
 }
 
-// The grip sits between the two prongs in figures/parts.hand, relative to
-// the shoulder. Local +Z points out through the opening in the claw.
+// The grip lies inside figures/parts.hand once the arm has its handLift,
+// relative to the shoulder. Local +Z points out through the front of the hand.
 function makeTool(kind:string){
   const k=new Kit()
   if(kind!=='P'&&kind!=='M')k.box(0,-.055,0,.325,.11,.112,steel)
@@ -76,7 +77,7 @@ function makeTool(kind:string){
       }
       break
     case 'F':
-      // Offset the shaft to clear the outside of the claw.
+      // Offset the shaft to clear the outside of the hand.
       k.box(.143,-.48,0,.075,.529,.075,brass)
       for(let i=0;i<12;i++){
         const a=i*Math.PI/6
@@ -124,6 +125,9 @@ function ease(p:number,start:number,end:number){
 export function inspectionMotion(body:T.Bone,head:T.Bone,left:T.Bone,right:T.Bone){
   let tool:T.Group|undefined,toolKind=''
   let lamp:ReturnType<typeof makeLantern>|undefined
+  // Takes the handLift back out, so that the tool follows the pose alone.
+  const holder=new T.Group()
+  right.add(holder)
   function lantern():LocalEmitter|undefined{
     if(!lamp)return
     for(let node:T.Object3D|null=lamp.point;node;node=node.parent)if(!node.visible)return
@@ -243,18 +247,22 @@ export function inspectionMotion(body:T.Bone,head:T.Bone,left:T.Bone,right:T.Bon
     right.rotation.x-=liftR*weight
     left.rotation.z+=(-spreadL-left.rotation.z)*weight
     right.rotation.z+=(spreadR-right.rotation.z)*weight
+    const pitch=right.rotation.x
+    left.rotateX(-handLift*weight)
+    right.rotateX(-handLift*weight)
+    holder.rotation.x=handLift*weight
     if(size<=0)return hide()
     if(!tool||toolKind!==kind){
       dispose()
       tool=makeTool(kind)
       if(kind==='M')lamp=makeLantern(tool)
       toolKind=kind
-      right.add(tool)
+      holder.add(tool)
     }
     tool.visible=true
     tool.scale.setScalar(size)
     if(lamp){
-      tool.rotation.x=-right.rotation.x-body.rotation.x
+      tool.rotation.x=-pitch-body.rotation.x
       lamp.fade(size)
     }
   }
