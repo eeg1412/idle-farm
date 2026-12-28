@@ -12,8 +12,8 @@ type Orientation = 'portrait' | 'landscape'
 
 /** The empty estate. `focus` works like a percentage background-position on both axes. */
 export const coverArt = Object.freeze({
-  portrait: { path: 'art/loading/empty/portrait.webp', width: 1024, height: 1536, focus: { x: 0.6, y: 0.5 } },
-  landscape: { path: 'art/loading/empty/landscape.webp', width: 1672, height: 941, focus: { x: 0.5, y: 0 } },
+  portrait: { path: 'art/loading/empty/portrait.webp', width: 1024, height: 1536, focus: { x: 0.5, y: 0.5 } },
+  landscape: { path: 'art/loading/empty/landscape.webp', width: 1672, height: 941, focus: { x: 0.5, y: 0.5 } },
 })
 
 const startupMs = 1000
