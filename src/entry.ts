@@ -1,5 +1,7 @@
 import { getLocale, initI18n, onLocaleChange, t } from './i18n/index.ts';
 
+declare const __DEV_TEST_MODE__: boolean;
+
 document.addEventListener('contextmenu', (event) => {
   const target = event.target;
   const el = target instanceof Element ? target : target instanceof Node ? target.parentElement : null;
@@ -12,6 +14,17 @@ document.addEventListener('contextmenu', (event) => {
   }
   event.preventDefault();
 });
+
+// The development crash log starts first, so that it also covers a crash while loading.
+if (typeof __DEV_TEST_MODE__ !== 'undefined' && __DEV_TEST_MODE__) {
+  const log = await import('./platform/crash-log.ts').catch((error) => { console.error(error); return null; });
+  if (log && new URL(location.href).searchParams.has('log')) {
+    log.mountCrashLogPage(document);
+    // The export page never loads the game.
+    await new Promise(() => {});
+  }
+  try { log?.startCrashLog(); } catch (error) { console.error(error); }
+}
 
 // The language pack must be ready before any screen, including the opening overlay, is created.
 await initI18n();

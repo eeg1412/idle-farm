@@ -32,6 +32,7 @@ import { canSpawnEstateSurprise } from '../game/estate-surprise.ts';
 import managerPortraits from '../content/manager-portraits.json' with { type: 'json' };
 import { compact } from './numbers.ts';
 import { performanceMonitorEnabled } from '../platform/graphics.ts';
+import { mark, setDiagnosticSampler, traceFrame } from '../platform/diagnostics.ts';
 import type { createPerformanceHud } from './performance-hud.ts';
 import { getLocale, localeTypography, locales, onLocaleChange, setLocale, t } from '../i18n/index.ts';
 import { itemName, itemSubject } from '../i18n/game-text.ts';
@@ -698,6 +699,23 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   const houseRoutePending = () => pendingHouseRoute != null || houseOpeningTarget != null;
   let sharedHost: SharedThreeHost | undefined;
   const ensureSharedHost = () => (sharedHost ??= getSharedThreeHost());
+  if (developmentToolsEnabled) {
+    // Read by the crash log's heartbeat.
+    const rendererState = (renderer) => renderer && {
+      geometries: renderer.info.memory.geometries,
+      textures: renderer.info.memory.textures,
+      programs: renderer.info.programs?.length ?? 0,
+      lost: renderer.getContext().isContextLost(),
+      canvas: `${renderer.domElement.width}x${renderer.domElement.height}`,
+    };
+    setDiagnosticSampler(() => ({
+      page: current,
+      inside: activeHouse ? 'house' : activeEntertainment() ? 'entertainment' : undefined,
+      ui: rendererState(app.renderer?.three),
+      scene: rendererState(sharedHost?.renderer),
+      images: Assets.stats(),
+    }));
+  }
   let harborMountFn = typeof harborInput === 'function' ? harborInput : undefined;
   const harborLoader = typeof harborInput === 'object' && typeof harborInput?.load === 'function'
     ? harborInput.load : undefined;
@@ -1649,6 +1667,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (!preparedArt && !world) return;
     if (developmentToolsEnabled) closeEstateDevelopmentPanel();
     endTaskGuide();
+    mark('offline-opening', { cachedArt: Boolean(preparedArt) });
     offlineOpening = createLoadingScreen(app, {
       preparedArt, logoTexture, load: loadOpeningImage, markDirty,
       onComplete: () => {
@@ -9784,6 +9803,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
             resetAllWishes: () => canUseEstateDevelopmentPanel() && action('resetAllWishes'),
             togglePreview: toggleEstateDevelopmentPreview,
             previewEnabled: () => estateDayPreview,
+            exportCrashLog: async () => (await import('../platform/crash-log.ts')).downloadCrashLog(),
+            copyCrashLog: async () => (await import('../platform/crash-log.ts')).copyCrashLog(),
             setRoofSignalPreview: (site, raised) => {
               if (site !== null && !canUseEstateDevelopmentPanel()) return false;
               estateMap?.setRoofSignalPreview(site, raised);
@@ -11417,11 +11438,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
   let releaseFlushTimer;
   function releaseHiddenResources() {
+    mark('release-hidden-start');
     activeHouse?.controller.releaseBackgroundResources();
     activeEntertainment()?.controller.releaseBackgroundResources?.();
     harborMountFn?.releaseBackgroundResources?.();
     releaseIdleHousePreviews?.();
     app.renderer?.releaseIdleTextures?.();
+    mark('release-hidden-end');
   }
   document.addEventListener?.('visibilitychange', () => {
     clearTimeout(releaseFlushTimer);
@@ -11453,6 +11476,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (!document.hidden) return;
     // A browser resume can leave the document hidden. Only the next visible
     // settlement may let the current scene rebuild its render targets.
+    mark('scene-paused-by-freeze');
     sceneResumePending = true;
     releaseHiddenResources();
   });
@@ -11691,7 +11715,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       frameDirty = false;
       lastRenderAt = now;
       const started = hud ? performance.now() : 0;
-      app.render();
+      traceFrame('ui-frame', () => app.render());
       if (hud) hud.uiRendered(performance.now() - started);
       const startupPresented = openingScreen.afterRender();
       const offlinePresented = offlineOpening?.afterRender();
@@ -11912,6 +11936,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     get houseCourseReleased() { return houseCourseAborted; },
     resumeScene() {
       if (!sceneResumePending || document.hidden) return;
+      mark('scene-resume');
       sceneResumePending = false;
       if (!activeHouse && !activeEntertainment() && !harborReturn && estateMap?.suspendedForInterior) requestRender();
       syncLinePreviews();

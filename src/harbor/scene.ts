@@ -16,6 +16,7 @@ import {roofSignal} from './roof-signal'
 import {roofGlow} from './roof-glow'
 import {applyNaturalLighting,renderSunDirection,skylight} from './daylight'
 import {Atmosphere} from './atmosphere'
+import {mark,traceFrame} from '../platform/diagnostics.ts'
 import {DeferredPrograms,OpeningPrograms,type GpuProgram} from './program-warmup.ts'
 import {shopTotalStock} from '../game/commerce.ts'
 import {isEnterableDecoration,validPlacement} from '../game/production-lines.ts'
@@ -353,15 +354,19 @@ export class Harbor {
   this.flag=true
  }
  private restoreAfterContextLoss(){
+  mark('map-restore-start')
   this.pendingContextRestore=false
   this.contextLost=false
   this.restartPrograms()
   this.atmosphere.dispose()
   this.probe.dispose()
+  mark('map-skylight-start')
   this.probe=skylight(this.renderer)
+  mark('map-skylight-end')
   this.scene.environment=this.probe.texture
   restoreLampShadows()
   this.flag=true;this.backdrop.restore()
+  mark('map-restore-end')
  }
  resize(w:number,h:number){
   if(w===this.w&&h===this.h)return
@@ -1109,7 +1114,7 @@ export class Harbor {
    if(!this.advanceOpening())return false
   }
   const session=mapPerformanceSession()
-  if(!session)return this.drawFrame(now,clock,sample,rain,force)
+  if(!session)return traceFrame('map-frame',()=>this.drawFrame(now,clock,sample,rain,force))
   // 各 pass 共用一份计数，保留 Three 的 render.frame 和外层已有的累计值。
   const info=this.renderer.info,autoReset=info.autoReset
   if(autoReset)info.reset()
@@ -1118,7 +1123,7 @@ export class Harbor {
   let completed=false,drawn=false
   try{
    info.autoReset=false
-   drawn=this.drawFrame(now,clock,sample,rain,force)
+   drawn=traceFrame('map-frame',()=>this.drawFrame(now,clock,sample,rain,force))
    completed=true
   }finally{
    info.autoReset=autoReset

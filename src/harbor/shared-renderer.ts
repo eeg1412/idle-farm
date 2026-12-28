@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { graphicsProfile, onGraphicsChange, type GraphicsProfile } from '../platform/graphics.ts'
 import { identifyGpu } from '../platform/graphics-detect.ts'
+import { armFrameTrace, mark } from '../platform/diagnostics.ts'
 
 export type SharedRendererBox = {
   x: number
@@ -77,17 +78,22 @@ class SharedThreeHostImpl implements SharedThreeHost {
   private readonly listeners = new Set<SharedRendererListener>()
 
   private readonly handleContextLost = (): void => {
+    mark('scene-context-lost-start')
     this._contextLost = true
     for (const listener of [...this.listeners]) {
       listener.onContextLost?.()
     }
+    mark('scene-context-lost-end')
   }
 
   private readonly handleContextRestored = (): void => {
+    armFrameTrace(3)
+    mark('scene-context-restore-start')
     this._contextLost = false
     for (const listener of [...this.listeners]) {
       listener.onContextRestored?.(this._renderer)
     }
+    mark('scene-context-restore-end')
   }
 
   constructor() {

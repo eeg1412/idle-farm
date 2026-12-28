@@ -38,6 +38,7 @@ import { accelerateOrder, useCapsules } from './game/capsules.ts';
 import { claimEstateSurprise, clampEstateSurpriseReady, syncEstateSurpriseDay } from './game/estate-surprise.ts';
 import { viewportLayout } from './platform/layout.ts';
 import { graphicsProfile, onGraphicsChange } from './platform/graphics.ts';
+import { armFrameTrace, mark } from './platform/diagnostics.ts';
 import {
   openWorldSave, readWorldSave, writeWorldSave, restoreWorldSave, settleOfflineWorld, acknowledgeOffline,
   readUnsupportedWorldSave, resetUnsupportedWorldSave, replaceWorldSave, initializeAccountSeed,
@@ -590,13 +591,24 @@ async function settleOffline(base, now, anchor, { resume = false } = {}) {
   const snapshot = release ? { ...base, merchantHold: release.hold } : base;
   if (endsOffline) snapshot.merchantHoldEndsAt = Math.min(release.wallAt, now);
   let draft;
+  mark('offline-settle-start', { awayMs: now - base.wallAnchorMs, resume });
   if (now - base.wallAnchorMs >= offlineWorkerThresholdMs && typeof Worker === 'function') {
     if (resume && visible) view.beginOfflineOpening();
     status = { busy: true, title: t('boot.status.settling') };
     paint();
-    try { draft = await settleInWorker(snapshot, now); }
-    catch { draft = settleLocally(snapshot, now); }
-  } else draft = settleLocally(snapshot, now);
+    mark('offline-worker-start');
+    try {
+      draft = await settleInWorker(snapshot, now);
+      mark('offline-worker-end');
+    } catch (error) {
+      mark('offline-worker-failed', String(error?.message ?? error));
+      draft = settleLocally(snapshot, now);
+      mark('offline-local-end');
+    }
+  } else {
+    draft = settleLocally(snapshot, now);
+    mark('offline-local-end');
+  }
   if (release && !endsOffline) {
     const elapsed = Math.floor(release.anchorAt - anchor);
     advanceWorld(draft, draft.clockMs + elapsed, { deferFinalStarts: true, orderWallStartMs: release.wallAt - elapsed });
@@ -607,11 +619,14 @@ async function settleOffline(base, now, anchor, { resume = false } = {}) {
     anchor = release.anchorAt;
   }
   if (currentPage === '行脚商') visitMerchant(draft);
+  mark('offline-commit-start');
   const toast = await commit(draft, anchor, undefined, base);
+  mark('offline-commit-end');
   deferredMerchantRelease = undefined;
   status = undefined;
   paint();
   showOffline();
+  mark('offline-settle-end');
   if (toast) view.toast(toast);
 }
 
@@ -1044,6 +1059,7 @@ function enqueueResume(anchor, now, failure?) {
   return enqueueCurrent(() => {
     if (!failure || status === failure) return resumeOffline(anchor, now);
   }).then(() => {
+    mark('scene-resume-check', { visible, current: revision === visibilityRevision, busy: Boolean(status?.busy) });
     if (visible && revision === visibilityRevision && !status?.busy) view.resumeScene();
   });
 }
@@ -1051,6 +1067,8 @@ function enqueueResume(anchor, now, failure?) {
 document.addEventListener('visibilitychange', () => {
   const becameVisible = !document.hidden;
   if (becameVisible === visible) return;
+  if (becameVisible) armFrameTrace(3);
+  mark(becameVisible ? 'page-visible' : 'page-hidden');
   visibilityRevision += 1;
   const anchor = performance.now();
   visible = becameVisible;

@@ -39,6 +39,7 @@ import { canvasText } from '../text/CanvasTextSystem.ts'
 import { EventSystem } from '../events/EventSystem.ts'
 import { GlBatchRenderer } from './GlBatchRenderer.ts'
 import { SceneSource } from './SceneSource.ts'
+import { armFrameTrace, mark } from '../../platform/diagnostics.ts'
 
 /** pixi.js RendererType (TypeScript enum layout). */
 export const RendererType = {
@@ -365,16 +366,20 @@ export class Renderer extends EventEmitter {
   }
 
   _onContextLost() {
+    mark('ui-context-lost')
     this._contextLost = true
   }
 
   _onContextRestored() {
     if (this._destroyed) return
+    armFrameTrace(3)
+    mark('ui-context-restore-start')
     canvasText.contextChange()
     BufferImageSource.prepareContextRestore()
     // three.js re-created its state and properties; every gl-ui source re-uploads on its next draw.
     this.batch.contextChange()
     this._contextLost = false
+    mark('ui-context-restore-end')
   }
 
   destroy(options: boolean | { removeView?: boolean } = false) {

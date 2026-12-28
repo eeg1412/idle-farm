@@ -130,6 +130,7 @@ const PANEL_STYLES = `
 
 export function mountEstateDevelopmentPanel({
   document, grantTools, resetAllWishes, togglePreview, previewEnabled, setRoofSignalPreview, setInspectionPreview,
+  exportCrashLog, copyCrashLog,
 }) {
   const style = document.createElement('style');
   style.textContent = PANEL_STYLES;
@@ -164,7 +165,11 @@ export function mountEstateDevelopmentPanel({
   signalButton.addEventListener('click', startSignalTest);
   const inspectionButton = createButton('视察动作');
   inspectionButton.addEventListener('click', startInspection);
-  tools.controls.append(previewButton, signalButton, inspectionButton, saveConfirmationLabel, ...saveButtons);
+  const logButtons = [
+    createLogButton('导出崩溃日志', exportCrashLog, '日志已导出。', '无法导出日志。'),
+    createLogButton('复制崩溃日志', copyCrashLog, '日志已复制。', '无法复制日志。'),
+  ];
+  tools.controls.append(previewButton, signalButton, inspectionButton, ...logButtons, saveConfirmationLabel, ...saveButtons);
 
   const target = createSelect('测试建筑', [['all', '全部'], ...addresses.map(([site]) => [site, signalLabels[site]])]);
   const post = createSelect('视察岗位', inspectionSites.map(site => [site, signalLabels[site]]));
@@ -242,6 +247,12 @@ export function mountEstateDevelopmentPanel({
       saveConfirmation.checked = false;
       void run(action, successMessage, errorMessage);
     });
+    return button;
+  }
+
+  function createLogButton(label, action, successMessage, errorMessage) {
+    const button = createButton(label);
+    button.addEventListener('click', () => run(action, successMessage, errorMessage));
     return button;
   }
 
@@ -335,6 +346,7 @@ export function mountEstateDevelopmentPanel({
     previewButton.disabled = busy;
     signalButton.disabled = busy;
     inspectionButton.disabled = busy;
+    for (const button of logButtons) button.disabled = busy;
     previewButton.textContent = previewEnabled() ? '切回现实时间' : '切换到 60 秒一天';
     saveConfirmation.disabled = busy;
     for (const button of saveButtons) button.disabled = busy || !saveConfirmation.checked;

@@ -143,6 +143,18 @@ class AssetsClass {
     return unloading
   }
 
+  /** Loaded images and their estimated decoded size, for diagnostics. */
+  stats(): { count: number, decodedMB: number } {
+    let count = 0
+    let pixels = 0
+    for (const { texture } of this.entries.values()) {
+      if (!texture || texture.destroyed || !texture.source) continue
+      count += 1
+      pixels += texture.source.pixelWidth * texture.source.pixelHeight
+    }
+    return { count, decodedMB: Math.round(pixels * 4 / 1048576) }
+  }
+
   /** Clears the cache without destroying textures (tests). */
   reset() {
     this.entries.clear()
