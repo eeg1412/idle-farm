@@ -1603,6 +1603,16 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     });
   };
 
+  // An opening image arrived after it was reported as failed: the opening goes on by itself.
+  function lateOpeningImage() {
+    if (!openingScreen.complete) openingScreen.retryArt();
+    else harborOpening?.retryArt();
+    requestRender();
+  }
+
+  // Waits before an opening image is requested again. A weak network drops single requests.
+  const openingImageRetryMs = [1000, 3000];
+
   function loadImage(url, requiredForOpening = true, taskRegistry = openingTasks) {
     const texture = textures.get(url);
     if (texture && !texture.destroyed) return Promise.resolve(texture);
@@ -1611,23 +1621,32 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (loadingImages.has(url)) return loadingImages.get(url);
     // Assets owns the cache. Wait for any prior eviction before requesting it again.
     const unloading = unloadingImages.get(url);
+    const activeTasks = requiredForOpening && taskRegistry?.active ? taskRegistry : undefined;
+    let reported = false;
     const requestTexture = async () => {
       if (unloading) await unloading;
+      for (const wait of activeTasks ? openingImageRetryMs : []) {
+        try { return await Assets.load(url); } catch { await new Promise((resolve) => { setTimeout(resolve, wait); }); }
+        // Reported as failed meanwhile: from then on only the retry button requests it again.
+        if (reported) throw new Error('图片加载失败');
+      }
       return Assets.load(url);
     };
-    const activeTasks = requiredForOpening && taskRegistry?.active ? taskRegistry : undefined;
     const fetchTexture = async () => {
-      // Only the winning await may publish. A timed-out Assets request can finish
-      // internally later, but its continuation cannot populate our live texture map.
-      const asset = (activeTasks ? await loadWithDeadline(requestTexture) : await requestTexture()) as Texture;
-      if (!asset || asset.destroyed || !asset.width || !asset.height) throw new Error('图片无效');
+      // A stalled request may finish late. It may publish only while it is still the current one:
+      // after the retry button its texture is destroyed.
+      const asset = await requestTexture() as Texture;
+      if (!asset || asset.destroyed || !asset.width || !asset.height || Assets.get(url) !== asset) throw new Error('图片无效');
       asset.source.scaleMode = smoothImages.has(url) ? 'linear' : 'nearest';
+      failedImages.delete(url);
       textures.set(url, asset);
       markDirty();
       return asset;
     };
-    const request = activeTasks ? activeTasks.run('image:' + url, fetchTexture) : fetchTexture();
+    const request = activeTasks
+      ? activeTasks.run('image:' + url, fetchTexture, { stalls: true, onLate: lateOpeningImage }) : fetchTexture();
     const pending = request.catch(() => {
+      reported = true;
       failedImages.add(url);
       // A hashed image missing from the server usually means a newer build replaced this one.
       reportAssetLoadFailure();
@@ -1668,11 +1687,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   async function retryOpeningResources() {
     // Failed Assets promises are explicitly removed before a fresh request. Successful
     // page/animation textures retain their normal bounded/pinned cache ownership.
-    // Without a world, a failed startup is retried at once: the early map load may still be building.
-    if (world) await openingTasks.settlePending();
+    // What is still loading goes on undisturbed.
     const failedKeys = new Set(openingTasks.snapshot().failed.map((task) => task.key));
     const failed = [...failedImages].filter((url) => failedKeys.has('image:' + url));
     await Promise.allSettled(failed.map((url) => {
+      if (Assets.abandon(url as string)) return undefined;
       let unloading = unloadingImages.get(url);
       if (!unloading) {
         unloading = Assets.unload(url as string).catch(() => {}).finally(() => {
@@ -1813,7 +1832,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       try {
         const mountFn = await harborLoader({
           ready: openingArtShown(),
-          onProgress: (value) => { harborBuildProgress = Math.max(harborBuildProgress ?? 0, clamp(value, 0, 1)); },
+          onProgress: (value) => {
+            harborBuildProgress = Math.max(harborBuildProgress ?? 0, clamp(value, 0, 1));
+            openingTasks.noteArrival();
+            harborTasks?.noteArrival();
+          },
         });
         if (typeof mountFn !== 'function') throw new Error('大地图加载失败');
         return mountFn;
@@ -1845,10 +1868,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   async function retryHarborLoad() {
     if (harborTasks) {
-      await harborTasks.settlePending();
       const failedKeys = new Set(harborTasks.snapshot().failed.map((task) => task.key));
       const failedUrls = [...failedImages].filter((url) => failedKeys.has('image:' + url));
       await Promise.allSettled(failedUrls.map((url) => {
+        if (Assets.abandon(url as string)) return undefined;
         let unloading = unloadingImages.get(url);
         if (!unloading) {
           unloading = Assets.unload(url as string).catch(() => {}).finally(() => {
@@ -1893,10 +1916,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         // outside this registry. If now required, include it in Retry.
         if (!required || tasks.state(key) || textures.has(url)) return request;
         return tasks.run(key, async () => {
-          const image = await loadWithDeadline(() => request);
+          const image = await request;
           if (!image || image.destroyed) throw new Error('图片无效');
           return image;
-        }).catch(() => undefined);
+        }, { stalls: true, onLate: lateOpeningImage }).catch(() => undefined);
       },
       markDirty,
       retry: retryHarborLoad,

@@ -96,7 +96,10 @@
 6. **局部上传。** `BufferImageSource.update(start, end)` 只上传纹素区间 `[start, end)`：区间在单行内时经 three.js 的 `addUpdateRange` 上传；跨行时记录在纹理上，下一次绘制该纹理时按至多 3 个矩形（首行余段、整行带、末行余段）用 `texSubImage2D` 上传，其间多次调用合并为并集。不传区间、纹理首次上传或 context 恢复后整幅上传。
 7. **文字纹理。** 文字按 `styleKey`（文本、样式与分辨率）共享纹理并计引用数，引用归零的纹理按 2 的幂尺寸回到纹理池，下次复用已有 GPU 存储。现状：纹理池只在渲染器销毁时清空，运行期间不收缩；Text 与 Graphics 节点没有按未绘制时长卸载的 GC。
 8. **上传为纹理的 2D 画布。** 画布内容会作为纹理上传，且图形 context 恢复后要重新上传的，必须经 `persistentContext2D(canvas)`（`src/gl-ui/canvas-2d.ts`）取得 2D context。该函数以 `willReadFrequently: true` 创建 context，像素保存在页面内存中。直接调用 `getContext('2d')` 时像素可能只存在于 GPU 进程，系统回收 GPU 进程后画布变为透明，恢复后上传的是空白图。
-9. **图片加载失败后的重试。** 图片加载失败时调用 `reportAssetLoadFailure()`，并经 `onAssetRetry(listener)`（`src/view/asset-url.ts`）登记重新请求；使用者释放时调用其返回的取消函数。重试间隔依次为 1.5、4、10、30、60 秒，用完后停止；网络恢复或页面重新可见时从头计算，页面隐藏时不请求。三维贴图使用 `loadTexture(path)`（`src/harbor/asset-texture.ts`），重试结果写入同一个纹理对象。开屏资源的失败由开屏界面的重试按钮处理。
+9. **图片加载失败后的重试。** 图片加载失败时调用 `reportAssetLoadFailure()`，并经 `onAssetRetry(listener)`（`src/view/asset-url.ts`）登记重新请求；使用者释放时调用其返回的取消函数。重试间隔依次为 1.5、4、10、30、60 秒，用完后停止；网络恢复或页面重新可见时从头计算，页面隐藏时不请求。三维贴图使用 `loadTexture(path)`（`src/harbor/asset-texture.ts`），重试结果写入同一个纹理对象。开屏资源的失败由开屏界面的重试按钮处理，判定如下：
+   - 网络慢不算失败。开屏图片只在连续 60 秒没有任何开屏资源到达时判为停滞，页面隐藏期间不计时。
+   - 单张图片请求出错时，间隔 1 秒、3 秒各自动重新请求一次，仍出错才判为失败。
+   - 判为停滞的图片随后到达时，自动撤下重试按钮并继续开屏。点击重试时放弃停滞的请求并立即重新请求，其余仍在加载的资源不受影响。
 10. **页面隐藏时释放显存。** `src/view/canvas-ui.ts` 的 `releaseHiddenResources()` 在页面隐藏时立即执行，1 秒后与收到 `freeze` 时各再执行一次。它释放大地图与室内的阴影贴图和临时渲染目标、闲置预览及闲置图片的 GPU 副本，并提交命令；重复执行只提交命令，使驱动回收已删除的显存。页面重新可见后按当前画质重建，画面不变。
 11. **画布丢失时的遮挡。** `src/platform/canvas-cover.ts` 在 `webglcontextlost` 与页面隐藏期间的 `freeze` 时给 `body` 加上类，由 `shell.css` 隐藏 `body > canvas` 并显示背景图。
    - 界面画布与每个三维画面把完整一帧画到屏幕后，必须调用 `canvasPresented(kind, gl)`；离屏绘制不调用。未遮挡时该函数只判断一个布尔值。新增三维画面未调用时，丢失后要等满 5 秒才揭开。

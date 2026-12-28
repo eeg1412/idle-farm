@@ -22,6 +22,8 @@
  *     destroys the texture and its source (GPU copy disposed). A load of the same URL issued while that
  *     unload is pending waits for it to finish and then starts a fresh request (pixi.js would hand back
  *     the texture being destroyed);
+ *   - Assets.abandon(url) (not in pixi.js) gives up on a request still in flight: the next load starts a fresh
+ *     one at once, and the abandoned texture is destroyed when it arrives after all;
  *   - destroying an Assets texture or its source directly also drops it from the cache (pixi.js warns).
  */
 import { Texture } from './core/Texture.ts'
@@ -141,6 +143,15 @@ class AssetsClass {
     })
     this.unloading.set(url, unloading)
     return unloading
+  }
+
+  /** Drops an unfinished request without waiting for it. Returns false when there is none. */
+  abandon(url: string): boolean {
+    const entry = this.entries.get(url)
+    if (!entry || entry.texture) return false
+    this.entries.delete(url)
+    entry.promise.then((texture) => texture.destroy(true), () => {})
+    return true
   }
 
   /** Loaded images and their estimated decoded size, for diagnostics. */

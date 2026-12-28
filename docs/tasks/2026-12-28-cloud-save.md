@@ -42,7 +42,7 @@
 | `ALLOWED_ORIGINS` | 逗号分隔的完整来源，例如 `https://a.example.com,https://b.example.com` | 跨域白名单 |
 | `PROXY_AUTH_HEADER` | CDN 验证请求头的名称 | 与下一项一起识别经 CDN 进入的请求，见 [CDN 要求](#cdn-要求) |
 | `PROXY_AUTH_VALUE` | CDN 验证请求头的值，在 Cloudflare 中按密钥（Secret）保存 | 同上 |
-| `PROXY_IP_HEADER` | CDN 传递玩家 IP 的请求头名称 | 仅在验证码正确时读取 |
+| `PROXY_IP_HEADER` | CDN 传递玩家 IP 的请求头名称，可以是 `X-Forwarded-For` | 仅在验证码正确时读取，含多个 IP 时取第一个 |
 | `CREATE_LIMIT_PER_IP` | 每个 IP 每天的创建上限，默认 20；`0` 为不按 IP 限制 | 限制创建次数 |
 | `DB` | D1 数据库绑定 | 存储 |
 
@@ -77,7 +77,7 @@ CDN 不能转发 `/api` 时，把 `VITE_CLOUD_SAVE_API` 设为域名 A。域名 
 
 | 条件 | 使用的 IP |
 | --- | --- |
-| `PROXY_AUTH_HEADER` 指定的请求头与 `PROXY_AUTH_VALUE` 完全相同 | `PROXY_IP_HEADER` 指定的请求头；该请求头缺失时不按 IP 限制 |
+| `PROXY_AUTH_HEADER` 指定的请求头与 `PROXY_AUTH_VALUE` 完全相同 | `PROXY_IP_HEADER` 指定的请求头中的第一个 IP；该变量或请求头缺失时不按 IP 限制 |
 | 验证码缺失、不同，或两个变量未同时配置 | Cloudflare 记录的来源 IP |
 | `CREATE_LIMIT_PER_IP=0` | 不按 IP 限制 |
 
@@ -509,7 +509,7 @@ export interface CloudSaveView {
 
 ## 待确认
 
-- 域名 B 的 CDN 用哪个请求头传递玩家 IP，以及 `/api/*` 能否单独关闭缓存。
+- 域名 B 的 CDN 使用 `X-Forwarded-For` 传递玩家 IP。它是否覆盖客户端自带的同名请求头，以及 `/api/*` 能否单独关闭缓存。
 - 免费版 10 毫秒 CPU 对 153 KB 存档的写入和下载是否足够，需部署后测量。D1 以数字数组返回存档内容，下载的转换耗时随存档增大。
 - `/api/*` 以外的路径是否不计入 Functions 请求，需发布后在 Cloudflare 后台核对。
 

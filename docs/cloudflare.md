@@ -88,7 +88,7 @@ npx wrangler d1 execute idle-farm-saves --remote --file ./functions/schema.sql
 | Variables and Secrets | `ALLOWED_ORIGINS` | 允许的完整来源，用逗号分隔，例如 `https://a.example.com,https://b.example.com` |
 | Variables and Secrets | `PROXY_AUTH_HEADER` | CDN 验证请求头的名称 |
 | Variables and Secrets，类型为 Secret（Encrypt） | `PROXY_AUTH_VALUE` | CDN 验证请求头的值 |
-| Variables and Secrets | `PROXY_IP_HEADER` | CDN 传递玩家 IP 的请求头名称，该请求头只含一个 IP |
+| Variables and Secrets | `PROXY_IP_HEADER` | CDN 传递玩家 IP 的请求头名称，例如 `X-Forwarded-For`。含多个 IP 时取第一个。未设置时，经 CDN 的请求不按 IP 限制创建 |
 | Variables and Secrets | `CREATE_LIMIT_PER_IP` | 每个 IP 每天的创建上限，默认 20；`0` 为不按 IP 限制 |
 
 `ALLOWED_ORIGINS` 的要求：
@@ -108,7 +108,7 @@ Preview 环境的绑定和变量单独设置。未设置时，预览地址的接
 1. `/api/*` 不缓存、直接回源，优先级高于全站缓存规则。
 2. 转发 `POST` 与 `OPTIONS`，原样保留请求体、`Authorization`、`Origin`、`Content-Type` 和跨域响应头。
 3. 请求体上限不低于 2 MB，回源超时不低于 15 秒。
-4. 回源时发送验证请求头和玩家 IP 请求头，两者均覆盖客户端自带的同名请求头。
+4. 回源时发送验证请求头和玩家 IP 请求头，两者均覆盖客户端自带的同名请求头。使用 `X-Forwarded-For` 时，玩家 IP 必须是第一个。CDN 只追加、不覆盖时，客户端能伪造第一个 IP 绕过单个 IP 的创建上限，全站每天 500 份的上限仍然有效。
 5. 日志不记录 `Authorization` 和验证请求头。
 
 ### 前端构建变量

@@ -686,10 +686,18 @@ function suspendWorld() {
   return base;
 }
 
+// The volumes belong to the device: another save brings its own only to an estate still in its opening, which is silent.
+function keepVolumes(draft, local) {
+  if (local.introPending) return;
+  const { music, sound } = local.settings;
+  Object.assign(draft.settings, { music, sound });
+}
+
 // The functions below run in the save queue while no world is on screen.
 async function adoptCloudSave(arrival: LoadedArrival, base) {
   const operation = await arrival.prepare(base);
   const draft = arrival.world;
+  keepVolumes(draft, base);
   initializeAccountSeed(draft);
   recordOrderCapacity(draft);
   if (base.revision) return saveWith((sync) => replaceWorldSave(db, draft, base.revision, { cloud: sync }), operation);
@@ -1053,6 +1061,7 @@ function importSave(candidate) {
       const draft = transfer.resolveCandidate(candidate);
       // Import the saved progress as-is; time since the export earns no extra production.
       draft.wallAnchorMs = Date.now();
+      keepVolumes(draft, world);
       initializeAccountSeed(draft);
       synchronizeWorldCalendar(draft, draft.wallAnchorMs);
       recordOrderCapacity(draft);
@@ -1074,6 +1083,7 @@ function restoreCloudSave(draft, prepare: (local) => Promise<CloudOperation>) {
     try {
       const operation = await prepare(world);
       draft.wallAnchorMs = Date.now();
+      keepVolumes(draft, world);
       initializeAccountSeed(draft);
       synchronizeWorldCalendar(draft, draft.wallAnchorMs);
       recordOrderCapacity(draft);

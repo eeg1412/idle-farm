@@ -59,11 +59,14 @@ function requireNoSave(data) {
   if (data.length) throw new ApiError(400, 'bad-request');
 }
 
+// The player's IP comes first in X-Forwarded-For; the CDN nodes and Cloudflare append theirs behind it.
+const firstIp = (value) => value?.split(',')[0].trim() || null;
+
 // Returns null when creation is not limited by IP.
 async function clientIp(request, env) {
   const { PROXY_AUTH_HEADER: header, PROXY_AUTH_VALUE: secret, PROXY_IP_HEADER: ipHeader } = env;
   const sent = header && secret ? request.headers.get(header) : null;
-  if (sent !== null && await sameSecret(sent, secret)) return (ipHeader && request.headers.get(ipHeader)?.trim()) || null;
+  if (sent !== null && await sameSecret(sent, secret)) return ipHeader ? firstIp(request.headers.get(ipHeader)) : null;
   return request.headers.get('CF-Connecting-IP');
 }
 
