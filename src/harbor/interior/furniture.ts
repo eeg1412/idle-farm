@@ -807,7 +807,7 @@ export function furnitureCards(
 }
 
 // =============================================================================
-// 2D LEGO Brick Floor & Wall Material Swatch Cards (CanvasSource, zero GPU cost)
+// 2D Brick-Style Floor & Wall Material Swatch Cards (CanvasSource, zero GPU cost)
 // =============================================================================
 
 type SurfaceCacheEntry = { texture: Texture; users: number }
@@ -849,7 +849,7 @@ function drawFloorSwatch(ctx: CanvasRenderingContext2D, styleId: string, x: numb
       ctx.fillRect(x + seam, py + halfSeam, leftW, rh - seam)
       ctx.fillStyle = tones[(r * 2 + 1) % tones.length]
       ctx.fillRect(x + split + halfSeam, py + halfSeam, rightW, rh - seam)
-      // Subtle LEGO ABS top highlight per plank (keeps vertical brick seam crisp)
+      // Subtle brick-style ABS top highlight per plank (keeps vertical brick seam crisp)
       ctx.fillStyle = 'rgba(255,250,232,0.22)'
       ctx.fillRect(x + seam + 1, py + halfSeam + 1, Math.max(0, leftW - 2), 2)
       ctx.fillRect(x + split + halfSeam + 1, py + halfSeam + 1, Math.max(0, rightW - 2), 2)
@@ -1338,13 +1338,13 @@ function drawDoorSwatch(
   }
 
   if (styleId === 'archWoodDoor') {
-    // Deep walnut casing with stepped LEGO arch profile
+    // Deep walnut casing with stepped brick-style arch profile
     ctx.fillStyle = '#4b2d1d'
     ctx.fillRect(fx, fy, frameW, frameH)
     ctx.fillStyle = '#3c2315'
     ctx.fillRect(fx - 3, floorY - 3, frameW + 6, 4)
 
-    // Stepped LEGO arch interior clipping path for vertical planks
+    // Stepped brick-style arch interior clipping path for vertical planks
     const s1 = 7
     const s2 = 14
     const s3 = 21
@@ -1492,7 +1492,7 @@ function renderSurfaceTexture(kind: 'floor' | 'wall' | 'door', styleId: string):
   const ctx = source.context2D
   ctx.clearRect(0, 0, CARD_WIDTH, CARD_HEIGHT)
 
-  // Framed 3D LEGO architectural swatch tile with drop shadow and thick rim
+  // Framed 3D brick-style architectural swatch tile with drop shadow and thick rim
   const padY = 14
   const sh = CARD_HEIGHT - padY * 2 - 6
   // One 2×2 floor tile or two adjacent 2×4.4 wall segments at the room's aspect ratio.
@@ -1508,7 +1508,7 @@ function renderSurfaceTexture(kind: 'floor' | 'wall' | 'door', styleId: string):
   ctx.fill()
   ctx.restore()
 
-  // Thick LEGO tile underside rim
+  // Thick brick-style tile underside rim
   ctx.fillStyle = kind === 'floor' ? '#5c4230' : kind === 'door' ? '#8c6b4a' : '#b8ae9e'
   drawRoundedRect(ctx, padX, padY + 5, sw, sh, 9)
   ctx.fill()

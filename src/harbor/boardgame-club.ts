@@ -509,7 +509,7 @@ function upperAttic(k: Kit, glass: Kit) {
   }
 }
 
-// Giant 3D LEGO Six-Sided Die (超大号立体乐高积木六面骰子) centered on roof ridge:
+// Giant 3D brick-style Six-Sided Die (超大号立体积木风格六面骰子) centered on roof ridge:
 // ivory cube with bold red & navy pips on all visible faces (opposite faces sum to 7).
 function giantRoofDie(k: Kit, baseY: number) {
   // Walnut & gold crest pedestal (y = baseY..baseY+0.12)
@@ -524,7 +524,7 @@ function giantRoofDie(k: Kit, baseY: number) {
   const pipSize = 0.14
   const pipDepth = 0.04 // embedded 0.01 inside face, protruding +0.03 proud
 
-  // Main ivory LEGO die body
+  // Main ivory brick-style die body
   k.box(0, cubeY, 0, size, size, size, diceIvory)
 
   // Top (+Y): 1 — oversized crimson red center pip
@@ -701,7 +701,7 @@ function upperGableRoof(k: Kit, glass: Kit) {
     k.gridStud(rx, ridgeTopY, 0, gold)
   }
 
-  // Centerpiece Giant 3D LEGO Six-Sided Die (x ∈ [-0.52, 0.52], y = 7.16..8.14)
+  // Centerpiece Giant 3D brick-style Six-Sided Die (x ∈ [-0.52, 0.52], y = 7.16..8.14)
   giantRoofDie(k, ridgeTopY)
 
   // Four colorful mini pawn spires flanking the giant die (Red, Yellow, Blue, Green)

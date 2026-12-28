@@ -59,7 +59,7 @@ description: 新增或修改《放置庄园》房屋装饰建筑（木屋、农�
 
 ### 阶段 3：独立三维室内场景、庭院与机器人路网
 
-室内地板、墙面、内门与家具均不绘制乐高凸点，房外绿地保留 1.0 间距半整数凸点。必须完整补齐以下 **8 处分支**（前 6 处无 TypeScript 漏项报错，漏写会静默套用 `villaPalace` 样式或退化为平顶盒阴影）：
+室内地板、墙面、内门与家具均不绘制积木风格凸点，房外绿地保留 1.0 间距半整数凸点。必须完整补齐以下 **8 处分支**（前 6 处无 TypeScript 漏项报错，漏写会静默套用 `villaPalace` 样式或退化为平顶盒阴影）：
 
 1. `src/harbor/interior/courtyard.ts`：`courtyardLayout` 新增 `case '<kind>':`；
 2. `src/harbor/interior/materials.ts`：`addCourtyardFence` 围栏与大门门柱；

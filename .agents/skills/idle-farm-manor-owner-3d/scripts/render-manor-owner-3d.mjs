@@ -1,5 +1,5 @@
 // node .agents/skills/idle-farm-manor-owner-3d/scripts/render-manor-owner-3d.mjs --tag <name>
-// 离线渲染庄园主 3D 乐高人仔多角度审查拼图（正面 / 左前 45° / 右前 45° / 背面 3/4），
+// 离线渲染庄园主 3D 积木风格人仔多角度审查拼图（正面 / 左前 45° / 右前 45° / 背面 3/4），
 // 输出到 assets/source/ui-reviews/manor-owner-3d/<tag>/（已由 .gitignore 忽略，不入库）。
 import { mkdir, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';

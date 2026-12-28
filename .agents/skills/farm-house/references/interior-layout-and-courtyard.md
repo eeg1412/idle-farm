@@ -26,7 +26,7 @@
 
 2. **`houseKinds`**：追加英文 camelCase 标识 `<kind>`。新房型 ID 不限定 `villa*` 前缀，适用于木屋、农舍、联排、公寓、树屋、花房、别墅、庄园等任意建筑题材（例如 `cottageOak`）。
 3. **`defaultHouseRoofColor`**：为 `<kind>` 指定 12 种 `HouseRoofColorId` 中的一种作为默认屋顶色。
-4. **`houseLayouts`**：登记 `HouseLayoutDef = { kind, width, depth, rooms, entrance, doors, windows }`。每 1 格对应 `2×2` 乐高凸点（`cellSize = 2`），地板世界坐标范围为 `x ∈ [-width, +width]`、`z ∈ [-depth, +depth]`。
+4. **`houseLayouts`**：登记 `HouseLayoutDef = { kind, width, depth, rooms, entrance, doors, windows }`。每 1 格对应 `2×2` 积木风格凸点（`cellSize = 2`），地板世界坐标范围为 `x ∈ [-width, +width]`、`z ∈ [-depth, +depth]`。
 
 现行已实装示例布局对照：
 
@@ -55,9 +55,9 @@
 
 ## 2. 室内外三维共用硬约束
 
-1. **凸点边界**：室内地板、墙面、内门与家具均不绘制乐高凸点；房外草地保留 `1.0` 间距的乐高凸点，草地凸点中心位于半整数 `x + 0.5, z + 0.5`。室外摆件按宽度对齐草地凸点：奇数宽物件锚定在 `.5`，偶数宽物件锚定在整数坐标。
+1. **凸点边界**：室内地板、墙面、内门与家具均不绘制积木风格凸点；房外草地保留 `1.0` 间距的积木风格凸点，草地凸点中心位于半整数 `x + 0.5, z + 0.5`。室外摆件按宽度对齐草地凸点：奇数宽物件锚定在 `.5`，偶数宽物件锚定在整数坐标。
 2. **镜头与自然光**：进入室内与重置视角时，初始镜头方位由 `defaultViewQuarter() = (4 - houseTurn) % 4` 自动按室外房屋摆放朝向对齐；室内外太阳光、昼夜与天气光照由共享的 `applyNaturalLighting` 与 `applyDirectSunFilter` 自动与大地图同步，无需为新房型单独适配。
-3. **乐高比例与防共面**：室内建筑壳与庭院构件沿用乐高 ABS 高饱和色系与厚实积木块面，相邻或叠放的不同色构件保持 `>= 0.02` 高度或法向差，杜绝 Z-fighting。室内家具贴墙净空 `z >= -0.86`，吸顶灯贴合 `y = 4.20` 且 `castShadow = false`。
+3. **积木风格比例与防共面**：室内建筑壳与庭院构件沿用积木风格 ABS 高饱和色系与厚实积木块面，相邻或叠放的不同色构件保持 `>= 0.02` 高度或法向差，杜绝 Z-fighting。室内家具贴墙净空 `z >= -0.86`，吸顶灯贴合 `y = 4.20` 且 `castShadow = false`。
 
 ## 3. 室内与庭院 8 处必改清单
 

@@ -6,7 +6,7 @@
 
 1. **内门与入口大门隔离**。室内「门」饰面、`layoutDoorKeys(layout)` 与存档字段 `houseInteriors.<id>.doors` 仅作用于房间之间的内门。房屋入口大门固定跟随所属房型（含现行已实装房型及后续新增房型）与大地图室外正门对齐，玩家不可更换，饰面目录禁止覆盖入口大门。
 2. **保留前 5 款旧款原序与手写几何**。地板、墙面、内门各自的前 5 款历史基础款采用独立手写几何与色板分支，禁止修改其 ID 顺序或重写其手写分支；其中 `ceramicTile`、`sageWainscot`、`frostedBathDoor` 被装修课程 `houseCourseSteps` 引用。新增与扩展款式一律走 `new*Catalog` 与 `SurfacePattern` 管线。
-3. **无凸点与高饱和乐高 ABS 色系**。所有室内饰面均不绘制乐高凸点，配色延续大地图高饱和乐高 ABS 风格。
+3. **无凸点与高饱和积木风格 ABS 色系**。所有室内饰面均不绘制积木风格凸点，配色延续大地图高饱和 ABS 积木风格。
 
 ## 1. 目录登记（`src/game/house-catalog.ts`）
 

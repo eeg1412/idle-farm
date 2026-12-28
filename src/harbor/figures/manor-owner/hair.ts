@@ -1,7 +1,7 @@
 import type { Kit } from '../../bricks'
 import { disc, sides } from '../parts'
 
-// Manager-grade sculpted LEGO hair base.
+// Manager-grade sculpted brick-style hair base.
 // Note: citizens.ts bake() converts figure cylinders via variant(geo, 2) into 10-sided
 // straight frustums (cos(18 deg) = 0.9511). The skin head cylinder rises to y = 2.846
 // at full vertex radius r = 0.546.
@@ -29,7 +29,7 @@ function crownBase(head: Kit, main: number, shade: number, underClosedHat: boole
   head.cyl(0, 2.54, -0.06, 0.590, 0.32, main, 0.590)
 }
 
-// Chunky, proud LEGO parted crown arches + upper side-crown drape waves modeled after
+// Chunky, proud brick-style parted crown arches + upper side-crown drape waves modeled after
 // research-male.ts craftsmanship. Uses thick solid slabs (h = 0.16..0.18) seated clearly
 // proud of the inner dome rather than thin grazing wafers, eliminating Z-fighting triangle
 // shards and bare smooth helmet-shoulder specular rings while lifting visual crown height
@@ -62,7 +62,7 @@ function partedCrownArches(
 }
 
 // Sculpted rear hair locks hugging the rounded occiput for short/medium hairstyles so
-// the back 3/4 view has authentic LEGO hair dimension rather than a plain smooth drum.
+// the back 3/4 view has authentic brick-style hair dimension rather than a plain smooth drum.
 function roundedBackLocks(head: Kit, main: number, light: number, shade: number, short = true) {
   const h = short ? 0.42 : 0.48
   const y = short ? 2.15 : 2.10
@@ -345,7 +345,7 @@ function hairF5RavenShort(head: Kit, underClosedHat: boolean) {
   }
 }
 
-// 6. Flaxen curly hair with fluffy multi-tuft LEGO curl crown & soft conical bangs
+// 6. Flaxen curly hair with fluffy multi-tuft brick-style curl crown & soft conical bangs
 function hairM1FlaxCurly(head: Kit, underClosedHat: boolean) {
   const main = 0xdfb982
   const light = 0xf4daa8
@@ -495,7 +495,7 @@ function hairM4BlondePart(head: Kit, underClosedHat: boolean) {
   }
 }
 
-// 10. Mahogany spiky hair with sculpted crown base & bold radial conical LEGO spikes
+// 10. Mahogany spiky hair with sculpted crown base & bold radial conical brick-style spikes
 function hairM5MahoganySpiky(head: Kit, underClosedHat: boolean) {
   const main = 0x722e25
   const light = 0x984236
@@ -505,7 +505,7 @@ function hairM5MahoganySpiky(head: Kit, underClosedHat: boolean) {
 
   if (!underClosedHat) {
     partedCrownArches(head, main, light, shade, 0, false, 0.64)
-    // Energetic chunky radial LEGO spikes bursting cleanly above the dome (y up to 3.32)
+    // Energetic chunky radial brick-style spikes bursting cleanly above the dome (y up to 3.32)
     head.cyl(-0.25, 2.98, 0.22, 0.145, 0.34, main, 0.028, 0.48, 0.24)
     head.cyl(0.02, 3.04, -0.02, 0.155, 0.36, light, 0.028, -0.16, -0.10)
     head.cyl(0.26, 2.98, 0.20, 0.145, 0.34, light, 0.028, -0.48, 0.20)

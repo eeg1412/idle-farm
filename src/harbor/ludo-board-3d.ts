@@ -1670,7 +1670,7 @@ export class LudoBoard3DScene {
       this.scene.add(mesh);
     }
 
-    // 5. Build 16 pre-allocated Lego-style 3D airplanes
+    // 5. Build 16 pre-allocated brick-style 3D airplanes
     this.buildAllAirplanes();
 
     // 6. Build 3D rounded ivory dice + slim center resting ring aura
@@ -2828,7 +2828,7 @@ export class LudoBoard3DScene {
   }
 
   private buildAllAirplanes(): void {
-    // Shared Lego-brick miniature airplane geometries (local forward = +Z), one per body material.
+    // Shared brick-style miniature airplane geometries (local forward = +Z), one per body material.
     // The fuselage sits cleanly above the board standing pads.
     const baseH = 0.14;
     const wingTipGeo = new T.BoxGeometry(0.06, 0.056, 0.11);

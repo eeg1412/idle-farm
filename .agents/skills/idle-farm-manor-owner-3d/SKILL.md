@@ -1,9 +1,9 @@
 ---
 name: idle-farm-manor-owner-3d
-description: 根据《放置庄园》庄园主（Manor Owner）的 2D 模块化拼装配件（体型、肤色、眼睛与表情、发型、服装、鞋子、头饰），同步制作并验收对应的 3D 乐高积木风格模块化人仔模型（src/harbor/figures/manor-owner/）。用于为庄园主新增或修改任意 2D 配件后同步补齐 3D 积木造型、调整 3D 发帽避让防穿模、或执行多角度离屏抽帧审图。
+description: 根据《放置庄园》庄园主（Manor Owner）的 2D 模块化拼装配件（体型、肤色、眼睛与表情、发型、服装、鞋子、头饰），同步制作并验收对应的 3D 积木风格模块化人仔模型（src/harbor/figures/manor-owner/）。用于为庄园主新增或修改任意 2D 配件后同步补齐 3D 积木造型、调整 3D 发帽避让防穿模、或执行多角度离屏抽帧审图。
 ---
 
-# 庄园主 2D→3D 乐高人仔模块化建模规范
+# 庄园主 2D→3D 积木风格人仔模块化建模规范
 
 路径均以仓库根目录为准。执行本技能前，先读 [AGENTS.md](../../../AGENTS.md)、[parts.ts](../../../src/harbor/figures/parts.ts)、[citizens.ts](../../../src/harbor/citizens.ts) 与 [compositing_spec.md](../idle-farm-manor-owner-parts/references/compositing_spec.md)。
 
@@ -13,10 +13,10 @@ description: 根据《放置庄园》庄园主（Manor Owner）的 2D 模块化�
 
 1. **共用 [parts.ts](../../../src/harbor/figures/parts.ts) `mould()` 与 `printFace()`**：
    - `buildManorOwnerParts()` 直接调用 `mould(build, female, brow, faceOptions)`，不再自建独立 `Head` 类或手拼 `Moulding[]`。
-   - `printFace(k, female, brow, options?)` 在不传 `options` 时保持全部管理员的原始极简印刷零变更；传入 `FaceOptions` 时基于同一套乐高圆豆眼坐标（`x = ±0.191, y = 2.414, z = 0.517, r = 0.068`）叠加下半圆瞳色微光（`r = 0.040`）、奶油高光（`0xfff6d9`）与 4 种极简表情（`smile` / `happy` / `unhappy` / `angry`）。
+   - `printFace(k, female, brow, options?)` 在不传 `options` 时保持全部管理员的原始极简印刷零变更；传入 `FaceOptions` 时基于同一套积木风格圆豆眼坐标（`x = ±0.191, y = 2.414, z = 0.517, r = 0.068`）叠加下半圆瞳色微光（`r = 0.040`）、奶油高光（`0xfff6d9`）与 4 种极简表情（`smile` / `happy` / `unhappy` / `angry`）。
    - **禁止绘制方形白眼白、粗方块睫毛或方块露白牙大嘴**。
 2. **共用 [citizens.ts](../../../src/harbor/citizens.ts) `createSkinnedFigure()`**：
-   - `citizen()` 与 `createManorOwnerPreview()` 共用 `createSkinnedFigure(name, parts, phase)`，共享 `bake(parts, true)`、`brickPlastic(true)` 乐高 ABS 材质、6 骨骼层级（`hips → body / legL / legR`、`body → head / left / right`）以及同一套待机呼吸与轻缓张望姿态 `pose(t, 0, 0)`。
+   - `citizen()` 与 `createManorOwnerPreview()` 共用 `createSkinnedFigure(name, parts, phase)`，共享 `bake(parts, true)`、`brickPlastic(true)` 积木风格 ABS 材质、6 骨骼层级（`hips → body / legL / legR`、`body → head / left / right`）以及同一套待机呼吸与轻缓张望姿态 `pose(t, 0, 0)`。
 3. **严格对齐管理员比例与关键坐标基准（局部空间）**：
    - 脚底：`y = 0`；鞋底与靴面：`y = 0 .. 0.30`（`bootCenter = 0.064`, `bootDepth = 0.723`）
    - 双腿：统一 `leg(s).box(s * 0.25, 0.23, 0, 0.465, 0.69, 0.57, ...)`，髋关节高 `hipHeight = 0.892`
@@ -36,7 +36,7 @@ description: 根据《放置庄园》庄园主（Manor Owner）的 2D 模块化�
 | --- | --- | --- |
 | `palette.ts` | 5 档肤色（`porcelain`/`peach`/`wheat`/`caramel`/`cocoa`）及闭顶帽/长靴登记 | 与大地图管理员暖阳光照一致，兼顾高光层次与深肤色饱和度 |
 | `face.ts` | 10 款眼型 ID → `parts.ts` `mould()` 所需 `{ female, brow, faceOptions }` 映射 | 不自绘独立面部几何，统一由 `parts.ts` `printFace()` 绘制圆豆眼与 4 表情 |
-| `hair.ts` | 10 款 3D 发型构建器，接收 `underClosedHat: boolean` | 均配主/亮/暗三色与斜切刘海/圆锥发束（`head.cyl`）；注意 `citizens.ts` `bake()` 会通过 `variant(geo, 2)` 把圆柱转成 10 边直圆台，圆柱头在 `y = 2.846` 仍保持完整顶点半径 `r = 0.546`。**非帽态（`underClosedHat === false`）使用同主色三段圆润内发帽（`y = 2.61..3.13`，`y = 2.846` 处内切半径 `>= 0.575 >> 0.546` 杜绝 360° 露皮环）+ 圆弧圆柱后脑与后发束（禁止平直大后脑方砖），顶面叠放厚实立体乐高发瓣/编发环/波浪/卷发/呆毛/放射尖刺（总高 `y ≈ 3.18..3.32`，禁止贴面薄片导致碎三角 Z-fighting）**；`underClosedHat === true` 时严格压低发冠至 `y = 2.62..2.705, r <= 0.560`、后脑 `z >= -0.575` 并收短刘海与隐藏蓬松顶发，长发后片置于 `z <= -0.40` 避免穿入背部与手臂 |
+| `hair.ts` | 10 款 3D 发型构建器，接收 `underClosedHat: boolean` | 均配主/亮/暗三色与斜切刘海/圆锥发束（`head.cyl`）；注意 `citizens.ts` `bake()` 会通过 `variant(geo, 2)` 把圆柱转成 10 边直圆台，圆柱头在 `y = 2.846` 仍保持完整顶点半径 `r = 0.546`。**非帽态（`underClosedHat === false`）使用同主色三段圆润内发帽（`y = 2.61..3.13`，`y = 2.846` 处内切半径 `>= 0.575 >> 0.546` 杜绝 360° 露皮环）+ 圆弧圆柱后脑与后发束（禁止平直大后脑方砖），顶面叠放厚实立体积木风格发瓣/编发环/波浪/卷发/呆毛/放射尖刺（总高 `y ≈ 3.18..3.32`，禁止贴面薄片导致碎三角 Z-fighting）**；`underClosedHat === true` 时严格压低发冠至 `y = 2.62..2.705, r <= 0.560`、后脑 `z >= -0.575` 并收短刘海与隐藏蓬松顶发，长发后片置于 `z <= -0.40` 避免穿入背部与手臂 |
 | `headwear.ts` | 9 款 3D 头饰构建器（闭顶帽 + 发饰/护目镜） | 闭顶帽采用多层渐收圆台帽冠与优雅倾角（如草帽 `tilt = 0.11, lift = -0.05` + 6 瓣雏菊 `disc`），且在 `y = 2.846` 处内切半径留足余量完整包覆 10 边头顶与压低发冠；非帽头饰（花环、发箍、发夹、护目镜）紧贴饱满发顶轮廓（花环 `r = 0.645, y ≈ 2.85`、发箍 `rX = 0.665, rY = 0.605`、樱桃发夹 `x = -0.53`、护目镜绑带 `r = 0.662..0.642, y = 2.73`） |
 | `outfit.ts` | 10 款 3D 服装（标准躯干、双袖、高腰裙摆与裤腿） | 躯干 `1.0 × 1.026 × 0.66`，双腿 `0.465 × 0.57`，裙装裙摆 `y = 0.68..0.92`，金属扣/胸针优先用 `disc()`，返回 `LegCoverage` 供 `shoes.ts` 协调袜筒 |
 | `shoes.ts` | 10 款 3D 鞋子/靴子/袜子 | 遵循 `bootCenter`/`bootDepth` 并对齐 `0.465 × 0.57` 腿柱；`shoes_m2_riding_boots` 靴筒 `0.491 × 0.615`（`x = ±0.252`）完全包覆裤脚无 Z-fighting |

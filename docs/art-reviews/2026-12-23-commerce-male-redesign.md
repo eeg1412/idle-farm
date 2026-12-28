@@ -2,7 +2,7 @@
 
 ## 交付范围与导出结论
 
-本批交付覆盖商业女管理员蜜可（`commerce/female`）与新版商业男管理员克洛（`commerce/male`）共 8 张 `2:3`（`832×1248`）全身原生透明像素立绘的胸像裁切发布导出（`public/art/managers/portraits/commerce/{female,male}-{smile,happy,sad,angry}.webp`）、立绘锚点更新（`src/content/manager-portraits.json`）及既有三维乐高人仔造型同步记录（`src/harbor/figures/commerce-male.ts`）。
+本批交付覆盖商业女管理员蜜可（`commerce/female`）与新版商业男管理员克洛（`commerce/male`）共 8 张 `2:3`（`832×1248`）全身原生透明像素立绘的胸像裁切发布导出（`public/art/managers/portraits/commerce/{female,male}-{smile,happy,sad,angry}.webp`）、立绘锚点更新（`src/content/manager-portraits.json`）及既有三维积木风格人仔造型同步记录（`src/harbor/figures/commerce-male.ts`）。
 
 - **零抠图与原生透明通道核验**：8 张源图均为 `832×1248` 原生 RGBA（4 通道、左上角 `tlA = 0`）PNG。导出全程使用纯 Node.js + `sharp` 直接基于原生 alpha 通道统计各性别 4 表情在胸像高度内的最小外接并集（`alpha >= 8`，与 `scripts/export-manager-art.py` 的可见墨迹判定阈值一致），裁切后使用 `kernel: 'lanczos3'` 等比缩放到高 `283px`、顶部补 `6px` 透明边形成 `width×289`，输出 `webp({ quality: 92, alphaQuality: 100, effort: 6 })`，未执行任何白底去背、flood-fill 或色键抠图处理。
 - **胸像裁切比例与锚点参数**：

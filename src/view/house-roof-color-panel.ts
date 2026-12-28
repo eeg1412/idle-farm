@@ -122,7 +122,7 @@ export function drawHouseRoofColorSwatches({
     hit.label = colorLabel(swatch.id);
     hit.eventMode = 'none';
 
-    // Three-step LEGO tile swatch: rounded main base, soft top highlight band, dark bottom bevel & rim.
+    // Three-step brick-style tile swatch: rounded main base, soft top highlight band, dark bottom bevel & rim.
     hit.roundRect(sx, sy, sw, sh, 8).fill(swatch.main);
     const highlightH = Math.max(8, Math.round(sh * 0.36));
     hit.roundRect(sx + 2, sy + 2, sw - 4, highlightH, 6).fill({ color: swatch.light, alpha: 0.78 });

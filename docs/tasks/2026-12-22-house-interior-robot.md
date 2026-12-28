@@ -56,7 +56,7 @@
 
 ### 2.5 `src/harbor/interior/robot-motion.ts`
 - Registry 驱动的 6 骨骼姿态引擎：`MOTION_REGISTRY: Record<RobotActionId, MotionFn>` + `TOOL_BUILDERS: Record<Exclude<ToolId, 'none'>, () => Kit>`。
-- 8 种原型均为站姿上身＋双臂复合运动，不触发坐姿腿部穿裙问题；5 件乐高手持道具（`broom`、`cloth`、`duster`、`wateringCan`、`shears`）挂载于右手骨骼并按需懒构建缓存，均设为 `raycast = noPick`；3 种轻量体素微粒（`dust`、`water`、`leaf`）使用固定小池（每套 `<= 6` 枚小方块 `Mesh`）零 GC 复用。
+- 8 种原型均为站姿上身＋双臂复合运动，不触发坐姿腿部穿裙问题；5 件积木风格手持道具（`broom`、`cloth`、`duster`、`wateringCan`、`shears`）挂载于右手骨骼并按需懒构建缓存，均设为 `raycast = noPick`；3 种轻量体素微粒（`dust`、`water`、`leaf`）使用固定小池（每套 `<= 6` 枚小方块 `Mesh`）零 GC 复用。
 
 ### 2.6 `src/harbor/interior/robot-actor.ts`
 - `createHouseRobot(opts)`:

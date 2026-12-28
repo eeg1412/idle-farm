@@ -51,7 +51,7 @@ function validateBodyType(bodyType: string): ManorOwnerBodyType {
   return bodyType
 }
 
-// Build articulated LEGO mouldings using the exact same parts.ts mould()/printFace()
+// Build articulated brick-style mouldings using the exact same parts.ts mould()/printFace()
 // pipeline shared with all harbor managers.
 export function buildManorOwnerParts(
   appearance: ManorOwner3DAppearance,

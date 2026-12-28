@@ -9,7 +9,7 @@ export interface SkinPalette {
   tongue: number
 }
 
-// 5 skin tones synced to src/content/manor-owner.json, tuned to match manager LEGO ABS lighting.
+// 5 skin tones synced to src/content/manor-owner.json, tuned to match manager brick-style ABS lighting.
 export const SKIN_PALETTES: Record<string, SkinPalette> = {
   porcelain: { skin: 0xffdbc2, neck: 0xf4c8aa, blush: 0xe37b5c, lip: 0xc25457, tongue: 0xec8e89 },
   peach:     { skin: 0xf6c099, neck: 0xe7aa81, blush: 0xdc7356, lip: 0xb64b4f, tongue: 0xe2807a },

@@ -270,7 +270,7 @@ function studio(T, villaLuxury, skylight, lightLines, waterUniforms, visitorMode
     const root = new T.Group()
     root.name = 'grass-baseplate-7x7'
 
-    // Paint a crisp 7x7 Lego grass plate texture with subtle outer 1-stud margin and grid lines.
+    // Paint a crisp 7x7 brick-style grass plate texture with subtle outer 1-stud margin and grid lines.
     const texSize = 1024
     const canvas = document.createElement('canvas')
     canvas.width = texSize
@@ -348,7 +348,7 @@ function studio(T, villaLuxury, skylight, lightLines, waterUniforms, visitorMode
     slab.castShadow = true
     root.add(slab)
 
-    // Add low-profile 3D Lego studs on exposed grass cells not covered by ground-level villa bricks.
+    // Add low-profile 3D brick-style studs on exposed grass cells not covered by ground-level villa bricks.
     const occupied = collectGroundOccupied(buildingRoot)
     const studCells = []
     for (let ix = -3; ix <= 3; ix++) {

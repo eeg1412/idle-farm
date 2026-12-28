@@ -3,7 +3,7 @@ import type { FurnitureBuilder } from './furniture-part3'
 
 const { PI, cos, sin, atan2, hypot } = Math
 
-// Palette — high-saturation harbor LEGO ABS tones harmonized with interior furniture
+// Palette — high-saturation harbor brick-style ABS tones harmonized with interior furniture
 const oak = 0xe89f50
 const oakLight = 0xf2b563
 const oakDark = 0xc47832
@@ -88,7 +88,7 @@ const heaterAmber = 0xff9a44
 const rgbViolet = 0x9b5cff
 
 // =============================================================================
-// Geometry Helpers (no LEGO studs!)
+// Geometry Helpers (no brick-style studs!)
 // =============================================================================
 
 function cylZ(k: Kit, x: number, cy: number, z: number, r: number, len: number, c: number, top = r) {
@@ -142,8 +142,8 @@ function sphere(k: Kit, x: number, cy: number, z: number, r: number, c: number) 
   }
 }
 
-// Chunky 3-tier LEGO stepped orb centered at (x, cy, z) with radius r (replaces realistic 6-band sphere).
-function legoOrb(k: Kit, x: number, cy: number, z: number, r: number, c: number) {
+// Chunky 3-tier brick-style stepped orb centered at (x, cy, z) with radius r (replaces realistic 6-band sphere).
+function brickOrb(k: Kit, x: number, cy: number, z: number, r: number, c: number) {
   k.cyl(x, cy - r, z, r * 0.58, r * 0.56, c, r * 0.96)
   k.cyl(x, cy - r * 0.46, z, r, r * 0.92, c, r)
   k.cyl(x, cy + r * 0.44, z, r * 0.96, r * 0.56, c, r * 0.58)
@@ -225,7 +225,7 @@ function klCopperGooseneck(k: Kit, lamp: Kit) {
     cylZ(k, sx, 2.38, -0.68, 0.055, 0.06, brass)
   }
 
-  // Sturdy LEGO-scale copper gooseneck arm (0.13 thick)
+  // Sturdy brick-style scale copper gooseneck arm (0.13 thick)
   polyline(
     k,
     [
@@ -248,7 +248,7 @@ function klCopperGooseneck(k: Kit, lamp: Kit) {
 
   // Plump glowing inner reflector & exposed chunky warm Edison bulb beneath shade
   lamp.cyl(0, 1.94, -0.14, 0.44, 0.08, warmGlow, 0.36)
-  legoOrb(lamp, 0, 1.84, -0.14, 0.17, warmBulb)
+  brickOrb(lamp, 0, 1.84, -0.14, 0.17, warmBulb)
 }
 
 // 3. klDiningFloorArc (1×1, solid): 餐边黑色金属粗弯弧落地灯+厚大理石圆底座+垂挂暖白锥形灯罩
@@ -285,7 +285,7 @@ function klDiningFloorArc(k: Kit, lamp: Kit) {
   k.cyl(sx, 2.34, sz, 0.22, 0.10, ebony, 0.16)
   lamp.cyl(sx, 1.88, sz, 0.46, 0.48, warmShade, 0.22)
   k.cyl(sx, 1.82, sz, 0.48, 0.07, ebony, 0.46)
-  legoOrb(lamp, sx, 1.84, sz, 0.15, warmBulb)
+  brickOrb(lamp, sx, 1.84, sz, 0.15, warmBulb)
 }
 
 // 4. klMasonJarLamp (1×1, solid): 暖橡木厚实小边几+田园麻绳提手梅森玻璃罐灯（内含暖黄发光灯丝核心）
@@ -407,8 +407,8 @@ function blMoonNightLamp(k: Kit, lamp: Kit) {
     seg(k, 0, 1.20, 0, cos(a) * 0.32, 1.38, sin(a) * 0.32, 0.10, oak, 0.10, 0.04)
   }
 
-  // Large warm milk-white chunky LEGO glowing moon orb (top y = 2.10)
-  legoOrb(lamp, 0, 1.66, 0, 0.44, moonWhite)
+  // Large warm milk-white chunky brick-style glowing moon orb (top y = 2.10)
+  brickOrb(lamp, 0, 1.66, 0, 0.44, moonWhite)
   // Chunky lunar crater dimples in warm cream
   cylZ(lamp, -0.14, 1.76, 0.40, 0.10, 0.06, warmShade)
   cylZ(lamp, 0.18, 1.58, 0.40, 0.08, 0.06, warmShade)
@@ -443,7 +443,7 @@ function blBrassWallSconce(k: Kit, lamp: Kit) {
       ivory,
     )
   }
-  legoOrb(lamp, 0, 2.62, -0.40, 0.13, warmBulb)
+  brickOrb(lamp, 0, 2.62, -0.40, 0.13, warmBulb)
 }
 
 // 9. blPaperLanternTall (1×1, solid): 日式厚木框立式宣纸灯笼（竹骨横格+通体柔和发光米白纸灯身）
@@ -555,7 +555,7 @@ function llArchMarbleFloor(k: Kit, lamp: Kit) {
   k.cyl(sx, 2.26, sz, 0.38, 0.22, chrome, 0.18)
   k.cyl(sx, 2.16, sz, 0.40, 0.11, silver, 0.38)
   lamp.cyl(sx, 2.08, sz, 0.34, 0.12, warmGlow, 0.36)
-  legoOrb(lamp, sx, 2.04, sz, 0.14, warmBulb)
+  brickOrb(lamp, sx, 2.04, sz, 0.14, warmBulb)
 }
 
 // 12. llTripodLinenFloor (1×1, solid): 北欧三脚原木粗斜撑支架+宽口浅米色亚麻鼓形大灯罩落地灯
@@ -655,7 +655,7 @@ function llTorchereGold(k: Kit, lamp: Kit) {
   k.box(0, 0.30, 0, 0.50, 0.10, 0.50, gold)
   k.cyl(0, 0.40, 0, 0.22, 0.14, brass, 0.16)
 
-  // Stout gilded LEGO column shaft with stepped ornamental collars (y = 0.54..2.30)
+  // Stout gilded brick-style column shaft with stepped ornamental collars (y = 0.54..2.30)
   k.cyl(0, 0.54, 0, 0.125, 0.70, gold, 0.115)
   k.cyl(0, 1.22, 0, 0.18, 0.14, brassDark, 0.18)
   k.cyl(0, 1.36, 0, 0.15, 0.08, brass, 0.13)
@@ -712,8 +712,8 @@ function btlGlobeWallSconce(k: Kit, lamp: Kit) {
   k.cyl(0, 2.02, -0.42, 0.08, 0.34, charcoal)
   k.cyl(0, 2.16, -0.42, 0.17, 0.12, chrome, 0.20)
 
-  // Plump frosted milk-white glowing LEGO glass globe
-  legoOrb(lamp, 0, 2.52, -0.42, 0.29, warmMilk)
+  // Plump frosted milk-white glowing brick-style glass globe
+  brickOrb(lamp, 0, 2.52, -0.42, 0.29, warmMilk)
 }
 
 // 18. btlTwinBrassSconce (1×1, wall): 复古拉丝黄铜粗横杆+左右对称双头乳白玻璃钟形浴灯
@@ -734,7 +734,7 @@ function btlTwinBrassSconce(k: Kit, lamp: Kit) {
     k.cyl(sx, 2.22, -0.54, 0.13, 0.22, brass, 0.09)
     k.cyl(sx, 2.20, -0.54, 0.17, 0.07, gold)
     lamp.cyl(sx, 1.88, -0.54, 0.29, 0.34, warmMilk, 0.15)
-    legoOrb(lamp, sx, 1.88, -0.54, 0.12, warmBulb)
+    brickOrb(lamp, sx, 1.88, -0.54, 0.12, warmBulb)
   }
 }
 
@@ -936,7 +936,7 @@ function slArchitectSwing(k: Kit, lamp: Kit) {
   k.cyl(0, 2.40, -0.04, 0.15, 0.18, charcoal, 0.12)
   k.cyl(0, 2.12, -0.04, 0.36, 0.30, ebony, 0.16)
   lamp.cyl(0, 2.04, -0.04, 0.31, 0.11, taskWhite, 0.26)
-  legoOrb(lamp, 0, 2.04, -0.04, 0.13, warmBulb)
+  brickOrb(lamp, 0, 2.04, -0.04, 0.13, warmBulb)
 }
 
 // 28. slReadingColumn (1×1, solid): 现代深灰双光源阅读落地灯（顶部向上大盘灯+中部侧伸可调小阅读灯）
@@ -1162,12 +1162,12 @@ function hlLavaAmbientLamp(k: Kit, lamp: Kit) {
   k.cyl(0, 1.10, 0, 0.30, 0.18, chrome, 0.18)
   k.cyl(0, 1.28, 0, 0.18, 0.14, silver, 0.26)
 
-  // Plump tapered glowing lava glass column with chunky warm-orange & magenta LEGO lava blobs
+  // Plump tapered glowing lava glass column with chunky warm-orange & magenta brick-style lava blobs
   lamp.cyl(0, 1.42, 0, 0.25, 0.28, lavaPink, 0.22)
   lamp.cyl(0, 1.70, 0, 0.22, 0.28, lavaOrange, 0.17)
-  legoOrb(lamp, -0.06, 1.54, 0.08, 0.15, lavaOrange)
-  legoOrb(lamp, 0.07, 1.76, 0.06, 0.13, lavaPink)
-  legoOrb(lamp, -0.02, 1.90, 0.05, 0.10, lavaOrange)
+  brickOrb(lamp, -0.06, 1.54, 0.08, 0.15, lavaOrange)
+  brickOrb(lamp, 0.07, 1.76, 0.06, 0.13, lavaPink)
+  brickOrb(lamp, -0.02, 1.90, 0.05, 0.10, lavaOrange)
 
   // Chunky tapered chrome rocket top cap (y = 1.98..2.24)
   k.cyl(0, 1.98, 0, 0.18, 0.18, chrome, 0.10)
@@ -1249,12 +1249,12 @@ function klTrackSpotCeiling(k: Kit, lamp: Kit) {
     const by = cy + ay * 0.13
     const bz = az * 0.13
     k.cyl(bx, by - 0.04, bz, 0.215, 0.08, brass, 0.205, rz, rx)
-    // Plump glowing warm-white lens & chunky LEGO bulb core (bottom y ≈ 3.45)
+    // Plump glowing warm-white lens & chunky brick-style bulb core (bottom y ≈ 3.45)
     const lx = sx + ax * 0.16
     const ly = cy + ay * 0.16
     const lz = az * 0.16
     lamp.cyl(lx, ly - 0.04, lz, 0.18, 0.08, warmMilk, 0.17, rz, rx)
-    legoOrb(lamp, sx + ax * 0.17, cy + ay * 0.17, az * 0.17, 0.10, warmBulb)
+    brickOrb(lamp, sx + ax * 0.17, cy + ay * 0.17, az * 0.17, 0.10, warmBulb)
   }
 }
 
@@ -1293,9 +1293,9 @@ function blCloudFlushCeiling(k: Kit, lamp: Kit) {
   }
 }
 
-// 39. blStarryRingCeiling (2×2, ceiling): 卧室乐高块面双环星空吸顶灯（粗壮吸顶盘与吊柱+圆角积木拼搭亮金双环+饱满发光乳白环体）
+// 39. blStarryRingCeiling (2×2, ceiling): 卧室积木风格双环星空吸顶灯（粗壮吸顶盘与吊柱+圆角积木拼搭亮金双环+饱满发光乳白环体）
 function blStarryRingCeiling(k: Kit, lamp: Kit) {
-  // Chunky stepped LEGO gold ceiling canopy flush at y = 4.20
+  // Chunky stepped brick-style gold ceiling canopy flush at y = 4.20
   k.cyl(0, 4.08, 0, 0.56, 0.12, gold, 0.58)
   k.cyl(0, 3.96, 0, 0.44, 0.12, brass, 0.48)
   lamp.cyl(0, 3.84, 0, 0.28, 0.12, warmMilk, 0.30)
@@ -1335,7 +1335,7 @@ function blStarryRingCeiling(k: Kit, lamp: Kit) {
   k.cyl(innerCx, 3.64, innerCz, 0.075, 0.48, gold)
   sphere(lamp, innerCx, 3.54, innerCz, 0.14, warmBulb)
 
-  // Large outer ring built from 12 chunky rounded LEGO gold bricks + plump glowing inner ring
+  // Large outer ring built from 12 chunky rounded brick-style gold blocks + plump glowing inner ring
   const outerSegs = 12
   for (let i = 0; i < outerSegs; i++) {
     const a = (i * PI * 2) / outerSegs
@@ -1346,7 +1346,7 @@ function blStarryRingCeiling(k: Kit, lamp: Kit) {
     lamp.box(outerCx + cos(a) * 1.24, 3.68, outerCz + sin(a) * 1.24, 0.66, 0.20, 0.18, warmMilk, 0, 0, ry)
   }
 
-  // Eccentric inner ring built from 8 chunky rounded LEGO gold bricks + plump glowing inner ring
+  // Eccentric inner ring built from 8 chunky rounded brick-style gold blocks + plump glowing inner ring
   const innerSegs = 8
   for (let i = 0; i < innerSegs; i++) {
     const a = (i * PI * 2) / innerSegs + PI / 8
@@ -1376,7 +1376,7 @@ function llCrystalFlushCeiling(k: Kit, lamp: Kit) {
   lamp.cyl(0, 3.72, 0, 0.74, 0.18, crystalIce, 0.86)
   lamp.cyl(0, 3.58, 0, 0.38, 0.16, warmCrystal, 0.48)
 
-  // Tier 1 (outer): chunky gold ring + 16 alternating ice-blue / warm-white LEGO crystal prisms
+  // Tier 1 (outer): chunky gold ring + 16 alternating ice-blue / warm-white brick-style crystal prisms
   ring(k, 0, 4.00, 0, 1.32, 12, 0.10, 0.10, gold)
   for (let i = 0; i < 16; i++) {
     const a = (i * PI * 2) / 16
@@ -1400,7 +1400,7 @@ function llCrystalFlushCeiling(k: Kit, lamp: Kit) {
     lamp.box(cos(a) * 0.48, 3.74 - h, sin(a) * 0.48, 0.14, h, 0.14, i % 2 === 0 ? crystalIce : warmCrystal, 0, 0, a + PI / 4)
   }
   k.cyl(0, 3.60, 0, 0.14, 0.08, gold, 0.10)
-  legoOrb(lamp, 0, 3.56, 0, 0.11, crystalIce)
+  brickOrb(lamp, 0, 3.56, 0, 0.11, crystalIce)
 }
 
 // 41. llMolecularCeiling (2×2, ceiling): 客厅北欧轻奢魔豆分子吸顶灯（中心黑金厚圆盘+辐射 6 根粗壮黄铜支臂+末端 6 颗奶白积木发光球泡）
@@ -1411,11 +1411,11 @@ function llMolecularCeiling(k: Kit, lamp: Kit) {
 
   // Stout central brass drop pillar & chunky matte-black molecular hub
   k.cyl(0, 3.74, 0, 0.11, 0.24, brass)
-  legoOrb(k, 0, 3.74, 0, 0.22, ebony)
+  brickOrb(k, 0, 3.74, 0, 0.22, ebony)
   k.cyl(0, 3.90, 0, 0.14, 0.06, gold)
   k.cyl(0, 3.52, 0, 0.13, 0.06, gold)
 
-  // 6 radiating sturdy brushed-brass arms (0.11 thick) with plump milk-white LEGO glass globe bulbs
+  // 6 radiating sturdy brushed-brass arms (0.11 thick) with plump milk-white brick-style glass globe bulbs
   for (let i = 0; i < 6; i++) {
     const a = (i * PI) / 3 + PI / 6
     const even = i % 2 === 0
@@ -1431,11 +1431,11 @@ function llMolecularCeiling(k: Kit, lamp: Kit) {
     const my = 3.74 + (tipY - 3.74) * 0.52
     k.cyl(mx, my - 0.08, mz, 0.11, 0.16, ebony)
 
-    // Chunky gold bulb socket cup & plump glowing milk-glass LEGO orb (bottom y = 3.46)
+    // Chunky gold bulb socket cup & plump glowing milk-glass brick-style orb (bottom y = 3.46)
     const sx = cos(a) * (len - 0.22)
     const sz = sin(a) * (len - 0.22)
     k.cyl(sx, tipY - 0.09, sz, 0.13, 0.18, gold)
-    legoOrb(lamp, gx, tipY, gz, 0.28, warmMilk)
+    brickOrb(lamp, gx, tipY, gz, 0.28, warmMilk)
   }
 }
 
@@ -1503,7 +1503,7 @@ function tlMiniDomeCeiling(k: Kit, lamp: Kit) {
   k.cyl(0, 4.04, 0, 0.68, 0.16, white, 0.66)
   k.cyl(0, 3.96, 0, 0.70, 0.09, silver, 0.70)
 
-  // Plump stepped LEGO hemispherical glowing dome extending downward (y = 3.58..3.98)
+  // Plump stepped brick-style hemispherical glowing dome extending downward (y = 3.58..3.98)
   lamp.cyl(0, 3.84, 0, 0.62, 0.14, warmMilk, 0.66)
   lamp.cyl(0, 3.70, 0, 0.50, 0.16, warmGlow, 0.62)
   lamp.cyl(0, 3.58, 0, 0.28, 0.14, warmMilk, 0.50)
@@ -1619,7 +1619,7 @@ function hlHaloRgbCeiling(k: Kit, lamp: Kit) {
     lamp.box(cos(a) * 1.38, 3.60, sin(a) * 1.38, 0.16, 0.14, 0.16, rgbViolet, 0, 0, -a)
   }
 
-  // Outer matte-black armor ring & wide dual-tone cyan/magenta RGB glowing star-rings (12 chunky LEGO bricks each)
+  // Outer matte-black armor ring & wide dual-tone cyan/magenta RGB glowing star-rings (12 chunky brick-style blocks each)
   const segs = 12
   for (let i = 0; i < segs; i++) {
     const a = (i * PI * 2) / segs

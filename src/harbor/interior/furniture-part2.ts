@@ -1,7 +1,7 @@
 import type { Kit } from '../bricks'
 import type { FurnitureBuilder, FurniturePart } from './furniture-part3'
 
-// High-saturation LEGO ABS palette harmonized with harbor buildings, park-leisure & line-parts.
+// High-saturation brick-style ABS palette harmonized with harbor buildings, park-leisure & line-parts.
 const C = {
   // Whites, creams & stone
   white: 0xfffef4,
@@ -108,7 +108,7 @@ function cylZ(k: Kit, x: number, cy: number, z: number, r: number, len: number, 
   k.cyl(x, cy - len / 2, z, r, len, c, r, 0, Math.PI / 2)
 }
 
-// Chunky LEGO-style framed mirror panel with thick bevel border and crisp glossy glints.
+// Chunky brick-style framed mirror panel with thick bevel border and crisp glossy glints.
 // Centered in Z at `z`, occupying [z - depth / 2, z + depth / 2 + 0.05].
 function framedMirror(
   k: Kit,
@@ -135,7 +135,7 @@ function framedMirror(
 // LIVING ROOM — SOFAS (5)
 // ============================================================================
 
-// 1. lsCreamLoveseat (2×1): LEGO 积木风米白布艺双人沙发、粗短圆木脚、厚实双座垫、翡翠绿/珊瑚橙抱枕
+// 1. lsCreamLoveseat (2×1): 积木风格米白布艺双人沙发、粗短圆木脚、厚实双座垫、翡翠绿/珊瑚橙抱枕
 function lsCreamLoveseat(k: Kit) {
   // Chunky short oak cylindrical feet (r = 0.14, h = 0.28).
   for (const sx of [-1.52, 1.52]) {
@@ -173,7 +173,7 @@ function lsCreamLoveseat(k: Kit) {
   k.box(1.14, 1.16, -0.06, 0.12, 0.12, 0.12, C.white, 0.16, -0.22, -0.34)
 }
 
-// 2. lsCaramelLeather (3×1): LEGO 积木风焦糖真皮三人沙发、厚实方扶手、拉扣高靠背、粗金属底脚与撞色抱枕
+// 2. lsCaramelLeather (3×1): 积木风格焦糖真皮三人沙发、厚实方扶手、拉扣高靠背、粗金属底脚与撞色抱枕
 function lsCaramelLeather(k: Kit) {
   // Chunky dark-iron cylindrical feet (r = 0.11, h = 0.28) & solid iron rail base.
   for (const sx of [-2.54, 0, 2.54]) {
@@ -217,7 +217,7 @@ function lsCaramelLeather(k: Kit) {
   k.box(2.02, 1.02, -0.10, 0.54, 0.48, 0.22, C.royalBlue, 0.16, -0.20, -0.32)
 }
 
-// 3. lsSageSectional (3×2): LEGO 积木风鼠尾草绿 L 形转角贵妃沙发（长段靠 -Z，贵妃榻伸向右前 +Z）+ 搭毯与四颗厚抱枕
+// 3. lsSageSectional (3×2): 积木风格鼠尾草绿 L 形转角贵妃沙发（长段靠 -Z，贵妃榻伸向右前 +Z）+ 搭毯与四颗厚抱枕
 function lsSageSectional(k: Kit) {
   // Chunky oak cylindrical legs (r = 0.13, h = 0.26).
   for (const [lx, lz] of [
@@ -268,7 +268,7 @@ function lsSageSectional(k: Kit) {
   k.box(2.12, 1.00, -1.00, 0.52, 0.46, 0.22, C.cream, 0.18, -0.20, -0.44)
 }
 
-// 4. lsVelvetChaise (2×1): LEGO 积木风法式宝蓝丝绒贵妃躺椅、高卷背、粗黄铜脚滚边与圆柱抱枕
+// 4. lsVelvetChaise (2×1): 积木风格法式宝蓝丝绒贵妃躺椅、高卷背、粗黄铜脚滚边与圆柱抱枕
 function lsVelvetChaise(k: Kit) {
   // Four chunky turned brass legs (r = 0.11, foot r = 0.14).
   for (const sx of [-1.44, 1.44]) {
@@ -309,7 +309,7 @@ function lsVelvetChaise(k: Kit) {
   cylZ(k, -1.02, 1.24, -0.61, 0.12, 0.08, C.brassLight)
 }
 
-// 5. lsGreyArmchair (1×1): LEGO 积木风暖灰厚扶手单人沙发 + 软垫脚踏与明黄抱枕
+// 5. lsGreyArmchair (1×1): 积木风格暖灰厚扶手单人沙发 + 软垫脚踏与明黄抱枕
 function lsGreyArmchair(k: Kit, _lamp: Kit, part: FurniturePart) {
   // Armchair chunky oak feet (r = 0.11, h = 0.26).
   for (const sx of [-0.70, 0.70]) {
@@ -353,7 +353,7 @@ function lsGreyArmchair(k: Kit, _lamp: Kit, part: FurniturePart) {
 // LIVING ROOM — COFFEE TABLES & TV CONSOLES (5)
 // ============================================================================
 
-// 6. ltOakCoffee (2×1): LEGO 积木风原木茶几、粗壮桌腿与下层厚置物板、茶壶双杯与鲜亮书本
+// 6. ltOakCoffee (2×1): 积木风格原木茶几、粗壮桌腿与下层厚置物板、茶壶双杯与鲜亮书本
 function ltOakCoffee(k: Kit) {
   // Four chunky 0.18×0.18 oak legs.
   for (const sx of [-1.60, 1.60]) {
@@ -373,7 +373,7 @@ function ltOakCoffee(k: Kit) {
   k.box(-0.74, 0.90, 0.02, 1.28, 0.08, 0.92, C.walnut)
   for (const sz of [-0.42, 0.46]) k.box(-0.74, 0.96, sz, 1.32, 0.08, 0.08, C.walnutLight)
   for (const sx of [-1.36, -0.12]) k.box(sx, 0.96, 0.02, 0.08, 0.08, 0.96, C.walnutLight)
-  // Chunky LEGO ceramic teapot.
+  // Chunky brick-style ceramic teapot.
   k.cyl(-1.04, 0.98, 0.00, 0.23, 0.28, C.white, 0.18)
   k.cyl(-1.04, 1.24, 0.00, 0.14, 0.08, C.emerald, 0.10)
   k.cyl(-1.04, 1.32, 0.00, 0.06, 0.06, C.brass, 0.06)
@@ -391,7 +391,7 @@ function ltOakCoffee(k: Kit) {
   k.box(0.86, 1.13, 0.00, 0.80, 0.10, 0.60, C.terracotta, 0, 0, 0.14)
 }
 
-// 7. ltMarbleOval (2×1): LEGO 积木风白大理石胶囊茶几、粗香槟金框架、花束托盘与精装书
+// 7. ltMarbleOval (2×1): 积木风格白大理石胶囊茶几、粗香槟金框架、花束托盘与精装书
 function ltMarbleOval(k: Kit) {
   // Four chunky champagne-gold cylindrical legs (r = 0.10) & thick lower stretcher frame.
   for (const sx of [-1.20, 1.20]) {
@@ -442,7 +442,7 @@ function ltMarbleOval(k: Kit) {
   k.cyl(0.56, 1.20, 0.14, 0.10, 0.06, C.cream)
 }
 
-// 8. ltMinimalTv (2×1): LEGO 积木风北欧木白电视柜（台面 1.20）+ 厚框宽屏电视（总高 2.68）+ 条形音箱与机顶盒
+// 8. ltMinimalTv (2×1): 积木风格北欧木白电视柜（台面 1.20）+ 厚框宽屏电视（总高 2.68）+ 条形音箱与机顶盒
 function ltMinimalTv(k: Kit) {
   // Four chunky oak cylindrical legs (r = 0.11, h = 0.26).
   for (const sx of [-1.60, 1.60]) {
@@ -488,14 +488,14 @@ function ltMinimalTv(k: Kit) {
   k.box(-1.22, 1.25, 0.22, 0.06, 0.05, 0.06, C.terracotta, 0, 0, 0.20)
 }
 
-// 9. ltFireplaceTv (3×1, lamp): LEGO 积木风石砌壁炉电视柜（壁炉暖火 lamp.box、1.46 高台面、厚框大电视与两侧书架）
+// 9. ltFireplaceTv (3×1, lamp): 积木风格石砌壁炉电视柜（壁炉暖火 lamp.box、1.46 高台面、厚框大电视与两侧书架）
 function ltFireplaceTv(k: Kit, lamp: Kit) {
   // Chunky stone hearth pedestal & masonry firebox surround (back at z = -0.96).
   k.box(0, 0, -0.14, 3.56, 0.20, 1.62, C.stoneDark)
   k.box(0, 0.18, -0.14, 3.60, 0.10, 1.66, C.stone)
   k.box(0, 0.28, -0.84, 3.44, 1.02, 0.24, C.stone)
 
-  // Staggered LEGO stone masonry piers flanking the open firebox.
+  // Staggered brick-style stone masonry piers flanking the open firebox.
   const courseColors = [C.stone, C.ivory, C.creamDark, C.stone]
   for (let row = 0; row < 4; row++) {
     const cy = 0.28 + row * 0.255
@@ -576,7 +576,7 @@ function ltFireplaceTv(k: Kit, lamp: Kit) {
   }
 }
 
-// 10. ltVinylConsole (2×1): LEGO 积木风胡桃木黑胶影音柜（台面 1.28）+ 唱机、防尘盖、双音箱与彩色唱片格
+// 10. ltVinylConsole (2×1): 积木风格胡桃木黑胶影音柜（台面 1.28）+ 唱机、防尘盖、双音箱与彩色唱片格
 function ltVinylConsole(k: Kit, _lamp: Kit, part: FurniturePart) {
   // Four chunky mid-century splayed walnut legs (r = 0.11, h = 0.40).
   for (const sx of [-1.54, 1.54]) {
@@ -635,7 +635,7 @@ function ltVinylConsole(k: Kit, _lamp: Kit, part: FurniturePart) {
 // LIVING ROOM — RUGS & PLANTS (5)
 // ============================================================================
 
-// 11. ldGeoRug (2×2, floor): LEGO 积木风暖米青蓝几何拼花地毯（y=0..0.066，圆角块面拼花与粗流苏）
+// 11. ldGeoRug (2×2, floor): 积木风格暖米青蓝几何拼花地毯（y=0..0.066，圆角块面拼花与粗流苏）
 function ldGeoRug(k: Kit) {
   // Low rounded base mat starting flush at y = 0.
   k.box(0, 0, 0, 3.44, 0.044, 3.48, C.cream)
@@ -662,7 +662,7 @@ function ldGeoRug(k: Kit) {
   }
 }
 
-// 12. ldPersianRug (3×2, floor): LEGO 积木风酒红金蓝波斯长地毯（y=0..0.068，多层几何花砖与粗流苏）
+// 12. ldPersianRug (3×2, floor): 积木风格酒红金蓝波斯长地毯（y=0..0.068，多层几何花砖与粗流苏）
 function ldPersianRug(k: Kit) {
   // Rich burgundy rounded base body (y = 0..0.042).
   k.box(0, 0, 0, 5.42, 0.042, 3.56, C.burgundy)
@@ -704,7 +704,7 @@ function ldPersianRug(k: Kit) {
   }
 }
 
-// 13. ldRoundPlushRug (2×2, floor): LEGO 积木风暖杏奶白同心圆形绒毛地毯（y=0..0.068，外圈立体绒球）
+// 13. ldRoundPlushRug (2×2, floor): 积木风格暖杏奶白同心圆形绒毛地毯（y=0..0.068，外圈立体绒球）
 function ldRoundPlushRug(k: Kit) {
   k.cyl(0, 0, 0, 1.84, 0.044, C.apricotCream)
   k.cyl(0, 0.022, 0, 1.50, 0.032, C.cream)
@@ -718,7 +718,7 @@ function ldRoundPlushRug(k: Kit) {
   }
 }
 
-// 14. ldFiddleFig (1×1): LEGO 积木风白色条纹阶梯陶盆 + 粗壮树干 + 大块层叠琴叶榕树冠（总高 2.68）
+// 14. ldFiddleFig (1×1): 积木风格白色条纹阶梯陶盆 + 粗壮树干 + 大块层叠琴叶榕树冠（总高 2.68）
 function ldFiddleFig(k: Kit) {
   // Chunky stepped white ceramic saucer & fluted planter.
   k.cyl(0, 0, 0, 0.56, 0.12, C.ivory)
@@ -730,7 +730,7 @@ function ldFiddleFig(k: Kit) {
   k.cyl(0, 0.78, 0, 0.58, 0.14, C.white)
   k.cyl(0, 0.84, 0, 0.48, 0.12, C.soil)
 
-  // Thick LEGO tree trunk splitting into 3 sturdy branches.
+  // Thick brick-style tree trunk splitting into 3 sturdy branches.
   k.cyl(0, 0.90, 0, 0.13, 0.84, C.bark, 0.11)
   k.cyl(-0.14, 1.56, 0.08, 0.09, 0.60, C.bark, 0.08, 0.22, 0.10)
   k.cyl(0.16, 1.62, -0.08, 0.09, 0.62, C.bark, 0.08, -0.20, -0.12)
@@ -754,7 +754,7 @@ function ldFiddleFig(k: Kit) {
   }
 }
 
-// 15. ldMonsteraPot (1×1): LEGO 积木风红陶盆配粗木十字脚架 + 粗茎与层叠宽阔龟背竹大叶簇（总高 2.44）
+// 15. ldMonsteraPot (1×1): 积木风格红陶盆配粗木十字脚架 + 粗茎与层叠宽阔龟背竹大叶簇（总高 2.44）
 function ldMonsteraPot(k: Kit) {
   // Chunky mid-century oak X-stand.
   for (const sx of [-0.48, 0.48]) {
@@ -798,7 +798,7 @@ function ldMonsteraPot(k: Kit) {
 // BATHROOM — BATHTUBS & SHOWERS (5)
 // ============================================================================
 
-// 16. btFreeTub (2×1): LEGO 积木风现代洁白独立浴缸（厚缸壁 0.22、沿高 1.14）、清澈蓝水、小黄鸭与粗银立式龙头
+// 16. btFreeTub (2×1): 积木风格现代洁白独立浴缸（厚缸壁 0.22、沿高 1.14）、清澈蓝水、小黄鸭与粗银立式龙头
 function btFreeTub(k: Kit) {
   const cx = -0.24
   // Solid porcelain plinth & floor.
@@ -847,7 +847,7 @@ function btFreeTub(k: Kit) {
   k.cyl(1.66, 1.06, -0.52, 0.06, 0.34, C.chromeDark)
 }
 
-// 17. btClawfootTub (2×1): LEGO 积木风法式复古猫脚浴缸（四只粗壮金色狮爪脚）、高靠背卷边、粗黄铜电话花洒与蓝水
+// 17. btClawfootTub (2×1): 积木风格法式复古猫脚浴缸（四只粗壮金色狮爪脚）、高靠背卷边、粗黄铜电话花洒与蓝水
 function btClawfootTub(k: Kit) {
   // Four chunky golden lion-paw claw feet.
   for (const sx of [-1.20, 1.14]) {
@@ -900,7 +900,7 @@ function btClawfootTub(k: Kit) {
   k.cyl(1.58, 1.56, 0.26, 0.12, 0.12, C.brassLight, 0.08, 0, Math.PI / 2)
 }
 
-// 18. btGlassShower (2×2): LEGO 积木风干湿分离玻璃淋浴房（总高 3.18、厚黑框 0.16、粗顶喷花洒与洗浴置物台）
+// 18. btGlassShower (2×2): 积木风格干湿分离玻璃淋浴房（总高 3.18、厚黑框 0.16、粗顶喷花洒与洗浴置物台）
 function btGlassShower(k: Kit) {
   // Chunky light-grey non-slip shower tray base (Z_back = -1.85 >= -1.86).
   k.box(0, 0, 0, 3.66, 0.26, 3.66, C.trayGrey)
@@ -949,7 +949,7 @@ function btGlassShower(k: Kit) {
   k.cyl(-1.46, 1.48, -0.40, 0.11, 0.26, C.terracottaLight, 0.095)
 }
 
-// 19. btHinokiTub (2×2): LEGO 积木风日式桧木泡澡桶（沿高 1.24）、粗铜箍、柚子热气水面、木踏凳与木桶
+// 19. btHinokiTub (2×2): 积木风格日式桧木泡澡桶（沿高 1.24）、粗铜箍、柚子热气水面、木踏凳与木桶
 function btHinokiTub(k: Kit) {
   const cx = -0.22
   const cz = -0.34
@@ -1014,7 +1014,7 @@ function btHinokiTub(k: Kit) {
   k.water.cyl(1.54, 0.30, 0.56, 0.29, 0.10, C.waterOnsen)
 }
 
-// 20. btSpaJacuzzi (2×2): LEGO 积木风大理石嵌入式按摩浴缸（台高 1.10）、宽石阶、瀑布龙头、多气泡水与香薰蜡烛
+// 20. btSpaJacuzzi (2×2): 积木风格大理石嵌入式按摩浴缸（台高 1.10）、宽石阶、瀑布龙头、多气泡水与香薰蜡烛
 function btSpaJacuzzi(k: Kit) {
   // Recessed stone plinth & thick Carrera marble surround walls (Z_back = -1.85 >= -1.86, top y = 1.10).
   k.box(0, 0, -0.23, 3.60, 0.14, 3.16, C.stoneDark)
@@ -1068,7 +1068,7 @@ function btSpaJacuzzi(k: Kit) {
 // BATHROOM — VANITIES & SINKS (5)
 // ============================================================================
 
-// 21. bnPedestalSink (1×1): LEGO 积木风法式洁白立柱陶瓷洗手盆（台高 1.56、背面齐平 z>=-0.86）、粗鹅颈龙头与皂盒
+// 21. bnPedestalSink (1×1): 积木风格法式洁白立柱陶瓷洗手盆（台高 1.56、背面齐平 z>=-0.86）、粗鹅颈龙头与皂盒
 function bnPedestalSink(k: Kit) {
   // Stepped French porcelain plinth & chunky column pedestal.
   k.box(0, 0, -0.20, 0.84, 0.16, 0.76, C.porcelainShade)
@@ -1100,7 +1100,7 @@ function bnPedestalSink(k: Kit) {
   k.box(0.54, 1.62, -0.54, 0.24, 0.08, 0.16, C.emerald)
 }
 
-// 22. bnOakMirrorVanity (2×1, lamp): LEGO 积木风原木洗漱柜（台高 1.56）+ 台上盆 + 宽镜柜（顶 3.04）+ 顶暖光灯条（lamp.box）
+// 22. bnOakMirrorVanity (2×1, lamp): 积木风格原木洗漱柜（台高 1.56）+ 台上盆 + 宽镜柜（顶 3.04）+ 顶暖光灯条（lamp.box）
 function bnOakMirrorVanity(k: Kit, lamp: Kit) {
   // Chunky oak legs (r = 0.11) & lower slatted towel shelf.
   for (const sx of [-1.62, 1.62]) {
@@ -1149,7 +1149,7 @@ function bnOakMirrorVanity(k: Kit, lamp: Kit) {
   lamp.box(0, 2.96, -0.52, 3.10, 0.14, 0.18, C.lampWarm)
 }
 
-// 23. bnDoubleMarble (2×1, lamp): LEGO 积木风双人大理石洗漱台（台高 1.58）+ 双盆金龙头 + 宽金镜（顶 3.08）+ 双壁灯（lamp.box）
+// 23. bnDoubleMarble (2×1, lamp): 积木风格双人大理石洗漱台（台高 1.58）+ 双盆金龙头 + 宽金镜（顶 3.08）+ 双壁灯（lamp.box）
 function bnDoubleMarble(k: Kit, lamp: Kit) {
   // Chunky brass feet (r = 0.09) & solid lower gold rail plinth.
   for (const sx of [-1.72, 0, 1.72]) {
@@ -1199,7 +1199,7 @@ function bnDoubleMarble(k: Kit, lamp: Kit) {
   }
 }
 
-// 24. bnCeramicCabinet (1×1): LEGO 积木风紧凑蓝灰漆面洗漱柜（台高 1.56、背面 z>=-0.86）+ 白瓷盆与侧挂毛巾环
+// 24. bnCeramicCabinet (1×1): 积木风格紧凑蓝灰漆面洗漱柜（台高 1.56、背面 z>=-0.86）+ 白瓷盆与侧挂毛巾环
 function bnCeramicCabinet(k: Kit) {
   // Four chunky tapered feet (r = 0.09, h = 0.24).
   for (const sx of [-0.62, 0.62]) {
@@ -1232,7 +1232,7 @@ function bnCeramicCabinet(k: Kit) {
   k.box(0.88, 0.66, -0.14, 0.10, 0.08, 0.42, C.slateBlue)
 }
 
-// 25. bnBrassVintage (2×1, lamp): LEGO 积木风深绿护墙复古黄铜洗漱台（台高 1.58）+ 椭圆金镜（顶 3.12）+ 双灯笼（lamp.box）
+// 25. bnBrassVintage (2×1, lamp): 积木风格深绿护墙复古黄铜洗漱台（台高 1.58）+ 椭圆金镜（顶 3.12）+ 双灯笼（lamp.box）
 function bnBrassVintage(k: Kit, lamp: Kit) {
   // Deep forest-emerald wainscoted back wall panel (Z_back = -0.86).
   k.box(0, 0, -0.79, 3.74, 1.84, 0.14, C.emerald)
@@ -1298,7 +1298,7 @@ function bnBrassVintage(k: Kit, lamp: Kit) {
 // TOILET — TOILETS (5)
 // ============================================================================
 
-// 26. tfClassicWhite (1×1): LEGO 积木风白色经典分体水箱坐便器（座高 0.96、背面 z>=-0.86）+ 粗立式纸巾架
+// 26. tfClassicWhite (1×1): 积木风格白色经典分体水箱坐便器（座高 0.96、背面 z>=-0.86）+ 粗立式纸巾架
 function tfClassicWhite(k: Kit) {
   const tx = -0.14
   // Chunky porcelain pedestal & plump bowl.
@@ -1325,7 +1325,7 @@ function tfClassicWhite(k: Kit) {
   k.box(0.66, 0.84, 0.02, 0.24, 0.28, 0.06, C.ivory)
 }
 
-// 27. tfSmartBidet (1×1): LEGO 积木风一体无水箱智能马桶（座高 0.96、背面 z>=-0.86）+ 蓝光底灯与侧边控制面板
+// 27. tfSmartBidet (1×1): 积木风格一体无水箱智能马桶（座高 0.96、背面 z>=-0.86）+ 蓝光底灯与侧边控制面板
 function tfSmartBidet(k: Kit) {
   // Smooth skirted one-piece tankless body (Z_back = -0.84 >= -0.86).
   k.box(0, 0, -0.32, 0.96, 0.86, 1.04, C.white)
@@ -1347,7 +1347,7 @@ function tfSmartBidet(k: Kit) {
   k.box(0.64, 0.91, -0.06, 0.10, 0.06, 0.10, C.ledGreen)
 }
 
-// 28. tfVintageHighTank (1×1): LEGO 积木风英伦高位挂墙水箱马桶（座高 0.96、高位水箱顶 2.80、背面 z>=-0.86）+ 粗黄铜冲水管拉链
+// 28. tfVintageHighTank (1×1): 积木风格英伦高位挂墙水箱马桶（座高 0.96、高位水箱顶 2.80、背面 z>=-0.86）+ 粗黄铜冲水管拉链
 function tfVintageHighTank(k: Kit) {
   // Molded classic porcelain pedestal & bowl.
   k.cyl(0, 0, 0.10, 0.38, 0.16, C.porcelainShade)
@@ -1387,7 +1387,7 @@ function tfVintageHighTank(k: Kit) {
   k.cyl(0.68, 1.24, -0.50, 0.08, 0.24, C.white, 0.06)
 }
 
-// 29. tfWallHung (1×1): LEGO 积木风隐蔽假墙水箱 + 悬空壁挂坐便器（座高 0.96、背面 z>=-0.86）+ 双按银色冲水板
+// 29. tfWallHung (1×1): 积木风格隐蔽假墙水箱 + 悬空壁挂坐便器（座高 0.96、背面 z>=-0.86）+ 双按银色冲水板
 function tfWallHung(k: Kit) {
   // Half-height concealed-cistern false wall (Z_back = -0.86) + oak display ledge.
   k.box(0, 0, -0.58, 1.86, 2.02, 0.56, C.ivory)
@@ -1408,7 +1408,7 @@ function tfWallHung(k: Kit) {
   k.cyl(0, 0.84, 0.30, 0.42, 0.12, C.porcelain)
 }
 
-// 30. tfCreamRound (1×1): LEGO 积木风奶油杏色圆润胶囊坐便器（座高 0.96、圆拱水箱、背面 z>=-0.86）+ 金色圆冲水钮
+// 30. tfCreamRound (1×1): 积木风格奶油杏色圆润胶囊坐便器（座高 0.96、圆拱水箱、背面 z>=-0.86）+ 金色圆冲水钮
 function tfCreamRound(k: Kit) {
   // Plump rounded apricot-cream capsule pedestal & bowl.
   k.cyl(0, 0, 0.06, 0.40, 0.40, C.apricotShade, 0.46)
@@ -1435,7 +1435,7 @@ function tfCreamRound(k: Kit) {
 // TOILET — STORAGE CABINETS & ORGANIZERS (5)
 // ============================================================================
 
-// 31. tsSlimRack (1×1): LEGO 积木风窄缝多层白木滚轮收纳架（总高 2.36）+ 叠放卷纸、清洁瓶与香薰罐
+// 31. tsSlimRack (1×1): 积木风格窄缝多层白木滚轮收纳架（总高 2.36）+ 叠放卷纸、清洁瓶与香薰罐
 function tsSlimRack(k: Kit) {
   // Four chunky dark caster wheels (r = 0.09, h = 0.14).
   for (const sx of [-0.42, 0.42]) {
@@ -1489,7 +1489,7 @@ function tsSlimRack(k: Kit) {
   k.cyl(0.08, 2.17, -0.34, 0.14, 0.07, C.oak)
 }
 
-// 32. tsMirrorWallCab (1×1, wall): LEGO 积木风壁挂双门镜面吊柜（挂高 1.76..2.95、背板严格齐平 z>=-0.86）+ 开放格与毛巾杆
+// 32. tsMirrorWallCab (1×1, wall): 积木风格壁挂双门镜面吊柜（挂高 1.76..2.95、背板严格齐平 z>=-0.86）+ 开放格与毛巾杆
 function tsMirrorWallCab(k: Kit) {
   // Upper closed cabinet carcass flush at Z_back = -0.86 (z = -0.59, depth = 0.54 -> [-0.86, -0.32]).
   // White carcass, shelf and cubby back fit between the oak cheeks (inner faces at x = ±0.73).
@@ -1522,7 +1522,7 @@ function tsMirrorWallCab(k: Kit) {
   k.box(0, 1.80, -0.44, 0.72, 0.06, 0.04, C.white)
 }
 
-// 33. tsLaundryHamper (1×1): LEGO 积木风原木框架布艺脏衣篮柜（台高 1.18、总高 1.30）+ 叠好毛巾与香氛罐
+// 33. tsLaundryHamper (1×1): 积木风格原木框架布艺脏衣篮柜（台高 1.18、总高 1.30）+ 叠好毛巾与香氛罐
 function tsLaundryHamper(k: Kit) {
   // Four chunky oak frame posts (0.16×0.16) & thick horizontal slats.
   for (const sx of [-0.72, 0.72]) {
@@ -1553,7 +1553,7 @@ function tsLaundryHamper(k: Kit) {
   k.cyl(0.56, 1.18, 0.10, 0.14, 0.12, C.white)
 }
 
-// 34. tsTowelWarmer (1×1, wall): LEGO 积木风壁挂金色电热毛巾架（挂高 1.76..2.96、背板严格齐平 z>=-0.86）+ 双色厚毛巾
+// 34. tsTowelWarmer (1×1, wall): 积木风格壁挂金色电热毛巾架（挂高 1.76..2.96、背板严格齐平 z>=-0.86）+ 双色厚毛巾
 function tsTowelWarmer(k: Kit) {
   // Four chunky brass wall mounting flanges flush at Z_back = -0.86 (z = -0.82, len = 0.08).
   for (const sx of [-0.64, 0.64]) {
@@ -1588,7 +1588,7 @@ function tsTowelWarmer(k: Kit) {
   k.box(0.20, 1.84, -0.42, 0.70, 0.08, 0.04, C.ivory)
 }
 
-// 35. tsCleanCloset (1×1): LEGO 积木风立式百叶清洁工具储物柜（总高 2.82、背面 z>=-0.86）+ 露出的拖把水桶刷具格
+// 35. tsCleanCloset (1×1): 积木风格立式百叶清洁工具储物柜（总高 2.82、背面 z>=-0.86）+ 露出的拖把水桶刷具格
 function tsCleanCloset(k: Kit) {
   // Chunky stone plinth & thick utility cabinet shell (Z_back = -0.86).
   k.box(0, 0, -0.24, 1.66, 0.18, 1.24, C.stoneDark)

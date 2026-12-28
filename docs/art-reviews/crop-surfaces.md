@@ -1,6 +1,6 @@
 # 作物地表与水砖审阅 · 2026-12-15
 
-本轮沿用游戏的地块边界、地平线、围栏、前景及单株图。原参照为 `public/art/plot/ground.webp` 和既有天气版本。用户要求水田及装饰的水用半透明乐高块。原画和生成提示见 [sources.md](../../assets/plot/surfaces/sources.md)，文件版本和证据图 SHA-256 见 [crop-surfaces.json](crop-surfaces.json)。
+本轮沿用游戏的地块边界、地平线、围栏、前景及单株图。原参照为 `public/art/plot/ground.webp` 和既有天气版本。用户要求水田及装饰的水用半透明积木风格方块。原画和生成提示见 [sources.md](../../assets/plot/surfaces/sources.md)，文件版本和证据图 SHA-256 见 [crop-surfaces.json](crop-surfaces.json)。
 
 ## 生产卡静态审阅
 

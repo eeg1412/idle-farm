@@ -409,7 +409,7 @@ function cloneAppearance(app?: ManorOwner3DAppearance): ManorOwner3DAppearance {
   }
 }
 
-// Local vertex-colored LEGO bake matching robot-actor.ts and citizens.ts.
+// Local vertex-colored brick-style bake matching robot-actor.ts and citizens.ts.
 function bake(parts: Moulding[], skinned = false): T.BufferGeometry {
   const xyz: number[] = []
   const normals: number[] = []
@@ -549,7 +549,7 @@ function collectPreviewBlockedCells(
   return out.length > 0 ? out : undefined
 }
 
-// Build 3 staggered LEGO voxel 'Z' glyphs mounted in world space above the sleeping owner's head.
+// Build 3 staggered brick-style voxel 'Z' glyphs mounted in world space above the sleeping owner's head.
 function createSleepZPool(): {
   group: T.Group
   glyphs: T.Group[]

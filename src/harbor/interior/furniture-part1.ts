@@ -2,7 +2,7 @@ import * as T from 'three'
 import { Kit } from '../bricks'
 import type { FurnitureBuilder, FurniturePart, PartOptions } from './furniture-part3'
 
-// Shared LEGO-brick indoor palette harmonized with harbor buildings, park-leisure and line-parts.
+// Shared brick-style indoor palette harmonized with harbor buildings, park-leisure and line-parts.
 const oak = 0xe89f50
 const oakLight = 0xf2b563
 const oakDark = 0xc47832
@@ -149,7 +149,7 @@ function bookStack(k: Kit, x: number, y: number, z: number, c1: number, c2: numb
 }
 
 function oakChair(k: Kit, x: number, z: number, ry: number, arms = false) {
-  // Chunky LEGO oak dining / captain's chair (seat top y = 1.06, back top y = 2.08).
+  // Chunky brick-style oak dining / captain's chair (seat top y = 1.06, back top y = 2.08).
   const f = frame(k, x, 0, z, ry)
   for (const sx of [-0.33, 0.33]) {
     f.box(sx, 0, 0.29, 0.15, 0.86, 0.15, oakDark)
@@ -172,7 +172,7 @@ function oakChair(k: Kit, x: number, z: number, ry: number, arms = false) {
 }
 
 function frenchChair(k: Kit, x: number, z: number, ry: number, fabric: number) {
-  // Chunky LEGO French medallion dining chair (seat top y = 1.06, back top y = 2.12).
+  // Chunky brick-style French medallion dining chair (seat top y = 1.06, back top y = 2.12).
   const f = frame(k, x, 0, z, ry)
   for (const sx of [-0.31, 0.31]) {
     for (const sz of [-0.28, 0.28]) {
@@ -194,7 +194,7 @@ function frenchChair(k: Kit, x: number, z: number, ry: number, fabric: number) {
 }
 
 function velvetBanquetChair(k: Kit, x: number, z: number, ry: number) {
-  // Chunky LEGO royal velvet high-back banquet chair (seat top y = 1.08, back top y = 2.24).
+  // Chunky brick-style royal velvet high-back banquet chair (seat top y = 1.08, back top y = 2.24).
   const f = frame(k, x, 0, z, ry)
   for (const sx of [-0.31, 0.31]) {
     for (const sz of [-0.28, 0.28]) {
@@ -218,7 +218,7 @@ function velvetBanquetChair(k: Kit, x: number, z: number, ry: number) {
 }
 
 function cafeChair(k: Kit, x: number, z: number, ry: number) {
-  // Chunky LEGO bistro cafe chair with X-back (seat top y = 1.04, back top y = 1.96).
+  // Chunky brick-style bistro cafe chair with X-back (seat top y = 1.04, back top y = 1.96).
   const f = frame(k, x, 0, z, ry)
   for (const sx of [-0.26, 0.26]) {
     f.cyl(sx, 0, 0.24, 0.08, 0.86, walnut, 0.085)
@@ -239,7 +239,7 @@ function cafeChair(k: Kit, x: number, z: number, ry: number) {
 }
 
 function barStool(k: Kit, x: number, z: number) {
-  // Chunky LEGO gold & ivory high bar stool (seat top y = 1.18, faces -Z toward island).
+  // Chunky brick-style gold & ivory high bar stool (seat top y = 1.18, faces -Z toward island).
   for (const sx of [-0.25, 0.25]) {
     for (const sz of [-0.25, 0.25]) {
       k.cyl(x + sx, 0, z + sz, 0.08, 1.04, gold, 0.08)
@@ -264,7 +264,7 @@ function barStool(k: Kit, x: number, z: number) {
 // ============================================================================
 
 function kcGasStove(k: Kit, _lamp: Kit, part: FurniturePart) {
-  // LEGO minifigure-scale oak & cream kitchen range (2×1: X ∈ [-1.92, 1.92], Z ∈ [-0.94, 0.88]).
+  // brick-style minifigure-scale oak & cream kitchen range (2×1: X ∈ [-1.92, 1.92], Z ∈ [-0.94, 0.88]).
   // Chunky recessed toe-kick plinth & oak lower cabinet body (countertop y = 1.54..1.70).
   k.box(0, 0, -0.10, 3.68, 0.22, 1.46, oakDark)
   k.box(0, 0.22, -0.06, 3.76, 1.32, 1.58, oak)
@@ -354,7 +354,7 @@ function kcGasStove(k: Kit, _lamp: Kit, part: FurniturePart) {
 }
 
 function kcBrickHearth(k: Kit, _lamp: Kit, part: FurniturePart) {
-  // LEGO minifigure-scale red-brick country hearth + wood prep counter (2×1: X ∈ [-1.92, 1.92], Z ∈ [-0.86, 0.84]).
+  // brick-style minifigure-scale red-brick country hearth + wood prep counter (2×1: X ∈ [-1.92, 1.92], Z ∈ [-0.86, 0.84]).
   k.box(0, 0, -0.02, 3.82, 0.22, 1.66, slate)
 
   // Left masonry hearth body (x ∈ [-1.88, 0.56]) with mortar core & chunky staggered brick courses.
@@ -426,7 +426,7 @@ function kcBrickHearth(k: Kit, _lamp: Kit, part: FurniturePart) {
 }
 
 function kcSteelPrep(k: Kit, _lamp: Kit, part: FurniturePart) {
-  // LEGO minifigure-scale industrial stainless chef prep station (2×1: X ∈ [-1.92, 1.92], Z ∈ [-0.86, 0.84]).
+  // brick-style minifigure-scale industrial stainless chef prep station (2×1: X ∈ [-1.92, 1.92], Z ∈ [-0.86, 0.84]).
   for (const sx of [-1.72, 1.72]) {
     for (const sz of [-0.66, 0.60]) {
       k.cyl(sx, 0, sz, 0.11, 0.10, ironDark, 0.11)
@@ -483,7 +483,7 @@ function kcSteelPrep(k: Kit, _lamp: Kit, part: FurniturePart) {
 }
 
 function kcMarbleIsland(k: Kit) {
-  // LEGO minifigure-scale French white-gold marble island + cantilevered bar + 2 bar stools (2×2: X,Z ∈ [-1.92, 1.92]).
+  // brick-style minifigure-scale French white-gold marble island + cantilevered bar + 2 bar stools (2×2: X,Z ∈ [-1.92, 1.92]).
   k.box(0, 0, -0.66, 3.44, 0.22, 1.66, ivory)
   k.box(0, 0.02, -0.66, 3.52, 0.08, 1.74, gold)
   k.box(0, 0.22, -0.66, 3.54, 1.26, 1.74, ivory)
@@ -528,7 +528,7 @@ function kcMarbleIsland(k: Kit) {
 }
 
 function kcBakeryBench(k: Kit, _lamp: Kit, part: FurniturePart) {
-  // LEGO minifigure-scale warm-oak bakery workbench (2×1: X ∈ [-1.92, 1.92], Z ∈ [-0.86, 0.84]).
+  // brick-style minifigure-scale warm-oak bakery workbench (2×1: X ∈ [-1.92, 1.92], Z ∈ [-0.86, 0.84]).
   for (const sx of [-1.72, 1.72]) {
     for (const sz of [-0.68, 0.62]) {
       k.box(sx, 0, sz, 0.20, 1.44, 0.20, oakDark)
@@ -606,8 +606,8 @@ function chairKit(part: FurniturePart, index: number, x: number, z: number): Kit
   return part(`chair${index}`, x, 0, z, PARKED)
 }
 
-function legoOakChair(k: Kit, x: number, z: number, ry: number) {
-  // Chunky LEGO minifigure-scale oak dining chair (seat top y = 1.00, 0.14 legs, thick backrest).
+function brickOakChair(k: Kit, x: number, z: number, ry: number) {
+  // Chunky brick-style minifigure-scale oak dining chair (seat top y = 1.00, 0.14 legs, thick backrest).
   const f = frame(k, x, 0, z, ry)
   for (const sx of [-0.32, 0.32]) {
     f.box(sx, 0, 0.28, 0.14, 0.82, 0.14, oakDark)
@@ -800,7 +800,7 @@ function layAll(k: Kit, { middle, setting, places }: TableTop) {
 }
 
 function kdOakFour(k: Kit, _lamp: Kit, part: FurniturePart, display: Kit) {
-  // LEGO minifigure-scale oak 4-seat dining table + 4 chunky chairs (2×2: X,Z ∈ [-1.92, 1.92]).
+  // brick-style minifigure-scale oak 4-seat dining table + 4 chunky chairs (2×2: X,Z ∈ [-1.92, 1.92]).
   // Four 0.20×0.20 chunky legs & thick apron under a 0.18 slab at top y = 1.66.
   for (const sx of [-0.84, 0.84]) {
     for (const sz of [-0.84, 0.84]) {
@@ -813,17 +813,17 @@ function kdOakFour(k: Kit, _lamp: Kit, part: FurniturePart, display: Kit) {
   k.box(0, 1.65, 0, 0.56, 0.04, 1.92, cream)
   k.box(0, 1.67, 0, 0.16, 0.03, 1.90, sage)
 
-  // Four chunky LEGO oak dining chairs facing the table center.
-  legoOakChair(chairKit(part, 0, 0, 1.36), 0, 1.36, Math.PI)
-  legoOakChair(chairKit(part, 1, 0, -1.36), 0, -1.36, 0)
-  legoOakChair(chairKit(part, 2, 1.36, 0), 1.36, 0, -Math.PI / 2)
-  legoOakChair(chairKit(part, 3, -1.36, 0), -1.36, 0, Math.PI / 2)
+  // Four chunky brick-style oak dining chairs facing the table center.
+  brickOakChair(chairKit(part, 0, 0, 1.36), 0, 1.36, Math.PI)
+  brickOakChair(chairKit(part, 1, 0, -1.36), 0, -1.36, 0)
+  brickOakChair(chairKit(part, 2, 1.36, 0), 1.36, 0, -Math.PI / 2)
+  brickOakChair(chairKit(part, 3, -1.36, 0), -1.36, 0, Math.PI / 2)
 
   layAll(display, tableTops.kdOakFour)
 }
 
 function kdRoundCafe(k: Kit, _lamp: Kit, part: FurniturePart, display: Kit) {
-  // LEGO minifigure-scale white round cafe pedestal table + tea set + 4 X-back bistro chairs (2×2: X,Z ∈ [-1.92, 1.92]).
+  // brick-style minifigure-scale white round cafe pedestal table + tea set + 4 X-back bistro chairs (2×2: X,Z ∈ [-1.92, 1.92]).
   k.box(0, 0, 0, 1.14, 0.16, 0.24, pureWhite)
   k.box(0, 0, 0, 0.24, 0.16, 1.14, pureWhite)
   k.cyl(0, 0.12, 0, 0.38, 0.16, pureWhite, 0.26)
@@ -843,7 +843,7 @@ function kdRoundCafe(k: Kit, _lamp: Kit, part: FurniturePart, display: Kit) {
 }
 
 function kdLongFarm(k: Kit, _lamp: Kit, _part: FurniturePart, display: Kit) {
-  // LEGO minifigure-scale long farmhouse trestle table + 2 chunky benches + 2 armchairs (3×2: X ∈ [-2.92, 2.92], Z ∈ [-1.92, 1.92]).
+  // brick-style minifigure-scale long farmhouse trestle table + 2 chunky benches + 2 armchairs (3×2: X ∈ [-2.92, 2.92], Z ∈ [-1.92, 1.92]).
   for (const tx of [-1.42, 1.42]) {
     k.box(tx, 0, 0, 0.24, 0.18, 1.54, walnut)
     k.box(tx, 0.18, -0.44, 0.22, 1.14, 0.22, walnut)
@@ -880,7 +880,7 @@ function kdLongFarm(k: Kit, _lamp: Kit, _part: FurniturePart, display: Kit) {
 }
 
 function kdFrenchWhite(k: Kit, _lamp: Kit, part: FurniturePart, display: Kit) {
-  // LEGO minifigure-scale ivory & gold French dining table + 4 blush chairs + golden candelabra (2×2: X,Z ∈ [-1.92, 1.92]).
+  // brick-style minifigure-scale ivory & gold French dining table + 4 blush chairs + golden candelabra (2×2: X,Z ∈ [-1.92, 1.92]).
   for (const sx of [-0.84, 0.84]) {
     for (const sz of [-0.84, 0.84]) {
       k.cyl(sx, 0, sz, 0.10, 0.18, gold, 0.105)
@@ -903,7 +903,7 @@ function kdFrenchWhite(k: Kit, _lamp: Kit, part: FurniturePart, display: Kit) {
 }
 
 function kdBanquetMarble(k: Kit, _lamp: Kit, part: FurniturePart, display: Kit) {
-  // LEGO minifigure-scale white-gold marble banquet table + 6 burgundy velvet chairs (3×2: X ∈ [-2.92, 2.92], Z ∈ [-1.92, 1.92]).
+  // brick-style minifigure-scale white-gold marble banquet table + 6 burgundy velvet chairs (3×2: X ∈ [-2.92, 2.92], Z ∈ [-1.92, 1.92]).
   for (const px of [-1.22, 1.22]) {
     k.box(px, 0, 0, 0.78, 0.20, 1.24, marble)
     k.box(px, 0.02, 0, 0.84, 0.08, 1.30, gold)
@@ -936,7 +936,7 @@ function kdBanquetMarble(k: Kit, _lamp: Kit, part: FurniturePart, display: Kit) 
 // ============================================================================
 
 function kaMintFridge(k: Kit) {
-  // LEGO minifigure-scale retro rounded mint-green fridge + breadbox (1×1: X ∈ [-0.88, 0.88], Z ∈ [-0.86, 0.88]).
+  // brick-style minifigure-scale retro rounded mint-green fridge + breadbox (1×1: X ∈ [-0.88, 0.88], Z ∈ [-0.86, 0.88]).
   for (const sx of [-0.62, 0.62]) {
     for (const sz of [-0.64, 0.50]) {
       k.cyl(sx, 0, sz, 0.11, 0.18, chrome, 0.11)
@@ -970,7 +970,7 @@ function kaMintFridge(k: Kit) {
 }
 
 function kaDoubleFridge(k: Kit) {
-  // LEGO minifigure-scale side-by-side steel double fridge + dispenser + overhead cabinet (2×1: X ∈ [-1.88, 1.88], Z ∈ [-0.86, 0.88]).
+  // brick-style minifigure-scale side-by-side steel double fridge + dispenser + overhead cabinet (2×1: X ∈ [-1.88, 1.88], Z ∈ [-0.86, 0.88]).
   k.box(0, 0, -0.10, 3.58, 0.18, 1.48, ironDark)
   k.box(0, 0.18, -0.10, 3.66, 2.40, 1.48, steelDark)
 
@@ -1003,7 +1003,7 @@ function kaDoubleFridge(k: Kit) {
 }
 
 function kaCoffeeBar(k: Kit) {
-  // LEGO minifigure-scale oak coffee bar + copper espresso machine + grinder (1×1: X ∈ [-0.90, 0.90], Z ∈ [-0.86, 0.84]).
+  // brick-style minifigure-scale oak coffee bar + copper espresso machine + grinder (1×1: X ∈ [-0.90, 0.90], Z ∈ [-0.86, 0.84]).
   for (const sx of [-0.72, 0.72]) {
     for (const sz of [-0.68, 0.56]) {
       k.box(sx, 0, sz, 0.16, 0.22, 0.16, walnut)
@@ -1053,7 +1053,7 @@ function kaCoffeeBar(k: Kit) {
 }
 
 function kaOvenTower(k: Kit) {
-  // LEGO minifigure-scale tall built-in double-oven cabinet tower (1×1: X ∈ [-0.92, 0.92], Z ∈ [-0.86, 0.88]).
+  // brick-style minifigure-scale tall built-in double-oven cabinet tower (1×1: X ∈ [-0.92, 0.92], Z ∈ [-0.86, 0.88]).
   k.box(0, 0, -0.10, 1.72, 0.20, 1.48, oakDark)
   k.box(0, 0.20, -0.10, 1.76, 2.88, 1.48, ivory)
 
@@ -1088,7 +1088,7 @@ function kaOvenTower(k: Kit) {
 }
 
 function kaWaterStation(k: Kit) {
-  // LEGO minifigure-scale pure-water cooler + bright blue jug + oak cup cabinet (1×1: X ∈ [-0.88, 0.88], Z ∈ [-0.86, 0.88]).
+  // brick-style minifigure-scale pure-water cooler + bright blue jug + oak cup cabinet (1×1: X ∈ [-0.88, 0.88], Z ∈ [-0.86, 0.88]).
   k.box(0, 0, -0.10, 1.74, 0.18, 1.48, steelDark)
 
   // Left: white & silver water dispenser tower (x = -0.32).
@@ -1130,7 +1130,7 @@ function kaWaterStation(k: Kit) {
 // ============================================================================
 
 function bbOakSingle(k: Kit) {
-  // LEGO minifigure-scale oak single bed + blue gingham plaid quilt (1×2: X ∈ [-0.90, 0.90], Z ∈ [-1.86, 1.86]).
+  // brick-style minifigure-scale oak single bed + blue gingham plaid quilt (1×2: X ∈ [-0.90, 0.90], Z ∈ [-1.86, 1.86]).
   for (const sx of [-0.80, 0.80]) {
     k.box(sx, 0, -1.76, 0.18, 2.04, 0.18, oakDark)
     k.box(sx, 0, 1.76, 0.18, 1.18, 0.18, oakDark)
@@ -1172,7 +1172,7 @@ function bbOakSingle(k: Kit) {
 }
 
 function bbCozyDouble(k: Kit) {
-  // LEGO minifigure-scale chunky oak double bed (2×2: X,Z ∈ [-1.92, 1.92]).
+  // brick-style minifigure-scale chunky oak double bed (2×2: X,Z ∈ [-1.92, 1.92]).
   // Four stout 0.22×0.22 oak legs & solid bed box frame.
   for (const sx of [-1.72, 1.72]) {
     k.box(sx, 0, 1.74, 0.22, 1.00, 0.22, oakDark)
@@ -1227,7 +1227,7 @@ function bbCozyDouble(k: Kit) {
 }
 
 function bbFrenchIron(k: Kit) {
-  // LEGO minifigure-scale French wrought-iron & brass arched double bed (2×2: X ∈ [-1.90, 1.90], Z ∈ [-1.86, 1.88]).
+  // brick-style minifigure-scale French wrought-iron & brass arched double bed (2×2: X ∈ [-1.90, 1.90], Z ∈ [-1.86, 1.88]).
   for (const sx of [-1.74, 1.74]) {
     k.cyl(sx, 0, -1.75, 0.105, 2.04, iron, 0.105)
     k.cyl(sx, 2.04, -1.75, 0.14, 0.20, brass, 0.12)
@@ -1278,7 +1278,7 @@ function bbFrenchIron(k: Kit) {
 }
 
 function bbCanopyGrand(k: Kit) {
-  // LEGO minifigure-scale 4-poster carved walnut canopy bed + foot bench (2×3: X ∈ [-1.92, 1.92], Z ∈ [-2.86, 2.86]).
+  // brick-style minifigure-scale 4-poster carved walnut canopy bed + foot bench (2×3: X ∈ [-1.92, 1.92], Z ∈ [-2.86, 2.86]).
   const backZ = -2.72
   const frontZ = 1.44
   for (const sx of [-1.74, 1.74]) {
@@ -1348,7 +1348,7 @@ function bbCanopyGrand(k: Kit) {
 }
 
 function bbTatamiLow(k: Kit) {
-  // LEGO minifigure-scale Japanese low tatami platform bed + woven mats + futon (2×2: X ∈ [-1.92, 1.92], Z ∈ [-1.86, 1.86]).
+  // brick-style minifigure-scale Japanese low tatami platform bed + woven mats + futon (2×2: X ∈ [-1.92, 1.92], Z ∈ [-1.86, 1.86]).
   k.box(0, 0, -0.02, 3.40, 0.14, 3.36, walnutDark)
   k.box(0, 0.14, -0.02, 3.80, 0.24, 3.70, birch)
 
@@ -1387,7 +1387,7 @@ function bbTatamiLow(k: Kit) {
 // ============================================================================
 
 function bwOakDouble(k: Kit) {
-  // LEGO minifigure-scale warm-oak two-tier double wardrobe (2×1: X ∈ [-1.90, 1.90], Z ∈ [-0.86, 0.86]).
+  // brick-style minifigure-scale warm-oak two-tier double wardrobe (2×1: X ∈ [-1.90, 1.90], Z ∈ [-0.86, 0.86]).
   k.box(0, 0, -0.12, 3.64, 0.24, 1.48, oakDark)
   k.box(0, 0.24, -0.13, 3.60, 2.70, 1.46, oak)
   k.box(0, 0.24, 0.64, 0.16, 2.70, 0.14, oakDark)
@@ -1411,7 +1411,7 @@ function bwOakDouble(k: Kit) {
 }
 
 function bwWhiteLouver(k: Kit) {
-  // LEGO minifigure-scale coastal white louvered-door wardrobe + birch base (2×1: X ∈ [-1.90, 1.90], Z ∈ [-0.86, 0.86]).
+  // brick-style minifigure-scale coastal white louvered-door wardrobe + birch base (2×1: X ∈ [-1.90, 1.90], Z ∈ [-0.86, 0.86]).
   for (const sx of [-1.64, 1.64]) {
     for (const sz of [-0.68, 0.50]) {
       k.cyl(sx, 0, sz, 0.095, 0.26, oakLight, 0.115)
@@ -1443,7 +1443,7 @@ function bwWhiteLouver(k: Kit) {
 }
 
 function bwWalnutChest(k: Kit) {
-  // LEGO minifigure-scale rich walnut 6-drawer low chest + vase & photo frame (2×1: X ∈ [-1.90, 1.90], Z ∈ [-0.86, 0.86]).
+  // brick-style minifigure-scale rich walnut 6-drawer low chest + vase & photo frame (2×1: X ∈ [-1.90, 1.90], Z ∈ [-0.86, 0.86]).
   for (const sx of [-1.64, 1.64]) {
     for (const sz of [-0.68, 0.50]) {
       k.cyl(sx, 0, sz, 0.095, 0.22, walnutDark, 0.115)
@@ -1481,7 +1481,7 @@ function bwWalnutChest(k: Kit) {
 }
 
 function bwGlassDisplay(k: Kit) {
-  // LEGO minifigure-scale cedar glass-door showcase wardrobe (2×1: X ∈ [-1.90, 1.90], Z ∈ [-0.86, 0.86]).
+  // brick-style minifigure-scale cedar glass-door showcase wardrobe (2×1: X ∈ [-1.90, 1.90], Z ∈ [-0.86, 0.86]).
   k.box(0, 0, -0.12, 3.68, 0.24, 1.48, cedar)
   // Chunky structural carcass: back panel, warm linen liner, side walls & divider.
   k.box(0, 0.24, -0.78, 3.64, 2.78, 0.16, walnutDark)
@@ -1540,7 +1540,7 @@ function bwGlassDisplay(k: Kit) {
 }
 
 function bwCarvedArmoire(k: Kit) {
-  // LEGO minifigure-scale French carved ivory & gold palace armoire (2×1: X ∈ [-1.90, 1.90], Z ∈ [-0.86, 0.86]).
+  // brick-style minifigure-scale French carved ivory & gold palace armoire (2×1: X ∈ [-1.90, 1.90], Z ∈ [-0.86, 0.86]).
   for (const sx of [-1.62, 1.62]) {
     for (const sz of [-0.66, 0.52]) {
       k.cyl(sx, 0, sz, 0.13, 0.12, gold, 0.11)
@@ -1583,7 +1583,7 @@ function bwCarvedArmoire(k: Kit) {
 // ============================================================================
 
 function bvOakNightstand(k: Kit, lamp: Kit) {
-  // LEGO minifigure-scale oak 2-drawer nightstand + warm-glow lamp (1×1 LIGHT: X ∈ [-0.86, 0.86], Z ∈ [-0.86, 0.86]).
+  // brick-style minifigure-scale oak 2-drawer nightstand + warm-glow lamp (1×1 LIGHT: X ∈ [-0.86, 0.86], Z ∈ [-0.86, 0.86]).
   for (const sx of [-0.64, 0.64]) {
     for (const sz of [-0.66, 0.50]) {
       k.cyl(sx, 0, sz, 0.09, 0.26, oakDark, 0.105)
@@ -1612,7 +1612,7 @@ function bvOakNightstand(k: Kit, lamp: Kit) {
 }
 
 function bvCreamDresser(k: Kit) {
-  // LEGO minifigure-scale cream double-pedestal vanity + square mirror + stool (2×1: X ∈ [-1.90, 1.90], Z ∈ [-0.86, 0.90]).
+  // brick-style minifigure-scale cream double-pedestal vanity + square mirror + stool (2×1: X ∈ [-1.90, 1.90], Z ∈ [-0.86, 0.90]).
   for (const sx of [-1.62, -0.98, 0.98, 1.62]) {
     for (const sz of [-0.72, 0.12]) {
       k.cyl(sx, 0, sz, 0.085, 0.20, gold, 0.09)
@@ -1663,7 +1663,7 @@ function bvCreamDresser(k: Kit) {
 }
 
 function bvOvalVanity(k: Kit, lamp: Kit) {
-  // LEGO minifigure-scale French oval gold vanity + twin glowing lamps + velvet stool (2×1 LIGHT: X ∈ [-1.90, 1.90], Z ∈ [-0.86, 0.90]).
+  // brick-style minifigure-scale French oval gold vanity + twin glowing lamps + velvet stool (2×1 LIGHT: X ∈ [-1.90, 1.90], Z ∈ [-0.86, 0.90]).
   for (const sx of [-1.64, 1.64]) {
     for (const sz of [-0.72, 0.12]) {
       k.cyl(sx, 0, sz, 0.09, 0.18, gold, 0.09)
@@ -1722,7 +1722,7 @@ function bvOvalVanity(k: Kit, lamp: Kit) {
 }
 
 function bvLampSideboard(k: Kit, lamp: Kit) {
-  // LEGO minifigure-scale Nordic birch tambour side cabinet + mushroom lamp + clock (1×1 LIGHT: X ∈ [-0.86, 0.86], Z ∈ [-0.86, 0.86]).
+  // brick-style minifigure-scale Nordic birch tambour side cabinet + mushroom lamp + clock (1×1 LIGHT: X ∈ [-0.86, 0.86], Z ∈ [-0.86, 0.86]).
   for (const [sx, sz, rz, rx] of [
     [-0.60, -0.60, 0.08, -0.08],
     [0.60, -0.60, -0.08, -0.08],
@@ -1765,7 +1765,7 @@ function bvLampSideboard(k: Kit, lamp: Kit) {
 }
 
 function bvFullMirror(k: Kit) {
-  // LEGO minifigure-scale vintage walnut standing cheval full-length mirror (1×1: X ∈ [-0.86, 0.86], Z ∈ [-0.86, 0.84]).
+  // brick-style minifigure-scale vintage walnut standing cheval full-length mirror (1×1: X ∈ [-0.86, 0.86], Z ∈ [-0.86, 0.84]).
   for (const sx of [-0.72, 0.72]) {
     k.box(sx, 0, -0.04, 0.18, 0.16, 1.56, walnutDark)
     k.box(sx, 0.16, -0.06, 0.16, 1.52, 0.16, walnut)

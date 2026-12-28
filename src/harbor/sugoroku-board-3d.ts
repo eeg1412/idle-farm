@@ -1684,7 +1684,7 @@ export class SugorokuBoard3DScene {
   private readonly effectRings: EffectRing[] = [];
   private readonly victoryRings: VictoryRing[] = [];
 
-  // Pre-built bespoke LEGO 3D item & tile effect props (zero runtime allocations!)
+  // Pre-built bespoke brick-style 3D item & tile effect props (zero runtime allocations!)
   private rocketGroup!: T.Group;
   private readonly sonicRings: EffectRing[] = [];
   private bananaGroup!: T.Group;
@@ -1924,7 +1924,7 @@ export class SugorokuBoard3DScene {
     this.trayPulse = trayRig.pulse;
     this.trayPulseMat = trayRig.pulseMat;
 
-    // 9. Build sparkle trail orbs, tile effect rings, victory rings & bespoke LEGO 3D item/tile effect props
+    // 9. Build sparkle trail orbs, tile effect rings, victory rings & bespoke brick-style 3D item/tile effect props
     this.buildEffectPools();
     this.buildSpecialEffects();
 
@@ -3435,7 +3435,7 @@ export class SugorokuBoard3DScene {
       batch.add(geo, [boardTopMat, sideMat], tile.x, 0, tile.z);
     }
 
-    // 4. Miniature LEGO manor festival decorations strictly in outer margins (zero tile overlap!)
+    // 4. Miniature brick-style manor festival decorations strictly in outer margins (zero tile overlap!)
     this.buildCourseDecorations(batch, courseLength);
 
     for (const mesh of batch.buildMeshes()) {
@@ -3456,8 +3456,8 @@ export class SugorokuBoard3DScene {
     const roofTerraMat = this.trackCourseMat(new T.MeshStandardMaterial({ color: 0xd45b38, roughness: 0.44 }));
     const sailMat = this.trackCourseMat(new T.MeshStandardMaterial({ color: 0xfff8e6, roughness: 0.35 }));
 
-    const addLegoTree = (x: number, z: number, scale = 1.0, hasBlossoms = false): void => {
-      // Stepped grass plinth -> trunk -> 3 rounded stacked LEGO foliage cylinders (strictly non-overlapping Y spans)
+    const addBrickTree = (x: number, z: number, scale = 1.0, hasBlossoms = false): void => {
+      // Stepped grass plinth -> trunk -> 3 rounded stacked brick-style foliage cylinders (strictly non-overlapping Y spans)
       batch.add(new T.CylinderGeometry(0.18 * scale, 0.22 * scale, 0.05 * scale, 12), leafDarkMat, x, 0.025 * scale, z);
       batch.add(new T.CylinderGeometry(0.06 * scale, 0.08 * scale, 0.30 * scale, 10), trunkMat, x, 0.20 * scale, z);
       batch.add(new T.CylinderGeometry(0.24 * scale, 0.27 * scale, 0.18 * scale, 14), leafDarkMat, x, 0.44 * scale, z);
@@ -3479,11 +3479,11 @@ export class SugorokuBoard3DScene {
     };
 
     // 1. Back-right manor blossom tree & front-right tree (strictly in right margin x = +6.44)
-    addLegoTree(6.44, -4.86, 1.05, true);
-    addLegoTree(6.44, 4.78, 0.88, false);
+    addBrickTree(6.44, -4.86, 1.05, true);
+    addBrickTree(6.44, 4.78, 0.88, false);
 
     // 2. Mid-left cozy manor tree (strictly in left margin x = -6.44)
-    addLegoTree(-6.44, 0.0, 0.92, true);
+    addBrickTree(-6.44, 0.0, 0.92, true);
 
     // 3. Festive Goal golden pennant pole (beside Goal tile in back-left outer margin)
     const goalTile = this.tiles[this.tiles.length - 1];
@@ -3492,7 +3492,7 @@ export class SugorokuBoard3DScene {
     // 4. Festive Start crimson pennant pole (beside Start tile in front-left outer margin)
     addPennantPost(-6.44, startTile.z + 0.12, flagRedMat, 1);
 
-    // 5. Miniature LEGO manor windmill on the right margin (x = +6.46, z = -0.35) with spinning sails!
+    // 5. Miniature brick-style manor windmill on the right margin (x = +6.46, z = -0.35) with spinning sails!
     const wx = 6.46;
     const wz = -0.35;
     batch.add(new T.CylinderGeometry(0.20, 0.24, 0.06, 12), leafDarkMat, wx, 0.03, wz);
@@ -3566,7 +3566,7 @@ export class SugorokuBoard3DScene {
     );
 
     const shieldTorusGeo = this.trackGeo(new T.TorusGeometry(0.44, 0.026, 10, 32));
-    // Build shared LEGO voxel 'Z' geometry (matches indoor sleeping owner style: top/diag/bottom bars)
+    // Build shared brick-style voxel 'Z' geometry (matches indoor sleeping owner style: top/diag/bottom bars)
     const sleepZParts: T.BufferGeometry[] = [];
     const zTop = new T.BoxGeometry(0.20, 0.058, 0.058);
     zTop.translate(0, 0.092, 0);
@@ -3670,7 +3670,7 @@ export class SugorokuBoard3DScene {
       shieldGroup.add(shieldRingA, shieldRingB);
       root.add(shieldGroup);
 
-      // Staggered LEGO voxel 'ZZZ' sleep glyphs floating above resting character's head
+      // Staggered brick-style voxel 'ZZZ' sleep glyphs floating above resting character's head
       const restGroup = new T.Group();
       restGroup.position.y = PEDESTAL_TOP_Y + 1.18;
       restGroup.visible = false;
@@ -4112,7 +4112,7 @@ export class SugorokuBoard3DScene {
   }
 
   private buildSpecialEffects(): void {
-    // Shared LEGO glossy plastic & glowing effect materials (all tracked for zero-leak dispose)
+    // Shared brick-style glossy plastic & glowing effect materials (all tracked for zero-leak dispose)
     const goldMat = this.trackMat(new T.MeshStandardMaterial({ color: 0xffd147, roughness: 0.24, metalness: 0.62 }));
     const crimsonMat = this.trackMat(new T.MeshStandardMaterial({ color: 0xe63946, roughness: 0.30, metalness: 0.06 }));
     const flameGlowMat = this.trackMat(new T.MeshBasicMaterial({ color: ROCKET_FLAME_COLOR, toneMapped: false }));
@@ -4141,7 +4141,7 @@ export class SugorokuBoard3DScene {
       return this.trackGeo(merged ?? new T.BoxGeometry(0.1, 0.1, 0.1));
     };
 
-    // 1. LEGO Red-Gold Twin-Thruster Rocket Backpack + 3 Golden Sonic Boom Rings (rocketDash)
+    // 1. Brick-style Red-Gold Twin-Thruster Rocket Backpack + 3 Golden Sonic Boom Rings (rocketDash)
     this.rocketGroup = new T.Group();
     this.rocketGroup.visible = false;
     {
@@ -4225,7 +4225,7 @@ export class SugorokuBoard3DScene {
       });
     }
 
-    // 2. Cartoon 4-Petal LEGO Yellow Banana Peel + 3 Orbiting Dizzy Gold Stars (bananaTrap / slip / leaderSlip)
+    // 2. Cartoon 4-Petal brick-style Yellow Banana Peel + 3 Orbiting Dizzy Gold Stars (bananaTrap / slip / leaderSlip)
     this.bananaGroup = new T.Group();
     this.bananaGroup.visible = false;
     {
@@ -4273,7 +4273,7 @@ export class SugorokuBoard3DScene {
     }
     this.scene.add(this.dizzyStarsGroup);
 
-    // 3. LEGO Emerald-Ivory-Gold Parasol + Translucent Octagonal Shield Dome (luckyShield / shieldBlock)
+    // 3. Brick-style Emerald-Ivory-Gold Parasol + Translucent Octagonal Shield Dome (luckyShield / shieldBlock)
     this.parasolGroup = new T.Group();
     this.parasolGroup.visible = false;
     {
@@ -4365,7 +4365,7 @@ export class SugorokuBoard3DScene {
     }
     this.scene.add(this.miniDiceGroup);
 
-    // 5. LEGO Wood-Gold Remote Antenna Transmitter + 3 Holographic Signal Rings (remoteDice showcase)
+    // 5. Brick-style Wood-Gold Remote Antenna Transmitter + 3 Holographic Signal Rings (remoteDice showcase)
     this.antennaGroup = new T.Group();
     this.antennaGroup.visible = false;
     {
@@ -4511,7 +4511,7 @@ export class SugorokuBoard3DScene {
     }
     this.scene.add(this.rainbowBridgeGroup);
 
-    // 8. 4 Festive LEGO Balloons + Golden Strings (tailwindAll surprise event)
+    // 8. 4 Festive brick-style Balloons + Golden Strings (tailwindAll surprise event)
     const balloonBodyGeo = this.trackGeo(new T.SphereGeometry(0.24, 14, 12));
     balloonBodyGeo.scale(1, 1.18, 1);
     const balloonKnotGeo = this.trackGeo(new T.ConeGeometry(0.05, 0.07, 8));
@@ -4537,7 +4537,7 @@ export class SugorokuBoard3DScene {
       this.balloonGroups.push(bGroup);
     }
 
-    // 9. LEGO Red-White Two-Tone Gacha Capsule + Golden Star Core (gainItem / gachaParty)
+    // 9. Brick-style Red-White Two-Tone Gacha Capsule + Golden Star Core (gainItem / gachaParty)
     this.gachaGroup = new T.Group();
     this.gachaGroup.visible = false;
     {
@@ -4588,7 +4588,7 @@ export class SugorokuBoard3DScene {
     }
     this.scene.add(this.crownGroup);
 
-    // 12. 10 Colorful LEGO Confetti Cubes Pool (bonusRoll, gainItem, surpriseEvent kickoff)
+    // 12. 10 Colorful brick-style Confetti Cubes Pool (bonusRoll, gainItem, surpriseEvent kickoff)
     const confettiGeo = this.trackGeo(new T.BoxGeometry(0.095, 0.095, 0.095));
     const confettiMats = CONFETTI_COLORS.map((hex) =>
       this.trackMat(new T.MeshBasicMaterial({ color: hex, toneMapped: false })),
@@ -5491,7 +5491,7 @@ export class SugorokuBoard3DScene {
         slot.rigged.bones.head.rotation.z -= 0.12 * w;
       }
 
-      // LEGO wood-gold mini antenna rises overhead & emits 3 staggered holographic signal rings
+      // Brick-style wood-gold mini antenna rises overhead & emits 3 staggered holographic signal rings
       const rise = Math.sin(clamp(u / 0.25, 0, 1) * Math.PI * 0.5);
       const fadeOut = u > 0.84 ? 1 - (u - 0.84) / 0.16 : 1;
       const antY = py + pedTop + 1.25 + rise * 0.25;
@@ -6398,7 +6398,7 @@ export class SugorokuBoard3DScene {
                 slot.rigged.bones.head.rotation.x += 0.34 * droop;
                 slot.rigged.bones.body.rotation.x += 0.12 * droop;
               }
-              // Drive LEGO voxel 'ZZZ' directly above dozing character (seamlessly continues into idle skipTurns!)
+              // Drive brick-style voxel 'ZZZ' directly above dozing character (seamlessly continues into idle skipTurns!)
               this.updateRestSleepZ(
                 slot,
                 (now - this.idlePausedTotalMs) * 0.001,
@@ -6701,7 +6701,7 @@ export class SugorokuBoard3DScene {
         slot.shieldGroup.visible = false;
       }
 
-      // Staggered LEGO voxel 'ZZZ' sleep effect (unified across resting idle, airborne resting pawns, and restSet Beat 3!)
+      // Staggered brick-style voxel 'ZZZ' sleep effect (unified across resting idle, airborne resting pawns, and restSet Beat 3!)
       if (isRestSetCue) {
         slot.restGroup.visible = false;
       } else if (isRestSetAction || slot.skipTurns > 0) {

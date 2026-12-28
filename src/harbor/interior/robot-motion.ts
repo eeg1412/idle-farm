@@ -148,7 +148,7 @@ function cylX(
   k.cyl(x, y - len / 2, z, r, len, c, top, 0, rx)
 }
 
-// --- 9 LEGO Handheld Tools (TOOL_BUILDERS) ---
+// --- 9 Brick-Style Handheld Tools (TOOL_BUILDERS) ---
 
 function buildBroom(): Kit {
   const k = new Kit()
@@ -225,7 +225,7 @@ function buildDuster(): Kit {
   const [fy, fz] = at(0.47)
   cylX(k, 0, fy, fz, 0.068, 0.085, brass, 0.072, shaftRx)
 
-  // Three staggered fluffy LEGO feather tiers (aqua -> warm yellow -> cream + coral tip).
+  // Three staggered fluffy brick-style feather tiers (aqua -> warm yellow -> cream + coral tip).
   const tiers: readonly [number, number, number, number, number][] = [
     [0.60, 0.135, 0.14, 0.12, aqua],
     [0.75, 0.155, 0.15, 0.13, warmYellow],

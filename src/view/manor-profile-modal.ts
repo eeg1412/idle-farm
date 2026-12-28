@@ -842,7 +842,7 @@ export function createManorProfileModal({
     });
     card.addChild(stage2DHit);
 
-    // 2. Compact 3D LEGO minifigure anchored to the bottom-right of the 2D portrait (no toggle)
+    // 2. Compact 3D brick-style minifigure anchored to the bottom-right of the 2D portrait (no toggle)
     const baseScale2D = Math.min(
       box.width / manorOwnerCatalog.canvas.width,
       box.height / manorOwnerCatalog.canvas.height,
@@ -1983,7 +1983,7 @@ export function createManorProfileModal({
     });
     card.addChild(stage2DHit);
 
-    // 4. Bottom-right 3D LEGO minifigure + exclusive 360° drag-rotate hit area
+    // 4. Bottom-right 3D brick-style minifigure + exclusive 360° drag-rotate hit area
     const baseScale2D = Math.min(
       box.width / manorOwnerCatalog.canvas.width,
       box.height / manorOwnerCatalog.canvas.height,

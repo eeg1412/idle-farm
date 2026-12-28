@@ -373,7 +373,7 @@ function shopShell(k: Kit, glass: Kit, kind: ShopKind, theme: ShopTheme) {
   }
 }
 
-// Pitched Lego roof over shop (base y = 4.0, ridge at x = 0, z = -3..3).
+// Pitched brick-style roof over shop (base y = 4.0, ridge at x = 0, z = -3..3).
 function shopRoof(k: Kit, theme: ShopTheme) {
   const base = lintel + 0.4
   const rise = 1.44

@@ -34,7 +34,7 @@ export function createManorOwnerStage(): ManorOwnerStage {
   let yaw = DEFAULT_YAW
   let disposed = false
 
-  // Balanced natural LEGO ABS lighting with gentle frontal fill and crisp rim.
+  // Balanced natural brick-style ABS lighting with gentle frontal fill and crisp rim.
   const stage = new T.Scene()
   const key = new T.DirectionalLight(0xfff5e2, 2.05)
   key.position.set(-4.2, 8.0, 7.2)

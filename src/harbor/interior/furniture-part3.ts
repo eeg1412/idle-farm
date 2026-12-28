@@ -18,7 +18,7 @@ const PARKED: PartOptions = { parked: true }
 
 const { PI, cos, sin } = Math
 
-// Palette — high-saturation harbor LEGO ABS tones
+// Palette — high-saturation harbor brick-style ABS tones
 const oak = 0xe89f50
 const oakDark = 0xc47832
 const walnut = 0x753522
@@ -169,7 +169,7 @@ function sdOakStudy(k: Kit, lamp: Kit) {
     k.box(1.32, dy + 0.15, 0.26, 0.36, 0.09, 0.08, brass)
     for (const hx of [1.18, 1.46]) k.box(hx, dy + 0.17, 0.23, 0.07, 0.05, 0.06, gold)
   }
-  // LEGO-block emerald-shade brass desk lamp (left-back, y >= 1.70)
+  // Brick-block emerald-shade brass desk lamp (left-back, y >= 1.70)
   k.cyl(-1.42, 1.70, -0.52, 0.24, 0.10, brass, 0.20)
   k.cyl(-1.42, 1.80, -0.52, 0.15, 0.08, gold, 0.13)
   k.cyl(-1.42, 1.88, -0.52, 0.085, 0.48, brass)
@@ -191,7 +191,7 @@ function sdOakStudy(k: Kit, lamp: Kit) {
   k.box(0.88, 1.70, -0.50, 0.64, 0.12, 0.48, navy)
   k.box(0.90, 1.82, -0.48, 0.56, 0.11, 0.38, cream)
   k.box(0.64, 1.82, -0.48, 0.08, 0.13, 0.42, coral)
-  // Chunky LEGO wooden study chair (seat top y=1.00, 0.14 legs, sturdy backrest)
+  // Chunky brick-style wooden study chair (seat top y=1.00, 0.14 legs, sturdy backrest)
   const cx = -0.34
   for (const sx of [-0.36, 0.36]) {
     for (const sz of [0.30, 0.84]) k.box(cx + sx, 0, sz, 0.14, 0.78, 0.14, oakDark)
@@ -287,7 +287,7 @@ function sdExecutiveWood(k: Kit, lamp: Kit) {
   for (const sx of [-1.16, 1.16]) {
     for (const sz of [0.18, 1.18]) k.box(sx, 1.71, sz, 0.18, 0.07, 0.18, brass)
   }
-  // Chunky LEGO brass banker's lamp (left side)
+  // Chunky brick-style brass banker's lamp (left side)
   k.cyl(-1.94, 1.70, 0.96, 0.28, 0.12, brass, 0.22)
   k.cyl(-1.94, 1.82, 0.96, 0.16, 0.08, gold, 0.14)
   k.cyl(-1.94, 1.90, 0.96, 0.09, 0.50, brass)
@@ -378,7 +378,7 @@ function sdDraftingTable(k: Kit, lamp: Kit) {
   k.box(-0.21, 1.56, -0.30, 2.86, 0.14, 1.10, beech, 0, tilt)
   // Front pencil ledge
   k.box(-0.21, 1.44, 0.24, 2.82, 0.12, 0.10, oakDark)
-  // Blueprint sheet + bold LEGO plan lines + yellow T-square
+  // Blueprint sheet + bold brick-style plan lines + yellow T-square
   k.box(-0.24, 1.66, -0.30, 2.18, 0.07, 0.88, royal, 0, tilt)
   k.box(-0.24, 1.69, -0.30, 1.72, 0.06, 0.08, ivory, 0, tilt)
   k.box(-0.24, 1.71, -0.44, 1.28, 0.06, 0.08, ivory, 0, tilt)
@@ -552,7 +552,7 @@ function sbStepDisplay(k: Kit) {
   // Top step accents!
   // Top of Col 3 (y=0.82): potted chunky aloe
   succulentPot(k, 1.35, 0.82, zc, cream, 2)
-  // Top of Col 2 (y=1.50): chunky LEGO globe on brass stand
+  // Top of Col 2 (y=1.50): chunky brick-style globe on brass stand
   k.cyl(0.45, 1.50, zc, 0.22, 0.09, brass, 0.16)
   k.cyl(0.45, 1.59, zc, 0.08, 0.16, brass)
   k.box(0.64, 1.72, zc, 0.09, 0.54, 0.09, brass, 0.22)
@@ -611,7 +611,7 @@ function sbGlassCollector(k: Kit, lamp: Kit) {
   k.cyl(0.92, 2.40, -0.30, 0.17, 0.38, white, 0.15)
   k.cyl(0.92, 2.78, -0.30, 0.15, 0.22, coral, 0.05)
   for (const fx of [0.73, 1.11]) k.box(fx, 2.40, -0.30, 0.12, 0.22, 0.09, coral)
-  // Collectibles — Middle bay (y=1.48): LEGO race car + mini castle
+  // Collectibles — Middle bay (y=1.48): brick-style race car + mini castle
   k.box(-0.92, 1.48, -0.30, 1.06, 0.08, 0.56, ebony)
   k.box(-0.92, 1.56, -0.30, 0.92, 0.20, 0.44, cyan)
   k.box(-0.98, 1.76, -0.30, 0.46, 0.18, 0.34, white)
@@ -788,14 +788,14 @@ function hmGrandPiano(k: Kit, _lamp: Kit, part: FurniturePart) {
 }
 
 function hmArtEasel(k: Kit, _lamp: Kit, part: FurniturePart) {
-  // Chunky LEGO tripod wood easel (h=2.76; x=-0.84..0.90, z=-0.80..0.84)
+  // Chunky brick-style tripod wood easel (h=2.76; x=-0.84..0.90, z=-0.80..0.84)
   k.box(-0.46, 0, 0.06, 0.14, 2.76, 0.14, beech, -0.17, -0.10)
   k.box(0.10, 0, 0.06, 0.14, 2.76, 0.14, beech, 0.17, -0.10)
   k.box(-0.18, 0, -0.44, 0.14, 2.68, 0.14, oak, 0, 0.22)
   // Chunky canvas ledge & top clamp
   k.box(-0.18, 1.24, 0.14, 1.28, 0.14, 0.26, oak)
   k.box(-0.18, 2.54, -0.06, 0.30, 0.16, 0.20, oakDark)
-  // Thick oak frame + vibrant LEGO-block landscape canvas (tilt=-0.12)
+  // Thick oak frame + vibrant brick-block landscape canvas (tilt=-0.12)
   const tilt = -0.12
   k.box(-0.18, 1.38, 0.04, 1.26, 1.22, 0.14, oakDark, 0, tilt)
   k.box(-0.18, 1.46, 0.09, 1.08, 1.06, 0.08, sky, 0, tilt)
@@ -1077,7 +1077,7 @@ function hgProjectorScreen(k: Kit, _lamp: Kit, part: FurniturePart) {
   k.box(0, 1.65, -0.65, 0.22, 0.08, 0.08, chrome)
   // Matte white projection screen frame (z=-0.75..-0.67)
   k.box(0, 1.85, -0.71, 3.36, 1.14, 0.08, ivory)
-  // Bold LEGO-block projected twilight harbor cinema scene (z=-0.70..-0.59)
+  // Bold brick-block projected twilight harbor cinema scene (z=-0.70..-0.59)
   const picture = part('picture', 0, 2.3, -0.67, PARKED)
   const boat = part('boat', -0.78, 2.2, -0.64)
   picture.box(0, 2.44, -0.67, 3.24, 0.50, 0.06, 0x3b5284)

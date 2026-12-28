@@ -70,7 +70,7 @@ export type HouseGrounds = {
   dispose(): void
 }
 
-// Architectural dimensions in LEGO stud units (1 cell = 2×2 studs).
+// Architectural dimensions in brick-style stud units (1 cell = 2×2 studs).
 // Exterior walls extend outward beyond [-W, W] × [-D, D] without encroaching on interior cells.
 const EXT_WALL_H = 4.6
 const EXT_LOW_H = 0.34
@@ -293,7 +293,7 @@ export function attachRoomLamps(material: T.MeshStandardMaterial, lighting: Room
   }
 }
 
-// World-aligned 1.0-pitch LEGO stud shader matching coast.ts parameters 1:1.
+// World-aligned 1.0-pitch brick-style stud shader matching coast.ts parameters 1:1.
 // Uses worldNormal.y > 0.9 + worldPos.y bounds so narrow oak planks and
 // 45°-rotated herringbone strips render all 2×2 studs per cell cleanly.
 function createStudSurfaceMaterial(
@@ -902,7 +902,7 @@ function decorateWallFace(
   }
 }
 
-// Modular LEGO tile coping along a wall top with crisp 0.026 joints and subtle alternating tones.
+// Modular brick-style tile coping along a wall top with crisp 0.026 joints and subtle alternating tones.
 function addSegmentedCap(
   k: Kit,
   axis: 'x' | 'z',
@@ -939,7 +939,7 @@ function buildFloorsAndPlinth(
   const W = layout.width
   const D = layout.depth
 
-  // 1. Thick LEGO architectural plinth / foundation base seated cleanly on GROUND_Y (-0.34).
+  // 1. Thick brick-style architectural plinth / foundation base seated cleanly on GROUND_Y (-0.34).
   const outerW = W * 2 + EXT_WALL_T * 2 + 0.36
   const outerD = D * 2 + EXT_WALL_T * 2 + 0.36
   const midW = W * 2 + EXT_WALL_T * 2 + 0.14
@@ -998,7 +998,7 @@ function buildFloorsAndPlinth(
   }
 
   // 2. Per-cell smooth interior floors aligned to the 2×2 cell grid (top surface flush at y = 0).
-  // Thick beveled LEGO tile/plank blocks with crisp 0.03 seams revealing recessed grout/backing below.
+  // Thick beveled brick-style tile/plank blocks with crisp 0.03 seams revealing recessed grout/backing below.
   for (let z = 0; z < D; z++) {
     let lipStart = -W - EXT_WALL_T
     for (let x = 0; x < W; x++) {
@@ -1160,7 +1160,7 @@ function buildFloorsAndPlinth(
   return { floorGroup, floorMeshes, hitGeos, hitMat }
 }
 
-// Low wooden-bordered LEGO flowerbed (height ~0.95 <= 1.5) for mid-ring garden accents.
+// Low wooden-bordered brick-style flowerbed (height ~0.95 <= 1.5) for mid-ring garden accents.
 function addWoodFlowerBed(k: GardenKit, x: number, z: number, alongZ = false, seed = 0) {
   const len = 3
   const wid = 2
@@ -1185,7 +1185,7 @@ function addWoodFlowerBed(k: GardenKit, x: number, z: number, alongZ = false, se
     k.box(edgeX, GROUND_Y + boxH, z, rimT, 0.06, bd - rimT * 2, PLANTER_TRIM)
   }
 
-  // Low foliage cushion + colorful LEGO blossoms
+  // Low foliage cushion + colorful brick-style blossoms
   const cols = alongZ ? 2 : 3
   const rows = alongZ ? 3 : 2
   for (let r = 0; r < rows; r++) {
@@ -2645,7 +2645,7 @@ function addInteriorDoor(
     const planks = 4
     const pw = (leafW - 0.02) / planks
 
-    // FULL: stepped LEGO arch lintel (static frame) & arched vertical-plank door + iron straps, rivets & long handle (leaf)
+    // FULL: stepped brick-style arch lintel (static frame) & arched vertical-plank door + iron straps, rivets & long handle (leaf)
     const archSteps: readonly [number, number, number][] = [
       [2.73, 0.20, leafW - 0.22],
       [2.93, 0.19, leafW - 0.54],
@@ -2787,7 +2787,7 @@ function buildExteriorWall(
     const extCol = i % 2 === 0 ? EXT_STUCCO : EXT_STUCCO_ALT
     const coreFaceOffset = EXT_WALL_T / 2 - 0.01
 
-    // Low cutaway wall (continuous crisp 0.34-high cross-section plinth with segmented LEGO tile caps)
+    // Low cutaway wall (continuous crisp 0.34-high cross-section plinth with segmented brick-style tile caps)
     if (isEntranceCell(i)) {
       const ent = layout.entrance
       const pierW = Math.max(WIN_MARGIN, (ent.span * cellSize - Math.min(ent.span * cellSize - WIN_MARGIN * 2, 3.32)) / 2)
@@ -2876,7 +2876,7 @@ function buildExteriorWall(
       }
     }
 
-    // Chunky architectural exterior plinth band, segmented LEGO tile coping & cornice lip
+    // Chunky architectural exterior plinth band, segmented brick-style tile coping & cornice lip
     if (!isEntranceCell(i)) {
       faceBox(fullKit, axis, uCenter, wallCenter, -inwardNormal, coreFaceOffset, 0, cellSize, 0.38, 0.062, EXT_CORNER_STONE)
     }
@@ -3030,7 +3030,7 @@ function buildInnerWalls(
       )
       innerDoorPivots.push(pivot)
       doorPivots.set(dKey, { kind: 'interior', pivot, angle: 0 })
-      // Transom header wall & segmented LEGO tile top cap in full mode (y = IN_DOOR_TOP..IN_WALL_FULL_H)
+      // Transom header wall & segmented brick-style tile top cap in full mode (y = IN_DOOR_TOP..IN_WALL_FULL_H)
       addSegmentedCap(fullKit, axis, uStart, cellSize, wallCenter, inFullCapY, IN_WALL_T + 0.04, 0.087, 1.0, cellIdx * 2)
       addCore(fullKit, axis, uCenter, wallCenter, IN_DOOR_TOP + 0.04, inFullCapY, cellSize, coreCol)
       decorateWallFace(fullKit, negStyle, axis, uCenter, wallCenter, -1, coreFaceOffset, IN_DOOR_TOP + 0.04, inFullCapY, IN_WALL_FULL_H, cellIdx)
@@ -3042,13 +3042,13 @@ function buildInnerWalls(
       decorateWallFace(fullKit, posStyle, axis, uCenter, wallCenter, 1, coreFaceOffset, 0, inFullCapY, IN_WALL_FULL_H, cellIdx)
       addSegmentedCap(fullKit, axis, uStart, cellSize, wallCenter, inFullCapY, IN_WALL_T + 0.04, 0.087, 1.0, cellIdx * 2)
 
-      // Solid interior partition wall — HALF (1.60, cutaway with segmented LEGO tile top cap)
+      // Solid interior partition wall — HALF (1.60, cutaway with segmented brick-style tile top cap)
       addCore(halfKit, axis, uCenter, wallCenter, 0, inHalfCapY, cellSize, coreCol)
       decorateWallFace(halfKit, negStyle, axis, uCenter, wallCenter, -1, coreFaceOffset, 0, inHalfCapY, IN_WALL_HALF_H, cellIdx)
       decorateWallFace(halfKit, posStyle, axis, uCenter, wallCenter, 1, coreFaceOffset, 0, inHalfCapY, IN_WALL_HALF_H, cellIdx)
       addSegmentedCap(halfKit, axis, uStart, cellSize, wallCenter, inHalfCapY, IN_WALL_T + 0.06, 0.087, 1.0, cellIdx * 2)
 
-      // Solid interior partition wall — LOW (0.32, floor-plan divider with segmented LEGO tile top cap)
+      // Solid interior partition wall — LOW (0.32, floor-plan divider with segmented brick-style tile top cap)
       addCore(lowKit, axis, uCenter, wallCenter, 0, inLowCapY, cellSize, EXT_CAP_DARK)
       faceBox(lowKit, axis, uCenter, wallCenter, -1, coreFaceOffset, 0, cellSize, inLowCapY, 0.048, wallLowTint(negStyle))
       faceBox(lowKit, axis, uCenter, wallCenter, 1, coreFaceOffset, 0, cellSize, inLowCapY, 0.048, wallLowTint(posStyle))
