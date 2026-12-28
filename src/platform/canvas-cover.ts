@@ -53,6 +53,10 @@ let retryLabel: () => string | undefined = () => undefined
 const images: Partial<Record<Orientation, HTMLImageElement>> = {}
 const requests = new Set<Orientation>()
 const revealListeners = new Set<() => void>()
+// The loaded image doubles as the element on the page. A logo of another language is never shown.
+let logoPath: string | undefined
+let logo: HTMLImageElement | undefined
+let pendingLogo: HTMLImageElement | undefined
 
 const gameCanvas = () => document.querySelector<HTMLCanvasElement>('#game')
 
@@ -84,6 +88,31 @@ function requestArt() {
   })
 }
 
+function requestLogo() {
+  if (!logoPath || logo || pendingLogo) return
+  let url: string
+  try { url = assetUrl(logoPath) } catch (error) { console.error(error); return }
+  const image = pendingLogo = new Image()
+  image.alt = ''
+  image.className = 'canvas-cover-logo'
+  image.setAttribute('aria-hidden', 'true')
+  image.src = url
+  image.decode().then(() => {
+    // The language changed meanwhile.
+    if (pendingLogo !== image) return
+    pendingLogo = undefined
+    logo = image
+    if (!covered) return
+    image.classList.add('late')
+    document.body.append(image)
+    placeArt()
+  }, () => {
+    if (pendingLogo !== image) return
+    pendingLogo = undefined
+    reportAssetLoadFailure()
+  })
+}
+
 function placeArt() {
   const view = viewport()
   const wanted: Orientation = orientationOf(view)
@@ -97,10 +126,15 @@ function placeArt() {
       backgroundPosition: `${box.x}px ${box.y}px`,
     })
   }
+  const layout = loadingLayout(view)
   if (progress) {
     // The opening's bar rectangle is its fill; the padding and the outline lie around it.
-    const { bar } = loadingLayout(view)
+    const { bar } = layout
     Object.assign(progress.style, { left: `${bar.x - 4}px`, top: `${bar.y - 4}px`, width: `${bar.width + 8}px` })
+  }
+  if (logo) {
+    const box = layout.logo
+    Object.assign(logo.style, { left: `${box.x}px`, top: `${box.y}px`, width: `${box.width}px`, height: `${box.height}px` })
   }
 }
 
@@ -147,6 +181,10 @@ function cover(reason: string) {
   covered = watching = true
   refocus = document.activeElement === gameCanvas()
   document.body.classList.add('canvas-covered')
+  if (logo) {
+    logo.classList.remove('late')
+    document.body.append(logo)
+  }
   placeArt()
   mark('cover-start', { reason })
 }
@@ -201,6 +239,7 @@ function endReveal() {
   revealing = false
   clearTimeout(revealTimer)
   removeProgress()
+  logo?.remove()
   document.body.classList.remove('canvas-covered', 'canvas-revealing')
   for (const name of ['background-image', 'background-size', 'background-position']) document.body.style.removeProperty(name)
 }
@@ -295,9 +334,18 @@ export function startCanvasCover(label: () => string | undefined): void {
   })
   window.addEventListener('resize', onResize)
   window.visualViewport?.addEventListener('resize', onResize)
-  onAssetRetry(requestArt)
+  onAssetRetry(() => { requestArt(); requestLogo() })
   setTimeout(openingPresented, startupMs)
   requestArt()
+}
+
+/** The opening logo of the current language, once the language is known and after each change. */
+export function setCoverLogo(path: string): void {
+  if (path === logoPath) return
+  logoPath = path
+  logo?.remove()
+  logo = pendingLogo = undefined
+  requestLogo()
 }
 
 /** A canvas has just drawn a complete frame to the screen. Costs one check while nothing is covered. */

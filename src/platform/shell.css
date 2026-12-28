@@ -70,6 +70,18 @@ body.canvas-revealing > canvas {
   from { transform: scaleX(0); }
   to { transform: scaleX(0.9); }
 }
+/* The opening's logo, on the same level as the bar. */
+.canvas-cover-logo {
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+}
+.canvas-cover-logo.late {
+  animation: canvas-cover-logo 200ms ease-out;
+}
+@keyframes canvas-cover-logo {
+  from { opacity: 0; }
+}
 .canvas-cover-retry {
   position: fixed;
   right: 0;

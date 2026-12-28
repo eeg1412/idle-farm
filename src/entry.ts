@@ -1,5 +1,6 @@
 import { getLocale, hasText, initI18n, onLocaleChange, t } from './i18n/index.ts';
-import { startCanvasCover } from './platform/canvas-cover.ts';
+import { setCoverLogo, startCanvasCover } from './platform/canvas-cover.ts';
+import { openingLogoPathFor } from './view/opening-logo.ts';
 
 declare const __DEV_TEST_MODE__: boolean;
 
@@ -31,6 +32,8 @@ startCanvasCover(() => (hasText('boot.loading.retry') ? t('boot.loading.retry') 
 
 // The language pack must be ready before any screen, including the opening overlay, is created.
 await initI18n();
+setCoverLogo(openingLogoPathFor());
+onLocaleChange(() => setCoverLogo(openingLogoPathFor()));
 const canvas = document.querySelector('#game');
 function applyDocumentLocale() {
   document.documentElement.lang = getLocale();

@@ -56,7 +56,8 @@ import { inNightShift, mountSceneRain, sceneVariantAt, sceneVariantPath, sceneVa
 import { estateSurpriseAssetPaths } from './estate-surprise.ts';
 import { tvAssetPaths } from '../harbor/interior/tv-programs.ts';
 import { createLoadingTasks, loadWithDeadline } from './loading-tasks.ts';
-import { createLoadingScreen, openingAssetPaths, openingLogoPathFor } from './loading-screen.ts';
+import { createLoadingScreen, openingAssetPaths } from './loading-screen.ts';
+import { openingLogoPathFor } from './opening-logo.ts';
 import { assetUrl, normalizeAssetPath, onAssetRetry, reportAssetLoadFailure } from './asset-url.ts';
 import {
   renderProduction, renderWorkshop, renderLineOverview, renderLineOverviewBanner, openMappedLine, drawPlotChoices, renderBuildManager, drawVarietyChoices, capsuleDuration,

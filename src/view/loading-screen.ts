@@ -1,11 +1,12 @@
 import { Container, Graphics, Rectangle, Sprite, Text } from '../gl-ui/index.ts';
 import { coverBox, loadingLayout, orientationOf } from './loading-layout.ts';
+import { allOpeningLogoPaths, openingLogoPathFor } from './opening-logo.ts';
 import { coverArt, openingPresented } from '../platform/canvas-cover.ts';
 import loadingScenes from '../content/loading-scenes.json' with { type: 'json' };
 import houseLoadingScenes from '../content/house-loading-scenes.json' with { type: 'json' };
 import { managerDefaultGenders } from '../game/managers.ts';
 import { assetUrl } from './asset-url.ts';
-import { getLocale, localeTypography, onLocaleChange, t } from '../i18n/index.ts';
+import { localeTypography, onLocaleChange, t } from '../i18n/index.ts';
 
 const minimumFontRatio = 0.25;
 const reportedOverflow = new Set();
@@ -20,19 +21,6 @@ function fitSingleLine(text, baseSize, maxWidth) {
     console.warn('[i18n] text does not fit at 25% size:', text.text, 'container width:', maxWidth);
   }
 }
-const defaultOpeningLogoPath = 'art/loading/logo-en-US.webp';
-const openingLogoPathsByLocale: Record<string, string> = {
-  'zh-CN': 'art/loading/logo.webp',
-  'zh-TW': 'art/loading/logo-zh-TW.webp',
-  'en-US': 'art/loading/logo-en-US.webp',
-  'ja-JP': 'art/loading/logo-ja-JP.webp',
-  'ko-KR': 'art/loading/logo-ko-KR.webp',
-};
-export const openingLogoPathFor = (locale = getLocale()) =>
-  Object.hasOwn(openingLogoPathsByLocale, locale)
-    ? openingLogoPathsByLocale[locale]
-    : defaultOpeningLogoPath;
-const allOpeningLogoPaths = [...new Set([defaultOpeningLogoPath, ...Object.values(openingLogoPathsByLocale)])];
 const openingRoles = [...new Set(loadingScenes.scenes.map(({ role }) => role))];
 // Every opening image the overlay can request (build-time manifest check).
 export const openingAssetPaths = () => [...allOpeningLogoPaths,
@@ -436,14 +424,16 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
     afterRender() {
       // The map build waits for the end of the fade, which it would stall.
       if (!done && layer.visible && art[0].visible && !sceneFade) sceneRendered = true;
+      const logoReady = (art[1].visible && displayedLogoPath === currentLogoPath) || logoFailed;
       if (waiting && !done && layer.visible && (!waitingRendered || !presented) && !app.renderer?.gl?.isContextLost()) {
         if (waiting.visible) waitingRendered = true;
-        if (!presented && (waiting.visible || art[0].visible || waitingFailed || retryButton.visible)) {
+        // The cover shows the logo too: it must not vanish and come back. A failed logo brings up the retry button.
+        const drawn = (waiting.visible || art[0].visible || waitingFailed) && logoReady;
+        if (!presented && (drawn || retryButton.visible)) {
           presented = true;
           openingPresented();
         }
       }
-      const logoReady = (art[1].visible && displayedLogoPath === currentLogoPath) || logoFailed;
       const artReady = (art[0].visible || sceneFailed) && logoReady;
       if (!done && !firstCompleteRendered && layer.visible && artReady) {
         firstCompleteRendered = true; shownMs = 0; lastTick = undefined;
