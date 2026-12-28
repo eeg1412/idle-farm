@@ -8,6 +8,7 @@ import manorProfile from './manorProfile.ts';
 import common from './common.ts';
 import boot from './boot.ts';
 import save from './save.ts';
+import cloudSave from './cloudSave.ts';
 import nav from './nav.ts';
 import hud from './hud.ts';
 import language from './language.ts';
@@ -40,7 +41,7 @@ export default {
     boardgame,
     entertainment,
     manorProfile,
-    common, boot, save, nav, hud, language, estate, management, production, research,
+    common, boot, save, cloudSave, nav, hud, language, estate, management, production, research,
     managers, dialogue, help, orders, merchant, commerce, onboarding, playGuide, game, items, subjects,
   },
 };

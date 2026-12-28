@@ -52,6 +52,9 @@
 | 加速 | Fast Forward | 界面操作 | 自拟 |
 | 批量管理 | Batch Manage | 界面操作 | 自拟 |
 | 出售庄园 | Sell Manor | 界面操作 | 自拟 |
+| 云存档 | Cloud Save | 界面 · 云存档 | 自拟 |
+| 同步码 | Sync Code | 界面 · 云存档 | 自拟 |
+| 历史存档 | Save History | 界面 · 云存档 | 自拟 |
 
 ## 管理员
 

@@ -5,6 +5,7 @@ import { achievementIds, collectionTaskId, collectionTaskTiers, objectives,
 import { dailyTaskStatus } from '../game/daily-tasks.ts';
 import { unitPrice } from '../game/advancement.ts';
 import { compact } from './numbers.ts';
+import { renderCloudReplaceNote, renderCloudSave } from './cloud-save-page.ts';
 import { objectiveEntryId } from './reward-sources.ts';
 import { saleDate } from './management-records.ts';
 import { showProductionChain } from './item-chain.ts';
@@ -1062,6 +1063,7 @@ function confirmImportSave(ui, candidate) {
     panel.text(state.message || t('management.saveImportConfirm.ready'),
       { color: state.failed ? saveImportFailureColor : undefined });
     panel.text(t('management.saveImportConfirm.replaceNote'));
+    renderCloudReplaceNote(panel);
     panel.card((card) => {
       card.row(t('management.saveImportConfirm.sourceVersion'), candidate.version);
       card.row(t('management.saveImportConfirm.coins'), summary.coins, { compact: true, icon: 'coin' });
@@ -1171,6 +1173,7 @@ function showClearSave(ui) {
         { icon: 'task-product', label: t('management.saveClear.progress') },
       ], { variant: 'pill' });
     }, { padding: 12, gap: 8 });
+    renderCloudReplaceNote(panel);
     panel.text(t('management.saveClear.exportFirst'));
     panel.buttons([
       { label: t('common.cancel'), disabled: state.pending, onClick: () => panel.close() },
@@ -1182,12 +1185,18 @@ function showClearSave(ui) {
   }, { onClose: () => !state.pending });
 }
 
+// The save sections of the settings page and of the menu's 「存档管理」 dialog.
 export function renderSaveActions(ui) {
-  ui.buttons([
-    { label: t('management.settings.export'), onClick: () => showExportSave(ui) },
-    { label: t('management.settings.import'), onClick: () => showImportSave(ui) },
-  ], { style: 'production' });
-  ui.button(t('management.settings.clear'), () => showClearSave(ui), { tone: 'danger' });
+  renderCloudSave(ui, () => { void showExportSave(ui); });
+  const title = ui.saveManagement?.cloud ? t('cloudSave.choice.local') : t('management.settings.saves');
+  ui.section(title, 'menu-save', (section) => {
+    section.buttons([
+      { label: t('management.settings.export'), singleLineLabel: true, onClick: () => showExportSave(ui) },
+      { label: t('management.settings.import'), singleLineLabel: true, onClick: () => showImportSave(ui) },
+    ], { style: 'production', uniformLabel: true });
+    section.button(t('management.settings.clear'), () => showClearSave(ui),
+      { tone: 'danger', style: 'production', singleLineLabel: true });
+  });
 }
 
 export function renderSettings(ui) {
@@ -1222,7 +1231,7 @@ export function renderSettings(ui) {
     }
   });
   ui.section(t('management.settings.display'), 'settings-display', (card) => renderGraphics(ui, card));
-  ui.section(t('management.settings.saves'), 'menu-save', renderSaveActions);
+  renderSaveActions(ui);
 }
 
 const graphicsTiers = ['high', 'medium', 'low'];

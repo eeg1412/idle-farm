@@ -15,6 +15,64 @@ export default {
       'Başlamadan önce, önündeki 「Konak Profili」 ekranından adları ve görünümü belirleyelim.',
     ],
   },
+  // 新庄园开场的继承询问，只在支持云存档的版本出现，接在 profileWelcome 第一句（代工机为 robotProfileWelcome.greeting）之后。
+  // robot 为夜班代工机播报。「同步码」与 cloudSave.code.title 用词一致。
+  inherit: {
+    // 用途：询问气泡台词下方左键，作为新玩家继续开场（两键并排，每键文字区约 122px，15px 字，单行，超宽等比缩小）｜上限：全角 8／半角 14
+    newPlayer: 'Yeni Oyuncu',
+    // 用途：询问气泡台词下方右键，打开同步码输入框（尺寸同左键）｜上限：全角 8／半角 14
+    inherit: 'Kaydı Getir',
+    ask: {
+      // 用途：询问玩家是否已有庄园（女声，头顶气泡，下方有两个按钮，「」内与两个按钮逐字一致）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Buraya ilk gelişin mi? O zaman 「Yeni Oyuncu」 seç! Zaten bir çiftliğin varsa 「Kaydı Getir」 ile onu alalım.',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Buraya ilk gelişinse 「Yeni Oyuncu」 seç. Zaten bir çiftliğin varsa 「Kaydı Getir」 seçeneğine dokun.',
+      // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+      robot: 'Sorgu: Mevcut çiftliğiniz var mı? Varsa 「Kaydı Getir」, yoksa 「Yeni Oyuncu」 seçin.',
+    },
+    done: {
+      // 用途：继承存档成功、新庄园显示后，确认已经继承（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Tekrar hoş geldin! Çiftliğin sağ salim geldi, buluta son kaydettiğin her şey burada!',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Tekrar hoş geldin. Kaydın getirildi. Buluttaki son ilerlemeni kontrol ettim, hepsi yerinde.',
+      // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+      robot: 'Aktarım tamamlandı. Bulut kaydı yüklendi. Tekrar hoş geldiniz.',
+    },
+    failed: {
+      notFound: {
+        // 用途：同步码没有对应的云存档，说完再次显示两个按钮（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+        female: 'Eyvah, bu eşitleme koduyla bir çiftlik bulamadım. Bir daha bak bakalım, yanlış yazılmış olmasın.',
+        // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+        male: 'Bu eşitleme koduyla eşleşen bir çiftlik bulamadım. Tekrar kontrol eder misin? Bir karakter yanlış olabilir.',
+        // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+        robot: 'Çiftlik bulunamadı. Lütfen eşitleme kodunu kontrol edin.',
+      },
+      network: {
+        // 用途：断网、超时或请求失败，说完再次显示两个按钮（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+        female: 'İnternete bağlanamadım, çiftliğini henüz getiremiyorum. Bağlantına bir bak, sonra yine deneyelim!',
+        // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+        male: 'Ağ bağlantısı kurulamadı, çiftliğine şu an ulaşamıyorum. Bağlantını kontrol et, sonra tekrar deneyelim.',
+        // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+        robot: 'Ağ bağlantısı başarısız. Lütfen ağı kontrol edip tekrar deneyin.',
+      },
+      outdated: {
+        // 用途：本机游戏版本低于云端存档，说完再次显示两个按钮（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+        female: 'Çiftliğin daha yeni bir sürümde kaydedilmiş, burası hâlâ eski sürüm. Önce sayfayı yenile, sonra onu getirelim!',
+        // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+        male: 'Çiftliğin oyunun daha yeni bir sürümünde kaydedilmiş, buradaki sürüm eski. Sayfayı yenileyip tekrar dener misin?',
+        // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+        robot: 'Oyun sürümü eski. Lütfen sayfayı yenileyip tekrar deneyin.',
+      },
+      unavailable: {
+        // 用途：云端停用、繁忙或存档无法读取，说完再次显示两个按钮（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+        female: 'Bulut şu an çiftliğini getiremiyor. Acele etme, birazdan yine deneriz!',
+        // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+        male: 'Bulut şu an çiftliğine erişemiyor. Biraz sonra tekrar deneyelim.',
+        // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+        robot: 'Çiftlik buluttan geçici olarak okunamıyor. Lütfen daha sonra tekrar deneyin.',
+      },
+    },
+  },
   robotProfileWelcome: {
     greeting: {
       // 用途：夜班代工机首次打开庄园资料弹窗的欢迎语第一句（外观为女性时，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行

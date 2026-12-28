@@ -55,7 +55,7 @@ export default {
     needed: "Requis",
   },
   recovery: {
-    // 用途：启动／存档恢复页标题，未提供状态标题时（内容宽约 304px，22px 字）｜上限：全角 13／半角 25
+    // 用途：启动／存档恢复页标题，未提供状态标题时（居中卡片内宽约 280px，20px 字，可换行）｜上限：全角 13／半角 25
     preparing: "Préparation du manoir",
     // 用途：存档恢复页备份时间行名称（名称列约 161px，15px 字）｜上限：全角 10／半角 19
     backupTime: "Date de la copie",

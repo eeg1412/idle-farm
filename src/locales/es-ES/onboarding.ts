@@ -12,6 +12,64 @@ export default {
       'Antes de comenzar, completa los nombres y el aspecto en el 「Perfil de la finca」 que tienes delante.',
     ],
   },
+  // 新庄园开场的继承询问，只在支持云存档的版本出现，接在 profileWelcome 第一句（代工机为 robotProfileWelcome.greeting）之后。
+  // robot 为夜班代工机播报。「同步码」与 cloudSave.code.title 用词一致。
+  inherit: {
+    // 用途：询问气泡台词下方左键，作为新玩家继续开场（两键并排，每键文字区约 122px，15px 字，单行，超宽等比缩小）｜上限：全角 8／半角 14
+    newPlayer: 'Primera vez',
+    // 用途：询问气泡台词下方右键，打开同步码输入框（尺寸同左键）｜上限：全角 8／半角 14
+    inherit: 'Traer partida',
+    ask: {
+      // 用途：询问玩家是否已有庄园（女声，头顶气泡，下方有两个按钮，「」内与两个按钮逐字一致）｜上限：每行全角 17／半角 32，最多 4 行
+      female: '¿Es tu primera vez aquí? ¡Pues elige 「Primera vez」! Si ya tienes una finca, dale a 「Traer partida」.',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Si es la primera vez que vienes, elige 「Primera vez」. Si ya tienes una finca, elige 「Traer partida」.',
+      // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+      robot: 'Consulta: ¿existe una finca previa? Sí: 「Traer partida」. No: 「Primera vez」.',
+    },
+    done: {
+      // 用途：继承存档成功、新庄园显示后，确认已经继承（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+      female: '¡Qué alegría verte de vuelta! Tu finca ha llegado perfecta, con todo lo que guardaste en la nube.',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Me alegra verte de vuelta. Tu partida ya está aquí, y he comprobado que no falta nada de lo guardado en la nube.',
+      // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+      robot: 'Transferencia completada. Partida de la nube cargada. Saludos de nuevo.',
+    },
+    failed: {
+      notFound: {
+        // 用途：同步码没有对应的云存档，说完再次显示两个按钮（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+        female: 'Vaya, no encuentro ninguna finca con ese código de nube. ¿Lo repasas por si se ha colado algún error?',
+        // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+        male: 'No he encontrado ninguna finca con este código de nube. ¿Puedes revisarlo? Quizá haya algún carácter mal copiado.',
+        // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+        robot: 'Finca no encontrada. Verifica el código de nube.',
+      },
+      network: {
+        // 用途：断网、超时或请求失败，说完再次显示两个按钮（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+        female: 'No consigo conectarme, así que aún no puedo traer tu finca. Mira tu conexión, ¡y probamos otra vez!',
+        // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+        male: 'No hay conexión y todavía no puedo traer tu finca. Revisa la red y lo intentamos de nuevo.',
+        // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+        robot: 'Error de conexión. Revisa la red y vuelve a intentarlo.',
+      },
+      outdated: {
+        // 用途：本机游戏版本低于云端存档，说完再次显示两个按钮（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+        female: 'Tu finca se guardó con una versión más nueva y aquí seguimos con la antigua. ¡Recarga la página y la traemos!',
+        // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+        male: 'Tu finca se guardó en una versión más reciente del juego que esta. Recarga la página, por favor, y lo intentamos de nuevo.',
+        // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+        robot: 'Versión del juego obsoleta. Recarga la página y vuelve a intentarlo.',
+      },
+      unavailable: {
+        // 用途：云端停用、繁忙或存档无法读取，说完再次显示两个按钮（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+        female: 'Ahora mismo la nube no puede darnos tu finca. Sin prisas, ¡en un ratito probamos otra vez!',
+        // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+        male: 'De momento, la nube no puede recuperar tu finca. Lo intentamos de nuevo dentro de un rato.',
+        // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+        robot: 'Lectura de la finca en la nube temporalmente no disponible. Vuelve a intentarlo más tarde.',
+      },
+    },
+  },
   robotProfileWelcome: {
     greeting: {
       // 用途：夜班代工机首次打开庄园资料弹窗的欢迎语第一句（外观为女性时，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行

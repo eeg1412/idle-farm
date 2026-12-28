@@ -37,8 +37,9 @@ const sceneFadeMs = 300;
 // A single UI overlay shares the game's canvas; it never pauses page construction.
 // `stage` returns the map's own progress (0-1), or undefined when this opening shows no map.
 // `waitingArt` shows the empty estate until the scene arrives: at startup the role is not known yet.
+// `enterMs` fades the screen in over the running game; `covered` resolves once nothing shows through it.
 export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryStartup, onComplete, preparedArt, logoTexture, stage,
-  waitingArt = false }: any) {
+  waitingArt = false, enterMs = 0, leaveMs = 300 }: any) {
   const layer = app.stage.addChild(new Container({ label: 'opening-screen' }));
   layer.eventMode = 'static';
   const shade = layer.addChild(new Graphics());
@@ -138,9 +139,25 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
   let shownMs = 0;
   let lastTick;
   let wasVisible = !document.hidden;
+  // Time spent fading in. Undefined once the screen covers everything.
+  let entering: { elapsed: number; tick?: number } | undefined = enterMs > 0 ? { elapsed: 0 } : undefined;
+  let reportCovered: () => void;
+  const covered = new Promise<void>((resolve) => { reportCovered = resolve; });
+  // A hidden page draws no frames; whoever waits for the cover goes on all the same.
+  const enterTimer = entering ? setTimeout(() => finishEntering(), enterMs + 1500) : undefined;
+  if (entering) layer.alpha = 0;
+  else reportCovered();
+  function finishEntering() {
+    if (!entering) return;
+    entering = undefined;
+    clearTimeout(enterTimer);
+    if (!done) { layer.alpha = 1; markDirty(); }
+    reportCovered();
+  }
   const resetVisibleTime = () => {
     lastTick = undefined; wasVisible = !document.hidden; fadeAt = undefined; stableFrames = 0;
     if (sceneFade) sceneFade.tick = undefined;
+    if (entering) entering.tick = undefined;
   };
   document.addEventListener('visibilitychange', resetVisibleTime);
   let firstCompleteRendered = false;
@@ -152,6 +169,8 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
   let stableFrames = 0;
   let done = false;
   let revealedProblem = false;
+  // The status page asks which save to continue with. That is no failure: the opening waits out of sight.
+  let steppedAside = false;
   let startupProblem;
   let pageReady = false;
   let displayedProgress = 0;
@@ -367,6 +386,7 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
   function dispose() {
     if (done) return;
     done = true;
+    finishEntering();
     tasks?.finish();
     document.removeEventListener('visibilitychange', resetVisibleTime);
     stopLocaleChange();
@@ -375,8 +395,9 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
   }
   if (!preparedArt || !art[1].visible) loadArt();
   return {
-    get blocking() { return !done && !revealedProblem; },
+    get blocking() { return !done && !revealedProblem && !steppedAside; },
     get complete() { return done; },
+    covered,
     get completedArt() { return completedArt; },
     // True once waiting longer cannot bring the scene image to the screen any sooner: it was
     // rendered, it failed, or this overlay is closed, hidden or has no scene to show.
@@ -417,9 +438,13 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
     retryArt: loadArt,
     retryFailed,
     pageState(ready, problem) {
+      if (done) return;
       pageReady = ready;
-      startupProblem = problem;
-      if (!problem && revealedProblem) { revealedProblem = false; layer.visible = true; markDirty(); }
+      steppedAside = Boolean(problem?.cloudChoice || problem?.resume);
+      startupProblem = steppedAside ? undefined : problem;
+      if (!startupProblem) revealedProblem = false;
+      const shown = !revealedProblem && !steppedAside;
+      if (layer.visible !== shown) { layer.visible = shown; markDirty(); }
     },
     afterRender() {
       // The map build waits for the end of the fade, which it would stall.
@@ -435,6 +460,11 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
         }
       }
       const artReady = (art[0].visible || sceneFailed) && logoReady;
+      // The startup cover must not hide the status page either.
+      if (waiting && !done && steppedAside && !presented && !app.renderer?.gl?.isContextLost()) {
+        presented = true;
+        openingPresented();
+      }
       if (!done && !firstCompleteRendered && layer.visible && artReady) {
         firstCompleteRendered = true; shownMs = 0; lastTick = undefined;
       }
@@ -452,6 +482,13 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
         sceneFade.tick = now;
         art[0].alpha = Math.min(1, sceneFade.elapsed / sceneFadeMs);
         if (art[0].alpha === 1) { sceneFade = undefined; waiting.visible = false; }
+        markDirty();
+      }
+      if (entering && visible) {
+        entering.elapsed += entering.tick === undefined ? 0 : Math.max(0, now - entering.tick);
+        entering.tick = now;
+        layer.alpha = Math.min(1, entering.elapsed / enterMs);
+        if (layer.alpha === 1) finishEntering();
         markDirty();
       }
       const state = snapshot();
@@ -472,17 +509,17 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
       }
       // Promise continuations may request another redraw or discover dependent textures.
       // Require two quiet rendered frames; an arrival during fading cancels that fade.
-      const ready = pageReady && !state.pending && !failed && settled && firstCompleteRendered;
+      const ready = !entering && pageReady && !state.pending && !failed && settled && firstCompleteRendered;
       const version = tasks?.version ?? 0;
       if (ready && lastVersion === version) stableFrames += 1;
       else { stableFrames = 0; fadeAt = undefined; }
       lastVersion = version;
       if (!ready || stableFrames < 2 || shownMs < 1000 || document.hidden) {
-        if (layer.alpha !== 1) { layer.alpha = 1; markDirty(); }
+        if (!entering && layer.alpha !== 1) { layer.alpha = 1; markDirty(); }
         return;
       }
       fadeAt ??= now;
-      layer.alpha = Math.max(0, 1 - (now - fadeAt) / 300);
+      layer.alpha = Math.max(0, 1 - (now - fadeAt) / leaveMs);
       markDirty();
       if (layer.alpha > 0) return;
       if (art[0].visible && art[1].visible && (!preparedArt || preparedArt.logoPath !== displayedLogoPath)) {

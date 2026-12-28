@@ -51,6 +51,20 @@ const stationKinds = ['I', 'P'];
 const cardZoomLimits = { C: 2, L: 2, F: 2, M: 2, I: 2, P: 2, warehouse: 1, orders: 1 };
 const seedPattern = /^[0-9a-f]{32}$/;
 
+// Build number of the persisted fields, compared by cloud saving (docs/tasks/2026-12-28-cloud-save.md#存档构建号).
+// Add 1 in every release that writes anything the previous release cannot read or would lose: a new field, a new
+// meaning, a new catalog ID. This holds even when schemaVersion stays the same. A client with a lower number neither
+// downloads nor overwrites the newer save. Never lower it. Rules: docs/development.md#存档兼容.
+export const saveBuild = 1;
+
+// Records of cloud saving, kept outside the world record and never exported.
+const cloudKey = 'cloud';
+const cloudReplacedKey = 'cloud-replaced';
+
+// Written in the same transaction as a world. `update` runs inside the transaction and must not throw.
+// `replaced` is a local save to keep until it reaches the cloud history.
+export type CloudCommit = { update(stored: any, revision: number): any; replaced?: any };
+
 export class WorldSaveError extends Error {
   declare code: any;
   declare revision: any;
@@ -95,7 +109,7 @@ export async function readWorldSave(db, slot = 'current') {
   return record === undefined ? null : readRecord(record, slot);
 }
 
-function transact(db, operate, mode = 'readwrite') {
+function transact(db, operate, mode: IDBTransactionMode = 'readwrite', cloud?: CloudCommit) {
   return new Promise((resolve, reject) => {
     const tx = db.transaction(storeName, mode);
     const store = tx.objectStore(storeName);
@@ -107,11 +121,19 @@ function transact(db, operate, mode = 'readwrite') {
     };
     tx.oncomplete = () => resolve(result);
     tx.onabort = () => reject(reason ?? new WorldSaveError('unavailable', tx.error));
+    // Requests finish in order, so every record is loaded once `previous` is.
+    const record = cloud && store.get(cloudKey);
+    const replaced = cloud?.replaced && store.get(cloudReplacedKey);
     const current = store.get('current');
     const previous = store.get('previous');
+    const putCloud = (revision) => {
+      if (!cloud) return;
+      store.put(cloud.update(record.result, revision), cloudKey);
+      if (replaced) store.put([...(replaced.result ?? []), cloud.replaced], cloudReplacedKey);
+    };
     previous.onsuccess = () => {
       try {
-        result = operate(store, current.result, previous.result);
+        result = operate(store, current.result, previous.result, putCloud);
       } catch (error) {
         abort(error);
       }
@@ -136,13 +158,13 @@ function sameMarker(record, marker) {
     markerFields.every((field, index) => record[field] === marker[index]);
 }
 
-export async function writeWorldSave(db, world, { replaceCorrupt = false, corruptRevision }: any = {}) {
+export async function writeWorldSave(db, world, { replaceCorrupt = false, corruptRevision, cloud }: any = {}) {
   integer(world.revision, 'revision');
   const known = lastWritten.get(db);
   lastWritten.delete(db);
   let written;
   let checked;
-  const revision = await transact(db, (store, current, previous) => {
+  const revision = await transact(db, (store, current, previous, putCloud) => {
     let saved;
     // Trust `current` only when it still carries exactly the revision and marker this session wrote.
     checked = replaceCorrupt || !known || known.sinceFull + 1 >= fullCheckInterval ||
@@ -175,17 +197,18 @@ export async function writeWorldSave(db, world, { replaceCorrupt = false, corrup
     const next = encodeWorld({ ...world, revision });
     if (saved) store.put(checked ? amounts(saved, decimalText, signedDecimalText) : current, 'previous');
     store.put(next, 'current');
+    putCloud(revision);
     written = recordMarker(next);
     return revision;
-  });
+  }, 'readwrite', cloud);
   // Reached only after the transaction committed; a rejection leaves no marker, forcing a full check next time.
   lastWritten.set(db, { marker: written, sinceFull: checked ? 0 : known.sinceFull + 1 });
   return revision;
 }
 
-export async function replaceWorldSave(db, world, expectedRevision, { clearBackup = false } = {}) {
+export async function replaceWorldSave(db, world, expectedRevision, { clearBackup = false, cloud }: any = {}) {
   integer(expectedRevision, 'revision');
-  return transact(db, (store, current, previous) => {
+  return transact(db, (store, current, previous, putCloud) => {
     if (current === undefined) throw new WorldSaveError('revision-conflict');
     const saved = readRecord(current, 'current');
     if (saved.revision !== expectedRevision) throw new WorldSaveError('revision-conflict');
@@ -196,8 +219,9 @@ export async function replaceWorldSave(db, world, expectedRevision, { clearBacku
     if (clearBackup) store.delete('previous');
     else store.put(amounts(saved, decimalText, signedDecimalText), 'previous');
     store.put(record, 'current');
+    putCloud(revision);
     return next;
-  });
+  }, 'readwrite', cloud);
 }
 
 const invalidSchemaVersion = Symbol('invalid schema version');
@@ -226,8 +250,8 @@ export function readUnsupportedWorldSave(db) {
   return transact(db, (_store, current, previous) => unsupportedSaveState(current, previous), 'readonly');
 }
 
-export function resetUnsupportedWorldSave(db, world, expected) {
-  return transact(db, (store, current, previous) => {
+export function resetUnsupportedWorldSave(db, world, expected, { cloud }: any = {}) {
+  return transact(db, (store, current, previous, putCloud) => {
     const actual = unsupportedSaveState(current, previous);
     if (!actual || !expected || actual.some(({ state, revision, schemaVersion }, index) => {
       const observed = expected[index];
@@ -238,8 +262,9 @@ export function resetUnsupportedWorldSave(db, world, expected) {
     const record = encodeWorld(next);
     store.delete('previous');
     store.put(record, 'current');
+    putCloud(next.revision);
     return next;
-  });
+  }, 'readwrite', cloud);
 }
 
 export function encodeWorldRecord(world) {
@@ -250,8 +275,8 @@ export function decodeWorldRecord(record) {
   return readRecord(record, 'transfer');
 }
 
-export async function restoreWorldSave(db, { corruptRevision, backupRevision }: any = {}) {
-  return transact(db, (store, current, previous) => {
+export async function restoreWorldSave(db, { corruptRevision, backupRevision, cloud }: any = {}) {
+  return transact(db, (store, current, previous, putCloud) => {
     if (current === undefined) throw new WorldSaveError('revision-conflict');
     try {
       readRecord(current, 'current');
@@ -267,7 +292,59 @@ export async function restoreWorldSave(db, { corruptRevision, backupRevision }: 
     }
     const world = { ...backup, revision: nextRevision(backup.revision, current, previous) };
     store.put(encodeWorld(world), 'current');
+    putCloud(world.revision);
     return world;
+  }, 'readwrite', cloud);
+}
+
+function cloudTransaction(db, mode: IDBTransactionMode, operate) {
+  return new Promise<any>((resolve, reject) => {
+    const tx = db.transaction(storeName, mode);
+    let result;
+    tx.oncomplete = () => resolve(result);
+    tx.onabort = () => reject(new WorldSaveError('unavailable', tx.error));
+    operate(tx.objectStore(storeName), (value) => { result = value; });
+  });
+}
+
+// `revision` and `wallAnchorMs` describe the stored world, readable or not; `exists` is false on a new device.
+export function readCloudRecord(db) {
+  return cloudTransaction(db, 'readonly', (store, done) => {
+    const record = store.get(cloudKey);
+    const current = store.get('current');
+    current.onsuccess = () => done({
+      record: record.result, exists: current.result !== undefined,
+      revision: recordRevision(current.result), wallAnchorMs: current.result?.wallAnchorMs,
+    });
+  });
+}
+
+// Resolves to the written record, or undefined when `update` declined to write.
+export function updateCloudRecord(db, update) {
+  return cloudTransaction(db, 'readwrite', (store, done) => {
+    const request = store.get(cloudKey);
+    request.onsuccess = () => {
+      const next = update(request.result);
+      if (next === undefined) return;
+      store.put(next, cloudKey);
+      done(next);
+    };
+  });
+}
+
+// Keeps only the entries that pass `keep` and resolves to them.
+export function filterCloudReplaced(db, keep: (entry: any) => boolean = () => true) {
+  return cloudTransaction(db, 'readwrite', (store, done) => {
+    const request = store.get(cloudReplacedKey);
+    request.onsuccess = () => {
+      const entries = request.result ?? [];
+      const kept = entries.filter(keep);
+      if (kept.length !== entries.length) {
+        if (kept.length) store.put(kept, cloudReplacedKey);
+        else store.delete(cloudReplacedKey);
+      }
+      done(kept);
+    };
   });
 }
 

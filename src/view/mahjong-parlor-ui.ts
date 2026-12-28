@@ -74,7 +74,9 @@ import {
   createMatchActionQueue,
   createPlayerPortraits,
   runMatchAction,
+  tapTargetRects,
 } from './entertainment-session.ts';
+import type { OccupiedRect } from './cloud-save-indicator.ts';
 import {
   buildEntertainmentStatsModal,
   mahjongStatsView,
@@ -164,6 +166,10 @@ export type MahjongParlorController = {
   closeOverlayFromBack?(): void;
   flushBeforeExit?(): void;
   releaseBackgroundResources?(): void;
+  /** Controls shown now, in screen coordinates; the cloud save capsule keeps clear of them. */
+  bottomControls?(): OccupiedRect[];
+  /** Shows a layer of the page above the scene and below its dialogs. It outlives this controller. */
+  mountBelowOverlay?(layer: Container): void;
   onIconsLoaded(): void;
   dispose(): void;
 };
@@ -442,6 +448,10 @@ export function mountMahjongParlor(
   const overlayLayer = new Container();
   overlayLayer.label = 'mahjong-overlay-layer';
   root.addChild(overlayLayer);
+  let guestLayer: Container | undefined;
+
+  // The hand, the status bar and the seat plates of the table, which take no taps of their own.
+  const tableRects: OccupiedRect[] = [];
 
   // State
   let screen: 'lobby' | 'table' = 'lobby';
@@ -6522,6 +6532,7 @@ export function mountMahjongParlor(
     doraShimmers = [];
     speechBubbleNodes.clear();
     handTileNodes.clear();
+    tableRects.length = 0;
 
     if (!match) {
       tenpaiHoldContext = null;
@@ -6962,6 +6973,7 @@ export function mountMahjongParlor(
           const py = Math.max(minY, Math.min(maxY, Math.round(ay - plate.height * 0.5)));
           plate.container.position.set(px, py);
           screenLayer.addChild(plate.container);
+          tableRects.push({ x: px, y: py, width: plate.width, height: plate.height });
           bubbleAnchors.set(leftSeatIdx, {
             x: px + plate.avatarX + plate.avatarSize + sc(8),
             y: py + sc(2),
@@ -7106,6 +7118,7 @@ export function mountMahjongParlor(
           const py = Math.max(minY, Math.min(maxY, Math.round(ay - plate.avatarCenterY)));
           plate.container.position.set(px, py);
           screenLayer.addChild(plate.container);
+          tableRects.push({ x: px, y: py, width: plate.width, height: plate.height });
           bubbleAnchors.set(leftSeatIdx, {
             x: px + plate.avatarX + plate.avatarSize + sc(8),
             y: py + plate.avatarY + sc(4),
@@ -7359,6 +7372,7 @@ export function mountMahjongParlor(
         const py = Math.max(midTop, Math.min(midBottom - plate.height, Math.round(midCy - plate.height * 0.5)));
         plate.container.position.set(px, py);
         screenLayer.addChild(plate.container);
+        tableRects.push({ x: px, y: py, width: plate.width, height: plate.height });
         bubbleAnchors.set(leftSeatIdx, {
           x: px + plate.width + 8,
           y: py + 4,
@@ -7432,6 +7446,7 @@ export function mountMahjongParlor(
           width: match.turnSeat === 0 ? 1.8 : 1.2,
         });
       screenLayer.addChild(stBg);
+      tableRects.push({ x: fieldX, y: statusBarY, width: fieldW, height: statusBarH });
 
       sx = fieldX + sc(6);
       const p0AvatarSize = Math.max(sc(20), statusBarH - sc(4));
@@ -7548,6 +7563,7 @@ export function mountMahjongParlor(
       ? closedTotalW + (meldsTotalW > 0 ? inlineMeldGap + meldsTotalW : 0)
       : closedTotalW;
     const handBaseX = Math.round(fieldX + (fieldW - totalBottomW) * 0.5);
+    tableRects.push({ x: handBaseX, y: handY - liftPx, width: totalBottomW, height: handTileH + liftPx });
 
     // Build tedashi auto-sort animation moves if a tedashi discard just completed
     if (pendingTedashiSort !== null) {
@@ -7756,7 +7772,8 @@ export function mountMahjongParlor(
     // Render Human Open Melds & Kita
     let meldTopY: number | null = null;
     if (meldsTotalW > 0) {
-      let mx = inlineMelds ? handBaseX + closedTotalW + inlineMeldGap : fieldX + fieldW - meldsTotalW;
+      const meldLeftX = inlineMelds ? handBaseX + closedTotalW + inlineMeldGap : fieldX + fieldW - meldsTotalW;
+      let mx = meldLeftX;
       let myBase = inlineMelds ? handY + handTileH : statusBarY - sc(6);
       if (
         !inlineMelds &&
@@ -7793,6 +7810,9 @@ export function mountMahjongParlor(
         }
         mx += spr.visualW + 1;
       }
+      if (meldTopY !== null) {
+        tableRects.push({ x: meldLeftX, y: meldTopY, width: meldsTotalW, height: myBase - meldTopY });
+      }
     }
 
     // 6a. 3D Mode Player Manor Avatar (portrait uses shared 3D seat plate above-left of hand; landscape places beside hand / status bar)
@@ -7802,6 +7822,7 @@ export function mountMahjongParlor(
         const py = portraitPlayerPlateTopY;
         portraitSelfPlate.container.position.set(px, py);
         screenLayer.addChild(portraitSelfPlate.container);
+        tableRects.push({ x: px, y: py, width: portraitSelfPlate.width, height: portraitSelfPlate.height });
         sx = px + portraitSelfPlate.width + sc(6);
       } else {
         const leftPocketW = handBaseX - (fieldX + sc(6));
@@ -7833,6 +7854,7 @@ export function mountMahjongParlor(
           const avatarY = safeBottom - totalH - sc(2);
           const acx = avatarX + avatarSize * 0.5;
           const avatarR = Math.round(avatarSize * 0.22);
+          tableRects.push({ x: fieldX, y: avatarY, width: slotW, height: totalH });
 
           const avatarShadow = new Graphics();
           avatarShadow
@@ -7910,6 +7932,7 @@ export function mountMahjongParlor(
           screenLayer.addChild(yName);
 
           sx = ax + pAvatarSize + sc(5) + Math.ceil(yName.width) + sc(8);
+          tableRects.push({ x: ax, y: ay, width: sx - sc(8) - ax, height: pAvatarSize });
         }
       }
 
@@ -8822,6 +8845,18 @@ export function mountMahjongParlor(
       opts.markDirty();
     },
 
+    mountBelowOverlay(layer: Container): void {
+      if (disposed) return;
+      guestLayer = layer;
+      root.addChildAt(layer, root.getChildIndex(overlayLayer));
+    },
+
+    bottomControls(): OccupiedRect[] {
+      if (disposed) return [];
+      const controls = tapTargetRects(root, [screenLayer, tableControlsLayer, tenpaiButtonLayer], viewport);
+      return screen === 'table' ? [...tableRects, ...controls] : controls;
+    },
+
     update(now: number, active: boolean): boolean {
       if (disposed) return false;
       if (!active) {
@@ -9197,6 +9232,7 @@ export function mountMahjongParlor(
       if (root.parent) {
         root.parent.removeChild(root);
       }
+      if (guestLayer?.parent === root) guestLayer.removeFromParent();
       root.destroy({ children: true });
     },
   };

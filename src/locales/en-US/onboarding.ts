@@ -15,6 +15,64 @@ export default {
       'Before we begin, set your names and look in 「Manor Profile」 right in front of you.',
     ],
   },
+  // 新庄园开场的继承询问，只在支持云存档的版本出现，接在 profileWelcome 第一句（代工机为 robotProfileWelcome.greeting）之后。
+  // robot 为夜班代工机播报。「同步码」与 cloudSave.code.title 用词一致。
+  inherit: {
+    // 用途：询问气泡台词下方左键，作为新玩家继续开场（两键并排，每键文字区约 122px，15px 字，单行，超宽等比缩小）｜上限：全角 8／半角 14
+    newPlayer: 'New Player',
+    // 用途：询问气泡台词下方右键，打开同步码输入框（尺寸同左键）｜上限：全角 8／半角 14
+    inherit: 'Transfer Save',
+    ask: {
+      // 用途：询问玩家是否已有庄园（女声，头顶气泡，下方有两个按钮，「」内与两个按钮逐字一致）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'First time here? Pick 「New Player」! Already got a manor elsewhere? 「Transfer Save」 brings it over.',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'If you’re new here, choose 「New Player」. If you already have a manor, choose 「Transfer Save」.',
+      // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+      robot: 'Query: existing manor? If yes, select 「Transfer Save」. If no, select 「New Player」.',
+    },
+    done: {
+      // 用途：继承存档成功、新庄园显示后，确认已经继承（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Welcome back! Your manor made it over safely, with everything from your last cloud save!',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Welcome back. Your save has been transferred, and I’ve checked your last cloud progress. It’s all here.',
+      // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+      robot: 'Transfer complete. Cloud save loaded. Welcome back.',
+    },
+    failed: {
+      notFound: {
+        // 用途：同步码没有对应的云存档，说完再次显示两个按钮（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+        female: 'Oh no, I couldn’t find a manor for that sync code. Let’s check it again for a typo!',
+        // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+        male: 'I couldn’t find a manor for this sync code. Mind checking it again? One character may be off.',
+        // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+        robot: 'Manor not found. Verify sync code.',
+      },
+      network: {
+        // 用途：断网、超时或请求失败，说完再次显示两个按钮（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+        female: 'I can’t get online, so I can’t reach your manor yet. Check your connection and let’s try again!',
+        // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+        male: 'The connection didn’t go through, so I can’t reach your manor yet. Please check your network, then we’ll try again.',
+        // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+        robot: 'Network connection failed. Check network and retry.',
+      },
+      outdated: {
+        // 用途：本机游戏版本低于云端存档，说完再次显示两个按钮（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+        female: 'Your manor was saved in a newer version, and this one’s still old. Refresh the page first, then let’s bring it over!',
+        // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+        male: 'Your manor was saved in a newer version of the game than this one. Mind refreshing the page, then trying again?',
+        // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+        robot: 'Game version outdated. Refresh page and retry.',
+      },
+      unavailable: {
+        // 用途：云端停用、繁忙或存档无法读取，说完再次显示两个按钮（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+        female: 'The cloud can’t fetch your manor right now. No rush, let’s try again in a little while!',
+        // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+        male: 'The cloud can’t retrieve your manor at the moment. Let’s try again a little later.',
+        // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+        robot: 'Cloud temporarily unable to read manor. Retry later.',
+      },
+    },
+  },
   robotProfileWelcome: {
     greeting: {
       // 用途：夜班代工机首次打开庄园资料弹窗的欢迎语第一句（外观为女性时，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行

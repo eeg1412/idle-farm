@@ -15,6 +15,64 @@ export default {
       'Bevor wir anfangen, leg bitte erst Namen und Aussehen im 「Gutsprofil」 vor dir fest.',
     ],
   },
+  // 新庄园开场的继承询问，只在支持云存档的版本出现，接在 profileWelcome 第一句（代工机为 robotProfileWelcome.greeting）之后。
+  // robot 为夜班代工机播报。「同步码」与 cloudSave.code.title 用词一致。
+  inherit: {
+    // 用途：询问气泡台词下方左键，作为新玩家继续开场（两键并排，每键文字区约 122px，15px 字，单行，超宽等比缩小）｜上限：全角 8／半角 14
+    newPlayer: 'Neu hier',
+    // 用途：询问气泡台词下方右键，打开同步码输入框（尺寸同左键）｜上限：全角 8／半角 14
+    inherit: 'Gut übernehmen',
+    ask: {
+      // 用途：询问玩家是否已有庄园（女声，头顶气泡，下方有两个按钮，「」内与两个按钮逐字一致）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Bist du zum ersten Mal hier? Dann nimm 「Neu hier」! Hast du schon ein Gut, holen wir’s mit 「Gut übernehmen」 her.',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Bist du zum ersten Mal hier? Dann wähl bitte 「Neu hier」. Hast du schon ein Gut, wähl 「Gut übernehmen」.',
+      // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+      robot: 'Abfrage: Gut bereits vorhanden? Ja: 「Gut übernehmen」. Nein: 「Neu hier」.',
+    },
+    done: {
+      // 用途：继承存档成功、新庄园显示后，确认已经继承（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Schön, dass du wieder da bist! Dein Gut ist heil angekommen, mit allem, was zuletzt in der Cloud war!',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Willkommen zurück. Dein Gut ist übernommen. Ich habe den letzten Stand aus der Cloud geprüft, es ist alles da.',
+      // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+      robot: 'Übernahme abgeschlossen. Spielstand aus der Cloud geladen. Willkommen zurück.',
+    },
+    failed: {
+      notFound: {
+        // 用途：同步码没有对应的云存档，说完再次显示两个按钮（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+        female: 'Oje, zu diesem Sync-Code find ich kein Gut. Schau noch mal drüber, vielleicht ist ein Tippfehler drin.',
+        // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+        male: 'Zu diesem Sync-Code habe ich kein Gut gefunden. Prüf ihn bitte noch einmal, vielleicht stimmt ein Zeichen nicht.',
+        // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+        robot: 'Kein Gut gefunden. Bitte Sync-Code prüfen.',
+      },
+      network: {
+        // 用途：断网、超时或请求失败，说完再次显示两个按钮（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+        female: 'Ich komm nicht ins Netz und kann dein Gut noch nicht holen. Prüf mal die Verbindung, dann probieren wir’s noch mal!',
+        // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+        male: 'Die Verbindung steht nicht, darum komme ich nicht an dein Gut. Prüf bitte dein Netz, dann versuchen wir es erneut.',
+        // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+        robot: 'Netzwerkverbindung fehlgeschlagen. Bitte Netzwerk prüfen und erneut versuchen.',
+      },
+      outdated: {
+        // 用途：本机游戏版本低于云端存档，说完再次显示两个按钮（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+        female: 'Dein Gut stammt aus einer neueren Spielversion, hier läuft noch die alte. Lad kurz die Seite neu, dann holen wir’s!',
+        // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+        male: 'Dein Gut wurde mit einer neueren Spielversion gespeichert. Lad bitte die Seite neu und versuch es noch einmal.',
+        // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+        robot: 'Spielversion veraltet. Bitte Seite neu laden und erneut versuchen.',
+      },
+      unavailable: {
+        // 用途：云端停用、繁忙或存档无法读取，说完再次显示两个按钮（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+        female: 'Die Cloud rückt dein Gut gerade nicht raus. Nur keine Eile, wir probieren’s nachher noch mal!',
+        // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+        male: 'Die Cloud kann dein Gut gerade nicht abrufen. Versuchen wir es etwas später noch einmal.',
+        // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+        robot: 'Gut in der Cloud derzeit nicht lesbar. Bitte später erneut versuchen.',
+      },
+    },
+  },
   robotProfileWelcome: {
     greeting: {
       // 用途：夜班代工机首次打开庄园资料弹窗的欢迎语第一句（外观为女性时，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行

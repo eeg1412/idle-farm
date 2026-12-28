@@ -1,4 +1,4 @@
-import type { Texture } from '../gl-ui/index.ts';
+import { Rectangle, type Container, type Texture } from '../gl-ui/index.ts';
 import {
   sanitizeManorAppearance,
   type ManorExpressionId,
@@ -11,9 +11,44 @@ import {
   createManorOwnerFullTexture,
   manorAppearanceKey,
 } from './manor-owner-2d.ts';
+import type { OccupiedRect } from './cloud-save-indicator.ts';
 
 // State shared by the entertainment pages (Mahjong Parlor, Board Game Club): the manor owner's
 // portraits and the serialized match actions. Rebuilding the page is left to the callbacks.
+
+/**
+ * Tap targets shown under `layers`, in `root` coordinates, for the cloud save capsule to keep clear of.
+ * Left out: clipped content, which scrolls, and surfaces over a quarter of the screen, which are
+ * backdrops.
+ */
+export function tapTargetRects(root: Container, layers: readonly Container[],
+  screen: { width: number; height: number }): OccupiedRect[] {
+  const rects: OccupiedRect[] = [];
+  const largest = screen.width * screen.height / 4;
+  const visit = (node: Container) => {
+    if (node.destroyed || !node.visible || node.eventMode === 'none' || node.mask) return;
+    if (node.isInteractive()) {
+      let from;
+      let to;
+      if (node.hitArea instanceof Rectangle) {
+        const { x, y, width, height } = node.hitArea;
+        from = root.toLocal({ x, y }, node);
+        to = root.toLocal({ x: x + width, y: y + height }, node);
+      } else {
+        const { minX, minY, maxX, maxY } = node.getBounds();
+        from = root.toLocal({ x: minX, y: minY });
+        to = root.toLocal({ x: maxX, y: maxY });
+      }
+      const width = to.x - from.x;
+      const height = to.y - from.y;
+      if (width > 0 && height > 0 && width * height <= largest) rects.push({ x: from.x, y: from.y, width, height });
+    }
+    if (node.interactiveChildren === false) return;
+    for (const child of node.children) visit(child);
+  };
+  for (const layer of layers) visit(layer);
+  return rects;
+}
 
 type CachedManorTex = { texture: Texture; destroy: () => void };
 

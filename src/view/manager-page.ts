@@ -8,6 +8,8 @@ import {
   managerPassiveSummary, managerRewardLevelCap, managerStatus, planGiftAll, quoteGiftAll,
   quoteManagerGift,
 } from '../game/managers.ts';
+import type { CloudSaveView } from '../platform/cloud-save-types.ts';
+import { saveManagerHint } from './cloud-save-page.ts';
 import { managerCharacters } from './manager-dialogue.ts';
 import { hasCommerceRestockAlert, hasPlacedShop, shopManagerHint } from './commerce-page.ts';
 import type { ShopKind } from '../game/shop-catalog.ts';
@@ -533,6 +535,14 @@ export function renderLineOverviewManager(ui, hint?: string, idle = 0) {
   const message = hint ? characterHelpMessage(t('help.lineOverview.' + voice + '.' + hint,
     hint === 'idle' ? { count: compact(idle) } : undefined)) : null;
   renderManager(ui, 'estate', false, '经营', undefined, message);
+}
+
+// The banner of the 「存档管理」 dialog: what to do next with the save, by the state of cloud saving.
+export function renderSaveManager(ui, cloud: CloudSaveView | undefined) {
+  const voice = ui.nightShift ? 'robot' : managerStatus(ui.w, 'estate').gender;
+  const { key, button } = saveManagerHint(cloud);
+  renderManager(ui, 'estate', false, '设置', undefined,
+    characterHelpMessage(t('help.saveManager.' + voice + '.' + key, button ? { button } : undefined)));
 }
 
 

@@ -19,21 +19,21 @@ export default {
     showProblem: 'Ver error de guardado',
   },
   status: {
-    // 用途：启动与离线结算进行中的状态标题（页面标题宽约 296px，22px 字，可换行）｜上限：每行全角 13／半角 24，最多 2 行
+    // 用途：启动与离线结算进行中的状态标题（居中卡片标题栏宽约 296px，20px 字，可换行）｜上限：每行全角 13／半角 24，最多 2 行
     settling: 'Recogiendo la cosecha',
-    // 用途：存档被其他页面更新后的状态标题（页面标题宽约 296px，22px 字，可换行）｜上限：每行全角 13／半角 24，最多 2 行
+    // 用途：存档被其他页面更新后的状态标题（居中卡片标题栏宽约 296px，20px 字，可换行）｜上限：每行全角 13／半角 24，最多 2 行
     staleTitle: 'La partida se ha actualizado en otra página',
-    // 用途：存档被其他页面更新后的说明正文（页面正文宽约 296px，15px 字）｜上限：多行，单段建议全角 40 以内
+    // 用途：存档被其他页面更新后的说明正文（居中卡片正文宽约 296px，16px 字，居中）｜上限：多行，单段建议全角 40 以内
     staleMessage: 'Vuelve a la página activa para seguir jugando.',
-    // 用途：存档无法读取时的状态标题（页面标题宽约 296px，22px 字，可换行）｜上限：每行全角 13／半角 24，最多 2 行
+    // 用途：存档无法读取时的状态标题（居中卡片标题栏宽约 296px，20px 字，可换行）｜上限：每行全角 13／半角 24，最多 2 行
     unreadable: 'No se puede leer esta partida',
-    // 用途：启动失败可重试时的状态标题（页面标题宽约 296px，22px 字，可换行）｜上限：每行全角 13／半角 24，最多 2 行
+    // 用途：启动失败可重试时的状态标题（居中卡片标题栏宽约 296px，20px 字，可换行）｜上限：每行全角 13／半角 24，最多 2 行
     openFailed: 'No se puede abrir la finca en este momento',
-    // 用途：存档损坏但有备份时的说明正文（页面正文宽约 296px，15px 字）｜上限：多行，单段建议全角 40 以内
+    // 用途：存档损坏但有备份时的说明正文（居中卡片正文宽约 296px，16px 字，居中）｜上限：多行，单段建议全角 40 以内
     backupLoss: 'Podrías perder el progreso posterior a la copia.',
-    // 用途：存档损坏且无备份时的说明正文（页面正文宽约 296px，15px 字）｜上限：多行，单段建议全角 40 以内
+    // 用途：存档损坏且无备份时的说明正文（居中卡片正文宽约 296px，16px 字，居中）｜上限：多行，单段建议全角 40 以内
     noBackup: 'No hay una partida anterior disponible.',
-    // 用途：回到前台后离线收获保存失败的状态标题（页面标题宽约 296px，22px 字，可换行）｜上限：每行全角 13／半角 24，最多 2 行
+    // 用途：回到前台后离线收获保存失败的状态标题（居中卡片标题栏宽约 296px，20px 字，可换行）｜上限：每行全角 13／半角 24，最多 2 行
     offlineSaveFailed: 'No se ha podido guardar la cosecha de tu ausencia',
   },
   offline: {

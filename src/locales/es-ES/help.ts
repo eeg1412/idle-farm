@@ -1209,6 +1209,45 @@ export default {
       upgrade: '¿Cuántas monedas ponemos? ¡Desliza la barra y dale a 「Mejorar」!',
     },
   },
+  // 「存档管理」弹窗的庄园管理员横幅。「」内文字与 cloudSave.action、cloudSave.code.title、management.settings.export 逐字一致。
+  saveManager: {
+    robot: {
+      // 用途：夜班代工机器人·存档管理·云存档未开启，引导开启或输入已有同步码｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      off: 'Nube desactivada. Pulsa 「Activar nube」 o, si tienes código, 「Usar código」.',
+      // 用途：夜班代工机器人·存档管理·在本机关闭过云存档，引导重新开启接回原存档｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      paused: 'Nube desactivada en este dispositivo. 「Activar nube」 recupera la misma partida.',
+      // 用途：夜班代工机器人·存档管理·云存档已开启，提醒抄下同步码｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      linked: 'Nube activa. Anota el 「Código de nube」 para usarlo en otro dispositivo.',
+      // 用途：夜班代工机器人·存档管理·云存档出错，{button} 为分区内主按钮的文字，说明本机进度仍在｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      failed: 'Error en la nube. Pulsa 「{button}」. El progreso local está intacto.',
+      // 用途：夜班代工机器人·存档管理·不支持云存档的版本，引导导出备份｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      local: 'Antes de cambiar de dispositivo o borrar el navegador: 「Exportar partida」.',
+    },
+    female: {
+      // 用途：瑟菈·存档管理·云存档未开启，引导开启或输入已有同步码｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      off: 'Pulsa 「Activar nube」 y podrás seguir en otro dispositivo. ¿Tienes código? 「Usar código」.',
+      // 用途：瑟菈·存档管理·在本机关闭过云存档，引导重新开启接回原存档｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      paused: 'La nube está apagada en este dispositivo. 「Activar nube」 recupera tu partida.',
+      // 用途：瑟菈·存档管理·云存档已开启，提醒抄下同步码｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      linked: 'La finca se guarda sola en la nube. No olvides anotar tu 「Código de nube」.',
+      // 用途：瑟菈·存档管理·云存档出错，{button} 为分区内主按钮的文字，说明本机进度仍在｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      failed: 'La nube ha tenido un problema. Pulsa 「{button}」, tu progreso de aquí sigue a salvo.',
+      // 用途：瑟菈·存档管理·不支持云存档的版本，引导导出备份｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      local: 'Antes de cambiar de dispositivo o borrar el navegador, pulsa 「Exportar partida」.',
+    },
+    male: {
+      // 用途：斐洛·存档管理·云存档未开启，引导开启或输入已有同步码｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      off: '¡Ey, dale a 「Activar nube」 y juega en cualquier sitio! ¿Tienes código? ¡「Usar código」!',
+      // 用途：斐洛·存档管理·在本机关闭过云存档，引导重新开启接回原存档｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      paused: '¡La nube está apagada aquí! Dale a 「Activar nube」 y tu partida vuelve al momento.',
+      // 用途：斐洛·存档管理·云存档已开启，提醒抄下同步码｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      linked: '¡La nube lo guarda todo sola! Apunta el 「Código de nube」 para el próximo dispositivo.',
+      // 用途：斐洛·存档管理·云存档出错，{button} 为分区内主按钮的文字，说明本机进度仍在｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      failed: '¡Vaya, falla la nube! Prueba con 「{button}」. ¡Tu progreso de aquí sigue a salvo!',
+      // 用途：斐洛·存档管理·不支持云存档的版本，引导导出备份｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      local: '¿Cambias de dispositivo o borras el navegador? ¡Antes, 「Exportar partida」!',
+    },
+  },
   // 各角色在自己页面的情境提示（help）。none：尚无设施；locked：尚无设施且该类无已解锁品种；empty：有空位；
   // missing：工位缺料（{name} 为材料）；idle：工位闲置。
   character: {

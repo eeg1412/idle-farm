@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 
 const developmentBuildMode = 'development-tools';
 
@@ -31,6 +31,8 @@ export default defineConfig(({ command, mode, isPreview }) => ({
       (command === 'serve' && !isPreview && mode === 'development') ||
       (command === 'build' && mode === developmentBuildMode),
     ),
+    // Off unless set in the environment or an .env file; the cloud save module then stays out of the bundle.
+    __CLOUD_SAVE__: JSON.stringify(loadEnv(mode, process.cwd(), 'VITE_').VITE_CLOUD_SAVE === '1'),
   },
   plugins: [{
     // gl-ui contains code ported from pixi.js, eventemitter3, earcut and colord, and three.js is bundled.

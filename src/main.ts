@@ -1,4 +1,5 @@
 import { placeBrick, placeDecoration, removeLineGhost } from './game/harbor.ts';
+import { saveProgress } from './game/save-comparison.ts';
 import { placeHouseFurniture, removeHouseFurniture, applyHouseSurface, renameHouse, setHouseRoofColor } from './game/house-interior.ts';
 import { isActionAllowedDuringHouseCourseLock } from './game/house-course.ts';
 import { AccessibilitySystem, Application, extensions, UPDATE_PRIORITY } from './gl-ui/index.ts';
@@ -54,10 +55,12 @@ import { capsuleDuration } from './view/production-pages.ts';
 import { onAssetLoadFailure } from './view/asset-url.ts';
 import { createFarmAudio } from './platform/farm-audio.ts';
 import { productionAmbienceFor } from './platform/production-ambience-state.ts';
+import type { Arrival, CloudOperation, LoadedArrival } from './platform/cloud-save.ts';
 import { t } from './i18n/index.ts';
 import { itemName } from './i18n/game-text.ts';
 
 declare const __DEV_TEST_MODE__: boolean;
+declare const __CLOUD_SAVE__: boolean;
 
 extensions.remove(AccessibilitySystem);
 const app = new Application();
@@ -87,6 +90,7 @@ let nextDisplayAt = 0;
 let visible = !document.hidden;
 let visibleSince = visible ? performance.now() : Infinity;
 let visibilityRevision = 0;
+let hiddenAt = visible ? undefined : Date.now();
 let offlineDialogId;
 let currentPage = '庄园';
 let pendingMerchantReleases = 0;
@@ -97,6 +101,10 @@ let deferredUpdateMerchantNotice = false;
 let productionViewReady = false;
 let productionDisplay = null;
 let productionDisplaySource = null;
+// A status page replaced the running game; the next settled world starts a new view session.
+let reentering = false;
+// Checks for a new build through the service worker; undefined without one.
+let checkForUpdate: (() => Promise<void>) | undefined;
 // Instant reward settlement (docs/tasks/2026-12-17-guided-play.md §10.3).
 // settleWatch: the earliest boundary and calendar day seen by the last live paint of this epoch.
 let settleWatch: { epoch: number, dueMs: number, day: string } | undefined;
@@ -191,6 +199,29 @@ if (__DEV_TEST_MODE__) {
   actions.grantDevelopmentTools = grantDevelopmentTools;
   actions.resetAllWishes = resetAllWishes;
 }
+
+// Undefined without cloud saving: every caller then behaves as if it did not exist.
+let cloud: ReturnType<typeof import('./platform/cloud-save.ts').createCloudSave> | undefined;
+if (__CLOUD_SAVE__) {
+  // Browsers without the compression API keep local saves only.
+  if (typeof CompressionStream === 'function') {
+    const { createCloudSave } = await import('./platform/cloud-save.ts');
+    cloud = createCloudSave({
+      environment: transfer.environment, api: import.meta.env.VITE_CLOUD_SAVE_API, enqueue,
+      world: () => world && !status?.busy ? uncommittedProgress ?? world : undefined,
+      visible: () => visible,
+      stale: () => { void enqueue(() => { if (world) staleSave(); }); },
+      takenOver: (valid) => { void enqueue(() => { if (valid() && world && !status?.busy) showTakenOver(); }); },
+      enter: enterCloudSave, restore: restoreCloudSave, updateGame,
+    });
+  }
+}
+// Actions that change no progress: they never make this device's save newer than the cloud's.
+const uncountedActions = new Set(['visitMerchant', 'updateSettings']);
+const cloudOperation = (name): CloudOperation | undefined => uncountedActions.has(name) ? undefined
+  : { kind: name === 'sellFarm' ? 'sale' : name === 'drawQuality' ? 'draw' : 'action' };
+// Runs a save transaction. With cloud saving its sync record is committed in the same transaction.
+const saveWith = (write, operation?: CloudOperation) => cloud ? cloud.commit(write, operation) : write(undefined);
 
 const px = (value) => Number.parseFloat(value) || 0;
 const copySlots = (groups) => Object.fromEntries(Object.entries(groups).map(([kind, slots]: [string, any]) =>
@@ -391,13 +422,13 @@ function foreground(draft, deferFinalStarts = false, anchor = performance.now(),
   return advanced;
 }
 
-async function commit(draft, anchor, options?, initialBase?) {
+async function commit(draft, anchor, { operation, ...options }: any = {}, initialBase?) {
   const before = world;
   const progressBefore = uncommittedProgress ?? before ?? initialBase;
   const daily = settleDailyTasks(draft);
   const rewards = settleTaskRewards(draft);
   synchronizeDailyTasks(draft, localCalendarDay(draft.wallAnchorMs));
-  draft.revision = await writeWorldSave(db, draft, options);
+  draft.revision = await saveWith((sync) => writeWorldSave(db, draft, { ...options, cloud: sync }), operation);
   world = draft;
   if (estateSurpriseDaySeen?.epoch === worldEpoch &&
       estateSurpriseDaySeen.day === draft.estateSurprise?.day) estateSurpriseDaySeen = undefined;
@@ -537,6 +568,7 @@ function showOffline() {
 }
 
 function staleSave() {
+  cloud?.stop();
   world = null;
   uncommittedProgress = undefined;
   deferredMerchantRelease = undefined;
@@ -587,7 +619,7 @@ function settleLocally(base, now) {
   return draft;
 }
 
-async function settleOffline(base, now, anchor, { resume = false } = {}) {
+async function settleOffline(base, now, anchor, { resume = false, operation }: { resume?: boolean, operation?: CloudOperation } = {}) {
   const release = deferredMerchantRelease;
   const endsOffline = release && release.anchorAt <= anchor;
   const snapshot = release ? { ...base, merchantHold: release.hold } : base;
@@ -620,16 +652,128 @@ async function settleOffline(base, now, anchor, { resume = false } = {}) {
     settleProduction(draft);
     anchor = release.anchorAt;
   }
-  if (currentPage === '行脚商') visitMerchant(draft);
+  if (currentPage === '行脚商' && !reentering) visitMerchant(draft);
   mark('offline-commit-start');
-  const toast = await commit(draft, anchor, undefined, base);
+  const toast = await commit(draft, anchor, { operation }, base);
   mark('offline-commit-end');
   deferredMerchantRelease = undefined;
   status = undefined;
+  if (reentering) {
+    reentering = false;
+    view.resetSession();
+  }
   paint();
   showOffline();
+  cloud?.entered();
   mark('offline-settle-end');
   if (toast) view.toast(toast);
+}
+
+// Takes the running game off the screen. A choice page may keep the returned world and enter it again.
+function suspendWorld() {
+  const base = { ...world };
+  // The hold ends with the merchant page.
+  reserveMerchantSale(base, null);
+  clearProductionAmbience();
+  world = null;
+  uncommittedProgress = undefined;
+  deferredMerchantRelease = undefined;
+  offlineDialogId = undefined;
+  nextDisplayAt = 0;
+  // Everything queued for the running game is dropped.
+  worldEpoch += 1;
+  reentering = true;
+  return base;
+}
+
+// The functions below run in the save queue while no world is on screen.
+async function adoptCloudSave(arrival: LoadedArrival, base) {
+  const operation = await arrival.prepare(base);
+  const draft = arrival.world;
+  initializeAccountSeed(draft);
+  recordOrderCapacity(draft);
+  if (base.revision) return saveWith((sync) => replaceWorldSave(db, draft, base.revision, { cloud: sync }), operation);
+  // The local save is gone but its sync record is not: there is nothing to replace.
+  draft.revision = 0;
+  delete draft.pendingOffline;
+  draft.revision = await saveWith((sync) => writeWorldSave(db, draft, { cloud: sync }), operation);
+  return draft;
+}
+
+async function enterWorld(base, operation?: CloudOperation) {
+  await settleOffline(base, Date.now(), performance.now(), { operation });
+  // The page was hidden and shown again meanwhile, and that return was dropped with the old session.
+  if (visible && frontAnchor < visibleSince) await settleOffline(world, Date.now(), performance.now());
+}
+
+async function continueWith(arrival: Arrival, base) {
+  try {
+    if (arrival.use === 'choice') showCloudChoice(arrival, base);
+    else await enterWorld(arrival.use === 'cloud' ? await adoptCloudSave(arrival, base) : base);
+  } catch (error) { enterFailed(error); }
+}
+
+function enterFailed(error) {
+  if (error.code === 'revision-conflict') { staleSave(); return; }
+  world = null;
+  status = { title: t('boot.status.openFailed'), retry: retryInitialization };
+  paint();
+}
+
+// The queue stays free while the player decides. The picked side is carried out whatever the cloud holds by then.
+function showCloudChoice(arrival: Extract<Arrival, { use: 'choice' }>, base) {
+  const side = (save, at?: number) => ({ ...saveProgress(save), at,
+    name: save.manorProfile?.completed ? save.manorProfile.name : undefined });
+  const local = side(base, arrival.localAt);
+  const other = side(arrival.world, arrival.cloud.at);
+  let page;
+  const show = (busy?: 'local' | 'cloud') => {
+    page = { title: t('cloudSave.choice.title'), cloudChoice: { local, cloud: other, busy, pick } };
+    status = page;
+    paint();
+  };
+  const pick = (side: 'local' | 'cloud') => {
+    if (status !== page || page.cloudChoice.busy) return;
+    show(side);
+    void enqueueCurrent(async () => {
+      try {
+        if (side === 'local') await enterWorld(base, arrival.localOperation);
+        else await enterWorld(await adoptCloudSave(arrival, base));
+      } catch (error) { enterFailed(error); }
+    });
+  };
+  show();
+  if (reentering) view.dismiss();
+}
+
+function showTakenOver() {
+  const base = suspendWorld();
+  const page = {
+    title: t('cloudSave.takenOver.title'), message: t('cloudSave.takenOver.message'),
+    resume: () => {
+      if (status !== page) return;
+      status = { busy: true, title: t('boot.status.settling') };
+      paint();
+      void enqueueCurrent(async () => continueWith(await cloud.arrive({ limitMs: 10_000 }), base));
+    },
+  };
+  status = page;
+  paint();
+  view.dismiss();
+}
+
+function enterCloudSave(arrival: () => LoadedArrival) {
+  const epoch = worldEpoch;
+  return enqueue(async () => {
+    if (epoch !== worldEpoch || !world || status?.busy) return false;
+    await view.coverSaveChange();
+    const next = arrival();
+    const base = suspendWorld();
+    status = { busy: true, title: t('boot.status.settling') };
+    paint();
+    await continueWith(next, base);
+    return true;
+  });
 }
 
 async function initialize(recovery?) {
@@ -637,17 +781,25 @@ async function initialize(recovery?) {
   paint();
   try {
     if (!db) db = await openWorldSave({ development: __DEV_TEST_MODE__ });
-    const previous = recovery ? await restoreWorldSave(db, {
-      corruptRevision: recovery.corruptRevision, backupRevision: recovery.revision,
-    }) : await readWorldSave(db);
-    const now = Date.now();
-    const anchor = performance.now();
-    const base = previous ?? newWorld(now, null);
+    await cloud?.begin(db);
+    const previous = recovery ? await saveWith((sync) => restoreWorldSave(db, {
+      corruptRevision: recovery.corruptRevision, backupRevision: recovery.revision, cloud: sync,
+    }), { kind: 'replace' }) : await readWorldSave(db);
+    let now = Date.now();
+    let anchor = performance.now();
+    let base = previous ?? newWorld(now, null);
     initializeAccountSeed(base);
     // Offline order generation reads recorded capacity; saves from before it start empty.
     recordOrderCapacity(base);
     // Start the opening art and the map before settlement and the first save are done.
     view.prepareOpening(base);
+    if (cloud) {
+      const arrival = await cloud.arrive();
+      if (arrival.use === 'choice') { showCloudChoice(arrival, base); return; }
+      if (arrival.use === 'cloud') base = await adoptCloudSave(arrival, base);
+      now = Date.now();
+      anchor = performance.now();
+    }
     await settleOffline(base, now, anchor);
   } catch (error) {
     if (error.code === 'revision-conflict') { staleSave(); return; }
@@ -821,7 +973,7 @@ function dispatch(name, ...args) {
       recordOrderCapacity(draft);
       // Snapshot the action's gains before commit credits any task, daily or achievement rewards.
       const result = feedback(name, args, revenueBefore, draft, actionResult, researchBefore, capsulesBefore, shellsBefore);
-      const toast = await commit(draft, anchor);
+      const toast = await commit(draft, anchor, { operation: cloudOperation(name) });
       if (name === 'sellFarm') {
         clearProductionAmbience();
         worldEpoch += 1;
@@ -868,6 +1020,7 @@ function activateReplacement(next) {
   view.resetSession();
   paint();
   showOffline();
+  cloud?.entered();
 }
 
 function exportSave() {
@@ -903,11 +1056,33 @@ function importSave(candidate) {
       initializeAccountSeed(draft);
       synchronizeWorldCalendar(draft, draft.wallAnchorMs);
       recordOrderCapacity(draft);
-      const next = await replaceWorldSave(db, draft, world.revision);
+      const next = await saveWith((sync) => replaceWorldSave(db, draft, world.revision, { cloud: sync }),
+        await cloud?.replacing(world));
       activateReplacement(next);
       return { ok: true, message: t('save.imported') };
     } catch (error) {
       return { ok: false, message: transferFailure(error, t('save.error.importFailed')) };
+    }
+  });
+}
+
+// Restores a save from the cloud history. Like an import, the time since that save earns no production.
+function restoreCloudSave(draft, prepare: (local) => Promise<CloudOperation>) {
+  const epoch = worldEpoch;
+  return enqueue(async () => {
+    if (epoch !== worldEpoch || !world || status?.busy) return false;
+    try {
+      const operation = await prepare(world);
+      draft.wallAnchorMs = Date.now();
+      initializeAccountSeed(draft);
+      synchronizeWorldCalendar(draft, draft.wallAnchorMs);
+      recordOrderCapacity(draft);
+      const next = await saveWith((sync) => replaceWorldSave(db, draft, world.revision, { cloud: sync }), operation);
+      activateReplacement(next);
+      return true;
+    } catch (error) {
+      if (error.code === 'revision-conflict') staleSave();
+      return false;
     }
   });
 }
@@ -927,7 +1102,8 @@ function clearSave() {
       return { ok: false, message: t('save.error.clearChanged') };
     }
     try {
-      const next = await replaceWorldSave(db, freshSave(), world.revision, { clearBackup: true });
+      const next = await saveWith((sync) => replaceWorldSave(db, freshSave(), world.revision, { clearBackup: true, cloud: sync }),
+        await cloud?.replacing(world));
       activateReplacement(next);
       return { ok: true, message: t('save.cleared') };
     } catch (error) {
@@ -945,6 +1121,7 @@ const saveManagement = {
   exportSave, inspectSave: transfer.inspectSave, importSave, clearSave,
   captureImport: transfer.captureImport, readImportFile: transfer.readImportFile, readClipboard: transfer.readClipboard,
   copyText: transfer.copyText, download: transfer.download,
+  cloud: cloud?.view,
 };
 
 const view = createGameView(app, dispatch, () => {
@@ -960,7 +1137,8 @@ const view = createGameView(app, dispatch, () => {
       status = { ...confirmation, replacing: true };
       paint();
       try {
-        const next = await resetUnsupportedWorldSave(db, freshSave(), confirmation.unsupportedSave);
+        const next = await saveWith((sync) => resetUnsupportedWorldSave(db, freshSave(), confirmation.unsupportedSave,
+          { cloud: sync }), { kind: 'replace' });
         activateReplacement(next);
       } catch (error) {
         if (error.code === 'revision-conflict') staleSave();
@@ -977,9 +1155,11 @@ const view = createGameView(app, dispatch, () => {
       initializeAccountSeed(draft);
       synchronizeWorldCalendar(draft, draft.wallAnchorMs);
       const anchor = performance.now();
-      await commit(draft, anchor, { replaceCorrupt: true, corruptRevision: confirmation.corruptRevision });
+      await commit(draft, anchor, { replaceCorrupt: true, corruptRevision: confirmation.corruptRevision,
+        operation: { kind: 'replace' } });
       status = undefined;
       paint();
+      cloud?.entered();
     } catch (error) {
       if (error.code === 'revision-conflict') staleSave();
       else view.toast(t('save.error.createFailed'));
@@ -1042,8 +1222,19 @@ app.ticker.add(() => {
   paint();
 });
 
-async function resumeOffline(anchor, now) {
+async function resumeOffline(anchor, now, awayMs) {
   if (!world) return;
+  // Another device may have continued: decide on the save before any offline production is added.
+  if (cloud?.needsCheck(awayMs)) {
+    const arrival = await cloud.arrive({ check: 'meta', onDownload: () => {
+      status = { busy: true, title: t('boot.status.settling') };
+      paint();
+    } });
+    if (arrival.use !== 'local') {
+      await continueWith(arrival, suspendWorld());
+      return;
+    }
+  }
   try {
     await settleOffline(world, now, Math.max(anchor, frontAnchor), { resume: true });
   } catch (error) {
@@ -1058,12 +1249,12 @@ async function resumeOffline(anchor, now) {
   }
 }
 
-function enqueueResume(anchor, now, failure?) {
+function enqueueResume(anchor, now, failure?, awayMs = 0) {
   const revision = visibilityRevision;
   // Only gate the scene, never skip a queued settlement on a rapid hide/show.
   // A replaced world may skip this work via enqueueCurrent, but still needs its scene back.
   return enqueueCurrent(() => {
-    if (!failure || status === failure) return resumeOffline(anchor, now);
+    if (!failure || status === failure) return resumeOffline(anchor, now, awayMs);
   }).then(() => {
     mark('scene-resume-check', { visible, current: revision === visibilityRevision, busy: Boolean(status?.busy) });
     if (visible && revision === visibilityRevision && !status?.busy) view.resumeScene();
@@ -1083,9 +1274,25 @@ document.addEventListener('visibilitychange', () => {
   view.pauseProgress();
   audio.setVisible(visible);
   const now = Date.now();
-  if (becameVisible) enqueueResume(anchor, now);
-  else enqueueCurrent(() => saveForeground(anchor, now, false));
+  if (becameVisible) enqueueResume(anchor, now, undefined, now - hiddenAt);
+  else {
+    hiddenAt = now;
+    enqueueCurrent(() => saveForeground(anchor, now, false)).then(() => cloud?.hidden());
+  }
 });
+
+// For a build the cloud no longer accepts. The regular update prompt goes first; when it cannot appear,
+// for example because it was dismissed before, the page reloads: pages always come from the network.
+async function updateGame() {
+  await checkForUpdate?.();
+  if (checkForUpdate) await new Promise((resolve) => { setTimeout(resolve, 3000); });
+  if (updatePromptOpen) return;
+  if (await enqueueCurrent(() => saveForeground(undefined, undefined, true)) !== true) {
+    view.toast(t('boot.update.saveFailed'));
+    return;
+  }
+  window.location.reload();
+}
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   // scripts/build-offline.mjs writes this build's cache name into the page.
@@ -1111,6 +1318,7 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     },
     reload: () => window.location.reload(),
   });
+  checkForUpdate = () => updates.checkNow();
   // A failed hashed image or on-demand JS chunk can mean this build was replaced: check now.
   onAssetLoadFailure(() => { void updates.checkNow(); });
   window.addEventListener('vite:preloadError', () => { void updates.checkNow(); });

@@ -62,6 +62,7 @@ import {
 import type { SharedThreeHost } from '../harbor/shared-renderer.ts';
 import houseLoadingScenes from '../content/house-loading-scenes.json' with { type: 'json' };
 import { localeTypography, onLocaleChange, t, tList } from '../i18n/index.ts';
+import type { OccupiedRect } from './cloud-save-indicator.ts';
 import { mountHelpMark } from './help-mark.ts';
 import { compact } from './numbers.ts';
 
@@ -128,6 +129,8 @@ export type HouseInteriorController = {
   ): { rect: { left: number; top: number; right: number; bottom: number }; run: () => void } | null;
   getEditPreviewBounds(): { left: number; top: number; right: number; bottom: number } | null;
   isInEditOrPaint(): 'edit' | 'paint' | null;
+  /** Bottom controls shown now, in screen coordinates; the cloud save capsule keeps clear of them. */
+  bottomControls(): OccupiedRect[];
   isCommitting(): boolean;
   getActivePaintState(): { kind: 'floor' | 'wall' | 'door'; styleId: string } | null;
   getActiveEditState(): { furnitureId: string; moveUid: number | null; turn: number } | null;
@@ -904,6 +907,8 @@ export function mountHouseInterior(
 
   type CourseRect = { left: number; top: number; right: number; bottom: number };
   let decorateBtnRect: CourseRect | null = null;
+  let exitBtnRect: OccupiedRect | null = null;
+  let actionBarRect: OccupiedRect | null = null;
   let paintConfirmBtnRect: CourseRect | null = null;
   let editRotateBtnRect: CourseRect | null = null;
   let editConfirmBtnRect: CourseRect | null = null;
@@ -2112,6 +2117,7 @@ export function mountHouseInterior(
   function rebuildHud(): void {
     clearContainer(hudLayer);
     decorateBtnRect = null;
+    exitBtnRect = null;
     opts.markDirty();
     const { width, height, inset } = viewport;
     const world = opts.getWorld();
@@ -2307,6 +2313,7 @@ export function mountHouseInterior(
         exitBtn.position.set(leftEdge, bottom - exitD - (stackActions ? decH + gap : 0));
         exitBtn.eventMode = 'static';
         exitBtn.hitArea = new Rectangle(0, 0, exitD, exitD);
+        exitBtnRect = { x: exitBtn.x, y: exitBtn.y, width: exitD, height: exitD };
         exitBtn.cursor = 'pointer';
         stopPointerPropagation(exitBtn);
         const exitBg = exitBtn.addChild(inkGraphics());
@@ -2462,6 +2469,7 @@ export function mountHouseInterior(
     paintConfirmBtnRect = null;
     editRotateBtnRect = null;
     editConfirmBtnRect = null;
+    actionBarRect = null;
     opts.markDirty();
     const world = opts.getWorld();
     const shells: bigint = world?.decorationShells ?? 0n;
@@ -2470,6 +2478,7 @@ export function mountHouseInterior(
       const { kind, styleId } = paintState;
       const barH = 84;
       const { x, y, w } = computeActionBarBounds(barH);
+      actionBarRect = { x, y, width: w, height: barH };
       const bar = actionBarLayer.addChild(new Container({ label: 'house-paint-bar' }));
       bar.position.set(x, y);
       bar.eventMode = 'static';
@@ -2581,6 +2590,7 @@ export function mountHouseInterior(
       const hasLight = Boolean(lightSpec);
       const barH = hasLight ? 154 : 82;
       const { x, y, w } = computeActionBarBounds(barH);
+      actionBarRect = { x, y, width: w, height: barH };
       const bar = actionBarLayer.addChild(new Container({ label: 'house-edit-bar' }));
       bar.position.set(x, y);
       bar.eventMode = 'static';
@@ -3533,6 +3543,17 @@ export function mountHouseInterior(
     return null;
   }
 
+  function bottomControls(): OccupiedRect[] {
+    const rects: OccupiedRect[] = [];
+    if (exitBtnRect) rects.push(exitBtnRect);
+    if (decorateBtnRect) {
+      const { left, top, right, bottom } = decorateBtnRect;
+      rects.push({ x: left, y: top, width: right - left, height: bottom - top });
+    }
+    if (actionBarRect) rects.push(actionBarRect);
+    return rects;
+  }
+
   function getEditPreviewBounds(): { left: number; top: number; right: number; bottom: number } | null {
     if (disposed || !editState) return null;
     return scene.projectEditPreviewBounds();
@@ -3652,6 +3673,7 @@ export function mountHouseInterior(
     getCourseSpot,
     getEditPreviewBounds,
     isInEditOrPaint,
+    bottomControls,
     isCommitting,
     getActivePaintState,
     getActiveEditState,

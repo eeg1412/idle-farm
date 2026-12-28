@@ -23,6 +23,30 @@ export function robotProfileWelcomeLines(gender) {
   ];
 }
 
+// A new estate asks first whether the player has one to inherit (builds with cloud saving).
+const inheritVoice = (role, gender) => (role === 'robot' ? 'robot' : voice(gender));
+
+export function inheritAskLine(role, gender) {
+  return t(`onboarding.inherit.ask.${inheritVoice(role, gender)}`);
+}
+
+export function inheritButtons() {
+  return { newPlayer: t('onboarding.inherit.newPlayer'), inherit: t('onboarding.inherit.inherit') };
+}
+
+export function inheritDoneLine(role, gender) {
+  return t(`onboarding.inherit.done.${inheritVoice(role, gender)}`);
+}
+
+const inheritFailures = {
+  'SAVE-NOT-FOUND': 'notFound', 'NET-OFFLINE': 'network', 'NET-FAILED': 'network', 'NET-TIMEOUT': 'network',
+  'APP-OUTDATED': 'outdated',
+};
+
+export function inheritFailureLine(role, gender, failure) {
+  return t(`onboarding.inherit.failed.${inheritFailures[failure] ?? 'unavailable'}.${inheritVoice(role, gender)}`);
+}
+
 export function robotPostProfileLines() {
   return tList('onboarding.robotPostProfile');
 }

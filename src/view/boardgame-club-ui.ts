@@ -59,7 +59,9 @@ import {
   createMatchActionQueue,
   createPlayerPortraits,
   runMatchAction,
+  tapTargetRects,
 } from './entertainment-session.ts';
+import type { OccupiedRect } from './cloud-save-indicator.ts';
 import {
   buildEntertainmentConfirm,
   characterName,
@@ -145,6 +147,10 @@ export type BoardGameClubController = {
   closeOverlayFromBack(): void;
   onIconsLoaded?(): void;
   releaseBackgroundResources?(): void;
+  /** Controls shown now, in screen coordinates; the cloud save capsule keeps clear of them. */
+  bottomControls?(): OccupiedRect[];
+  /** Shows a layer of the page above the scene and below its dialogs. It outlives this controller. */
+  mountBelowOverlay?(layer: Container): void;
   dispose(): void;
 };
 
@@ -382,6 +388,7 @@ export function mountBoardGameClub(
   const overlayLayer = new Container();
   overlayLayer.label = 'boardgame-overlay-layer';
   root.addChild(overlayLayer);
+  let guestLayer: Container | undefined;
 
   // ── 2× HD Canvas2D Procedural Textures (tracked & released on rebuild/dispose) ─
 
@@ -598,6 +605,8 @@ export function mountBoardGameClub(
   let selectedOpponents: LudoCharacterProfile[] = pickRandomDistinct(roster, 3);
 
   let screen: 'lobby' | 'table' = 'lobby';
+  // The seat plates, the dice pad and the item cards of the table, whether or not they take taps now.
+  const tableRects: OccupiedRect[] = [];
   let match: LudoMatch | null = null;
   let sugorokuMatch: SugorokuMatch | null = null;
   let overlay: OverlayState = null;
@@ -5621,6 +5630,7 @@ export function mountBoardGameClub(
       built.container.position.set(pos.x, pos.y);
       screenLayer.addChild(built.container);
       plateBoundsMap.set(i, { x: pos.x, y: pos.y, w: built.width, h: built.height });
+      tableRects.push({ x: pos.x, y: pos.y, width: built.width, height: built.height });
     }
 
     lastTableSeat0Bounds = plateBoundsMap.get(0) ?? null;
@@ -5756,6 +5766,7 @@ export function mountBoardGameClub(
       !pendingMatchAction;
 
     buildDicePadButton(layout.dicePadX, layout.dicePadY, layout.dicePadSize, canHumanRoll);
+    tableRects.push({ x: layout.dicePadX, y: layout.dicePadY, width: layout.dicePadSize, height: layout.dicePadSize });
   }
 
   function buildMinimalSeatAvatar(
@@ -6364,6 +6375,11 @@ export function mountBoardGameClub(
     buildDicePadButton(layout.dicePadX, layout.dicePadY, layout.dicePadSize, isHumanTurnReady, diceLabel, () => {
       triggerSugorokuRoll(performance.now());
     });
+    tableRects.push({ x: layout.dicePadX, y: layout.dicePadY, width: layout.dicePadSize, height: layout.dicePadSize });
+    if (itemDockMetrics) {
+      const { x, y, totalW, cardH } = itemDockMetrics;
+      tableRects.push({ x, y, width: totalW, height: cardH });
+    }
   }
 
   // The shared dialogs center and clamp against the same viewport as the rest of this page.
@@ -6944,6 +6960,7 @@ export function mountBoardGameClub(
     usedScreenBtnKeys.clear();
     pulseNodes = [];
     activeSpeechNodes.clear();
+    tableRects.length = 0;
 
     if (screen === 'lobby') {
       buildLobbyScreen();
@@ -7127,6 +7144,17 @@ export function mountBoardGameClub(
       }
       rebuildAll();
       opts.markDirty();
+    },
+
+    mountBelowOverlay(layer: Container): void {
+      if (disposed) return;
+      guestLayer = layer;
+      root.addChildAt(layer, root.getChildIndex(overlayLayer));
+    },
+
+    bottomControls(): OccupiedRect[] {
+      if (disposed) return [];
+      return [...tableRects, ...tapTargetRects(root, [screenLayer, tableControlsLayer], viewport)];
     },
 
     update(now: number, active: boolean): boolean {
@@ -7552,6 +7580,7 @@ export function mountBoardGameClub(
       if (root.parent) {
         root.parent.removeChild(root);
       }
+      if (guestLayer?.parent === root) guestLayer.removeFromParent();
       root.destroy({ children: true });
     },
   };

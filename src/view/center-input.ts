@@ -19,6 +19,8 @@ export type TextInputPrompt = {
   maxLength?: number;
   measureWeight?: (value: string) => number;
   truncate?: (value: string) => string;
+  // Rewrites the text as it is typed. The caret goes to the end of its rewritten first part.
+  format?: (value: string) => string;
   cancellable?: boolean; // 默认 true；false 时隐藏取消按钮、确认按钮居中、禁止取消/Esc/遮罩关闭
   cancel?: () => string;
   confirm: () => string;
@@ -102,6 +104,7 @@ export function createCenterInput({
   function sanitize(raw: string): string {
     const cleaned = raw.replace(CONTROL_CHARS, '');
     if (!prompt) return cleaned;
+    if (prompt.format) return prompt.format(cleaned);
     if (prompt.truncate) return prompt.truncate(cleaned);
     if (prompt.maxLength != null) {
       const chars = Array.from(cleaned);
@@ -111,12 +114,14 @@ export function createCenterInput({
   }
 
   function currentDisplayValue(): string {
-    if (composing && inputEl) return inputEl.value;
+    // Some phone keyboards compose every letter: the rewritten text shows without touching the composition.
+    if (composing && inputEl) return prompt?.format ? sanitize(inputEl.value) : inputEl.value;
     return value;
   }
 
   function currentCaretIndex(displayValue: string): number {
     if (inputEl && typeof inputEl.selectionStart === 'number') {
+      if (composing && prompt?.format) return sanitize(inputEl.value.slice(0, inputEl.selectionStart)).length;
       return Math.max(0, Math.min(displayValue.length, inputEl.selectionStart));
     }
     return displayValue.length;
@@ -190,7 +195,7 @@ export function createCenterInput({
     const next = sanitize(raw);
     if (next !== raw) {
       const pos = typeof inputEl.selectionStart === 'number' ? inputEl.selectionStart : next.length;
-      const clamped = Math.max(0, Math.min(pos, next.length));
+      const clamped = prompt.format ? sanitize(raw.slice(0, pos)).length : Math.max(0, Math.min(pos, next.length));
       inputEl.value = next;
       try {
         inputEl.setSelectionRange(clamped, clamped);
@@ -422,14 +427,18 @@ export function createCenterInput({
     return bestIndex;
   }
 
+  // Native focus transfer would blur the editor and rebuild the pressed target before gl-ui can match
+  // the release, which loses the first tap. Every target of the card hands off or keeps focus on tap.
+  function keepFocusOnPress(hit: Container) {
+    hit.on('pointerdown', (event: FederatedPointerEvent) => {
+      if (focused && event.button === 0) event.preventDefault();
+    });
+  }
+
   function bindActionButton(hit: Graphics, action: () => void) {
     hit.eventMode = 'static';
     if (!busy) hit.cursor = 'pointer';
-    hit.on('pointerdown', (event: FederatedPointerEvent) => {
-      // Native focus transfer would blur the editor and rebuild the pressed
-      // button before gl-ui can match the release. Hand off focus on tap.
-      if (focused && event.button === 0) event.preventDefault();
-    });
+    keepFocusOnPress(hit);
     hit.on('pointertap', (event: FederatedPointerEvent) => {
       event.stopPropagation();
       if (!prompt || busy || closing || !canInteract()) return;
@@ -597,6 +606,7 @@ export function createCenterInput({
     inputHit.eventMode = 'static';
     inputHit.hitArea = new Rectangle(inputX, inputY, hasClear ? inputW - CLEAR_AREA_WIDTH : inputW, inputH);
     if (!busy) inputHit.cursor = 'text';
+    keepFocusOnPress(inputHit);
     inputHit.on('pointertap', (event: any) => {
       event?.stopPropagation?.();
       if (!prompt || busy || closing || !canInteract()) return;
@@ -632,6 +642,7 @@ export function createCenterInput({
       clearBtn.eventMode = 'static';
       clearBtn.hitArea = new Rectangle(clearX, inputY, CLEAR_AREA_WIDTH, inputH);
       clearBtn.cursor = 'pointer';
+      keepFocusOnPress(clearBtn);
       clearBtn.on('pointertap', (event: any) => {
         event?.stopPropagation?.();
         if (!canInteract()) return;

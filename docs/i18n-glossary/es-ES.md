@@ -51,6 +51,9 @@
 | 加工保留量 | Reserva de materiales | 游戏术语 | 自拟 |
 | 批量管理 | Gestionar lotes | 操作 | 自拟 |
 | 加速 | Acelerar | 操作 | 自拟 |
+| 云存档 | Partida en la nube | 界面 · 云存档 | 自拟 |
+| 同步码 | Código de nube | 界面 · 云存档 | 自拟 |
+| 历史存档 | Historial | 界面 · 云存档 | 自拟 |
 
 ## 人物
 

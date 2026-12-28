@@ -15,6 +15,64 @@ export default {
       "Avant de débuter, renseigne tes noms et ton apparence dans le 「Profil du manoir」 devant toi.",
     ],
   },
+  // 新庄园开场的继承询问，只在支持云存档的版本出现，接在 profileWelcome 第一句（代工机为 robotProfileWelcome.greeting）之后。
+  // robot 为夜班代工机播报。「同步码」与 cloudSave.code.title 用词一致。
+  inherit: {
+    // 用途：询问气泡台词下方左键，作为新玩家继续开场（两键并排，每键文字区约 122px，15px 字，单行，超宽等比缩小）｜上限：全角 8／半角 14
+    newPlayer: "Première fois",
+    // 用途：询问气泡台词下方右键，打开同步码输入框（尺寸同左键）｜上限：全角 8／半角 14
+    inherit: "Reprendre",
+    ask: {
+      // 用途：询问玩家是否已有庄园（女声，头顶气泡，下方有两个按钮，「」内与两个按钮逐字一致）｜上限：每行全角 17／半角 32，最多 4 行
+      female: "C’est ta première fois ici ? Choisis 「Première fois」 ! Si tu as déjà un manoir ailleurs, choisis 「Reprendre」.",
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: "Si c’est ta première fois ici, choisis 「Première fois」. Si tu as déjà un manoir, choisis 「Reprendre」.",
+      // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+      robot: "Requête : manoir existant ? Oui : 「Reprendre」. Non : 「Première fois」.",
+    },
+    done: {
+      // 用途：继承存档成功、新庄园显示后，确认已经继承（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+      female: "Contente de te revoir ! Ton manoir est bien arrivé, avec tout ce que tu avais gardé dans le cloud.",
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: "Content de te revoir. Ta sauvegarde est reprise. J’ai vérifié ta dernière progression dans le cloud, tout est là.",
+      // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+      robot: "Reprise terminée. Sauvegarde cloud chargée. Bon retour.",
+    },
+    failed: {
+      notFound: {
+        // 用途：同步码没有对应的云存档，说完再次显示两个按钮（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+        female: "Oups, je ne trouve aucun manoir avec ce code de synchro. Regarde encore, il y a peut-être une petite erreur.",
+        // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+        male: "Je n’ai trouvé aucun manoir pour ce code de synchro. Tu peux le vérifier ? Un caractère est peut-être erroné.",
+        // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+        robot: "Manoir introuvable. Veuillez vérifier le code de synchro.",
+      },
+      network: {
+        // 用途：断网、超时或请求失败，说完再次显示两个按钮（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+        female: "Je n’arrive pas à me connecter, impossible de récupérer ton manoir. Vérifie ta connexion et on réessaie !",
+        // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+        male: "La connexion a échoué, je ne peux pas encore récupérer ton manoir. Vérifie ton réseau, puis on réessaiera.",
+        // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+        robot: "Échec de la connexion réseau. Veuillez vérifier le réseau et réessayer.",
+      },
+      outdated: {
+        // 用途：本机游戏版本低于云端存档，说完再次显示两个按钮（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+        female: "Ton manoir vient d’une version plus récente, et ici c’est encore l’ancienne. Recharge la page et on le fait venir !",
+        // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+        male: "Ton manoir a été sauvegardé dans une version plus récente du jeu. Recharge la page, s’il te plaît, puis réessaie.",
+        // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+        robot: "Version du jeu obsolète. Veuillez recharger la page et réessayer.",
+      },
+      unavailable: {
+        // 用途：云端停用、繁忙或存档无法读取，说完再次显示两个按钮（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+        female: "Le cloud n’arrive pas à sortir ton manoir pour l’instant. Pas de panique, on réessaie dans un petit moment !",
+        // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+        male: "Le cloud ne peut pas récupérer ton manoir pour le moment. On réessaiera un peu plus tard.",
+        // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+        robot: "Lecture du manoir dans le cloud momentanément impossible. Veuillez réessayer plus tard.",
+      },
+    },
+  },
   robotProfileWelcome: {
     greeting: {
       // 用途：夜班代工机首次打开庄园资料弹窗的欢迎语第一句（外观为女性时，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行

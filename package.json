@@ -24,6 +24,7 @@
     "balance:check": "node scripts/check-time-cost-balance.mjs",
     "balance:tech-time": "node scripts/check-time-cost-balance.mjs --tech-time",
     "publish:cloudflare": "npx wrangler pages deploy ./dist --project-name idle-farm",
+    "publish:cloudflare:test": "node scripts/publish-cloudflare-test.mjs",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {

@@ -15,6 +15,64 @@ export default {
       'Antes de começarmos, defina os nomes e o visual no 「Perfil da fazenda」 à sua frente.',
     ],
   },
+  // 新庄园开场的继承询问，只在支持云存档的版本出现，接在 profileWelcome 第一句（代工机为 robotProfileWelcome.greeting）之后。
+  // robot 为夜班代工机播报。「同步码」与 cloudSave.code.title 用词一致。
+  inherit: {
+    // 用途：询问气泡台词下方左键，作为新玩家继续开场（两键并排，每键文字区约 122px，15px 字，单行，超宽等比缩小）｜上限：全角 8／半角 14
+    newPlayer: 'Primeira vez',
+    // 用途：询问气泡台词下方右键，打开同步码输入框（尺寸同左键）｜上限：全角 8／半角 14
+    inherit: 'Trazer save',
+    ask: {
+      // 用途：询问玩家是否已有庄园（女声，头顶气泡，下方有两个按钮，「」内与两个按钮逐字一致）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'É sua primeira vez aqui? Então escolhe 「Primeira vez」! Se já tem uma fazenda, toca em 「Trazer save」.',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Se é sua primeira vez aqui, escolha 「Primeira vez」. Se já tem uma fazenda, escolha 「Trazer save」.',
+      // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+      robot: 'Consulta: já possui uma fazenda? Sim: 「Trazer save」. Não: 「Primeira vez」.',
+    },
+    done: {
+      // 用途：继承存档成功、新庄园显示后，确认已经继承（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Que bom te ver de volta! Sua fazenda chegou direitinho, com tudo que tava salvo na nuvem!',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Boas-vindas de volta. Seu save foi transferido, e já conferi: o último progresso salvo na nuvem está todo aqui.',
+      // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+      robot: 'Transferência concluída. Save da nuvem carregado. Boas-vindas de volta.',
+    },
+    failed: {
+      notFound: {
+        // 用途：同步码没有对应的云存档，说完再次显示两个按钮（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+        female: 'Ih, não achei fazenda nenhuma com esse código da nuvem. Confere se não tem nada trocado?',
+        // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+        male: 'Não encontrei uma fazenda com este código da nuvem. Pode conferir de novo? Talvez algum caractere esteja errado.',
+        // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+        robot: 'Fazenda não encontrada. Verifique o código da nuvem.',
+      },
+      network: {
+        // 用途：断网、超时或请求失败，说完再次显示两个按钮（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+        female: 'Não consegui conectar, então ainda não dá pra buscar sua fazenda. Olha sua internet e a gente tenta de novo!',
+        // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+        male: 'A conexão falhou e ainda não consigo buscar sua fazenda. Verifique sua internet e tentamos de novo.',
+        // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+        robot: 'Falha na conexão de rede. Verifique a rede e tente novamente.',
+      },
+      outdated: {
+        // 用途：本机游戏版本低于云端存档，说完再次显示两个按钮（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+        female: 'Sua fazenda foi salva numa versão mais nova, e aqui ainda tá a antiga. Recarrega a página e a gente busca ela!',
+        // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+        male: 'Sua fazenda foi salva em uma versão mais nova, e esta ainda é a antiga. Pode recarregar a página e tentar de novo?',
+        // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+        robot: 'Versão do jogo desatualizada. Recarregue a página e tente novamente.',
+      },
+      unavailable: {
+        // 用途：云端停用、繁忙或存档无法读取，说完再次显示两个按钮（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+        female: 'A nuvem não tá conseguindo buscar sua fazenda agora. Sem pressa, daqui a pouco a gente tenta de novo!',
+        // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+        male: 'A nuvem não consegue buscar sua fazenda no momento. Vamos tentar de novo daqui a pouco.',
+        // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+        robot: 'Leitura da fazenda na nuvem indisponível no momento. Tente novamente mais tarde.',
+      },
+    },
+  },
   robotProfileWelcome: {
     greeting: {
       // 用途：夜班代工机首次打开庄园资料弹窗的欢迎语第一句（外观为女性时，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行

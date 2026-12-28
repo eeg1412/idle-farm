@@ -1216,6 +1216,45 @@ export default {
       upgrade: 'Muốn chi bao nhiêu vàng? Kéo thanh trượt rồi bấm 「Nâng cấp」 là xong!',
     },
   },
+  // 「存档管理」弹窗的庄园管理员横幅。「」内文字与 cloudSave.action、cloudSave.code.title、management.settings.export 逐字一致。
+  saveManager: {
+    robot: {
+      // 用途：夜班代工机器人·存档管理·云存档未开启，引导开启或输入已有同步码｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      off: 'Chưa bật đám mây. Bấm 「Bật đám mây」; nếu có mã, bấm 「Nhập mã」.',
+      // 用途：夜班代工机器人·存档管理·在本机关闭过云存档，引导重新开启接回原存档｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      paused: 'Đám mây đã tắt trên máy này. Bấm 「Bật đám mây」 để nối lại bản cũ.',
+      // 用途：夜班代工机器人·存档管理·云存档已开启，提醒抄下同步码｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      linked: 'Đám mây đang chạy. Vui lòng ghi lại 「Mã đồng bộ」 để đổi máy.',
+      // 用途：夜班代工机器人·存档管理·云存档出错，{button} 为分区内主按钮的文字，说明本机进度仍在｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      failed: 'Lỗi đám mây. Vui lòng bấm 「{button}」. Tiến độ trên máy vẫn còn.',
+      // 用途：夜班代工机器人·存档管理·不支持云存档的版本，引导导出备份｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      local: 'Trước khi đổi máy hoặc xóa trình duyệt, hãy bấm 「Xuất bản lưu」.',
+    },
+    female: {
+      // 用途：瑟菈·存档管理·云存档未开启，引导开启或输入已有同步码｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      off: 'Bạn bấm 「Bật đám mây」 là đổi máy vẫn chơi tiếp được. Có mã rồi thì 「Nhập mã」 nhé.',
+      // 用途：瑟菈·存档管理·在本机关闭过云存档，引导重新开启接回原存档｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      paused: 'Đám mây đang tắt trên máy này. Bạn bấm 「Bật đám mây」 là nối lại bản cũ.',
+      // 用途：瑟菈·存档管理·云存档已开启，提醒抄下同步码｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      linked: 'Trang trại tự lưu lên đám mây rồi. Bạn nhớ ghi lại 「Mã đồng bộ」 để đổi máy nhé.',
+      // 用途：瑟菈·存档管理·云存档出错，{button} 为分区内主按钮的文字，说明本机进度仍在｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      failed: 'Đám mây đang trục trặc, bạn bấm 「{button}」 nhé. Tiến độ trên máy vẫn còn.',
+      // 用途：瑟菈·存档管理·不支持云存档的版本，引导导出备份｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      local: 'Trước khi đổi máy hay xóa trình duyệt, bạn bấm 「Xuất bản lưu」 giữ một bản nhé.',
+    },
+    male: {
+      // 用途：斐洛·存档管理·云存档未开启，引导开启或输入已有同步码｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      off: 'Này, bấm 「Bật đám mây」 là đổi máy vẫn chơi tiếp! Có mã rồi? 「Nhập mã」 thôi!',
+      // 用途：斐洛·存档管理·在本机关闭过云存档，引导重新开启接回原存档｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      paused: 'Đám mây đang tắt trên máy này! Bấm 「Bật đám mây」 là bản cũ về ngay!',
+      // 用途：斐洛·存档管理·云存档已开启，提醒抄下同步码｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      linked: 'Trang trại tự lưu lên mây rồi! Ghi lại 「Mã đồng bộ」, đổi máy là cần đấy!',
+      // 用途：斐洛·存档管理·云存档出错，{button} 为分区内主按钮的文字，说明本机进度仍在｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      failed: 'Ôi, đám mây trục trặc! Bạn thử 「{button}」 xem, tiến độ trên máy vẫn còn!',
+      // 用途：斐洛·存档管理·不支持云存档的版本，引导导出备份｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      local: 'Sắp đổi máy hay xóa trình duyệt à? Bấm 「Xuất bản lưu」 trước cho chắc!',
+    },
+  },
   // 各角色在自己页面的情境提示（help）。none：尚无设施；locked：尚无设施且该类无已解锁品种；empty：有空位；
   // missing：工位缺料（{name} 为材料）；idle：工位闲置。
   character: {

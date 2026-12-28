@@ -12,6 +12,64 @@ export default {
       'Trước khi khởi đầu, bạn hãy điền tên và chọn ngoại hình trong bảng 「Hồ sơ trang trại」 trước mặt.',
     ],
   },
+  // 新庄园开场的继承询问，只在支持云存档的版本出现，接在 profileWelcome 第一句（代工机为 robotProfileWelcome.greeting）之后。
+  // robot 为夜班代工机播报。「同步码」与 cloudSave.code.title 用词一致。
+  inherit: {
+    // 用途：询问气泡台词下方左键，作为新玩家继续开场（两键并排，每键文字区约 122px，15px 字，单行，超宽等比缩小）｜上限：全角 8／半角 14
+    newPlayer: 'Người chơi mới',
+    // 用途：询问气泡台词下方右键，打开同步码输入框（尺寸同左键）｜上限：全角 8／半角 14
+    inherit: 'Lấy bản lưu cũ',
+    ask: {
+      // 用途：询问玩家是否已有庄园（女声，头顶气泡，下方有两个按钮，「」内与两个按钮逐字一致）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Bạn mới đến lần đầu à? Vậy chọn 「Người chơi mới」 nha. Nếu đã có trang trại rồi thì chọn 「Lấy bản lưu cũ」.',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Nếu bạn đến đây lần đầu, hãy chọn 「Người chơi mới」. Nếu đã có trang trại, hãy chọn 「Lấy bản lưu cũ」.',
+      // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+      robot: 'Truy vấn: đã có trang trại chưa? Có: 「Lấy bản lưu cũ」. Chưa: 「Người chơi mới」.',
+    },
+    done: {
+      // 用途：继承存档成功、新庄园显示后，确认已经继承（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Mừng bạn trở lại! Trang trại của bạn về tới đây rồi, tiến độ lưu trên đám mây lần trước vẫn còn đủ nha.',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Mừng bạn trở lại. Đã lấy xong bản lưu. Tôi đã kiểm tra, tiến độ lưu trên đám mây lần trước vẫn đầy đủ.',
+      // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+      robot: 'Đã lấy xong bản lưu trên đám mây. Chào mừng trở lại.',
+    },
+    failed: {
+      notFound: {
+        // 用途：同步码没有对应的云存档，说完再次显示两个按钮（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+        female: 'Ôi, mình không tìm thấy trang trại nào khớp với mã đồng bộ này. Bạn xem lại có chép nhầm chỗ nào không nhé.',
+        // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+        male: 'Tôi không tìm thấy trang trại ứng với mã đồng bộ này. Có thể có ký tự chép nhầm, bạn kiểm tra lại giúp tôi.',
+        // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+        robot: 'Không tìm thấy trang trại tương ứng. Vui lòng kiểm tra mã đồng bộ.',
+      },
+      network: {
+        // 用途：断网、超时或请求失败，说完再次显示两个按钮（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+        female: 'Mình không vào được mạng nên chưa lấy được trang trại của bạn. Bạn xem lại mạng rồi tụi mình thử lại nha.',
+        // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+        male: 'Chưa có kết nối mạng nên tôi chưa lấy được trang trại của bạn. Bạn kiểm tra mạng rồi ta thử lại.',
+        // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+        robot: 'Kết nối mạng thất bại. Vui lòng kiểm tra mạng rồi thử lại.',
+      },
+      outdated: {
+        // 用途：本机游戏版本低于云端存档，说完再次显示两个按钮（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+        female: 'Trang trại của bạn lưu ở phiên bản mới, còn đây vẫn là bản cũ. Bạn tải lại trang này rồi lấy trang trại về nhé.',
+        // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+        male: 'Trang trại của bạn được lưu ở phiên bản mới hơn, còn đây vẫn là bản cũ. Phiền bạn tải lại trang này rồi thử lại.',
+        // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+        robot: 'Phiên bản trò chơi quá cũ. Vui lòng tải lại trang này rồi thử lại.',
+      },
+      unavailable: {
+        // 用途：云端停用、繁忙或存档无法读取，说完再次显示两个按钮（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+        female: 'Lúc này mình chưa lấy được trang trại của bạn từ đám mây. Đừng vội, lát nữa tụi mình thử lại nhé.',
+        // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+        male: 'Tạm thời tôi chưa lấy được trang trại của bạn từ đám mây. Lát nữa ta thử lại.',
+        // 用途：同上（代工机）｜上限：每行全角 17／半角 32，最多 4 行
+        robot: 'Tạm thời không đọc được trang trại trên đám mây. Vui lòng thử lại sau.',
+      },
+    },
+  },
   robotProfileWelcome: {
     greeting: {
       // 用途：夜班代工机首次打开庄园资料弹窗的欢迎语第一句（外观为女性时，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行

@@ -293,6 +293,9 @@
 | 红宝石原矿 | Rubi bruto | 原料 | 模型知识 |
 | 蓝宝石原矿 | Safira bruta | 原料 | 模型知识 |
 | 钻石原矿 | Diamante bruto | 原料 | 模型知识 |
+| 云存档 | Save na nuvem | 界面 · 云存档 | 自拟 |
+| 同步码 | Código da nuvem | 界面 · 云存档 | 自拟 |
+| 历史存档 | Histórico | 界面 · 云存档 | 自拟 |
 
 ## 汉方与中药品项
 

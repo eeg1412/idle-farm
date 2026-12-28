@@ -33,7 +33,7 @@ import managerPortraits from '../content/manager-portraits.json' with { type: 'j
 import { compact } from './numbers.ts';
 import { performanceMonitorEnabled } from '../platform/graphics.ts';
 import { mark, setDiagnosticSampler, traceFrame } from '../platform/diagnostics.ts';
-import { onCanvasReveal } from '../platform/canvas-cover.ts';
+import { coverArt, onCanvasReveal } from '../platform/canvas-cover.ts';
 import type { createPerformanceHud } from './performance-hud.ts';
 import { getLocale, localeTypography, locales, onLocaleChange, setLocale, t } from '../i18n/index.ts';
 import { itemName, itemSubject } from '../i18n/game-text.ts';
@@ -48,6 +48,8 @@ import { createManorOwnerAvatarTexture, manorAppearanceKey } from './manor-owner
 import { createManorProfileModal } from './manor-profile-modal.ts';
 import { createRewardNotice } from './reward-notice.ts';
 import { gameHistory, pageForRoute, routeForPage } from './navigation.ts';
+import { createCloudSaveIndicator, type OccupiedRect } from './cloud-save-indicator.ts';
+import { cloudSaveAlert, renderCloudChoice, syncCodeInput } from './cloud-save-page.ts';
 import { createEstateClock } from '../harbor/day-cycle.ts';
 import type { TownSite } from '../harbor/addresses.ts';
 import { getSharedThreeHost, type SharedThreeHost } from '../harbor/shared-renderer.ts';
@@ -56,6 +58,7 @@ import { inNightShift, mountSceneRain, sceneVariantAt, sceneVariantPath, sceneVa
 import { estateSurpriseAssetPaths } from './estate-surprise.ts';
 import { tvAssetPaths } from '../harbor/interior/tv-programs.ts';
 import { createLoadingTasks, loadWithDeadline } from './loading-tasks.ts';
+import { orientationOf } from './loading-layout.ts';
 import { createLoadingScreen, openingAssetPaths } from './loading-screen.ts';
 import { openingLogoPathFor } from './opening-logo.ts';
 import { assetUrl, normalizeAssetPath, onAssetRetry, reportAssetLoadFailure } from './asset-url.ts';
@@ -73,7 +76,7 @@ import { merchantEntryIndicator, renderMerchant } from './merchant-page.ts';
 import { expeditionRewardReady, expeditionRushAffordability } from './merchant-expedition.ts';
 import { orderRushAffordability, renderOrders } from './order-page.ts';
 import { hasCommerceRestockAlert, openShopDetail, renderCommerce } from './commerce-page.ts';
-import { managerPages, openManagerGift, renderManager, renderManagerDirectory, renderShopManager } from './manager-page.ts';
+import { managerPages, openManagerGift, renderManager, renderManagerDirectory, renderSaveManager, renderShopManager } from './manager-page.ts';
 import { renderStatistics, renderFarmSaleHistory } from './management-records.ts';
 import { createManagerSpeechQueue, fitManagerSpeech, managerSpeechReadMs, managerSpeechTypingMs } from './manager-speech.ts';
 import { createGuideTip, createOnboardingSpeech, mountOnboardingOverlay } from './onboarding-overlay.ts';
@@ -82,6 +85,10 @@ import {
   introLines,
   pageExplanation,
   profileWelcomeLines,
+  inheritAskLine,
+  inheritButtons,
+  inheritDoneLine,
+  inheritFailureLine,
   robotPostProfileLines,
   robotProfileWelcomeLines,
   taskExplanation,
@@ -414,6 +421,12 @@ function drawIndicator(parent, right, top) {
     .fill(palette.red).stroke({ color: palette.cream, width: 1.1 }));
 }
 
+// A red circle with an exclamation mark, radius 8: a material shortage or a failed cloud save.
+function drawAlertMark(parent, cx, cy) {
+  parent.addChild(inkGraphics().circle(cx, cy, 8).fill(palette.red).stroke({ color: palette.card, width: 1.5 })
+    .roundRect(cx - 1, cy - 5, 2, 6, 1).fill(palette.cream).circle(cx, cy + 3.5, 1.2).fill(palette.cream));
+}
+
 // Font stack and line breaking come from the current language pack (docs/i18n.md#排版).
 function textStyle(width, { size = 16, color = palette.ink, align = 'left', weight = '600', wrap = true }): any {
   const { fontFamily, lineBreak } = localeTypography();
@@ -628,6 +641,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let world;
   let status;
   let waiting = false;
+  // The cloud operation holding `waiting` (cloudAction).
+  let cloudLock: object | undefined;
   // True while the running action is a quiet one (see quietAction).
   let quietWaiting = false;
   let pendingRender = false;
@@ -737,6 +752,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // ({ taskId, session }); both draw through one onboarding overlay mount.
   let intro;
   let introChecked = false;
+  // 「继承存档」 is connecting; the next world to enter is the inherited one.
+  let inheriting = false;
+  // The opening screen covers the change to the inherited save: 'old' until the new estate leaves, then 'new'.
+  let saveCover: 'old' | 'new' | undefined;
   let taskTalk;
   let presentedSession;
   let pendingHelp;
@@ -1236,6 +1255,35 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     };
   })();
   const centerModalActive = () => centerConfirm.active || centerInput.active || manorProfileModal.active || activeGamesModal.active;
+  // Controls drawn over the map near the bottom edge, collected on every build.
+  const occupiedRects: OccupiedRect[] = [];
+  // The controls the cloud save capsule must stay clear of on the map or scene shown now.
+  // Drawers and dialogs cover the capsule, so their controls do not count.
+  function screenObstacles(): readonly OccupiedRect[] {
+    const interior = activeEntertainment() ?? activeHouse;
+    return interior?.controller.bottomControls
+      ? [...occupiedRects, ...interior.controller.bottomControls()] : occupiedRects;
+  }
+  // Without cloud saves none of this exists. The view object of `cloud` never changes.
+  const cloudView = saveManagement.cloud;
+  const cloudIndicator = cloudView && createCloudSaveIndicator({
+    textNode, markDirty,
+    blocked: () => openingBlocked() || coveringHarbor(),
+    obstacles: screenObstacles,
+  });
+  let cloudAlertShown = cloudSaveAlert(cloudView);
+  let cloudBusy = Boolean(cloudView?.state.busy);
+  const stopCloudIndicator = cloudView?.onIndicator((phase) => cloudIndicator.phase(phase));
+  const stopCloudState = cloudView?.subscribe(() => {
+    // A result is reported before `busy` ends; an upload cut short reports none.
+    const { busy } = cloudView.state;
+    if (cloudBusy && !busy) cloudIndicator.cancel();
+    cloudBusy = busy;
+    const shown = cloudSaveAlert(cloudView);
+    if (shown === cloudAlertShown) return;
+    cloudAlertShown = shown;
+    requestRender();
+  });
   const needsProfileSetup = () => Boolean(world && world.manorProfile?.completed !== true);
   let manorAvatarCache: {
     key?: string;
@@ -1723,7 +1771,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       return;
     }
     if (!harborOpening) return;
-    harborOpening.pageState(Boolean(harborMountFn && world && !status?.busy && !harborLoadFailed), undefined);
+    harborOpening.pageState(Boolean(harborMountFn && world && !status?.busy && !harborLoadFailed && saveCover !== 'old'), undefined);
   }
 
   // The map's share of the opening: download, build, then the shaders of its first frame.
@@ -1732,7 +1780,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         houseRoutePending() || entertainmentRoutePending()) return undefined;
     const downloaded = harborMountFn || harborBuildProgress !== undefined ? 1 : 0;
     const built = harborMountFn ? 1 : harborBuildProgress ?? 0;
-    return 0.1 * downloaded + 0.45 * built + 0.45 * (estateMap?.openingProgress ?? 0);
+    return 0.1 * downloaded + 0.45 * built + 0.45 * (saveCover === 'old' ? 0 : estateMap?.openingProgress ?? 0);
   }
 
   const openingArtSettled = () => (harborOpening ?? openingScreen).artSettled;
@@ -1819,7 +1867,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     return ensureHarborLoaded(true);
   }
 
-  function beginHarborOpening() {
+  function beginHarborOpening(fade: { enterMs?: number; leaveMs?: number } = {}) {
     if (harborOpening || offlineOpening) return;
     if (developmentToolsEnabled) closeEstateDevelopmentPanel();
     endTaskGuide();
@@ -1836,7 +1884,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       : (completedArt?.logoPath === logoPath ? completedArt.textures?.logo : undefined);
     harborTasks = createLoadingTasks(markDirty);
     harborOpening = createLoadingScreen(app, {
-      preparedArt, logoTexture, tasks: harborTasks, stage: harborStage,
+      preparedArt, logoTexture, tasks: harborTasks, stage: harborStage, ...fade,
       load: (url, scaleMode = 'linear', required = true) => {
         const tasks = harborTasks;
         const key = 'image:' + url;
@@ -1888,6 +1936,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     harborOpening.cancel();
     harborOpening = undefined;
     harborTasks = undefined;
+    saveCover = undefined;
     root.eventMode = centerModalActive() || offlineOpening ? 'none' : 'static';
     if (!silent) {
       flushDeferredOffline();
@@ -1896,6 +1945,15 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       syncLinePreviews();
     }
     markDirty();
+  }
+
+  // Before 「继承存档」 swaps the saves: fades the opening screen in over the new estate and resolves once it covers
+  // everything. It fades out when the inherited estate's map is ready. Other save changes are not covered.
+  function coverSaveChange(): Promise<void> {
+    if (!inheriting || !openingScreen.complete || !harborMountFn || harborOpening || offlineOpening) return Promise.resolve();
+    saveCover = 'old';
+    beginHarborOpening({ enterMs: 450, leaveMs: 600 });
+    return harborOpening.covered;
   }
 
   // Startup, before offline settlement and the first commit: lock the opening art and start its
@@ -2633,7 +2691,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // A report arriving during an overwrite must not take its Back step or cover the
   // placement it returns to. Recheck the report ID after editing / line detail ends.
   function flushDeferredOffline() {
-    if (!deferredOffline || centerModalActive() || confirmEntry || navigation?.returning || openingBlocked() ||
+    if (!deferredOffline || taskTalk?.inherited || centerModalActive() || confirmEntry || navigation?.returning || openingBlocked() ||
         waiting || building || status?.busy || estateMap?.edit || houseRoofColorDraft || activeHouse || activeEntertainment() ||
         houseRoutePending() || entertainmentRoutePending() ||
         modal || pendingModal || navigationMenu) return;
@@ -2643,7 +2701,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   function setDialog(title, draw, options: any = false) {
-    if (options?.flow === 'offline-report' && (centerModalActive() || confirmEntry || deferredOffline ||
+    // The report follows the manager's word that the save was inherited.
+    if (options?.flow === 'offline-report' && (taskTalk?.inherited || centerModalActive() || confirmEntry || deferredOffline ||
         activeHouse || activeEntertainment() || houseRoutePending() || entertainmentRoutePending())) {
       deferredOffline = { title, draw, options };
       return;
@@ -2740,11 +2799,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   function managerBannerDialog(top = modal) {
     for (let dialog = top; dialog; dialog = dialog.parentDialog) {
-      if (dialog.lineDetailKind || dialog.buildMenu || dialog.shopKind || dialog.lineBanner) return dialog;
+      if (dialog.lineDetailKind || dialog.buildMenu || dialog.shopKind || dialog.lineBanner || dialog.saveBanner) return dialog;
     }
   }
 
-  // Line details, the build menu, shops, 「全部产线」, 「智能排产」 and 「产线升级」 own their conversations through
+  // Line details, the build menu, shops, 「全部产线」, 「智能排产」, 「产线升级」 and 「存档管理」 own their conversations through
   // the dialogs opened over them that have no banner of their own.
   function managerBannerOwner() {
     return managerBannerDialog() ?? locals[current];
@@ -2853,8 +2912,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const currentIndex = help.findIndex((line) => line.text === currentText);
     const another = help.find((line, index) => index > currentIndex && line.text !== currentText)
       ?? help.find((line) => line.text !== currentText);
-    // A build tab and a `lineBanner` dialog have one hint. Continue from the last greeting when it is tapped again.
-    const previousGreeting = (owner.buildMenu || owner.lineBanner) && !inCard ? managerDailyLines.get(speech)?.text : undefined;
+    // A build tab, a `lineBanner` dialog and 「存档管理」 have one hint. Continue from the last greeting when it is tapped again.
+    const previousGreeting = (owner.buildMenu || owner.lineBanner || owner.saveBanner) && !inCard ? managerDailyLines.get(speech)?.text : undefined;
     const daily = !another && nextDaily?.(previousGreeting ?? currentText);
     const selected = another ?? (daily ? { text: daily, expression: 'smile', priority: 0 } : undefined);
     if (!selected) return;
@@ -3586,6 +3645,30 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
   }
 
+  // A cloud save operation shares the save actions' lock. Undefined: another action holds it.
+  async function cloudAction(operation) {
+    if (waiting) return undefined;
+    const lock = {};
+    waiting = true;
+    cloudLock = lock;
+    try {
+      const pending = operation();
+      redraw();
+      return await pending;
+    } catch {
+      return { ok: false };
+    } finally {
+      releaseCloudLock(lock);
+      redraw();
+    }
+  }
+
+  function releaseCloudLock(lock = cloudLock) {
+    if (!lock || cloudLock !== lock) return;
+    cloudLock = undefined;
+    waiting = false;
+  }
+
   function withinScrollViewport(top, bottom, scroll, viewport, left, right) {
     const upper = Math.max(top, scroll);
     const lower = Math.min(bottom, scroll + viewport.height);
@@ -4095,7 +4178,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       isActive: () => local.routeKey ? modal === local && local.navigationEpoch === navigationEpoch : locals[current] === local,
       // Whether an action or save operation runs now; action and quietAction refuse to start meanwhile.
       isBusy: () => waiting,
-      saveManagement, saveAction,
+      saveManagement, saveAction, cloudAction,
+      // The centered confirmation and text input, above every page and dialog.
+      centerConfirm: (spec) => centerConfirm.show(spec), centerInput: (spec) => centerInput.show(spec),
       dialog: setDialog, close: closeDialog, closeManagerGift, queueManagerSpeech, queueManagerReplies, advanceManagerSpeech,
       // The task page's explanation trigger, or undefined when the task has no explanation.
       taskHelp: (taskId) => (!local.routeKey && current === '任务' && taskExplanationText(taskId)
@@ -4137,7 +4222,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         mount(treeHeight);
         cursor += treeHeight;
       },
-      heading(value, { aside, asideNoWrap = false, style, size = style === 'production' ? 27 : 22, marketRate, maxLines }: any = {}) {
+      heading(value, { aside, asideNoWrap = false, asideFill = 'pale', style, size = style === 'production' ? 27 : 22, marketRate, maxLines }: any = {}) {
         const clearance = options.headingClearance;
         const headingWidth = clearance && cursor < clearance.bottom
           ? Math.max(1, Math.min(width, clearance.right - x)) : width;
@@ -4157,11 +4242,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           fitTextWidth(info, available);
           const title = marketLabel(parent, value, x, cursor + 2,
             beside ? Math.max(1, headingWidth - info.width - 25) : headingWidth,
-            marketRate, { size: size * scale(), weight: '800' });
+            marketRate, { size: size * scale(), weight: '800', maxLines });
           info.position.set(x + headingWidth - info.width - 7,
             beside ? title.y + Math.max(0, (title.height - info.height) / 2) : title.y + title.height + 7);
           const badge = panel(parent, info.x - 6, info.y - 2, info.width + 13, info.height + 4,
-            palette.pale, null, 13);
+            palette[asideFill], null, 13);
           parent.setChildIndex(badge, parent.getChildIndex(info));
           cursor = Math.max(title.y + title.height, info.y + info.height + 2) + 8;
           return;
@@ -4223,6 +4308,16 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         else if (align === 'center') prefix.x += inset / 2;
         tail.x = prefix.x + prefix.width;
         cursor += Math.max(prefix.height, tail.height) + rowGap;
+      },
+      // A problem that needs attention: the alert mark and the message in red.
+      alertText(value) {
+        const size = 15 * scale();
+        const label = textNode(parent, value, x + 24, cursor, Math.max(1, width - 24),
+          { size, weight: '750', color: palette.red });
+        const height = Math.max(20, label.height);
+        label.y = cursor + (height - label.height) / 2;
+        drawAlertMark(parent, x + 10, label.y + Math.min(label.height, Math.ceil(size * 1.36)) / 2);
+        cursor += height + rowGap;
       },
       // Shared empty-list placeholder: a soft panel with a muted icon, message and optional hint.
       // `valueAtClock` adds a live clock line under the text; `progressAtClock` a live bar at the bottom.
@@ -5699,12 +5794,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           b.y = amountCenter - b.height / 2;
           c.y = amountCenter - c.height / 2;
           if (detail && icon) drawImage(parent, id, x + 3, center - (icon - 4) / 2, icon - 4, icon - 4);
-          if (shortage) {
-            const cx = x + iconRoom - 5;
-            const cy = center + (icon ? 12 : 0);
-            parent.addChild(inkGraphics().circle(cx, cy, 8).fill(palette.red).stroke({ color: palette.card, width: 1.5 })
-              .roundRect(cx - 1, cy - 5, 2, 6, 1).fill(palette.cream).circle(cx, cy + 3.5, 1.2).fill(palette.cream));
-          }
+          if (shortage) drawAlertMark(parent, x + iconRoom - 5, center + (icon ? 12 : 0));
           if (onClick) drawImage(parent, 'chevron-right', x + width - tail, cursor + (height - 14) / 2, 14, 14);
           if (onClick && !waiting) {
             const hit = inkGraphics();
@@ -6837,8 +6927,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function syncIntro() {
     if (introChecked || !world || status?.busy) return;
     introChecked = true;
+    const inherited = inheriting;
+    inheriting = false;
     const needsProfile = needsProfileSetup();
-    if (!needsProfile && world.introPending !== true) return;
+    if (!needsProfile && world.introPending !== true) {
+      if (inherited) tellInherited();
+      return;
+    }
     const hadHouseRoute = houseRoutePending() || Boolean(activeHouse) || entertainmentRoutePending() || Boolean(activeEntertainment());
     pendingHouseRoute = undefined;
     houseOpeningTarget = undefined;
@@ -6851,7 +6946,17 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     endTaskGuide();
     if (needsProfile) {
       const lines = role === 'robot' ? robotProfileWelcomeLines(gender) : profileWelcomeLines(gender);
-      intro = {
+      if (inherited) lines[0] = inheritDoneLine(role, gender);
+      // Asked after a cleared save too. A linked one keeps its cloud save until this estate is registered.
+      intro = cloudView && world.introPending === true && !inherited ? {
+        stage: 'inherit',
+        role,
+        gender,
+        afterRewards: false,
+        // Told after 「新玩家」, over the profile dialog.
+        rest: lines.slice(1),
+        session: createOnboardingSpeech({ role, gender, lines: [lines[0], inheritAskLine(role, gender)] }),
+      } : {
         stage: 'profileWelcome',
         role,
         gender,
@@ -6861,6 +6966,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     } else {
       estateWeatherSession.setSunnyLock(true);
       const lines = role === 'robot' ? robotPostProfileLines() : introLines(gender);
+      // An estate that never finished its introduction goes on with it.
+      if (inherited) lines.unshift(inheritDoneLine(role, gender));
       intro = {
         stage: 'speech',
         role,
@@ -6888,6 +6995,54 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       focusIndex = -1;
       recordRoute(true);
     }
+  }
+
+  // The inherited estate's own task manager (or the night robot) rises on its map and confirms it.
+  function tellInherited() {
+    const role = onDutyRole('tasks');
+    const gender = dutyAppearance(role);
+    if (!gender || !managerPortraits[role]?.[gender]) return;
+    taskTalk = { page: homePage, inherited: true,
+      session: createOnboardingSpeech({ role, gender, lines: [inheritDoneLine(role, gender)] }) };
+  }
+
+  // 「新玩家」: the same speaker goes on to the profile dialog.
+  function startAsNewPlayer() {
+    if (intro?.stage !== 'inherit' || waiting || centerInput.active) return;
+    intro.stage = 'profileWelcome';
+    intro.session.say(intro.rest);
+    openManorProfileModal(true);
+    requestRender();
+  }
+
+  // 「继承存档」: the sync code input over the speaker. Cancelling returns to the question; a failure is
+  // told by the speaker, with both answers again; success replaces the new estate and ends the introduction.
+  function inheritEstate() {
+    if (intro?.stage !== 'inherit' || waiting || centerInput.active || !cloudView) return;
+    const asked = intro;
+    centerInput.show(syncCodeInput(cloudView, async (code) => {
+      inheriting = true;
+      const result = await cloudAction(() => cloudView.link(code, { replace: true }));
+      if (!result?.ok) {
+        inheriting = false;
+        if (saveCover) cancelHarborOpening(true);
+      }
+      if (!result) return undefined;
+      if (result.ok) return true;
+      const failure = result.failure ?? 'NET-FAILED';
+      if (intro === asked) {
+        asked.buttonsShown = false;
+        asked.session.say([inheritFailureLine(asked.role, asked.gender, failure)]);
+        requestRender();
+      }
+      return failure;
+    }, cloudView.state.code));
+  }
+
+  function inheritAskExtra(asking, session) {
+    const { newPlayer, inherit } = inheritButtons();
+    // The greeting before the question has no buttons, so its bubble has no room for them.
+    return { ...askExtra(asking, session, [newPlayer, startAsNewPlayer], [inherit, inheritEstate]), waiting: !session.last };
   }
 
   // Reaching the task page by any route releases the clear sky and starts the page's own telling.
@@ -7591,7 +7746,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   // The session the visible overlay is telling, if any.
   function overlaySession() {
-    if ((intro?.stage === 'profileWelcome' || intro?.stage === 'speech') && current === homePage) return intro.session;
+    if ((intro?.stage === 'inherit' || intro?.stage === 'profileWelcome' || intro?.stage === 'speech') &&
+        current === homePage) return intro.session;
     if (intro?.stage === 'taskPage' && current === '任务') return intro.session;
     return taskTalk && current === taskTalk.page ? taskTalk.session : undefined;
   }
@@ -7601,14 +7757,19 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (blockTap || openingBlocked() || !onboardingShown()) return;
     const session = overlaySession();
     if (session) {
-      // A lesson's question: a tap only completes the typing; once typed, only its two buttons act (§6.1).
-      if (taskTalk?.lesson && session === taskTalk.session && taskTalk.lesson.stage === 'ask') {
+      // A question: a tap only completes the typing; once typed, only its two buttons act (§6.1).
+      if ((taskTalk?.lesson && session === taskTalk.session && taskTalk.lesson.stage === 'ask') ||
+          (intro?.stage === 'inherit' && session === intro.session && session.last)) {
         if (session.phase === 'speak' && session.line && session.shown < session.line.glyphs.length && session.tap()) {
           requestRender();
         }
         return;
       }
-      if (session.tap()) markDirty();
+      if (session.tap()) {
+        // The question's bubble is larger than the greeting's.
+        if (intro?.stage === 'inherit' && session === intro.session) requestRender();
+        else markDirty();
+      }
       return;
     }
     if (houseCourseSpot) {
@@ -7636,7 +7797,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function drawOnboarding() {
     clearOnboardingTopLayer();
     extraControls = [];
-    if (intro && intro.stage !== 'profileWelcome' && intro.stage !== 'profileSetup' && current === '任务') {
+    if (intro && !['inherit', 'profileWelcome', 'profileSetup'].includes(intro.stage) && current === '任务') {
       enterIntroTaskPage();
     }
     if (intro?.stage === 'profileSetup') return;
@@ -7768,7 +7929,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       caption: wishExtra ? wishCaption : managerCaption,
       colors: { dim: palette.dark, card: palette.card, border: palette.border, ring: 0xfff0a9, arrow: palette.gold, arrowStroke: 0x76502a },
       onTap: onboardingTap, markDirty,
-      extra: wishExtra ?? (asking ? lessonAskExtra(asking, session) : undefined),
+      extra: wishExtra ?? (asking ? lessonAskExtra(asking, session)
+        : intro?.stage === 'inherit' && session === intro.session ? inheritAskExtra(intro, session) : undefined),
     });
     if (intro?.stage === 'profileWelcome' && !manorProfileModal.active) {
       onboardingMount.layer.visible = false;
@@ -7917,24 +8079,27 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // The bubble is sized for them from the start.
   function lessonAskExtra(asking, session) {
     const { teach, skip } = playGuideAskButtons();
+    return askExtra(asking, session, [teach, () => { void acceptLesson(asking); }], [skip, () => declineLesson(asking)]);
+  }
+
+  // Two answers below a question, [label, run] each, shown once its last line is typed in full.
+  function askExtra(asking, session, [firstLabel, runFirst], [secondLabel, runSecond]) {
     const buttonHeight = 44;
     const gap = 8;
     return {
       measure: () => buttonHeight,
       draw(container, left, top, width) {
-        if (session.phase !== 'speak' || !session.line || session.shown < session.line.glyphs.length) return;
+        if (!session.told) return;
         asking.buttonsShown = true;
         const buttonWidth = (width - gap) / 2;
         const first = controls.length;
-        buttonAt(container, left, top, buttonWidth, buttonHeight, teach, (event) => {
-          // The buttons act without advancing the line underneath.
+        // The buttons act without advancing the line underneath.
+        const press = (run) => (event) => {
           event?.stopPropagation();
-          void acceptLesson(asking);
-        }, { tone: 'gold', compactLabel: true });
-        buttonAt(container, left + buttonWidth + gap, top, buttonWidth, buttonHeight, skip, (event) => {
-          event?.stopPropagation();
-          declineLesson(asking);
-        }, { compactLabel: true });
+          run();
+        };
+        buttonAt(container, left, top, buttonWidth, buttonHeight, firstLabel, press(runFirst), { tone: 'gold', compactLabel: true });
+        buttonAt(container, left + buttonWidth + gap, top, buttonWidth, buttonHeight, secondLabel, press(runSecond), { compactLabel: true });
         extraControls = controls.slice(first);
       },
     };
@@ -9466,6 +9631,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const {px,py:y,pw}=mountMapBottomPanel({
       root, panel, palette, left, width, bottom: panelTop + panelHeight, height: panelHeight,
     });
+    occupiedRects.push({ x: px, y, width: pw, height: panelHeight });
     const name = decor ? t('harbor.' + kind) : placementName(kind);
     const details = [ghostSelection ? t('harbor.ghostLabel', { place: name }) : name];
     const activeLine = !decor && !ghostSelection && !pending;
@@ -9515,6 +9681,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       bottom: estateBottom(),
       height: HOUSE_ROOF_COLOR_PANEL_HEIGHT,
     });
+    occupiedRects.push({ x: px, y: py, width: pw, height });
     const isDefault = draft.selectedColor === defaultHouseRoofColor[draft.kind];
     const colorName = t('house.roofColors.' + draft.selectedColor);
     const title = isDefault
@@ -9886,7 +10053,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   function openSaveDialog() {
-    setDialog(() => t('management.settings.saves'), renderSaveActions, { center: true, maxHeight: 192 });
+    setDialog(() => t('management.settings.saves'), renderSaveActions, { center: true, saveBanner: true });
   }
 
   function navigationMenuButton(parent, right, top) {
@@ -9900,6 +10067,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       navigationMenu ? palette.selection : palette.pale, focused ? palette.green : palette.border, 11);
     button.label = 'navigation-menu-button';
     drawImage(layer, 'nav-menu', left + 5, top + 5, 26, 26);
+    if (cloudSaveAlert(saveManagement.cloud)) drawAlertMark(layer, right - 4, top + 4);
     const control = waiting ? undefined : hitAt(button, layer, left - 6, top - 6, size + 12, size + 12, () => {
       if (navigationMenu) { closeNavigationMenu(); return; }
       if (developmentToolsEnabled) closeEstateDevelopmentPanel();
@@ -9971,6 +10139,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           page === '订单中心' && hasDeliverableOrder(world) ||
           page === '行脚商' && merchantEntryIndicator(world) ||
           page === '商业' && hasCommerceRestockAlert(world)) drawIndicator(tile, tileWidth - 2, 2);
+      if (page === '设置' && cloudSaveAlert(saveManagement.cloud)) drawAlertMark(tile, tileWidth - 12, 12);
       hitAt(surface, tile, 0, 0, tileWidth, rowHeight, open ?? (() => go(page, {
         menu: true, tab: page === '行脚商' && expeditionRewardReady(world) ? '远征' : undefined,
       })));
@@ -10832,6 +11001,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     visibleWeatherImages.clear();
     managerPortraitMounts = new Map();
     lineObservers.length = 0;
+    occupiedRects.length = 0;
+    cloudIndicator?.invalidate();
     for (const view of liveLinePreviews.values()) {
       view.last = view.slot;
       view.slot = undefined;
@@ -10860,6 +11031,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       for (const page of entertainmentPages) page.close(true, false);
       sharedHost?.hideCanvas();
     }
+    cloudIndicator?.layer.removeFromParent();
     if (activeHouse) activeHouse.layer.removeFromParent();
     activeEntertainment()?.layer.removeFromParent();
     // A page drawer stays while a page is shown; a dialog stays unless it closes or returns to one under it.
@@ -10892,7 +11064,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       page.close(!hasWorld, false);
       if (hasWorld) recordRoute(true);
     }
-    if (!hasWorld) panel(root, 0, 0, frame.width, frame.height, palette.paper, null, 0);
+    if (!hasWorld) drawStatusBackdrop();
     const left = inset.left + 8;
     const w = Math.max(80, frame.width - left - inset.right - 8);
     if (!hasWorld) resetManagerSpeech();
@@ -11032,6 +11204,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       if (!estateMap.edit && !roofColorOpen && !intro && !taskTalk && !lesson && (!onboardingShown() || mapGuideNeedsBuild) && !modal && !pendingModal && !navigationMenu) {
         const bw = Math.min(132, w);
         const activeGames = collectActiveGames(world);
+        const buttonsTop = bottom - (activeGames.length ? 165 : 110);
+        occupiedRects.push({ x: left + w - bw, y: buttonsTop, width: bw, height: bottom - 7 - buttonsTop });
         if (activeGames.length === 1) {
           const only = activeGames[0];
           buttonAt(root, left + w - bw, bottom - 165, bw, 48, only.shortLabel, () => {
@@ -11052,6 +11226,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       if (estateMap.edit && !modal && !pendingModal && !navigationMenu) drawPlacementPanel(estateMap, left, w);
       else if (roofColorOpen) drawHouseRoofColorPanel(left, w);
     }
+    // Above the map or scene, below every drawer and dialog, a scene's own dialogs included.
+    if (cloudIndicator) {
+      const scene = activeEntertainment()?.controller;
+      if (hasWorld && scene?.mountBelowOverlay) scene.mountBelowOverlay(cloudIndicator.layer);
+      else root.addChild(cloudIndicator.layer);
+    }
     if (hasWorld && !isHome && !activeHouse && !activeEntertainment()) {
       pageDrawer = createDrawer(pageDrawer, current, menu.y);
       if (modal) pageDrawer.layer.eventMode = 'none';
@@ -11065,44 +11245,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       const { layer, x, width, bodyTop, bodyHeight } = pageDrawer;
       scrollArea(layer, x + 8, bodyTop, width - 16, bodyHeight, locals[current], draw, 8);
     } else pageDrawer = undefined;
-    if (!hasWorld) {
-      const top = inset.top + 20;
-      const ui = layoutUI(root, left, top, w, {}, Math.max(40, bottom - top));
-      ui.heading(status?.title ?? t('hud.recovery.preparing'));
-      if (status?.message) ui.text(status.message);
-      if (status?.recoverable) {
-        if (status.confirmRestore) {
-          if (status.recovery) {
-            const time = new Intl.DateTimeFormat(getLocale(), { dateStyle: 'medium', timeStyle: 'short' })
-              .format(status.recovery.wallAnchorMs);
-            ui.row(t('hud.recovery.backupTime'), time);
-          }
-          ui.buttons([
-            { label: t('common.back'), onClick: () => { status.confirmRestore = false; redraw(); } },
-            { label: t('hud.recovery.confirmRestore'), onClick: restore, tone: 'gold' },
-          ]);
-        } else ui.button(t('hud.recovery.restore'), () => {
-          status.confirmRestore = true;
-          status.confirmReplace = false;
-          redraw();
-        }, { tone: 'gold' });
-      }
-      if (status?.retry) ui.button(t('hud.recovery.retry'), status.retry, { tone: 'gold' });
-      const removing = Boolean(status?.unsupportedSave);
-      if (status?.replaceable || removing) {
-        if (status.confirmReplace) {
-          ui.text(removing ? t('hud.recovery.deleteWarning') : t('hud.recovery.replaceWarning'));
-          ui.buttons([
-            { label: t('common.cancel'), disabled: status.replacing, onClick: () => { status.confirmReplace = false; redraw(); } },
-            { label: removing ? t('hud.recovery.confirmDelete') : t('hud.recovery.confirmReplace'), disabled: status.replacing, onClick: replace, tone: 'danger' },
-          ]);
-        } else ui.button(removing ? t('hud.recovery.delete') : t('hud.recovery.replace'), () => {
-          status.confirmReplace = true;
-          status.confirmRestore = false;
-          redraw();
-        });
-      }
-    }
+    if (!hasWorld) drawStatusPage();
 
     // A map wish talk (or house robot wish talk) stays shown under the gift dialog it opened:
     // drawn before the dialog; the talk takes no taps and the scene stays blocked while it is
@@ -11132,6 +11275,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         }
         if (bannerDialog.lineBanner) {
           renderLineOverviewBanner(ui, bannerDialog.lineBanner);
+          return;
+        }
+        if (bannerDialog.saveBanner) {
+          renderSaveManager(ui, cloudView);
           return;
         }
         const page = productionPages[bannerDialog.lineDetailKind];
@@ -11187,6 +11334,145 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     drawFeedback();
     if (navigationMenu && menu && !activeHouse && !activeEntertainment()) drawNavigationMenu(root, menu, hasClaimableReturn);
     root.addChild(rewardNotice.layer);
+  }
+
+  // Scroll position and pressed button of the page drawn for one `status` object.
+  let statusPage: { status: any; scroll: number; pressed?: boolean } | undefined;
+  function statusPageState() {
+    // Marking a choice as running keeps its place on the page.
+    if (statusPage?.status !== status) {
+      const scroll = statusPage?.status?.cloudChoice && status?.cloudChoice ? statusPage.scroll : 0;
+      statusPage = { status, scroll };
+    }
+    return statusPage;
+  }
+
+  // The waiting picture of the opening screen, behind every status page.
+  function drawStatusBackdrop() {
+    panel(root, 0, 0, frame.width, frame.height, palette.dark, null, 0);
+    const url = assetUrl(coverArt[orientationOf(frame)].path);
+    touchImage(url, undefined);
+    const texture = textures.get(url);
+    if (texture && !texture.destroyed) mountImage(root, texture, 0, 0, frame.width, frame.height, true, false);
+    else void loadOpeningImage(url, 'linear', false).then((loaded) => { if (loaded && !root.destroyed) requestRender(); });
+  }
+
+  // Every state without a running game: one centered card, shrunk when it is taller than the screen.
+  // The two saves to choose from scroll instead, so their rows keep a readable size.
+  function drawStatusPage() {
+    const { inset } = layout;
+    const margin = 12;
+    const area = {
+      left: inset.left + margin, top: inset.top + margin,
+      width: Math.max(80, frame.width - inset.left - inset.right - margin * 2),
+      height: Math.max(80, frame.height - inset.top - inset.bottom - margin * 2),
+    };
+    const title = status?.title ?? t('hud.recovery.preparing');
+    const dialog = createCenterDialogFrame({
+      parent: root, width: frame.width, height: frame.height, panel, textNode, palette, cardLabel: 'status-page',
+    });
+    const { card } = dialog;
+    const choice = status?.cloudChoice;
+    const hasBody = Boolean(choice || status?.message || status?.recoverable || status?.resume || status?.retry ||
+      status?.replaceable || status?.unsupportedSave);
+    if (!hasBody) {
+      const label = textNode(card, title, 0, 0, Math.min(360, area.width) - 56, { size: 20, weight: '800', align: 'center' });
+      const w = label.width + 56;
+      const h = label.height + 36;
+      label.position.set(28, 18);
+      card.setChildIndex(panel(card, 0, 0, w, h, palette.card, palette.border, 14), 0);
+      card.position.set(area.left + (area.width - w) / 2, area.top + (area.height - h) / 2);
+      return;
+    }
+    const sideBySide = Boolean(choice) && area.width >= 560;
+    const w = Math.min(sideBySide ? 760 : 420, area.width);
+    const headerH = dialog.measureHeader(w, title);
+    if (!choice) {
+      const ui = layoutUI(card, 16, headerH + 16, w - 32, {}, area.height);
+      renderStatusBody(ui);
+      dialog.mount({ w, h: ui.bottom + 9, area, title, headerH });
+      return;
+    }
+    const page = statusPageState();
+    const body = root.addChild(new Container({ label: 'cloud-choice' }));
+    const ui = layoutUI(body, 16, 14, w - 32, page, area.height);
+    renderCloudChoice(ui, {
+      choice, sideBySide,
+      disabled: Boolean(choice.busy || page.pressed),
+      pick: (side) => runStatusAction(page, () => choice.pick(side)),
+    });
+    const contentHeight = ui.bottom + 7;
+    // The strip below the body keeps the rounded corners of the card free of content.
+    const footH = 8;
+    const viewHeight = Math.min(contentHeight, area.height - headerH - footH);
+    dialog.mount({ w, h: headerH + viewHeight + footH, area, title, headerH });
+    const top = card.y + headerH;
+    body.x = card.x;
+    body.mask = root.addChild(inkGraphics().rect(card.x, top, w, viewHeight).fill(0xffffff));
+    setupScrollTarget(root, body, page, card.x, card.x + w - 4, top, viewHeight, contentHeight, undefined, []);
+  }
+
+  function renderStatusBody(ui) {
+    const paragraph = (text) => {
+      ui.text(text, { fontSize: 16, align: 'center' });
+      ui.space(7);
+    };
+    if (status.message) paragraph(status.message);
+    if (status.recoverable) {
+      if (status.confirmRestore) {
+        if (status.recovery) {
+          const time = new Intl.DateTimeFormat(getLocale(), { dateStyle: 'medium', timeStyle: 'medium' })
+            .format(status.recovery.wallAnchorMs);
+          ui.row(t('hud.recovery.backupTime'), time);
+        }
+        ui.buttons([
+          { label: t('common.back'), onClick: () => { status.confirmRestore = false; redraw(); } },
+          { label: t('hud.recovery.confirmRestore'), onClick: restore, tone: 'gold' },
+        ]);
+      } else ui.button(t('hud.recovery.restore'), () => {
+        status.confirmRestore = true;
+        status.confirmReplace = false;
+        redraw();
+      }, { tone: 'gold' });
+    }
+    if (status.resume) {
+      const page = statusPageState();
+      const { resume } = status;
+      ui.button(t('cloudSave.takenOver.resume'), () => runStatusAction(page, resume),
+        { tone: 'gold', disabled: Boolean(page.pressed) });
+    }
+    if (status.retry) ui.button(t('hud.recovery.retry'), status.retry, { tone: 'gold' });
+    const removing = Boolean(status.unsupportedSave);
+    if (status.replaceable || removing) {
+      if (status.confirmReplace) {
+        ui.space(4);
+        paragraph(removing ? t('hud.recovery.deleteWarning') : t('hud.recovery.replaceWarning'));
+        ui.buttons([
+          { label: t('common.cancel'), disabled: status.replacing, onClick: () => { status.confirmReplace = false; redraw(); } },
+          { label: removing ? t('hud.recovery.confirmDelete') : t('hud.recovery.confirmReplace'), disabled: status.replacing, onClick: replace, tone: 'danger' },
+        ]);
+      } else ui.button(removing ? t('hud.recovery.delete') : t('hud.recovery.replace'), () => {
+        status.confirmReplace = true;
+        status.confirmRestore = false;
+        redraw();
+      });
+    }
+  }
+
+  // Runs a status page button once. It stays disabled until the page is replaced, or until the
+  // returned promise settles without replacing it.
+  function runStatusAction(page, run) {
+    if (page.pressed) return;
+    page.pressed = true;
+    const release = () => {
+      page.pressed = false;
+      if (statusPage === page && !world) redraw();
+    };
+    try {
+      const result = run();
+      if (typeof result?.then === 'function') result.then(release, release);
+    } catch (error) { release(); throw error; }
+    redraw();
   }
 
   function beginDrag(event, thumb = false) {
@@ -11309,6 +11595,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     stopCanvasReveal();
     resetHudSwap();
     rewardNotice.reset();
+    stopCloudState?.();
+    stopCloudIndicator?.();
+    cloudIndicator?.dispose();
     centerInput.dispose();
     manorProfileModal.dispose();
     activeGamesModal.dispose();
@@ -11525,6 +11814,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     clearTimeout(releaseFlushTimer);
     markDirty();
     rewardNotice.pause();
+    cloudIndicator?.pause();
     pauseManagerSpeech();
     onboardingMount?.pause();
     syncLinePreviews();
@@ -11575,6 +11865,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     centerInput.refresh();
     manorProfileModal.refresh();
     activeGamesModal.refresh();
+    cloudIndicator?.refresh();
     houseCourseTip = undefined;
     // A map chat line was picked in the old language; it closes instead of showing it.
     if (taskTalk?.mapChat) {
@@ -11675,11 +11966,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         }
       }
     }
-    // A lesson's question shows its two buttons once typed in full; a rebuild draws them.
-    if (lesson?.stage === 'ask' && !lesson.buttonsShown && taskTalk?.lesson === lesson) {
-      const asked = taskTalk.session;
-      if (asked.phase === 'speak' && asked.line && asked.shown >= asked.line.glyphs.length) requestRender();
-    }
+    // A question shows its two buttons once typed in full; a rebuild draws them.
+    if (lesson?.stage === 'ask' && !lesson.buttonsShown && taskTalk?.lesson === lesson && taskTalk.session.told) requestRender();
+    if (intro?.stage === 'inherit' && !intro.buttonsShown && intro.session.told) requestRender();
     // 「研究一次」 whose draw opened no dialog within 1 second (§6.5): its closing line follows the usual
     // conditions from the next build on (drawOnboarding runs only on rebuilds).
     if (guideClosing && !guideClosing.sawDialog && now - guideClosing.since > 1000) {
@@ -11772,6 +12061,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
     if (coast) markDirty();
     updateScrollThumb(now);
+    // Last, so it is placed clear of the controls this frame draws.
+    cloudIndicator?.update(now);
   });
   // The stage renders only on dirty frames (R6): the Application's per-tick render is replaced by this
   // LOW-priority listener, which runs after every NORMAL update in the same tick (including
@@ -11868,6 +12159,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     centerInput.resize(nextLayout);
     manorProfileModal.resize(nextLayout);
     activeGamesModal.resize(nextLayout);
+    cloudIndicator?.resize(nextLayout);
     openingScreen.resize(nextLayout);
     offlineOpening?.resize(nextLayout);
     harborOpening?.resize(nextLayout);
@@ -11901,7 +12193,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     pendingHouseRoute = undefined;
     houseOpeningTarget = undefined;
     for (const page of entertainmentPages) page.cancelRoute();
-    cancelHarborOpening(true);
+    // The cover of an inherited save stays until its map is ready.
+    if (!saveCover) cancelHarborOpening(true);
     closeHouse(true);
     for (const page of entertainmentPages) page.close(true, false);
     destroyEstateArea();
@@ -12006,7 +12299,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     go, toast, float, dialog: setDialog, close: closeDialog, dismiss: dismissDialog, resize, resetSession, isImportingSave,
     showGameUpdate,
     merchantBatchChanged, hasMerchantRefreshNotice,
-    beginOfflineOpening, cancelOfflineOpening, prepareOpening,
+    beginOfflineOpening, cancelOfflineOpening, prepareOpening, coverSaveChange,
     get loading() { return openingBlocked(); },
     // Once the course is released because its target was not found, action checks release with it.
     get houseCourseReleased() { return houseCourseAborted; },
@@ -12071,6 +12364,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       yieldCheckedAt = yieldNow;
       world = nextWorld;
       status = nextStatus;
+      // A cloud operation may hand over to a status page before it settles; its buttons must work.
+      if (!world && status && !status.busy) releaseCloudLock();
       if (harborReturn && (!world || status?.retry)) {
         resetHarborReturn();
         structural = true;
@@ -12103,6 +12398,19 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         centerInput.reset();
         manorProfileModal.close();
         activeGamesModal.reset();
+      }
+      // These openings wait for a world, which now waits for the player's choice on the status page.
+      if (!world && (status?.cloudChoice || status?.resume)) {
+        cancelOfflineOpening(true);
+        cancelHarborOpening(true);
+      }
+      if (!world) {
+        if (saveCover === 'old') saveCover = 'new';
+        // The inherited save could not be entered: its status page must show.
+        if (status && !status.busy) {
+          inheriting = false;
+          if (saveCover) cancelHarborOpening(true);
+        }
       }
       progressTiming = nextProgressTiming;
       if (!introChecked && world && !status?.busy) {

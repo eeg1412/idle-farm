@@ -13,6 +13,11 @@
 | `src/game/daily-task-pool.ts` | 每日任务池与全清奖励定义、成功经营事件的每日进度和账户累计统计 |
 | `src/game/daily-tasks.ts` | 按当地日期与开放条件抽取三项任务、换日、查询和自动结算 |
 | `src/platform/world-save.ts` | IndexedDB 读写、字段白名单与结构校验、修订号保护和备份恢复 |
+| `src/platform/cloud-save.ts` | 云存档同步：本机同步记录、上传调度与重试、判定使用哪份存档、落选存档补传。仅 `VITE_CLOUD_SAVE=1` 的构建动态加载 |
+| `src/platform/cloud-transport.ts` | 云存档请求帧、超时、错误码映射、存档压缩与解包校验 |
+| `src/platform/cloud-save-types.ts`、`src/platform/sync-code.ts` | 界面与同步核心共用的类型；同步码的规范化与显示格式 |
+| `src/view/cloud-save-page.ts`、`src/view/cloud-save-indicator.ts` | 存档管理的云存档区块、同步码、历史存档与选择存档；左下角保存提示 |
+| `functions/` | Cloudflare Pages Functions 云存档接口与 D1 建表语句，部署见[Cloudflare Pages](cloudflare.md) |
 | `src/platform/layout.ts` | 竖屏响应式布局与横屏最大宽度 |
 | `src/platform/farm-audio.ts` | 游戏音乐、操作音效和音量 |
 | `src/gl-ui/` | 界面画布的渲染与输入层，结构见[界面画布](#界面画布gl-ui) |
@@ -34,6 +39,10 @@
 | `.agents/skills/farm-content/` | 新增品项的式样、图标、选择图与三维产线登记流程 |
 
 v1.14 使用 `schemaVersion=3`、`prestigeLedgerVersion=LT-2026-11-v7`，存档交换使用 `formatVersion=2`。数量和金额在运行时使用 BigInt，写入 IndexedDB 时编码为十进制字符串。模拟与动作使用同一存档提交边界。备份与修订号校验在同一事务中处理。
+
+开启云存档的构建在 IndexedDB `records` 中另有两个键：`cloud` 保存同步码、设备 ID、操作累计数与云端版本，`cloud-replaced` 保存等待补传到云端历史的落选存档。两者与世界存档在同一事务写入，不进入世界存档，也不随导出存档导出。
+
+`src/platform/world-save.ts` 的 `saveBuild` 是存档构建号。发布的版本写入上一版不能读取或会丢失的内容时加 1，`schemaVersion` 不变时也要加；数值只增不减，判定与旧档转换见[存档兼容](development.md#存档兼容)。构建号低于云端的客户端不下载、不覆盖云端存档，避免旧版页面丢失新字段。
 
 `vite.config.js` 在开发服务器和 `build-dev` 中启用 `__DEV_TEST_MODE__`。设置页标题连点和大地图测试面板通过 `src/main.ts` 的同一动作队列发放并提交存档事务。两种开发入口均使用 `idle-farm-v7-development` 数据库，正式构建使用 `idle-farm-v7`。正式构建的排除检查覆盖开发入口、奖励模块、地图测试面板和手动演出接口。
 

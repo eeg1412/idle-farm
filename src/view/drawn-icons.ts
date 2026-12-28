@@ -10,6 +10,32 @@ export type DrawnIcon = {
   outline?: number;
 };
 
+// Cloud save: a round white cloud with a green upload arrow, one cell per pixel (26×19).
+const cloudIcon = {
+  rows: [
+    '...........oooooo.........',
+    '.........oowwwwwwoo.......',
+    '........owwwwwwwwwwo......',
+    '........owwwwwwwwwwo......',
+    '.......owwwwwwwwwwwwo.....',
+    '......owwwwwwwwwwwwwo.....',
+    '...ooowwwwwwwggwwwwwwo....',
+    '..owwwwwwwwwggggwwwwwwoo..',
+    '.owwwwwwwwwggggggwwwwwwwo.',
+    '.owwwwwwwwggggggggwwwwwwo.',
+    '.owwwwwwwggggggggggwwwwwwo',
+    'owwwwwwwwwwwggggwwwwwwwwwo',
+    'owwwwwwwwwwwggggwwwwwwwwwo',
+    '.owwwwwwwwwwggggwwwwwwwwso',
+    '.oswwwwwwwwwggggwwwwwwwwso',
+    '.osssswwwwwwggggwwwwwssso.',
+    '..ossssssssssssssssssssso.',
+    '...ooosssssssssssssssooo..',
+    '......ooooooooooooooo.....',
+  ],
+  colors: { o: 0x23502c, w: 0xfffdf7, s: 0xd9e6d8, g: 0x4fa83a },
+};
+
 // Icons drawn in code: they have no image file, so never load them through assetUrl().
 export const drawnIcons = {
   'view-grid': { kind: 'grid' },
@@ -17,6 +43,7 @@ export const drawnIcons = {
   close: { kind: 'close' },
   // Title bar entry of a production page to 「全部产线」.
   'line-home': { kind: 'home' },
+  cloud: cloudIcon,
   ...Object.fromEntries(['left', 'right', 'up', 'down'].flatMap((direction) => [
     ['chevron-' + direction, { kind: 'chevron', direction }],
     ['arrow-' + direction, { kind: 'arrow', direction }],

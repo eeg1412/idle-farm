@@ -127,6 +127,9 @@ Türkçe oyun metinlerinde kullanılan adlar ve özel terimler.
 | 洛缇 | Loti | Karakter | 自拟 |
 | 老黄 | Sarıkız | Diyalog adı | 自拟 |
 | 老大 | Reis | Balık lakabı | 自拟 |
+| 云存档 | Bulut Kaydı | 界面 · 云存档 | 自拟 |
+| 同步码 | Eşitleme Kodu | 界面 · 云存档 | 自拟 |
+| 历史存档 | Kayıt Geçmişi | 界面 · 云存档 | 自拟 |
 
 ## 汉方与中药品项
 

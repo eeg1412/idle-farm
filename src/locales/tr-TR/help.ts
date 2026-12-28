@@ -1214,6 +1214,45 @@ export default {
       upgrade: 'Ne kadar altın harcayalım? Çubuğu kaydır, 「Yükselt」 de, tamamdır!',
     },
   },
+  // 「存档管理」弹窗的庄园管理员横幅。「」内文字与 cloudSave.action、cloudSave.code.title、management.settings.export 逐字一致。
+  saveManager: {
+    robot: {
+      // 用途：夜班代工机器人·存档管理·云存档未开启，引导开启或输入已有同步码｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      off: 'Bulut kapalı. 「Bulutu Aç」 düğmesine, kodunuz varsa 「Kod Gir」 düğmesine basın.',
+      // 用途：夜班代工机器人·存档管理·在本机关闭过云存档，引导重新开启接回原存档｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      paused: 'Bulut bu cihazda kapalı. 「Bulutu Aç」 aynı kayda yeniden bağlanır.',
+      // 用途：夜班代工机器人·存档管理·云存档已开启，提醒抄下同步码｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      linked: 'Bulut etkin. Başka cihaz için 「Eşitleme Kodu」 bilgisini not edin.',
+      // 用途：夜班代工机器人·存档管理·云存档出错，{button} 为分区内主按钮的文字，说明本机进度仍在｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      failed: 'Bulut hatası. 「{button}」 düğmesine basın. Bu cihazdaki ilerleme sağlam.',
+      // 用途：夜班代工机器人·存档管理·不支持云存档的版本，引导导出备份｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      local: 'Cihaz değiştirmeden veya tarayıcıyı temizlemeden önce: 「Kaydı Dışa Aktar」.',
+    },
+    female: {
+      // 用途：瑟菈·存档管理·云存档未开启，引导开启或输入已有同步码｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      off: '「Bulutu Aç」 dersen başka cihazda da devam edersin. Kodun varsa lütfen 「Kod Gir」 de.',
+      // 用途：瑟菈·存档管理·在本机关闭过云存档，引导重新开启接回原存档｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      paused: 'Bulut bu cihazda kapalı duruyor. 「Bulutu Aç」 dersen eski kaydın geri gelir.',
+      // 用途：瑟菈·存档管理·云存档已开启，提醒抄下同步码｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      linked: 'Çiftlik buluta kendiliğinden kaydoluyor. 「Eşitleme Kodu」 bir yerde yazılı dursun.',
+      // 用途：瑟菈·存档管理·云存档出错，{button} 为分区内主按钮的文字，说明本机进度仍在｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      failed: 'Bulutta bir aksilik var. Lütfen 「{button}」 de, bu cihazdaki ilerlemen güvende.',
+      // 用途：瑟菈·存档管理·不支持云存档的版本，引导导出备份｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      local: 'Cihaz değiştirmeden ya da tarayıcıyı temizlemeden önce 「Kaydı Dışa Aktar」 de.',
+    },
+    male: {
+      // 用途：斐洛·存档管理·云存档未开启，引导开启或输入已有同步码｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      off: 'Baksana, 「Bulutu Aç」 de, her cihazda devam et! Kodun mu var? 「Kod Gir」!',
+      // 用途：斐洛·存档管理·在本机关闭过云存档，引导重新开启接回原存档｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      paused: 'Bulut bu cihazda kapalı! 「Bulutu Aç」 de, eski kaydın hemen gelsin!',
+      // 用途：斐洛·存档管理·云存档已开启，提醒抄下同步码｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      linked: 'Bulut her şeyi kaydediyor! 「Eşitleme Kodu」 yazılı dursun, yeni cihazda lazım olur!',
+      // 用途：斐洛·存档管理·云存档出错，{button} 为分区内主按钮的文字，说明本机进度仍在｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      failed: 'Hoppala, bulut takıldı! 「{button}」 demeyi dene, bu cihazdaki ilerlemen güvende!',
+      // 用途：斐洛·存档管理·不支持云存档的版本，引导导出备份｜上限：多行，单段建议全角 40／半角 80 以内（管理员气泡）
+      local: 'Cihaz mı değişiyor, tarayıcı mı temizleniyor? Önce 「Kaydı Dışa Aktar」!',
+    },
+  },
   // 各角色在自己页面的情境提示（help）。none：尚无设施；locked：尚无设施且该类无已解锁品种；empty：有空位；
   // missing：工位缺料（{name} 为材料）；idle：工位闲置。
   character: {

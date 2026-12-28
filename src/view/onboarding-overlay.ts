@@ -67,6 +67,9 @@ export function createOnboardingSpeech({ role = 'tasks', gender, lines }) {
     get line() { return line; },
     get shown() { return shown; },
     get finished() { return phase === 'gone'; },
+    // The last line is typed in full: a question's buttons may show.
+    get told() { return phase === 'speak' && index + 1 >= texts.length && shown >= line.glyphs.length; },
+    get last() { return index + 1 >= texts.length; },
     // 0 = below the canvas, 1 = fully risen.
     get figure() {
       const progress = Math.min(1, phaseMs / riseMs);
@@ -278,7 +281,8 @@ function arrowShape(g, fill, stroke) {
 // layer's coordinates) leaves that area undimmed and points a bouncing arrow at it.
 // Optional `extra` adds content inside the bubble below the words: `measure(width)` returns
 // its height, and `draw(container, x, y, width, height)` fills an interactive container that
-// shows together with the bubble. The bubble is sized for it from the start.
+// shows together with the bubble. The bubble is sized for it from the start, unless `waiting` says it
+// belongs to a later line: then only the portrait leaves room for it and keeps its size when it comes.
 // Optional `tip` ({ state: createGuideTip(...), requestAvatar(mount), avatarAspect }) draws, when
 // there is a spotlight and no session, a small bubble beside the ring: the speaker's portrait
 // (cover-cropped to `avatarAspect` = height / width) on the left and `state.line` typed by `caption`
@@ -362,7 +366,7 @@ export function mountOnboardingOverlay(parent, {
     const extraWidth = bubbleWidth - 20;
     if (extra) speakerExtras.set(session, extra.measure);
     const reservedExtra = Math.max(0, Math.ceil(speakerExtras.get(session)?.(extraWidth) ?? 0));
-    const extraHeight = extra ? reservedExtra : 0;
+    const extraHeight = extra && !extra.waiting ? reservedExtra : 0;
     const bubbleHeight = wordsHeight + (extraHeight ? extraHeight + 8 : 0);
     const bubbleMinY = insetTop + 8;
     const gap = 12;

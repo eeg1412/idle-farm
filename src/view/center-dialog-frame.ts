@@ -66,20 +66,30 @@ export function createCenterDialogFrame({
     return button;
   }
 
-  function mount({ w, h, area, title, compact = false, snap = false, onCardTap, onClose, closeLabel }: {
+  /** Title bar height for a title that may take two lines; pass it to `mount` as `headerH`. */
+  function measureHeader(w: number, title: string) {
+    const probe = textNode(card, title, 0, 0, Math.max(40, w - 32), { size: 20, weight: '850', maxLines: 2 });
+    const headerH = Math.max(CENTER_DIALOG_HEADER_H, Math.ceil(probe.height) + 20);
+    probe.destroy();
+    return headerH;
+  }
+
+  function mount({ w, h, area, title, compact = false, headerH: measuredHeaderH, snap = false, onCardTap, onClose, closeLabel }: {
     w: number;
     h: number;
     /** Part of the screen the card is centered in; a larger card shrinks to fit. */
     area: DialogArea;
     title: string;
     compact?: boolean;
+    /** From `measureHeader`: the title wraps to two lines instead of shrinking to one. */
+    headerH?: number;
     /** Centers on whole logical pixels. */
     snap?: boolean;
     onCardTap?: (event: DialogEvent) => void;
     onClose?: (event: DialogEvent) => void;
     closeLabel?: string;
   }) {
-    const headerH = compact ? CENTER_DIALOG_COMPACT_HEADER_H : CENTER_DIALOG_HEADER_H;
+    const headerH = measuredHeaderH ?? (compact ? CENTER_DIALOG_COMPACT_HEADER_H : CENTER_DIALOG_HEADER_H);
     const ratio = Math.min(1, area.width / w, area.height / h);
     const offsetX = (area.width - w * ratio) / 2;
     const offsetY = (area.height - h * ratio) / 2;
@@ -101,7 +111,8 @@ export function createCenterDialogFrame({
     panel(card, 0, headerH - 16, w, 16, palette.green, null, 0);
     const titlePad = onClose ? headerH : 16;
     const titleNode = textNode(card, title, titlePad, 0, Math.max(40, w - titlePad * 2), {
-      size: compact ? 18 : 20, weight: '850', color: 0xffffff, wrap: false, align: 'center',
+      size: compact ? 18 : 20, weight: '850', color: 0xffffff, align: 'center',
+      ...(measuredHeaderH ? { maxLines: 2 } : { wrap: false }),
     });
     titleNode.y = (headerH - titleNode.height) / 2;
 
@@ -109,5 +120,5 @@ export function createCenterDialogFrame({
     return { base, closeButton, ratio, headerH };
   }
 
-  return { backdrop, card, mount };
+  return { backdrop, card, measureHeader, mount };
 }
