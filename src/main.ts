@@ -731,7 +731,7 @@ function feedback(name, args, revenueBefore, after, actionResult, researchBefore
 }
 
 function applyAction(name, draft, args, wallAt) {
-  if (!isActionAllowedDuringHouseCourseLock(draft, name, args)) return false;
+  if (!view.houseCourseReleased && !isActionAllowedDuringHouseCourseLock(draft, name, args)) return false;
   if (name === 'claimEstateSurprise') {
     const [day, sequence] = args;
     const surprise = draft.estateSurprise;

@@ -801,6 +801,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     secondary?: Array<{ left: number; top: number; right: number; bottom: number }>;
   } | undefined;
   let houseCourseTip: { key: string; state: any } | undefined;
+  // This build's controls covered by the course overlay; the per-frame probe still finds its target here.
+  let houseCourseControls: any[] | undefined;
   let lastBannerFadeAt;
   let lastResearchReady;
   // Any change to the stage sets this; the stage is rendered only on dirty frames (plus a slow
@@ -7211,8 +7213,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   // The control of this build that carries guide mark `key`: a control (dialog controls only while
   // a dialog is open), a guide cell of a choice grid, or a marked research-tree node.
-  function findGuideMark(key) {
-    for (const control of controls) {
+  function findGuideMark(key, list = controls) {
+    for (const control of list) {
       if (hasGuideMark(control.guide, key)) return control;
       const cell = control.guideCells?.find((entry) => hasGuideMark(entry.guide, key));
       if (cell) return cell;
@@ -8248,7 +8250,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         const cardMark = step.kind === 'surface'
           ? `house.surface.${step.surfaceKind}.${step.styleId}`
           : `house.furniture.${step.furnitureId}`;
-        const cardControl = findGuideMark(cardMark);
+        const cardControl = findGuideMark(cardMark, houseCourseControls ?? controls);
         if (cardControl) {
           const rect = reveal ? revealTaskGuideTarget(cardControl) : taskGuideTargetRect(cardControl);
           if (rect) {
@@ -8264,7 +8266,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           if (!reveal) return { key: 'interior.card:' + step.id, needsReveal: true };
         }
         const tabMark = `house.tab.${targetTab}`;
-        const tabControl = findGuideMark(tabMark);
+        const tabControl = findGuideMark(tabMark, houseCourseControls ?? controls);
         if (tabControl) {
           const rect = reveal ? revealTaskGuideTarget(tabControl) : taskGuideTargetRect(tabControl);
           if (rect) {
@@ -8399,6 +8401,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         colors: { dim: palette.dark, card: palette.card, border: palette.border, ring: 0xfff0a9, arrow: palette.gold, arrowStroke: 0x76502a },
         onTap: onboardingTap, markDirty,
       });
+      houseCourseControls ??= controls;
       controls = [];
       focusIndex = -1;
       return;
@@ -8423,6 +8426,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       colors: { dim: palette.dark, card: palette.card, border: palette.border, ring: 0xfff0a9, arrow: palette.gold, arrowStroke: 0x76502a },
       onTap: onboardingTap, markDirty,
     });
+    houseCourseControls ??= controls;
     controls = [];
     focusIndex = -1;
   }
@@ -8534,7 +8538,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       }
     }
     const probed = computeHouseCourseSpot(false);
-    if (!probed) {
+    if (!probed || probed.needsReveal) {
       houseCourseMissingSince ??= now;
       if (now - houseCourseMissingSince >= 2500) {
         console.warn('[house-course] fallback release');
@@ -8543,14 +8547,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         houseCourseSpot = undefined;
         houseCourseTip = undefined;
         requestRender();
-      }
+      } else if (probed) requestRender();
       return;
     }
     houseCourseMissingSince = null;
-    if (probed.needsReveal) {
-      requestRender();
-      return;
-    }
     const cur = houseCourseSpot;
     const curSecondary = cur?.secondary ?? [];
     const probedSecondary = probed.secondary ?? [];
@@ -10783,6 +10783,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     clearOnboardingTopLayer();
     hudSwapNodes = undefined;
     controls = [];
+    houseCourseControls = undefined;
     guideTrees = [];
     scrollTarget = undefined;
     if (developmentToolsEnabled) developmentTitleTarget = undefined;
@@ -11856,6 +11857,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     houseCourseSpeaker = undefined;
     houseCourseSpot = undefined;
     houseCourseTip = undefined;
+    houseCourseControls = undefined;
     managerConversations.clear();
     managerCandidates.clear();
     managerTapTimes.clear();
@@ -11906,6 +11908,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     merchantBatchChanged, hasMerchantRefreshNotice,
     beginOfflineOpening, cancelOfflineOpening, prepareOpening,
     get loading() { return openingBlocked(); },
+    // Once the course is released because its target was not found, action checks release with it.
+    get houseCourseReleased() { return houseCourseAborted; },
     resumeScene() {
       if (!sceneResumePending || document.hidden) return;
       sceneResumePending = false;
