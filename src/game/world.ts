@@ -1,6 +1,6 @@
 import catalog from '../content/game-data.json' with { type: 'json' };
 import { accountRandom } from './account-random.ts';
-import { appraisalMultiplierBasisPoints, delegationMilliseconds, discount, facilityYieldBasis, rate, unitPrice } from './advancement.ts';
+import { appraisalMultiplierBasisPoints, delegationMilliseconds, discount, facilityYieldBasis, unitPrice } from './advancement.ts';
 import { coinScale } from './coin-scale.ts';
 import { newCommerce, resetCommerceRun, settleCommerceElapsed } from './commerce.ts';
 import { resetMahjongRun } from './mahjong/save.ts';
@@ -17,6 +17,7 @@ import { managerPassiveLevel, newManagers, resetManagerRun, synchronizeManagerCa
 import {
   newMerchant, recordMerchantProduction, recordMerchantSales, reserveMerchantSale, resetMerchantRun, synchronizeMerchant,
 } from './merchant.ts';
+import { chainHourlyOutput, multiplyFacilityYield, productionDurationMs, stationMultiplier } from './order-capacity.ts';
 import {
   abandonOrder, activeMerchantHoldQuantity, attemptScheduledOrder, deliverOrder, isProduct, newOrders, orderItemTags, raiseOrderCapacity,
   recordOrderAcquisition, recordOrderProduction, resetOrderRun, synchronizeOrders,
@@ -29,7 +30,7 @@ import { parkDecorations } from './harbor-parks.ts';
 import { recordProduction } from './production-notices.ts';
 import { newPrestigeLedger, prestigeLedgerOffer, productionContributionBatch, settlePrestigeLedger } from './prestige-ledger.ts';
 
-export { catalog, marketUnitPrice, unitPrice, updateManorProfile };
+export { catalog, marketUnitPrice, productionDurationMs, stationMultiplier, unitPrice, updateManorProfile };
 export const worldSchemaVersion = 3;
 export const startingCoins = 600n * coinScale;
 
@@ -75,10 +76,6 @@ function facilityUpgradeTotal(world, type, level) {
   return discounted(world, facilityUpgradeBase * upgradeWeight(level), type.upgrade);
 }
 
-function multiplyFacilityYield(base, yieldBasis, level) {
-  return base * stationMultiplier(level) * BigInt(yieldBasis) / 10000n;
-}
-
 const catalogOutput = (id) => Object.hasOwn(catalog.items, id) ? BigInt(catalog.items[id].output) : null;
 
 export function facilitySnapshotOutput(batch, level) {
@@ -93,12 +90,6 @@ function facilityOutput(world, kind, id, level) {
 // Station upgrades are never discounted and take effect from the next batch.
 function stationUpgradeTotal(type, level) {
   return type.base * upgradeWeight(level);
-}
-
-// Per-batch station multiplier W(L) = 1 + j + floor(j^2/64), j = L - 1; scales output and every input alike.
-export function stationMultiplier(level) {
-  const j = BigInt(level) - 1n;
-  return 1n + j + j * j / 64n;
 }
 
 function stationOutput(id, level) {
@@ -121,11 +112,6 @@ function upgradeSteps(world, steps, costFor) {
     else upper = middle;
   }
   return lower || 1n;
-}
-
-export function productionDurationMs(world, id, atMs?) {
-  const item = catalog.items[id];
-  return item ? Math.ceil(item.durationMs * 10000 / rate(world, id, atMs)) : null;
 }
 
 function greatestCommonDivisor(a, b) {
@@ -174,21 +160,11 @@ export function forecastHourlyProduction(world) {
   });
 }
 
-// Standard completion time: every refining station (world.stations.P) switched to the order's product at
-// full speed, whatever it currently makes and whether the product was researched; inputs not counted.
-// P sums each station's hourly output in hundredths, rounded like forecastHourlyProduction;
-// ceil(count × 100 × 3,600,000 / P) ms, null when P is 0.
+// Standard completion time: every line of the farm serves the order's product chain at full speed
+// (chainHourlyOutput, P in hundredths per hour). ceil(count × 100 × 3,600,000 / P) ms, null when P is 0.
 export function orderStandardTime(world, order) {
-  const duration = BigInt(productionDurationMs(world, order.item) ?? 0);
-  if (duration <= 0n) return null;
-  let produced = 0n;
-  for (const { level = '1' } of world.stations.P ?? []) {
-    const amount = stationOutput(order.item, level) ?? 0n;
-    produced += (amount * 360_000_000n + duration / 2n) / duration;
-  }
-  if (produced <= 0n) return null;
-  const count = BigInt(order.count);
-  return Number((count * 100n * 3_600_000n + produced - 1n) / produced);
+  const produced = chainHourlyOutput(world, order.item);
+  return produced > 0n ? Number(ceilDiv(BigInt(order.count) * 360_000_000n, produced)) : null;
 }
 
 const utilizationScale = 1_000_000n;
@@ -371,9 +347,10 @@ function orderCapacityAtFullSpeed(world) {
   return true;
 }
 
-// Order sizes cap at the products' peak real output this run (order spec). Call after any action that
-// may change arrangements, levels, technology or stock, once on load before offline settlement, and at
-// the end of an advance that completed at least one batch.
+// A product becomes an order candidate at its first real output this run, and its orders are sized by at
+// least the recorded peak of that output (orderOutput in orders.ts). Call after any action that may change
+// arrangements, levels, technology or stock, once on load before offline settlement, and at the end of an
+// advance that completed at least one batch.
 export function recordOrderCapacity(world) {
   if (orderCapacityAtFullSpeed(world)) return false;
   return raiseOrderCapacity(world, actualHourlyProduction(world));

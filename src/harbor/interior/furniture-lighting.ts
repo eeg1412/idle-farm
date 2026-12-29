@@ -1,4 +1,13 @@
 import type { Kit } from '../bricks'
+import {
+  COATS, INK, PINK, animalEars, animalFace, animalHead, bone, carrot, discOnFront, fishOnFront, onFront, pawOnFront,
+  sunflowerSeed, yarn,
+} from './animal-motifs'
+import type { Animal } from './animal-motifs'
+import {
+  BLOSSOM, BLOSSOM_HEART, FRUITS, LEAF, LEAF_DARK, PIT, SEED, STEM, blossomOn, leafOn, lemonBall, lemonSliceOn, melonBall,
+  melonDrum, melonRoundOn, melonWedgeOn, peachBall, sprig,
+} from './fruit-motifs'
 import type { FurnitureBuilder } from './furniture-part3'
 
 const { PI, cos, sin, atan2, hypot } = Math
@@ -1677,8 +1686,2118 @@ function hlGeoGridCeiling(k: Kit, lamp: Kit) {
   lamp.cyl(0, 3.56, dz, 0.125, 0.08, neonCyan)
 }
 
+// =============================================================================
+// 9) Animal Lamps (35 — coats, faces and ears from animal-motifs.ts)
+// =============================================================================
+
+// Carrot colours, as in carrot() of animal-motifs.ts
+const carrotOrange = 0xff7b1c
+const carrotGroove = 0xd5681f
+const leafGreen = 0x59af29
+const grassDark = 0x2f8a34
+
+// Crescent moon in the XY plane, centred at (cx, cy, z) with outer radius r. It runs from angle a0 to a1
+// and tapers from `thick` in the middle to `horn` of that at the ends.
+function crescent(
+  k: Kit,
+  cx: number,
+  cy: number,
+  z: number,
+  r: number,
+  a0: number,
+  a1: number,
+  segs: number,
+  thick: number,
+  depth: number,
+  c: number,
+  horn = 0.28,
+) {
+  const step = (a1 - a0) / segs
+  const len = 2 * r * Math.tan(step / 2) * 1.03
+  for (let i = 0; i < segs; i++) {
+    const a = a0 + (i + 0.5) * step
+    const t = thick * (horn + (1 - horn) * sin((PI * (i + 0.5)) / segs))
+    const m = r - t / 2
+    k.box(cx + cos(a) * m, cy + sin(a) * m - len / 2, z, t, len, depth, c, a)
+  }
+}
+
+// Eight-pointed star centred at (x, cy, z): two squares, the turned one 0.04 deeper.
+function star(k: Kit, x: number, cy: number, z: number, s: number, d: number) {
+  k.box(x, cy - s / 2, z, s, s, d, gold)
+  k.box(x, cy - s / 2, z, s, s, d + 0.04, gold, PI / 4)
+}
+
+// One curl of glowing fleece on a ceiling lamp: white wool above y = 3.84, a glowing body from `low` up to it.
+function fleece(k: Kit, lamp: Kit, x: number, z: number, r: number, top: number, low: number, c: number) {
+  k.cyl(x, 3.84, z, r, top - 3.84, COATS.sheep.coat, r * 0.86)
+  lamp.cyl(x, low, z, r * 0.86, 3.88 - low, c, r * 0.94)
+}
+
+// Head of animalHead() as a lampshade: a glowing block with the usual unlit face and ears.
+function glowHead(k: Kit, lamp: Kit, kind: Animal, x: number, y: number, z: number, s: number, shade: number) {
+  lamp.box(x, y, z, s, 0.84 * s, 0.74 * s, shade)
+  animalFace(k, kind, x, y + 0.42 * s, z + 0.37 * s, s)
+  animalEars(k, kind, x, y + 0.84 * s, z, s)
+}
+
+const pawColor = (kind: Animal) => (kind === 'hamster' ? PINK : COATS[kind].pale)
+
+// Animal sitting on its haunches at height y, s the width of the head. Head base at y + 0.9 s, feet to z + 0.63 s.
+// Without `frontLegs` the front paws are left to the caller, see arm().
+function sitting(k: Kit, kind: Animal, x: number, y: number, z: number, s: number, frontLegs = true) {
+  const { coat, pale } = COATS[kind]
+  const paw = pawColor(kind)
+  k.box(x, y, z, 0.80 * s, s, 0.64 * s, coat)
+  onFront(k, x, y + 0.5 * s, z + 0.32 * s, 0.36 * s, 0.60 * s, 0.026, pale)
+  for (const side of [-1, 1]) {
+    k.box(x + side * 0.36 * s, y, z + 0.06 * s, 0.32 * s, 0.42 * s, 0.70 * s, coat)
+    k.box(x + side * 0.36 * s, y, z + 0.46 * s, 0.24 * s, 0.17 * s, 0.34 * s, paw)
+    if (!frontLegs) continue
+    k.box(x + side * 0.16 * s, y, z + 0.41 * s, 0.16 * s, 0.66 * s, 0.20 * s, coat)
+    k.box(x + side * 0.16 * s, y, z + 0.47 * s, 0.24 * s, 0.13 * s, 0.32 * s, paw)
+  }
+  animalHead(k, kind, x, y + 0.9 * s, z + 0.08 * s, s)
+}
+
+// Collar with a gold tag for sitting(), same x, y, z and s.
+function sittingCollar(k: Kit, x: number, y: number, z: number, s: number, c: number) {
+  k.box(x, y + 0.81 * s, z, 0.88 * s, 0.13 * s, 0.82 * s, c)
+  cylZ(k, x, y + 0.80 * s, z + 0.43 * s, 0.09 * s, 0.06, gold)
+}
+
+// Front leg reaching from a shoulder to something held, with a paw at its end.
+function arm(k: Kit, kind: Animal, x1: number, y1: number, z1: number, x2: number, y2: number, z2: number, t: number) {
+  seg(k, x1, y1, z1, x2, y2, z2, t, COATS[kind].coat)
+  k.box(x2, y2 - t * 0.62, z2, t * 1.24, t * 1.24, t * 1.24, pawColor(kind))
+}
+
+// Animal lying along X with its belly at height y, head at the `dir` end and facing +Z. `len` is the body without the head.
+function lounging(k: Kit, kind: Animal, x: number, y: number, z: number, len: number, s: number, dir: number) {
+  const { coat, dark } = COATS[kind]
+  const back = x - (dir * len) / 2
+  k.box(x, y, z, len, 0.62 * s, 0.70 * s, coat)
+  cylZ(k, back, y + 0.36 * s, z, 0.38 * s, 0.70 * s + 0.05, coat)
+  k.box(back + dir * 0.12 * s, y - 0.03, z + 0.42 * s, 0.52 * s, 0.24 * s, 0.30 * s, pawColor(kind))
+  if (kind === 'cat') {
+    for (const at of [-0.42, -0.12, 0.18]) {
+      k.box(x + dir * at * s, y + 0.40 * s, z, 0.13 * s, 0.22 * s + 0.024, 0.70 * s + 0.048, dark)
+    }
+  }
+  animalHead(k, kind, x + (dir * len) / 2, y + 0.08 * s, z + 0.28 * s, s)
+}
+
+// Tail along the given points; every second length is a dark ring, 0.022 proud of the coat.
+function ringedTail(k: Kit, pts: ReadonlyArray<readonly [number, number, number]>, t: number) {
+  const { coat, dark } = COATS.cat
+  for (let i = 0; i < pts.length - 1; i++) {
+    const ring = (pts.length - i) % 2 === 0
+    const w = ring ? t + 0.044 : t
+    seg(k, ...pts[i], ...pts[i + 1], w, ring ? dark : coat, w, t * (ring ? 0.1 : 0.5))
+  }
+}
+
+// Right half of an outline from the top centre to the bottom centre, closed with its mirror image about x = cx.
+function mirrored(cx: number, z: number, half: ReadonlyArray<readonly [number, number]>) {
+  const outline: [number, number, number][] = half.map(([dx, y]) => [cx + dx, y, z])
+  for (const [dx, y] of [...half].reverse()) outline.push([cx - dx, y, z])
+  outline.push(outline[0])
+  return outline
+}
+
+// 50. klSheepCeiling (2×1, ceiling): 绵羊吸顶灯（羊毛卷身体下半发光，右端羊脸朝前，四只短蹄与圆尾巴，薄荷色吸顶座）
+function klSheepCeiling(k: Kit, lamp: Kit) {
+  const { coat, pale, accent } = COATS.sheep
+  // Rounded mint ceiling plate flush at y = 4.20, like a blanket on the back
+  k.box(-0.20, 4.08, 0, 1.24, 0.12, 0.60, accent)
+  for (const sx of [-0.82, 0.42]) k.cyl(sx, 4.06, 0, 0.29, 0.12, accent)
+
+  // Fleece made of round curls: [x, z, radius, top]. Overlapping curls differ by at least 0.02 in height.
+  const curls: ReadonlyArray<readonly [number, number, number, number]> = [
+    [-0.20, 0, 0.74, 4.10],
+    [-1.25, 0.24, 0.52, 3.98],
+    [-1.22, -0.36, 0.50, 4.02],
+    [-0.56, 0.32, 0.54, 4.04],
+    [-0.50, -0.32, 0.54, 4.00],
+    [0.18, 0.34, 0.52, 3.96],
+    [0.24, -0.32, 0.54, 4.06],
+    [0.94, -0.32, 0.54, 3.98],
+    [1.40, -0.26, 0.46, 3.94],
+    [1.26, 0.10, 0.42, 4.02],
+  ]
+  curls.forEach(([cx, cz, r, top], i) => {
+    // White wool on the back, glowing wool below it (y = 3.60..3.88, the belly from 3.50)
+    fleece(k, lamp, cx, cz, r, top, i ? 3.60 : 3.50, i % 2 ? warmMilk : cloudCream)
+  })
+  // Round tail at the left end
+  k.cyl(-1.66, 3.72, 0.02, 0.17, 0.20, coat, 0.20)
+
+  // Four short legs with brown hooves (bottom y = 3.45)
+  for (const [lx, lz] of [[-1.16, 0.46], [0.12, 0.50], [-1.16, -0.50], [0.30, -0.52]]) {
+    k.box(lx, 3.51, lz, 0.20, 0.17, 0.20, pale)
+    k.box(lx, 3.45, lz, 0.24, 0.09, 0.24, cedar)
+  }
+
+  // Head at the right end, in front of the fleece (y = 3.46..4.15, face up to z = 0.85)
+  animalHead(k, 'sheep', 1.33, 3.46, 0.49, 0.70)
+}
+
+// 51. blRabbitMoon (1×1, solid): 兔兔月亮灯（白兔坐在粉色圆垫上，双臂搂着立起的发光弯月，月尖挂金星，旁边立一根胡萝卜）
+function blRabbitMoon(k: Kit, lamp: Kit) {
+  const { coat, accent } = COATS.rabbit
+  // Two-tier round base: oak disc and pink cushion (top y = 0.34)
+  k.cyl(0, 0, 0, 0.86, 0.16, oakLight, 0.84)
+  k.cyl(0, 0.14, 0, 0.80, 0.20, accent, 0.78)
+
+  // Sitting body, scarf, round tail and long feet with pink pads
+  k.box(-0.28, 0.32, -0.10, 0.66, 0.88, 0.60, coat)
+  k.box(-0.28, 1.06, -0.08, 0.80, 0.17, 0.68, accent)
+  k.cyl(-0.28, 0.44, -0.48, 0.17, 0.28, coat, 0.14)
+  for (const side of [-1, 1]) {
+    k.box(-0.28 + side * 0.19, 0.32, 0.28, 0.26, 0.22, 0.50, coat)
+    pawOnFront(k, -0.28 + side * 0.19, 0.42, 0.53, 0.20, PINK, 0.03)
+  }
+  animalHead(k, 'rabbit', -0.28, 1.16, -0.06, 0.74)
+
+  // Glowing crescent around the right side of the rabbit (y = 0.66..2.50, middle at 1.60) on a gold post
+  crescent(lamp, -0.10, 1.60, 0.37, 0.94, (-125 * PI) / 180, (70 * PI) / 180, 14, 0.36, 0.28, moonWhite)
+  for (const [mx, my, r] of [[0.59, 1.25, 0.09], [0.69, 1.74, 0.06], [0.33, 0.93, 0.055]]) {
+    cylZ(lamp, mx, my, 0.50, r, 0.08, softAmberNight)
+  }
+  k.cyl(0.12, 0.30, 0.37, 0.08, 0.42, gold)
+
+  // Arms over the inner edge of the moon, paws on its front
+  seg(k, -0.56, 1.00, 0, -0.47, 1.05, 0.52, 0.19, coat)
+  seg(k, 0, 1.00, 0, 0.12, 1.08, 0.52, 0.19, coat)
+  for (const px of [-0.47, 0.12]) k.box(px, 0.82, 0.57, 0.23, 0.33, 0.15, coat)
+
+  // Gold star hanging from the upper horn, carrot standing on the cushion
+  k.box(0.34, 1.98, 0.37, 0.04, 0.34, 0.04, gold)
+  star(k, 0.34, 1.92, 0.37, 0.20, 0.10)
+  carrot(k, 0.54, 0.30, 0.42, 0.50, 0.13)
+}
+
+// 52. btlRabbitSconce (1×1, wall): 兔兔壁灯（兔头形乳白发光灯罩+发光双长耳，粉色圆背板，胡萝卜支架与金铃铛）
+function btlRabbitSconce(k: Kit, lamp: Kit) {
+  const { coat, accent } = COATS.rabbit
+  const s = 0.90, z = -0.33, base = 1.62, top = base + 0.84 * s
+  // Pink round backplate flush at z = -0.86, cream inner disc and chrome neck
+  cylZ(k, 0, 2.04, -0.80, 0.64, 0.12, accent)
+  cylZ(k, 0, 2.04, -0.73, 0.54, 0.06, cream)
+  cylZ(k, 0, 2.00, -0.68, 0.30, 0.12, chrome)
+
+  // Glowing head with full cheeks (y = 1.62..2.38, middle at 2.00); proportions of animalHead()
+  lamp.box(0, base, z, s, 0.84 * s, 0.74 * s, coat)
+  lamp.box(0, 1.70, z, s + 0.09, 0.38, 0.52, coat)
+  animalFace(k, 'rabbit', 0, 2.00, z + 0.37 * s, s)
+  // Glowing long ears with pink inner ears (top y = 2.93); proportions of animalEars()
+  for (const side of [-1, 1]) {
+    const ex = side * 0.21 * s
+    lamp.box(ex, top - 0.05 * s, z, 0.22 * s, 0.67 * s, 0.16 * s, coat, -side * 0.1)
+    k.box(ex, top + 0.05 * s, z + 0.08 * s, 0.11 * s, 0.46 * s, 0.06 * s, PINK, -side * 0.1)
+  }
+
+  // Pink collar with a gold bell
+  k.cyl(0, 1.52, z, 0.30, 0.13, accent, 0.35)
+  brickOrb(k, 0, 1.50, 0.02, 0.10, gold)
+
+  // Carrot bracket under the head, held by a gold arm on its own wall disc
+  carrot(k, 0, 0.72, z, 0.86, 0.20)
+  k.box(-0.05, 1.18, -0.17, 0.15, 0.04, 0.08, carrotGroove)
+  k.box(0.04, 1.00, -0.21, 0.12, 0.04, 0.08, carrotGroove)
+  cylZ(k, 0, 1.08, -0.80, 0.20, 0.12, accent)
+  k.box(0, 1.04, -0.80, 0.20, 0.50, 0.08, accent)
+  cylZ(k, 0, 1.08, -0.60, 0.08, 0.32, gold)
+}
+
+// 53. tlRabbitNight (1×1, wall): 兔兔小夜灯（白兔趴在发光弯月上，前爪搭在月亮前面，夜空蓝圆背板与金星）
+function tlRabbitNight(k: Kit, lamp: Kit) {
+  const { coat } = COATS.rabbit
+  // Round night-sky backplate flush at z = -0.86, with gold stars
+  cylZ(k, 0, 2.32, -0.81, 0.80, 0.10, navy)
+  cylZ(k, 0, 2.32, -0.75, 0.71, 0.06, rgbBlue)
+  for (const [sx, sy, s] of [[-0.40, 2.72, 0.13], [-0.10, 2.86, 0.09], [0.12, 2.93, 0.06]]) {
+    k.box(sx, sy - s / 2, -0.71, s, s, 0.06, gold, PI / 4)
+  }
+
+  // Glowing crescent lying on its back (thickest part y = 1.70..2.04) on two gold wall mounts
+  for (const sx of [-0.40, 0.40]) cylZ(k, sx, 1.97, -0.68, 0.08, 0.10, gold)
+  crescent(lamp, 0, 2.62, -0.50, 0.92, (-200 * PI) / 180, (-5 * PI) / 180, 15, 0.34, 0.30, moonWhite)
+  for (const [mx, my, r] of [[-0.62, 2.17, 0.06], [0.60, 2.13, 0.075], [0.02, 1.80, 0.05]]) {
+    cylZ(lamp, mx, my, -0.36, r, 0.07, softAmberNight)
+  }
+
+  // Rabbit lying on its belly along the moon: body, round rump, tail and a hind foot
+  k.box(-0.14, 2.00, -0.42, 0.66, 0.38, 0.38, coat)
+  cylZ(k, -0.30, 2.26, -0.42, 0.25, 0.42, coat)
+  brickOrb(k, -0.60, 2.38, -0.30, 0.12, COATS.rabbit.pale)
+  k.box(-0.33, 1.91, -0.24, 0.32, 0.15, 0.24, coat)
+  // Chin on the moon, both front paws over its front face
+  animalHead(k, 'rabbit', 0.24, 2.04, -0.26, 0.52)
+  for (const px of [0.11, 0.37]) {
+    k.box(px, 1.84, -0.25, 0.14, 0.26, 0.22, coat)
+    cylZ(k, px, 1.91, -0.14, 0.04, 0.06, PINK)
+  }
+
+  // Gold star hanging below the moon
+  k.box(0.52, 1.60, -0.50, 0.04, 0.28, 0.04, gold)
+  star(k, 0.52, 1.55, -0.50, 0.15, 0.09)
+}
+
+// 54. slSheepFloor (1×1, solid): 绵羊落地灯（牧羊杖灯杆挂着羊毛卷球形灯罩，羊脸朝前，四只小蹄，青草底座）
+function slSheepFloor(k: Kit, lamp: Kit) {
+  const { coat, pale } = COATS.sheep
+  const cx = 0.12
+  // Two-tier meadow base with grass tufts and daisies (top y = 0.24)
+  k.cyl(0, 0, 0, 0.86, 0.14, grassDark, 0.84)
+  k.cyl(0, 0.12, 0, 0.78, 0.12, leafGreen, 0.76)
+  for (const [gx, gz] of [[-0.36, 0.44], [0.50, 0.24], [0.34, -0.46], [-0.34, -0.46]]) {
+    for (const [dx, h, tilt] of [[-0.07, 0.24, 0.35], [0, 0.34, 0], [0.07, 0.27, -0.35]]) {
+      k.box(gx + dx, 0.20, gz, 0.10, h, 0.10, grassDark, tilt)
+    }
+  }
+  for (const [fx, fz] of [[0.06, 0.56], [0.58, -0.10], [-0.42, 0.06]]) {
+    k.cyl(fx, 0.20, fz, 0.11, 0.09, white)
+    k.cyl(fx, 0.25, fz, 0.05, 0.08, gold)
+  }
+
+  // Oak shepherd's crook with a wrapped grip; the hook ends above the shade (top y = 3.46)
+  const hook: [number, number, number][] = [[-0.72, 0.06, 0]]
+  for (let i = 0; i <= 8; i++) {
+    const a = PI - (i * PI) / 8
+    hook.push([-0.30 + cos(a) * 0.42, 2.97 + sin(a) * 0.42, 0])
+  }
+  polyline(k, hook, 0.14, oak)
+  k.box(-0.72, 1.24, 0, 0.19, 0.42, 0.19, walnut)
+  for (const by of [1.18, 1.62]) k.box(-0.72, by, 0, 0.23, 0.09, 0.23, gold)
+  k.cyl(cx, 2.93, 0, 0.15, 0.13, gold, 0.11)
+
+  // Ball of wool, glowing up to y = 2.64 (middle at 2.45), with white wool on the back
+  brickOrb(lamp, cx, 2.45, 0, 0.46, warmMilk)
+  for (let i = 0; i < 8; i++) {
+    const a = (i * PI) / 4
+    const even = i % 2 === 0
+    lamp.cyl(cx + cos(a) * 0.40, 2.28, sin(a) * 0.40, 0.19, even ? 0.36 : 0.32, even ? warmMilk : cloudCream, 0.21)
+  }
+  for (let i = 0; i < 6; i++) {
+    const a = (i * PI) / 3 + PI / 6
+    const lx = cx + cos(a) * 0.26, lz = sin(a) * 0.26
+    lamp.cyl(lx, 2.00, lz, 0.17, 0.32, cloudCream, 0.21)
+    k.cyl(lx, 2.56, lz, 0.22, i % 2 ? 0.28 : 0.31, coat, 0.18)
+  }
+  k.cyl(cx, 2.74, 0, 0.25, 0.22, coat, 0.20)
+  // Tail, legs and hooves are lamp parts, which cast no shadow on the floor below
+  lamp.cyl(cx, 2.36, -0.64, 0.12, 0.20, cloudCream, 0.14)
+  for (const sx of [-0.19, 0.19]) {
+    for (const lz of [-0.15, 0.15]) {
+      lamp.box(cx + sx, 1.78, lz, 0.14, 0.28, 0.14, pale)
+      lamp.box(cx + sx, 1.72, lz, 0.18, 0.10, 0.18, cedar)
+    }
+  }
+
+  // Head in front of the wool (y = 2.20..2.81, face up to z = 0.86) with a gold bell
+  animalHead(k, 'sheep', cx, 2.20, 0.52, 0.62)
+  k.cyl(cx, 2.11, 0.66, 0.08, 0.12, gold, 0.05)
+}
+
+// 55. hlRabbitNeon (2×1, wall): 兔兔霓虹灯（带双耳轮廓的深色背板+粉色兔头轮廓灯管+胡萝卜灯管）
+function hlRabbitNeon(k: Kit, lamp: Kit) {
+  const cx = -0.78
+  const neonPink = 0xff5ca8, softPink = 0xffc4dc
+  // Dark acrylic backing flush at z = -0.86, with two ears rising from its top edge
+  k.box(0, 1.10, -0.79, 3.50, 1.24, 0.14, ebony)
+  k.box(0, 1.20, -0.71, 3.30, 1.04, 0.06, charcoal)
+  for (const side of [-1, 1]) {
+    k.box(cx + side * 0.27, 2.14, -0.79, 0.50, 0.88, 0.14, ebony, -side * 0.06)
+    k.box(cx + side * 0.27, 2.16, -0.71, 0.34, 0.76, 0.06, charcoal, -side * 0.06)
+  }
+  for (const sx of [-1.62, 1.62]) {
+    for (const sy of [1.24, 2.20]) cylZ(k, sx, sy, -0.67, 0.08, 0.12, chrome)
+  }
+
+  // Outline of the rabbit head in one closed pink tube (y = 1.24..2.91): right half, then its mirror image
+  const half: ReadonlyArray<readonly [number, number]> = [
+    [0.10, 2.06], [0.13, 2.62], [0.20, 2.80], [0.32, 2.83], [0.40, 2.68], [0.40, 2.10],
+    [0.56, 1.92], [0.62, 1.66], [0.52, 1.42], [0.30, 1.30],
+  ]
+  polyline(lamp, mirrored(cx, -0.58, half), 0.12, neonPink)
+
+  // Inner ears, eyes, nose, mouth and cheeks
+  for (const side of [-1, 1]) {
+    lamp.box(cx + side * 0.26, 2.24, -0.62, 0.08, 0.40, 0.12, softPink, -side * 0.06)
+    cylZ(lamp, cx + side * 0.23, 1.74, -0.62, 0.085, 0.14, studioWhite)
+    cylZ(lamp, cx + side * 0.40, 1.56, -0.62, 0.065, 0.12, rgbMagenta)
+    lamp.box(cx + side * 0.065, 1.41, -0.63, 0.15, 0.06, 0.12, softPink, side * 0.5)
+  }
+  lamp.box(cx, 1.52, -0.61, 0.15, 0.10, 0.14, neonPink)
+
+  // Carrot lying at a slant, tip to the lower left. Points are given along its axis and across it.
+  const tilt = 0.52
+  const at = (along: number, across: number): [number, number, number] => [
+    0.22 + cos(tilt) * along - sin(tilt) * across,
+    1.38 + sin(tilt) * along + cos(tilt) * across,
+    -0.58,
+  ]
+  const bar = (to: Kit, along: number, across: number, len: number, w: number, z: number, d: number, c: number, turn = 0) => {
+    const [x, y] = at(along, across)
+    to.box(x, y - w / 2, z, len, w, d, c, tilt + turn)
+  }
+  // Solid orange body behind the tube, in three steps towards the tip
+  bar(k, 0.76, 0, 0.36, 0.34, -0.66, 0.10, carrotOrange)
+  bar(k, 0.46, 0, 0.34, 0.24, -0.66, 0.10, carrotOrange)
+  bar(k, 0.20, 0, 0.26, 0.14, -0.66, 0.10, carrotOrange)
+  polyline(lamp, [at(0, 0.05), at(0.90, 0.22), at(1.00, 0.11), at(1.00, -0.11), at(0.90, -0.22), at(0, -0.05), at(0, 0.05)], 0.12, carrotOrange)
+  bar(lamp, 0.70, 0.08, 0.06, 0.13, -0.61, 0.12, amberJar)
+  bar(lamp, 0.46, -0.05, 0.06, 0.13, -0.61, 0.12, amberJar)
+  // Three leaves: green blades with a glowing tube along each
+  for (const [turn, len] of [[-0.55, 0.32], [0, 0.42], [0.55, 0.32]]) {
+    const along = 1.02 + cos(turn) * len / 2, across = sin(turn) * len / 2
+    bar(k, along, across, len + 0.06, 0.17, -0.67, 0.08, leafGreen, turn)
+    bar(lamp, along, across, len, 0.09, -0.60, 0.10, rgbTeal, turn)
+  }
+
+  // Dark clips under the tubes
+  for (const [px, py] of [[cx - 0.62, 1.66], [cx + 0.62, 1.66], [cx, 2.06], [cx, 1.30]]) {
+    k.box(px, py - 0.09, -0.67, 0.18, 0.18, 0.10, slate)
+  }
+}
+
+// 56. klCatSconce (1×1, wall): 猫猫壁灯（发光猫头与外伸胡须，环纹尾巴从墙座弯出托住猫头，蓝项圈金铃）
+function klCatSconce(k: Kit, lamp: Kit) {
+  const { accent } = COATS.cat
+  const s = 0.84, y = 1.68, z = -0.30
+  // Blue wall discs flush at z = -0.86: one behind the head, one for the tail
+  cylZ(k, 0, 2.06, -0.80, 0.54, 0.12, accent)
+  cylZ(k, 0, 2.04, -0.69, 0.24, 0.20, chrome)
+  cylZ(k, 0, 1.26, -0.80, 0.24, 0.12, accent)
+
+  // Glowing head (y = 1.68..2.39, middle at 2.03) with whiskers beyond its sides
+  glowHead(k, lamp, 'cat', 0, y, z, s, 0xffd9a0)
+  for (const side of [-1, 1]) {
+    k.box(side * 0.52, y + 0.28, -0.05, 0.30, 0.04, 0.05, cedar, side * 0.14)
+    k.box(side * 0.52, y + 0.18, -0.05, 0.30, 0.04, 0.05, cedar, -side * 0.14)
+  }
+
+  // Ringed tail curving out of the lower disc and up under the collar
+  ringedTail(
+    k,
+    [
+      [0, 1.26, -0.76],
+      [0, 1.20, -0.50],
+      [0.20, 1.13, -0.32],
+      [0.42, 1.21, -0.28],
+      [0.47, 1.42, -0.28],
+      [0.30, 1.58, -0.28],
+      [0.02, 1.64, -0.28],
+    ],
+    0.15,
+  )
+  k.cyl(0, 1.58, z, 0.28, 0.13, accent, 0.32)
+  brickOrb(k, 0, 1.58, 0.02, 0.09, gold)
+}
+
+// 57. klDogFloor (1×1, solid): 狗狗落地灯（坐姿小狗横叼海军蓝灯杆，灯杆绕到头顶上方，红边灯罩两侧垂下狗耳）
+function klDogFloor(k: Kit, lamp: Kit) {
+  const { dark, accent } = COATS.dog
+  k.cyl(0, 0, 0, 0.86, 0.12, oakDark, 0.84)
+  k.cyl(0, 0.10, 0, 0.78, 0.08, cream, 0.76)
+
+  // Sitting dog, tail up on the right
+  sitting(k, 'dog', -0.14, 0.18, -0.14, 0.72)
+  sittingCollar(k, -0.14, 0.18, -0.14, 0.72, accent)
+  seg(k, 0.06, 0.40, -0.36, 0.36, 0.78, -0.50, 0.15, dark)
+
+  // Lamp pole held across the mouth, then up the right side and over (top y = 2.88)
+  polyline(
+    k,
+    [
+      [-0.68, 0.97, 0.30],
+      [0.62, 0.97, 0.30],
+      [0.77, 1.14, 0.26],
+      [0.80, 2.30, 0.06],
+      [0.70, 2.64, 0],
+      [0.44, 2.82, 0],
+      [0.06, 2.82, 0],
+      [0.06, 2.58, 0],
+    ],
+    0.12,
+    navy,
+  )
+  k.box(-0.68, 0.89, 0.30, 0.10, 0.16, 0.16, gold)
+
+  // Warm shade (y = 2.10..2.56) with red trims and two hanging ears
+  lamp.cyl(0.06, 2.10, 0, 0.46, 0.46, warmShade, 0.24)
+  k.cyl(0.06, 2.05, 0, 0.49, 0.08, accent)
+  k.cyl(0.06, 2.52, 0, 0.28, 0.13, accent, 0.16)
+  brickOrb(lamp, 0.06, 2.06, 0, 0.15, warmBulb)
+  for (const side of [-1, 1]) k.box(0.06 + side * 0.43, 2.12, 0, 0.14, 0.44, 0.32, dark, side * 0.36)
+}
+
+// 58. klHamsterJar (1×1, solid): 仓鼠罐灯（橡木粮桶上坐着仓鼠，双爪抱住发光瓜子罐，桶身葵花徽章）
+function klHamsterJar(k: Kit, lamp: Kit) {
+  const { coat } = COATS.hamster
+  // Seed barrel (top y = 1.10) with brass hoops and a sunflower badge
+  k.cyl(0, 0, 0, 0.56, 0.50, oak, 0.64)
+  k.cyl(0, 0.50, 0, 0.64, 0.50, oak, 0.56)
+  for (const hy of [0.14, 0.78]) k.cyl(0, hy, 0, 0.655, 0.10, brassDark)
+  k.cyl(0, 0.98, 0, 0.76, 0.12, oakLight)
+  for (let i = 0; i < 8; i++) {
+    const a = (i * PI) / 4
+    k.box(cos(a) * 0.17, 0.51 + sin(a) * 0.17 - 0.05, 0.64, 0.16, 0.10, 0.08, gold, a)
+  }
+  cylZ(k, 0, 0.51, 0.64, 0.12, 0.14, walnut)
+
+  // Hamster sitting behind the jar (ears to y = 2.39)
+  k.box(0, 1.10, -0.14, 0.70, 0.62, 0.52, coat)
+  for (const side of [-1, 1]) {
+    k.box(side * 0.36, 1.10, 0, 0.22, 0.30, 0.52, coat)
+    k.box(side * 0.36, 1.10, 0.32, 0.16, 0.13, 0.34, PINK)
+    arm(k, 'hamster', side * 0.36, 1.50, 0.02, side * 0.21, 1.36, 0.51, 0.13)
+  }
+  animalHead(k, 'hamster', 0, 1.62, -0.08, 0.74)
+
+  // Glowing seed jar (y = 1.10..1.56) with an oak lid and seeds behind the glass
+  lamp.cyl(0, 1.10, 0.36, 0.24, 0.46, amberJar, 0.25)
+  k.cyl(0, 1.53, 0.36, 0.27, 0.09, oakDark)
+  for (const [sx, sy, tilt] of [[-0.06, 1.17, 0.4], [0.06, 1.22, -0.5], [-0.01, 1.35, 0.2]]) {
+    k.box(sx, sy, 0.60, 0.06, 0.12, 0.05, INK, tilt)
+  }
+  sunflowerSeed(k, 0.56, 1.10, 0.34, 0.20)
+  sunflowerSeed(k, -0.58, 1.10, 0.28, 0.17)
+}
+
+// 59. klRabbitCeiling (2×1, ceiling): 兔兔吸顶灯（发光兔头厚板，粉色耳芯的双长耳向两侧平伸，粉色吸顶座与圆尾）
+function klRabbitCeiling(k: Kit, lamp: Kit) {
+  const { coat, accent } = COATS.rabbit
+  // Pink ceiling plate flush at y = 4.20
+  k.box(0, 4.06, -0.04, 1.00, 0.14, 1.10, accent)
+
+  // Glowing head (y = 3.46..4.08) with full cheeks; the face looks to the front
+  lamp.box(0, 3.46, -0.02, 1.14, 0.62, 1.50, coat)
+  lamp.box(0, 3.53, 0, 1.28, 0.42, 1.18, coat)
+  animalFace(k, 'rabbit', 0, 3.77, 0.73, 0.80)
+
+  // Glowing ears lying flat along X, pink inner ears above and below
+  for (const side of [-1, 1]) {
+    lamp.box(side * 1.08, 3.70, -0.10, 1.12, 0.20, 0.52, coat)
+    lamp.cyl(side * 1.59, 3.72, -0.10, 0.27, 0.16, coat)
+    k.box(side * 1.11, 3.66, -0.10, 0.84, 0.28, 0.22, PINK)
+    k.cyl(side * 1.48, 3.68, -0.10, 0.12, 0.24, PINK)
+  }
+  brickOrb(k, 0, 3.78, -0.72, 0.14, COATS.rabbit.pale)
+}
+
+// 60. blCatFloor (1×1, solid): 猫猫落地灯（顶上双猫耳的橘边灯罩，猫坐在蓝垫上，环纹尾巴绕着灯杆盘旋向上）
+function blCatFloor(k: Kit, lamp: Kit) {
+  const { coat, accent } = COATS.cat
+  const px = -0.24, pz = -0.24
+  k.cyl(0, 0, 0, 0.86, 0.12, walnut, 0.84)
+  k.cyl(0, 0.10, 0, 0.78, 0.10, accent, 0.74)
+  k.cyl(px, 0.10, pz, 0.085, 1.92, oakLight)
+
+  // Sitting cat, its tail wound twice around the pole (up to y = 1.52)
+  sitting(k, 'cat', 0.22, 0.20, 0.04, 0.56)
+  const wound: [number, number, number][] = [[0.22, 0.34, -0.12]]
+  for (let i = 0; i <= 11; i++) {
+    const a = -(i * PI) / 3
+    wound.push([px + cos(a) * 0.17, 0.42 + i * 0.10, pz + sin(a) * 0.17])
+  }
+  ringedTail(k, wound, 0.10)
+
+  // Warm shade (y = 2.04..2.66) with orange trims and two ears on top (y = 2.95)
+  lamp.cyl(px, 2.04, pz, 0.58, 0.62, warmShade, 0.42)
+  k.cyl(px, 1.98, pz, 0.61, 0.09, coat)
+  k.cyl(px, 2.62, pz, 0.45, 0.12, coat, 0.41)
+  for (const side of [-1, 1]) {
+    k.box(px + side * 0.24, 2.59, pz, 0.30, 0.30, 0.16, coat, PI / 4)
+    k.box(px + side * 0.24, 2.67, pz + 0.08, 0.17, 0.17, 0.06, PINK, PI / 4)
+  }
+}
+
+// 61. blDogBedside (1×1, solid): 狗狗台灯（小狗坐在红色软垫上，头顶一只宽口暖光灯罩，身前放骨头）
+function blDogBedside(k: Kit, lamp: Kit) {
+  const { dark, accent } = COATS.dog
+  // Red cushion with cream piping (top y = 0.16)
+  k.box(0, 0, 0, 1.50, 0.16, 1.40, accent)
+  k.box(0, 0.05, 0, 1.56, 0.06, 1.46, cream)
+  sitting(k, 'dog', 0, 0.16, -0.10, 0.62)
+  sittingCollar(k, 0, 0.16, -0.10, 0.62, 0x5cc0f0)
+  seg(k, 0.12, 0.34, -0.30, 0.42, 0.68, -0.44, 0.14, dark)
+  bone(k, 0, 0.31, 0.52, 0.56, 0.075, 0.08)
+
+  // Shade balanced on the head (y = 1.28..1.68, middle at 1.48)
+  k.cyl(0, 1.23, -0.05, 0.54, 0.07, accent)
+  lamp.cyl(0, 1.28, -0.05, 0.51, 0.40, warmShade, 0.34)
+  k.cyl(0, 1.66, -0.05, 0.37, 0.08, accent, 0.35)
+  k.cyl(0, 1.72, -0.05, 0.08, 0.10, gold, 0.05)
+}
+
+// 62. blHamsterNut (1×1, solid): 仓鼠橡果灯（树桩上仓鼠搂着与自己一样高的发光橡果，果帽带两片绿叶）
+function blHamsterNut(k: Kit, lamp: Kit) {
+  // Tree stump with roots and bark ribs (top y = 1.04)
+  k.cyl(0, 0, 0, 0.86, 0.18, walnutDark, 0.74)
+  k.cyl(0, 0.12, 0, 0.72, 0.84, walnut, 0.74)
+  for (let i = 0; i < 8; i++) {
+    const a = (i * PI) / 4 + PI / 8
+    k.box(cos(a) * 0.71, 0.14, sin(a) * 0.71, 0.12, i % 2 ? 0.52 : 0.68, 0.14, walnutDark, 0, 0, -a)
+  }
+  k.cyl(0, 0.94, 0, 0.82, 0.10, oakLight)
+
+  sitting(k, 'hamster', -0.34, 1.04, -0.06, 0.62, false)
+
+  // Glowing acorn (y = 1.04..1.54) under a walnut cap
+  const ax = 0.38, az = 0.10
+  lamp.cyl(ax, 1.04, az, 0.16, 0.20, amberJar, 0.34)
+  lamp.cyl(ax, 1.24, az, 0.34, 0.30, warmFilament, 0.36)
+  k.cyl(ax, 1.50, az, 0.42, 0.14, walnut)
+  k.cyl(ax, 1.62, az, 0.42, 0.18, walnut, 0.18)
+  k.cyl(ax, 1.76, az, 0.06, 0.18, oakDark)
+  k.box(ax + 0.17, 1.80, az, 0.30, 0.06, 0.17, leafGreen, 0.35)
+  k.box(ax - 0.15, 1.84, az + 0.04, 0.26, 0.06, 0.15, leafGreen, -0.35)
+
+  // Both arms around the acorn
+  arm(k, 'hamster', -0.14, 1.48, 0.12, 0.24, 1.40, 0.47, 0.13)
+  arm(k, 'hamster', -0.50, 1.40, 0.14, 0.07, 1.20, 0.38, 0.13)
+  sunflowerSeed(k, -0.46, 1.04, 0.52, 0.17)
+}
+
+// 63. blSheepCeiling (2×2, ceiling): 绵羊云顶灯（正面朝前的云朵羊，四蹄向四角伸开，圆尾在后，肩侧两颗金星）
+function blSheepCeiling(k: Kit, lamp: Kit) {
+  const { coat, pale, accent } = COATS.sheep
+  k.cyl(0, 4.06, 0, 0.62, 0.14, accent, 0.58)
+
+  // Round fleece: a middle curl and eight around it (glow y = 3.50..3.84)
+  fleece(k, lamp, 0, 0, 0.80, 4.10, 3.50, cloudCream)
+  for (let i = 0; i < 8; i++) {
+    const a = (i * PI) / 4 + PI / 8
+    fleece(k, lamp, cos(a) * 0.92, sin(a) * 0.92, 0.54, i % 2 ? 4.02 : 3.98, 3.60, i % 2 ? warmMilk : cloudCream)
+  }
+  k.cyl(0, 3.70, -1.52, 0.19, 0.24, coat, 0.24)
+
+  // Legs stretched towards the four corners
+  for (const deg of [32, 148, 212, 328]) {
+    const a = (deg * PI) / 180
+    k.box(cos(a) * 1.50, 3.62, sin(a) * 1.50, 0.62, 0.20, 0.24, pale, 0, 0, -a)
+    k.box(cos(a) * 1.80, 3.58, sin(a) * 1.80, 0.20, 0.28, 0.30, cedar, 0, 0, -a)
+  }
+  animalHead(k, 'sheep', 0, 3.46, 1.30, 0.74)
+  for (const sx of [-0.90, 0.90]) star(k, sx, 3.72, 0.92, 0.20, 0.08)
+}
+
+// 64. llCatFloor (1×1, solid): 猫猫毛线灯（站立的猫双臂举过头顶托住发光毛线球，蓝毛线垂到脚边的小线团）
+function llCatFloor(k: Kit, lamp: Kit) {
+  const { coat, pale, accent } = COATS.cat
+  const cx = -0.06, z = -0.04
+  k.cyl(0, 0, 0, 0.86, 0.10, accent, 0.84)
+  k.cyl(0, 0.08, 0, 0.78, 0.08, cream, 0.76)
+
+  // Cat standing on its hind legs (ears to y = 1.87), arms up beside the head
+  for (const side of [-1, 1]) {
+    k.box(cx + side * 0.16, 0.16, z, 0.20, 0.46, 0.28, coat)
+    k.box(cx + side * 0.17, 0.16, z + 0.10, 0.28, 0.13, 0.42, pale)
+    seg(k, cx + side * 0.27, 1.10, z, cx + side * 0.45, 1.62, z + 0.02, 0.16, coat, 0.16, 0.08)
+    arm(k, 'cat', cx + side * 0.45, 1.60, z + 0.02, cx + side * 0.36, 2.12, 0, 0.16)
+  }
+  k.box(cx, 0.54, z, 0.54, 0.70, 0.42, coat)
+  onFront(k, cx, 0.86, z + 0.21, 0.32, 0.48, 0.03, pale)
+  animalHead(k, 'cat', cx, 1.16, z + 0.02, 0.66)
+  ringedTail(
+    k,
+    [
+      [-0.12, 0.64, -0.20],
+      [-0.44, 0.60, -0.40],
+      [-0.66, 0.84, -0.44],
+      [-0.71, 1.18, -0.42],
+      [-0.60, 1.46, -0.42],
+    ],
+    0.13,
+  )
+
+  // Glowing ball of yarn (y = 2.04..2.86, middle at 2.45) with three blue strands wound around it
+  yarn(lamp, cx, 2.04, 0, 0.50, warmMilk, warmGlow)
+  k.cyl(cx, 2.41, 0, 0.555, 0.08, accent, 0.555, 0.66)
+  k.cyl(cx, 2.41, 0, 0.555, 0.08, accent, 0.555, -0.66)
+  k.cyl(cx, 2.41, 0, 0.555, 0.08, accent, 0.555, 0, 0.62)
+
+  // Loose end running down to a small ball on the base
+  polyline(
+    k,
+    [
+      [0.44, 2.30, 0],
+      [0.66, 1.90, 0.08],
+      [0.72, 1.20, 0.20],
+      [0.62, 0.56, 0.34],
+      [0.54, 0.36, 0.38],
+    ],
+    0.065,
+    accent,
+  )
+  yarn(k, 0.50, 0.16, 0.38, 0.19, accent, cream)
+}
+
+// 65. llDogArc (1×1, solid): 狗狗弧形灯（小狗趴在红垫上，长尾巴向上弯成大弧形灯臂，末端挂着垂耳狗头灯罩）
+function llDogArc(k: Kit, lamp: Kit) {
+  const { coat, dark, accent } = COATS.dog
+  k.box(0, 0, 0, 1.72, 0.14, 1.30, accent)
+  k.box(0, 0.10, 0, 1.62, 0.08, 1.12, cream)
+
+  // Lying dog, head at the left, front paws forward
+  lounging(k, 'dog', 0.10, 0.20, -0.12, 0.96, 0.58, -1)
+  for (const px of [-0.52, -0.24]) k.box(px, 0.18, 0.30, 0.16, 0.13, 0.36, COATS.dog.pale)
+  bone(k, 0.40, 0.33, 0.40, 0.50, 0.075, 0.08)
+
+  // The tail is the arm (top y = 3.00), dark towards its end
+  polyline(
+    k,
+    [
+      [0.60, 0.44, -0.14],
+      [0.76, 1.00, -0.14],
+      [0.79, 1.70, -0.10],
+      [0.72, 2.30, -0.05],
+      [0.52, 2.74, 0],
+    ],
+    0.14,
+    coat,
+  )
+  polyline(
+    k,
+    [
+      [0.54, 2.72, 0],
+      [0.18, 2.92, 0],
+      [-0.14, 2.90, 0],
+      [-0.14, 2.70, 0],
+    ],
+    0.185,
+    dark,
+  )
+  k.cyl(-0.14, 2.64, 0, 0.20, 0.12, gold, 0.15)
+
+  // Glowing dog's head as the shade (y = 2.08..2.68, middle at 2.38)
+  glowHead(k, lamp, 'dog', -0.14, 2.08, 0, 0.72, 0xffe2b0)
+}
+
+// 66. llHamsterSun (1×1, solid): 仓鼠葵花灯（陶盆里长出发光向日葵，仓鼠踩着大叶子抱住花茎）
+function llHamsterSun(k: Kit, lamp: Kit) {
+  const fx = -0.04, fy = 2.45
+  // Terracotta pot with soil (top y = 0.48)
+  k.cyl(0, 0, 0, 0.44, 0.36, copper, 0.56)
+  k.cyl(0, 0.34, 0, 0.63, 0.12, copperLight)
+  k.cyl(0, 0.40, 0, 0.54, 0.09, walnutDark)
+
+  // Stem, a wide leaf that carries the hamster and a second leaf on the left
+  k.cyl(fx, 0.40, -0.10, 0.09, 1.90, grassDark)
+  k.box(0.26, 0.60, 0, 0.84, 0.10, 0.58, leafGreen, 0.05)
+  k.box(-0.36, 1.28, -0.10, 0.58, 0.09, 0.32, leafGreen, -0.38)
+
+  // Hamster hugging the stem (ears to y = 1.68)
+  sitting(k, 'hamster', 0.33, 0.70, 0.02, 0.52, false)
+  arm(k, 'hamster', 0.16, 1.08, 0.12, fx, 1.14, 0.04, 0.12)
+  arm(k, 'hamster', 0.16, 0.92, 0.14, fx, 0.86, 0.04, 0.12)
+
+  // Flower facing the front: two layers of glowing petals (y = 1.60..3.30) around a seed disc
+  cylZ(k, fx, fy, -0.06, 0.40, 0.12, grassDark)
+  for (let i = 0; i < 14; i++) {
+    const a = (i * PI) / 7
+    const front = i % 2 === 1
+    const c = front ? 0xffd23c : 0xffb52e
+    const pz = front ? 0.11 : 0.04
+    lamp.box(fx + cos(a) * 0.52, fy + sin(a) * 0.52 - 0.11, pz, 0.40, 0.22, 0.08, c, a)
+    lamp.box(fx + cos(a) * 0.71, fy + sin(a) * 0.71 - 0.078, pz, 0.156, 0.156, 0.08, c, a + PI / 4)
+  }
+  cylZ(lamp, fx, fy, 0.10, 0.38, 0.16, amberJar)
+  cylZ(k, fx, fy, 0.15, 0.29, 0.12, walnut)
+  for (let i = 0; i < 9; i++) {
+    const a = (i * PI) / 4
+    const r = i < 8 ? 0.19 : 0
+    cylZ(k, fx + cos(a) * r, fy + sin(a) * r, 0.21, i < 8 ? 0.04 : 0.08, 0.06, i % 2 ? gold : INK)
+  }
+  sunflowerSeed(k, -0.22, 0.47, 0.34, 0.17)
+}
+
+// 67. llSheepCeiling (2×2, ceiling): 绵羊云朵灯（五团发光羊毛卷由金色支臂围成一圈，中间一只四蹄俱全的小羊朝前探头）
+function llSheepCeiling(k: Kit, lamp: Kit) {
+  const { pale, accent } = COATS.sheep
+  k.cyl(0, 4.08, 0, 0.64, 0.12, accent, 0.62)
+
+  // Clusters of three curls around the sheep, open at the front (glow y = 3.42..3.84)
+  for (const deg of [30, 150, 210, 270, 330]) {
+    const a = (deg * PI) / 180
+    const mx = cos(a) * 1.26, mz = sin(a) * 1.26
+    seg(k, cos(a) * 0.30, 4.12, sin(a) * 0.30, mx, 3.98, mz, 0.11, gold)
+    for (let i = 0; i < 3; i++) {
+      const b = a + (i * PI * 2) / 3
+      fleece(k, lamp, mx + cos(b) * 0.24, mz + sin(b) * 0.24, 0.36 - i * 0.02, 3.96 + i * 0.03, 3.42 + i * 0.03, i ? cloudCream : warmMilk)
+    }
+  }
+
+  // Sheep in the middle
+  const body: ReadonlyArray<readonly [number, number, number, number]> = [
+    [0, -0.12, 0.48, 4.10],
+    [-0.36, 0.10, 0.32, 4.00],
+    [0.36, 0.10, 0.32, 4.02],
+    [-0.30, -0.42, 0.32, 3.96],
+    [0.30, -0.42, 0.32, 3.98],
+  ]
+  for (const [x, z, r, top] of body) fleece(k, lamp, x, z, r, top, 3.62, warmMilk)
+  for (const sx of [-0.42, 0.42]) {
+    for (const lz of [0.20, -0.46]) {
+      k.box(sx, 3.50, lz, 0.17, 0.18, 0.17, pale)
+      k.box(sx, 3.44, lz, 0.21, 0.09, 0.21, cedar)
+    }
+  }
+  animalHead(k, 'sheep', 0, 3.46, 0.56, 0.68)
+}
+
+// 68. llRabbitWall (2×1, wall): 兔兔月影灯（夜空背板与木台，两只侧身白兔隔着发光圆月相望）
+function llRabbitWall(k: Kit, lamp: Kit) {
+  const { coat, pale } = COATS.rabbit
+  // Night-sky backboard flush at z = -0.86 with a round top, stars and an oak ledge (top y = 1.38)
+  k.box(0, 1.28, -0.80, 3.40, 1.20, 0.12, navy)
+  cylZ(k, 0, 2.10, -0.77, 0.84, 0.10, navy)
+  for (const [sx, sy, s] of [[-1.52, 2.26, 0.10], [1.50, 2.20, 0.13], [-0.52, 2.62, 0.09], [0.46, 2.62, 0.12], [0.06, 2.80, 0.07]]) {
+    k.box(sx, sy - s / 2, -0.72, s, s, 0.08, gold, PI / 4)
+  }
+  k.box(0, 1.24, -0.53, 3.56, 0.14, 0.62, oakLight)
+
+  // Full moon (middle at y = 2.10) with craters
+  cylZ(lamp, 0, 2.10, -0.63, 0.56, 0.22, moonWhite)
+  for (const [mx, my, r] of [[-0.20, 2.28, 0.10], [0.22, 2.04, 0.13], [-0.12, 1.84, 0.07]]) {
+    cylZ(lamp, mx, my, -0.52, r, 0.06, softAmberNight)
+  }
+
+  // Two rabbits in profile; `d` points from the rabbit to the moon
+  const z = -0.46
+  for (const d of [-1, 1]) {
+    const x = -d * 1.12
+    k.box(x - d * 0.08, 1.38, z, 0.50, 0.58, 0.40, coat)
+    cylZ(k, x - d * 0.20, 1.59, z, 0.21, 0.46, coat)
+    brickOrb(k, x - d * 0.44, 1.58, z, 0.13, pale)
+    k.box(x - d * 0.02, 1.38, z, 0.46, 0.11, 0.52, pale)
+    k.box(x + d * 0.20, 1.38, z, 0.13, 0.46, 0.34, coat)
+    k.box(x + d * 0.12, 1.90, z, 0.48, 0.42, 0.42, coat)
+    k.box(x + d * 0.38, 1.93, z, 0.12, 0.20, 0.30, pale)
+    k.box(x + d * 0.44, 2.04, z, 0.07, 0.12, 0.13, PINK)
+    discOnFront(k, x + d * 0.18, 2.16, z + 0.21, 0.045, 0.03, INK)
+    discOnFront(k, x + d * 0.24, 2.00, z + 0.21, 0.05, 0.026, PINK)
+    // Ears laid back, one behind the other
+    for (const [dx, dz] of [[-0.02, 0.11], [-0.13, -0.11]]) {
+      k.box(x + d * dx, 2.24, z + dz, 0.16, 0.54, 0.13, coat, d * 0.22)
+    }
+    k.box(x - d * 0.03, 2.33, z + 0.17, 0.08, 0.36, 0.06, PINK, d * 0.22)
+  }
+}
+
+// 69. btlCatSconce (1×1, wall): 猫猫浴室灯（发光猫头把下巴和两只前爪搭在蓝色大鱼托座上）
+function btlCatSconce(k: Kit, lamp: Kit) {
+  const { coat, pale, accent } = COATS.cat
+  // Chrome mounts flush at z = -0.86
+  cylZ(k, 0, 1.46, -0.80, 0.32, 0.12, chrome)
+  cylZ(k, 0, 2.06, -0.78, 0.50, 0.12, cream)
+  cylZ(k, 0, 2.04, -0.68, 0.22, 0.16, chrome)
+
+  // Fish bracket with a back fin (1.36 long, y = 1.20..1.68)
+  fishOnFront(k, 0, 1.44, -0.78, 1.36, accent, 0.52)
+  for (const sx of [0.02, 0.17]) k.box(sx, 1.34, -0.24, 0.06, 0.20, 0.08, cream, 0.2)
+
+  // Glowing head resting on the fish (y = 1.66..2.43, middle at 2.05), paws over its front
+  glowHead(k, lamp, 'cat', 0, 1.66, -0.36, 0.92, 0xfff0d8)
+  for (const side of [-1, 1]) {
+    k.box(side * 0.30, 1.46, -0.11, 0.20, 0.27, 0.24, coat)
+    k.box(side * 0.30, 1.41, -0.08, 0.25, 0.13, 0.25, pale)
+  }
+}
+
+// 70. btlDogMirror (2×1, wall): 狗狗镜前灯（整根发光大骨头灯管，中央小狗双爪扒在骨头上，两侧镀铬卡箍）
+function btlDogMirror(k: Kit, lamp: Kit) {
+  const { coat, pale, accent } = COATS.dog
+  // Silver wall bar and red disc flush at the wall
+  k.box(0, 1.98, -0.80, 2.90, 0.24, 0.12, silver)
+  cylZ(k, 0, 2.44, -0.77, 0.50, 0.14, accent)
+  cylZ(k, 0, 2.44, -0.67, 0.20, 0.10, chrome)
+  for (const sx of [-0.98, 0.98]) {
+    k.box(sx, 2.00, -0.68, 0.22, 0.20, 0.18, chrome)
+    k.box(sx, 1.93, -0.50, 0.15, 0.34, 0.34, chrome)
+  }
+
+  // Glowing bone (3.50 long, middle at y = 2.10)
+  bone(lamp, 0, 2.10, -0.50, 3.50, 0.21, 0.26, coolBathWhite)
+
+  // Dog looking over the bone (y = 2.18..2.84)
+  animalHead(k, 'dog', 0, 2.18, -0.38, 0.78)
+  for (const side of [-1, 1]) {
+    k.box(side * 0.27, 1.98, -0.28, 0.20, 0.30, 0.26, coat)
+    k.box(side * 0.27, 1.93, -0.26, 0.25, 0.14, 0.27, pale)
+  }
+}
+
+// 71. btlHamsterDuo (1×1, wall): 仓鼠双头灯（横枝上并排坐着两只仓鼠，各抱一颗发光瓜子）
+function btlHamsterDuo(k: Kit, lamp: Kit) {
+  const { coat, accent } = COATS.hamster
+  // Yellow wall mount flush at z = -0.86 and a branch with pale cut ends (top y = 1.82)
+  cylZ(k, 0, 1.72, -0.80, 0.26, 0.12, accent)
+  cylZ(k, 0, 1.72, -0.66, 0.10, 0.20, walnutDark)
+  cylX(k, 0, 1.72, -0.50, 0.11, 1.70, walnut)
+  for (const side of [-1, 1]) cylX(k, side * 0.88, 1.72, -0.50, 0.08, 0.10, oakLight)
+  k.box(0.06, 1.80, -0.50, 0.24, 0.06, 0.14, leafGreen, 0.5)
+  k.box(-0.08, 1.80, -0.48, 0.22, 0.06, 0.13, leafGreen, -0.5)
+
+  for (const hx of [-0.47, 0.47]) {
+    k.box(hx, 1.78, -0.56, 0.42, 0.52, 0.34, coat)
+    for (const side of [-1, 1]) {
+      k.box(hx + side * 0.16, 1.78, -0.32, 0.15, 0.10, 0.22, PINK)
+      arm(k, 'hamster', hx + side * 0.20, 2.14, -0.46, hx + side * 0.15, 2.00, -0.20, 0.10)
+    }
+    animalHead(k, 'hamster', hx, 2.24, -0.50, 0.50)
+
+    // Glowing seed held in front (y = 1.82..2.26, middle at 2.04) with two dark stripes
+    lamp.cyl(hx, 1.82, -0.22, 0.10, 0.12, warmMilk, 0.16)
+    lamp.cyl(hx, 1.93, -0.22, 0.16, 0.33, warmMilk, 0.05)
+    for (const side of [-1, 1]) k.box(hx + side * 0.05, 1.90, -0.10, 0.035, 0.20, 0.06, walnutDark, side * 0.12, -0.25)
+  }
+}
+
+// 72. btlSheepBubble (1×1, ceiling): 绵羊泡泡灯（圆盘羊毛卷，羊头戴浴帽探在前缘，四周粘着大小泡泡）
+function btlSheepBubble(k: Kit, lamp: Kit) {
+  k.cyl(0, 4.08, 0, 0.50, 0.12, COATS.sheep.accent, 0.48)
+  fleece(k, lamp, 0, 0, 0.46, 4.10, 3.50, coolBathWhite)
+  for (let i = 0; i < 8; i++) {
+    const a = (i * PI) / 4 + PI / 8
+    fleece(k, lamp, cos(a) * 0.52, sin(a) * 0.52, 0.34, i % 2 ? 4.04 : 4.00, 3.58, i % 2 ? coolSpaWhite : pureBathLight)
+  }
+
+  // Head with a blue shower cap (y = 3.46..4.14, face up to z = 0.86)
+  const z = 0.545
+  animalHead(k, 'sheep', 0, 3.46, z, 0.56)
+  k.cyl(0, 3.88, z, 0.37, 0.07, white)
+  k.cyl(0, 3.93, z, 0.33, 0.14, 0x5cc0f0, 0.35)
+  k.cyl(0, 4.02, z, 0.35, 0.12, 0x5cc0f0, 0.20)
+
+  // Soap bubbles on the fleece: glowing ones and blue glass ones
+  for (const [bx, by, bz, r] of [[-0.64, 3.60, 0.56, 0.12], [0.72, 3.56, 0.48, 0.10], [-0.78, 3.74, 0.16, 0.08]]) {
+    brickOrb(lamp, bx, by, bz, r, coolSpaWhite)
+  }
+  for (const [bx, by, bz, r] of [[0.60, 3.74, 0.64, 0.09], [0.76, 3.66, 0.20, 0.10], [-0.78, 3.58, 0.36, 0.07]]) {
+    brickOrb(k, bx, by, bz, r, glassTint)
+  }
+}
+
+// 73. tlCatNight (1×1, wall): 猫猫小夜灯（猫趴在发光圆窗的窗檐上，环纹尾巴垂在窗前）
+function tlCatNight(k: Kit, lamp: Kit) {
+  const { coat, pale } = COATS.cat
+  // Round window flush at z = -0.86 with crossed bars (middle at y = 1.85) and a shelf on top
+  cylZ(k, 0, 1.85, -0.77, 0.58, 0.18, walnut)
+  cylZ(lamp, 0, 1.85, -0.66, 0.47, 0.12, softAmberNight)
+  k.box(0, 1.41, -0.60, 0.08, 0.88, 0.08, walnut)
+  k.box(0, 1.81, -0.60, 0.88, 0.08, 0.08, walnut)
+  k.box(0, 2.30, -0.63, 1.30, 0.09, 0.40, oakLight)
+
+  // Lying cat, head at the right, one paw hanging over the edge
+  lounging(k, 'cat', -0.04, 2.38, -0.50, 0.80, 0.48, 1)
+  k.box(0.50, 2.22, -0.33, 0.14, 0.26, 0.18, coat)
+  k.box(0.50, 2.17, -0.29, 0.19, 0.12, 0.21, pale)
+  k.box(0.24, 2.36, -0.24, 0.17, 0.10, 0.28, pale)
+  ringedTail(
+    k,
+    [
+      [-0.52, 2.52, -0.48],
+      [-0.70, 2.44, -0.38],
+      [-0.72, 2.14, -0.36],
+      [-0.62, 1.84, -0.38],
+      [-0.42, 1.68, -0.42],
+      [-0.22, 1.72, -0.44],
+    ],
+    0.12,
+  )
+}
+
+// 74. tlDogLantern (1×1, solid): 狗狗提灯（系红围巾的小狗直立站着，嘴里横叼木棍，棍头挂着发光提灯）
+function tlDogLantern(k: Kit, lamp: Kit) {
+  const { coat, dark, pale, accent } = COATS.dog
+  const dx = -0.20, z = -0.10
+  k.cyl(0, 0, 0, 0.86, 0.12, oakLight, 0.84)
+
+  // Dog upright on its hind legs (y = 0.12..2.03)
+  for (const side of [-1, 1]) {
+    k.box(dx + side * 0.17, 0.12, z, 0.22, 0.48, 0.30, coat)
+    k.box(dx + side * 0.18, 0.12, z + 0.11, 0.30, 0.14, 0.46, pale)
+    arm(k, 'dog', dx + side * 0.30, 1.28, z, dx + side * 0.38, 0.88, z + 0.08, 0.16)
+  }
+  k.box(dx, 0.52, z, 0.56, 0.98, 0.44, coat)
+  onFront(k, dx, 0.94, z + 0.22, 0.34, 0.70, 0.03, pale)
+  seg(k, dx - 0.10, 0.64, z - 0.18, dx - 0.40, 0.98, z - 0.30, 0.14, dark)
+  k.box(dx, 1.35, z, 0.64, 0.14, 0.52, accent)
+  k.box(dx - 0.17, 1.04, z + 0.28, 0.15, 0.36, 0.08, accent, -0.08)
+  animalHead(k, 'dog', dx, 1.46, z + 0.04, 0.68)
+
+  // Stick across the mouth, rising to the hook at the right
+  polyline(
+    k,
+    [
+      [dx - 0.36, 1.57, 0.30],
+      [dx + 0.50, 1.60, 0.30],
+      [0.54, 1.96, 0.27],
+      [0.62, 2.14, 0.26],
+    ],
+    0.10,
+    walnut,
+  )
+
+  // Lantern (glow y = 1.50..1.90) hanging from the stick
+  const lx = 0.62, lz = 0.26
+  k.box(lx, 1.98, lz, 0.05, 0.14, 0.05, gold)
+  k.cyl(lx, 1.88, lz, 0.23, 0.13, navy, 0.09)
+  lamp.cyl(lx, 1.49, lz, 0.16, 0.42, warmGlow)
+  for (let i = 0; i < 4; i++) {
+    const a = (i * PI) / 2 + PI / 4
+    k.box(lx + cos(a) * 0.17, 1.46, lz + sin(a) * 0.17, 0.05, 0.46, 0.05, navy)
+  }
+  k.cyl(lx, 1.41, lz, 0.22, 0.09, navy)
+}
+
+// 75. tlHamsterTube (1×1, wall): 仓鼠管道灯（黄色弯头接出发光竖管，蓝色管环，仓鼠从管口探头，双爪扒住管沿）
+function tlHamsterTube(k: Kit, lamp: Kit) {
+  const { accent } = COATS.hamster
+  const z = -0.42, ringBlue = 0x5cc0f0
+  // Yellow elbow out of the wall and an upper wall clamp, both flush at z = -0.86
+  cylZ(k, 0, 1.34, -0.80, 0.32, 0.12, ringBlue)
+  cylZ(k, 0, 1.34, -0.62, 0.22, 0.36, accent)
+  k.cyl(0, 1.10, z, 0.17, 0.14, accent, 0.27)
+  k.cyl(0, 1.23, z, 0.27, 0.30, accent)
+  cylZ(k, 0, 2.02, -0.80, 0.24, 0.12, ringBlue)
+  k.box(0, 1.95, -0.66, 0.14, 0.14, 0.24, accent)
+
+  // Glowing upright tube (y = 1.56..2.32, middle at 1.94) with blue rings
+  lamp.cyl(0, 1.56, z, 0.25, 0.76, warmMilk)
+  k.cyl(0, 1.48, z, 0.32, 0.12, ringBlue)
+  k.cyl(0, 1.90, z, 0.29, 0.08, ringBlue)
+  k.cyl(0, 2.28, z, 0.36, 0.13, ringBlue)
+  // Seeds on their way up
+  for (const [sx, sy, tilt] of [[-0.05, 1.68, 0.3], [0.06, 2.06, -0.4]]) k.box(sx, sy, -0.18, 0.07, 0.14, 0.06, INK, tilt)
+
+  // Hamster peeping out of the top (ears to y = 2.94)
+  animalHead(k, 'hamster', 0, 2.38, z + 0.02, 0.54)
+  for (const side of [-1, 1]) k.box(side * 0.16, 2.30, -0.08, 0.13, 0.17, 0.12, PINK)
+}
+
+// 76. tlSheepCeiling (1×1, ceiling): 绵羊顶灯（光滑发光圆罩外圈一环白羊毛卷，前缘羊脸与两只前蹄，后面小圆尾）
+function tlSheepCeiling(k: Kit, lamp: Kit) {
+  const { coat, pale, accent } = COATS.sheep
+  k.cyl(0, 4.08, 0, 0.44, 0.12, accent, 0.42)
+  k.cyl(0, 3.86, 0, 0.60, 0.24, coat, 0.48)
+
+  // Smooth glowing dome (y = 3.48..3.90)
+  lamp.cyl(0, 3.48, 0, 0.40, 0.16, cloudCream, 0.54)
+  lamp.cyl(0, 3.63, 0, 0.54, 0.27, warmMilk, 0.56)
+
+  // Ring of white curls
+  for (let i = 0; i < 10; i++) {
+    const a = (i * PI) / 5
+    k.cyl(cos(a) * 0.58, 3.72, sin(a) * 0.58, 0.22, i % 2 ? 0.30 : 0.34, coat, 0.19)
+  }
+  k.cyl(0, 3.66, -0.77, 0.08, 0.16, coat, 0.09)
+  for (const sx of [-0.52, 0.52]) {
+    k.box(sx, 3.52, 0.38, 0.15, 0.24, 0.15, pale)
+    k.box(sx, 3.46, 0.38, 0.19, 0.09, 0.19, cedar)
+  }
+  animalHead(k, 'sheep', 0, 3.46, 0.55, 0.54)
+}
+
+// 77. slCatWall (2×1, wall): 猫猫画灯（橡木金边的猫咪肖像，上方黄铜灯条，一只猫趴在灯条上翘着环纹尾巴）
+function slCatWall(k: Kit, lamp: Kit) {
+  const { coat, pale, accent } = COATS.cat
+  // Portrait flush at z = -0.86 (y = 1.02..2.08)
+  k.box(0, 1.02, -0.80, 1.76, 1.06, 0.12, oakDark)
+  k.box(0, 1.09, -0.74, 1.60, 0.92, 0.08, gold)
+  k.box(0, 1.16, -0.70, 1.44, 0.78, 0.06, accent)
+  onFront(k, 0, 1.23, -0.67, 0.76, 0.14, 0.026, coat)
+  for (const side of [-1, 1]) onFront(k, side * 0.16, 1.71, -0.67, 0.20, 0.20, 0.05, coat, PI / 4)
+  onFront(k, 0, 1.50, -0.67, 0.64, 0.46, 0.05, coat)
+  animalFace(k, 'cat', 0, 1.49, -0.62, 0.62)
+
+  // Brass gallery bar on two wall arms, glowing strip below it (y = 2.24..2.38)
+  for (const sx of [-1.02, 1.02]) {
+    k.box(sx, 2.30, -0.80, 0.28, 0.32, 0.12, brass)
+    cylZ(k, sx, 2.46, -0.60, 0.07, 0.34, brassDark)
+  }
+  cylX(k, 0, 2.46, -0.42, 0.11, 2.70, brass)
+  for (const sx of [-1.38, 1.38]) cylX(k, sx, 2.46, -0.42, 0.14, 0.12, gold)
+  lamp.box(0, 2.24, -0.42, 2.50, 0.16, 0.20, galleryWarm)
+
+  // Cat lying on the bar, head at the left, legs hanging down in front
+  lounging(k, 'cat', 0.02, 2.55, -0.42, 0.92, 0.50, -1)
+  for (const px of [-0.62, -0.24]) {
+    k.box(px, 2.40, -0.18, 0.13, 0.26, 0.16, coat)
+    k.box(px, 2.34, -0.13, 0.18, 0.12, 0.19, pale)
+  }
+  ringedTail(
+    k,
+    [
+      [0.50, 2.74, -0.42],
+      [0.76, 2.72, -0.42],
+      [0.94, 2.90, -0.42],
+      [0.94, 3.12, -0.42],
+      [0.78, 3.26, -0.42],
+    ],
+    0.13,
+  )
+}
+
+// 78. slDogReading (1×1, solid): 狗狗阅读灯（小狗坐在底座上捧读红皮书，身后灯杆顶着戴学士帽的发光狗头灯罩）
+function slDogReading(k: Kit, lamp: Kit) {
+  const { accent } = COATS.dog
+  k.cyl(0, 0, 0, 0.86, 0.14, enamelGreen, 0.84)
+  k.cyl(0, 0.12, 0, 0.78, 0.06, gold)
+  k.cyl(0, 0.10, -0.40, 0.09, 2.10, brass)
+  for (const by of [0.18, 1.44]) k.cyl(0, by, -0.40, 0.14, 0.11, brassDark)
+
+  // Dog reading: open book tilted up towards its face
+  sitting(k, 'dog', 0, 0.18, 0.06, 0.58, false)
+  sittingCollar(k, 0, 0.18, 0.06, 0.58, emerald)
+  for (const side of [-1, 1]) {
+    arm(k, 'dog', side * 0.26, 0.60, 0.16, side * 0.30, 0.50, 0.56, 0.13)
+    k.box(side * 0.15, 0.50, 0.62, 0.30, 0.05, 0.36, accent, side * 0.12, -0.35)
+    k.box(side * 0.15, 0.547, 0.603, 0.26, 0.05, 0.32, white, side * 0.12, -0.35)
+  }
+
+  // Glowing dog's head (y = 2.12..2.89, middle at 2.50) with a navy scholar's cap (top y = 3.12)
+  const z = -0.12
+  glowHead(k, lamp, 'dog', 0, 2.12, z, 0.92, 0xffe6bc)
+  k.box(0, 2.87, z, 0.66, 0.12, 0.54, navy)
+  k.box(0, 2.98, z, 1.04, 0.07, 0.86, navy)
+  k.cyl(0, 3.03, z, 0.07, 0.07, gold)
+  k.box(0.27, 3.03, z + 0.12, 0.60, 0.04, 0.05, gold, 0, 0, -0.42)
+  k.box(0.56, 2.74, z + 0.24, 0.06, 0.35, 0.06, gold)
+  k.box(0.56, 2.64, z + 0.24, 0.12, 0.14, 0.12, gold)
+}
+
+// 79. slHamsterDesk (1×1, solid): 仓鼠蘑菇灯（草地上的发光大蘑菇，仓鼠坐在伞下，一手扶着大铅笔）
+function slHamsterDesk(k: Kit, lamp: Kit) {
+  const mx = -0.06, mz = -0.06
+  k.cyl(0, 0, 0, 0.86, 0.14, grassDark, 0.84)
+  k.cyl(0, 0.12, 0, 0.80, 0.10, leafGreen, 0.77)
+
+  // Mushroom stem with a skirt, glowing cap with cream dots (y = 1.64..2.32, middle at 1.98)
+  k.cyl(mx, 0.18, mz, 0.30, 0.44, cream, 0.21)
+  k.cyl(mx, 0.60, mz, 0.21, 1.02, cream, 0.19)
+  k.cyl(mx, 1.38, mz, 0.33, 0.09, cream, 0.23)
+  k.cyl(mx, 1.59, mz, 0.62, 0.08, 0xffe3b8, 0.68)
+  lamp.cyl(mx, 1.64, mz, 0.73, 0.20, 0xff9a6a, 0.80)
+  lamp.cyl(mx, 1.83, mz, 0.80, 0.27, 0xff9a6a, 0.61)
+  lamp.cyl(mx, 2.09, mz, 0.61, 0.23, 0xff9a6a, 0.26)
+  for (let i = 0; i < 9; i++) {
+    const low = i < 6
+    const a = low ? (i * PI) / 3 + PI / 6 : ((i - 6) * PI * 2) / 3 + PI / 2
+    const r = low ? 0.65 : 0.37
+    k.cyl(mx + cos(a) * r, low ? 1.98 : 2.20, mz + sin(a) * r, 0.12, 0.10, cream, 0.09)
+  }
+
+  // Hamster sitting under the cap with a pencil and a seed
+  const hx = 0.26, hz = 0.28
+  sitting(k, 'hamster', hx, 0.22, hz, 0.56, false)
+  k.cyl(0.62, 0.22, 0.44, 0.09, 0.10, PINK)
+  k.cyl(0.62, 0.30, 0.44, 0.065, 0.56, gold)
+  k.cyl(0.62, 0.86, 0.44, 0.065, 0.12, cream, 0.03)
+  k.cyl(0.62, 0.96, 0.44, 0.03, 0.06, INK, 0.012)
+  arm(k, 'hamster', hx + 0.20, 0.64, hz + 0.06, 0.56, 0.62, 0.48, 0.12)
+  arm(k, 'hamster', hx - 0.20, 0.64, hz + 0.06, hx - 0.06, 0.48, hz + 0.28, 0.12)
+  sunflowerSeed(k, hx - 0.04, 0.52, hz + 0.33, 0.19)
+
+  // Small red mushroom and grass at the left
+  k.cyl(-0.48, 0.18, 0.38, 0.08, 0.22, cream)
+  k.cyl(-0.48, 0.36, 0.38, 0.19, 0.14, 0xef5943, 0.08)
+  for (const [dx, h, tilt] of [[-0.08, 0.20, 0.35], [0, 0.29, 0], [0.08, 0.23, -0.35]]) {
+    k.box(-0.18 + dx, 0.18, 0.62, 0.09, h, 0.09, grassDark, tilt)
+  }
+}
+
+// 80. slRabbitCeiling (2×2, ceiling): 兔兔顶灯（圆形发光板，前缘白兔头，双长耳贴着灯面向两侧外伸，十根胡萝卜放射围边）
+function slRabbitCeiling(k: Kit, lamp: Kit) {
+  const { coat } = COATS.rabbit
+  // Oak ceiling plate flush at y = 4.20 and an oak ring on the panel
+  k.cyl(0, 4.06, 0, 0.88, 0.14, oakLight, 0.86)
+  k.cyl(0, 3.90, 0, 1.14, 0.18, oak, 1.02)
+
+  // Round glowing panel (y = 3.56..3.94)
+  lamp.cyl(0, 3.56, 0, 1.14, 0.18, warmMilk, 1.30)
+  lamp.cyl(0, 3.72, 0, 1.30, 0.22, cloudCream, 1.27)
+
+  // Carrots around the rim, tips outwards, leaving the front to the head
+  for (let i = 0; i < 10; i++) {
+    const a = ((126 + i * 32) * PI) / 180
+    const len = 0.56, r = 0.16
+    k.cyl(cos(a) * 1.52, 3.79 - len / 2, sin(a) * 1.52, r, len, carrotOrange, r * 0.3, a - PI / 2, PI / 2)
+    k.box(cos(a) * 1.46, 3.90, sin(a) * 1.46, 0.05, 0.05, 0.18, carrotGroove, 0, 0, -a)
+    for (const turn of [-0.4, 0, 0.4]) {
+      k.box(cos(a) * 1.18, 3.80, sin(a) * 1.18, 0.34, 0.17, 0.10, leafGreen, 0, 0, -a + turn)
+    }
+  }
+
+  // Head at the front edge (y = 3.46..4.12, face up to z = 1.69)
+  const s = 0.78, z = 1.30
+  k.box(0, 3.46, z, s, 0.84 * s, 0.74 * s, coat)
+  animalFace(k, 'rabbit', 0, 3.46 + 0.42 * s, z + 0.37 * s, s)
+  // Long ears lying outwards, pink on top
+  for (const side of [-1, 1]) {
+    const turn = side * 0.30
+    k.box(side * 0.82, 3.97, 1.12, 1.00, 0.14, 0.28, coat, 0, 0, turn)
+    k.box(side * 0.84, 4.00, 1.12, 0.76, 0.135, 0.13, PINK, 0, 0, turn)
+  }
+}
+
+// 81. hlCatNeon (2×1, wall): 猫猫霓虹灯（带尖耳轮廓的深色背板+冰蓝猫头轮廓灯管与外伸胡须+橙色小鱼灯管）
+function hlCatNeon(k: Kit, lamp: Kit) {
+  const cx = 0.74
+  const iceBlue = 0x4cc4ff, paleBlue = 0xd2f0ff
+  // Dark acrylic backing flush at z = -0.86, with two pointed ears on its top edge
+  k.box(0, 1.10, -0.79, 3.50, 1.16, 0.14, ebony)
+  k.box(0, 1.20, -0.71, 3.30, 0.96, 0.06, charcoal)
+  for (const side of [-1, 1]) {
+    k.box(cx + side * 0.42, 1.96, -0.79, 0.68, 0.68, 0.14, ebony, PI / 4)
+    k.box(cx + side * 0.42, 2.04, -0.71, 0.52, 0.52, 0.06, charcoal, PI / 4)
+  }
+  for (const sx of [-1.62, 1.62]) {
+    for (const sy of [1.24, 2.12]) cylZ(k, sx, sy, -0.67, 0.08, 0.12, chrome)
+  }
+
+  // Outline of the cat's head in one closed tube (y = 1.24..2.68)
+  polyline(
+    lamp,
+    mirrored(cx, -0.58, [
+      [0.14, 2.14], [0.42, 2.60], [0.60, 2.08], [0.64, 1.76], [0.56, 1.46], [0.34, 1.30],
+    ]),
+    0.12,
+    iceBlue,
+  )
+  for (const side of [-1, 1]) {
+    // Slit eyes, whiskers and mouth
+    cylZ(lamp, cx + side * 0.25, 1.82, -0.62, 0.10, 0.14, rgbTeal)
+    k.box(cx + side * 0.25, 1.75, -0.55, 0.035, 0.14, 0.06, INK)
+    lamp.box(cx + side * 0.62, 1.63, -0.55, 0.40, 0.05, 0.10, paleBlue, side * 0.14)
+    lamp.box(cx + side * 0.62, 1.50, -0.55, 0.40, 0.05, 0.10, paleBlue, -side * 0.10)
+    lamp.box(cx + side * 0.065, 1.46, -0.63, 0.15, 0.06, 0.12, paleBlue, side * 0.5)
+  }
+  lamp.box(cx, 1.58, -0.61, 0.15, 0.10, 0.14, rgbMagenta)
+  for (const [dx, h] of [[-0.12, 0.13], [0, 0.18], [0.12, 0.13]]) lamp.box(cx + dx, 2.08 - h, -0.62, 0.06, h, 0.12, lavaOrange)
+
+  // Fish swimming towards the cat: tube outline over a solid orange body
+  const fx = -0.94, fy = 1.62
+  const half: ReadonlyArray<readonly [number, number]> = [
+    [0.44, 0], [0.28, 0.19], [0.02, 0.26], [-0.22, 0.16], [-0.34, 0.05], [-0.56, 0.24],
+  ]
+  const fish: [number, number, number][] = half.map(([dx, dy]) => [fx + dx, fy + dy, -0.58])
+  for (const [dx, dy] of [...half].reverse().slice(0, -1)) fish.push([fx + dx, fy - dy, -0.58])
+  fish.push(fish[0])
+  polyline(lamp, fish, 0.11, lavaOrange)
+  k.box(fx + 0.04, fy - 0.17, -0.66, 0.62, 0.34, 0.10, COATS.cat.coat)
+  k.box(fx - 0.45, fy - 0.13, -0.66, 0.18, 0.26, 0.10, COATS.cat.coat)
+  cylZ(lamp, fx + 0.24, fy + 0.04, -0.60, 0.05, 0.14, studioWhite)
+  lamp.box(fx - 0.02, fy - 0.12, -0.61, 0.06, 0.24, 0.12, amberJar, 0.2)
+  // Bubbles above the fish
+  for (const [bx, by, r] of [[-0.42, 1.96, 0.06], [-0.26, 2.08, 0.045], [-0.52, 2.10, 0.035]]) cylZ(lamp, bx, by, -0.63, r, 0.12, paleBlue)
+
+  for (const [px, py] of [[cx - 0.64, 1.76], [cx + 0.64, 1.76], [cx, 2.14], [cx, 1.30]]) {
+    k.box(px, py - 0.09, -0.67, 0.18, 0.18, 0.10, slate)
+  }
+}
+
+// 82. hlDogSpot (1×1, solid): 狗狗聚光灯（三只大爪子撑起的三脚架，小狗坐在红色圆台上，头顶舞台聚光灯筒）
+function hlDogSpot(k: Kit, lamp: Kit) {
+  const { coat, dark, pale, accent } = COATS.dog
+  // Tripod on three dog's paws
+  for (let i = 0; i < 3; i++) {
+    const a = PI / 2 + (i * PI * 2) / 3
+    seg(k, cos(a) * 0.64, 0.14, sin(a) * 0.64, 0, 0.92, 0, 0.14, ebony, 0.14, 0.04)
+    k.box(cos(a) * 0.66, 0, sin(a) * 0.66, 0.42, 0.20, 0.28, coat, 0, 0, -a)
+    for (const turn of [-0.14, 0, 0.14]) {
+      k.box(cos(a + turn) * 0.84, 0, sin(a + turn) * 0.84, 0.14, 0.12, 0.10, pale, 0, 0, -a)
+    }
+  }
+  k.cyl(0, 0.78, 0, 0.17, 0.22, charcoal)
+  k.cyl(0, 0.97, 0, 0.58, 0.12, accent)
+  k.cyl(0, 1.00, 0, 0.61, 0.05, gold)
+
+  sitting(k, 'dog', 0, 1.09, -0.10, 0.56)
+  sittingCollar(k, 0, 1.09, -0.10, 0.56, 0x5cc0f0)
+  seg(k, 0.08, 1.26, -0.28, 0.36, 1.56, -0.40, 0.13, dark)
+
+  // Spotlight on the head: yoke, barrel along Z and flaps (middle at y = 2.46)
+  k.cyl(0, 2.05, -0.06, 0.22, 0.09, charcoal)
+  k.box(0, 2.12, -0.06, 0.80, 0.09, 0.16, charcoal)
+  for (const side of [-1, 1]) {
+    k.box(side * 0.36, 2.14, -0.06, 0.10, 0.42, 0.20, charcoal)
+    cylX(k, side * 0.43, 2.46, -0.06, 0.09, 0.10, gold)
+  }
+  cylZ(k, 0, 2.47, -0.10, 0.28, 0.66, ebony)
+  for (const fx of [-0.13, 0, 0.13]) k.box(fx, 2.30, -0.45, 0.07, 0.34, 0.10, slate)
+  cylZ(k, 0, 2.47, 0.24, 0.31, 0.10, gold)
+  cylZ(lamp, 0, 2.47, 0.29, 0.26, 0.09, warmBulb)
+  k.box(0, 2.74, 0.38, 0.50, 0.08, 0.30, charcoal, 0, -0.44)
+  for (const side of [-1, 1]) k.box(side * 0.34, 2.24, 0.38, 0.08, 0.46, 0.30, charcoal, 0, 0, side * 0.44)
+}
+
+// 83. hlHamsterLava (1×1, solid): 仓鼠熔岩灯（戴洋红耳机的仓鼠搂着发光熔岩瓶，瓶盖是带圆耳的仓鼠头顶）
+function hlHamsterLava(k: Kit, lamp: Kit) {
+  const { coat } = COATS.hamster
+  // Round pedestal table with a violet stem and a glowing rim (top y = 0.92)
+  k.cyl(0, 0, 0, 0.72, 0.14, ebony, 0.66)
+  k.cyl(0, 0.14, 0, 0.34, 0.66, rgbViolet, 0.24)
+  k.cyl(0, 0.76, 0, 0.78, 0.07, ebony)
+  lamp.cyl(0, 0.81, 0, 0.82, 0.05, rgbMagenta)
+  k.cyl(0, 0.84, 0, 0.78, 0.08, ebony)
+
+  // Lava bottle (glow y = 1.06..1.78) with blobs, its cap shaped like the top of a hamster's head
+  const bx = -0.30
+  k.cyl(bx, 0.92, 0, 0.32, 0.16, chrome, 0.24)
+  lamp.cyl(bx, 1.06, 0, 0.24, 0.24, lavaPink, 0.31)
+  lamp.cyl(bx, 1.30, 0, 0.31, 0.48, lavaOrange, 0.20)
+  for (const [ox, by, oz, r] of [[-0.10, 1.24, 0.19, 0.13], [0.04, 1.46, 0.17, 0.10], [-0.07, 1.62, 0.13, 0.08]]) {
+    brickOrb(lamp, bx + ox, by, oz, r, amberJar)
+  }
+  k.cyl(bx, 1.75, 0, 0.25, 0.14, coat, 0.26)
+  k.cyl(bx, 1.88, 0, 0.26, 0.12, coat, 0.13)
+  for (const side of [-1, 1]) {
+    cylZ(k, bx + side * 0.19, 2.00, 0, 0.12, 0.12, coat)
+    cylZ(k, bx + side * 0.19, 2.00, 0.05, 0.07, 0.07, PINK)
+  }
+
+  // Hamster hugging the bottle from the right, with headphones
+  const hx = 0.38, hz = 0.02, s = 0.60
+  sitting(k, 'hamster', hx, 0.92, hz, s, false)
+  arm(k, 'hamster', hx - 0.20, 1.36, hz + 0.12, bx + 0.12, 1.39, 0.32, 0.13)
+  arm(k, 'hamster', hx - 0.10, 1.20, hz + 0.22, bx + 0.08, 1.14, 0.31, 0.13)
+  for (const side of [-1, 1]) {
+    cylX(k, hx + side * 0.33, 1.72, hz + 0.04, 0.14, 0.12, rgbMagenta)
+    k.box(hx + side * 0.33, 1.76, hz + 0.04, 0.06, 0.40, 0.10, ebony)
+  }
+  k.box(hx, 2.12, hz + 0.04, 0.78, 0.07, 0.13, ebony)
+}
+
+// 84. hlSheepCeiling (2×2, ceiling): 绵羊光环灯（冷白与紫色双层发光圆环外包一圈白羊毛卷，前缘羊头与两只前蹄）
+function hlSheepCeiling(k: Kit, lamp: Kit) {
+  const { coat, pale } = COATS.sheep
+  // Dark hub flush at y = 4.20 with four struts to the ring
+  k.cyl(0, 4.04, 0, 0.50, 0.16, ebony, 0.48)
+  lamp.cyl(0, 3.94, 0, 0.30, 0.12, rgbViolet, 0.34)
+  for (let i = 0; i < 4; i++) {
+    const a = (i * PI) / 2 + PI / 4
+    seg(k, cos(a) * 0.36, 4.11, sin(a) * 0.36, cos(a) * 1.36, 3.92, sin(a) * 1.36, 0.13, charcoal)
+  }
+
+  // Two glowing rings (y = 3.52..3.80)
+  ring(lamp, 0, 3.66, 0, 1.16, 16, 0.24, 0.28, 0xe2ecff)
+  ring(lamp, 0, 3.72, 0, 0.96, 16, 0.10, 0.12, rgbViolet)
+
+  // Fleece around the ring, a round tail at the back
+  for (let i = 0; i < 16; i++) {
+    const a = (i * PI) / 8
+    k.cyl(cos(a) * 1.47, 3.62, sin(a) * 1.47, 0.34, i % 2 ? 0.38 : 0.43, coat, 0.30)
+  }
+  k.cyl(0, 3.66, -1.74, 0.10, 0.20, coat, 0.12)
+
+  for (const sx of [-0.66, 0.66]) {
+    k.box(sx, 3.52, 1.50, 0.20, 0.30, 0.22, pale)
+    k.box(sx, 3.45, 1.50, 0.25, 0.11, 0.27, cedar)
+  }
+  animalHead(k, 'sheep', 0, 3.46, 1.48, 0.74)
+}
+
+// =============================================================================
+// 10) Fruit Lamps (21 — skins, leaves and emblems from fruit-motifs.ts)
+// =============================================================================
+
+// Lamp colours of the fruits. A custom lamp colour replaces all of them, so everything that tells the fruit apart
+// (crease, pith, seeds, rind, leaves) is drawn in k on top of the glowing parts.
+const peachGlow = 0xffc2a0
+const peachBlush = 0xff9c7c
+const lemonGlow = 0xffee7a
+const melonGlow = 0xff737c
+const melonGlowDeep = 0xff5a66
+
+const veinColor = (leaf: number) => (leaf === LEAF ? LEAF_DARK : LEAF)
+
+// Leaf lying flat, 0.08 thick, with a pointed tip. It grows from (x, y, z), the middle of its thickness, towards
+// (cos a, sin a) in XZ and sinks by `droop`. `veins` counts pairs of side veins; -1 leaves out the midrib too.
+function blade(
+  k: Kit,
+  x: number,
+  y: number,
+  z: number,
+  a: number,
+  len: number,
+  w: number,
+  c = LEAF,
+  droop = 0,
+  veins = 0,
+) {
+  const s = -sin(droop), co = cos(droop)
+  // A box around (along, up, across) in the leaf, turned by q in its plane
+  const put = (u: number, v: number, q: number, l: number, h: number, b: number, color: number, turn = 0) => {
+    const along = u * co - v * s
+    k.box(
+      x + cos(a) * along - sin(a) * q,
+      y + u * s + v * co - h / 2,
+      z + sin(a) * along + cos(a) * q,
+      l,
+      h,
+      b,
+      color,
+      atan2(s * cos(turn), co),
+      Math.asin(-s * sin(turn)),
+      atan2(co * sin(turn), cos(turn)) - a,
+    )
+  }
+  const body = len - w / 2
+  put(body / 2, 0, 0, body, 0.08, w, c)
+  put(body, 0, 0, w * 0.707, 0.08, w * 0.707, c, PI / 4)
+  if (veins < 0) return
+  const dark = veinColor(c)
+  put(len * 0.45, 0.04, 0, len * 0.8, 0.05, Math.max(0.045, w * 0.12), dark)
+  for (let i = 0; i < veins; i++) {
+    for (const side of [-1, 1]) put(len * (0.32 + 0.24 * i), 0.04, side * w * 0.2, w * 0.42, 0.05, 0.045, dark, -side * 0.75)
+  }
+}
+
+// The same leaf standing upright and facing +Z, growing from (x, y, z) at angle a in the XY plane.
+function leafUp(k: Kit, x: number, y: number, z: number, a: number, len: number, w: number, c = LEAF) {
+  const body = len - w / 2
+  const put = (u: number, dz: number, l: number, h: number, d: number, color: number, turn = 0) =>
+    k.box(x + cos(a) * u, y + sin(a) * u - h / 2, z + dz, l, h, d, color, a + turn)
+  put(body / 2, 0, body, w, 0.08, c)
+  put(body, 0, w * 0.707, w * 0.707, 0.08, c, PI / 4)
+  put(len * 0.45, 0.04, len * 0.8, Math.max(0.045, w * 0.12), 0.05, veinColor(c))
+}
+
+// Band over the side of a round body standing at (x, z), at angle a from +Z towards +X. `profile` lists [radius, y].
+function meridian(
+  k: Kit,
+  x: number,
+  z: number,
+  a: number,
+  profile: ReadonlyArray<readonly [number, number]>,
+  w: number,
+  c: number,
+  d = 0.08,
+) {
+  for (let i = 0; i < profile.length - 1; i++) {
+    const [r1, y1] = profile[i]
+    const [r2, y2] = profile[i + 1]
+    const m = (r1 + r2) / 2
+    const len = hypot(r2 - r1, y2 - y1) + d * 0.3
+    k.box(x + sin(a) * m, (y1 + y2) / 2 - len / 2, z + cos(a) * m, w, len, d, c, 0, atan2(r2 - r1, y2 - y1), a)
+  }
+}
+
+// Seed on the side of a round body, middle at height cy.
+function sideSeed(k: Kit, x: number, cy: number, z: number, r: number, a: number, s = 0.07) {
+  k.box(x + sin(a) * r, cy - s * 0.85, z + cos(a) * r, s, s * 1.7, 0.08, SEED, 0, 0, a)
+}
+
+// Peach blossom on a branch: blossomOn() facing +Z with a pink disc behind the petals.
+function bloom(k: Kit, x: number, y: number, z: number, s: number) {
+  cylZ(k, x, y, z - 0.04, s * 0.35, 0.07, BLOSSOM)
+  blossomOn(k, 'front', x, y, z, s)
+}
+
+// Glowing peach on a surface at y, 1.75 r high: the body of peachBall() with an unlit crease at angle `a`.
+function glowPeach(k: Kit, lamp: Kit, x: number, y: number, z: number, r: number, a = 0.2, leaves = true) {
+  lamp.cyl(x, y, z, r * 0.55, r * 0.5, peachBlush, r * 0.94)
+  lamp.cyl(x, y + r * 0.46, z, r, r * 0.74, peachGlow)
+  lamp.cyl(x, y + r * 1.16, z, r * 0.94, r * 0.46, peachBlush, r * 0.6)
+  meridian(
+    k,
+    x,
+    z,
+    a,
+    [[0.60, 0.06], [0.96, 0.48], [0.98, 1.18], [0.58, 1.62]].map(([pr, py]) => [pr * r, y + py * r] as const),
+    Math.max(0.05, r * 0.11),
+    FRUITS.peach.dark,
+    Math.max(0.08, r * 0.18),
+  )
+  if (leaves) sprig(k, x, y + r * 1.58, z, r)
+}
+
+// Glowing lemon lying along X, middle at (x, cy, z), 3 r long, turned by `tilt` in the XY plane. Its tips and pores are unlit.
+function glowLemon(k: Kit, lamp: Kit, x: number, cy: number, z: number, r: number, tilt = 0) {
+  const { skin, dark } = FRUITS.lemon
+  const barrel = (to: Kit, u: number, r0: number, len: number, c: number, r1 = r0) => {
+    const end = u < 0 ? 1 : -1
+    to.cyl(x + cos(tilt) * u * r, cy + sin(tilt) * u * r - (len * r) / 2, z, r0 * r, len * r, c, r1 * r, (end * PI) / 2 + tilt)
+  }
+  barrel(lamp, 0, 1, 1.0, lemonGlow)
+  for (const side of [-1, 1]) {
+    barrel(lamp, side * 0.78, 1, 0.62, lemonGlow, 0.54)
+    barrel(k, side * 1.22, 0.36, 0.40, skin, 0.24)
+    barrel(k, side * 1.44, 0.17, 0.20, dark, 0.13)
+  }
+  // Pores: [along the axis, angle from +Z upwards]
+  for (const [u, b] of [[-0.34, 0.26], [0.30, 0.52], [0.02, 0.06], [0.36, -0.20], [-0.30, 0.84], [0.08, 1.05]]) {
+    const v = sin(b) * 0.96
+    const s = Math.max(0.045, r * 0.11)
+    k.box(
+      x + (cos(tilt) * u - sin(tilt) * v) * r,
+      cy + (sin(tilt) * u + cos(tilt) * v) * r - s / 2,
+      z + cos(b) * 0.96 * r,
+      s,
+      s,
+      0.08,
+      dark,
+      0,
+      -b,
+    )
+  }
+}
+
+// Glowing slice of lemon facing +Z, r in radius. The rind runs from z to z + depth, the pith on the segments to depth + 0.135.
+function glowSlice(k: Kit, lamp: Kit, x: number, cy: number, z: number, r: number, depth: number) {
+  const { skin, pale, dark } = FRUITS.lemon
+  const front = z + depth
+  cylZ(k, x, cy, z + depth / 2, r, depth, skin)
+  cylZ(k, x, cy, front - 0.035, r * 0.90, 0.13, pale)
+  cylZ(lamp, x, cy, front + 0.03, r * 0.81, 0.10, lemonGlow)
+  for (let i = 0; i < 4; i++) k.box(x, cy - r * 0.045, front + 0.065, r * 1.68, r * 0.09, 0.09, pale, (i * PI) / 4 + PI / 8)
+  cylZ(k, x, cy, front + 0.085, r * 0.17, 0.10, pale)
+  for (const a of [0, 2.36, 4.71]) {
+    k.box(x + cos(a) * r * 0.46, cy + sin(a) * r * 0.46 - 0.025, front + 0.085, 0.10, 0.05, 0.05, dark, a)
+  }
+}
+
+// Slice of lemon under the ceiling, r in radius: a glowing drum below from y = low, h high, the cut face on top up to low + h + 0.19.
+function ceilingSlice(k: Kit, lamp: Kit, x: number, z: number, r: number, low: number, h: number, bars: number, phase: number) {
+  const { skin, pale } = FRUITS.lemon
+  const top = low + h
+  lamp.cyl(x, low, z, r * 0.86, h, lemonGlow, r * 0.95)
+  k.cyl(x, top - 0.02, z, r, 0.13, skin)
+  k.cyl(x, top, z, r * 0.90, 0.135, pale)
+  lamp.cyl(x, top + 0.02, z, r * 0.81, 0.14, lemonGlow)
+  for (let i = 0; i < bars; i++) {
+    k.box(x, top + 0.09, z, r * 1.66, 0.095, Math.max(0.06, r * 0.075), pale, 0, 0, (i * PI) / bars + phase)
+  }
+  k.cyl(x, top + 0.09, z, r * 0.17, 0.12, pale)
+}
+
+// 85. klPeachCeiling (2×1, ceiling): 桃子吸顶灯（俯看为桃形的发光灯罩，桃尖朝前、果沟贯穿顶面，枝条两端大叶片平伸）
+function klPeachCeiling(k: Kit, lamp: Kit) {
+  const { dark, pale } = FRUITS.peach
+  // Two cheeks and a pointed tip make the outline of a peach seen from above (glow y = 3.40..3.95)
+  for (const side of [-1, 1]) {
+    const x = side * 0.25, up = side > 0 ? 0.025 : 0
+    lamp.cyl(x, 3.40, -0.10, 0.50, 0.16, peachBlush, 0.64)
+    lamp.cyl(x, 3.54, -0.10, 0.66, 0.26 + up, peachGlow)
+    lamp.cyl(x, 3.78, -0.10, 0.64, 0.15 + up, peachGlow, 0.48)
+  }
+  lamp.box(0, 3.42, 0.34, 0.54, 0.30, 0.54, peachBlush, 0, 0, PI / 4)
+  lamp.box(0, 3.50, 0.40, 0.64, 0.36, 0.64, peachGlow, 0, 0, PI / 4)
+  // Crease over the top and down the tip
+  polyline(k, [[0, 3.95, -0.46], [0, 3.95, 0.30], [0, 3.86, 0.47], [0, 3.86, 0.83], [0, 3.46, 0.84]], 0.09, dark)
+
+  // Ceiling plate flush at y = 4.20 and the twig that carries the leaves
+  k.cyl(0, 4.06, -0.34, 0.42, 0.14, pale, 0.40)
+  k.cyl(0, 3.90, -0.34, 0.24, 0.18, LEAF_DARK)
+  cylX(k, 0, 4.00, -0.34, 0.07, 1.50, STEM)
+  for (const side of [-1, 1]) {
+    const flip = (a: number) => (side > 0 ? a : PI - a)
+    blade(k, side * 0.70, 3.95, -0.24, flip(0.16), 1.18, 0.60, LEAF, 0.10, 2)
+    blade(k, side * 0.60, 4.00, -0.42, flip(-0.35), 0.86, 0.36, LEAF_DARK, 0.04)
+  }
+  blossomOn(k, 'top', 1.02, 3.965, -0.18, 0.5)
+}
+
+// 86. klLemonSconce (1×1, wall): 柠檬壁灯（半颗柠檬切面朝前发光，枝条从墙座弯上来托住，挂一颗小柠檬与绿叶）
+function klLemonSconce(k: Kit, lamp: Kit) {
+  const cy = 2.05
+  // Wooden discs flush at z = -0.86: one behind the lemon, one for the branch
+  cylZ(k, 0, cy, -0.80, 0.42, 0.12, oakLight)
+  cylZ(k, 0, 1.12, -0.80, 0.24, 0.12, oakLight)
+
+  // Half a lemon, cut face to the front (y = 1.37..2.73)
+  cylZ(k, 0, cy, -0.62, 0.34, 0.28, FRUITS.lemon.dark, 0.60)
+  glowSlice(k, lamp, 0, cy, -0.50, 0.68, 0.16)
+
+  // Branch up to the rind, a twig with a small lemon at the right
+  polyline(k, [[0, 1.12, -0.76], [0, 1.02, -0.54], [-0.08, 1.06, -0.36], [-0.12, 1.24, -0.34], [0, 1.42, -0.42]], 0.13, STEM)
+  polyline(k, [[-0.08, 1.06, -0.36], [0.28, 1.18, -0.36], [0.42, 1.00, -0.36]], 0.09, STEM)
+  lemonBall(k, 0.42, 0.66, -0.36, 0.17, false)
+  leafUp(k, -0.12, 1.16, -0.26, 2.62, 0.62, 0.30)
+  leafUp(k, 0.22, 1.18, -0.28, 0.42, 0.62, 0.30, LEAF_DARK)
+  k.box(0, 2.68, -0.42, 0.12, 0.20, 0.12, STEM)
+  leafUp(k, 0.03, 2.80, -0.36, 0.42, 0.64, 0.30)
+  leafUp(k, -0.03, 2.82, -0.46, 2.75, 0.52, 0.25, LEAF_DARK)
+}
+
+// 87. klMelonFloor (1×1, solid): 西瓜落地灯（整颗西瓜压着圆底座，瓜藤弯成灯杆，末端倒挂半个西瓜，红瓤朝下发光）
+function klMelonFloor(k: Kit, lamp: Kit) {
+  const { skin, dark, pale } = FRUITS.melon
+  const x = 0.10
+  k.cyl(0, 0, 0, 0.86, 0.09, skin, 0.84)
+  k.cyl(0, 0.06, 0, 0.78, 0.07, pale)
+  melonBall(k, 0.10, 0.13, 0.10, 0.60, 9)
+
+  // Vine as the pole (top y = 3.12) with leaves and a tendril
+  polyline(
+    k,
+    [
+      [-0.62, 0.10, -0.42],
+      [-0.72, 0.80, -0.42],
+      [-0.62, 1.50, -0.34],
+      [-0.72, 2.20, -0.24],
+      [-0.56, 2.80, -0.10],
+      [-0.22, 3.05, 0],
+      [0.06, 3.00, 0],
+      [x, 2.84, 0],
+    ],
+    0.13,
+    LEAF_DARK,
+  )
+  blade(k, -0.64, 1.44, -0.32, 1.0, 0.62, 0.36, LEAF, 0.30, 1)
+  blade(k, -0.70, 2.12, -0.22, 1.45, 0.58, 0.34, LEAF, 0.30, 1)
+  blade(k, -0.24, 3.12, 0.02, 2.55, 0.52, 0.30, LEAF, 0.30)
+  polyline(k, [[-0.66, 1.74, -0.28], [-0.48, 1.86, -0.12], [-0.38, 1.74, -0.08], [-0.46, 1.64, -0.08]], 0.05, LEAF)
+
+  // Half a melon upside down: glowing flesh (y = 2.06..2.46) with seeds, white and striped rind above it
+  lamp.cyl(x, 2.06, 0, 0.42, 0.16, melonGlowDeep, 0.54)
+  lamp.cyl(x, 2.20, 0, 0.55, 0.26, melonGlow)
+  k.cyl(x, 2.42, 0, 0.60, 0.10, pale)
+  k.cyl(x, 2.50, 0, 0.66, 0.16, skin, 0.62)
+  k.cyl(x, 2.64, 0, 0.62, 0.20, skin, 0.34)
+  k.cyl(x, 2.78, 0, 0.16, 0.12, dark, 0.12)
+  for (let i = 0; i < 8; i++) meridian(k, x, 0, (i * PI) / 4 + PI / 8, [[0.66, 2.52], [0.62, 2.66], [0.33, 2.85]], 0.13, dark)
+  for (let i = 0; i < 9; i++) sideSeed(k, x, i % 2 ? 2.27 : 2.36, 0, 0.545, (i * 2 * PI) / 9 + 0.1)
+}
+
+// 88. blPeachNight (1×1, solid): 桃子小夜灯（桃粉圆矮桌上五片绿叶托着一颗发光桃子，桌脚上落着一朵桃花）
+function blPeachNight(k: Kit, lamp: Kit) {
+  const { accent, pale } = FRUITS.peach
+  // Round pedestal table (top y = 0.93)
+  k.cyl(0, 0, 0, 0.72, 0.12, accent, 0.70)
+  k.cyl(0, 0.10, 0, 0.65, 0.07, pale)
+  k.cyl(0, 0.12, 0, 0.26, 0.54, STEM, 0.22)
+  k.cyl(0, 0.60, 0, 0.24, 0.16, STEM, 0.56)
+  k.cyl(0, 0.74, 0, 0.82, 0.16, accent)
+  k.cyl(0, 0.78, 0, 0.845, 0.07, pale)
+  k.cyl(0, 0.86, 0, 0.74, 0.07, pale)
+  blossomOn(k, 'top', 0.13, 0.17, 0.33, 0.52)
+
+  // Cup of leaves and fallen petals between them
+  for (let i = 0; i < 5; i++) {
+    const a = PI / 2 + ((i + 0.5) * PI * 2) / 5
+    blade(k, cos(a) * 0.16, 0.98, sin(a) * 0.16, a, 0.62, 0.34, i % 2 ? LEAF_DARK : LEAF, -0.14)
+    if (i % 2 === 0) k.cyl(cos(a + 0.63) * 0.54, 0.91, sin(a + 0.63) * 0.54, 0.09, 0.05, BLOSSOM)
+  }
+
+  // Glowing peach (y = 0.96..1.80)
+  glowPeach(k, lamp, 0, 0.96, 0, 0.48)
+}
+
+// 89. blLemonFloor (1×1, solid): 柠檬落地灯（柠檬切片底座长出树枝灯杆，顶端横着一颗发光大柠檬，枝上挂小柠檬）
+function blLemonFloor(k: Kit, lamp: Kit) {
+  // Base with a slice on top (y = 0.284) and the roots of the branch
+  k.cyl(0, 0, 0, 0.86, 0.14, FRUITS.lemon.dark, 0.84)
+  lemonSliceOn(k, 'top', 0, 0.14, 0, 1.56)
+  k.cyl(0, 0.22, 0, 0.22, 0.22, STEM, 0.10)
+  polyline(k, [[0, 0.30, 0], [-0.10, 0.86, -0.04], [0.06, 1.46, 0], [0, 1.98, 0]], 0.13, STEM)
+  blade(k, -0.10, 0.36, 0.06, 2.35, 0.62, 0.30, LEAF, 0.05)
+
+  // Two twigs with leaves, a small lemon under the right one
+  seg(k, -0.08, 0.80, -0.04, -0.36, 1.06, 0.08, 0.08, STEM)
+  blade(k, -0.32, 1.05, 0.08, 2.65, 0.52, 0.28, LEAF, 0.20)
+  seg(k, 0.02, 1.30, 0, 0.36, 1.50, 0.12, 0.08, STEM)
+  blade(k, 0.30, 1.50, 0.12, 0.15, 0.54, 0.28, LEAF_DARK, 0.20)
+  seg(k, 0.36, 1.50, 0.12, 0.40, 1.24, 0.14, 0.06, STEM)
+  lemonBall(k, 0.40, 0.92, 0.14, 0.17, false)
+
+  // Glowing lemon (y = 1.90..2.82) in a calyx, a sprig on top
+  k.cyl(0, 1.84, 0, 0.10, 0.14, LEAF_DARK, 0.26)
+  glowLemon(k, lamp, 0, 2.36, 0, 0.46, 0.14)
+  sprig(k, 0.04, 2.80, 0, 0.66)
+}
+
+// 90. blMelonCeiling (2×2, ceiling): 西瓜吸顶灯（横切的大圆西瓜，上下两面红瓤发光，瓜皮外圈竖条纹，四角各一簇瓜叶）
+function blMelonCeiling(k: Kit, lamp: Kit) {
+  const { skin, pale } = FRUITS.melon
+  // Glowing flesh below the rind (y = 3.44..3.78) with seeds around its side
+  lamp.cyl(0, 3.44, 0, 1.06, 0.14, melonGlowDeep, 1.20)
+  lamp.cyl(0, 3.56, 0, 1.20, 0.22, melonGlow)
+  for (let i = 0; i < 9; i++) sideSeed(k, 0, 3.645, 0, 1.18, (i * 2 * PI) / 9 + 0.2, 0.09)
+
+  // White and striped rind, the cut face again on top
+  k.cyl(0, 3.73, 0, 1.28, 0.09, pale)
+  melonDrum(k, 0, 3.80, 0, 1.36, 0.20, 14)
+  k.cyl(0, 3.92, 0, 1.27, 0.105, pale)
+  lamp.cyl(0, 3.94, 0, 1.16, 0.11, melonGlow)
+  for (let i = 0; i < 10; i++) {
+    const a = (i * PI) / 5 + 0.15
+    const r = i % 2 ? 0.62 : 0.92
+    k.box(cos(a) * r, 4.02, sin(a) * r, 0.17, 0.06, 0.10, SEED, 0, 0, -a)
+  }
+  // Ceiling mount flush at y = 4.20
+  k.cyl(0, 4.02, 0, 0.34, 0.18, skin, 0.32)
+
+  // A cluster of three leaves towards each corner
+  for (let i = 0; i < 4; i++) {
+    const a = PI / 4 + (i * PI) / 2
+    blade(k, cos(a) * 1.28, 3.92, sin(a) * 1.28, a, 0.86, 0.46, LEAF, 0.05)
+    for (const side of [-1, 1]) {
+      const b = a + side * 0.24
+      blade(k, cos(b) * 1.28, 3.84, sin(b) * 1.28, a + side * 0.42, 0.62, 0.32, LEAF_DARK, 0.05, -1)
+    }
+  }
+}
+
+// 91. llPeachBranch (1×1, solid): 桃枝落地灯（弯曲桃枝作灯杆，一高一低挂两颗发光桃子，枝上桃花与叶片，脚边落一颗桃子）
+function llPeachBranch(k: Kit, lamp: Kit) {
+  const { accent, pale } = FRUITS.peach
+  k.cyl(0, 0, 0, 0.86, 0.12, accent, 0.84)
+  k.cyl(0, 0.10, 0, 0.74, 0.07, pale)
+
+  // Trunk with an arm to each side (top y = 3.2)
+  k.cyl(-0.15, 0.14, -0.15, 0.26, 0.26, STEM, 0.12)
+  polyline(k, [[-0.15, 0.20, -0.15], [-0.28, 0.95, -0.18], [-0.12, 1.65, -0.18], [-0.28, 2.35, -0.14], [-0.12, 2.95, -0.08]], 0.17, STEM)
+  polyline(k, [[-0.12, 2.95, -0.08], [0.20, 3.13, 0], [0.42, 3.03, 0.08], [0.42, 2.84, 0.08]], 0.17, STEM)
+  polyline(k, [[-0.26, 2.28, -0.14], [-0.52, 2.34, 0.08], [-0.50, 1.90, 0.22]], 0.11, STEM)
+
+  // Two glowing peaches (y = 2.06..2.80 and y = 1.28..1.84)
+  glowPeach(k, lamp, 0.42, 2.06, 0.08, 0.42)
+  glowPeach(k, lamp, -0.50, 1.28, 0.22, 0.32)
+
+  // Blossoms on the branch, leaves, and a peach that has dropped
+  bloom(k, -0.25, 2.56, -0.04, 0.52)
+  bloom(k, 0.14, 3.12, 0.06, 0.5)
+  bloom(k, -0.26, 0.86, -0.09, 0.5)
+  blade(k, -0.14, 3.00, -0.06, 2.75, 0.62, 0.30, LEAF, 0.22)
+  blade(k, -0.10, 1.66, -0.12, 0.35, 0.66, 0.32, LEAF, 0.22)
+  peachBall(k, 0.36, 0.17, 0.30, 0.20)
+}
+
+// 92. llLemonCeiling (2×2, ceiling): 柠檬吸顶灯（五片发光柠檬切片由枝条托成一圈，中央叶簇下垂一颗发光小柠檬）
+function llLemonCeiling(k: Kit, lamp: Kit) {
+  // Hub flush at y = 4.20 with a rosette of leaves
+  k.cyl(0, 4.06, 0, 0.44, 0.14, LEAF_DARK, 0.42)
+  for (let i = 0; i < 5; i++) {
+    const a = PI / 2 + (i * PI * 2) / 5
+    const c = cos(a), s = sin(a), low = i % 2 ? 3.41 : 3.35
+    ceilingSlice(k, lamp, c * 1.22, s * 1.22, 0.65, low, 0.25, 3, i * 0.4)
+    seg(k, c * 0.30, 4.12, s * 0.30, c * 1.18, low + 0.45, s * 1.18, 0.11, STEM)
+    const b = a + PI / 5
+    blade(k, cos(b) * 0.22, 4.03, sin(b) * 0.22, b, 0.74, 0.44, LEAF, 0.10)
+  }
+
+  // Small glowing lemon in the middle (y = 3.38..3.86)
+  k.cyl(0, 3.82, 0, 0.08, 0.26, STEM)
+  glowLemon(k, lamp, 0, 3.62, 0, 0.24)
+}
+
+// 93. llMelonWall (2×1, wall): 西瓜壁灯（半圆形厚切西瓜，红瓤发光，瓜皮弧边在下，瓜藤从上方垂到两侧）
+function llMelonWall(k: Kit, lamp: Kit) {
+  const { skin, dark, pale } = FRUITS.melon
+  const cy = 2.62
+  // Striped rind and white from left to right around the lower half (outer radius 1.31, y down to 1.31)
+  crescent(k, 0, cy, -0.58, 1.28, PI, 2 * PI, 12, 0.13, 0.56, skin, 1)
+  for (let i = 0; i < 7; i++) {
+    const a = PI + ((i + 0.5) * PI) / 7
+    k.box(cos(a) * 1.26, cy + sin(a) * 1.26 - 0.09, -0.55, 0.10, 0.18, 0.54, dark, a)
+  }
+  crescent(k, 0, cy, -0.51, 1.17, PI, 2 * PI, 10, 0.15, 0.56, pale, 1)
+
+  // Glowing flesh in seven rows (y = 1.535..2.62); the steps at their ends lie behind the white
+  const row = 0.155
+  for (let i = 0; i < 7; i++) {
+    const down = (i + 0.5) * row
+    lamp.box(0, cy - (i + 1) * row, -0.51, 2 * Math.sqrt(1.09 * 1.09 - down * down), row, 0.48, i < 5 ? melonGlow : melonGlowDeep)
+  }
+  for (const [deg, r] of [[196, 0.80], [226, 0.80], [255, 0.78], [285, 0.78], [314, 0.80], [344, 0.80], [212, 0.42], [270, 0.42], [328, 0.42]]) {
+    const a = (deg * PI) / 180
+    k.box(cos(a) * r, cy + sin(a) * r - 0.045, -0.26, 0.17, 0.09, 0.08, SEED, a)
+  }
+
+  // Vine over the slice, leaves at both ends and a pair in the middle
+  polyline(
+    k,
+    [
+      [-1.68, 2.02, -0.62],
+      [-1.60, 2.46, -0.62],
+      [-1.24, 2.80, -0.62],
+      [0, 2.88, -0.62],
+      [1.24, 2.80, -0.62],
+      [1.60, 2.46, -0.62],
+      [1.68, 2.02, -0.62],
+    ],
+    0.12,
+    LEAF_DARK,
+  )
+  for (const side of [-1, 1]) {
+    const flip = (a: number) => (side > 0 ? a : PI - a)
+    k.box(side * 0.70, 2.56, -0.62, 0.12, 0.28, 0.17, STEM)
+    leafUp(k, side * 1.32, 2.78, -0.50, flip(0.62), 0.66, 0.36)
+    leafUp(k, side * 1.66, 2.36, -0.50, flip(-1.75), 0.72, 0.38)
+    leafUp(k, side * 0.02, 2.88, side > 0 ? -0.50 : -0.54, flip(0.42), 0.56, 0.30, side > 0 ? LEAF : LEAF_DARK)
+  }
+}
+
+// 94. btlPeachCeiling (1×1, ceiling): 桃子浴室灯（贴顶的发光圆桃，果沟朝前，果蒂萼片外两片大叶向两侧垂下）
+function btlPeachCeiling(k: Kit, lamp: Kit) {
+  // Glowing peach (y = 3.38..3.98)
+  lamp.cyl(0, 3.38, 0, 0.18, 0.10, peachBlush, 0.40)
+  lamp.cyl(0, 3.45, 0, 0.44, 0.18, peachBlush, 0.64)
+  lamp.cyl(0, 3.61, 0, 0.68, 0.23, peachGlow)
+  lamp.cyl(0, 3.82, 0, 0.65, 0.16, peachGlow, 0.42)
+  meridian(k, 0, 0, 0.16, [[0.46, 3.46], [0.66, 3.62], [0.67, 3.84], [0.38, 4.00]], 0.08, FRUITS.peach.dark, 0.12)
+
+  // Mount flush at y = 4.20, sepals and leaves
+  k.cyl(0, 3.96, 0, 0.17, 0.12, STEM)
+  k.cyl(0, 4.06, 0, 0.28, 0.14, LEAF_DARK, 0.26)
+  for (let i = 0; i < 5; i++) {
+    const a = PI / 2 + 0.5 + (i * PI * 2) / 5
+    blade(k, cos(a) * 0.08, 4.02, sin(a) * 0.08, a, 0.42, 0.20, LEAF_DARK, 0.10, -1)
+  }
+  blade(k, 0.14, 4.11, 0.06, 0.30, 0.84, 0.44, LEAF, 0.20, 2)
+  blade(k, -0.14, 4.11, 0.06, PI - 0.45, 0.80, 0.40, LEAF, 0.20, 2)
+}
+
+// 95. btlLemonMirror (2×1, wall): 柠檬镜前灯（横枝上并排三片发光柠檬切片，中间一片最大，枝叶在切片之间伸出）
+function btlLemonMirror(k: Kit, lamp: Kit) {
+  // Silver wall bar flush at z = -0.86 and the branch in front of it
+  k.box(0, 2.03, -0.80, 2.90, 0.24, 0.12, silver)
+  cylX(k, 0, 2.15, -0.62, 0.10, 3.60, STEM)
+  for (const side of [-1, 1]) cylX(k, side * 1.80, 2.15, -0.62, 0.07, 0.08, oakLight)
+
+  // Three half lemons, cut faces to the front (glow y = 1.72..2.72)
+  for (const [x, cy, r] of [[-1.19, 2.13, 0.51], [0, 2.22, 0.62], [1.19, 2.13, 0.51]]) {
+    cylZ(k, x, cy, -0.60, r * 0.54, 0.26, FRUITS.lemon.dark, r * 0.88)
+    glowSlice(k, lamp, x, cy, -0.50, r, 0.15)
+  }
+
+  for (const side of [-1, 1]) {
+    const flip = (a: number) => (side > 0 ? a : PI - a)
+    leafUp(k, side * 0.66, 2.20, -0.44, flip(1.42), 0.68, 0.30)
+    leafUp(k, side * 0.68, 2.10, -0.44, flip(-1.40), 0.58, 0.28, LEAF_DARK)
+    leafUp(k, side * 1.64, 2.18, -0.48, flip(1.15), 0.56, 0.26)
+  }
+}
+
+// 96. btlMelonSconce (1×1, wall): 西瓜浴室灯（尖端朝上的发光西瓜角，瓜皮弧边朝下，瓜藤托座带卷须与叶片）
+function btlMelonSconce(k: Kit, lamp: Kit) {
+  const { skin, dark, pale } = FRUITS.melon
+  // Green discs flush at z = -0.86: one behind the wedge, one for the vine
+  cylZ(k, 0, 2.05, -0.80, 0.34, 0.12, LEAF_DARK)
+  cylZ(k, 0, 2.05, -0.68, 0.18, 0.16, LEAF)
+  cylZ(k, 0, 1.06, -0.80, 0.24, 0.12, LEAF_DARK)
+
+  // Wedge with its point at (0, 2.72), half angle `h`: rows of flesh between two straight edges (glow y = 1.74..2.72)
+  const tip = 2.72, h = 0.52, row = 0.14, z = -0.415, depth = 0.41
+  for (let i = 0; i < 7; i++) {
+    lamp.box(0, tip - (i + 1) * row, z, 2 * (i + 0.5) * row * Math.tan(h), row, depth, melonGlow)
+  }
+  for (const side of [-1, 1]) {
+    const x = side * (sin(h) * 0.53 - cos(h) * 0.06), y = tip - cos(h) * 0.53 - sin(h) * 0.06
+    lamp.box(x, y - 0.48, z, 0.12, 0.96, depth, melonGlow, side * h)
+  }
+  crescent(k, 0, tip, -0.45, 1.25, -PI / 2 - h - 0.02, -PI / 2 + h + 0.02, 5, 0.14, 0.42, skin, 1)
+  crescent(k, 0, tip, -0.405, 1.13, -PI / 2 - h, -PI / 2 + h, 5, 0.15, 0.47, pale, 1)
+  for (let i = 0; i < 5; i++) {
+    const a = -PI / 2 + (i - 2) * 0.22
+    k.box(cos(a) * 1.22, tip + sin(a) * 1.22 - 0.05, -0.4475, 0.09, 0.10, 0.465, dark, a)
+  }
+  for (const [sx, sy, a] of [[-0.24, 1.98, 0.32], [0, 1.90, 0], [0.24, 1.98, -0.32], [-0.11, 2.20, 0.2], [0.12, 2.20, -0.2]]) {
+    k.box(sx, sy - 0.07, -0.20, 0.08, 0.14, 0.08, SEED, -a)
+  }
+
+  // Vine from the lower disc up to the rind, a curled tendril at the left
+  polyline(k, [[0, 1.06, -0.76], [0.02, 0.98, -0.52], [0.24, 1.04, -0.40], [0.32, 1.26, -0.40], [0.22, 1.50, -0.42]], 0.12, LEAF_DARK)
+  polyline(k, [[0.02, 0.98, -0.50], [-0.28, 1.04, -0.36], [-0.42, 1.24, -0.34], [-0.30, 1.36, -0.34], [-0.20, 1.26, -0.34]], 0.07, LEAF_DARK)
+  leafUp(k, 0.28, 1.12, -0.30, 0.12, 0.60, 0.34)
+  leafUp(k, -0.30, 1.06, -0.28, PI + 0.18, 0.54, 0.30)
+  leafUp(k, 0.02, 1.00, -0.42, -1.45, 0.50, 0.30)
+}
+
+// 97. tlPeachNight (1×1, wall): 桃子壁灯（桃枝从墙座斜伸，挂一颗带两片叶的发光桃子，枝上两朵桃花）
+function tlPeachNight(k: Kit, lamp: Kit) {
+  const { accent, pale } = FRUITS.peach
+  // Round backplate flush at z = -0.86
+  cylZ(k, 0, 1.86, -0.80, 0.70, 0.12, accent)
+  cylZ(k, 0, 1.86, -0.73, 0.60, 0.07, pale)
+
+  // Branch from its own mount, the peach hangs from the bend
+  cylZ(k, -0.54, 2.62, -0.80, 0.19, 0.12, accent)
+  polyline(k, [[-0.54, 2.62, -0.78], [-0.52, 2.66, -0.46], [-0.18, 2.76, -0.30], [0, 2.62, -0.26], [0, 2.28, -0.26]], 0.12, STEM)
+  polyline(k, [[-0.18, 2.76, -0.32], [0.34, 2.86, -0.36], [0.66, 2.78, -0.38]], 0.10, STEM)
+  leafUp(k, 0.60, 2.80, -0.30, -0.75, 0.42, 0.24)
+  leafUp(k, 0.52, 2.84, -0.34, 0.60, 0.46, 0.25, LEAF_DARK)
+
+  // Glowing peach (y = 1.48..2.21)
+  glowPeach(k, lamp, 0, 1.48, -0.26, 0.42)
+  bloom(k, -0.24, 2.76, -0.205, 0.54)
+  bloom(k, 0.28, 2.88, -0.275, 0.5)
+}
+
+// 98. tlLemonLantern (1×1, solid): 柠檬提灯（细灯杆弯钩上挂一只竖立的发光柠檬提灯，柠檬切片底座上放一颗柠檬）
+function tlLemonLantern(k: Kit, lamp: Kit) {
+  const { skin, dark } = FRUITS.lemon
+  const px = -0.46, pz = -0.26
+  k.cyl(0, 0, 0, 0.86, 0.16, dark, 0.84)
+  lemonSliceOn(k, 'top', 0, 0.16, 0, 1.56)
+  lemonBall(k, 0.30, 0.29, 0.42, 0.17)
+
+  // Slim green pole with a hook (top y = 2.83)
+  k.cyl(px, 0.26, pz, 0.15, 0.14, LEAF_DARK, 0.10)
+  polyline(k, [[px, 0.30, pz], [px, 2.34, pz], [-0.36, 2.64, -0.18], [-0.06, 2.78, -0.02], [0.18, 2.68, 0.08], [0.24, 2.46, 0.10]], 0.10, LEAF_DARK)
+  blade(k, px, 1.16, pz + 0.02, 1.15, 0.54, 0.28, LEAF, 0.28)
+  blade(k, px, 1.72, pz + 0.02, 1.90, 0.52, 0.28, LEAF, 0.28)
+
+  // Upright lemon (glow y = 1.28..2.10): pointed tip below, four seams, cap and handle
+  const x = 0.24, z = 0.10
+  lamp.cyl(x, 1.28, z, 0.17, 0.18, lemonGlow, 0.35)
+  lamp.cyl(x, 1.44, z, 0.38, 0.50, lemonGlow)
+  lamp.cyl(x, 1.92, z, 0.36, 0.18, lemonGlow, 0.17)
+  k.cyl(x, 1.13, z, 0.06, 0.17, skin, 0.14)
+  for (let i = 0; i < 6; i++) meridian(k, x, z, (i * PI) / 3 + 0.12, [[0.16, 1.28], [0.36, 1.45], [0.375, 1.94], [0.18, 2.10]], 0.05, dark, 0.09)
+  k.cyl(x, 2.06, z, 0.23, 0.11, LEAF_DARK, 0.13)
+  polyline(k, [[x - 0.13, 2.12, z], [x - 0.13, 2.34, z], [x, 2.43, z], [x + 0.13, 2.34, z], [x + 0.13, 2.12, z]], 0.05, STEM)
+  blade(k, x + 0.10, 2.17, z, 0.45, 0.46, 0.25, LEAF, 0.30)
+}
+
+// 99. tlMelonCeiling (1×1, ceiling): 西瓜顶灯（半个西瓜切面朝下扣在顶上，条纹瓜皮在上，露出一圈带瓜子的发光红瓤）
+function tlMelonCeiling(k: Kit, lamp: Kit) {
+  const { skin, dark, pale } = FRUITS.melon
+  // Glowing flesh (y = 3.40..3.72) with seeds
+  lamp.cyl(0, 3.40, 0, 0.56, 0.12, melonGlowDeep, 0.70)
+  lamp.cyl(0, 3.50, 0, 0.71, 0.22, melonGlow)
+  for (let i = 0; i < 9; i++) sideSeed(k, 0, i % 2 ? 3.56 : 3.62, 0, 0.70, (i * 2 * PI) / 9 + 0.1)
+
+  // White, striped rind and the mount flush at y = 4.20
+  k.cyl(0, 3.69, 0, 0.78, 0.09, pale)
+  k.cyl(0, 3.76, 0, 0.85, 0.16, skin)
+  k.cyl(0, 3.90, 0, 0.83, 0.18, skin, 0.46)
+  for (let i = 0; i < 9; i++) meridian(k, 0, 0, ((i + 0.5) * 2 * PI) / 9, [[0.85, 3.78], [0.84, 3.92], [0.44, 4.09]], 0.16, dark)
+  k.cyl(0, 4.06, 0, 0.30, 0.14, dark, 0.28)
+  blade(k, 0.24, 4.13, 0.10, 0.32, 0.56, 0.32, LEAF, 0.36)
+  blade(k, -0.20, 4.13, 0.16, 2.30, 0.50, 0.28, LEAF, 0.36)
+}
+
+// 100. slPeachReading (1×1, solid): 桃子阅读灯（桃枝弯成灯臂，挂半颗切面朝前的发光桃子，果核居中，底座书本上放一颗桃子）
+function slPeachReading(k: Kit, lamp: Kit) {
+  const { skin, dark, accent, pale } = FRUITS.peach
+  const x = 0.16, cy = 2.50
+  k.cyl(0, 0, 0, 0.86, 0.14, accent, 0.84)
+  k.cyl(0, 0.11, 0, 0.76, 0.07, pale)
+
+  // Book and a whole peach on the base
+  k.box(0.18, 0.17, 0.18, 0.88, 0.06, 0.62, emerald, 0, 0, 0.15)
+  k.box(0.19, 0.21, 0.18, 0.80, 0.14, 0.55, white, 0, 0, 0.15)
+  k.box(0.18, 0.33, 0.18, 0.88, 0.06, 0.62, emerald, 0, 0, 0.15)
+  peachBall(k, 0.18, 0.39, 0.18, 0.28)
+
+  // Branch bent into the arm (top y = 3.36)
+  polyline(
+    k,
+    [
+      [-0.46, 0.14, -0.34],
+      [-0.58, 0.90, -0.40],
+      [-0.46, 1.70, -0.42],
+      [-0.58, 2.50, -0.40],
+      [-0.38, 3.06, -0.26],
+      [0, 3.28, -0.08],
+      [x, 3.02, -0.02],
+    ],
+    0.14,
+    STEM,
+  )
+  blade(k, -0.52, 1.28, -0.36, 0.95, 0.60, 0.30, LEAF, 0.28)
+  blade(k, -0.54, 2.06, -0.36, 1.40, 0.56, 0.30, LEAF_DARK, 0.28)
+
+  // Half a peach: skin behind, glowing cut face (y = 1.80..3.00) to the front, pointed below
+  cylZ(k, x, cy, -0.24, 0.28, 0.24, skin, 0.55)
+  cylZ(k, x, cy, -0.02, 0.58, 0.24, skin)
+  k.box(x, cy - 0.65, -0.01, 0.56, 0.56, 0.18, skin, PI / 4)
+  cylZ(lamp, x, cy, 0.08, 0.50, 0.16, peachGlow)
+  lamp.box(x, cy - 0.60, 0.06, 0.47, 0.47, 0.15, peachGlow, PI / 4)
+  // Red fibres around the stone
+  cylZ(k, x, cy, 0.15, 0.25, 0.07, dark)
+  for (let i = 0; i < 8; i++) {
+    const a = (i * PI) / 4 + 0.2
+    k.box(x + cos(a) * 0.29, cy + sin(a) * 0.29 - 0.025, 0.15, 0.16, 0.05, 0.07, dark, a)
+  }
+  cylZ(k, x, cy, 0.17, 0.19, 0.10, PIT)
+  cylZ(k, x, cy, 0.21, 0.13, 0.10, PIT)
+  for (const [dx, len] of [[-0.05, 0.16], [0.05, 0.13]]) k.box(x + dx, cy - len / 2, 0.265, 0.035, len, 0.04, STEM, 0.12)
+
+  leafUp(k, x + 0.02, 3.08, 0.08, 0.45, 0.66, 0.32)
+  leafUp(k, x - 0.02, 3.08, 0.02, 2.72, 0.50, 0.26, LEAF_DARK)
+}
+
+// 101. slLemonCeiling (2×2, ceiling): 柠檬顶灯（一片铺满灯面的发光大柠檬切片，八瓣果肉由白筋分开，八对绿叶围边）
+function slLemonCeiling(k: Kit, lamp: Kit) {
+  const { pale } = FRUITS.lemon
+  const R = 1.48, low = 3.38, h = 0.38
+  ceilingSlice(k, lamp, 0, 0, R, low, h, 4, PI / 8)
+  // The membranes run down the glowing side, which narrows from 0.95 R to 0.86 R
+  for (let i = 0; i < 8; i++) meridian(k, 0, 0, (i * PI) / 4 + PI / 8, [[R * 0.86, low + 0.03], [R * 0.94, low + h - 0.03]], 0.10, pale, 0.12)
+  // Mount flush at y = 4.20
+  k.cyl(0, 3.90, 0, 0.32, 0.30, LEAF_DARK, 0.30)
+
+  // Pairs of leaves between the axes; the gaps leave the glowing side in view
+  for (let i = 0; i < 8; i++) {
+    const a = (i * PI) / 4 + PI / 8
+    const b = a + 0.16
+    blade(k, cos(a) * 1.38, 3.86, sin(a) * 1.38, a, 0.72, 0.36, LEAF, 0.04)
+    blade(k, cos(b) * 1.38, 3.79, sin(b) * 1.38, b + 0.16, 0.48, 0.24, LEAF_DARK, 0.04, -1)
+  }
+}
+
+// 102. slMelonWall (2×1, wall): 西瓜画灯（木框西瓜静物画，上方长条西瓜灯罩，两端为切面，下缘发光灯条带瓜子）
+function slMelonWall(k: Kit, lamp: Kit) {
+  const { skin, dark, flesh, pale } = FRUITS.melon
+  // Still life flush at z = -0.86 (y = 0.92..2.12): a cut melon and a wedge on a table
+  k.box(0, 0.92, -0.80, 2.10, 1.20, 0.12, walnut)
+  k.box(0, 0.99, -0.75, 1.92, 1.06, 0.10, gold)
+  k.box(0, 1.06, -0.72, 1.71, 0.92, 0.12, 0x9fdcf2)
+  k.box(0, 1.03, -0.70, 1.76, 0.24, 0.14, oakLight)
+  melonRoundOn(k, 'front', -0.38, 1.55, -0.63, 0.72)
+  melonWedgeOn(k, 'front', 0.44, 1.47, -0.63, 0.60)
+  leafOn(k, 'front', 0.02, 1.86, -0.65, 0.34, 0.17, 0.35)
+  leafOn(k, 'front', 0.70, 1.86, -0.65, 0.26, 0.13, -0.4, LEAF_DARK)
+
+  // Melon as the lampshade (middle at y = 2.58) on two wall arms; both ends show the cut
+  const cy = 2.58, z = -0.42
+  for (const sx of [-1.0, 1.0]) {
+    k.box(sx, 2.42, -0.80, 0.28, 0.34, 0.12, LEAF_DARK)
+    cylZ(k, sx, cy, -0.68, 0.09, 0.24, LEAF_DARK)
+  }
+  cylX(k, 0, cy, z, 0.21, 2.80, skin)
+  for (let i = 0; i < 7; i++) cylX(k, (i - 3) * 0.40, cy, z, 0.235, 0.17, dark)
+  cylX(k, 0, cy, z, 0.175, 2.86, pale)
+  cylX(k, 0, cy, z, 0.135, 2.92, flesh)
+
+  // Glowing strip (y = 2.18..2.44) with seeds on its front
+  lamp.box(0, 2.18, z, 2.66, 0.26, 0.26, 0xffd9c0)
+  for (let i = 0; i < 6; i++) k.box((i - 2.5) * 0.42, 2.215, -0.29, 0.07, 0.12, 0.06, SEED, i % 2 ? 0.25 : -0.25)
+
+  // Stalk, leaves and a tendril on top
+  k.box(0, 2.76, z, 0.13, 0.20, 0.12, STEM)
+  leafUp(k, 0.02, 2.88, z + 0.04, 0.32, 0.62, 0.32)
+  leafUp(k, -0.02, 2.88, z - 0.04, 2.85, 0.54, 0.28, LEAF_DARK)
+  polyline(k, [[-0.02, 2.90, z - 0.09], [-0.10, 3.10, z - 0.09], [0.04, 3.18, z - 0.09], [0.10, 3.08, z - 0.09]], 0.05, LEAF)
+}
+
+// 103. hlPeachCeiling (2×2, ceiling): 桃花光环灯（五片发光桃花瓣围成大桃花，花蕊环绕中央一颗发光桃子）
+function hlPeachCeiling(k: Kit, lamp: Kit) {
+  const { dark } = FRUITS.peach
+  // Petals (glow y = 3.36..3.85) with a pink rim; neighbours differ by 0.045 in height
+  for (let i = 0; i < 5; i++) {
+    const a = PI / 2 + (i * PI * 2) / 5
+    const c = cos(a), s = sin(a)
+    const top = 3.74 + [0, 0.045, 0, 0.045, 0.09][i]
+    lamp.cyl(c * 1.10, 3.36, s * 1.10, 0.60, top - 3.64, 0xffc8d8, 0.69)
+    lamp.cyl(c * 1.10, top - 0.30, s * 1.10, 0.69, 0.26, 0xffc8d8)
+    k.cyl(c * 1.10, top - 0.10, s * 1.10, 0.75, 0.10, BLOSSOM)
+    lamp.cyl(c * 1.10, top - 0.04, s * 1.10, 0.62, 0.0625, 0xffd6e2)
+    // Veins
+    for (const turn of [-0.32, 0, 0.32]) {
+      const r = turn ? 1.12 : 1.18, b = a + turn * 0.75
+      k.box(cos(b) * r, top - 0.02, sin(b) * r, turn ? 0.50 : 0.80, 0.07, 0.06, 0xff7fa3, 0, 0, -a - turn)
+    }
+  }
+
+  // Glowing peach in the middle (y = 3.40..4.14) hanging from the mount at y = 4.20
+  glowPeach(k, lamp, 0, 3.40, 0, 0.42, 0.2, false)
+  k.cyl(0, 4.08, 0, 0.13, 0.12, STEM)
+  for (const [a, len, c] of [[0.35, 0.62, LEAF], [PI - 0.5, 0.58, LEAF], [-1.4, 0.50, LEAF_DARK]]) {
+    blade(k, cos(a) * 0.06, 4.15, sin(a) * 0.06, a, len, 0.28, c, 0.14, -1)
+  }
+
+  // Stamens around it
+  for (let i = 0; i < 10; i++) {
+    const a = (i * PI) / 5 + PI / 10
+    const r = i % 2 ? 0.74 : 0.64
+    seg(k, cos(a) * 0.38, 3.86, sin(a) * 0.38, cos(a) * r, 3.94, sin(a) * r, 0.05, BLOSSOM_HEART)
+    k.cyl(cos(a) * r, 3.91, sin(a) * r, 0.07, 0.08, dark)
+  }
+}
+
+// 104. hlLemonNeon (2×1, wall): 柠檬霓虹灯（带圆形切片轮廓的深色背板，明黄切片灯管与两片绿叶灯管）
+function hlLemonNeon(k: Kit, lamp: Kit) {
+  const cx = -0.64, cy = 2.02
+  const neonLemon = 0xffe04a, paleLemon = 0xfff8b8, neonLeaf = 0x5cf06a
+  // Dark acrylic backing flush at z = -0.86, a round part behind the slice
+  k.box(0, 1.14, -0.79, 3.50, 1.16, 0.14, ebony)
+  k.box(0, 1.24, -0.71, 3.30, 0.96, 0.06, charcoal)
+  cylZ(k, cx, cy, -0.79, 0.98, 0.09, ebony)
+  cylZ(k, cx, cy, -0.73, 0.87, 0.15, charcoal)
+  cylZ(k, cx, cy, -0.65, 0.69, 0.06, FRUITS.lemon.dark)
+  for (const sx of [-1.63, 1.63]) {
+    for (const sy of [1.27, 2.17]) cylZ(k, sx, sy, -0.67, 0.08, 0.12, chrome)
+  }
+
+  // Slice: rind, pith and eight membranes (y = 1.22..2.82)
+  const circle = (r: number, n: number) =>
+    Array.from({ length: n + 1 }, (_, i): [number, number, number] => {
+      const a = (i * 2 * PI) / n
+      return [cx + cos(a) * r, cy + sin(a) * r, -0.57]
+    })
+  polyline(lamp, circle(0.75, 16), 0.12, neonLemon)
+  polyline(lamp, circle(0.58, 10), 0.06, paleLemon)
+  for (let i = 0; i < 8; i++) {
+    const a = (i * PI) / 4 + PI / 8
+    lamp.box(cx + cos(a) * 0.33, cy + sin(a) * 0.33 - 0.04, -0.60, 0.40, 0.08, 0.17, paleLemon, a)
+  }
+  cylZ(lamp, cx, cy, -0.60, 0.09, 0.21, paleLemon)
+
+  // Two leaves on a twig: outline and midrib over solid green blades
+  const bx = 0.36
+  for (const [by, turn, len, half] of [[1.72, 0.38, 1.26, 0.21], [1.46, -0.10, 1.16, 0.17]]) {
+    const at = (u: number, v: number): [number, number, number] => [
+      bx + cos(turn) * u * len - sin(turn) * v * half,
+      by + sin(turn) * u * len + cos(turn) * v * half,
+      turn > 0 ? -0.55 : -0.60,
+    ]
+    polyline(lamp, [at(0.04, 0), at(0.32, 1), at(0.66, 0.86), at(1, 0), at(0.66, -0.86), at(0.32, -1), at(0.04, 0)], 0.09, neonLeaf)
+    const [mx, my, mz] = at(0.46, 0)
+    lamp.box(mx, my - 0.03, mz, len * 0.62, 0.06, 0.09, neonLeaf, turn)
+    const [sx, sy] = at(0.50, 0)
+    k.box(sx, sy - half * 0.8, turn > 0 ? -0.66 : -0.685, len * 0.56, half * 1.6, 0.08, LEAF_DARK, turn)
+  }
+  polyline(lamp, [[0.15, 1.90, -0.60], [0.23, 1.64, -0.60], [0.40, 1.46, -0.60]], 0.14, amberJar)
+  seg(lamp, 0.23, 1.68, -0.60, 0.42, 1.74, -0.60, 0.14, amberJar)
+
+  // Dark clips under the tubes
+  for (const [px, py] of [[cx, cy + 0.75], [cx - 0.75, cy], [cx, cy - 0.75], [cx + 0.75, cy]]) {
+    k.box(px, py - 0.09, -0.65, 0.18, 0.18, 0.12, slate)
+  }
+}
+
+// 105. hlMelonLava (1×1, solid): 西瓜熔岩灯（切面朝上的半个西瓜作底座，瓶内红色熔岩与瓜子，瓶盖为带瓜蒂的瓜皮）
+function hlMelonLava(k: Kit, lamp: Kit) {
+  const { skin, dark, flesh, pale } = FRUITS.melon
+  // Half a melon, cut face up (top y = 0.74)
+  k.cyl(0, 0, 0, 0.50, 0.32, skin, 0.80)
+  melonDrum(k, 0, 0.30, 0, 0.82, 0.38, 12)
+  k.cyl(0, 0.60, 0, 0.75, 0.11, pale)
+  k.cyl(0, 0.62, 0, 0.67, 0.12, flesh)
+  for (let i = 0; i < 9; i++) {
+    const a = (i * 2 * PI) / 9 + 0.15
+    k.box(cos(a) * 0.54, 0.70, sin(a) * 0.54, 0.14, 0.07, 0.08, SEED, 0, 0, -a)
+  }
+
+  // Lava bottle (glow y = 0.84..1.82) in a white collar
+  k.cyl(0, 0.72, 0, 0.40, 0.15, pale, 0.34)
+  lamp.cyl(0, 0.84, 0, 0.30, 0.28, melonGlowDeep, 0.38)
+  lamp.cyl(0, 1.10, 0, 0.38, 0.72, melonGlow, 0.27)
+  for (const [bx, by, bz, r] of [[-0.14, 1.12, 0.26, 0.14], [0.22, 1.28, 0.20, 0.12], [0.02, 1.48, 0.26, 0.11], [-0.16, 1.64, 0.18, 0.09], [0.24, 1.00, -0.10, 0.13]]) {
+    brickOrb(lamp, bx, by, bz, r, 0xff9a90)
+  }
+  for (const [a, sy, r] of [[0.75, 1.52, 0.33], [-0.72, 1.40, 0.345], [0.12, 1.26, 0.365], [1.45, 1.36, 0.35], [0.40, 1.72, 0.29], [-0.30, 0.98, 0.345], [2.4, 1.50, 0.33], [-1.7, 1.24, 0.365]]) {
+    sideSeed(k, 0, sy, 0, r, a, 0.065)
+  }
+
+  // Cap of striped rind with a curly stalk (top y = 2.2)
+  k.cyl(0, 1.78, 0, 0.34, 0.15, skin)
+  k.cyl(0, 1.91, 0, 0.33, 0.13, skin, 0.17)
+  for (let i = 0; i < 6; i++) meridian(k, 0, 0, ((i + 0.5) * PI) / 3, [[0.34, 1.80], [0.335, 1.93], [0.17, 2.05]], 0.12, dark, 0.07)
+  polyline(k, [[0, 2.00, 0], [0.02, 2.16, 0], [0.14, 2.20, 0.04]], 0.08, STEM)
+  blade(k, 0.02, 2.10, 0.02, 2.70, 0.40, 0.22, LEAF, 0.20)
+}
+
 export const furnitureLighting: Readonly<Record<string, FurnitureBuilder>> = {
-  // Kitchen Lighting (7)
+  // Kitchen Lighting (15)
   klWarmBarSconce,
   klCopperGooseneck,
   klDiningFloorArc,
@@ -1686,8 +3805,16 @@ export const furnitureLighting: Readonly<Record<string, FurnitureBuilder>> = {
   klMarblePillarLamp,
   klFlushPanelCeiling,
   klTrackSpotCeiling,
+  klSheepCeiling,
+  klCatSconce,
+  klDogFloor,
+  klHamsterJar,
+  klRabbitCeiling,
+  klPeachCeiling,
+  klLemonSconce,
+  klMelonFloor,
 
-  // Bedroom Lighting (7)
+  // Bedroom Lighting (15)
   blPleatedFloor,
   blMoonNightLamp,
   blBrassWallSconce,
@@ -1695,8 +3822,16 @@ export const furnitureLighting: Readonly<Record<string, FurnitureBuilder>> = {
   blCrystalBedside,
   blCloudFlushCeiling,
   blStarryRingCeiling,
+  blRabbitMoon,
+  blCatFloor,
+  blDogBedside,
+  blHamsterNut,
+  blSheepCeiling,
+  blPeachNight,
+  blLemonFloor,
+  blMelonCeiling,
 
-  // Living Room Lighting (7)
+  // Living Room Lighting (15)
   llArchMarbleFloor,
   llTripodLinenFloor,
   llTiffanyStandLamp,
@@ -1704,8 +3839,16 @@ export const furnitureLighting: Readonly<Record<string, FurnitureBuilder>> = {
   llTorchereGold,
   llCrystalFlushCeiling,
   llMolecularCeiling,
+  llCatFloor,
+  llDogArc,
+  llHamsterSun,
+  llSheepCeiling,
+  llRabbitWall,
+  llPeachBranch,
+  llLemonCeiling,
+  llMelonWall,
 
-  // Bathroom Lighting (7)
+  // Bathroom Lighting (15)
   btlMirrorBarLight,
   btlGlobeWallSconce,
   btlTwinBrassSconce,
@@ -1713,8 +3856,16 @@ export const furnitureLighting: Readonly<Record<string, FurnitureBuilder>> = {
   btlWaterproofTower,
   btlHeaterPanelCeiling,
   btlMistRoundCeiling,
+  btlRabbitSconce,
+  btlCatSconce,
+  btlDogMirror,
+  btlHamsterDuo,
+  btlSheepBubble,
+  btlPeachCeiling,
+  btlLemonMirror,
+  btlMelonSconce,
 
-  // Toilet Lighting (7)
+  // Toilet Lighting (15)
   tlSensorNightLight,
   tlCylWallLamp,
   tlWoodBracketLamp,
@@ -1722,8 +3873,16 @@ export const furnitureLighting: Readonly<Record<string, FurnitureBuilder>> = {
   tlFrostedTubeWall,
   tlMiniDomeCeiling,
   tlWoodSquareCeiling,
+  tlRabbitNight,
+  tlCatNight,
+  tlDogLantern,
+  tlHamsterTube,
+  tlSheepCeiling,
+  tlPeachNight,
+  tlLemonLantern,
+  tlMelonCeiling,
 
-  // Study Lighting (7)
+  // Study Lighting (15)
   slBankerFloorLamp,
   slArchitectSwing,
   slReadingColumn,
@@ -1731,8 +3890,16 @@ export const furnitureLighting: Readonly<Record<string, FurnitureBuilder>> = {
   slSmartRingFloor,
   slFullSpecCeiling,
   slOakFrameCeiling,
+  slSheepFloor,
+  slCatWall,
+  slDogReading,
+  slHamsterDesk,
+  slRabbitCeiling,
+  slPeachReading,
+  slLemonCeiling,
+  slMelonWall,
 
-  // Hobby Room Lighting (7)
+  // Hobby Room Lighting (15)
   hlStudioSoftbox,
   hlNeonWallBar,
   hlRgbCornerPole,
@@ -1740,4 +3907,12 @@ export const furnitureLighting: Readonly<Record<string, FurnitureBuilder>> = {
   hlLavaAmbientLamp,
   hlHaloRgbCeiling,
   hlGeoGridCeiling,
+  hlRabbitNeon,
+  hlCatNeon,
+  hlDogSpot,
+  hlHamsterLava,
+  hlSheepCeiling,
+  hlPeachCeiling,
+  hlLemonNeon,
+  hlMelonLava,
 }

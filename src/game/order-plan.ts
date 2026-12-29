@@ -2,11 +2,11 @@ import catalog from '../content/game-data.json' with { type: 'json' };
 import { facilityYieldBasis } from './advancement.ts';
 import { rebalanceAfterOrderPlan, runAutoChanges } from './auto-plan.ts';
 import { recordAchievementStat } from './daily-task-pool.ts';
+import { facilityKinds, productionDurationMs, slotKind, stationMultiplier, topologicalChain } from './order-capacity.ts';
 import { activeMerchantHoldQuantity, orderItemTags } from './orders.ts';
-import {
-  actualHourlyProduction, assignProductionBatch, clearProductionBatch, orderCompletion, productionDurationMs, quantity,
-  stationMultiplier,
-} from './world.ts';
+import { actualHourlyProduction, assignProductionBatch, clearProductionBatch, orderCompletion, quantity } from './world.ts';
+
+export { slotKind, topologicalChain };
 
 // Order line planning (docs/tasks/2026-11-28-order-line-plan.md).
 //
@@ -190,16 +190,10 @@ import {
 // Changes run take-downs first, then arrangements; then the arranged slots are bound to {this order}
 // and every other bound slot whose recipe is in this order's chain gains this order's binding.
 
-const facilityKinds = new Set(['C', 'L', 'F', 'M']);
 const slotKinds = new Set([...facilityKinds, 'I', 'P']);
 const rateScale = 3_600_000n * 10n ** 12n;
 const ceilDiv = (value, divisor) => (value + divisor - 1n) / divisor;
 
-export const slotKind = (id) => {
-  const kind = catalog.items[id]?.kind;
-  if (!kind) return null;
-  return facilityKinds.has(kind) ? kind : kind[0];
-};
 export const slotGroup = (world, kind) => facilityKinds.has(kind) ? world.facilities[kind] ?? [] : world.stations[kind] ?? [];
 
 function batchOutput(world, kind, id, level) {
@@ -223,23 +217,6 @@ function computeLine(world, kind, id, level) {
   const output = batchOutput(world, kind, id, level);
   const duration = BigInt(productionDurationMs(world, id) ?? 0);
   return { output, rate: duration > 0n ? output * rateScale / duration : 0n };
-}
-
-// Items reachable from the product through recipe inputs, consumers before their inputs.
-export function topologicalChain(root) {
-  const order = [];
-  const done = new Set();
-  const visiting = new Set();
-  const visit = (id) => {
-    if (done.has(id) || visiting.has(id) || !catalog.items[id]) return;
-    visiting.add(id);
-    for (const input of Object.keys(catalog.items[id].inputs ?? {})) visit(input);
-    visiting.delete(id);
-    done.add(id);
-    order.push(id);
-  };
-  visit(root);
-  return order.reverse();
 }
 
 // Full demand of every chain item (see the header), stock not counted; items product first.

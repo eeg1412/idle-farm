@@ -308,13 +308,21 @@ type BedSleepSpec = {
   readonly surfaceY: number
 }
 
-// 5 款床实测精确睡位表（局部 -Z 床头、+Z 床尾）
+// 各款床的睡位表（局部 -Z 床头、+Z 床尾）
 const BED_SLEEP_SPECS: Readonly<Record<string, BedSleepSpec>> = Object.freeze({
   bbOakSingle: { slots: [0], anchorZ: 1.18, surfaceY: 1.16 },
   bbCozyDouble: { slots: [-0.74, 0.74], anchorZ: 1.16, surfaceY: 1.18 },
   bbFrenchIron: { slots: [-0.80, 0.80], anchorZ: 1.18, surfaceY: 1.16 },
   bbCanopyGrand: { slots: [-0.80, 0.80], anchorZ: 0.42, surfaceY: 1.22 },
   bbTatamiLow: { slots: [-0.68, 0.68], anchorZ: 1.14, surfaceY: 0.80 },
+  bbCatDouble: { slots: [-0.80, 0.80], anchorZ: 1.28, surfaceY: 1.18 },
+  bbSheepSingle: { slots: [0], anchorZ: 1.28, surfaceY: 1.18 },
+  bbDogSingle: { slots: [0], anchorZ: 1.28, surfaceY: 1.18 },
+  bbHamsterNest: { slots: [-0.68, 0.68], anchorZ: 1.28, surfaceY: 0.80 },
+  bbRabbitDouble: { slots: [-0.80, 0.80], anchorZ: 1.28, surfaceY: 1.18 },
+  bbPeachDouble: { slots: [-0.80, 0.80], anchorZ: 1.28, surfaceY: 1.18 },
+  bbLemonSingle: { slots: [0], anchorZ: 1.28, surfaceY: 1.18 },
+  bbMelonNest: { slots: [-0.68, 0.68], anchorZ: 1.28, surfaceY: 0.80 },
 })
 
 const OWNER_SCALE = 0.90

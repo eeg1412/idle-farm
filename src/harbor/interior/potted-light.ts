@@ -25,6 +25,11 @@ const fittings = new Map([
     underLeaf(0.42, 1.62, 0.24, 0.5, 0.92),
     underLeaf(0.04, 1.68, -0.40, 0.5, 0.92),
   ]],
+  ['ldPeachTree', [
+    underLeaf(-0.42, 1.54, 0.24, 0.5, 0.92),
+    underLeaf(0.42, 1.62, 0.24, 0.5, 0.92),
+    underLeaf(0.04, 1.68, -0.40, 0.5, 0.92),
+  ]],
   ['ldMonsteraPot', [
     underLeaf(-0.42, 1.47, 0.30, 0.32, 0.79),
     underLeaf(0.44, 1.53, 0.26, 0.32, 0.79),
@@ -36,6 +41,11 @@ const fittings = new Map([
     succulent(0.52, 0.48, -0.30), succulent(-0.44, 0.48, 0.28),
     succulent(-0.48, 1.18, 0.02), succulent(0, 1.18, -0.06), succulent(0.48, 1.18, 0.04),
     succulent(-0.46, 1.80, 0), succulent(0, 1.80, 0), succulent(0.46, 1.80, 0),
+  ]],
+  // hcRabbitGarden in furniture-part3, its succulents without the carrots.
+  ['hcRabbitGarden', [
+    succulent(-0.50, 0.48, -0.34), succulent(0.02, 0.48, -0.36), succulent(-0.46, 1.18, -0.24),
+    succulent(-0.46, 1.80, -0.40), succulent(0.02, 1.80, -0.40), succulent(0.48, 1.80, -0.40),
   ]],
 ])
 
@@ -55,7 +65,7 @@ export function pottedLight(base: T.MeshStandardMaterial) {
     material.onBeforeCompile = (shader, renderer) => {
       base.onBeforeCompile(shader, renderer)
       shader.uniforms.uPotNight = night
-      shader.uniforms.uPotPower = { value: id === 'hcSucculentStand' ? 2.25 : 2.45 }
+      shader.uniforms.uPotPower = { value: id === 'hcSucculentStand' || id === 'hcRabbitGarden' ? 2.25 : 2.45 }
       shader.uniforms.uPotSource = { value: lamps.map(l => l.source) }
       shader.uniforms.uPotAxis = { value: lamps.map(l => l.axis) }
       const varyings = 'varying vec3 vPotPosition, vPotNormal;\n'

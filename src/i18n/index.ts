@@ -1,12 +1,15 @@
 // 多语言核心：语言判定、语言包按需加载、词条取值与切换通知。
 // 只依赖动态 import 与可选的 localStorage／navigator，Node 环境下同样可用。
 
+// 构建时写入：与 zh-CN 逐键比对后缺少词条的语言代码（vite.config.js）。开发服务器与 Node 环境下未定义。
+declare const __INCOMPLETE_LOCALES__: readonly string[];
+
 export const fallbackLocale = 'zh-CN';
 // 已支持语言。nativeName 为该语言的自称名（不进语言包）。
 // matches 为该语言包覆盖的 BCP 47 标签：浏览器语言候选与某个 match 相等，或以「match + '-'」开头时命中
 // （比较前 trim、'_' 换为 '-'、不区分大小写）；同一候选命中多个 match 时取最长者（最具体者）。
 // 浏览器语言候选按顺序逐个尝试，先命中先用；全部无命中时使用 fallbackLocale。
-// 新增语言时只需在此加一项，并在 loaders 加一项同 code 的动态入口。
+// 新增语言时在此加一项，并在 loaders 与 groupLoaders 的每个分组各加一项同 code 的动态入口。
 export const locales = [
   { code: 'zh-CN', nativeName: '简体中文', matches: ['zh-CN', 'zh-SG', 'zh-Hans', 'zh'] },
   { code: 'zh-TW', nativeName: '繁體中文', matches: ['zh-Hant', 'zh-TW', 'zh-HK', 'zh-MO'] },
@@ -23,7 +26,7 @@ export const locales = [
 ];
 
 const storageKey = 'idle-farm:locale';
-// 每种语言一个动态入口，构建后各自成块，主包不含语言文本。
+// 每种语言一个动态入口，构建后各自成块，主包不含语言文本。新增语言时同时登记 groupLoaders。
 const loaders = {
   'zh-CN': () => import('../locales/zh-CN/index.ts'),
   'zh-TW': () => import('../locales/zh-TW/index.ts'),
@@ -39,7 +42,27 @@ const loaders = {
   'ko-KR': () => import('../locales/ko-KR/index.ts'),
 };
 
+// 只有按需页面使用的词条分组，由 loadTextGroup 加载后并入该语言包。词条键与分类文件不变。
+const groupLoaders = {
+  games: {
+    'zh-CN': () => import('../locales/zh-CN/games.ts'),
+    'zh-TW': () => import('../locales/zh-TW/games.ts'),
+    'en-US': () => import('../locales/en-US/games.ts'),
+    'ja-JP': () => import('../locales/ja-JP/games.ts'),
+    'vi-VN': () => import('../locales/vi-VN/games.ts'),
+    'pt-BR': () => import('../locales/pt-BR/games.ts'),
+    'hi-IN': () => import('../locales/hi-IN/games.ts'),
+    'es-ES': () => import('../locales/es-ES/games.ts'),
+    'tr-TR': () => import('../locales/tr-TR/games.ts'),
+    'de-DE': () => import('../locales/de-DE/games.ts'),
+    'fr-FR': () => import('../locales/fr-FR/games.ts'),
+    'ko-KR': () => import('../locales/ko-KR/games.ts'),
+  },
+};
+
 const packs = new Map();
+// 已用过的分组：切换语言时随新语言一起加载。
+const usedGroups = new Set<string>();
 const listeners = new Set<any>();
 const warned = new Set();
 let current = fallbackLocale;
@@ -101,14 +124,42 @@ function writeStored(code) {
 
 async function loadPack(code) {
   if (packs.has(code)) return packs.get(code);
-  const module = await loaders[code]();
-  const pack = module.default;
-  packs.set(code, pack);
-  return pack;
+  const { default: { meta, messages } } = await loaders[code]();
+  // 并发请求只保留第一份，分组词条都并入同一个对象。
+  if (!packs.has(code)) packs.set(code, { meta, messages: { ...messages }, groups: new Set() });
+  return packs.get(code);
 }
 
-async function loadWithFallback(code) {
-  await Promise.all([loadPack(code), code === fallbackLocale ? undefined : loadPack(fallbackLocale)]);
+async function loadGroup(code, name) {
+  const pack = await loadPack(code);
+  if (pack.groups.has(name)) return;
+  const module = await groupLoaders[name][code]();
+  Object.assign(pack.messages, module.default);
+  pack.groups.add(name);
+}
+
+// 词条齐全的语言不加载回退包。未经构建比对时无法判断，一律加载。
+function neededPacks(code) {
+  const complete = code === fallbackLocale ||
+    (typeof __INCOMPLETE_LOCALES__ !== 'undefined' && !__INCOMPLETE_LOCALES__.includes(code));
+  return complete ? [code] : [code, fallbackLocale];
+}
+
+async function loadLanguage(code) {
+  await Promise.all(neededPacks(code).map(async (pack) => {
+    await loadPack(pack);
+    for (const name of usedGroups) await loadGroup(pack, name);
+  }));
+}
+
+// 为当前语言加载分组词条，页面打开前等待完成。重复调用立即完成；失败时拒绝，已加载的词条不变，可再次调用。
+export async function loadTextGroup(name: 'games'): Promise<void> {
+  let code;
+  do {
+    code = current;
+    await Promise.all(neededPacks(code).map((pack) => loadGroup(pack, name)));
+  } while (code !== current);
+  usedGroups.add(name);
 }
 
 function browserLanguages(env) {
@@ -127,7 +178,7 @@ export async function initI18n(env: any = {}) {
   catch { storage = undefined; }
   const code = readStored() ?? resolveLocale(browserLanguages(env));
   try {
-    await loadWithFallback(code);
+    await loadLanguage(code);
     current = code;
   } catch (error) {
     if (code === fallbackLocale) throw error;
@@ -144,7 +195,7 @@ export async function setLocale(code) {
     writeStored(code);
     return current;
   }
-  const request = pending = loadWithFallback(code);
+  const request = pending = loadLanguage(code);
   try {
     await request;
   } catch (error) {

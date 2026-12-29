@@ -141,6 +141,9 @@ const standing = (minSec: number, maxSec: number, ...slots: UseSlot[]): UseSpec 
 
 const TREADMILL_GAIT = 2.6
 const boardSeat = onSeat(1.04)
+// Axle height of the running wheel, and the radius of its planks on the inside.
+const WHEEL_Y = 1.98
+const WHEEL_R = 1.74
 
 // Legs are too short to bend over a sofa's front edge. They lie stretched out with the back against the
 // cushions, so every hip sits 0.30-0.35 ahead of whatever is behind it.
@@ -148,7 +151,60 @@ const sofa = (...slots: UseSlot[]): UseSpec => seated(12, 20, ...slots)
 const SOFA_FRONT_2 = [at(-1, CELL), at(1, CELL), at(-3, 0), at(3, 0)]
 const SOFA_FRONT_3 = [at(0, CELL), at(-2, CELL), at(2, CELL), at(-4, 0), at(4, 0)]
 
-const SPECS: Readonly<Record<string, UseSpec>> = Object.freeze({
+// Furniture used exactly like another piece, with the same seats, controls and moving parts in the same places.
+const SAME_USE: Readonly<Record<string, string>> = Object.freeze({
+  hmCatPiano: 'hmUprightPiano',
+  hmDogGuitar: 'hmGuitarAmp',
+  hmHamsterPottery: 'hmPotteryWheel',
+  hmSheepEasel: 'hmArtEasel',
+  hmRabbitGrand: 'hmGrandPiano',
+  hmPeachPiano: 'hmUprightPiano',
+  hmLemonEasel: 'hmArtEasel',
+  hmMelonPottery: 'hmPotteryWheel',
+  hgCatScreen: 'hgProjectorScreen',
+  hgDogArcade: 'hgRetroArcade',
+  hgHamsterBar: 'hgMiniBar',
+  hgSheepBoard: 'hgBoardGameTable',
+  hgRabbitArcade: 'hgRetroArcade',
+  hgPeachArcade: 'hgRetroArcade',
+  hgLemonBar: 'hgMiniBar',
+  hgMelonPool: 'hgPoolTable',
+  hcCatTreadmill: 'hcTreadmill',
+  hcDogDumbbell: 'hcDumbbellRack',
+  hcRabbitGarden: 'hcSucculentStand',
+  hcPeachBike: 'hcSpinBike',
+  hcLemonSewing: 'hcSewingBench',
+  hcMelonTreadmill: 'hcTreadmill',
+  lsCatSofa: 'lsCreamLoveseat',
+  lsDogSofa: 'lsCreamLoveseat',
+  lsSheepSofa: 'lsCaramelLeather',
+  lsHamsterChair: 'lsRabbitChair',
+  lsPeachChair: 'lsRabbitChair',
+  lsLemonSofa: 'lsCreamLoveseat',
+  lsMelonSofa: 'lsCaramelLeather',
+  ltCatTv: 'ltMinimalTv',
+  ltRabbitVinyl: 'ltVinylConsole',
+  ltLemonVinyl: 'ltVinylConsole',
+  ltMelonTv: 'ltMinimalTv',
+  // Dining tables only share the pairs that talk. Their seats come from DINING.
+  kdCatTable: 'kdOakFour',
+  kdDogTable: 'kdOakFour',
+  kdHamsterTable: 'kdRoundCafe',
+  kdSheepTable: 'kdOakFour',
+  kdRabbitTable: 'kdOakFour',
+  kdPeachTable: 'kdFrenchWhite',
+  kdLemonTable: 'kdRoundCafe',
+  kdMelonTable: 'kdLongFarm',
+})
+
+// Adds the pieces above to a table wherever it lists the piece they are used like.
+function withSameUse<V>(table: Readonly<Record<string, V>>): Readonly<Record<string, V>> {
+  const all: Record<string, V> = { ...table }
+  for (const [id, like] of Object.entries(SAME_USE)) if (Object.hasOwn(table, like)) all[id] = table[like]
+  return Object.freeze(all)
+}
+
+const SPECS: Readonly<Record<string, UseSpec>> = withSameUse<UseSpec>({
   hmUprightPiano: seated(10, 14, spot(0, 0.76, onSeat(1.0), PI, false, at(-1, CELL), at(1, CELL), at(3, 0), at(-3, 0))),
   hmGrandPiano: seated(11, 15, spot(-0.22, 1.58, onSeat(1.0), PI, false, at(0, 3), at(-2, 3), at(2, 3), at(-4, 1), at(4, 1))),
   hmArtEasel: standing(12, 16, spot(-0.18, 1.36, 0, PI, true, at(0, CELL))),
@@ -194,6 +250,15 @@ const SPECS: Readonly<Record<string, UseSpec>> = Object.freeze({
     spot(0, -1.95, 0, 0, true, at(0, -CELL)),
     spot(-1.95, 0, 0, HALF_PI, true, at(-CELL, 0)),
   ),
+  // Inside the wheel, on its lowest plank.
+  hcHamsterWheel: {
+    seated: false, entry: 'fade', gait: TREADMILL_GAIT, minSec: 10, maxSec: 15,
+    slots: [spot(
+      0, 0, WHEEL_Y - WHEEL_R, HALF_PI, false,
+      at(1, 3), at(-1, 3), at(3, 1), at(3, -1), at(-3, 1), at(-3, -1), at(1, -3), at(-1, -3),
+    )],
+  },
+  hcSheepLoom: seated(12, 16, spot(0, 0.84, onSeat(1.02), PI, false, at(-1, CELL), at(1, CELL), at(-3, 0), at(3, 0))),
   // Between the two pillows. A couple sits further apart, each in front of a pillow.
   lsCreamLoveseat: {
     ...sofa(
@@ -221,6 +286,7 @@ const SPECS: Readonly<Record<string, UseSpec>> = Object.freeze({
     spot(0.7, -0.05, onSeat(1.04), 0, false, at(1, CELL), at(-1, CELL), at(3, 0), at(-3, 0)),
   ),
   lsGreyArmchair: sofa(spot(0, 0.08, onSeat(1.02), 0, false, at(0, CELL), at(CELL, 0), at(-CELL, 0))),
+  lsRabbitChair: sofa(spot(0, 0.05, onSeat(1.02), 0, false, at(0, CELL), at(CELL, 0), at(-CELL, 0))),
 })
 
 export function furnitureUse(id: string): UseSpec | null {
@@ -232,7 +298,7 @@ const pair = (minSec: number, maxSec: number, ...slots: (readonly [number, numbe
 })
 
 // Pool and the board game run to a fixed length, since the two take turns.
-const PAIRS: Readonly<Record<string, PairSpec>> = Object.freeze({
+const PAIRS: Readonly<Record<string, PairSpec>> = withSameUse<PairSpec>({
   hgPoolTable: pair(18.6, 18.6, [0, 2]),
   hgBoardGameTable: pair(21, 21, [0, 1], [2, 3]),
   hgProjectorScreen: pair(14, 18, [1, 2]),
@@ -250,7 +316,7 @@ export function pairUse(id: string): PairSpec | null {
 const talk = (...slots: (readonly [number, number])[]): PairSpec => pair(12, 20, ...slots)
 // Sides of a square table: opposite each other first, then round a corner.
 const TALK_FOUR = talk([0, 1], [2, 3], [0, 2], [0, 3], [1, 2], [1, 3])
-const TALKS: Readonly<Record<string, PairSpec>> = Object.freeze({
+const TALKS: Readonly<Record<string, PairSpec>> = withSameUse<PairSpec>({
   lsCreamLoveseat: talk(...PAIRS.lsCreamLoveseat.slots),
   lsCaramelLeather: talk(...PAIRS.lsCaramelLeather.slots),
   lsSageSectional: talk(...PAIRS.lsSageSectional.slots),
@@ -284,7 +350,7 @@ export function diningUse(id: string): UseSpec | null {
 // Seat part and its slide per slot.
 type SeatSlide = { readonly name: string; readonly x: number; readonly z: number }
 const slide = (name: string, x: number, z: number): SeatSlide => ({ name, x, z })
-const SEATS: Readonly<Record<string, readonly SeatSlide[]>> = Object.freeze({
+const SEATS: Readonly<Record<string, readonly SeatSlide[]>> = withSameUse<readonly SeatSlide[]>({
   hmUprightPiano: [slide('bench', 0, 0.1)],
   hmGrandPiano: [slide('bench', 0, 0.05)],
   hmPotteryWheel: [slide('stool', 0, 0.24)],
@@ -293,11 +359,12 @@ const SEATS: Readonly<Record<string, readonly SeatSlide[]>> = Object.freeze({
   ],
   hgMiniBar: [slide('stool0', 0, 0.4), slide('stool1', 0, 0.4)],
   hcSewingBench: [slide('stool', 0, 0.2)],
+  hcSheepLoom: [slide('stool', 0, 0.24)],
 })
 
 // What the owner on a sofa watches or listens to, with the height and depth to look at.
 type Device = { readonly kind: 'watch' | 'listen'; readonly y: number; readonly z: number }
-const DEVICES: Readonly<Record<string, Device>> = Object.freeze({
+const DEVICES: Readonly<Record<string, Device>> = withSameUse<Device>({
   ltMinimalTv: { kind: 'watch', y: 2.01, z: -0.225 },
   ltFireplaceTv: { kind: 'watch', y: 2.38, z: -0.37 },
   ltVinylConsole: { kind: 'listen', y: 1.55, z: 0 },
@@ -514,6 +581,26 @@ const TREAD_LOOP = TREAD_PITCH * 6
 // Matches the run-down of the owner's gait at the end of a use.
 const GAIT_EASE_SEC = 0.9
 
+// --- Running wheel ---
+// Planks alternate in colour, so the wheel looks the same every other plank.
+const PLANK_PITCH = TAU / 16
+const WHEEL_STOP = PLANK_PITCH * 2
+// Ends of the sole, ahead of the leg.
+const HEEL_Z = -0.2975
+const TOE_Z = 0.4255
+
+// --- Loom ---
+// Where the shuttle comes to rest on either side, and its height under the palm.
+const SHUTTLE_X = 0.83
+const SHUTTLE_Z = 0.03
+const SHUTTLE_PALM = 1.87
+// Handle bar of the beater, from its hinge.
+const HINGE_Y = 0.31
+const HINGE_Z = -0.1
+const HANDLE_X = 0.42
+const HANDLE_UP = 1.68
+const HANDLE_AHEAD = 0.04
+
 // --- Spin bike ---
 const CRANK_X = -0.1
 const CRANK_Y = 1.02
@@ -538,14 +625,15 @@ const DUMBBELL_TWIST: Keys = [
 // Lean at rest, and how far the lower legs hang below the thighs.
 type SofaSeat = { readonly lean: number; readonly knee: number }
 const lounging = (lean: number, knee = 0): SofaSeat => ({ lean, knee })
-const SOFAS: Readonly<Record<string, readonly SofaSeat[]>> = {
+const SOFAS: Readonly<Record<string, readonly SofaSeat[]>> = withSameUse<readonly SofaSeat[]>({
   lsCreamLoveseat: [lounging(-0.12), lounging(-0.12), lounging(-0.12), lounging(-0.12)],
   lsCaramelLeather: [lounging(-0.1), lounging(-0.1), lounging(-0.1)],
   lsSageSectional: [lounging(-0.12), lounging(-0.12), lounging(-0.12)],
   lsVelvetChaise: [lounging(-0.22), lounging(-0.05)],
   // Heels on the footrest.
   lsGreyArmchair: [lounging(-0.08, 0.45)],
-}
+  lsRabbitChair: [lounging(-0.08)],
+})
 const PILLOW_SOFA = 'lsGreyArmchair'
 // From the seat to the lap, and the turn that straightens it.
 const PILLOW_X = 0.2
@@ -1569,21 +1657,26 @@ export function createOwnerUseStage(propMaterial: T.Material, talkOnly = false):
 
   // --- Fitness & crafts ---
 
+  // Running on the spot, on top of the base gait.
+  function runOnSpot(t: number, d: number, w: number): void {
+    const { body, left: armL, right: armR } = bones!
+    // The base gait swings the arms by 0.163. Take its phase and pump harder.
+    const swing = clamp(armL.rotation.x / 0.163, -1, 1)
+    const mid = d * 0.55
+    const wipe = bump(t, mid - 0.7, mid - 0.3, mid + 0.4, mid + 0.8)
+    body.rotation.x += (0.12 + 0.03 * abs(swing)) * w
+    body.rotation.y -= 0.1 * swing * w
+    look(w, 0.04 + 0.04 * abs(swing) + 0.06 * sin(t * 0.9), 0.1 * swing, 0.03 * swing)
+    armL.rotation.x += (0.62 * swing - 0.22) * w
+    armR.rotation.x += (-0.62 * swing - 0.22) * w
+    armL.rotation.z -= 0.04 * w
+    armR.rotation.z += 0.04 * w
+    reachBody(right, v3.set(0.3 - 0.06 * sin(t * 10), 1.28, 0.6), wipe * w)
+  }
+
   const treadmill: Action = {
     pose(t, d, _edge, w, frame) {
-      const { body, left: armL, right: armR } = bones!
-      // The base gait swings the arms by 0.163. Take its phase and pump harder.
-      const swing = clamp(armL.rotation.x / 0.163, -1, 1)
-      const mid = d * 0.55
-      const wipe = bump(t, mid - 0.7, mid - 0.3, mid + 0.4, mid + 0.8)
-      body.rotation.x += (0.12 + 0.03 * abs(swing)) * w
-      body.rotation.y -= 0.1 * swing * w
-      look(w, 0.04 + 0.04 * abs(swing) + 0.06 * sin(t * 0.9), 0.1 * swing, 0.03 * swing)
-      armL.rotation.x += (0.62 * swing - 0.22) * w
-      armR.rotation.x += (-0.62 * swing - 0.22) * w
-      armL.rotation.z -= 0.04 * w
-      armR.rotation.z += 0.04 * w
-      reachBody(right, v3.set(0.3 - 0.06 * sin(t * 10), 1.28, 0.6), wipe * w)
+      runOnSpot(t, d, w)
 
       // The planted foot travels 0.90 of the stride, and the belt with it. Identical bars let it stop on a pitch.
       const run = frame.distance * OWNER_SCALE
@@ -1598,6 +1691,43 @@ export function createOwnerUseStage(propMaterial: T.Material, talkOnly = false):
         const rest = (i - 3) * TREAD_PITCH
         const x = ((((rest - belt - TREAD_MIN) % TREAD_LOOP) + TREAD_LOOP) % TREAD_LOOP) + TREAD_MIN
         move(TREADS[i], x - rest, 0, 0)
+      }
+    },
+  }
+
+  // Height of the wheel's running floor under x: the highest of the planks around it.
+  function plankTop(x: number, angle: number): number {
+    let top = -Infinity
+    for (let i = -2; i <= 2; i++) {
+      const a = i * PLANK_PITCH - (angle % PLANK_PITCH)
+      top = max(top, WHEEL_Y + (x * sin(a) - WHEEL_R) / cos(a))
+    }
+    return top
+  }
+
+  const hamsterWheel: Action = {
+    pose(t, d, _edge, w, frame) {
+      runOnSpot(t, d, w)
+      // The floor keeps up with the planted foot. Its speed is off by up to 3%, so that the whole run ends where the
+      // wheel looks as it did at rest.
+      const easeFrom = frame.duration - GAIT_EASE_SEC
+      const whole = TREADMILL_GAIT * easeFrom * OWNER_SCALE / WHEEL_R
+      const stop = max(1, round(whole / WHEEL_STOP)) * WHEEL_STOP
+      const run = frame.distance * OWNER_SCALE / WHEEL_R * (stop / whole)
+      const angle = run + (stop - run) * ramp(t, easeFrom, d)
+      move('wheel', 0, 0, 0, 0, 0, -angle)
+      // The floor rises ahead and behind, and the feet with it.
+      const { hips, legL, legR } = bones!
+      for (const leg of [legL, legR]) {
+        const s = sin(leg.rotation.x)
+        const c = cos(leg.rotation.x)
+        let lift = 0
+        for (const sole of [HEEL_Z, TOE_Z]) {
+          const x = place.x + (sole * c - HIP_HEIGHT * s) * OWNER_SCALE
+          const y = place.y + (hips.position.y + leg.position.y - HIP_HEIGHT * c - sole * s) * OWNER_SCALE
+          lift = max(lift, plankTop(x, angle) - y)
+        }
+        leg.position.y += lift * INV
       }
     },
   }
@@ -1698,6 +1828,48 @@ export function createOwnerUseStage(propMaterial: T.Material, talkOnly = false):
       bones!.shinR.rotation.x -= 0.13 * (0.5 + 0.5 * sin(t * 9)) * stitch * w
       move('fabric', jog, 0, feed)
       move('needle', 0, 0.09 * (0.5 - 0.5 * cos(t * TAU * 5)) * stitch, 0)
+    },
+  }
+
+  const loom: Action = {
+    pose(t, d, _edge, w) {
+      // The shuttle goes across and back, about 1.5 s each way. After every pass the hand that sent it takes the
+      // beater, beats the thread in and returns to its end, where the shuttle arrives next.
+      const passes = 2 * max(1, round((d - 2) / 3))
+      const share = clamp((t - 1) / (d - 2), 0, 1) * passes
+      const pass = min(floor(share), passes - 1)
+      const u = share - pass
+      // The right bone's side is at -X, where the shuttle lies at rest.
+      const side = pass % 2 === 0 ? 1 : -1
+      const fly = ramp(u, 0.06, 0.36)
+      const pull = bump(u, 0.2, 0.4, 0.86, 1)
+      const beat = bump(u, 0.46, 0.6, 0.66, 0.84)
+      const swing = 0.07 * beat
+      const shuttleX = side * SHUTTLE_X * (2 * fly - 1)
+      move('shuttle', shuttleX + SHUTTLE_X, 0, 0)
+      move('beater', 0, 0, 0, swing)
+
+      bend(w, 0.24 - 0.05 * beat, side * (0.16 * beat - 0.1 * pull))
+      look(w, 0.12 + 0.05 * beat, -0.42 * shuttleX * (1 - 0.6 * beat), 0.05 * sin(t * 1.1))
+      for (const arm of [left, right]) {
+        const sends = arm.side === side
+        // Up from the shuttle while it is on its way or on the other side.
+        const away = sends ? ramp(u, 0.06, 0.16) : 1 - ramp(u, 0.28, 0.36)
+        const k = sends ? pull : 0
+        const y = SHUTTLE_PALM + 0.08 * away
+        const handleY = HINGE_Y + HANDLE_UP * cos(swing) - HANDLE_AHEAD * sin(swing)
+        const handleZ = HINGE_Z + HANDLE_UP * sin(swing) + HANDLE_AHEAD * cos(swing)
+        reach(
+          arm,
+          -arm.side * (SHUTTLE_X + (HANDLE_X - SHUTTLE_X) * k),
+          y + (handleY - y) * k + 0.1 * hump(k),
+          SHUTTLE_Z + (handleZ - SHUTTLE_Z) * k,
+          w,
+        )
+      }
+      // The feet change the heddles by turns.
+      const tread = side > 0 ? bones!.shinR : bones!.shinL
+      tread.rotation.x -= 0.14 * beat * w
     },
   }
 
@@ -2285,7 +2457,7 @@ export function createOwnerUseStage(propMaterial: T.Material, talkOnly = false):
     },
   }
 
-  const ACTIONS: Readonly<Record<string, Action>> = {
+  const ACTIONS: Readonly<Record<string, Action>> = withSameUse<Action>({
     hmUprightPiano: uprightPiano,
     hmGrandPiano: grandPiano,
     hmArtEasel: easel,
@@ -2301,12 +2473,15 @@ export function createOwnerUseStage(propMaterial: T.Material, talkOnly = false):
     hcDumbbellRack: dumbbells,
     hcSewingBench: sewing,
     hcSucculentStand: succulents,
+    hcHamsterWheel: hamsterWheel,
+    hcSheepLoom: loom,
     lsCreamLoveseat: lounge,
     lsCaramelLeather: lounge,
     lsSageSectional: lounge,
     lsVelvetChaise: lounge,
     lsGreyArmchair: lounge,
-  }
+    lsRabbitChair: lounge,
+  })
 
   // Legs keep their fit to the end, since a faded exit holds the last frame until the owner is unseen.
   // They blend in from the sitting pose unless the fade-in was already posed at zero.

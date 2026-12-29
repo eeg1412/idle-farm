@@ -15,10 +15,10 @@ GPT 每次发布或更新 ChatGPT Sites 必须从当次仓库源码执行 `npm r
 | --- | --- |
 | `/`、`/index.html` | `no-store` |
 | `/sw.js`、`/manifest.webmanifest` | `no-cache` |
-| `/assets/*`、`/art/*`、`/ui-icons/*`、`/wiki/icons/*` | `public, max-age=31536000, immutable` |
+| `/assets/*`、`/art/*`、`/ui-icons/*`、`/wiki/icons/*`、`/manor-owner/*` | `public, max-age=31536000, immutable` |
 | `/icons/*`、`/favicon.ico` | `public, max-age=3600` |
 
-`/assets/*` 为 Vite 带哈希的 JS／CSS；`/art/*`、`/ui-icons/*`、`/wiki/icons/*` 下发布的文件均带内容哈希，内容变化即换名，所以可长期缓存。`/icons/*` 与 `/favicon.ico` 为固定名，只短缓存。
+`/assets/*` 为 Vite 带哈希的 JS／CSS；`/art/*`、`/ui-icons/*`、`/wiki/icons/*`、`/manor-owner/*` 下发布的文件均带内容哈希，内容变化即换名，所以可长期缓存。`/icons/*` 与 `/favicon.ico` 为固定名，只短缓存。
 
 `/sw.js` 必须不被 CDN 长期缓存。已打开的旧页面通过 `registration.update()` 请求的是 `sw.js?v=<旧缓存名>`；源站对任意 `?v=` 都返回当前 `sw.js`，只有该地址不被边缘缓存时旧页面才能发现新版。若域名缓存规则按一年缓存该地址，旧页面在刷新前无法发现更新；新加载的页面注册新的 `?v=`，不受影响。
 

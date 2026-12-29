@@ -22,7 +22,7 @@ All parts share an `832 x 1248 px` native transparent `RGBA` PNG canvas (`aspect
   - **Shared layers (generate 1 PNG total)**: `eyes`, `hair`, `headwear`, and `expression` variants work across BOTH `body_a` and `body_b` at `(0, 0)` offset.
   - **Body-bound layers (generate 2 PNGs: A-cut and B-cut)**: `body` (skin tones), `outfit`, and `shoes` must be generated separately for `body_a` and `body_b` because shoulder slope, waist taper, arm spacing, and foot stance differ.
 - **Optional Dual-Layer Depth (`back` + `front`) for Headwear, Long Hair, and Outfits**:
-  - Wide-brimmed hats, bonnets, rear visors, or ribboned headwear that wrap behind the head/hair use two `832 x 1248` transparent PNGs: `<id>_back.png` (`headwear_back`, rear brim underside / back ribbons) and `<id>.png` (`headwear_front`, crown / front brim / front ornaments). Simple surface headwear (clips, goggles, brimless caps) stays single-layer (`headwear_front` only).
+  - Wide-brimmed hats, bonnets, rear visors, or ribboned headwear that wrap behind the head/hair use two `832 x 1248` transparent PNGs: `<id>_back.png` (`headwear_back`, rear brim underside / back ribbons) and `<id>.png` (`headwear_front`, crown / front brim / front ornaments). Simple surface headwear (clips, goggles, brimless caps) stays single-layer (`headwear_front` only). `headwear_front` is drawn over the hair and ears, so any part that belongs behind the ear, or any visible inside of the hat opening, MUST go to `<id>_back.png`, even on a brimless cap.
   - Long flowing hairstyles that drape behind the shoulders/torso use two `832 x 1248` transparent PNGs: `<id>_back.png` (`hair_back`, full continuous back hair behind the body/outfit with no body cutout hole) and `<id>.png` (`hair_front`, bangs, crown, and cheek/chest-framing front strands). Short hair or front-draped braids stay single-layer (`hair_front` only).
   - Dresses, flared skirts, capes, or garments that extend behind the near-side hanging arm use two body-bound `832 x 1248` transparent PNGs per body type:
     - `<id>.png` (`outfit_front`): bodice, neckline, sleeves, cuffs (for bell/flared sleeves, the front lit ruffle stays in `outfit_front`), and apron bib + waist belt / front bow.
@@ -39,6 +39,7 @@ Fetch the anchor files and reference spec using `get_skill_resources`:
 
 - `assets/anchors/body_a_porcelain.png` (Master anchor for `body_a` and all `shared` head layers)
 - `assets/anchors/body_b_porcelain.png` (Master anchor for `body_b` outfits, shoes, and skin tones)
+- `assets/anchors/head_fit_short_hair.png` (`body_a` wearing short hair; second reference for fitted closed-crown caps, rim position only)
 - `references/compositing_spec.md` (Full Z-order, safe crop boxes, and TypeScript Canvas 2D compositor)
 - `scripts/split_outfit_layers.mjs` (Lossless pixel-level dual-layer outfit splitter with seam-safe overlap, Node.js + `sharp`)
 - `scripts/verify_and_composite.mjs` (Automated RGBA audit and compositing QA script using Node.js + `sharp`)
@@ -49,7 +50,7 @@ Fetch the anchor files and reference spec using `get_skill_resources`:
 Always set `aspect_ratio="2:3"` and request an isolated modular paper-doll layer on a completely transparent background (`native transparent PNG, alpha=0 everywhere else`) with the mannequin completely removed.
 
 1. **Shared Head Layers (`eyes`, `hair`, `headwear`, `expression`)**:
-   - Pass ONLY `body_a_porcelain.png` in `image_references` (when splitting an existing single-layer hat or long hair into `_back` and front PNGs, pass `[body_a_porcelain.png, original_part.png]` to preserve the exact design, palette, and pixel position).
+   - Pass ONLY `body_a_porcelain.png` in `image_references`, except for fitted closed-crown caps (see **Fitted-Cap References** below) and layer splits (when splitting an existing single-layer hat or long hair into `_back` and front PNGs, pass `[body_a_porcelain.png, original_part.png]` to preserve the exact design, palette, and pixel position).
    - **Eyes (default set)**: Keep a unified default expression (fully open eyes, relaxed neutral eyebrows, small calm closed-mouth gentle smile line) so future expression variants swap cleanly. Never draw glasses unless explicitly requested.
    - **Hair (single-layer vs. `hair_back` + `hair_front`)**:
      - **Hat-Safe Upper-Skull Envelope (CRITICAL)**: For ALL hairstyles (short or long), keep the **upper-back-of-head silhouette above ear level (`y < 295`) snugly within the skull envelope (`x >= 338` on the left-back)**—never draw stray tufts or spikes shooting horizontally backward/outward past the back of the skull above the ear. Put tousled volume, curls, and spiky texture on the bangs, crown top, and below ear level (`y >= 295`, nape/ear-side) so tight closed-crown hats (newsboy, deerstalker, bucket hat) cover the upper skull cleanly with zero pokethrough and zero flat guillotine cuts.
@@ -57,7 +58,9 @@ Always set `aspect_ratio="2:3"` and request an isolated modular paper-doll layer
      - Long flowing hair behind the shoulders: generate `<id>_back.png` (continuous full back hair sheet behind the neck/shoulders/torso—do NOT cut a body-shaped hole in it) and `<id>.png` (`hair_front`: crown, bangs, and cheek/front-shoulder strands only).
    - **Headwear (single-layer vs. `headwear_back` + `headwear_front`)**:
      - Forehead accessories (such as goggles) and hair clips: place cleanly above the eyebrows; 1 PNG (`headwear_front`).
-     - **Closed-Crown Back-Skull Coverage (CRITICAL)**: Fitted closed-crown caps (newsboy, beret, beanie, baseball cap, helmet) MUST wrap deep enough down and back around the occiput (extending left to `x <= 332` and curving down behind the top-back of the ear to `y ≈ 315..323`) so the cap sits naturally on the skull instead of perching shallowly on top.
+     - **Closed-Crown Back-Skull Coverage (CRITICAL)**: Fitted closed-crown caps (newsboy, beret, beanie, baseball cap, helmet) MUST wrap deep enough down and back around the occiput (extending left to `x <= 332`, lowest rim point at `y ≈ 315..323`) so the cap sits naturally on the skull instead of perching shallowly on top.
+     - **Closed-Crown Rim Ends (CRITICAL)**: The rim, cuff, or headband is one continuous smooth arc of even width. It passes over the top of the ear, meets the back-of-head contour, and closes there with a blunt rounded end; the far-side end closes the same way at the temple. NEVER let either end wrap around or behind the ear, curl inward, or taper into a hook, spike, or sliver. Such an end looks correct on the bald mannequin but floats over the hair as a detached claw. State this in the prompt. Decorative parts that hang on purpose (ear flaps, animal ears, ribbons) may extend below the rim, but the rim itself still follows this rule.
+     - **Fitted-Cap References**: Pass `[body_a_porcelain.png, head_fit_short_hair.png]`. State in the prompt that Image 1 decides head position and scale, that Image 2 only shows how the rim sits over hair and ear, and that no hair, ear, or skin from either image may appear in the hat layer.
      - Hats with rear brims, rear visors, or rear ribbons: generate `<id>_back.png` (ONLY the rear brim underside / rear visor / back ribbons that sit behind the head and hair) and `<id>.png` (`headwear_front`: ONLY the crown, front brim, and front ornaments that sit in front of the hair). Both layers must align seamlessly at the head/temple contour with zero overlapping double-edges.
    - **Expression variants**: Draw only eyes, eyebrows, mouth, and optional cheek blush aligned to the blank face (nose dot is already on the base body).
 
@@ -105,6 +108,7 @@ Run `scripts/verify_and_composite.mjs` with Node.js (`node scripts/verify_and_co
   - After export, run it again without `--src` to check the runtime WebP files.
 - Apply the closed-crown hat hair-tucking rule when testing hats that cover the top skull (`verify_and_composite.mjs` / `composite.ts`): if a headwear entry defines an optional `clip_poly`, apply polygon `destination-out`; otherwise clear hair strictly above `headwear_front`'s top contour (`+4 px`) and inside concave crown-to-visor/bow pockets (`y < 292`) within the hat's own columns—never horizontally slicing hair outside the hat—applied to both `hair_front` and `hair_back` (if present).
 - **Mandatory Closed-Crown Hat Stress Test**: Every newly added closed-crown hat MUST be verified against `hair_m5_mahogany_spiky` and `hair_m1_flax_curly`, and every newly added hairstyle MUST be verified bare-head AND under `headwear_m5_deerstalker` and `headwear_m3_bucket_hat` to confirm zero pokethrough and zero flat cut edges before delivery.
+- **Mandatory Rim-End Check**: Composite every new or edited fitted closed-crown cap on the bald `body_a` and with at least one short, one bob, and one long hairstyle. Enlarge BOTH rim ends to at least 4x with nearest-neighbor scaling and open each image. A hook, spike, sliver, inward curl, or rim piece floating over the hair is a FAIL. Regenerate the hat, or, when the crown and pattern are correct and only the rim ends are wrong, reshape the ends on a copy of the source PNG and redraw the closing outline in the existing line color and width. Keep the untouched original in the local `raw/` directory, then repeat this check.
 - Generate full-body and close-up QA contact sheets cropped to the character safe zone (`x: 185..655, y: 165..1185`): head close-ups for head parts, feet close-ups for shoes, and for outfits the 8x near cuff / neckline / far cuff close-ups on BOTH bodies in `porcelain` and `cocoa` (written by `check-outfit-fit.mjs --closeups`). Misalignment of a few pixels is invisible in full-body views, so an outfit without these close-ups has NOT passed.
 
 ### Step 4: Visual QA Gate (Subagent Review)
@@ -114,13 +118,14 @@ Open every outfit close-up one by one, not only the combined contact sheet. Insp
 - Orientation (gentle 3/4 front-right) and art style consistency (crisp dark-brown linework, warm cel-shading).
 - Originality (zero copying of NPC uniforms or hairstyles).
 - Cuffs and necklines on both bodies: closed cuff lining that reaches the arm, unbroken arm outline, continuous collar outline, no background showing between neck and collar, no leftover stubs.
+- Fitted-cap rim ends on both sides, over hair: smooth even-width arc, blunt rounded closure, no hook, spike, or inward curl.
 - Seam fusion (necklines, shoulders, wrists, trouser hems, zero bare toes/heels poking out, zero hat-crown hair clipping, zero floating specks).
 
 If any component FAILS, regenerate only the failed component, re-run `scripts/verify_and_composite.mjs`, and re-verify until PASS.
 
 ### Step 5: Package & Deliver
 
-- Update `manifest.json` with the new component IDs, Chinese display names, style tags (`neutral`, `feminine`, `masculine`), `path` (and optional `back_path` for dual-layer headwear/hair/outfits, optional `hideBaseArms` for outfits replacing base arms, top-level `armMasks` for body arm masks, plus optional `clip_poly` for irregular closed-crown hats), and any `shoes_over_outfit_ids` or `closed_crown_hat_ids` flags. When exporting to `src/content/manor-owner.json`, outfit `back_path` maps to `body_a_back` / `body_b_back`.
+- Update `manifest.json` with the new component IDs, Chinese display names, style tags (`neutral`, `feminine`, `masculine`), `path` (and optional `back_path` for dual-layer headwear/hair/outfits, optional `hideBaseArms` for outfits replacing base arms, top-level `armMasks` for body arm masks, plus optional `clip_poly` for irregular closed-crown hats), and any `shoes_over_outfit_ids` or `closed_crown_hat_ids` flags inside `z_order_rules`. When exporting to `src/content/manor-owner.json`, outfit `back_path` maps to `body_a_back` / `body_b_back`.
 - Embed each approved component PNG directly in chat using exact `![label](watermarked_img_*.png)` syntax alongside the verified composited preview.
 
 ## Gotchas
@@ -131,4 +136,5 @@ If any component FAILS, regenerate only the failed component, re-run `scripts/ve
 - **Never copy NPC reference clothes**: Anchor all new designs to the blank base body PNGs, not `01-tasks.png`.
 - **Keep default eyes neutral**: Save closed-eye laughs, wide grins, or frowns strictly for dedicated expression variant layers, not base eye options.
 - **Skin tone balance**: Keep light tones warm and natural (around `#FDE2C9` porcelain) rather than paper-white (`#FDEEE8`), which blends into white base layers and clashes with the warm farm palette.
-- **Closed-crown hat clipping**: When adding a new full-coverage hat, add its ID to `closed_crown_hat_ids` in `manifest.json` so the compositor automatically tucks tall hairstyles cleanly beneath the crown.
+- **Hat rim hooks behind the ear**: Fitting a cap to the bald mannequin makes the model trace the ear and leave a claw-shaped rim end. It is invisible on the bald head; judge the rim only with hair on.
+- **Closed-crown hat clipping**: When adding a new full-coverage hat, add its ID to `z_order_rules.closed_crown_hat_ids` in `manifest.json` (a top-level list makes the exporter fail) so the compositor automatically tucks tall hairstyles cleanly beneath the crown.

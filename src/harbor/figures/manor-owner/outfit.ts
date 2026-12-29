@@ -1196,27 +1196,655 @@ function outfitA5HamsterRomper(fig: OutfitFigure, skin: SkinPalette, fit: Fit): 
   return 'skirt'
 }
 
+// 21. Peach cream puff-sleeve blouse & honey-peach ombre ruffled pinafore jumper dress
+function outfitFr1PeachDress(fig: OutfitFigure, skin: SkinPalette, fit: Fit): LegCoverage {
+  const blouse = 0xfdf6e9
+  const peach = 0xf7a698
+  const peachLight = 0xfde1ca
+  const peachDark = 0xdc8678
+  const lace = 0xfffaf2
+  const bow = 0x7fb05e
+  const bowDark = 0x5c8940
+  const leaf = 0x67ae54
+
+  fig.body.box(0, 0.854, 0, 1.0, 1.026, 0.66, blouse)
+  // Peach pinafore bib & shoulder straps + embroidered peach with green leaves
+  fig.body.box(0, 1.04, 0.342, 0.58, 0.62, 0.044, peach)
+  fig.body.flat(0, 1.655, 0.368, 0.56, 0.028, 0.020, lace)
+  disc(fig.body, 0, 1.44, 0.382, 0.074, peachDark, 0.024)
+  disc(fig.body, 0, 1.44, 0.400, 0.056, peachLight, 0.018)
+  for (const s of sides) {
+    fig.body.box(s * 0.285, 1.66, 0.01, 0.125, 0.23, 0.695, peachDark)
+    fig.body.flat(s * 0.115, 1.46, 0.384, 0.078, 0.036, 0.020, leaf, -s * 0.36)
+  }
+  // Lace square neckline & sage-green waist ribbon bow
+  fig.body.box(0, 1.76, 0.346, 0.42, 0.10, 0.054, lace)
+  fig.body.box(0, 0.995, 0, 1.055, 0.105, 0.745, peachDark)
+  fig.body.box(0, 1.00, 0.405, 0.115, 0.105, 0.064, bowDark)
+  for (const s of sides) {
+    fig.body.box(s * 0.175, 0.995, 0.400, 0.20, 0.115, 0.060, bow, s * 0.24)
+    fig.skirt.flat(s * 0.10, 0.81, 0.408, 0.085, 0.20, 0.030, bow, s * 0.18)
+  }
+
+  // Honey-peach ombre flared skirt (y = 0.68..1.00) with cream-lace ruffled hem
+  fig.skirt.box(0, 0.68, 0, 1.20, 0.078, 0.825, lace)
+  fig.skirt.box(0, 0.738, 0, 1.17, 0.11, 0.800, peachLight)
+  fig.skirt.box(0, 0.848, 0, 1.14, 0.152, 0.780, peach)
+
+  for (const s of sides) {
+    const a = fig.arm(s), x = s * 0.665
+    a.box(x, 1.47, 0, fit.armW + 0.055, 0.40, fit.armD + 0.045, blouse)
+    a.box(x, 1.42, 0, fit.armW + 0.065, 0.062, fit.armD + 0.055, lace)
+    a.box(x, 1.185, 0, 0.258, 0.245, 0.324, skin.skin)
+    hand(a, s, skin.skin)
+  }
+
+  buildSkirtBaseLegs(fig, skin.skin, { main: peach, hem: lace, band: peachLight })
+  return 'skirt'
+}
+
+// 22. Lemon cream collared shirt, lime gingham bow tie & sunny yellow cuffed overall shorts
+function outfitFr2LemonOveralls(fig: OutfitFigure, skin: SkinPalette, fit: Fit): LegCoverage {
+  const shirt = 0xfbf4e4
+  const lime = 0x6ebe5a
+  const limeDark = 0x4b923b
+  const lemon = 0xf6d44b
+  const lemonLight = 0xffe882
+  const lemonDark = 0xd6ae2b
+  const brass = 0xc99636
+  const rind = 0xfff8de
+
+  fig.body.box(0, 0.854, 0, 1.0, 1.026, 0.66, shirt)
+  // Shirt collar + lime gingham bow tie
+  fig.body.box(0, 1.78, 0.344, 0.44, 0.10, 0.052, shirt)
+  for (const s of sides) {
+    fig.body.box(s * 0.125, 1.72, 0.368, 0.155, 0.098, 0.052, lime, s * 0.18)
+  }
+  fig.body.box(0, 1.72, 0.382, 0.075, 0.078, 0.056, limeDark)
+
+  // Sunny lemon-yellow overall bib, straps, waist band & sliced-lemon chest pocket
+  fig.body.box(0, 0.854, 0, 1.035, 0.38, 0.695, lemon)
+  fig.body.box(0, 1.18, 0.348, 0.64, 0.44, 0.048, lemon)
+  fig.body.box(0, 1.24, 0.376, 0.38, 0.25, 0.034, lemonDark)
+  // Sliced-lemon emblem & leaf on chest pocket
+  fig.body.flat(0.08, 1.40, 0.398, 0.095, 0.040, 0.020, lime, -0.36)
+  disc(fig.body, 0, 1.35, 0.402, 0.076, lemonLight, 0.024)
+  disc(fig.body, 0, 1.35, 0.418, 0.058, rind, 0.018)
+  disc(fig.body, 0, 1.35, 0.430, 0.042, lemon, 0.014)
+  fig.body.box(0, 1.06, 0, 1.055, 0.095, 0.72, lemonDark)
+  for (const s of sides) {
+    fig.body.box(s * 0.29, 1.56, 0.01, 0.13, 0.34, 0.70, lemonDark)
+    disc(fig.body, s * 0.29, 1.58, 0.386, 0.038, brass, 0.032)
+    disc(fig.body, s * 0.44, 1.08, 0.368, 0.032, brass, 0.028)
+  }
+
+  for (const s of sides) {
+    const a = fig.arm(s), x = s * 0.665
+    a.box(x, 1.46, 0, fit.armW + 0.035, 0.41, fit.armD + 0.025, shirt)
+    a.box(x, 1.185, 0, 0.258, 0.285, 0.324, skin.skin)
+    hand(a, s, skin.skin)
+  }
+
+  buildShortsLegs(fig, skin.skin, lemon, lemonLight)
+  return 'skirt'
+}
+
+// 23. Watermelon vibrant red flutter-sleeve sundress with black seed pattern, cream rind & green hem
+function outfitFr3WatermelonSundress(fig: OutfitFigure, skin: SkinPalette, fit: Fit): LegCoverage {
+  const red = 0xeb5e66
+  const redDark = 0xc9424b
+  const cream = 0xfff8ec
+  const green = 0x3f9b5a
+  const greenDark = 0x266b3a
+  const seed = 0x3a241d
+
+  fig.body.box(0, 0.854, 0, 1.0, 1.026, 0.66, red)
+  // Cream ruffled square neckline
+  fig.body.box(0, 1.67, 0.344, 0.58, 0.19, 0.048, cream)
+  fig.body.flat(0, 1.75, 0.372, 0.38, 0.10, 0.022, skin.skin)
+
+  // Emerald-green waist sash & front bow
+  fig.body.box(0, 0.995, 0, 1.055, 0.105, 0.735, green)
+  fig.body.box(0, 1.00, 0.402, 0.115, 0.105, 0.064, greenDark)
+  for (const s of sides) {
+    fig.body.box(s * 0.175, 0.995, 0.396, 0.20, 0.115, 0.060, green, s * 0.24)
+    fig.skirt.flat(s * 0.10, 0.81, 0.403, 0.085, 0.20, 0.028, greenDark, s * 0.18)
+  }
+
+  // Flared watermelon skirt (y = 0.68..1.00): green rind hem -> cream band -> red seed skirt
+  fig.skirt.box(0, 0.68, 0, 1.20, 0.082, 0.825, green)
+  for (const sx of [-0.42, -0.14, 0.14, 0.42]) {
+    fig.skirt.flat(sx, 0.686, 0.420, 0.075, 0.070, 0.020, greenDark)
+  }
+  fig.skirt.box(0, 0.754, 0, 1.17, 0.038, 0.802, cream)
+  fig.skirt.box(0, 0.788, 0, 1.15, 0.212, 0.782, red)
+  // Playful scattered black teardrop watermelon seeds on front skirt
+  for (const [sx, sy] of [[-0.36, 0.90], [-0.12, 0.84], [0.16, 0.91], [0.38, 0.84], [0.0, 0.93]]) {
+    disc(fig.skirt, sx, sy, 0.404, 0.022, seed, 0.020)
+  }
+
+  for (const s of sides) {
+    const a = fig.arm(s), x = s * 0.665
+    // Ruffled red flutter cap sleeves with cream trim
+    a.box(x, 1.60, 0, fit.armW + 0.075, 0.27, fit.armD + 0.055, red)
+    a.box(x, 1.56, 0, fit.armW + 0.088, 0.052, fit.armD + 0.068, cream)
+    a.box(x, 1.185, 0, 0.258, 0.395, 0.324, skin.skin)
+    hand(a, s, skin.skin)
+  }
+
+  buildSkirtBaseLegs(fig, skin.skin, { main: red, hem: green, band: cream, apron: redDark, apronHalf: 0 })
+  return 'skirt'
+}
+
+// 24. Ocean coral-pink sweetheart pinafore sundress with cream puff-sleeve blouse, seafoam sash & shell charm
+function outfitOc1ShellDress(fig: OutfitFigure, skin: SkinPalette, fit: Fit): LegCoverage {
+  const blouse = 0xfff6e8
+  const coral = 0xef8d82
+  const coralLight = 0xf8b2a6
+  const coralDark = 0xd16e64
+  const seafoam = 0x76c7ba
+  const seafoamDark = 0x52a397
+  const pearl = 0xfffdf8
+
+  fig.body.box(0, 0.854, 0, 1.0, 1.026, 0.66, blouse)
+  // Coral sweetheart pinafore bodice & shoulder straps + glossy pearl buttons
+  fig.body.box(0, 1.04, 0.342, 0.60, 0.56, 0.044, coral)
+  fig.body.flat(0, 1.595, 0.368, 0.58, 0.028, 0.020, coralLight)
+  for (const by of [1.20, 1.34, 1.48]) {
+    disc(fig.body, 0, by, 0.382, 0.028, pearl, 0.024)
+  }
+  for (const s of sides) {
+    fig.body.box(s * 0.29, 1.60, 0.01, 0.125, 0.29, 0.695, coralDark)
+  }
+  // Scalloped cream lace collar
+  fig.body.box(0, 1.75, 0.346, 0.48, 0.105, 0.052, blouse)
+
+  // Seafoam-aqua waist ribbon sash with front-right bow & miniature white scallop-shell charm
+  fig.body.box(0, 0.995, 0, 1.055, 0.105, 0.740, seafoam)
+  fig.body.box(0.16, 1.00, 0.402, 0.11, 0.10, 0.062, seafoamDark)
+  for (const s of sides) {
+    fig.body.box(0.16 + s * 0.155, 0.995, 0.396, 0.18, 0.108, 0.056, seafoam, s * 0.24)
+    fig.skirt.flat(0.16 + s * 0.085, 0.81, 0.403, 0.078, 0.19, 0.026, seafoamDark, s * 0.16)
+  }
+  disc(fig.body, 0.16, 0.92, 0.432, 0.050, pearl, 0.032)
+
+  // Flared coral-pink pleated skirt (y = 0.68..1.00) with seafoam & cream scalloped lace hem
+  fig.skirt.box(0, 0.68, 0, 1.20, 0.068, 0.825, seafoam)
+  fig.skirt.box(0, 0.735, 0, 1.18, 0.052, 0.808, blouse)
+  fig.skirt.box(0, 0.785, 0, 1.15, 0.215, 0.782, coral)
+  for (const px of [-0.36, -0.14, 0.14, 0.36]) {
+    fig.skirt.flat(px, 0.795, 0.400, 0.028, 0.19, 0.018, coralDark)
+  }
+
+  for (const s of sides) {
+    const a = fig.arm(s), x = s * 0.665
+    a.box(x, 1.47, 0, fit.armW + 0.055, 0.40, fit.armD + 0.045, blouse)
+    a.box(x, 1.42, 0, fit.armW + 0.065, 0.062, fit.armD + 0.055, pearl)
+    a.box(x, 1.185, 0, 0.258, 0.245, 0.324, skin.skin)
+    hand(a, s, skin.skin)
+  }
+
+  buildSkirtBaseLegs(fig, skin.skin, { main: coral, hem: seafoam, band: blouse })
+  return 'skirt'
+}
+
+// 25. Ocean white double-breasted nautical captain jacket with gold epaulettes, crimson cravat & navy shorts
+function outfitOc2CaptainSuit(fig: OutfitFigure, skin: SkinPalette, fit: Fit): LegCoverage {
+  const white = 0xfcf8ee
+  const navy = 0x223859
+  const navyDark = 0x162640
+  const crimson = 0xc93a3e
+  const crimsonDark = 0x992529
+  const gold = 0xe8b848
+  const belt = 0x8c5630
+
+  fig.body.box(0, 0.854, 0, 1.0, 1.026, 0.66, white)
+  // Navy sailor/nautical lapels with gold piping + twin navy-and-gold shoulder epaulettes
+  for (const s of sides) {
+    fig.body.box(s * 0.21, 1.56, 0.346, 0.30, 0.26, 0.048, navy, -s * 0.34)
+    fig.body.flat(s * 0.22, 1.54, 0.376, 0.28, 0.028, 0.018, gold, -s * 0.34)
+    // Epaulettes clearly raised above torso top y = 1.880
+    fig.body.box(s * 0.38, 1.886, 0, 0.22, 0.042, 0.24, navy)
+    fig.body.flat(s * 0.38, 1.934, 0, 0.16, 0.018, 0.18, gold)
+  }
+  // Crimson cravat/neckerchief with gold anchor clasp at V-neckline
+  fig.body.box(0, 1.66, 0.352, 0.24, 0.18, 0.052, crimson)
+  fig.body.flat(0, 1.48, 0.370, 0.14, 0.20, 0.032, crimsonDark)
+  disc(fig.body, 0, 1.64, 0.398, 0.042, gold, 0.030)
+
+  // Double-breasted gleaming gold brass buttons
+  for (const by of [1.14, 1.30, 1.45]) {
+    for (const s of sides) {
+      disc(fig.body, s * 0.16, by, 0.348, 0.032, gold, 0.028)
+    }
+  }
+
+  // Warm tan leather belt with brass buckle over tailored navy hip band
+  fig.body.box(0, 0.854, 0, 1.035, 0.165, 0.695, navy)
+  fig.body.box(0, 0.995, 0, 1.055, 0.088, 0.720, belt)
+  fig.body.box(0, 0.995, 0.382, 0.145, 0.098, 0.046, gold)
+
+  for (const s of sides) {
+    const a = fig.arm(s), x = s * 0.665
+    a.box(x, 1.45, 0, fit.armW + 0.038, 0.42, fit.armD + 0.028, white)
+    a.box(x, 1.39, 0, fit.armW + 0.050, 0.078, fit.armD + 0.040, navy)
+    a.flat(x, 1.418, 0, fit.armW + 0.064, 0.024, fit.armD + 0.054, gold)
+    a.box(x, 1.185, 0, 0.258, 0.225, 0.324, skin.skin)
+    hand(a, s, skin.skin)
+  }
+
+  buildShortsLegs(fig, skin.skin, navy, navyDark)
+  return 'skirt'
+}
+
+// 26. Ocean dreamy ice-blue to lavender multi-tiered ruffled jellyfish sundress with pearl collar & bow
+function outfitOc3JellyfishDress(fig: OutfitFigure, skin: SkinPalette, fit: Fit): LegCoverage {
+  const ice = 0xc4e0ff
+  const iceLight = 0xe3f1ff
+  const lavender = 0xc3b0f0
+  const lavDark = 0x9c86d4
+  const white = 0xfcfdff
+  const pearl = 0xfffdf8
+
+  fig.body.box(0, 0.854, 0, 1.0, 1.026, 0.66, ice)
+  // Subtle vertical pleat shading on bodice
+  for (const px of [-0.22, 0, 0.22]) {
+    fig.body.flat(px, 1.12, 0.340, 0.026, 0.48, 0.018, iceLight)
+  }
+  // White pearl-beaded Peter Pan collar + pastel lavender neckline bow
+  fig.body.box(0, 1.72, 0.344, 0.66, 0.14, 0.048, white)
+  for (const px of [-0.26, -0.14, 0.14, 0.26]) {
+    disc(fig.body, px, 1.73, 0.378, 0.024, pearl, 0.020)
+  }
+  fig.body.box(0, 1.66, 0.380, 0.095, 0.090, 0.054, lavDark)
+  for (const s of sides) {
+    fig.body.box(s * 0.14, 1.66, 0.372, 0.16, 0.095, 0.048, lavender, s * 0.24)
+    fig.body.flat(s * 0.075, 1.52, 0.374, 0.062, 0.15, 0.028, lavender, s * 0.18)
+  }
+
+  // Pearl-trimmed lavender waist sash with left-offset bow & slender ribbon streamers
+  fig.body.box(0, 0.995, 0, 1.055, 0.105, 0.740, lavender)
+  for (const px of [-0.36, -0.20, 0.0, 0.20, 0.36]) {
+    disc(fig.body, px, 1.045, 0.382, 0.022, pearl, 0.020)
+  }
+  fig.body.box(-0.14, 1.00, 0.402, 0.105, 0.095, 0.060, lavDark)
+  for (const s of sides) {
+    fig.body.box(-0.14 + s * 0.145, 0.995, 0.396, 0.17, 0.105, 0.054, lavender, s * 0.24)
+    fig.skirt.flat(-0.14 + s * 0.075, 0.80, 0.405, 0.068, 0.21, 0.026, lavDark, s * 0.16)
+  }
+
+  // Multi-tiered scalloped ruffled skirt (y = 0.68..1.00): lavender bottom -> ice-lavender mid -> ice-blue top
+  fig.skirt.box(0, 0.68, 0, 1.21, 0.092, 0.832, lavender)
+  fig.skirt.box(0, 0.768, 0, 1.18, 0.096, 0.808, iceLight)
+  fig.skirt.box(0, 0.860, 0, 1.14, 0.140, 0.782, ice)
+  // Pearl-white scalloped hem dots along skirt tiers
+  for (const px of [-0.42, -0.21, 0, 0.21, 0.42]) {
+    disc(fig.skirt, px, 0.715, 0.428, 0.022, white, 0.018)
+    disc(fig.skirt, px, 0.805, 0.416, 0.022, pearl, 0.018)
+  }
+
+  for (const s of sides) {
+    const a = fig.arm(s), x = s * 0.665
+    a.box(x, 1.48, 0, fit.armW + 0.062, 0.39, fit.armD + 0.052, ice)
+    a.box(x, 1.43, 0, fit.armW + 0.075, 0.062, fit.armD + 0.065, iceLight)
+    a.box(x, 1.185, 0, 0.258, 0.255, 0.324, skin.skin)
+    hand(a, s, skin.skin)
+  }
+
+  buildSkirtBaseLegs(fig, skin.skin, { main: ice, hem: lavender, band: iceLight })
+  return 'skirt'
+}
+
+// 27. Spring sprout-green lily-of-the-valley pinafore dress over cream puff-sleeve blouse & lace apron
+function outfitSn1SpringDress(fig: OutfitFigure, skin: SkinPalette, fit: Fit): LegCoverage {
+  const blouse = 0xfcf6e8
+  const green = 0x72b676
+  const greenDark = 0x539658
+  const apron = 0xf9f1e2
+  const lace = 0xfffcf5
+  const ribbon = 0xeadac0
+
+  fig.body.box(0, 0.854, 0, 1.0, 1.026, 0.66, blouse)
+  // Sprout-green pinafore bodice & shoulder straps
+  fig.body.box(0, 1.04, 0.342, 0.62, 0.56, 0.044, green)
+  fig.body.box(0, 1.74, 0.346, 0.48, 0.105, 0.052, lace)
+  for (const s of sides) {
+    fig.body.box(s * 0.29, 1.60, 0.01, 0.125, 0.29, 0.695, greenDark)
+  }
+  // Cream waist ribbon bow & scalloped lace apron panel
+  fig.body.box(0, 0.995, 0, 1.055, 0.105, 0.740, apron)
+  fig.body.box(0, 1.00, 0.402, 0.11, 0.10, 0.062, ribbon)
+  for (const s of sides) {
+    fig.body.box(s * 0.165, 0.995, 0.396, 0.19, 0.11, 0.056, apron, s * 0.24)
+    fig.skirt.flat(s * 0.09, 0.82, 0.422, 0.075, 0.18, 0.024, ribbon, s * 0.16)
+  }
+
+  // Flared sprout-green skirt (y = 0.68..1.00) with cream lace hem, front apron & lily blossom dots
+  fig.skirt.box(0, 0.68, 0, 1.20, 0.075, 0.825, lace)
+  fig.skirt.box(0, 0.748, 0, 1.15, 0.252, 0.785, green)
+  fig.skirt.flat(0, 0.76, 0.402, 0.66, 0.23, 0.024, apron)
+  for (const px of [-0.42, -0.22, 0.22, 0.42]) {
+    disc(fig.skirt, px, 0.79, 0.424, 0.024, lace, 0.020)
+  }
+
+  for (const s of sides) {
+    const a = fig.arm(s), x = s * 0.665
+    a.box(x, 1.47, 0, fit.armW + 0.055, 0.40, fit.armD + 0.045, blouse)
+    a.box(x, 1.42, 0, fit.armW + 0.065, 0.062, fit.armD + 0.055, lace)
+    a.box(x, 1.185, 0, 0.258, 0.245, 0.324, skin.skin)
+    hand(a, s, skin.skin)
+  }
+
+  buildSkirtBaseLegs(fig, skin.skin, { main: green, hem: lace, apron })
+  return 'skirt'
+}
+
+// 28. Spring sage-green knit vest over cream rolled-sleeve shirt, butter-yellow neckerchief & beige chinos
+function outfitSn2SpringVest(fig: OutfitFigure, skin: SkinPalette, fit: Fit): LegCoverage {
+  const shirt = 0xfbf4e4
+  const vest = 0x7ca27a
+  const vestDark = 0x5d825b
+  const tie = 0xf2d16b
+  const tieDark = 0xd2ac42
+  const wood = 0x996d44
+  const chino = 0xcbb491
+  const chinoCuff = 0xb59c76
+
+  fig.body.box(0, 0.854, 0, 1.0, 1.026, 0.66, vest)
+  // Cream V-neck collared shirt & knotted butter-yellow neckerchief
+  fig.body.box(0, 1.66, 0.342, 0.44, 0.21, 0.044, shirt)
+  fig.body.box(0, 1.66, 0.376, 0.11, 0.095, 0.054, tieDark)
+  for (const s of sides) {
+    fig.body.box(s * 0.145, 1.65, 0.370, 0.16, 0.095, 0.048, tie, s * 0.26)
+    fig.body.flat(s * 0.075, 1.52, 0.372, 0.068, 0.14, 0.026, tie, s * 0.18)
+  }
+  // Ribbed vest bottom hem & wooden front buttons
+  fig.body.box(0, 0.854, 0, 1.032, 0.105, 0.692, vestDark)
+  for (const by of [1.06, 1.22, 1.38]) {
+    disc(fig.body, 0, by, 0.348, 0.028, wood, 0.026)
+  }
+
+  for (const s of sides) {
+    const a = fig.arm(s), x = s * 0.665
+    a.box(x, 1.46, 0, fit.armW + 0.036, 0.41, fit.armD + 0.028, shirt)
+    a.box(x, 1.41, 0, fit.armW + 0.052, 0.075, fit.armD + 0.042, shirt)
+    a.box(x, 1.185, 0, 0.258, 0.235, 0.324, skin.skin)
+    hand(a, s, skin.skin)
+  }
+
+  buildTrouserLegs(fig, chino, chinoCuff)
+  return 'pants'
+}
+
+// 29. Summer sky-blue & white vertical-striped sundress with white flutter sleeves & sunflower waist brooch
+function outfitSn3SummerDress(fig: OutfitFigure, skin: SkinPalette, fit: Fit): LegCoverage {
+  const sky = 0x7db9e8
+  const white = 0xfafcff
+  const yellow = 0xf5be2e
+  const yellowDark = 0xd69a18
+  const seed = 0x6e411e
+
+  fig.body.box(0, 0.854, 0, 1.0, 1.026, 0.66, sky)
+  // Crisp white vertical bodice stripes & white scoop collar trim
+  for (const sx of [-0.34, -0.17, 0, 0.17, 0.34]) {
+    fig.body.flat(sx, 1.08, 0.340, 0.052, 0.64, 0.018, white)
+  }
+  fig.body.box(0, 1.74, 0.346, 0.56, 0.11, 0.050, white)
+
+  // Sunny-yellow waist sash with prominent sunflower brooch on front-right waist
+  fig.body.box(0, 0.995, 0, 1.055, 0.105, 0.740, yellow)
+  fig.body.box(0.18, 1.03, 0.398, 0.18, 0.18, 0.040, yellow, 0.785)
+  fig.body.box(0.18, 1.03, 0.418, 0.16, 0.16, 0.032, yellowDark)
+  disc(fig.body, 0.18, 1.03, 0.444, 0.060, seed, 0.026)
+  fig.skirt.flat(0.14, 0.80, 0.408, 0.075, 0.21, 0.026, yellow, 0.14)
+  fig.skirt.flat(0.24, 0.81, 0.408, 0.072, 0.19, 0.026, yellowDark, -0.16)
+
+  // Flared striped summer skirt (y = 0.68..1.00) with sunny-yellow & white hem trim
+  fig.skirt.box(0, 0.68, 0, 1.20, 0.055, 0.825, white)
+  fig.skirt.box(0, 0.730, 0, 1.18, 0.048, 0.808, yellow)
+  fig.skirt.box(0, 0.774, 0, 1.15, 0.226, 0.782, sky)
+  for (const sx of [-0.40, -0.20, 0, 0.20, 0.40]) {
+    fig.skirt.flat(sx, 0.785, 0.400, 0.048, 0.20, 0.018, white)
+  }
+
+  for (const s of sides) {
+    const a = fig.arm(s), x = s * 0.665
+    a.box(x, 1.59, 0, fit.armW + 0.072, 0.28, fit.armD + 0.054, white)
+    a.box(x, 1.185, 0, 0.258, 0.415, 0.324, skin.skin)
+    hand(a, s, skin.skin)
+  }
+
+  buildSkirtBaseLegs(fig, skin.skin, { main: sky, hem: white, band: yellow })
+  return 'skirt'
+}
+
+// 30. Summer breezy sky-blue camp-collar linen shirt over white tee, tan woven belt & khaki shorts
+function outfitSn4SummerShirt(fig: OutfitFigure, skin: SkinPalette, fit: Fit): LegCoverage {
+  const sky = 0x8cc2e8
+  const skyDark = 0x6ca5d1
+  const tee = 0xfcfaf4
+  const khaki = 0xc7b18e
+  const khakiDark = 0xaa926d
+  const belt = 0xa47448
+  const buckle = 0xd9b052
+
+  fig.body.box(0, 0.854, 0, 1.0, 1.026, 0.66, sky)
+  // Crisp white inner crew-neck tee visible through open shirt front
+  fig.body.box(0, 1.04, 0.340, 0.36, 0.80, 0.036, tee)
+  // Open camp-collar lapels & chest pocket on left
+  for (const s of sides) {
+    fig.body.box(s * 0.28, 1.66, 0.354, 0.24, 0.18, 0.042, skyDark, -s * 0.30)
+  }
+  fig.body.box(0.29, 1.44, 0.348, 0.19, 0.19, 0.030, skyDark)
+  // Woven tan belt & brass buckle over khaki shorts waist
+  fig.body.box(0, 0.854, 0, 1.035, 0.165, 0.695, khaki)
+  fig.body.box(0, 0.995, 0, 1.055, 0.088, 0.720, belt)
+  fig.body.box(0, 0.995, 0.382, 0.135, 0.095, 0.044, buckle)
+
+  for (const s of sides) {
+    const a = fig.arm(s), x = s * 0.665
+    a.box(x, 1.46, 0, fit.armW + 0.038, 0.41, fit.armD + 0.028, sky)
+    a.box(x, 1.185, 0, 0.258, 0.285, 0.324, skin.skin)
+    hand(a, s, skin.skin)
+  }
+
+  buildShortsLegs(fig, skin.skin, khaki, khakiDark)
+  return 'skirt'
+}
+
+// 31. Autumn burnt-orange knit cardigan over cream Peter-Pan blouse & crimson-mustard tartan pleated skirt
+function outfitSn5AutumnDress(fig: OutfitFigure, skin: SkinPalette, fit: Fit): LegCoverage {
+  const blouse = 0xfcf4e4
+  const orange = 0xc9642c
+  const orangeDark = 0x9c481c
+  const belt = 0x784828
+  const buckle = 0xd9a846
+  const plaid = 0x9e3124
+  const plaidDark = 0x6b1d15
+  const ginkgo = 0xe8b42c
+
+  fig.body.box(0, 0.854, 0, 1.0, 1.026, 0.66, orange)
+  // Cream blouse front panel & rounded Peter-Pan collar + wooden buttons
+  fig.body.box(0, 1.06, 0.340, 0.44, 0.74, 0.038, blouse)
+  fig.body.box(0, 1.72, 0.352, 0.60, 0.13, 0.048, blouse)
+  for (const by of [1.22, 1.38, 1.54]) {
+    disc(fig.body, 0, by, 0.370, 0.024, orangeDark, 0.020)
+  }
+  // Warm brown leather waist belt & brass buckle
+  fig.body.box(0, 0.995, 0, 1.055, 0.095, 0.735, belt)
+  fig.body.box(0, 0.995, 0.390, 0.135, 0.100, 0.046, buckle)
+
+  // Crimson-and-mustard tartan pleated autumn skirt (y = 0.68..1.00) with golden ginkgo leaf dots
+  fig.skirt.box(0, 0.68, 0, 1.18, 0.32, 0.80, plaid)
+  for (const s of sides) {
+    fig.skirt.flat(0, 0.79, s * 0.408, 1.16, 0.032, 0.020, plaidDark)
+    fig.skirt.flat(0, 0.89, s * 0.408, 1.16, 0.024, 0.020, ginkgo)
+    fig.skirt.flat(s * 0.598, 0.79, 0, 0.020, 0.032, 0.78, plaidDark)
+  }
+  for (const px of [-0.36, -0.12, 0.12, 0.36]) {
+    fig.skirt.flat(px, 0.70, 0.414, 0.038, 0.28, 0.018, plaidDark)
+    disc(fig.skirt, px, 0.73, 0.432, 0.028, ginkgo, 0.020)
+  }
+
+  for (const s of sides) {
+    const a = fig.arm(s), x = s * 0.665
+    a.box(x, 1.45, 0, fit.armW + 0.040, 0.42, fit.armD + 0.032, orange)
+    a.box(x, 1.40, 0, fit.armW + 0.052, 0.068, fit.armD + 0.044, orangeDark)
+    a.box(x, 1.185, 0, 0.258, 0.225, 0.324, skin.skin)
+    hand(a, s, skin.skin)
+  }
+
+  buildSkirtBaseLegs(fig, skin.skin, { main: plaid, hem: plaidDark, band: ginkgo })
+  return 'skirt'
+}
+
+// 32. Autumn camel-brown short blazer with rolled 3/4 cream cuffs, maple-red argyle vest & espresso trousers
+function outfitSn6AutumnCoat(fig: OutfitFigure, skin: SkinPalette, fit: Fit): LegCoverage {
+  const camel = 0xb28252
+  const camelDark = 0x8c6036
+  const argyle = 0x9e342c
+  const argyleLight = 0xc95a3a
+  const shirt = 0xf9f2e4
+  const gold = 0xe8b642
+  const espresso = 0x3e2d24
+
+  fig.body.box(0, 0.854, 0, 1.0, 1.026, 0.66, camel)
+  // Maple-red argyle sweater vest visible inside open blazer front + crisp white shirt collar
+  fig.body.box(0, 1.04, 0.340, 0.42, 0.64, 0.038, argyle)
+  fig.body.box(0, 1.38, 0.366, 0.14, 0.14, 0.022, argyleLight, 0.785)
+  fig.body.box(0, 1.18, 0.366, 0.14, 0.14, 0.022, argyleLight, 0.785)
+  fig.body.box(0, 1.69, 0.346, 0.36, 0.18, 0.042, shirt)
+  // Blazer lapels & tiny gold leaf lapel pin on right lapel
+  for (const s of sides) {
+    fig.body.box(s * 0.26, 1.54, 0.354, 0.20, 0.34, 0.044, camelDark, -s * 0.24)
+  }
+  disc(fig.body, 0.30, 1.60, 0.388, 0.034, gold, 0.024)
+  // Tailored blazer hip hem
+  fig.body.box(0, 0.854, 0, 1.036, 0.16, 0.696, camelDark)
+
+  for (const s of sides) {
+    const a = fig.arm(s), x = s * 0.665
+    // Rolled-up 3/4 camel blazer sleeves with crisp cream shirt cuffs
+    a.box(x, 1.40, 0, fit.armW + 0.042, 0.47, fit.armD + 0.032, camel)
+    a.box(x, 1.34, 0, fit.armW + 0.056, 0.092, fit.armD + 0.046, shirt)
+    a.box(x, 1.185, 0, 0.258, 0.165, 0.324, skin.skin)
+    hand(a, s, skin.skin)
+  }
+
+  buildTrouserLegs(fig, espresso)
+  return 'pants'
+}
+
+// 33. Winter frost ice-blue double-breasted flared coat-dress with plush snow-white fur collar/cuffs/hem
+function outfitSn7WinterCoat(fig: OutfitFigure, skin: SkinPalette, fit: Fit): LegCoverage {
+  const ice = 0x7eaad8
+  const iceDark = 0x5c89bc
+  const fur = 0xf7faff
+  const furShade = 0xdbe5f2
+  const silver = 0xe6effa
+
+  fig.body.box(0, 0.854, 0, 1.0, 1.026, 0.66, ice)
+  // Plush snow-white faux-fur lapel collar
+  for (const s of sides) {
+    fig.body.box(s * 0.24, 1.62, 0.354, 0.32, 0.26, 0.064, fur, -s * 0.34)
+  }
+  fig.body.box(0, 1.78, -0.344, 0.72, 0.10, 0.060, furShade)
+  // Double-breasted silver snowflake buttons
+  for (const by of [1.14, 1.30, 1.46]) {
+    for (const s of sides) {
+      disc(fig.body, s * 0.15, by, 0.348, 0.034, silver, 0.028)
+    }
+  }
+  fig.body.box(0, 0.995, 0, 1.045, 0.088, 0.720, iceDark)
+
+  // Flared winter coat skirt (y = 0.68..1.00) with thick plush white fur hem trim
+  fig.skirt.box(0, 0.68, 0, 1.22, 0.105, 0.840, fur)
+  fig.skirt.box(0, 0.775, 0, 1.15, 0.225, 0.785, ice)
+
+  for (const s of sides) {
+    const a = fig.arm(s), x = s * 0.665
+    // Full-length frost-blue coat sleeves ending in plush snow-white fur cuffs cleanly above hands
+    a.box(x, 1.31, 0, fit.armW + 0.044, 0.56, fit.armD + 0.036, ice)
+    a.box(x, 1.23, 0, fit.armW + 0.064, 0.115, fit.armD + 0.056, fur)
+    a.box(x, 1.185, 0, 0.258, 0.065, 0.324, skin.skin)
+    hand(a, s, skin.skin)
+  }
+
+  buildSkirtBaseLegs(fig, skin.skin, { main: ice, hem: fur, band: iceDark })
+  return 'skirt'
+}
+
+// 34. Winter deep pine-navy quilted toggle parka with cream fur collar, burgundy Nordic scarf & charcoal trousers
+function outfitSn8WinterParka(fig: OutfitFigure, skin: SkinPalette, fit: Fit): LegCoverage {
+  const pine = 0x294c5c
+  const pineDark = 0x1c3643
+  const fur = 0xf2ebe0
+  const scarf = 0x842934
+  const scarfPattern = 0xf2e4d0
+  const wood = 0x8c6239
+  const charcoal = 0x2a2f3a
+
+  fig.body.box(0, 0.854, 0, 1.0, 1.026, 0.66, pine)
+  // Plush cream fur hood-collar rim + cozy burgundy-and-cream Nordic knit scarf
+  fig.body.box(0, 1.78, -0.348, 0.78, 0.14, 0.072, fur)
+  fig.body.box(0, 1.69, 0.352, 0.54, 0.19, 0.066, scarf)
+  fig.body.flat(0, 1.71, 0.394, 0.48, 0.034, 0.022, scarfPattern)
+  fig.body.box(0.11, 1.44, 0.362, 0.18, 0.28, 0.050, scarf)
+  fig.body.flat(0.11, 1.46, 0.396, 0.15, 0.034, 0.022, scarfPattern)
+  // Wooden toggle clasps down front placket & hip hem
+  for (const ty of [1.08, 1.24, 1.40]) {
+    fig.body.box(-0.08, ty, 0.352, 0.24, 0.046, 0.036, wood)
+  }
+  fig.body.box(0, 0.854, 0, 1.045, 0.16, 0.705, pineDark)
+
+  for (const s of sides) {
+    const a = fig.arm(s), x = s * 0.665
+    // Full-length quilted pine-navy parka sleeves with cuffed wrist bands
+    a.box(x, 1.31, 0, fit.armW + 0.048, 0.56, fit.armD + 0.038, pine)
+    a.box(x, 1.23, 0, fit.armW + 0.062, 0.105, fit.armD + 0.052, pineDark)
+    a.box(x, 1.185, 0, 0.258, 0.065, 0.324, skin.skin)
+    hand(a, s, skin.skin)
+  }
+
+  buildTrouserLegs(fig, charcoal)
+  return 'pants'
+}
+
 const OUTFIT_BUILDERS: Record<string, (fig: OutfitFigure, skin: SkinPalette, fit: Fit) => LegCoverage> = {
-  outfit_f1_olive_apron:       outfitF1OliveApron,
-  outfit_f2_harbor_sailor:     outfitF2HarborSailor,
-  outfit_f3_vineyard_cardigan: outfitF3VineyardCardigan,
-  outfit_f4_apricot_tea:       outfitF4ApricotTea,
-  outfit_f5_orange_overalls:   outfitF5OrangeOveralls,
-  outfit_f6_strawberry_sweet:  outfitF6StrawberrySweet,
-  outfit_f7_midnight_gothic:   outfitF7MidnightGothic,
-  outfit_f8_rose_classic:      outfitF8RoseClassic,
-  outfit_f9_sky_alice:         outfitF9SkyAlice,
-  outfit_f10_matcha_tea:       outfitF10MatchaTea,
-  outfit_m1_leather_vest:      outfitM1LeatherVest,
-  outfit_m2_corduroy_jacket:   outfitM2CorduroyJacket,
-  outfit_m3_harbor_stripe:     outfitM3HarborStripe,
-  outfit_m4_oatmeal_vest:      outfitM4OatmealVest,
-  outfit_m5_denim_chore:       outfitM5DenimChore,
-  outfit_a1_rabbit_dress:      outfitA1RabbitDress,
-  outfit_a2_sheep_cape:        outfitA2SheepCape,
-  outfit_a3_cat_sailor:        outfitA3CatSailor,
-  outfit_a4_dog_overalls:      outfitA4DogOveralls,
-  outfit_a5_hamster_romper:    outfitA5HamsterRomper,
+  outfit_f1_olive_apron:          outfitF1OliveApron,
+  outfit_f2_harbor_sailor:        outfitF2HarborSailor,
+  outfit_f3_vineyard_cardigan:    outfitF3VineyardCardigan,
+  outfit_f4_apricot_tea:          outfitF4ApricotTea,
+  outfit_f5_orange_overalls:      outfitF5OrangeOveralls,
+  outfit_f6_strawberry_sweet:     outfitF6StrawberrySweet,
+  outfit_f7_midnight_gothic:      outfitF7MidnightGothic,
+  outfit_f8_rose_classic:         outfitF8RoseClassic,
+  outfit_f9_sky_alice:            outfitF9SkyAlice,
+  outfit_f10_matcha_tea:          outfitF10MatchaTea,
+  outfit_m1_leather_vest:         outfitM1LeatherVest,
+  outfit_m2_corduroy_jacket:      outfitM2CorduroyJacket,
+  outfit_m3_harbor_stripe:        outfitM3HarborStripe,
+  outfit_m4_oatmeal_vest:         outfitM4OatmealVest,
+  outfit_m5_denim_chore:          outfitM5DenimChore,
+  outfit_a1_rabbit_dress:         outfitA1RabbitDress,
+  outfit_a2_sheep_cape:           outfitA2SheepCape,
+  outfit_a3_cat_sailor:           outfitA3CatSailor,
+  outfit_a4_dog_overalls:         outfitA4DogOveralls,
+  outfit_a5_hamster_romper:       outfitA5HamsterRomper,
+  outfit_fr1_peach_dress:         outfitFr1PeachDress,
+  outfit_fr2_lemon_overalls:      outfitFr2LemonOveralls,
+  outfit_fr3_watermelon_sundress: outfitFr3WatermelonSundress,
+  outfit_oc1_shell_dress:         outfitOc1ShellDress,
+  outfit_oc2_captain_suit:        outfitOc2CaptainSuit,
+  outfit_oc3_jellyfish_dress:     outfitOc3JellyfishDress,
+  outfit_sn1_spring_dress:        outfitSn1SpringDress,
+  outfit_sn2_spring_vest:         outfitSn2SpringVest,
+  outfit_sn3_summer_dress:        outfitSn3SummerDress,
+  outfit_sn4_summer_shirt:        outfitSn4SummerShirt,
+  outfit_sn5_autumn_dress:        outfitSn5AutumnDress,
+  outfit_sn6_autumn_coat:         outfitSn6AutumnCoat,
+  outfit_sn7_winter_coat:         outfitSn7WinterCoat,
+  outfit_sn8_winter_parka:        outfitSn8WinterParka,
 }
 
 export function buildManorOwnerOutfit(

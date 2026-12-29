@@ -998,6 +998,539 @@ function hairA5HamsterBob(head: Kit, underClosedHat: boolean) {
   head.box(0, 2.04, -0.45, 0.58, 0.26, 0.20, main)
 }
 
+// 21. Peach warm pastel-peach ombre petite short low twintails with fresh green peach-leaf ties
+function hairFr1PeachTwintails(head: Kit, underClosedHat: boolean) {
+  const main = 0xf4a690
+  const light = 0xfcd5bf
+  const shade = 0xd6806b
+  const leaf = 0x67ae54
+  const leafDark = 0x4b873c
+
+  crownBase(head, main, shade, underClosedHat)
+
+  if (!underClosedHat) {
+    partedCrownArches(head, main, light, shade, -0.04, false, 0.66)
+    roundedBackLocks(head, main, light, shade, true)
+  }
+
+  // Soft wispy side-swept peach bangs
+  if (underClosedHat) {
+    head.box(-0.16, 2.53, 0.502, 0.30, 0.21, 0.145, light, -0.44, 0, -0.22)
+    head.box(0.18, 2.54, 0.488, 0.26, 0.20, 0.140, main, 0.40, 0, 0.22)
+    head.box(0.01, 2.50, 0.534, 0.14, 0.19, 0.118, shade, -0.18)
+  } else {
+    head.box(-0.18, 2.59, 0.476, 0.34, 0.37, 0.175, light, -0.40, -0.24, -0.24)
+    head.box(0.20, 2.60, 0.466, 0.31, 0.36, 0.170, main, 0.36, -0.24, 0.26)
+    head.box(0.01, 2.56, 0.514, 0.18, 0.35, 0.150, shade, -0.16, -0.22)
+  }
+
+  for (const s of sides) {
+    // Soft cheek-framing front strands
+    head.box(s * 0.44, 2.42, 0.35, 0.18, 0.36, 0.18, light, s * 0.32, 0, s * 0.48)
+    head.box(s * 0.48, 2.16, 0.24, 0.14, 0.32, 0.16, main, s * 0.14)
+    head.cyl(s * 0.46, 1.94, 0.26, 0.030, 0.17, shade, 0.068, -s * 0.22)
+
+    // Low green peach-leaf hair ties below ears (y = 2.02 << hat rim 2.62) + petite short flared pigtail tufts
+    head.box(s * 0.49, 2.12, -0.14, 0.21, 0.44, 0.34, main, s * 0.12, 0, -s * 0.24)
+    head.box(s * 0.56, 2.02, -0.18, 0.13, 0.09, 0.11, leafDark)
+    head.box(s * 0.65, 2.07, -0.14, 0.17, 0.075, 0.06, leaf, s * 0.42, 0, s * 0.20)
+    head.box(s * 0.62, 1.98, -0.16, 0.15, 0.068, 0.055, leafDark, -s * 0.36, 0, s * 0.18)
+
+    // Short cute flared peach-to-cream pigtail tufts resting right above shoulder level (no long back hair)
+    head.box(s * 0.57, 1.85, -0.20, 0.22, 0.24, 0.19, main, -s * 0.22, 0.10)
+    head.cyl(s * 0.59, 1.69, -0.21, 0.038, 0.20, light, 0.105, -s * 0.26, 0.08)
+  }
+  head.box(0, 2.04, -0.44, 0.56, 0.26, 0.19, shade)
+}
+
+// 22. Lemon sunny golden-blond energetic short layered hair
+function hairFr2LemonBob(head: Kit, underClosedHat: boolean) {
+  const main = 0xf2d468
+  const light = 0xfef1a6
+  const shade = 0xcfa438
+
+  crownBase(head, main, shade, underClosedHat)
+
+  if (!underClosedHat) {
+    partedCrownArches(head, main, light, shade, 0.08, true, 0.66)
+    head.box(-0.14, 3.04, 0.04, 0.30, 0.135, 0.48, light, 0.28, 0.06, -0.14)
+    head.box(0.20, 3.02, -0.02, 0.28, 0.135, 0.48, main, -0.26, 0.04, 0.16)
+    roundedBackLocks(head, main, light, shade, false)
+  }
+
+  // Breezy layered side-parted lemon bangs
+  if (underClosedHat) {
+    head.box(-0.18, 2.53, 0.502, 0.32, 0.20, 0.145, light, -0.46, 0, -0.22)
+    head.box(0.18, 2.54, 0.488, 0.28, 0.19, 0.140, main, 0.42, 0, 0.24)
+    head.box(-0.02, 2.50, 0.532, 0.15, 0.18, 0.118, shade, -0.22)
+  } else {
+    head.box(-0.20, 2.59, 0.476, 0.36, 0.36, 0.178, light, -0.42, -0.24, -0.26)
+    head.box(0.20, 2.60, 0.466, 0.32, 0.35, 0.172, main, 0.38, -0.24, 0.28)
+    head.box(-0.02, 2.55, 0.514, 0.18, 0.33, 0.152, shade, -0.20, -0.22)
+  }
+
+  for (const s of sides) {
+    // Tapered ear-side short locks + light feathered nape tips
+    head.box(s * 0.45, 2.40, 0.28, 0.19, 0.32, 0.24, light, s * 0.28, 0, s * 0.38)
+    head.box(s * 0.50, 2.18, 0.04, 0.18, 0.32, 0.34, main, -s * 0.16, 0.06, s * 0.12)
+    head.cyl(s * 0.49, 1.98, 0.12, 0.030, 0.18, light, 0.074, -s * 0.48, 0.16)
+    head.cyl(s * 0.46, 1.96, -0.24, 0.034, 0.20, shade, 0.080, -s * 0.38, -0.20)
+  }
+  head.box(0, 2.04, -0.45, 0.54, 0.26, 0.19, shade)
+}
+
+// 23. Watermelon cocoa-brown bob with watermelon-red dipped tips & low emerald-tied twin buns
+function hairFr3WatermelonBuns(head: Kit, underClosedHat: boolean) {
+  const main = 0x5c382e
+  const light = 0x805346
+  const shade = 0x3e221a
+  const redTip = 0xe85a63
+  const redDark = 0xc43f48
+  const greenTie = 0x3c9656
+  const greenDark = 0x266b3a
+
+  crownBase(head, main, shade, underClosedHat)
+
+  if (!underClosedHat) {
+    partedCrownArches(head, main, light, shade, 0, false, 0.67)
+    for (const s of sides) {
+      head.box(s * 0.22, 3.04, -0.02, 0.24, 0.135, 0.54, light, -s * 0.30, 0.04, -s * 0.08)
+    }
+    roundedBackLocks(head, main, light, shade, true)
+  }
+
+  // Airy bangs with playful watermelon-red center dip highlight
+  if (underClosedHat) {
+    head.box(0, 2.53, 0.504, 0.56, 0.19, 0.142, main)
+    head.box(0, 2.50, 0.526, 0.15, 0.09, 0.112, redTip)
+  } else {
+    head.box(0, 2.60, 0.478, 0.60, 0.34, 0.172, main, 0, -0.22)
+    head.box(-0.18, 2.62, 0.506, 0.22, 0.28, 0.144, light, -0.16, -0.22)
+    head.box(0.18, 2.62, 0.506, 0.22, 0.28, 0.144, light, 0.16, -0.22)
+    head.box(0, 2.53, 0.514, 0.15, 0.12, 0.128, redTip, 0, -0.22)
+  }
+
+  for (const s of sides) {
+    // Cheek-framing strands with watermelon-red dipped tips
+    head.box(s * 0.44, 2.44, 0.37, 0.18, 0.32, 0.18, light, s * 0.34, 0, s * 0.52)
+    head.box(s * 0.48, 2.20, 0.25, 0.14, 0.30, 0.17, main, s * 0.16)
+    head.box(s * 0.46, 2.01, 0.29, 0.13, 0.17, 0.15, redTip, -s * 0.38)
+
+    // Low twin buns below ear level (y = 1.94..2.22 << closed-hat rim 2.62) + green striped scrunchie
+    head.box(s * 0.47, 2.16, -0.14, 0.21, 0.50, 0.36, main, s * 0.10, 0, -s * 0.26)
+    head.cyl(s * 0.52, 2.06, -0.18, 0.135, 0.085, greenTie, 0.135, s * 0.32, 0.12)
+    head.cyl(s * 0.525, 2.06, -0.18, 0.142, 0.028, greenDark, 0.142, s * 0.32, 0.12)
+    head.cyl(s * 0.59, 1.97, -0.21, 0.185, 0.24, main, 0.175, s * 0.24, 0.14)
+    head.cyl(s * 0.595, 1.91, -0.22, 0.168, 0.12, redTip, 0.145, s * 0.24, 0.14)
+    head.cyl(s * 0.60, 1.88, -0.22, 0.132, 0.06, redDark, 0.115, s * 0.24, 0.14)
+  }
+}
+
+// 24. Ocean coral-shell seafoam-aqua wavy shoulder bob with coral-pink dipped tips & pearl hairpins
+function hairOc1CoralWaves(head: Kit, underClosedHat: boolean) {
+  const main = 0x89d6cc
+  const light = 0xbef0e8
+  const shade = 0x5ca8a0
+  const coral = 0xf2a09a
+  const coralShade = 0xd9807a
+  const pearl = 0xfffaf2
+
+  crownBase(head, main, shade, underClosedHat)
+
+  if (!underClosedHat) {
+    partedCrownArches(head, main, light, shade, -0.04, false, 0.67)
+    for (const s of sides) {
+      head.box(s * 0.22, 3.04, 0.0, 0.24, 0.135, 0.54, s < 0 ? light : main, -s * 0.30, 0.04, -s * 0.08)
+    }
+    roundedBackLocks(head, main, light, shade, true)
+  }
+
+  // Soft wispy side-swept seafoam bangs
+  if (underClosedHat) {
+    head.box(-0.16, 2.53, 0.502, 0.30, 0.21, 0.145, light, -0.44, 0, -0.22)
+    head.box(0.18, 2.54, 0.488, 0.26, 0.20, 0.140, main, 0.40, 0, 0.22)
+    head.box(0.01, 2.50, 0.534, 0.14, 0.19, 0.118, shade, -0.18)
+  } else {
+    head.box(-0.18, 2.59, 0.476, 0.34, 0.37, 0.175, light, -0.40, -0.24, -0.24)
+    head.box(0.20, 2.60, 0.466, 0.31, 0.36, 0.170, main, 0.36, -0.24, 0.26)
+    head.box(0.01, 2.56, 0.514, 0.18, 0.35, 0.150, shade, -0.16, -0.22)
+  }
+
+  for (const s of sides) {
+    // Soft wavy seafoam cheek-framing locks fading into warm coral-pink curled tips at collarbone height
+    head.box(s * 0.45, 2.40, 0.32, 0.19, 0.36, 0.22, light, s * 0.28, 0, s * 0.42)
+    head.box(s * 0.52, 2.18, 0.10, 0.20, 0.36, 0.40, main, -s * 0.14)
+    head.box(s * 0.51, 2.00, 0.14, 0.20, 0.22, 0.30, coral, s * 0.34, 0.10, s * 0.18)
+    head.cyl(s * 0.57, 1.94, 0.04, 0.036, 0.20, coral, 0.088, -s * 0.58, 0.12)
+    head.box(s * 0.46, 2.02, -0.20, 0.23, 0.30, 0.30, coralShade, -s * 0.24, -0.10, -s * 0.24)
+  }
+  head.box(0, 2.02, -0.45, 0.58, 0.26, 0.20, coralShade)
+
+  // Twin glossy white pearl hairpins tucked on viewer's left temple below hat rim
+  head.box(-0.55, 2.45, 0.30, 0.056, 0.056, 0.056, pearl, 0.24, 0, 0.42)
+  head.box(-0.57, 2.35, 0.26, 0.052, 0.052, 0.052, pearl, 0.24, 0, 0.42)
+}
+
+// 25. Ocean deep-navy windswept short layered captain hair with sea-blue highlights
+function hairOc2CaptainCrop(head: Kit, underClosedHat: boolean) {
+  const main = 0x1e3557
+  const light = 0x3b6594
+  const shade = 0x122038
+
+  crownBase(head, main, shade, underClosedHat)
+
+  if (!underClosedHat) {
+    partedCrownArches(head, main, light, shade, 0.08, true, 0.66)
+    head.box(-0.14, 3.04, 0.04, 0.30, 0.135, 0.48, light, 0.28, 0.06, -0.14)
+    head.box(0.20, 3.02, -0.02, 0.28, 0.135, 0.48, main, -0.26, 0.04, 0.16)
+    roundedBackLocks(head, main, light, shade, false)
+  }
+
+  // Windswept layered side-parted deep-navy bangs with sea-blue highlight
+  if (underClosedHat) {
+    head.box(-0.18, 2.53, 0.502, 0.32, 0.20, 0.145, light, -0.46, 0, -0.22)
+    head.box(0.18, 2.54, 0.488, 0.28, 0.19, 0.140, main, 0.42, 0, 0.24)
+    head.box(-0.02, 2.50, 0.532, 0.15, 0.18, 0.118, shade, -0.22)
+  } else {
+    head.box(-0.20, 2.59, 0.476, 0.36, 0.36, 0.178, light, -0.42, -0.24, -0.26)
+    head.box(0.20, 2.60, 0.466, 0.32, 0.35, 0.172, main, 0.38, -0.24, 0.28)
+    head.box(-0.02, 2.55, 0.514, 0.18, 0.33, 0.152, shade, -0.20, -0.22)
+  }
+
+  for (const s of sides) {
+    head.box(s * 0.45, 2.40, 0.28, 0.19, 0.32, 0.24, light, s * 0.28, 0, s * 0.38)
+    head.box(s * 0.50, 2.18, 0.04, 0.18, 0.32, 0.34, main, -s * 0.16, 0.06, s * 0.12)
+    head.cyl(s * 0.49, 1.98, 0.12, 0.030, 0.18, light, 0.074, -s * 0.48, 0.16)
+    head.cyl(s * 0.46, 1.96, -0.24, 0.034, 0.20, shade, 0.080, -s * 0.38, -0.20)
+  }
+  head.box(0, 2.04, -0.45, 0.54, 0.26, 0.19, shade)
+}
+
+// 26. Ocean dreamy ice-blue to pastel lavender jellyfish-cut bob with wispy collarbone tendrils
+function hairOc3JellyfishBob(head: Kit, underClosedHat: boolean) {
+  const main = 0x9ec4f5
+  const light = 0xcce3ff
+  const shade = 0x7699d6
+  const lavender = 0xb8a4ec
+
+  crownBase(head, main, shade, underClosedHat)
+
+  if (!underClosedHat) {
+    partedCrownArches(head, main, light, shade, 0, false, 0.68)
+    for (const s of sides) {
+      head.box(s * 0.22, 3.04, -0.01, 0.24, 0.135, 0.54, s < 0 ? light : main, -s * 0.30, 0.04, -s * 0.08)
+    }
+    roundedBackLocks(head, main, light, shade, true)
+  }
+
+  // Airy straight-across parted translucent-feel bangs
+  if (underClosedHat) {
+    head.box(0, 2.53, 0.504, 0.56, 0.20, 0.145, main)
+    head.box(-0.16, 2.55, 0.528, 0.22, 0.17, 0.115, light, -0.18)
+    head.box(0.16, 2.55, 0.528, 0.22, 0.17, 0.115, light, 0.18)
+  } else {
+    head.box(0, 2.60, 0.478, 0.60, 0.35, 0.175, main, 0, -0.22)
+    head.box(-0.18, 2.62, 0.504, 0.23, 0.30, 0.146, light, -0.16, -0.22)
+    head.box(0.18, 2.62, 0.504, 0.23, 0.30, 0.146, light, 0.16, -0.22)
+  }
+
+  for (const s of sides) {
+    // Rounded jellyfish-dome cheek-framing bob + slender lavender collarbone tendrils
+    head.box(s * 0.46, 2.40, 0.28, 0.20, 0.36, 0.26, light, s * 0.22, 0, s * 0.34)
+    head.box(s * 0.52, 2.18, 0.08, 0.21, 0.34, 0.40, main, -s * 0.14)
+    head.box(s * 0.48, 2.02, 0.14, 0.19, 0.20, 0.30, lavender, s * 0.40, 0.10, s * 0.22)
+    head.box(s * 0.44, 2.00, -0.18, 0.22, 0.24, 0.30, shade, s * 0.28, -0.12, -s * 0.22)
+    // Slender jellyfish-tentacle cheek tendrils tapering neatly just above shoulder height
+    head.cyl(s * 0.47, 1.90, 0.28, 0.028, 0.22, lavender, 0.064, s * 0.16, 0.12)
+  }
+  head.box(0, 2.04, -0.45, 0.58, 0.26, 0.20, lavender)
+}
+
+// 27. Spring warm honey-tea blonde collarbone waves with delicate front side-braids & tiny lily buds
+function hairSn1SpringBraid(head: Kit, underClosedHat: boolean) {
+  const main = 0xd8a86e
+  const light = 0xf2cf9c
+  const shade = 0xb17f48
+  const bud = 0xfffdf8
+  const leaf = 0x6ab35d
+
+  crownBase(head, main, shade, underClosedHat)
+
+  if (!underClosedHat) {
+    partedCrownArches(head, main, light, shade, -0.02, false, 0.67)
+    roundedBackLocks(head, main, light, shade, true)
+  }
+
+  // Soft wispy parted honey-blonde bangs
+  if (underClosedHat) {
+    head.box(-0.16, 2.53, 0.502, 0.30, 0.21, 0.145, light, -0.44, 0, -0.22)
+    head.box(0.18, 2.54, 0.488, 0.26, 0.20, 0.140, main, 0.40, 0, 0.22)
+    head.box(0.01, 2.50, 0.534, 0.14, 0.19, 0.118, shade, -0.18)
+  } else {
+    head.box(-0.18, 2.59, 0.476, 0.34, 0.37, 0.175, light, -0.40, -0.24, -0.24)
+    head.box(0.20, 2.60, 0.466, 0.31, 0.36, 0.170, main, 0.36, -0.24, 0.26)
+    head.box(0.01, 2.56, 0.514, 0.18, 0.35, 0.150, shade, -0.16, -0.22)
+  }
+
+  for (const s of sides) {
+    // Soft wavy cheek & shoulder-framing side locks (d=0.40 clears ear cleanly)
+    head.box(s * 0.46, 2.40, 0.28, 0.20, 0.36, 0.26, light, s * 0.26, 0, s * 0.38)
+    head.box(s * 0.52, 2.18, 0.08, 0.21, 0.36, 0.40, main, -s * 0.14)
+    head.box(s * 0.48, 2.00, -0.16, 0.22, 0.28, 0.32, shade, s * 0.24, -0.10, -s * 0.20)
+    // Delicate slender front side-braid segments with alternating depths (diff >= 0.012)
+    head.box(s * 0.46, 2.10, 0.30, 0.11, 0.14, 0.115, light, s * 0.18, 0.06)
+    head.box(s * 0.44, 1.98, 0.318, 0.105, 0.13, 0.100, main, -s * 0.16, 0.08)
+    head.cyl(s * 0.42, 1.86, 0.33, 0.032, 0.15, shade, 0.064, s * 0.14, 0.10)
+    // Tiny white lily-of-the-valley bud & sprout leaf tucked beside each ear
+    head.flat(s * 0.60, 2.25, 0.16, 0.056, 0.095, 0.030, leaf, s * 0.34, 0, s * 0.42)
+    head.cyl(s * 0.62, 2.19, 0.20, 0.042, 0.056, bud, 0.036, s * 0.20)
+  }
+  head.box(0, 2.04, -0.45, 0.58, 0.26, 0.20, shade)
+}
+
+// 28. Spring soft light chestnut-brown airy tousled short crop
+function hairSn2SpringCrop(head: Kit, underClosedHat: boolean) {
+  const main = 0x8f6b47
+  const light = 0xb48c64
+  const shade = 0x67492d
+
+  crownBase(head, main, shade, underClosedHat)
+
+  if (!underClosedHat) {
+    partedCrownArches(head, main, light, shade, 0.06, true, 0.66)
+    head.box(-0.15, 3.04, 0.04, 0.29, 0.135, 0.48, light, 0.26, 0.06, -0.14)
+    head.box(0.20, 3.02, -0.02, 0.27, 0.135, 0.48, main, -0.24, 0.04, 0.16)
+    roundedBackLocks(head, main, light, shade, false)
+  }
+
+  // Feathered side-swept spring bangs
+  if (underClosedHat) {
+    head.box(-0.18, 2.53, 0.502, 0.32, 0.20, 0.145, light, -0.46, 0, -0.22)
+    head.box(0.18, 2.54, 0.488, 0.28, 0.19, 0.140, main, 0.42, 0, 0.24)
+    head.box(-0.02, 2.50, 0.532, 0.15, 0.18, 0.118, shade, -0.22)
+  } else {
+    head.box(-0.20, 2.59, 0.476, 0.36, 0.36, 0.178, light, -0.42, -0.24, -0.26)
+    head.box(0.20, 2.60, 0.466, 0.32, 0.35, 0.172, main, 0.38, -0.24, 0.28)
+    head.box(-0.02, 2.55, 0.514, 0.18, 0.33, 0.152, shade, -0.20, -0.22)
+  }
+
+  for (const s of sides) {
+    head.box(s * 0.45, 2.40, 0.28, 0.19, 0.32, 0.24, light, s * 0.28, 0, s * 0.38)
+    head.box(s * 0.50, 2.18, 0.04, 0.18, 0.32, 0.40, main, -s * 0.16, 0.06, s * 0.12)
+    head.cyl(s * 0.48, 1.98, 0.14, 0.030, 0.18, light, 0.072, -s * 0.48, 0.16)
+    head.cyl(s * 0.46, 1.96, -0.24, 0.034, 0.20, shade, 0.078, -s * 0.38, -0.20)
+  }
+  head.box(0, 2.04, -0.45, 0.54, 0.26, 0.19, shade)
+}
+
+// 29. Summer sunlit golden-amber lively layered bob with tiny sky-blue side ribbon
+function hairSn3SummerBob(head: Kit, underClosedHat: boolean) {
+  const main = 0xe8a838
+  const light = 0xfcd16a
+  const shade = 0xc07c1c
+  const ribbon = 0x4fa3e0
+  const ribbonDark = 0x337db8
+
+  crownBase(head, main, shade, underClosedHat)
+
+  if (!underClosedHat) {
+    partedCrownArches(head, main, light, shade, -0.04, false, 0.67)
+    roundedBackLocks(head, main, light, shade, true)
+  }
+
+  // Airy side-swept golden bangs
+  if (underClosedHat) {
+    head.box(-0.16, 2.53, 0.502, 0.31, 0.21, 0.145, light, -0.44, 0, -0.22)
+    head.box(0.18, 2.54, 0.488, 0.27, 0.20, 0.140, main, 0.40, 0, 0.24)
+    head.box(0.0, 2.50, 0.534, 0.14, 0.19, 0.118, shade, -0.18)
+  } else {
+    head.box(-0.18, 2.59, 0.476, 0.35, 0.37, 0.175, light, -0.40, -0.24, -0.24)
+    head.box(0.20, 2.60, 0.466, 0.31, 0.36, 0.170, main, 0.36, -0.24, 0.26)
+    head.box(0.0, 2.56, 0.514, 0.18, 0.35, 0.150, shade, -0.16, -0.22)
+  }
+
+  for (const s of sides) {
+    head.box(s * 0.46, 2.40, 0.28, 0.20, 0.36, 0.26, light, s * 0.24, 0, s * 0.36)
+    head.box(s * 0.52, 2.18, 0.08, 0.21, 0.36, 0.40, main, -s * 0.14)
+    head.box(s * 0.48, 2.02, 0.16, 0.18, 0.20, 0.28, light, s * 0.36, 0.12, s * 0.22)
+    head.cyl(s * 0.54, 1.98, -0.12, 0.032, 0.22, shade, 0.084, -s * 0.54, -0.16)
+  }
+  // Tiny sky-blue side ribbon tie on viewer's left side below ear
+  head.box(-0.62, 2.16, 0.14, 0.085, 0.085, 0.095, ribbonDark)
+  head.flat(-0.65, 2.06, 0.15, 0.055, 0.14, 0.032, ribbon, 0.22, 0, 0.34)
+  head.box(0, 2.04, -0.45, 0.58, 0.26, 0.20, main)
+}
+
+// 30. Summer warm sunlit bronze-brown crisp sporty center-side parted short hair
+function hairSn4SummerShort(head: Kit, underClosedHat: boolean) {
+  const main = 0x6b4a33
+  const light = 0x90694b
+  const shade = 0x493020
+
+  crownBase(head, main, shade, underClosedHat)
+
+  if (!underClosedHat) {
+    partedCrownArches(head, main, light, shade, 0.0, true, 0.66)
+    for (const s of sides) {
+      head.box(s * 0.20, 3.03, 0.02, 0.28, 0.135, 0.48, s < 0 ? light : main, -s * 0.28, 0.05, -s * 0.10)
+    }
+    roundedBackLocks(head, main, light, shade, false)
+  }
+
+  // Breezy sporty center-side parted bangs
+  if (underClosedHat) {
+    head.box(-0.20, 2.53, 0.502, 0.30, 0.20, 0.145, light, -0.50, 0, -0.24)
+    head.box(0.20, 2.54, 0.488, 0.30, 0.19, 0.140, main, 0.50, 0, 0.24)
+  } else {
+    head.box(-0.22, 2.59, 0.476, 0.34, 0.36, 0.178, light, -0.46, -0.24, -0.28)
+    head.box(0.22, 2.60, 0.466, 0.34, 0.35, 0.172, main, 0.46, -0.24, 0.28)
+  }
+
+  for (const s of sides) {
+    head.box(s * 0.45, 2.40, 0.28, 0.18, 0.32, 0.24, light, s * 0.28, 0, s * 0.38)
+    head.box(s * 0.49, 2.18, 0.04, 0.18, 0.30, 0.40, main, -s * 0.14, 0.06, s * 0.12)
+    head.cyl(s * 0.47, 1.98, -0.22, 0.032, 0.18, shade, 0.076, -s * 0.36, -0.18)
+  }
+  head.box(0, 2.04, -0.45, 0.52, 0.25, 0.18, shade)
+}
+
+// 31. Autumn rich warm maple-auburn collarbone gentle waves with inward-curled tips
+function hairSn5AutumnWaves(head: Kit, underClosedHat: boolean) {
+  const main = 0xb44c2e
+  const light = 0xd86e48
+  const shade = 0x87321b
+
+  crownBase(head, main, shade, underClosedHat)
+
+  if (!underClosedHat) {
+    partedCrownArches(head, main, light, shade, -0.05, false, 0.68)
+    roundedBackLocks(head, main, light, shade, true)
+  }
+
+  // Soft sweeping side-parted auburn bangs
+  if (underClosedHat) {
+    head.box(-0.18, 2.53, 0.502, 0.32, 0.21, 0.145, light, -0.46, 0, -0.22)
+    head.box(0.18, 2.54, 0.488, 0.26, 0.20, 0.140, main, 0.38, 0, 0.22)
+    head.box(-0.02, 2.50, 0.534, 0.14, 0.19, 0.118, shade, -0.20)
+  } else {
+    head.box(-0.20, 2.59, 0.476, 0.36, 0.37, 0.175, light, -0.42, -0.24, -0.26)
+    head.box(0.20, 2.60, 0.466, 0.30, 0.36, 0.170, main, 0.34, -0.24, 0.26)
+    head.box(-0.02, 2.56, 0.514, 0.18, 0.35, 0.150, shade, -0.18, -0.22)
+  }
+
+  for (const s of sides) {
+    // Rich autumn wave volume curving down past cheeks to collarbones
+    head.box(s * 0.46, 2.40, 0.28, 0.20, 0.36, 0.26, light, s * 0.26, 0, s * 0.38)
+    head.box(s * 0.53, 2.16, 0.08, 0.22, 0.38, 0.40, main, -s * 0.16)
+    head.box(s * 0.48, 1.98, 0.18, 0.19, 0.24, 0.28, light, s * 0.36, 0.12, s * 0.22)
+    head.box(s * 0.46, 1.96, -0.18, 0.22, 0.28, 0.32, shade, s * 0.26, -0.12, -s * 0.22)
+    head.cyl(s * 0.47, 1.84, 0.22, 0.034, 0.18, shade, 0.082, s * 0.32, 0.14)
+  }
+  head.box(0, 2.02, -0.45, 0.58, 0.28, 0.21, shade)
+}
+
+// 32. Autumn warm toasted-chestnut tidy scholarly side-parted medium-short layered hair
+function hairSn6AutumnLayers(head: Kit, underClosedHat: boolean) {
+  const main = 0x7c482b
+  const light = 0xa36844
+  const shade = 0x572f1a
+
+  crownBase(head, main, shade, underClosedHat)
+
+  if (!underClosedHat) {
+    partedCrownArches(head, main, light, shade, -0.07, false, 0.67)
+    head.box(-0.18, 3.03, 0.02, 0.30, 0.135, 0.50, light, 0.24, 0.04, -0.12)
+    head.box(0.18, 3.01, -0.02, 0.28, 0.135, 0.50, main, -0.22, 0.04, 0.14)
+    roundedBackLocks(head, main, light, shade, false)
+  }
+
+  // Tidy scholarly side-parted bangs
+  if (underClosedHat) {
+    head.box(-0.18, 2.53, 0.502, 0.34, 0.20, 0.145, light, -0.44, 0, -0.20)
+    head.box(0.19, 2.54, 0.488, 0.26, 0.19, 0.140, main, 0.42, 0, 0.24)
+  } else {
+    head.box(-0.20, 2.59, 0.476, 0.38, 0.36, 0.178, light, -0.40, -0.24, -0.24)
+    head.box(0.20, 2.60, 0.466, 0.30, 0.35, 0.172, main, 0.38, -0.24, 0.28)
+  }
+
+  for (const s of sides) {
+    head.box(s * 0.45, 2.40, 0.28, 0.19, 0.33, 0.24, light, s * 0.26, 0, s * 0.36)
+    head.box(s * 0.50, 2.18, 0.06, 0.19, 0.32, 0.40, main, -s * 0.14, 0.06, s * 0.10)
+    head.cyl(s * 0.47, 1.98, -0.22, 0.032, 0.18, shade, 0.078, -s * 0.34, -0.18)
+  }
+  head.box(0, 2.04, -0.45, 0.54, 0.26, 0.19, shade)
+}
+
+// 33. Winter pale frost-silver moonlight-white fluffy inward-curled winter bob
+function hairSn7WinterBob(head: Kit, underClosedHat: boolean) {
+  const main = 0xdbe6f5
+  const light = 0xf3f8ff
+  const shade = 0xa7bddc
+
+  crownBase(head, main, shade, underClosedHat)
+
+  if (!underClosedHat) {
+    partedCrownArches(head, main, light, shade, 0.0, false, 0.68)
+    for (const s of sides) {
+      head.box(s * 0.22, 3.04, -0.01, 0.25, 0.135, 0.54, s < 0 ? light : main, -s * 0.30, 0.04, -s * 0.08)
+    }
+    roundedBackLocks(head, main, light, shade, true)
+  }
+
+  // Airy blunt-feathered frost-silver bangs
+  if (underClosedHat) {
+    head.box(0, 2.53, 0.504, 0.56, 0.20, 0.145, main)
+    head.box(-0.16, 2.55, 0.528, 0.22, 0.17, 0.115, light, -0.18)
+    head.box(0.16, 2.55, 0.528, 0.22, 0.17, 0.115, light, 0.18)
+  } else {
+    head.box(0, 2.60, 0.478, 0.60, 0.35, 0.175, main, 0, -0.22)
+    head.box(-0.18, 2.62, 0.504, 0.23, 0.30, 0.146, light, -0.16, -0.22)
+    head.box(0.18, 2.62, 0.504, 0.23, 0.30, 0.146, light, 0.16, -0.22)
+  }
+
+  for (const s of sides) {
+    head.box(s * 0.46, 2.40, 0.28, 0.20, 0.36, 0.26, light, s * 0.22, 0, s * 0.32)
+    head.box(s * 0.52, 2.18, 0.08, 0.21, 0.34, 0.40, main, -s * 0.14)
+    head.box(s * 0.46, 2.02, 0.18, 0.19, 0.20, 0.30, light, s * 0.44, 0.14, s * 0.24)
+    head.box(s * 0.43, 2.00, -0.18, 0.22, 0.24, 0.30, shade, s * 0.30, -0.12, -s * 0.22)
+  }
+  head.box(0, 2.04, -0.45, 0.58, 0.26, 0.20, shade)
+}
+
+// 34. Winter cool ash-slate navy-silver neat textured diagonal-fringe winter short crop
+function hairSn8WinterCrop(head: Kit, underClosedHat: boolean) {
+  const main = 0x53657e
+  const light = 0x8399b8
+  const shade = 0x374559
+
+  crownBase(head, main, shade, underClosedHat)
+
+  if (!underClosedHat) {
+    partedCrownArches(head, main, light, shade, 0.05, true, 0.66)
+    head.box(-0.14, 3.04, 0.03, 0.30, 0.135, 0.48, light, 0.26, 0.05, -0.14)
+    head.box(0.20, 3.02, -0.02, 0.28, 0.135, 0.48, main, -0.24, 0.04, 0.16)
+    roundedBackLocks(head, main, light, shade, false)
+  }
+
+  // Soft diagonal swept slate-silver fringe
+  if (underClosedHat) {
+    head.box(-0.17, 2.53, 0.502, 0.34, 0.20, 0.145, light, -0.46, 0, -0.22)
+    head.box(0.18, 2.54, 0.488, 0.26, 0.19, 0.140, main, 0.40, 0, 0.22)
+    head.box(-0.01, 2.50, 0.532, 0.15, 0.18, 0.118, shade, -0.22)
+  } else {
+    head.box(-0.19, 2.59, 0.476, 0.38, 0.36, 0.178, light, -0.42, -0.24, -0.26)
+    head.box(0.20, 2.60, 0.466, 0.30, 0.35, 0.172, main, 0.36, -0.24, 0.28)
+    head.box(-0.01, 2.55, 0.514, 0.18, 0.33, 0.152, shade, -0.20, -0.22)
+  }
+
+  for (const s of sides) {
+    head.box(s * 0.45, 2.40, 0.28, 0.19, 0.32, 0.24, light, s * 0.28, 0, s * 0.38)
+    head.box(s * 0.50, 2.18, 0.04, 0.18, 0.32, 0.40, main, -s * 0.14, 0.06, s * 0.12)
+    head.cyl(s * 0.46, 1.96, -0.22, 0.032, 0.18, shade, 0.076, -s * 0.36, -0.18)
+  }
+  head.box(0, 2.04, -0.45, 0.54, 0.25, 0.19, shade)
+}
+
 const HAIR_BUILDERS: Record<string, (head: Kit, underClosedHat: boolean) => void> = {
   hair_f1_cream_braids:     hairF1CreamBraids,
   hair_f2_cherry_sidepony:  hairF2CherrySidepony,
@@ -1019,6 +1552,20 @@ const HAIR_BUILDERS: Record<string, (head: Kit, underClosedHat: boolean) => void
   hair_a3_cat_flick:        hairA3CatFlick,
   hair_a4_dog_waves:        hairA4DogWaves,
   hair_a5_hamster_bob:      hairA5HamsterBob,
+  hair_fr1_peach_twintails: hairFr1PeachTwintails,
+  hair_fr2_lemon_bob:       hairFr2LemonBob,
+  hair_fr3_watermelon_buns: hairFr3WatermelonBuns,
+  hair_oc1_coral_waves:     hairOc1CoralWaves,
+  hair_oc2_captain_crop:    hairOc2CaptainCrop,
+  hair_oc3_jellyfish_bob:   hairOc3JellyfishBob,
+  hair_sn1_spring_braid:    hairSn1SpringBraid,
+  hair_sn2_spring_crop:     hairSn2SpringCrop,
+  hair_sn3_summer_bob:      hairSn3SummerBob,
+  hair_sn4_summer_short:    hairSn4SummerShort,
+  hair_sn5_autumn_waves:    hairSn5AutumnWaves,
+  hair_sn6_autumn_layers:   hairSn6AutumnLayers,
+  hair_sn7_winter_bob:      hairSn7WinterBob,
+  hair_sn8_winter_crop:     hairSn8WinterCrop,
 }
 
 export function buildManorOwnerHair(head: Kit, hairId: string, underClosedHat: boolean) {

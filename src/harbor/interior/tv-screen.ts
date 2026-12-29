@@ -20,6 +20,8 @@ export type TvPlacement = {
 // Keep in step with the black panels in furniture-part2.ts. The picture hangs in front of their glints.
 export const TV_SCREENS: Readonly<Record<string, TvPlacement>> = Object.freeze({
   ltMinimalTv: { x: 0, y: 2.01, z: -0.225, w: 2.98, h: 1.14, glowZ: 1.8, glowW: 4.4, glowD: 2.8 },
+  ltCatTv: { x: 0, y: 2.01, z: -0.225, w: 2.98, h: 1.14, glowZ: 1.8, glowW: 4.4, glowD: 2.8 },
+  ltMelonTv: { x: 0, y: 2.01, z: -0.225, w: 2.98, h: 1.14, glowZ: 1.8, glowW: 4.4, glowD: 2.8 },
   ltFireplaceTv: { x: 0, y: 2.38, z: -0.37, w: 2.84, h: 1.06, glowZ: 1.95, glowW: 4.8, glowD: 2.8 },
 })
 

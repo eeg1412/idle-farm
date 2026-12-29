@@ -339,25 +339,328 @@ function shoesA5HamsterSlippers(fig: Figure, _skin: SkinPalette, legCoverage: Le
   }
 }
 
+// 16. Peach soft honey-peach Mary Janes with peach-leaf buckle & scalloped cream lace socks
+function shoesFr1PeachMaryJanes(fig: Figure, _skin: SkinPalette, legCoverage: LegCoverage) {
+  const peach = 0xf2998d
+  const sole = 0x875642
+  const sock = 0xfdf6e8
+  const lace = 0xfffdf8
+  const leaf = 0x67ae54
+
+  for (const s of sides) {
+    const l = fig.leg(s)
+    const t = s * 0.25
+    sockColumn(l, t, sock, legCoverage, lace)
+    l.box(t, 0, bootCenter, 0.482, 0.084, bootDepth, sole)
+    l.box(t, 0.074, bootCenter, 0.477, 0.165, bootDepth - 0.016, peach)
+    l.box(t, 0.215, 0.10, 0.43, 0.062, 0.28, sock)
+    l.box(t, 0.236, 0.12, 0.486, 0.048, 0.082, peach)
+    l.box(t + s * 0.252, 0.246, 0.12, 0.046, 0.056, 0.068, leaf)
+  }
+}
+
+// 17. Lemon sunny yellow & cream low-top canvas sneakers with lime foxing stripe & striped socks
+function shoesFr2LemonSneakers(fig: Figure, _skin: SkinPalette, legCoverage: LegCoverage) {
+  const lemon = 0xf7d547
+  const cream = 0xfaf3e0
+  const sole = 0xf6eedf
+  const lime = 0x6dbe5b
+
+  for (const s of sides) {
+    const l = fig.leg(s)
+    const t = s * 0.25
+    if (legCoverage === 'skirt') {
+      l.box(t, 0.235, 0, 0.488, 0.235, 0.598, cream)
+      l.flat(t, 0.43, 0, 0.498, 0.028, 0.610, lime)
+      l.flat(t, 0.375, 0, 0.498, 0.024, 0.610, lime)
+    }
+    l.box(t, 0, bootCenter, 0.484, 0.095, bootDepth, sole)
+    l.flat(t, 0.048, bootCenter, 0.496, 0.022, bootDepth + 0.012, lime)
+    l.box(t, 0.088, bootCenter, 0.477, 0.175, bootDepth - 0.016, lemon)
+    l.box(t, 0.096, 0.32, 0.496, 0.112, 0.22, cream)
+    l.flat(t, 0.195, 0.295, 0.24, 0.03, 0.03, cream)
+    l.flat(t, 0.25, 0.295, 0.22, 0.03, 0.03, cream)
+    l.flat(t + s * 0.248, 0.16, 0.04, 0.026, 0.088, 0.088, cream)
+  }
+}
+
+// 18. Watermelon closed-toe red T-strap summer shoes with green sole & green-trimmed cream socks
+function shoesFr3WatermelonSandals(fig: Figure, _skin: SkinPalette, legCoverage: LegCoverage) {
+  const red = 0xeb5e66
+  const green = 0x3f9b5a
+  const sock = 0xfdf6e8
+  const seed = 0x3a241d
+
+  for (const s of sides) {
+    const l = fig.leg(s)
+    const t = s * 0.25
+    sockColumn(l, t, sock, legCoverage, sock, green)
+    l.box(t, 0, bootCenter, 0.484, 0.088, bootDepth, green)
+    l.box(t, 0.080, bootCenter, 0.477, 0.165, bootDepth - 0.016, red)
+    l.box(t, 0.215, 0.10, 0.43, 0.062, 0.28, sock)
+    // T-strap across instep + tiny black seed accent on toe
+    l.box(t, 0.236, 0.06, 0.486, 0.046, 0.075, red)
+    l.box(t, 0.236, 0.205, 0.095, 0.046, 0.21, red)
+    l.flat(t, 0.248, 0.30, 0.065, 0.022, 0.055, seed)
+  }
+}
+
+// 19. Ocean coral-pink T-strap Mary Janes with pearl-shell clasp & seafoam-trimmed cream ruffled socks
+function shoesOc1ShellSandals(fig: Figure, _skin: SkinPalette, legCoverage: LegCoverage) {
+  const coral = 0xef857d
+  const sole = 0xf2e2cc
+  const sock = 0xfff8ee
+  const seafoam = 0x76c7ba
+  const pearl = 0xfffdf8
+
+  for (const s of sides) {
+    const l = fig.leg(s)
+    const t = s * 0.25
+    sockColumn(l, t, sock, legCoverage, sock, seafoam)
+    l.box(t, 0, bootCenter, 0.484, 0.084, bootDepth, sole)
+    l.box(t, 0.076, bootCenter, 0.477, 0.165, bootDepth - 0.016, coral)
+    l.box(t, 0.215, 0.10, 0.43, 0.062, 0.28, sock)
+    // T-strap across instep + tiny pearl-shell clasp on outer side
+    l.box(t, 0.236, 0.06, 0.486, 0.046, 0.075, coral)
+    l.box(t, 0.236, 0.205, 0.095, 0.046, 0.21, coral)
+    l.box(t + s * 0.252, 0.246, 0.06, 0.046, 0.056, 0.062, pearl)
+  }
+}
+
+// 20. Ocean navy & cream two-tone nautical deck loafers with gold bar buckle & navy-striped white socks
+function shoesOc2CaptainLoafers(fig: Figure, _skin: SkinPalette, legCoverage: LegCoverage) {
+  const navy = 0x223859
+  const cream = 0xfcf7eb
+  const sole = 0x9e6a3d
+  const gold = 0xe8b848
+
+  for (const s of sides) {
+    const l = fig.leg(s)
+    const t = s * 0.25
+    if (legCoverage === 'skirt') {
+      l.box(t, 0.235, 0, 0.488, 0.245, 0.598, cream)
+      l.flat(t, 0.43, 0, 0.498, 0.030, 0.610, navy)
+    }
+    l.box(t, 0, bootCenter, 0.484, 0.092, bootDepth, sole)
+    l.box(t, 0.084, bootCenter, 0.477, 0.172, bootDepth - 0.006, navy)
+    // Cream-white stitched moc-toe apron + metallic-gold bar buckle across vamp
+    l.box(t, 0.18, 0.22, 0.34, 0.084, 0.32, cream)
+    l.box(t, 0.248, 0.12, 0.28, 0.036, 0.058, gold)
+  }
+}
+
+// 21. Ocean pearlescent ice-blue round-toe Mary Janes with lavender ribbon bow & pale blue lace socks
+function shoesOc3JellyfishShoes(fig: Figure, _skin: SkinPalette, legCoverage: LegCoverage) {
+  const ice = 0xa8ccf5
+  const sole = 0xf2f7ff
+  const sock = 0xe6f2ff
+  const lace = 0xffffff
+  const lavender = 0xc3b0f0
+  const pearl = 0xfffdf8
+
+  for (const s of sides) {
+    const l = fig.leg(s)
+    const t = s * 0.25
+    sockColumn(l, t, sock, legCoverage, lace)
+    l.box(t, 0, bootCenter, 0.482, 0.084, bootDepth, sole)
+    l.box(t, 0.076, bootCenter, 0.477, 0.165, bootDepth - 0.016, ice)
+    l.box(t, 0.215, 0.10, 0.43, 0.062, 0.28, sock)
+    l.box(t, 0.236, 0.12, 0.486, 0.046, 0.078, ice)
+    // Dainty pastel lavender bow & pearl bead on instep strap
+    l.box(t - 0.07, 0.258, 0.15, 0.095, 0.052, 0.056, lavender, 0.22)
+    l.box(t + 0.07, 0.258, 0.15, 0.095, 0.052, 0.056, lavender, -0.22)
+    l.box(t, 0.264, 0.165, 0.044, 0.044, 0.046, pearl)
+  }
+}
+
+// 22. Spring fresh sprout-green Mary Jane flats with golden blossom buckle & ruffled white ankle socks
+function shoesSn1SpringFlats(fig: Figure, _skin: SkinPalette, legCoverage: LegCoverage) {
+  const green = 0x6cb872
+  const sole = 0xf2e7d2
+  const sock = 0xfffaf2
+  const lace = 0xffffff
+  const gold = 0xe8b948
+
+  for (const s of sides) {
+    const l = fig.leg(s)
+    const t = s * 0.25
+    sockColumn(l, t, sock, legCoverage, lace)
+    l.box(t, 0, bootCenter, 0.482, 0.084, bootDepth, sole)
+    l.box(t, 0.076, bootCenter, 0.477, 0.165, bootDepth - 0.016, green)
+    l.box(t, 0.215, 0.10, 0.43, 0.062, 0.28, sock)
+    l.box(t, 0.236, 0.12, 0.486, 0.046, 0.078, green)
+    l.box(t + s * 0.252, 0.246, 0.12, 0.044, 0.052, 0.058, gold)
+  }
+}
+
+// 23. Spring sage-green canvas & tan leather casual deck loafers with cream stitched moc-toes & cream socks
+function shoesSn2SpringLoafers(fig: Figure, _skin: SkinPalette, legCoverage: LegCoverage) {
+  const sage = 0x7ea07b
+  const tan = 0xa6784e
+  const sole = 0xd9c7a8
+  const cream = 0xf9f2e2
+
+  for (const s of sides) {
+    const l = fig.leg(s)
+    const t = s * 0.25
+    if (legCoverage === 'skirt') {
+      l.box(t, 0.235, 0, 0.488, 0.240, 0.598, cream)
+    }
+    l.box(t, 0, bootCenter, 0.484, 0.090, bootDepth, sole)
+    l.box(t, 0.082, bootCenter, 0.477, 0.172, bootDepth - 0.006, sage)
+    l.box(t, 0.18, 0.22, 0.34, 0.084, 0.32, tan)
+    l.box(t, 0.246, 0.12, 0.26, 0.036, 0.056, cream)
+  }
+}
+
+// 24. Summer golden-yellow closed-toe Mary Jane espadrilles with jute sole, daisy charm & ruffled white socks
+function shoesSn3SummerSandals(fig: Figure, _skin: SkinPalette, legCoverage: LegCoverage) {
+  const yellow = 0xf4be37
+  const jute = 0xc99f62
+  const juteDark = 0xa47b42
+  const sock = 0xfffaf2
+  const lace = 0xffffff
+
+  for (const s of sides) {
+    const l = fig.leg(s)
+    const t = s * 0.25
+    sockColumn(l, t, sock, legCoverage, lace)
+    l.box(t, 0, bootCenter, 0.500, 0.105, bootDepth + 0.012, jute)
+    l.flat(t, 0.046, bootCenter, 0.512, 0.024, bootDepth + 0.024, juteDark)
+    l.box(t, 0.096, bootCenter, 0.488, 0.158, bootDepth, yellow)
+    l.box(t, 0.224, 0.10, 0.43, 0.060, 0.28, sock)
+    l.box(t, 0.244, 0.12, 0.500, 0.046, 0.078, yellow)
+    l.box(t + s * 0.258, 0.254, 0.12, 0.046, 0.056, 0.062, lace)
+  }
+}
+
+// 25. Summer sky-blue closed-toe slip-on canvas espadrilles with tan heel trim, jute soles & crisp white socks
+function shoesSn4SummerSandals(fig: Figure, _skin: SkinPalette, legCoverage: LegCoverage) {
+  const sky = 0x5ba4d9
+  const tan = 0xb07c4e
+  const jute = 0xcba56b
+  const juteDark = 0xa68049
+  const sock = 0xfffdf8
+
+  for (const s of sides) {
+    const l = fig.leg(s)
+    const t = s * 0.25
+    if (legCoverage === 'skirt') {
+      l.box(t, 0.235, 0, 0.488, 0.240, 0.584, sock)
+    }
+    l.box(t, 0, bootCenter, 0.496, 0.102, bootDepth + 0.012, jute)
+    l.flat(t, 0.044, bootCenter, 0.508, 0.024, bootDepth + 0.024, juteDark)
+    l.box(t, 0.094, bootCenter, 0.477, 0.165, bootDepth, sky)
+    l.box(t, 0.105, -0.235, 0.498, 0.125, 0.156, tan)
+  }
+}
+
+// 26. Autumn warm chestnut-brown lace-up vintage ankle boots with cozy cream knitted sock cuffs
+function shoesSn5AutumnBoots(fig: Figure, _skin: SkinPalette, _legCoverage: LegCoverage) {
+  const chestnut = 0x8e4c2a
+  const sole = 0x3b2216
+  const lace = 0x522a16
+  const sock = 0xf4e8d2
+
+  for (const s of sides) {
+    const l = fig.leg(s)
+    const bx = s * 0.251
+    boot(l, s, chestnut, sole)
+    l.box(bx, 0.24, 0, 0.484, 0.165, 0.596, chestnut)
+    l.box(bx, 0.39, 0, 0.494, 0.072, 0.610, sock)
+    l.flat(s * 0.25, 0.22, 0.312, 0.22, 0.03, 0.03, lace, 0.34)
+    l.flat(s * 0.25, 0.295, 0.312, 0.22, 0.03, 0.03, lace, -0.34)
+  }
+}
+
+// 27. Autumn rich mahogany-brown brogue wingtip leather ankle boots with dark amber laces
+function shoesSn6AutumnBoots(fig: Figure, _skin: SkinPalette, _legCoverage: LegCoverage) {
+  const mahogany = 0x73361e
+  const toeCap = 0x582714
+  const sole = 0x301810
+  const lace = 0x9c652e
+
+  for (const s of sides) {
+    const l = fig.leg(s)
+    const bx = s * 0.251
+    boot(l, s, mahogany, sole)
+    l.box(bx, 0.24, 0, 0.484, 0.185, 0.596, mahogany)
+    l.flat(s * 0.25, 0.09, 0.328, 0.490, 0.11, 0.19, toeCap)
+    l.flat(s * 0.25, 0.23, 0.312, 0.22, 0.03, 0.03, lace)
+    l.flat(s * 0.25, 0.295, 0.312, 0.20, 0.03, 0.03, lace)
+    l.flat(s * 0.25, 0.355, 0.312, 0.20, 0.03, 0.03, lace)
+  }
+}
+
+// 28. Winter frost ice-blue suede snow ankle boots with fluffy snow-white shearling fur cuffs
+function shoesSn7WinterBoots(fig: Figure, _skin: SkinPalette, _legCoverage: LegCoverage) {
+  const ice = 0x7eaad8
+  const fur = 0xf6f9ff
+  const sole = 0xe8eff8
+  const silver = 0xd0deef
+
+  for (const s of sides) {
+    const l = fig.leg(s)
+    const bx = s * 0.251
+    boot(l, s, ice, sole)
+    l.box(bx, 0.24, 0, 0.484, 0.145, 0.596, ice)
+    l.box(bx, 0.365, 0, 0.496, 0.095, 0.614, fur)
+    l.box(bx + s * 0.254, 0.30, 0.08, 0.036, 0.056, 0.056, silver)
+  }
+}
+
+// 29. Winter dark charcoal-navy & deep pine rugged winter snow ankle boots with plush cream fur collars
+function shoesSn8WinterBoots(fig: Figure, _skin: SkinPalette, _legCoverage: LegCoverage) {
+  const charcoal = 0x28353f
+  const pine = 0x294c5c
+  const fur = 0xefe5d4
+  const sole = 0x1a2128
+  const silver = 0xbcc7d4
+
+  for (const s of sides) {
+    const l = fig.leg(s)
+    const bx = s * 0.25
+    boot(l, s, charcoal, sole)
+    l.box(bx, 0.24, 0, 0.488, 0.145, 0.596, pine)
+    l.box(bx, 0.365, 0, 0.500, 0.088, 0.614, fur)
+    l.flat(s * 0.25, 0.23, 0.312, 0.22, 0.03, 0.03, silver, 0.34)
+    l.flat(s * 0.25, 0.295, 0.312, 0.22, 0.03, 0.03, silver, -0.34)
+  }
+}
+
 const SHOES_BUILDERS: Record<
   string,
   (fig: Figure, skin: SkinPalette, legCoverage: LegCoverage, seated: boolean) => void
 > = {
-  shoes_f1_mary_janes:         shoesF1MaryJanes,
-  shoes_f2_chelsea_boots:      shoesF2ChelseaBoots,
-  shoes_f3_ballet_flats:       shoesF3BalletFlats,
-  shoes_f4_suede_ankle:        shoesF4SuedeAnkle,
-  shoes_f5_espadrilles:        shoesF5Espadrilles,
-  shoes_m1_oxfords:            shoesM1Oxfords,
-  shoes_m2_riding_boots:       shoesM2RidingBoots,
-  shoes_m3_work_boots:         shoesM3WorkBoots,
-  shoes_m4_canvas_sneakers:    shoesM4CanvasSneakers,
-  shoes_m5_loafers:            shoesM5Loafers,
-  shoes_a1_rabbit_mary_janes:  shoesA1RabbitMaryJanes,
-  shoes_a2_sheep_boots:        shoesA2SheepBoots,
-  shoes_a3_cat_shoes:          shoesA3CatShoes,
-  shoes_a4_dog_sneakers:       shoesA4DogSneakers,
-  shoes_a5_hamster_slippers:   shoesA5HamsterSlippers,
+  shoes_f1_mary_janes:          shoesF1MaryJanes,
+  shoes_f2_chelsea_boots:       shoesF2ChelseaBoots,
+  shoes_f3_ballet_flats:        shoesF3BalletFlats,
+  shoes_f4_suede_ankle:         shoesF4SuedeAnkle,
+  shoes_f5_espadrilles:         shoesF5Espadrilles,
+  shoes_m1_oxfords:             shoesM1Oxfords,
+  shoes_m2_riding_boots:        shoesM2RidingBoots,
+  shoes_m3_work_boots:          shoesM3WorkBoots,
+  shoes_m4_canvas_sneakers:     shoesM4CanvasSneakers,
+  shoes_m5_loafers:             shoesM5Loafers,
+  shoes_a1_rabbit_mary_janes:   shoesA1RabbitMaryJanes,
+  shoes_a2_sheep_boots:         shoesA2SheepBoots,
+  shoes_a3_cat_shoes:           shoesA3CatShoes,
+  shoes_a4_dog_sneakers:        shoesA4DogSneakers,
+  shoes_a5_hamster_slippers:    shoesA5HamsterSlippers,
+  shoes_fr1_peach_mary_janes:   shoesFr1PeachMaryJanes,
+  shoes_fr2_lemon_sneakers:     shoesFr2LemonSneakers,
+  shoes_fr3_watermelon_sandals: shoesFr3WatermelonSandals,
+  shoes_oc1_shell_sandals:      shoesOc1ShellSandals,
+  shoes_oc2_captain_loafers:    shoesOc2CaptainLoafers,
+  shoes_oc3_jellyfish_shoes:    shoesOc3JellyfishShoes,
+  shoes_sn1_spring_flats:       shoesSn1SpringFlats,
+  shoes_sn2_spring_loafers:     shoesSn2SpringLoafers,
+  shoes_sn3_summer_sandals:     shoesSn3SummerSandals,
+  shoes_sn4_summer_sandals:     shoesSn4SummerSandals,
+  shoes_sn5_autumn_boots:       shoesSn5AutumnBoots,
+  shoes_sn6_autumn_boots:       shoesSn6AutumnBoots,
+  shoes_sn7_winter_boots:       shoesSn7WinterBoots,
+  shoes_sn8_winter_boots:       shoesSn8WinterBoots,
 }
 
 export function buildManorOwnerShoes(

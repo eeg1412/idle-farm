@@ -37,7 +37,7 @@ import { performanceMonitorEnabled } from '../platform/graphics.ts';
 import { endFrameWatch, frameTick, frameWork, mark, setDiagnosticSampler, traceFrame, watchFrames } from '../platform/diagnostics.ts';
 import { coverArt, onCanvasReveal } from '../platform/canvas-cover.ts';
 import type { createPerformanceHud } from './performance-hud.ts';
-import { getLocale, localeTypography, locales, onLocaleChange, setLocale, t } from '../i18n/index.ts';
+import { getLocale, loadTextGroup, localeTypography, locales, onLocaleChange, setLocale, t } from '../i18n/index.ts';
 import { itemName, itemSubject } from '../i18n/game-text.ts';
 import { homeLabel, pageLabel } from '../i18n/nav-text.ts';
 import { drawLanguagePicker, languagePickerRows } from './language-picker.ts';
@@ -737,14 +737,20 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     kind: 'mahjongParlor',
     routeKey: 'mahjong',
     label: 'mahjong-parlor',
-    load: async () => (await import('./mahjong-parlor-ui.ts')).mountMahjongParlor,
+    load: async () => {
+      const [{ mountMahjongParlor }] = await Promise.all([import('./mahjong-parlor-ui.ts'), loadTextGroup('games')]);
+      return mountMahjongParlor;
+    },
     playSfx: (kind) => audio.playMahjong?.(kind),
   });
   const boardGamePage = createEntertainmentPage({
     kind: 'boardGameClub',
     routeKey: 'boardGame',
     label: 'boardgame-club',
-    load: async () => (await import('./boardgame-club-ui.ts')).mountBoardGameClub,
+    load: async () => {
+      const [{ mountBoardGameClub }] = await Promise.all([import('./boardgame-club-ui.ts'), loadTextGroup('games')]);
+      return mountBoardGameClub;
+    },
     playSfx: (kind) => audio.playBoardGame?.(kind),
   });
   const entertainmentPages = [mahjongPage, boardGamePage];
@@ -754,6 +760,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let sceneResumePending = false;
   const sceneReady = () => !document.hidden && !sceneResumePending;
   let houseOpenRequest = 0;
+  // The latest download started by entering a building, and its tip while shown (loadInterior).
+  let interiorLoads = 0;
+  let interiorNotice;
   let houseOpeningTarget: number | undefined;
   let pendingHouseRoute: number | undefined;
   const houseRoutePending = () => pendingHouseRoute != null || houseOpeningTarget != null;
@@ -2127,14 +2136,18 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     imageUse.set(url, category);
   }
 
-  // Whenever a manager or merchant portrait is shown, load the plain portrait first and then
-  // the gift-reaction one ('happy' for a wished item), so the rebuild after a gift finds both
-  // cached and the portrait never blanks while a new expression downloads.
-  function preloadGiftPortraits(role, gender) {
-    const [plain, wished] = ['smile', 'happy'].map((expression) => assetUrl(managerPortraitPath(role, gender, expression)));
-    for (const url of [plain, wished]) touchImage(url, 'scene');
-    if (textures.has(plain) && textures.has(wished)) return;
-    void loadImage(plain, false).then(() => loadImage(wished, false));
+  // Loads one expression ahead, so that the portrait never blanks when it changes to it. Repeated calls
+  // request nothing more.
+  function preloadPortrait(role, gender, expression) {
+    const url = assetUrl(managerPortraitPath(role, gender, expression));
+    touchImage(url, 'scene');
+    if (!textures.has(url)) void loadImage(url, false);
+  }
+
+  // Whenever a manager or merchant portrait is shown, its plain portrait is loaded too. The gift reaction
+  // ('happy') is loaded by the gift dialogs, once a wished item is about to be given (preloadWishedPortrait).
+  function preloadPlainPortrait(role, gender) {
+    preloadPortrait(role, gender, 'smile');
   }
 
   // Evicts least recently drawn icons and scenes beyond their limits. Only loaded textures that
@@ -2293,7 +2306,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const url = assetUrl(imageAssetPath(id));
     touchImage(url, scene || manager && !manager.startsWith('icons/') ? 'scene' : hero ? undefined : 'icon');
     const portraitOf = manager?.match(/^portraits\/([^/]+)\/(female|male)-/);
-    if (portraitOf) preloadGiftPortraits(portraitOf[1], portraitOf[2]);
+    if (portraitOf) preloadPlainPortrait(portraitOf[1], portraitOf[2]);
     const shown = (texture) => grayscale ? grayscaleTexture(texture)
       : silhouette ? silhouetteTexture(url, texture) : smooth ? smoothTexture(url, texture) : texture;
     if (trackViewport && scrollImages) {
@@ -2523,7 +2536,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       const url = assetUrl(managerPortraitPath(speech.role, speech.gender, expression));
       portraitUrl = url;
       touchImage(url, 'scene');
-      preloadGiftPortraits(speech.role, speech.gender);
+      preloadPlainPortrait(speech.role, speech.gender);
       const mount = (texture) => {
         if (!texture || texture.destroyed || portrait.destroyed || portraitUrl !== url || !visible) return;
         const factor = (crop ? Math.max : Math.min)(width / texture.width, height / texture.height);
@@ -4376,6 +4389,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       // The operating clock at this moment; `w` and `currentWorld()` can be a few seconds older.
       clockNow: () => progressClock(performance.now()),
       dialog: setDialog, close: closeDialog, closeManagerGift, queueManagerSpeech, queueManagerReplies, advanceManagerSpeech,
+      // The portrait of the thanks for a wished gift. Every gift dialog draws with this object, including
+      // those opened from the map, and may ask again on each redraw.
+      preloadWishedPortrait: (role, gender) => preloadPortrait(role, gender, 'happy'),
       // The task page's explanation trigger, or undefined when the task has no explanation.
       taskHelp: (taskId) => (!local.routeKey && current === '任务' && taskExplanationText(taskId)
         ? () => startTaskExplanation(taskId) : undefined),
@@ -5217,7 +5233,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           }
           portraitUrl = url;
           touchImage(url, 'scene');
-          preloadGiftPortraits(role, gender);
+          preloadPlainPortrait(role, gender);
           const mount = (texture) => {
             if (!texture || texture.destroyed || portrait.destroyed || portraitUrl !== url) return;
             portrait.texture = texture;
@@ -9436,6 +9452,55 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     returnToRecordedParent();
   }
 
+  // Downloads what a building's inside needs. The first visit may wait for the network with nothing on
+  // screen, so after 0.3 s a tip says so until the download ends; a failed download gets its own tip.
+  // Both appear only on the bare map: elsewhere the building will not open. A tip the player closed stays
+  // closed, and another message is never replaced. A direct link waits behind the opening screen instead.
+  async function loadInterior<T>(load: () => Promise<T>,
+    { fromRoute, isCurrent }: { fromRoute: boolean, isCurrent: () => boolean }): Promise<T> {
+    if (fromRoute) return load();
+    const id = ++interiorLoads;
+    const onMap = () => !root.destroyed && isCurrent() && bareEstatePage() && !centerModalActive();
+    const hide = () => {
+      if (interiorNotice && notices === interiorNotice && !root.destroyed) {
+        notices = undefined;
+        drawFeedback();
+      }
+      interiorNotice = undefined;
+    };
+    let timer;
+    const tick = () => {
+      // A newer download owns the tip.
+      if (id !== interiorLoads) return;
+      if (!onMap()) hide();
+      else if (interiorNotice && !notices) {
+        interiorNotice = undefined;
+        return;
+      }
+      else if (interiorNotice && notices === interiorNotice) interiorNotice.expires = performance.now() + 2500;
+      else if (notices) interiorNotice = undefined;
+      else {
+        toast(t('boot.toast.entering'));
+        interiorNotice = notices;
+      }
+      timer = setTimeout(tick, 500);
+    };
+    timer = setTimeout(tick, 300);
+    const finish = () => {
+      clearTimeout(timer);
+      if (id === interiorLoads) hide();
+    };
+    try {
+      const loaded = await load();
+      finish();
+      return loaded;
+    } catch (error) {
+      finish();
+      if (onMap()) toast(t('boot.toast.enterFailed'));
+      throw error;
+    }
+  }
+
   // A full-screen entertainment building (mahjong parlor, board game club) opened over the map:
   // its open/close flow, direct link and image requests.
   type EntertainmentPageController = Omit<MahjongParlorController, 'onIconsLoaded'> & { onIconsLoaded?(): void };
@@ -9563,7 +9628,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       page.opening = true;
       let mount: EntertainmentPageMount;
       try {
-        mount = await spec.load();
+        mount = await loadInterior(spec.load, { fromRoute, isCurrent: () => request === openRequest && page.opening });
       } catch (error) {
         console.error(`[${spec.label}] load failed:`, error);
         if (request === openRequest) {
@@ -9749,7 +9814,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     houseOpeningTarget = ornament.instanceId;
     let mountHouseInterior;
     try {
-      ({ mountHouseInterior, releaseIdleHousePreviews } = await import('./house-interior-ui.ts'));
+      ({ mountHouseInterior, releaseIdleHousePreviews } = await loadInterior(() => import('./house-interior-ui.ts'),
+        { fromRoute, isCurrent: () => request === houseOpenRequest }));
     } catch (error) {
       console.error('[house-interior] load failed:', error);
       if (request === houseOpenRequest) {

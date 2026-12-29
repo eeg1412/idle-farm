@@ -275,9 +275,9 @@ export default {
   help: {
     standardTime: {
       // 用途：「标准完成时间」行「？」由订单管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      female: '¡No es un plazo! Calculo el pedido entero con toda Fabricación a tope. Ni resto stock ni cuento el tiempo de preparar materiales.',
+      female: '¡No es un plazo! Calculo el pedido con todas las líneas de la finca a tope, materiales incluidos y sin restar stock.',
       // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Es lo que tarda toda Fabricación a tope en hacer el pedido entero. No resto stock. Deja tiempo para preparar los materiales.',
+      male: 'Es lo que tardan todas las líneas de la finca a tope en hacer el pedido, materiales incluidos. No resto el stock.',
     },
   },
 };

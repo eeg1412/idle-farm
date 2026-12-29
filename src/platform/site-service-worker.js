@@ -5,6 +5,8 @@ const staticAssets = assets.map((asset) => new URL(asset, scope).href);
 const staticURLs = new Set(staticAssets);
 const assetCacheName = `idle-manor-assets-v1:${scope.pathname}`;
 const assetIndexURL = new URL('./__idle-manor-asset-index__', scope).href;
+// The language last used on this device. A new version installs that language's pack with its shell.
+const localeMarkURL = new URL('./__idle-manor-locale__', scope).href;
 const hashedName = /-[0-9a-f]{8}(?:\.[^/.]+)?$/;
 // The install cache owns the shell and its precached dependencies. Other content-hashed
 // files can keep their original response across releases while their exact URL is valid.
@@ -32,6 +34,8 @@ self.addEventListener('install', (event) => {
     const cache = await caches.open(cacheName);
     await cache.addAll(staticAssets);
     await cache.put(home.href, shell);
+    // Without the pack the page still starts online, so a failure here does not reject the version.
+    await installLocale().catch(() => {});
   })());
 });
 
@@ -41,12 +45,28 @@ self.addEventListener('message', (event) => {
   // A selected pack may already be in use when this worker first claims the page.
   if (data?.type === 'IDLE_MANOR_CACHE_LOCALE' && data.build === cacheName &&
       typeof data.code === 'string' && Object.hasOwn(localeAssets, data.code)) {
-    const requests = localeAssets[data.code].map((path) => new URL(path, scope))
-      .filter((url) => assetPaths.has(url.pathname))
-      .map((url) => loadAsset(new Request(url), assetCacheName, true));
-    event.waitUntil(Promise.allSettled(requests));
+    event.waitUntil(Promise.allSettled([cacheLocale(data.code), markLocale(data.code)]));
   }
 });
+
+function cacheLocale(code) {
+  return Promise.allSettled(localeAssets[code].map((path) => new URL(path, scope))
+    .filter((url) => assetPaths.has(url.pathname))
+    .map((url) => loadAsset(new Request(url), assetCacheName, true)));
+}
+
+async function markLocale(code) {
+  const shared = await caches.open(assetCacheName);
+  await shared.put(localeMarkURL, new Response(code));
+}
+
+async function installLocale() {
+  const shared = await caches.open(assetCacheName);
+  const mark = await shared.match(localeMarkURL);
+  // Versions before the mark kept zh-CN in every install. On a first install the page names its language.
+  const code = mark ? await mark.text() : self.registration.active ? 'zh-CN' : undefined;
+  if (code && Object.hasOwn(localeAssets, code)) await cacheLocale(code);
+}
 
 async function migrateGlbs(shared, oldBuilds) {
   // Before this cache existed, downloaded GLBs were stored beside the old shell. Carry only
@@ -79,7 +99,8 @@ async function updateAssetCache() {
     // entries are removed even if no tab ever requests them again.
     const keep = new Set([...assetPaths, ...(previous?.paths ?? [])]);
     for (const request of await shared.keys()) {
-      if (request.url !== assetIndexURL && !keep.has(new URL(request.url).pathname)) {
+      if (request.url !== assetIndexURL && request.url !== localeMarkURL &&
+          !keep.has(new URL(request.url).pathname)) {
         await shared.delete(request);
       }
     }

@@ -41,6 +41,8 @@ export type SurfacePattern = {
 - **坐标系**：`x, y, width, height` 为 `[0, 1]` 归一化值（矩形中心与全宽／全高），原点位于饰面左上角，`+y` 向下；`angle` 为可选物理空间顺时针弧度（缩放至真实面尺寸后旋转）。
 - **双端共用与零重编**：同一份 `SurfacePattern` 同时驱动三维房间外壳浮雕与抽屉二维色板 `surfaceCard()`。玩家更换地板、墙面或内门款式时，场景只重建室内外壳，不重建室外庭院，不重编着色器。
 
+动物主题饰面的毛色与五官颜色取自 `src/harbor/interior/animal-motifs.ts` 的 `COATS`、`INK`、`PINK` 等常量，与动物家具一致。水果主题饰面的颜色取自 `src/harbor/interior/fruit-motifs.ts` 的 `FRUITS`、`SEED`、`BLOSSOM` 等常量，与水果家具一致。同一 `level` 的不同色零件禁止重叠。
+
 ### 三类饰面的绘图网格与辅助函数
 
 #### 地板（`src/harbor/interior/floor-patterns.ts`）
@@ -51,6 +53,8 @@ export type SurfacePattern = {
   - `rect(x, y, w, h, color, level = 1, angle = 0)`：按中心 `(x, y)` 与尺寸 `(w, h)` 归一化到 `100×100`。
   - `square(x, y, side, color, level = 1, angle = 0)`、`diamond(x, y, side, color, level = 1)`（45° 菱形）。
   - `frame(side, band, color, level = 1)`（四边方框）、`spokes(count, radius, length, width, color, level = 1, start = 0)`（放射辐条）。
+  - `paw(x, y, s, color, level = 1)`（趾头朝上的爪印）、`bone(x, y, len, knob, angle, color, level = 1)`（骨头）。
+  - `octagon(x, y, side, color, level = 1)`（相差 45° 的两个正方形，用于圆形水果）、`radial(x, y, count, r, len, w, color, level, start = 0)`（绕任意点的放射条）。
   - `pattern(base, ...parts)`：包装为 `floorPatterns` 条目，按绘制顺序从底到顶排布 `parts`。
 
 #### 墙面（`src/harbor/interior/wall-patterns.ts`）
@@ -72,6 +76,7 @@ export type SurfacePattern = {
   - `bar(x0, y0, x1, y1, thickness, color, level)`、`diamond(x, y, span, color, level)`、`rays(...)`：自动按 `yScale` 校正物理角度与斜边厚度。
   - `panel(...)`、`pane(...)`：门芯板与带高光玻璃窗格。
   - `lever(metal, plate)`、`pull(metal, plate)`：标准执手与拉手组件。
+  - `eyes(d, y, w, h, level)`：以 `x = 50` 对称、带高光的一对眼睛。
   - `door(base, trim, parts, handle = lever(brass, bronze))`：自动合并把手并按 `level` 升序排序输出。
 
 ## 3. 12 语种登记（`src/locales/<lang>/house.ts`）

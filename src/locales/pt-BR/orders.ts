@@ -277,9 +277,9 @@ export default {
   help: {
     standardTime: {
       // 用途：「标准完成时间」行「？」由订单管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Calma, não é prazo! Calculei o pedido todo com a Fabricação a mil, sem descontar o estoque nem contar o preparo dos materiais.',
+      female: 'Calma, não é prazo! Calculei todas as linhas da fazenda a mil no pedido, materiais incluídos, sem descontar o estoque.',
       // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'É o tempo do pedido todo com a Fabricação a pleno vapor. Não descontei o estoque. Reserve tempo para preparar os materiais.',
+      male: 'É o tempo do pedido com todas as linhas da fazenda a pleno vapor, já com os materiais. Não descontei o estoque.',
     },
   },
 };

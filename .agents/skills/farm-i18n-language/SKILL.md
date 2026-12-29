@@ -53,7 +53,7 @@ description: 为《放置庄园》新增一种界面语言或同一语言的其�
 
 ## 2. 登记
 
-只改 `src/i18n/index.ts` 两处：
+只改 `src/i18n/index.ts` 三处：
 
 ```js
 export const locales = [
@@ -63,6 +63,12 @@ export const locales = [
 const loaders = {
   // 现有各项保持不变
   '<code>': () => import('../locales/<code>/index.ts'),
+};
+const groupLoaders = {
+  games: {
+    // 现有各项保持不变
+    '<code>': () => import('../locales/<code>/games.ts'),
+  },
 };
 ```
 
@@ -77,7 +83,7 @@ const loaders = {
 - 写入后读回文件，确认译文字符正常显示、无乱码（如 `�`、`ç»`、`繧`），文件开头无 BOM（前三字节不是 `EF BB BF`）。
 - 换行符与 `src/locales/` 现有文件一致。
 
-1. 复制回退语言目录（`src/i18n/index.ts` 的 `fallbackLocale`）的文件结构到 `src/locales/<code>/`：`index.ts` 与[分类表](../../../docs/i18n.md#分类)中的全部分类文件，文件名、对象嵌套与键完全一致。
+1. 复制回退语言目录（`src/i18n/index.ts` 的 `fallbackLocale`）的文件结构到 `src/locales/<code>/`：`index.ts`、`games.ts` 与[分类表](../../../docs/i18n.md#分类)中的全部分类文件，文件名、对象嵌套与键完全一致。
 2. `index.ts` 的 `meta` 只含排版设置：
    - `fontFamily`：只用系统字体栈，按目标语言在主流平台（iOS／macOS、Windows、Android）上的常用系统字体排列，末尾为通用族名 `sans-serif`。现行设定不下载字体文件；目标语言的文字在主流设备系统字体中缺失，或需要特定风格字体时，报告 PM，由用户决定字体授权、体积与缓存方案。
    - `lineBreak`：不以空格分词的文字（汉字、假名等）用 `'cjk'`；以空格分词的文字用 `'word'`。
@@ -133,11 +139,9 @@ const loaders = {
 
 ## 7. 离线缓存与加载
 
-- `scripts/build-offline.mjs` 目前把 `assets/` 下全部 JS 分块列入预缓存清单 `assets`，含所有语言包分块，与「语言包只在选择时加载」冲突。新增回退语言以外的第一个语言包的同一任务内完成以下改动：
-  1. `build-offline.mjs` 把回退语言以外的语言包分块（含各语言入口及其分类模块所在的分块）移出 `assets`，加入按需清单 `hashedAssets`。
-  2. `src/platform/site-service-worker.js` 已对按需清单中的文件在首次请求时写入缓存（`loadAsset`，`retain` 为真），无需改动；所有者核对语言包分块走到这条路径。
-  3. 玩家选过的语言在首次加载后可离线使用；离线时选择从未加载过的语言，`setLocale` 加载失败，界面保持原语言并用 Toast 提示需要联网，提示文字进 `language.ts`。
-- 当前语言不是回退语言时，运行时同时加载回退语言包用于缺失词条；回退语言包分块保留在预缓存清单中。
+- 构建自动识别新语言。`vite.config.js` 按 `src/locales/<code>/index.ts` 所在分块生成各语言的分块清单，`scripts/build-offline.mjs` 把全部语言包分块列入按需清单 `hashedAssets`，新增语言时不修改这两个文件和 Service Worker。
+- 玩家选过的语言在首次加载后可离线使用。离线时选择从未加载过的语言，`setLocale` 加载失败，界面保持原语言并用 Toast 提示需要联网，提示文字在 `language.ts`。
+- 正式版只对缺少词条的语言同时加载回退语言包，判定在构建时逐键比对得出，规则见[多语言](../../../docs/i18n.md#语言包)。
 
 ## 8. 文档
 
@@ -147,12 +151,12 @@ const loaders = {
 
 ## 多代理分工
 
-按 farm-task-dispatch 指派：`src/i18n/index.ts` 与 `scripts/build-offline.mjs`／Service Worker 各设一名所有者；翻译按分类文件拆分给不同所有者，同一语言包的 `index.ts` 只设一名所有者。固定名词表由 PM 先冻结并随任务卡下发，各译者共用。
+按 farm-task-dispatch 指派：`src/i18n/index.ts` 设一名所有者；翻译按分类文件拆分给不同所有者，同一语言包的 `index.ts` 与 `games.ts` 只设一名所有者。固定名词表由 PM 先冻结并随任务卡下发，各译者共用。
 
 ## 交付清单
 
 - [ ] `code`、`matches`、移出标签三项的来源均为用户原话中的标签，不是推定。
-- [ ] `code`、`matches` 与用户给定一致；`code` 为有效 BCP 47 标签且大小写正确；目录名、`loaders` 键、`locales.code` 三处逐字相同。
+- [ ] `code`、`matches` 与用户给定一致；`code` 为有效 BCP 47 标签且大小写正确；目录名、`loaders` 键、`groupLoaders.games` 键、`locales.code` 四处逐字相同。
 - [ ] `src/locales/` 的目录集合与 `locales` 的 `code` 集合完全相同。
 - [ ] 同一标签只属于一个包；同一语言新增版本时已按用户给定从旧包移出标签。
 - [ ] `src/locales/<code>/` 分类文件与键集合和回退语言版一致（`items.ts`／`subjects.ts` 缺译项列出）。
@@ -160,7 +164,7 @@ const loaders = {
 - [ ] 参数、「」、台词池条数与顺序、固定名词译法已逐条核对。
 - [ ] 专有名词已登记术语表；上网查证的词附链接，「未证实」译名已列出待用户确认。
 - [ ] `meta.fontFamily` 与 `lineBreak` 已设置。
-- [ ] 语言包分块已移入按需缓存清单，离线切换到未缓存语言时保持原语言并提示。
+- [ ] `index.ts` 与 `games.ts` 汇总的分类与回退语言一致，离线切换到未缓存语言时保持原语言并提示。
 - [ ] 超出上限的词条与未翻译词条列入交付报告。
 - [ ] 涉及人类角色台词翻译时，已按 farm-character-dialogue 与 references/locales-style.md 核对目标语言自然口语、各角色声线、「」标红、introductionEmphasis 命中及机器人分支未改动。
 - [ ] 键覆盖比对、画面核对、编译按用户授权执行；未执行的写明「未验证」。

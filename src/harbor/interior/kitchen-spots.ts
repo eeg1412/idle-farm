@@ -71,18 +71,21 @@ function fourSides(hip: number, slide: number, tray: number, trayY: readonly [nu
   ]
 }
 
-// A diagonal seat of the round table. The chairs run (+,+), (-,+), (+,-), (-,-).
-function diagonal(index: number, sx: 1 | -1, sz: 1 | -1): DiningSeat {
+// A diagonal seat of a round table. The chairs run (+,+), (-,+), (+,-), (-,-).
+function diagonal(index: number, sx: 1 | -1, sz: 1 | -1, trayY: number): DiningSeat {
   const hip = 1.64 * SQRT1_2
   const slide = 0.31 * SQRT1_2
   const tray = 0.62 * SQRT1_2
   return {
     x: sx * hip, z: sz * hip, yaw: Math.atan2(-sx, -sz),
     chair: { name: `chair${index}`, x: sx * slide, z: sz * slide },
-    tray: { x: sx * tray, y: 1.61, z: sz * tray },
+    tray: { x: sx * tray, y: trayY, z: sz * tray },
     from: [at(sx, sz * 3), at(sx * 3, sz), at(-sx, sz * 3), at(sx * 3, -sz)],
   }
 }
+
+const diagonals = (trayY: number): DiningSeat[] =>
+  [diagonal(0, 1, 1, trayY), diagonal(1, -1, 1, trayY), diagonal(2, 1, -1, trayY), diagonal(3, -1, -1, trayY)]
 
 // A seat on the long side of a 3×2 table.
 function longSide(
@@ -96,24 +99,29 @@ function longSide(
   }
 }
 
+// Two places on each bench of a 3×2 table.
+const longBenches: readonly DiningSeat[] = [
+  longSide(-0.96, 1, 1.5, { y: 1.62, z: 0.58 }, null),
+  longSide(0.96, 1, 1.5, { y: 1.62, z: 0.58 }, null),
+  longSide(-0.96, -1, 1.5, { y: 1.62, z: 0.58 }, null),
+  longSide(0.96, -1, 1.5, { y: 1.62, z: 0.58 }, null),
+]
+
 export const DINING: Readonly<Record<string, DiningTable>> = Object.freeze({
   // The runner lies under the trays of the two seats on the Z axis.
   kdOakFour: { seatTop: 1.0, seats: fourSides(1.66, 0.37, 0.7, [1.7, 1.66]) },
-  kdRoundCafe: {
-    seatTop: 1.04,
-    seats: [diagonal(0, 1, 1), diagonal(1, -1, 1), diagonal(2, 1, -1), diagonal(3, -1, -1)],
-  },
+  kdRoundCafe: { seatTop: 1.04, seats: diagonals(1.61) },
   // Only the benches: the armchairs at the ends are too narrow to sit in.
-  kdLongFarm: {
-    seatTop: 1.0,
-    seats: [
-      longSide(-0.96, 1, 1.5, { y: 1.62, z: 0.58 }, null),
-      longSide(0.96, 1, 1.5, { y: 1.62, z: 0.58 }, null),
-      longSide(-0.96, -1, 1.5, { y: 1.62, z: 0.58 }, null),
-      longSide(0.96, -1, 1.5, { y: 1.62, z: 0.58 }, null),
-    ],
-  },
+  kdLongFarm: { seatTop: 1.0, seats: longBenches },
+  kdMelonTable: { seatTop: 1.0, seats: longBenches },
   kdFrenchWhite: { seatTop: 1.06, seats: fourSides(1.68, 0.41, 0.7, [1.64, 1.64]) },
+  kdDogTable: { seatTop: 1.02, seats: fourSides(1.66, 0.46, 0.7, [1.73, 1.73]) },
+  kdCatTable: { seatTop: 1.0, seats: fourSides(1.66, 0.41, 0.7, [1.71, 1.71]) },
+  kdHamsterTable: { seatTop: 1.04, seats: diagonals(1.63) },
+  kdSheepTable: { seatTop: 1.0, seats: fourSides(1.66, 0.39, 0.7, [1.71, 1.71]) },
+  kdRabbitTable: { seatTop: 1.06, seats: fourSides(1.68, 0.41, 0.7, [1.67, 1.67]) },
+  kdPeachTable: { seatTop: 1.06, seats: fourSides(1.68, 0.41, 0.7, [1.67, 1.67]) },
+  kdLemonTable: { seatTop: 1.04, seats: diagonals(1.63) },
   // Chairs in builder order: +Z left and right, -Z left and right, then the -X and +X ends.
   kdBanquetMarble: {
     seatTop: 1.08,
@@ -139,11 +147,31 @@ export const COOKING: Readonly<Record<string, CookCounter>> = Object.freeze({
     act: 'stir', work: { x: -1.28, y: 2.16, z: -0.04 },
     spots: [{ x: -1.2, z: 1.5, yaw: PI, from: [at(-1, 2), at(1, 2)] }],
   },
+  kcHamsterStove: {
+    act: 'stir', work: { x: -1.28, y: 2.16, z: -0.04 },
+    spots: [{ x: -1.2, z: 1.5, yaw: PI, from: [at(-1, 2), at(1, 2)] }],
+  },
+  kcPeachStove: {
+    act: 'stir', work: { x: -1.28, y: 2.16, z: -0.04 },
+    spots: [{ x: -1.2, z: 1.5, yaw: PI, from: [at(-1, 2), at(1, 2)] }],
+  },
   kcBrickHearth: {
     act: 'stir', work: { x: -1.24, y: 2.04, z: 0.06 },
     spots: [{ x: -1.16, z: 1.5, yaw: PI, from: [at(-1, 2), at(1, 2)] }],
   },
+  kcDogRange: {
+    act: 'stir', work: { x: -1.24, y: 2.04, z: 0.06 },
+    spots: [{ x: -1.16, z: 1.5, yaw: PI, from: [at(-1, 2), at(1, 2)] }],
+  },
   kcSteelPrep: {
+    act: 'chop', work: { x: -0.36, y: 1.78, z: 0.1 },
+    spots: [{ x: -0.36, z: 1.5, yaw: PI, from: [at(-1, 2), at(1, 2)] }],
+  },
+  kcCatPrep: {
+    act: 'chop', work: { x: -0.36, y: 1.78, z: 0.1 },
+    spots: [{ x: -0.36, z: 1.5, yaw: PI, from: [at(-1, 2), at(1, 2)] }],
+  },
+  kcRabbitPrep: {
     act: 'chop', work: { x: -0.36, y: 1.78, z: 0.1 },
     spots: [{ x: -0.36, z: 1.5, yaw: PI, from: [at(-1, 2), at(1, 2)] }],
   },
@@ -152,7 +180,19 @@ export const COOKING: Readonly<Record<string, CookCounter>> = Object.freeze({
     act: 'chop', work: { x: 0, y: 1.67, z: -1.2 },
     spots: [{ x: 0, z: -2.25, yaw: 0, from: [at(-1, -3), at(1, -3)] }],
   },
+  kcMelonIsland: {
+    act: 'chop', work: { x: 0, y: 1.67, z: -1.2 },
+    spots: [{ x: 0, z: -2.25, yaw: 0, from: [at(-1, -3), at(1, -3)] }],
+  },
   kcBakeryBench: {
+    act: 'knead', work: { x: -0.42, y: 1.68, z: 0.06 },
+    spots: [{ x: -0.42, z: 1.5, yaw: PI, from: [at(-1, 2), at(1, 2)] }],
+  },
+  kcSheepBench: {
+    act: 'knead', work: { x: -0.42, y: 1.68, z: 0.06 },
+    spots: [{ x: -0.42, z: 1.5, yaw: PI, from: [at(-1, 2), at(1, 2)] }],
+  },
+  kcLemonBench: {
     act: 'knead', work: { x: -0.42, y: 1.68, z: 0.06 },
     spots: [{ x: -0.42, z: 1.5, yaw: PI, from: [at(-1, 2), at(1, 2)] }],
   },

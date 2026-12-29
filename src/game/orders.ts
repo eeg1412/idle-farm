@@ -4,24 +4,26 @@ import { basicResearchRatePercent, unitPrice } from './advancement.ts';
 import { recordCapsulesSpent, recordDailyEvent } from './daily-task-pool.ts';
 import { managerOrderDecayFloor, managerPassiveLevel } from './manager-affinity.ts';
 import { localCalendarDay, validCalendarDay } from './market.ts';
+import { chainHourlyOutput } from './order-capacity.ts';
 
 const intervalMs = 30 * 60 * 1000;
-// A high order asks for at most H hours of the product's peak output. H comes from one of three tiers:
-// rush 1 or 2, regular 6 or 12, large 24 (see highOrderHours).
+// A high order asks for at most H hours of the product's order output (orderOutput). H comes from one of
+// three tiers: rush 1 or 2, regular 6 or 12, large 24 (see highOrderHours).
 const highTiers = [[1, 2], [6, 12], [24]];
 const tierHourValues = new Set(highTiers.flat());
 const tierIndex = (tierHours) => highTiers.findIndex((values) => values.includes(tierHours));
 // Accepting a high order uses its hours of the daily budget; one budget hour is one hour of the product's
-// peak output, not clock time.
+// order output, not clock time.
 export const highBudgetHours = (world) => 12 * (3 + (world.tech.orderExpansion ?? 0));
 const remainingHours = (world) => highBudgetHours(world) - world.orders.acceptedHours;
 // Budget hours an order of rewardMs takes: ceil(rewardMs / 1 h), at least 1 and at most its tier hours.
 const budgetHours = (rewardMs, tierHours) => Math.min(tierHours, Math.max(1, Math.ceil(rewardMs / 3_600_000)));
 // High-order decay drops one tenth per 12 hours of reward time delivered for the product this run.
 const decayStepMs = 43_200_000;
-// A challenge asks for at most 8–24 whole hours (inclusive, drawn per order) of the target's base output.
+// A challenge asks for at most 8–24 whole hours (inclusive, drawn per order) of the target's base output; a
+// timed one for at least one hour of its chain output when the run value allows.
 const challengeHours = [8n, 24n];
-// A normal order asks for 1–4 whole hours of the product's peak output.
+// A normal order asks for 1–4 whole hours of the product's order output.
 const normalHours = [1n, 4n];
 const decimal = /^(0|[1-9]\d*)$/;
 export const isProduct = (id) => typeof id === 'string' && Object.hasOwn(catalog.items, id) &&
@@ -297,25 +299,33 @@ function newOffer(world, sequence, drawShellReward = true) {
   return { id: sequence.toString(), status: 'offered', ...(shells && { shellReward: true }) };
 }
 
-// High: count = max(1, min(ceil(V / 2U), ceil(peak hourly output × H))), H from highOrderHours (`replaced` is
-// the order being replaced, left out of the tier counts); capped at 10 while the first-order task reward is
-// unissued. tierHours records H and hours the budget hours; boosted marks an order priced with a boost.
-// Normal: count = max(1, ceil(peak hourly output × H)), H drawn from 1–4 whole hours; each piece pays 2U.
-// rewardRate records the per-piece multiplier in hundredths for display; rewardMs uses the peak and H.
+// Order output C of a product, in hundredths per hour: the larger of its recorded peak and its chain output
+// with every line of the farm serving it. The recorded peak alone can be far below what the farm can make.
+function orderOutput(world, item) {
+  const peak = world.orders.capacity[item] ?? 0n;
+  const chain = chainHourlyOutput(world, item);
+  return chain > peak ? chain : peak;
+}
+
+// High: count = max(1, min(ceil(V / 2U), ceil(C × H / 100))), H from highOrderHours (`replaced` is the order
+// being replaced, left out of the tier counts); capped at 10 while the first-order task reward is unissued.
+// tierHours records H and hours the budget hours; boosted marks an order priced with a boost.
+// Normal: count = max(1, ceil(C × H / 100)), H drawn from 1–4 whole hours; each piece pays 2U.
+// rewardRate records the per-piece multiplier in hundredths for display; rewardMs uses C and H.
 function makeOffer(world, item, sequence, type = 'high', replaced = null) {
   const price = unitPrice(world, item);
-  const peak = world.orders.capacity[item] ?? 0n;
+  const hourly = orderOutput(world, item);
   if (type === 'normal') {
     const hours = normalOrderHours(world, sequence);
-    const count = atLeastOne(ceilDiv(peak * hours, 100n));
+    const count = atLeastOne(ceilDiv(hourly * hours, 100n));
     return { ...newOffer(world, sequence), type, item, count, reward: count * 2n * price,
-      rewardRate: 200, rewardMs: rewardTime(count, peak, hours) };
+      rewardRate: 200, rewardMs: rewardTime(count, hourly, hours) };
   }
   const tierHours = highOrderHours(world, sequence, offeredHigh(world.orders, replaced));
   const byValue = ceilDiv(world.productionValue, 2n * price);
-  const byCapacity = ceilDiv(peak * BigInt(tierHours), 100n);
+  const byCapacity = ceilDiv(hourly * BigInt(tierHours), 100n);
   const count = firstOrderCount(world, orderCount(byValue, byCapacity));
-  const rewardMs = rewardTime(count, peak, BigInt(tierHours));
+  const rewardMs = rewardTime(count, hourly, BigInt(tierHours));
   const hours = budgetHours(rewardMs, tierHours);
   const rate = highRate(world, item, hours);
   return { ...newOffer(world, sequence), type, item, count, reward: count * ((price * rate + 50n) / 100n),
@@ -329,16 +339,18 @@ export function baseHourlyOutput(id) {
   return (BigInt(catalog.items[id].output) * 360_000_000n + duration / 2n) / duration;
 }
 
-// The target is priced at quality 1. Count = max(1, min(ceil(V / 2U), ceil(C0 × H / 100))) with H drawn
-// from 8–24 whole hours (no first-order cap); rate = 130 + L tenths; reward = count × floor((U × rate + 5) / 10);
-// rewardMs uses C0 and H.
+// The target is priced at quality 1. Count = max(1, min(ceil(V / 2U), ceil(C0 × H / 100))) with C0 its base
+// output and H drawn from 8–24 whole hours (no first-order cap); for a timed challenge the second bound is at
+// least one hour of its chain output. An unlock challenge outlives farm sales, so it does not grow with the
+// farm. rate = 130 + L tenths; reward = count × floor((U × rate + 5) / 10); rewardMs uses C0 and H.
 function makeChallenge(world, target, sequence, origin = 'timed') {
   const price = BigInt(catalog.items[target].price);
   const byValue = ceilDiv(world.productionValue, 2n * price);
   const hourly = baseHourlyOutput(target);
   const hours = challengeOrderHours(world, sequence);
-  const byCapacity = ceilDiv(hourly * hours, 100n);
-  const count = orderCount(byValue, byCapacity);
+  const byHours = ceilDiv(hourly * hours, 100n);
+  const oneHour = origin === 'timed' ? ceilDiv(chainHourlyOutput(world, target), 100n) : 0n;
+  const count = orderCount(byValue, oneHour > byHours ? oneHour : byHours);
   const rate = 130n + premiumLevel(world);
   return { ...newOffer(world, sequence, false), type: 'challenge', origin, item: target, count,
     reward: count * ((price * rate + 5n) / 10n), rewardRate: Number(rate * 10n), bonus: 0n,

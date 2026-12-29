@@ -448,7 +448,10 @@ function giftQuantity(page, picker, id, item, inCard, fixed = false) {
     const changed = Boolean(actual) && !sameGiftQuote(state.checked, actual);
     giftAffinitySummary(panel, status);
     panel.itemQuantity(item.id, item.label, pieces(state.count));
-    if (status.wants.includes(item.id)) panel.text(t('managers.gift.wantLine'), silent);
+    if (status.wants.includes(item.id)) {
+      panel.preloadWishedPortrait(id, status.gender);
+      panel.text(t('managers.gift.wantLine'), silent);
+    }
     panel.slider(state.percent ?? Math.min(100, percentOf(state.count, maximum)),
       (percent) => choose(panel, countAt(percent, maximum), percent), { min: 1, bubble: true });
     const choosePreset = (percent) => {
@@ -740,6 +743,10 @@ function giftAll(page) {
       quote = quotePlan(world, state.gifts);
     }
     const planned = plannedGifts(state.gifts);
+    for (const { id, itemId } of planned) {
+      const { wants, gender } = managerStatus(world, id);
+      if (wants.includes(itemId)) panel.preloadWishedPortrait(id, gender);
+    }
     panel.row(t('managers.giftAll.total'), compact(quote?.value ?? 0n) + ' / ' + compact(managerGiftRemaining(world)), {
       compact: true, noWrap: true,
     });

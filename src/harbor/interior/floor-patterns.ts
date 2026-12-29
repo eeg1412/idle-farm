@@ -1,3 +1,6 @@
+import { BONE, CARROT, COATS, INK, LEAF, PINK, TONGUE } from './animal-motifs.ts'
+import { BLOSSOM, BLOSSOM_HEART, FRUITS, LEAF_DARK, SEED, STEM } from './fruit-motifs.ts'
+
 type Level = 1 | 2 | 3
 type Part = readonly [
   x: number, y: number, w: number, h: number, color: number, level: Level, angle?: number,
@@ -37,6 +40,42 @@ function spokes(count: number, radius: number, length: number, width: number, co
 function pattern(base: number, ...parts: Part[]) {
   return { base, parts: parts as readonly Part[] } as const
 }
+
+// Paw print of width s, toes up.
+function paw(x: number, y: number, s: number, color: number, level: Level = 1): Part[] {
+  return [
+    rect(x, y + 0.16 * s, 0.5 * s, 0.38 * s, color, level),
+    ...([[-0.37, -0.14], [-0.14, -0.34], [0.14, -0.34], [0.37, -0.14]] as const)
+      .map(([dx, dy]) => square(x + dx * s, y + dy * s, 0.21 * s, color, level)),
+  ]
+}
+
+function bone(x: number, y: number, len: number, knob: number, angle: number, color: number, level: Level = 1): Part[] {
+  const cos = Math.cos(angle), sin = Math.sin(angle)
+  return [
+    rect(x, y, len - knob, knob * 0.9, color, level, angle),
+    ...[-1, 1].flatMap(u => [-1, 1].map(v => {
+      const dx = u * (len - knob) / 2, dy = v * knob / 2
+      return square(x + dx * cos - dy * sin, y + dx * sin + dy * cos, knob, color, level, angle)
+    })),
+  ]
+}
+
+// Two squares an eighth of a turn apart, for round fruit.
+function octagon(x: number, y: number, side: number, color: number, level: Level = 1): Part[] {
+  return [square(x, y, side, color, level), diamond(x, y, side, color, level)]
+}
+
+// Bars round a point, each `r` from it to its own middle.
+function radial(x: number, y: number, count: number, r: number, len: number, w: number, color: number, level: Level, start = 0): Part[] {
+  return Array.from({ length: count }, (_, i) => {
+    const a = start + (i * 2 * Math.PI) / count
+    return rect(x + r * Math.cos(a), y + r * Math.sin(a), len, w, color, level, a)
+  })
+}
+
+// The animal and fruit cells are checkered: face and emblem lie on the backing, between two raised plain tiles.
+const plainTiles = [[75, 25], [25, 75]] as const
 
 export const floorPatterns = {
   // Boards and joinery
@@ -350,5 +389,120 @@ export const floorPatterns = {
     ...[0xeb2574, 0xff9f1d, 0x17c89f, 0x5d49d8].map((c, i) => square(25 + i % 2 * 50, 25 + Math.floor(i / 2) * 50, 47, c)),
     ...[0xff9f1d, 0xffef66, 0x3ff6ed, 0xb572ff].map((c, i) => diamond(25 + i % 2 * 50, 25 + Math.floor(i / 2) * 50, 29, c, 2)),
     diamond(50, 50, 31, 0xfff6d9, 3),
+  ),
+
+  // Animals: face at top left, emblem at bottom right
+  catPawTile: pattern(COATS.cat.accent,
+    rect(25, 29, 34, 28, COATS.cat.coat),
+    ...[16, 34].flatMap(x => [diamond(x, 16, 11, COATS.cat.coat), diamond(x, 14.5, 5, PINK, 2)]),
+    ...[20.8, 25, 29.2].map(x => rect(x, 18, 2.5, 5, COATS.cat.dark, 2)),
+    ...[17, 33].map(x => square(x, 28, 5, INK, 2)),
+    ...[11.5, 38.5].map(x => rect(x, 36, 6, 1.8, COATS.cat.dark, 2)),
+    rect(25, 36, 14, 9, COATS.cat.pale, 2), rect(25, 34, 5, 3.5, PINK, 3),
+    ...paw(75, 75, 42, COATS.cat.pale), rect(75, 81.7, 12, 8, PINK, 2),
+    ...plainTiles.flatMap(([x, y]) => [
+      square(x, y, 46, COATS.cat.pale),
+      rect(x - 3, y, 22, 12, 0x2f8fd0, 2), diamond(x + 12, y, 9, 0x2f8fd0, 2),
+      square(x - 9, y - 1.5, 3, INK, 3),
+    ]),
+  ),
+  dogBoneTile: pattern(COATS.dog.accent,
+    square(25, 25, 30, COATS.dog.coat),
+    ...[6.4, 43.6].map(x => rect(x, 24, 6.4, 24, COATS.dog.dark)),
+    rect(32, 20.5, 11, 12, COATS.dog.dark, 2),
+    ...[18, 32].map(x => square(x, 21, 4.5, INK, 3)),
+    rect(25, 33, 19, 11, COATS.dog.pale, 2), rect(25, 30.5, 7, 4.5, INK, 3),
+    rect(25, 36, 5, 4.5, TONGUE, 3),
+    ...bone(75, 75, 36, 9, -diagonal, BONE),
+    ...plainTiles.flatMap(([x, y]) => [
+      square(x, y, 46, COATS.dog.pale), ...paw(x, y, 27, COATS.dog.dark, 2),
+    ]),
+  ),
+  hamsterSeedTile: pattern(COATS.hamster.dark,
+    rect(25, 27, 36, 30, COATS.hamster.coat),
+    ...[12, 38].flatMap(x => [square(x, 12, 10, COATS.hamster.coat), square(x, 11.5, 5, PINK, 2)]),
+    ...[17.5, 32.5].map(x => square(x, 24, 5, INK, 2)),
+    rect(25, 35, 24, 13, COATS.hamster.pale, 2),
+    ...[10, 40].map(x => square(x, 34, 5, PINK, 2)),
+    rect(25, 30.5, 5, 3.5, PINK, 3), rect(25, 35.5, 7, 2.6, COATS.hamster.dark, 3),
+    ...[0, 1, 2, 3].map(i => rect(75, 75, 42, 12, COATS.hamster.accent, 1, i * diagonal)),
+    square(75, 75, 19, 0x6b3a1c, 2),
+    ...[-4.5, 4.5].flatMap(d => [square(75 + d, 75 - d, 3.5, BONE, 3), square(75 + d, 75 + d, 3.5, BONE, 3)]),
+    ...plainTiles.flatMap(([x, y]) => [
+      square(x, y, 46, COATS.hamster.accent),
+      rect(x, y + 3, 14, 20, INK, 2), diamond(x, y - 7, 9.9, INK, 2),
+      ...[-3, 3].map(d => rect(x + d, y + 3, 2.2, 15, BONE, 3)),
+    ]),
+  ),
+  sheepMeadowTile: pattern(COATS.sheep.accent,
+    rect(25, 24, 40, 28, COATS.sheep.coat), rect(25, 24, 28, 40, COATS.sheep.coat),
+    square(25, 28, 20, COATS.sheep.pale, 2),
+    ...[10.5, 39.5].map(x => rect(x, 24, 7, 5, COATS.sheep.pale, 2)),
+    rect(25, 19, 12, 5, COATS.sheep.coat, 3),
+    ...[20, 30].map(x => square(x, 27, 3.5, INK, 3)),
+    ...[18, 32].map(x => square(x, 33, 3, PINK, 3)),
+    rect(25, 33.5, 5, 3, COATS.hamster.dark, 3),
+    rect(75, 75, 32, 12, 0xffffff), rect(75, 75, 12, 32, 0xffffff), square(75, 75, 12, 0xffcf3d, 2),
+    ...[61, 89].flatMap(x => [61, 89].map(y => diamond(x, y, 8, LEAF))),
+    ...plainTiles.flatMap(([x, y]) => [
+      square(x, y, 46, 0x8edb5a),
+      ...[-1, 0, 1].map(i => rect(x + i * 7, y - (i ? 0 : 3), 4, i ? 16 : 22, 0x2f8f45, 2, i * 0.4)),
+    ]),
+  ),
+  rabbitCarrotTile: pattern(COATS.rabbit.accent,
+    rect(25, 32, 30, 24, COATS.rabbit.coat),
+    ...[17, 33].flatMap(x => [rect(x, 13, 8, 22, COATS.rabbit.coat), rect(x, 12, 3.5, 14, PINK, 2)]),
+    ...[18, 32].map(x => square(x, 30, 4.5, INK, 2)),
+    ...[14, 36].map(x => rect(x, 37, 5, 4, PINK, 2)),
+    rect(25, 34.5, 4.5, 3, PINK, 2), rect(25, 38, 1.8, 3, INK, 2),
+    rect(75, 73, 18, 14, CARROT), rect(75, 83.5, 12, 9, CARROT), rect(75, 90, 6, 7, CARROT),
+    rect(75, 60, 5, 11, LEAF), ...[-1, 1].map(s => rect(75 + s * 7, 60, 4, 10, LEAF, 1, s * 0.5)),
+    rect(70, 71, 6, 2.2, 0xffb066, 2), rect(80, 76, 6, 2.2, 0xffb066, 2),
+    ...plainTiles.flatMap(([x, y]) => [
+      square(x, y, 46, 0xfff0f4),
+      ...[-5.5, 5.5].flatMap(dx => [-5.5, 5.5].map(dy => square(x + dx, y + dy, 9.5, LEAF, 2))),
+      diamond(x, y, 6, 0xb8e86a, 3),
+    ]),
+  ),
+
+  // Fruit
+  peachBlossomTile: pattern(FRUITS.peach.dark,
+    rect(25, 26, 34, 22, FRUITS.peach.skin), rect(25, 26, 26, 28, FRUITS.peach.skin), diamond(25, 36, 14, FRUITS.peach.skin),
+    rect(26, 18, 2.6, 11, FRUITS.peach.dark, 2, -0.25), rect(27, 27.5, 2.6, 11, FRUITS.peach.dark, 2),
+    rect(26, 37, 2.6, 11, FRUITS.peach.dark, 2, 0.25),
+    square(15, 31, 6, FRUITS.peach.dark, 2), rect(16, 19.5, 7, 3.4, FRUITS.peach.pale, 2, -0.5),
+    rect(25, 8.5, 2.6, 9, STEM, 3), rect(34.8, 9.5, 14, 6, LEAF, 3, -0.4), rect(15.8, 9.5, 12, 5.5, LEAF_DARK, 3, 0.4),
+    ...radial(75, 75, 5, 11, 12, 12, BLOSSOM, 1, -Math.PI / 2), square(75, 75, 8, BLOSSOM_HEART, 2),
+    ...[58, 92].flatMap(x => [58, 92].map(y => diamond(x, y, 7, LEAF))),
+    ...plainTiles.flatMap(([x, y]) => [
+      square(x, y, 46, FRUITS.peach.pale),
+      square(x, y, 14, FRUITS.peach.dark, 2), diamond(x, y + 6, 9.9, FRUITS.peach.dark, 2),
+      rect(x + 5, y - 8.5, 11, 4.6, LEAF, 3, -0.4),
+    ]),
+  ),
+  lemonSliceTile: pattern(FRUITS.lemon.accent,
+    ...octagon(25, 25, 30, FRUITS.lemon.skin), ...octagon(25, 25, 25, FRUITS.lemon.pale, 2),
+    ...radial(25, 25, 8, 8.6, 7, 3.9, FRUITS.lemon.skin, 3),
+    rect(75, 76, 32, 20, FRUITS.lemon.skin), rect(75, 76, 22, 26, FRUITS.lemon.skin),
+    ...[57.4, 92.6].map(x => rect(x, 76, 3.2, 8, FRUITS.lemon.dark)),
+    rect(67.5, 69.5, 9, 3.4, FRUITS.lemon.pale, 2, -0.3),
+    ...[[80, 80], [74, 84]].map(([x, y]) => square(x, y, 2.6, FRUITS.lemon.dark, 2)),
+    rect(85, 60.5, 15, 6.5, LEAF, 3, -0.5),
+    ...plainTiles.flatMap(([x, y]) => [
+      square(x, y, 46, FRUITS.lemon.pale),
+      rect(x - 6, y - 2, 17, 7.5, LEAF, 2, 0.55), rect(x + 7, y + 2, 15, 6.5, LEAF_DARK, 3, -0.6),
+    ]),
+  ),
+  melonSeedTile: pattern(FRUITS.melon.dark,
+    square(25, 25, 46, FRUITS.melon.pale), rect(25, 41, 40, 5, FRUITS.melon.skin, 2),
+    ...[34, 27, 20, 13].map((y, i) => rect(25, y, 32 - i * 8, 7, FRUITS.melon.flesh, 2)),
+    ...[[17, 33], [25, 33], [33, 33], [25, 22]].map(([x, y]) => rect(x, y, 2.6, 5, SEED, 3)),
+    ...octagon(75, 75, 31, FRUITS.melon.pale), ...octagon(75, 75, 25, FRUITS.melon.flesh, 2),
+    ...radial(75, 75, 6, 8, 5, 2.8, SEED, 3, -Math.PI / 2),
+    ...plainTiles.flatMap(([x, y]) => [
+      square(x, y, 46, FRUITS.melon.skin),
+      ...[-15, 0, 15].map(d => rect(x + d, y, 5, 40, FRUITS.melon.dark, 2)),
+      rect(x - 11, y - 8, 3.4, 10, FRUITS.melon.dark, 2), rect(x + 11, y + 8, 3.4, 10, FRUITS.melon.dark, 2),
+    ]),
   ),
 } as const

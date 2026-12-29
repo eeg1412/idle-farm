@@ -194,20 +194,39 @@ function isIntact(placed: PlacedFurniture, interior: HouseInterior): boolean {
 // Where the lid stands behind the open pot, relative to its place on it.
 const LID_ASIDE: Readonly<Record<string, { y: number; z: number; rx: number }>> = {
   kcGasStove: { y: -0.05, z: -0.5, rx: 1.45 },
+  kcHamsterStove: { y: -0.05, z: -0.5, rx: 1.45 },
+  kcPeachStove: { y: -0.05, z: -0.5, rx: 1.45 },
   kcBrickHearth: { y: -0.08, z: -0.52, rx: 1.45 },
+  kcDogRange: { y: -0.08, z: -0.52, rx: 1.45 },
 }
 const LID = ['lid'] as const
 
 // Flame ring under the pot.
 const FIRE: Readonly<Record<string, { y: number; r: number; colors: readonly [number, number] }>> = {
   kcGasStove: { y: 1.8, r: 0.345, colors: [0x3f9cff, 0xa6e2ff] },
+  kcHamsterStove: { y: 1.8, r: 0.345, colors: [0x3f9cff, 0xa6e2ff] },
+  kcPeachStove: { y: 1.8, r: 0.345, colors: [0x3f9cff, 0xa6e2ff] },
   kcBrickHearth: { y: 1.65, r: 0.35, colors: [0xff7a1c, 0xffd447] },
+  kcDogRange: { y: 1.65, r: 0.35, colors: [0xff7a1c, 0xffd447] },
 }
 
 // Height of the cutting surface and the rows of vegetables on it. The island has no board of its own.
 const CHOPPING: Readonly<Record<string, { y: number; rows: readonly [number, number]; board: boolean }>> = {
   kcSteelPrep: { y: 1.76, rows: [0.13, 0.27], board: false },
+  kcCatPrep: { y: 1.76, rows: [0.13, 0.27], board: false },
+  kcRabbitPrep: { y: 1.76, rows: [0.13, 0.27], board: false },
   kcMarbleIsland: { y: 1.73, rows: [-0.09, 0.09], board: true },
+  kcMelonIsland: { y: 1.73, rows: [-0.09, 0.09], board: true },
+}
+
+// Tool on the counter that the robot has in its hands while it cooks.
+const TAKEN_TOOL: Readonly<Record<string, string>> = {
+  kcSteelPrep: 'knife',
+  kcCatPrep: 'knife',
+  kcRabbitPrep: 'knife',
+  kcBakeryBench: 'pin',
+  kcSheepBench: 'pin',
+  kcLemonBench: 'pin',
 }
 
 // Sheet of dough at the front edge, where the rolling pin in the robot's hands comes down.
@@ -751,8 +770,7 @@ export function createMealService(opts: MealServiceOptions): MealService {
     counterPlay = opts.furniturePlay(counter.uid)
     if (!counterPlay) return
     counterPlay.castParts(false)
-    if (counter.id === 'kcSteelPrep') counterPlay.movePart('knife', { scale: 0 })
-    else if (counter.id === 'kcBakeryBench') counterPlay.movePart('pin', { scale: 0 })
+    if (Object.hasOwn(TAKEN_TOOL, counter.id)) counterPlay.movePart(TAKEN_TOOL[counter.id], { scale: 0 })
     opts.onFurnitureShadow()
   }
 

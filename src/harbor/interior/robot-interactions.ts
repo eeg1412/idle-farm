@@ -103,38 +103,61 @@ export const SUB_INTERACTIONS: Readonly<Record<string, InteractionSpec>> = Objec
 })
 
 /**
- * 第二层：按家具 ID 精确覆写的特例表（覆盖 139 件家具中的全部特殊互动形态）。
+ * 第二层：按家具 ID 精确覆写的特例表（覆盖 339 件家具中的全部特殊互动形态）。
  */
 export const ID_INTERACTION_OVERRIDES: Readonly<Record<string, InteractionSpec | null>> = Object.freeze({
   // 厨房岛台可四面擦拭
   kcMarbleIsland: WIPE_MID_ANY,
+  kcMelonIsland: WIPE_MID_ANY,
   // 冰箱站立查验
   kaMintFridge: INSPECT_HIGH_FRONT,
   kaDoubleFridge: INSPECT_HIGH_FRONT,
+  kaCatFridge: INSPECT_HIGH_FRONT,
+  kaPeachFridge: INSPECT_HIGH_FRONT,
   // 穿衣镜站立检视
   bvFullMirror: INSPECT_HIGH_FRONT,
+  bvRabbitMirror: INSPECT_HIGH_FRONT,
   // 电视柜 / 壁炉电视 / 黑胶柜掸尘
   ltMinimalTv: DUST_MID_FRONT,
   ltFireplaceTv: DUST_MID_FRONT,
   ltVinylConsole: DUST_MID_FRONT,
+  ltCatTv: DUST_MID_FRONT,
+  ltRabbitVinyl: DUST_MID_FRONT,
+  ltLemonVinyl: DUST_MID_FRONT,
+  ltMelonTv: DUST_MID_FRONT,
   // 地毯站于格内清扫
   ldGeoRug: SWEEP_RUG,
   ldPersianRug: SWEEP_RUG,
   ldRoundPlushRug: SWEEP_RUG,
+  ldSheepRug: SWEEP_RUG,
+  ldRabbitRug: SWEEP_RUG,
+  ldMelonRug: SWEEP_RUG,
+  // 猫爬架掸毛
+  ldCatTree: DUST_MID_FRONT,
   // 室内盆栽浇水
   ldFiddleFig: WATER_MID_ANY,
   ldMonsteraPot: WATER_MID_ANY,
+  ldPeachTree: WATER_MID_ANY,
   // 台球桌与桌游桌四面操作
   hgPoolTable: TINKER_MID_ANY,
   hgBoardGameTable: TINKER_MID_ANY,
+  hgSheepBoard: TINKER_MID_ANY,
+  hgMelonPool: TINKER_MID_ANY,
   // 投影幕布（wall 层特例）：站于前方格面向墙面观望
   hgProjectorScreen: INSPECT_HIGH_FRONT,
+  hgCatScreen: INSPECT_HIGH_FRONT,
   // 多肉花架浇水
   hcSucculentStand: WATER_MID_ANY,
+  hcRabbitGarden: WATER_MID_ANY,
   // 健身器材站立巡检
   hcTreadmill: INSPECT_MID_FRONT,
   hcSpinBike: INSPECT_MID_FRONT,
   hcDumbbellRack: INSPECT_MID_FRONT,
+  hcHamsterWheel: INSPECT_MID_FRONT,
+  hcCatTreadmill: INSPECT_MID_FRONT,
+  hcDogDumbbell: INSPECT_MID_FRONT,
+  hcPeachBike: INSPECT_MID_FRONT,
+  hcMelonTreadmill: INSPECT_MID_FRONT,
 })
 
 /**

@@ -56,7 +56,7 @@ const seedPattern = /^[0-9a-f]{32}$/;
 // Add 1 in every release that writes anything the previous release cannot read or would lose: a new field, a new
 // meaning, a new catalog ID. This holds even when schemaVersion stays the same. A client with a lower number neither
 // downloads nor overwrites the newer save. Never lower it. Rules: docs/development.md#存档兼容.
-export const saveBuild = 2;
+export const saveBuild = 3;
 
 // Records of cloud saving, kept outside the world record and never exported.
 const cloudKey = 'cloud';

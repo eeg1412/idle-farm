@@ -36,6 +36,15 @@ export const CLOSED_CROWN_HEADWEAR_IDS: ReadonlySet<string> = new Set([
   'headwear_a2_sheep_bonnet',
   'headwear_a4_puppy_beret',
   'headwear_a5_hamster_hat',
+  'headwear_fr1_peach_beret',
+  'headwear_fr2_lemon_cap',
+  'headwear_oc2_captain_cap',
+  'headwear_oc3_jellyfish_beret',
+  'headwear_sn2_spring_cap',
+  'headwear_sn5_autumn_beret',
+  'headwear_sn6_autumn_cap',
+  'headwear_sn7_winter_beanie',
+  'headwear_sn8_winter_ushanka',
 ])
 
 // Synced to overOutfit: true entries in src/content/manor-owner.json.

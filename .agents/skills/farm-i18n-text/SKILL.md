@@ -63,6 +63,7 @@ import { pageLabel } from '../i18n/nav-text.ts';
 ```
 
 - 禁止在模块顶层调用 `t()`／`tList()`／显示函数：模块加载时语言包尚未就绪。模块级常量保存键，绘制时取文字：`const tabs = [{ key: 'raw', labelKey: 'production.tab.raw' }]`。
+- `mahjong`、`boardgame`、`entertainment` 三个分类在进入娱乐建筑时由 `loadTextGroup('games')` 加载，只能在麻将馆与桌游社的按需模块中读取。启动时加载的代码（包括 `canvas-ui.ts`）需要的文字放入其他分类。
 - 被其他模块导入的文字常量改为函数或 getter，导出名与取值语义保持不变。
 - `src/game` 只输出 ID 与数值，不 import `src/i18n`，不含界面文字；视图层用 `itemName`、`itemSubject`、`sourceLabel`、`techName`、`techEffectLabel`、`techUnitLabel`、`objectiveTitle`、`objectiveCondition`、`pageLabel`、`homeLabel` 取显示文字。
 - 不读取 `game-data.json` 的 `name`／`subject`（运行数据不含这两个字段）。
@@ -79,7 +80,7 @@ import { pageLabel } from '../i18n/nav-text.ts';
 ## 6. 新建分类文件
 
 1. 在 `src/locales/zh-CN/` 新建 `<分类>.ts`：`export default { … }`，文件顶部注释写明覆盖范围。
-2. 在 `src/locales/zh-CN/index.ts` 静态 import 并加入 `messages`。
+2. 在 `src/locales/zh-CN/index.ts` 静态 import 并加入 `messages`。只由麻将馆与桌游社的按需模块读取的分类，改为加入 `src/locales/zh-CN/games.ts`。
 3. 其他已支持语言同步新建同名文件并登记，见 farm-i18n-language。
 4. 更新 [分类表](../../../docs/i18n.md#分类)。
 
@@ -88,12 +89,12 @@ import { pageLabel } from '../i18n/nav-text.ts';
 `src/i18n/index.ts` 的 `locales` 中除简体中文外还有其他语言时：
 
 - 新键同时写入每种语言的同名分类文件，注释照抄简体中文的用途与上限。
-- 当次任务没有译文的键不写入该语言文件（运行时回退到简体中文），在交付报告的「待翻译」清单列出键名。
+- 当次任务没有译文的键不写入该语言文件（运行时回退到简体中文，正式版该语言的玩家须多下载一份简体中文包），在交付报告的「待翻译」清单列出键名。
 - 修改既有简体中文文字的含义时，列出受影响的键，各语言译文标为「待翻译」。
 
 ## 多代理分工
 
-按 farm-task-dispatch 指派时，分类文件跟随使用它的视图文件归同一所有者；`src/locales/zh-CN/index.ts`、`common.ts`、`src/i18n/*` 只设一名所有者，其他任务通过任务卡交付新增键清单。
+按 farm-task-dispatch 指派时，分类文件跟随使用它的视图文件归同一所有者；`src/locales/zh-CN/index.ts`、`games.ts`、`common.ts`、`src/i18n/*` 只设一名所有者，其他任务通过任务卡交付新增键清单。
 
 ## 交付清单
 

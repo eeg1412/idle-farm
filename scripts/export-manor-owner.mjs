@@ -169,8 +169,24 @@ function mergeById(existing, incoming) {
   return result;
 }
 
+// 名单类标记只从 z_order_rules 读取；写在其他位置或与条目自身的 closedCrown 不一致时直接报错，避免标记被静默丢弃。
+function assertManifestRules(manifest) {
+  for (const key of ['closed_crown_hat_ids', 'shoes_over_outfit_ids', 'hide_base_arms_ids']) {
+    if (Object.hasOwn(manifest, key)) {
+      throw new Error(`${SRC_MANIFEST}: ${key} 必须写在 z_order_rules 内，不能写在顶层`);
+    }
+  }
+  const closed = new Set(manifest.z_order_rules?.closed_crown_hat_ids ?? []);
+  for (const item of manifest.assets?.shared?.headwear ?? []) {
+    if (typeof item.closedCrown === 'boolean' && item.closedCrown !== closed.has(item.id)) {
+      throw new Error(`${SRC_MANIFEST}: ${item.id} 的 closedCrown 与 z_order_rules.closed_crown_hat_ids 不一致`);
+    }
+  }
+}
+
 async function main() {
   const manifest = JSON.parse(await readFile(SRC_MANIFEST, 'utf8'));
+  assertManifestRules(manifest);
   const appendMode = Boolean(cli.append);
   const existingRuntime = appendMode ? JSON.parse(await readFile(RUNTIME_MANIFEST, 'utf8')) : null;
 

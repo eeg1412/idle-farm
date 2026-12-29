@@ -36,7 +36,7 @@
 - 每首曲谱模块默认导出 `BgmScore`，包含 `title`、`bpm`、`beatsPerBar`、`loopBeats` 与 `voices`。每个声部输出 `type`（`sine`／`triangle`／`square`／`sawtooth`）、`level`、`attack` 与按起拍排序的 `notes`；音符为 `[beat, MIDI 音高, duration]`，MIDI 音高可为小数。
 - `beat` 与 `duration` 以四分音符拍计，`attack` 以秒计。`level` 是音符 gain 包络的峰值；音符线性起音后指数衰减到 `duration` 结束。`duration` 可跨过循环终点。
 - `createFarmAudio()` 在初始化时调用 `pickGlobalBgmTrack()` 固定本会话曲目 ID，启动阶段不静态引入任何曲谱数据。当页面可见且 `volume.music > 0` 时，在 `configure()`、`unlock()` 或 `setVisible(true)` 触发 `loadBgmTrack(track)` 按需加载该曲目分包；`volume.music === 0` 时不发起加载。音频上下文处于 `running`、页面可见、`volume.music > 0` 且曲谱已加载后开始循环排音。若动态加载失败（例如离线刷新命中未缓存曲目），捕获异常并清空在途请求、保持静音，不启动定时重试，后续再次触发 `configure()`、`unlock()` 或 `setVisible(true)` 时重新尝试加载。
-- 离线缓存策略：`vite.config.js` 将 `src/content/bgm/*.ts` 产出的动态分包排除出 `requiredRoots` 并写入 `.vite/offline-bgm-chunks.json`，`scripts/build-offline.mjs` 将其并入 `sw.js` 的按需缓存列表 `hashedAssets`（不放入安装预缓存 `assets`），确保每次刷新只下载本次选中的 1 首曲谱。
+- 离线缓存策略：`src/content/bgm/*.ts` 产出的动态分包不属于启动分块，`scripts/build-offline.mjs` 将其并入 `sw.js` 的按需缓存列表 `hashedAssets`（不放入安装预缓存 `assets`），确保每次刷新只下载本次选中的 1 首曲谱。
 - 各曲响度统一：`pageTrackGains` 为每首设一个倍率，播放时乘到该曲全部声部的 `level` 上。倍率按「引擎音符包络、48 kHz 渲染一个完整循环、ITU-R BS.1770 K 加权、不设门限」的测量，使 13 首都对齐替换前大地图原曲的响度（音乐总线前约 −42 LKFS），实测各曲相差不超过 0.15 dB。乐谱数据变更后重新测量并更新该倍率。
 - 所有背景音乐在音乐总线统一乘 `13.104`（替换前的 `1.6` 先提高 30%，再两次提高 200% 即各乘 3，最后降低 30% 即乘 0.7，合计较 `1.6` 约 +18.3 dB），再受玩家音乐音量设置与前后台状态控制。音乐总线之后接软限幅：采样绝对值不超过 0.7 时原样通过，超过部分按 tanh 曲线平滑逼近 1，不出现硬削波；音效总线不经过该限幅。音效、雨声和对白总线保持原电平。
 - 关闭音乐、进入后台或音频上下文未运行时，当前演奏的曲目以 40 ms 短淡出立即停止并回收节点。

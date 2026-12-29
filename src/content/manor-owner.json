@@ -365,6 +365,90 @@
       "style": "feminine",
       "path": "manor-owner/shared/hair/feminine/hair_a5_hamster_bob.webp",
       "thumb": "manor-owner/thumbs/hair/hair_a5_hamster_bob.webp"
+    },
+    {
+      "id": "hair_fr1_peach_twintails",
+      "style": "feminine",
+      "path": "manor-owner/shared/hair/feminine/hair_fr1_peach_twintails.webp",
+      "thumb": "manor-owner/thumbs/hair/hair_fr1_peach_twintails.webp"
+    },
+    {
+      "id": "hair_fr2_lemon_bob",
+      "style": "masculine",
+      "path": "manor-owner/shared/hair/masculine/hair_fr2_lemon_bob.webp",
+      "thumb": "manor-owner/thumbs/hair/hair_fr2_lemon_bob.webp"
+    },
+    {
+      "id": "hair_fr3_watermelon_buns",
+      "style": "feminine",
+      "path": "manor-owner/shared/hair/feminine/hair_fr3_watermelon_buns.webp",
+      "thumb": "manor-owner/thumbs/hair/hair_fr3_watermelon_buns.webp"
+    },
+    {
+      "id": "hair_oc1_coral_waves",
+      "style": "feminine",
+      "path": "manor-owner/shared/hair/feminine/hair_oc1_coral_waves.webp",
+      "thumb": "manor-owner/thumbs/hair/hair_oc1_coral_waves.webp"
+    },
+    {
+      "id": "hair_oc2_captain_crop",
+      "style": "masculine",
+      "path": "manor-owner/shared/hair/masculine/hair_oc2_captain_crop.webp",
+      "thumb": "manor-owner/thumbs/hair/hair_oc2_captain_crop.webp"
+    },
+    {
+      "id": "hair_oc3_jellyfish_bob",
+      "style": "feminine",
+      "path": "manor-owner/shared/hair/feminine/hair_oc3_jellyfish_bob.webp",
+      "thumb": "manor-owner/thumbs/hair/hair_oc3_jellyfish_bob.webp"
+    },
+    {
+      "id": "hair_sn1_spring_braid",
+      "style": "feminine",
+      "path": "manor-owner/shared/hair/feminine/hair_sn1_spring_braid.webp",
+      "thumb": "manor-owner/thumbs/hair/hair_sn1_spring_braid.webp"
+    },
+    {
+      "id": "hair_sn2_spring_crop",
+      "style": "masculine",
+      "path": "manor-owner/shared/hair/masculine/hair_sn2_spring_crop.webp",
+      "thumb": "manor-owner/thumbs/hair/hair_sn2_spring_crop.webp"
+    },
+    {
+      "id": "hair_sn3_summer_bob",
+      "style": "feminine",
+      "path": "manor-owner/shared/hair/feminine/hair_sn3_summer_bob.webp",
+      "thumb": "manor-owner/thumbs/hair/hair_sn3_summer_bob.webp"
+    },
+    {
+      "id": "hair_sn4_summer_short",
+      "style": "masculine",
+      "path": "manor-owner/shared/hair/masculine/hair_sn4_summer_short.webp",
+      "thumb": "manor-owner/thumbs/hair/hair_sn4_summer_short.webp"
+    },
+    {
+      "id": "hair_sn5_autumn_waves",
+      "style": "feminine",
+      "path": "manor-owner/shared/hair/feminine/hair_sn5_autumn_waves.webp",
+      "thumb": "manor-owner/thumbs/hair/hair_sn5_autumn_waves.webp"
+    },
+    {
+      "id": "hair_sn6_autumn_layers",
+      "style": "masculine",
+      "path": "manor-owner/shared/hair/masculine/hair_sn6_autumn_layers.webp",
+      "thumb": "manor-owner/thumbs/hair/hair_sn6_autumn_layers.webp"
+    },
+    {
+      "id": "hair_sn7_winter_bob",
+      "style": "feminine",
+      "path": "manor-owner/shared/hair/feminine/hair_sn7_winter_bob.webp",
+      "thumb": "manor-owner/thumbs/hair/hair_sn7_winter_bob.webp"
+    },
+    {
+      "id": "hair_sn8_winter_crop",
+      "style": "masculine",
+      "path": "manor-owner/shared/hair/masculine/hair_sn8_winter_crop.webp",
+      "thumb": "manor-owner/thumbs/hair/hair_sn8_winter_crop.webp"
     }
   ],
   "headwear": [
@@ -506,6 +590,105 @@
       "closedCrown": true,
       "path": "manor-owner/shared/headwear/feminine/headwear_a5_hamster_hat.webp",
       "thumb": "manor-owner/thumbs/headwear/headwear_a5_hamster_hat.webp"
+    },
+    {
+      "id": "headwear_fr1_peach_beret",
+      "style": "feminine",
+      "closedCrown": true,
+      "path": "manor-owner/shared/headwear/feminine/headwear_fr1_peach_beret.webp",
+      "thumb": "manor-owner/thumbs/headwear/headwear_fr1_peach_beret.webp"
+    },
+    {
+      "id": "headwear_fr2_lemon_cap",
+      "style": "masculine",
+      "closedCrown": true,
+      "path": "manor-owner/shared/headwear/masculine/headwear_fr2_lemon_cap.webp",
+      "back_path": "manor-owner/shared/headwear/masculine/headwear_fr2_lemon_cap_back.webp",
+      "thumb": "manor-owner/thumbs/headwear/headwear_fr2_lemon_cap.webp"
+    },
+    {
+      "id": "headwear_fr3_watermelon_bow",
+      "style": "feminine",
+      "closedCrown": false,
+      "path": "manor-owner/shared/headwear/feminine/headwear_fr3_watermelon_bow.webp",
+      "thumb": "manor-owner/thumbs/headwear/headwear_fr3_watermelon_bow.webp"
+    },
+    {
+      "id": "headwear_oc1_shell_crown",
+      "style": "feminine",
+      "closedCrown": false,
+      "path": "manor-owner/shared/headwear/feminine/headwear_oc1_shell_crown.webp",
+      "thumb": "manor-owner/thumbs/headwear/headwear_oc1_shell_crown.webp"
+    },
+    {
+      "id": "headwear_oc2_captain_cap",
+      "style": "masculine",
+      "closedCrown": true,
+      "path": "manor-owner/shared/headwear/masculine/headwear_oc2_captain_cap.webp",
+      "thumb": "manor-owner/thumbs/headwear/headwear_oc2_captain_cap.webp"
+    },
+    {
+      "id": "headwear_oc3_jellyfish_beret",
+      "style": "feminine",
+      "closedCrown": true,
+      "path": "manor-owner/shared/headwear/feminine/headwear_oc3_jellyfish_beret.webp",
+      "thumb": "manor-owner/thumbs/headwear/headwear_oc3_jellyfish_beret.webp"
+    },
+    {
+      "id": "headwear_sn1_spring_clip",
+      "style": "feminine",
+      "closedCrown": false,
+      "path": "manor-owner/shared/headwear/feminine/headwear_sn1_spring_clip.webp",
+      "thumb": "manor-owner/thumbs/headwear/headwear_sn1_spring_clip.webp"
+    },
+    {
+      "id": "headwear_sn2_spring_cap",
+      "style": "masculine",
+      "closedCrown": true,
+      "path": "manor-owner/shared/headwear/masculine/headwear_sn2_spring_cap.webp",
+      "thumb": "manor-owner/thumbs/headwear/headwear_sn2_spring_cap.webp"
+    },
+    {
+      "id": "headwear_sn3_summer_band",
+      "style": "feminine",
+      "closedCrown": false,
+      "path": "manor-owner/shared/headwear/feminine/headwear_sn3_summer_band.webp",
+      "thumb": "manor-owner/thumbs/headwear/headwear_sn3_summer_band.webp"
+    },
+    {
+      "id": "headwear_sn4_summer_visor",
+      "style": "masculine",
+      "closedCrown": false,
+      "path": "manor-owner/shared/headwear/masculine/headwear_sn4_summer_visor.webp",
+      "thumb": "manor-owner/thumbs/headwear/headwear_sn4_summer_visor.webp"
+    },
+    {
+      "id": "headwear_sn5_autumn_beret",
+      "style": "feminine",
+      "closedCrown": true,
+      "path": "manor-owner/shared/headwear/feminine/headwear_sn5_autumn_beret.webp",
+      "thumb": "manor-owner/thumbs/headwear/headwear_sn5_autumn_beret.webp"
+    },
+    {
+      "id": "headwear_sn6_autumn_cap",
+      "style": "masculine",
+      "closedCrown": true,
+      "path": "manor-owner/shared/headwear/masculine/headwear_sn6_autumn_cap.webp",
+      "thumb": "manor-owner/thumbs/headwear/headwear_sn6_autumn_cap.webp"
+    },
+    {
+      "id": "headwear_sn7_winter_beanie",
+      "style": "feminine",
+      "closedCrown": true,
+      "path": "manor-owner/shared/headwear/feminine/headwear_sn7_winter_beanie.webp",
+      "thumb": "manor-owner/thumbs/headwear/headwear_sn7_winter_beanie.webp"
+    },
+    {
+      "id": "headwear_sn8_winter_ushanka",
+      "style": "masculine",
+      "closedCrown": true,
+      "path": "manor-owner/shared/headwear/masculine/headwear_sn8_winter_ushanka.webp",
+      "thumb": "manor-owner/thumbs/headwear/headwear_sn8_winter_ushanka.webp"
     }
   ],
   "outfits": [
@@ -673,6 +856,125 @@
       "body_b": "manor-owner/body_b/outfit/feminine/outfit_a5_hamster_romper.webp",
       "body_b_back": "manor-owner/body_b/outfit/feminine/outfit_a5_hamster_romper_back.webp",
       "thumb": "manor-owner/thumbs/outfit/outfit_a5_hamster_romper.webp"
+    },
+    {
+      "id": "outfit_fr1_peach_dress",
+      "style": "feminine",
+      "body_a": "manor-owner/body_a/outfit/feminine/outfit_fr1_peach_dress.webp",
+      "body_b": "manor-owner/body_b/outfit/feminine/outfit_fr1_peach_dress.webp",
+      "body_a_back": "manor-owner/body_a/outfit/feminine/outfit_fr1_peach_dress_back.webp",
+      "body_b_back": "manor-owner/body_b/outfit/feminine/outfit_fr1_peach_dress_back.webp",
+      "thumb": "manor-owner/thumbs/outfit/outfit_fr1_peach_dress.webp"
+    },
+    {
+      "id": "outfit_fr2_lemon_overalls",
+      "style": "masculine",
+      "body_a": "manor-owner/body_a/outfit/masculine/outfit_fr2_lemon_overalls.webp",
+      "body_b": "manor-owner/body_b/outfit/masculine/outfit_fr2_lemon_overalls.webp",
+      "body_a_back": "manor-owner/body_a/outfit/masculine/outfit_fr2_lemon_overalls_back.webp",
+      "body_b_back": "manor-owner/body_b/outfit/masculine/outfit_fr2_lemon_overalls_back.webp",
+      "thumb": "manor-owner/thumbs/outfit/outfit_fr2_lemon_overalls.webp"
+    },
+    {
+      "id": "outfit_fr3_watermelon_sundress",
+      "style": "feminine",
+      "body_a": "manor-owner/body_a/outfit/feminine/outfit_fr3_watermelon_sundress.webp",
+      "body_b": "manor-owner/body_b/outfit/feminine/outfit_fr3_watermelon_sundress.webp",
+      "body_a_back": "manor-owner/body_a/outfit/feminine/outfit_fr3_watermelon_sundress_back.webp",
+      "body_b_back": "manor-owner/body_b/outfit/feminine/outfit_fr3_watermelon_sundress_back.webp",
+      "thumb": "manor-owner/thumbs/outfit/outfit_fr3_watermelon_sundress.webp"
+    },
+    {
+      "id": "outfit_oc1_shell_dress",
+      "style": "feminine",
+      "body_a": "manor-owner/body_a/outfit/feminine/outfit_oc1_shell_dress.webp",
+      "body_b": "manor-owner/body_b/outfit/feminine/outfit_oc1_shell_dress.webp",
+      "body_a_back": "manor-owner/body_a/outfit/feminine/outfit_oc1_shell_dress_back.webp",
+      "body_b_back": "manor-owner/body_b/outfit/feminine/outfit_oc1_shell_dress_back.webp",
+      "thumb": "manor-owner/thumbs/outfit/outfit_oc1_shell_dress.webp"
+    },
+    {
+      "id": "outfit_oc2_captain_suit",
+      "style": "masculine",
+      "body_a": "manor-owner/body_a/outfit/masculine/outfit_oc2_captain_suit.webp",
+      "body_b": "manor-owner/body_b/outfit/masculine/outfit_oc2_captain_suit.webp",
+      "body_b_back": "manor-owner/body_b/outfit/masculine/outfit_oc2_captain_suit_back.webp",
+      "thumb": "manor-owner/thumbs/outfit/outfit_oc2_captain_suit.webp"
+    },
+    {
+      "id": "outfit_oc3_jellyfish_dress",
+      "style": "feminine",
+      "body_a": "manor-owner/body_a/outfit/feminine/outfit_oc3_jellyfish_dress.webp",
+      "body_b": "manor-owner/body_b/outfit/feminine/outfit_oc3_jellyfish_dress.webp",
+      "body_a_back": "manor-owner/body_a/outfit/feminine/outfit_oc3_jellyfish_dress_back.webp",
+      "body_b_back": "manor-owner/body_b/outfit/feminine/outfit_oc3_jellyfish_dress_back.webp",
+      "thumb": "manor-owner/thumbs/outfit/outfit_oc3_jellyfish_dress.webp"
+    },
+    {
+      "id": "outfit_sn1_spring_dress",
+      "style": "feminine",
+      "body_a": "manor-owner/body_a/outfit/feminine/outfit_sn1_spring_dress.webp",
+      "body_b": "manor-owner/body_b/outfit/feminine/outfit_sn1_spring_dress.webp",
+      "body_a_back": "manor-owner/body_a/outfit/feminine/outfit_sn1_spring_dress_back.webp",
+      "body_b_back": "manor-owner/body_b/outfit/feminine/outfit_sn1_spring_dress_back.webp",
+      "thumb": "manor-owner/thumbs/outfit/outfit_sn1_spring_dress.webp"
+    },
+    {
+      "id": "outfit_sn2_spring_vest",
+      "style": "masculine",
+      "body_a": "manor-owner/body_a/outfit/masculine/outfit_sn2_spring_vest.webp",
+      "body_b": "manor-owner/body_b/outfit/masculine/outfit_sn2_spring_vest.webp",
+      "thumb": "manor-owner/thumbs/outfit/outfit_sn2_spring_vest.webp"
+    },
+    {
+      "id": "outfit_sn3_summer_dress",
+      "style": "feminine",
+      "body_a": "manor-owner/body_a/outfit/feminine/outfit_sn3_summer_dress.webp",
+      "body_b": "manor-owner/body_b/outfit/feminine/outfit_sn3_summer_dress.webp",
+      "body_a_back": "manor-owner/body_a/outfit/feminine/outfit_sn3_summer_dress_back.webp",
+      "body_b_back": "manor-owner/body_b/outfit/feminine/outfit_sn3_summer_dress_back.webp",
+      "thumb": "manor-owner/thumbs/outfit/outfit_sn3_summer_dress.webp"
+    },
+    {
+      "id": "outfit_sn4_summer_shirt",
+      "style": "masculine",
+      "body_a": "manor-owner/body_a/outfit/masculine/outfit_sn4_summer_shirt.webp",
+      "body_b": "manor-owner/body_b/outfit/masculine/outfit_sn4_summer_shirt.webp",
+      "thumb": "manor-owner/thumbs/outfit/outfit_sn4_summer_shirt.webp"
+    },
+    {
+      "id": "outfit_sn5_autumn_dress",
+      "style": "feminine",
+      "body_a": "manor-owner/body_a/outfit/feminine/outfit_sn5_autumn_dress.webp",
+      "body_b": "manor-owner/body_b/outfit/feminine/outfit_sn5_autumn_dress.webp",
+      "body_a_back": "manor-owner/body_a/outfit/feminine/outfit_sn5_autumn_dress_back.webp",
+      "body_b_back": "manor-owner/body_b/outfit/feminine/outfit_sn5_autumn_dress_back.webp",
+      "thumb": "manor-owner/thumbs/outfit/outfit_sn5_autumn_dress.webp"
+    },
+    {
+      "id": "outfit_sn6_autumn_coat",
+      "style": "masculine",
+      "body_a": "manor-owner/body_a/outfit/masculine/outfit_sn6_autumn_coat.webp",
+      "body_b": "manor-owner/body_b/outfit/masculine/outfit_sn6_autumn_coat.webp",
+      "thumb": "manor-owner/thumbs/outfit/outfit_sn6_autumn_coat.webp"
+    },
+    {
+      "id": "outfit_sn7_winter_coat",
+      "style": "feminine",
+      "body_a": "manor-owner/body_a/outfit/feminine/outfit_sn7_winter_coat.webp",
+      "body_b": "manor-owner/body_b/outfit/feminine/outfit_sn7_winter_coat.webp",
+      "body_a_back": "manor-owner/body_a/outfit/feminine/outfit_sn7_winter_coat_back.webp",
+      "body_b_back": "manor-owner/body_b/outfit/feminine/outfit_sn7_winter_coat_back.webp",
+      "thumb": "manor-owner/thumbs/outfit/outfit_sn7_winter_coat.webp"
+    },
+    {
+      "id": "outfit_sn8_winter_parka",
+      "style": "masculine",
+      "body_a": "manor-owner/body_a/outfit/masculine/outfit_sn8_winter_parka.webp",
+      "body_b": "manor-owner/body_b/outfit/masculine/outfit_sn8_winter_parka.webp",
+      "body_a_back": "manor-owner/body_a/outfit/masculine/outfit_sn8_winter_parka_back.webp",
+      "body_b_back": "manor-owner/body_b/outfit/masculine/outfit_sn8_winter_parka_back.webp",
+      "thumb": "manor-owner/thumbs/outfit/outfit_sn8_winter_parka.webp"
     }
   ],
   "shoes": [
@@ -795,6 +1097,118 @@
       "body_a": "manor-owner/body_a/shoes/feminine/shoes_a5_hamster_slippers.webp",
       "body_b": "manor-owner/body_b/shoes/feminine/shoes_a5_hamster_slippers.webp",
       "thumb": "manor-owner/thumbs/shoes/shoes_a5_hamster_slippers.webp"
+    },
+    {
+      "id": "shoes_fr1_peach_mary_janes",
+      "style": "feminine",
+      "overOutfit": false,
+      "body_a": "manor-owner/body_a/shoes/feminine/shoes_fr1_peach_mary_janes.webp",
+      "body_b": "manor-owner/body_b/shoes/feminine/shoes_fr1_peach_mary_janes.webp",
+      "thumb": "manor-owner/thumbs/shoes/shoes_fr1_peach_mary_janes.webp"
+    },
+    {
+      "id": "shoes_fr2_lemon_sneakers",
+      "style": "masculine",
+      "overOutfit": false,
+      "body_a": "manor-owner/body_a/shoes/masculine/shoes_fr2_lemon_sneakers.webp",
+      "body_b": "manor-owner/body_b/shoes/masculine/shoes_fr2_lemon_sneakers.webp",
+      "thumb": "manor-owner/thumbs/shoes/shoes_fr2_lemon_sneakers.webp"
+    },
+    {
+      "id": "shoes_fr3_watermelon_sandals",
+      "style": "feminine",
+      "overOutfit": false,
+      "body_a": "manor-owner/body_a/shoes/feminine/shoes_fr3_watermelon_sandals.webp",
+      "body_b": "manor-owner/body_b/shoes/feminine/shoes_fr3_watermelon_sandals.webp",
+      "thumb": "manor-owner/thumbs/shoes/shoes_fr3_watermelon_sandals.webp"
+    },
+    {
+      "id": "shoes_oc1_shell_sandals",
+      "style": "feminine",
+      "overOutfit": false,
+      "body_a": "manor-owner/body_a/shoes/feminine/shoes_oc1_shell_sandals.webp",
+      "body_b": "manor-owner/body_b/shoes/feminine/shoes_oc1_shell_sandals.webp",
+      "thumb": "manor-owner/thumbs/shoes/shoes_oc1_shell_sandals.webp"
+    },
+    {
+      "id": "shoes_oc2_captain_loafers",
+      "style": "masculine",
+      "overOutfit": false,
+      "body_a": "manor-owner/body_a/shoes/masculine/shoes_oc2_captain_loafers.webp",
+      "body_b": "manor-owner/body_b/shoes/masculine/shoes_oc2_captain_loafers.webp",
+      "thumb": "manor-owner/thumbs/shoes/shoes_oc2_captain_loafers.webp"
+    },
+    {
+      "id": "shoes_oc3_jellyfish_shoes",
+      "style": "feminine",
+      "overOutfit": false,
+      "body_a": "manor-owner/body_a/shoes/feminine/shoes_oc3_jellyfish_shoes.webp",
+      "body_b": "manor-owner/body_b/shoes/feminine/shoes_oc3_jellyfish_shoes.webp",
+      "thumb": "manor-owner/thumbs/shoes/shoes_oc3_jellyfish_shoes.webp"
+    },
+    {
+      "id": "shoes_sn1_spring_flats",
+      "style": "feminine",
+      "overOutfit": false,
+      "body_a": "manor-owner/body_a/shoes/feminine/shoes_sn1_spring_flats.webp",
+      "body_b": "manor-owner/body_b/shoes/feminine/shoes_sn1_spring_flats.webp",
+      "thumb": "manor-owner/thumbs/shoes/shoes_sn1_spring_flats.webp"
+    },
+    {
+      "id": "shoes_sn2_spring_loafers",
+      "style": "masculine",
+      "overOutfit": false,
+      "body_a": "manor-owner/body_a/shoes/masculine/shoes_sn2_spring_loafers.webp",
+      "body_b": "manor-owner/body_b/shoes/masculine/shoes_sn2_spring_loafers.webp",
+      "thumb": "manor-owner/thumbs/shoes/shoes_sn2_spring_loafers.webp"
+    },
+    {
+      "id": "shoes_sn3_summer_sandals",
+      "style": "feminine",
+      "overOutfit": false,
+      "body_a": "manor-owner/body_a/shoes/feminine/shoes_sn3_summer_sandals.webp",
+      "body_b": "manor-owner/body_b/shoes/feminine/shoes_sn3_summer_sandals.webp",
+      "thumb": "manor-owner/thumbs/shoes/shoes_sn3_summer_sandals.webp"
+    },
+    {
+      "id": "shoes_sn4_summer_sandals",
+      "style": "masculine",
+      "overOutfit": false,
+      "body_a": "manor-owner/body_a/shoes/masculine/shoes_sn4_summer_sandals.webp",
+      "body_b": "manor-owner/body_b/shoes/masculine/shoes_sn4_summer_sandals.webp",
+      "thumb": "manor-owner/thumbs/shoes/shoes_sn4_summer_sandals.webp"
+    },
+    {
+      "id": "shoes_sn5_autumn_boots",
+      "style": "feminine",
+      "overOutfit": false,
+      "body_a": "manor-owner/body_a/shoes/feminine/shoes_sn5_autumn_boots.webp",
+      "body_b": "manor-owner/body_b/shoes/feminine/shoes_sn5_autumn_boots.webp",
+      "thumb": "manor-owner/thumbs/shoes/shoes_sn5_autumn_boots.webp"
+    },
+    {
+      "id": "shoes_sn6_autumn_boots",
+      "style": "masculine",
+      "overOutfit": false,
+      "body_a": "manor-owner/body_a/shoes/masculine/shoes_sn6_autumn_boots.webp",
+      "body_b": "manor-owner/body_b/shoes/masculine/shoes_sn6_autumn_boots.webp",
+      "thumb": "manor-owner/thumbs/shoes/shoes_sn6_autumn_boots.webp"
+    },
+    {
+      "id": "shoes_sn7_winter_boots",
+      "style": "feminine",
+      "overOutfit": false,
+      "body_a": "manor-owner/body_a/shoes/feminine/shoes_sn7_winter_boots.webp",
+      "body_b": "manor-owner/body_b/shoes/feminine/shoes_sn7_winter_boots.webp",
+      "thumb": "manor-owner/thumbs/shoes/shoes_sn7_winter_boots.webp"
+    },
+    {
+      "id": "shoes_sn8_winter_boots",
+      "style": "masculine",
+      "overOutfit": false,
+      "body_a": "manor-owner/body_a/shoes/masculine/shoes_sn8_winter_boots.webp",
+      "body_b": "manor-owner/body_b/shoes/masculine/shoes_sn8_winter_boots.webp",
+      "thumb": "manor-owner/thumbs/shoes/shoes_sn8_winter_boots.webp"
     }
   ]
 }

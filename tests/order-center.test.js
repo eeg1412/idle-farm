@@ -7,6 +7,7 @@ import { accelerateOrder, capsuleStepDurationMs, orderCapsuleQuote } from '../sr
 import { managerGiftRemaining } from '../src/game/managers.ts';
 import { localCalendarDay } from '../src/game/market.ts';
 import { objectives, settleTaskRewards } from '../src/game/objectives.ts';
+import { chainHourlyOutput } from '../src/game/order-capacity.ts';
 import { drawQuality, qualityDrawOffer } from '../src/game/quality.ts';
 import {
   abandonOrder, acceptOrder, addUnlockChallenge, canDeliverOffered, canDeliverOrder, canReplaceOrder, challengeCapsules,
@@ -15,8 +16,8 @@ import {
   raiseOrderCapacity, replaceOrder, rushOrder, synchronizeOrders,
 } from '../src/game/orders.ts';
 import {
-  advanceWorld, arrangeStation, assignFacility, buyStation, deliverLockedOrder, farmSaleOffer, newWorld, orderStandardTime,
-  productionDurationMs, sellFarm, stationMultiplier, updateWorldWallTime,
+  advanceWorld, arrangeStation, assignFacility, buyStation, deliverLockedOrder, farmSaleOffer, newWorld,
+  orderStandardTime, sellFarm, updateWorldWallTime,
 } from '../src/game/world.ts';
 import { decodeWorldRecord, encodeWorldRecord } from '../src/platform/world-save.ts';
 
@@ -65,14 +66,8 @@ const assertHighHours = (order) => {
   assert.ok(tierHourValues.includes(order.tierHours));
   assert.equal(order.hours, Math.min(order.tierHours, Math.max(1, Math.ceil(order.rewardMs / hourMs))));
 };
-// Every refining station making the product at full speed, each rounded to hundredths per hour.
-const refiningHourly = (world, id) => {
-  const duration = BigInt(productionDurationMs(world, id));
-  return world.stations.P.reduce((sum, { level = '1' }) => {
-    const amount = BigInt(catalog.items[id].output) * stationMultiplier(level);
-    return sum + (amount * 360_000_000n + duration / 2n) / duration;
-  }, 0n);
-};
+// Hundredths per hour of `pieces` made every `ms`, rounded to the nearest.
+const hourlyOf = (pieces, ms) => (pieces * 360_000_000n + ms / 2n) / ms;
 
 test('the first delivery pays the fixed per-piece rounded price and both tasks once', () => {
   const world = newWorld(afternoon);
@@ -257,7 +252,7 @@ test('the first order of a new run needs at least one budget hour left', () => {
   assert.deepEqual(orderPlaceholders(world, end + 4 * halfHour), [{ kind: 'dailyLimit', dueMs: end + 4 * halfHour }]);
 });
 
-test('order size is the smaller of half the run value and the drawn hours of the peak output', () => {
+test('order size is the smaller of half the run value and the drawn hours of the order output', () => {
   const world = newWorld(afternoon);
   world.unlocked.push('P01');
   world.inventory = { I01: 2n };
@@ -268,10 +263,10 @@ test('order size is the smaller of half the run value and the drawn hours of the
   // The running batch counts as in stock, so its full real output is recorded on arrangement.
   assert.equal(peak, baseHourly('P01'));
   assert.deepEqual(world.orders.candidates, ['P01']);
-  // The standard time switches every refining station to the product, arranged or not and researched or not.
-  assert.equal(orderStandardTime(world, { item: 'P01', count: 3n }), standardMs(3n, refiningHourly(world, 'P01')));
-  assert.equal(orderStandardTime(world, { item: 'P02', count: 3n }), standardMs(3n, refiningHourly(world, 'P02')));
-  assert.equal(refiningHourly(world, 'P01'), baseHourly('P01'));
+  // The standard time puts every line of the farm on the product's chain, arranged or not and researched or
+  // not. On a new farm the single refining station is the slowest part of both chains.
+  assert.equal(orderStandardTime(world, { item: 'P01', count: 3n }), standardMs(3n, baseHourly('P01')));
+  assert.equal(orderStandardTime(world, { item: 'P02', count: 3n }), standardMs(3n, baseHourly('P02')));
   advanceWorld(world, world.stations.P[0].batch.end);
   // The first product's order is only a high order, even though one candidate allows challenges later.
   assert.deepEqual(world.orders.active.map(({ type }) => type), ['high']);
@@ -280,8 +275,8 @@ test('order size is the smaller of half the run value and the drawn hours of the
   // Before the first-order task pays out, high orders are capped at 10 pieces, below 1 hour of the peak.
   assert.ok((peak + 99n) / 100n > 10n);
   assert.equal(offer.count, 10n);
-  // The reward time is the standard time of the capped count at the recorded peak (shorter than 1 hour), so
-  // the order uses one budget hour whatever tier it drew.
+  // The chain output equals the recorded peak here. The reward time is the standard time of the capped count
+  // at that output (shorter than 1 hour), so the order uses one budget hour whatever tier it drew.
   assert.ok(standardMs(10n, peak) < hourMs);
   assert.equal(offer.rewardMs, standardMs(10n, peak));
   assertHighHours(offer);
@@ -292,6 +287,117 @@ test('order size is the smaller of half the run value and the drawn hours of the
   restored.legacyGuideCompleted = true;
   assert.ok(sellFarm(restored, farmSaleOffer(restored)));
   assert.deepEqual(restored.orders.capacity, {});
+});
+
+// Sets the level of every line of the given kinds.
+function setLevels(world, level, kinds) {
+  for (const kind of kinds) for (const slot of world.facilities[kind] ?? world.stations[kind]) slot.level = level;
+}
+
+// The orders one timed checkpoint adds for a farm whose first-order task is done and whose only recorded peak
+// is `peak` for `item`; `generated` is today's count of high orders before it.
+function checkpointOrders(world, item, peak, generated) {
+  world.taskRewards.push('firstOrder');
+  raiseOrderCapacity(world, [{ id: item, produced: peak }]);
+  world.orders = { ...world.orders, generated, sequence: BigInt(generated), nextAttemptMs: world.clockMs + halfHour };
+  advanceWorld(world, world.orders.nextAttemptMs);
+  return Object.fromEntries(world.orders.active.map((order) => [order.type, order]));
+}
+
+test('a low recorded peak does not shrink orders on a farm with high-level lines', () => {
+  const world = newWorld(afternoon);
+  world.unlocked.push('P01');
+  world.productionValue = 10n ** 15n;
+  setLevels(world, '116', ['C', 'I', 'P']);
+  // Capsule deliveries record one level-1 station. Level 116 multiplies a batch by 1 + 115 + floor(115² / 64) =
+  // 322, and one refining station is still the slowest part of the chain.
+  const peak = baseHourly('P01');
+  const hourly = hourlyOf(322n, 31_000n);
+  assert.equal(chainHourlyOutput(world, 'P01'), hourly);
+  const { high, normal } = checkpointOrders(world, 'P01', peak, 3);
+  assert.equal(high.count, (hourly * BigInt(high.tierHours) + 99n) / 100n);
+  assert.deepEqual([high.rewardMs, high.hours], [high.tierHours * hourMs, high.tierHours]);
+  const hours = [1, 2, 3, 4].find((value) => normal.count === (hourly * BigInt(value) + 99n) / 100n);
+  assert.ok(hours);
+  assert.equal(normal.rewardMs, hours * hourMs);
+  // With every line on the chain, an order still takes its drawn hours, never less than one.
+  assert.ok(orderStandardTime(world, high) >= high.tierHours * hourMs);
+  assert.ok(orderStandardTime(world, normal) >= hours * hourMs);
+  assert.ok(orderStandardTime(world, { item: 'P01', count: (hourly + 99n) / 100n }) >= hourMs);
+  // The recorded peak itself does not change.
+  assert.deepEqual(world.orders.capacity, { P01: peak });
+});
+
+test('the slowest kind of the chain limits the chain output, upstream kinds included', () => {
+  // Refining at level 116, one level-1 processing station: 12 flour every 14 s feed 6 loaves.
+  const world = newWorld(afternoon);
+  setLevels(world, '116', ['P']);
+  assert.equal(chainHourlyOutput(world, 'P01'), hourlyOf(6n, 14_000n));
+  assert.equal(orderStandardTime(world, { item: 'P01', count: 1_000n }), standardMs(1_000n, hourlyOf(6n, 14_000n)));
+  // One station makes all three processed inputs of P03 in turn. Per piece: 1 I01 (14,000 / 12 ms), 1 I03
+  // (39,000 / 2 ms) and the half I02 it takes (18,000 / 16 ms), together 261,500 / 12 ms.
+  assert.equal(chainHourlyOutput(world, 'P03'), hourlyOf(12n, 261_500n));
+  // With both station kinds at level 116 the two plots are the slowest: 4 wheat every 12 s feed 12 loaves.
+  setLevels(world, '116', ['I']);
+  assert.equal(chainHourlyOutput(world, 'P01'), hourlyOf(12n, 12_000n));
+  // Facility yield is rounded down per line: +2% of 2 wheat adds nothing, +100% doubles the output.
+  world.tech.cropYield = 1;
+  assert.equal(chainHourlyOutput(world, 'P01'), hourlyOf(12n, 12_000n));
+  world.tech.cropYield = 50;
+  assert.equal(chainHourlyOutput(world, 'P01'), hourlyOf(24n, 12_000n));
+  // What the lines make now, manual priority and bindings do not matter.
+  Object.assign(world.stations.P[0], { recipe: 'P02', priority: true, plans: ['1'] });
+  assert.equal(chainHourlyOutput(world, 'P01'), hourlyOf(24n, 12_000n));
+});
+
+test('without a line of a kind the chain needs, orders use the recorded peak and have no standard time', () => {
+  const world = newWorld(afternoon);
+  world.unlocked.push('PL01');
+  world.productionValue = 10n ** 15n;
+  setLevels(world, '116', ['C', 'I', 'P']);
+  assert.equal(world.facilities.L.length, 0);
+  assert.equal(chainHourlyOutput(world, 'PL01'), 0n);
+  const { high } = checkpointOrders(world, 'PL01', 10_000n, 0);
+  assert.deepEqual([high.count, high.rewardMs], [100n * BigInt(high.tierHours), high.tierHours * hourMs]);
+  assert.equal(orderStandardTime(world, high), null);
+});
+
+test('a timed challenge asks for at least one hour of chain output within the run value, an unlock challenge does not', () => {
+  // The only target is P02, never made this run. Its base output is 5,625 hundredths per hour.
+  const challengeFarm = (level, productionValue) => {
+    const world = newWorld(afternoon);
+    world.unlocked.push('P01', 'P02');
+    world.productionValue = productionValue;
+    setLevels(world, level, ['C', 'I', 'P']);
+    return world;
+  };
+  const base = baseHourly('P02');
+  // The drawn hours of an order sized by the base output, or undefined.
+  const baseHours = ({ count }) => Array.from({ length: 17 }, (_, index) => index + 8)
+    .find((hours) => count === (base * BigInt(hours) + 99n) / 100n);
+  const huge = 10n ** 15n;
+  const large = challengeFarm('116', huge);
+  const hourly = hourlyOf(322n, 64_000n);
+  const { challenge } = checkpointOrders(large, 'P01', baseHourly('P01'), 0);
+  assert.deepEqual([challenge.origin, challenge.item, challenge.count], ['timed', 'P02', (hourly + 99n) / 100n]);
+  assert.ok(orderStandardTime(large, challenge) >= hourMs);
+  // The reward time still uses the base output, so it is the drawn 8–24 hours.
+  assert.ok(challenge.rewardMs >= 8 * hourMs && challenge.rewardMs <= 24 * hourMs && challenge.rewardMs % hourMs === 0);
+  // Half the run value still limits the count: 500 pieces at twice the unit price.
+  const poor = challengeFarm('116', 1_000n * BigInt(catalog.items.P02.price));
+  assert.equal(checkpointOrders(poor, 'P01', baseHourly('P01'), 0).challenge.count, 500n);
+  // On level-1 lines the 8–24 hours of base output are the larger bound, as before.
+  const small = checkpointOrders(challengeFarm('1', huge), 'P01', baseHourly('P01'), 0).challenge;
+  assert.ok(baseHours(small));
+  assert.equal(small.rewardMs, baseHours(small) * hourMs);
+  // An unlock challenge does not grow with the farm.
+  const unlock = [challengeFarm('1', huge), challengeFarm('116', huge)].map((world) => {
+    assert.ok(addUnlockChallenge(world, 'P02'));
+    return world.orders.active[0];
+  });
+  assert.deepEqual(unlock[1], unlock[0]);
+  assert.ok(baseHours(unlock[1]));
+  assert.equal(unlock[1].rewardMs, baseHours(unlock[1]) * hourMs);
 });
 
 // Timed challenge targets are researched products with no recorded capacity this run.
@@ -343,14 +449,15 @@ test("after today's high orders a checkpoint adds one challenge and a small norm
     const standard = standardMs(challenge.count, baseHourly(challenge.item));
     assert.ok(challenge.rewardMs <= standard && challenge.rewardMs >= Math.min(standard, 8 * hourMs));
   }
-  // A normal order asks for 1-4 hours of the recorded peak and pays twice the unit price.
+  // A normal order asks for 1-4 hours of the order output (the recorded peak, equal to the chain output here)
+  // and pays twice the unit price.
   const peak = world.orders.capacity.P01;
   assert.equal(normal.item, 'P01');
   assert.ok(normal.count >= (peak + 99n) / 100n && normal.count <= (peak * 4n + 99n) / 100n);
   assert.equal(normal.reward, normal.count * 2n * unitPrice(world, 'P01'));
   assert.equal(normal.rewardRate, 200);
   assert.ok(!Object.hasOwn(normal, 'standardMs'));
-  // Reward time: the standard time at the recorded peak, capped at the drawn 1–4 hours.
+  // Reward time: the standard time at that output, capped at the drawn 1–4 hours.
   assert.ok([1n, 2n, 3n, 4n].some((hours) => normal.count === (peak * hours + 99n) / 100n &&
     normal.rewardMs === Math.min(standardMs(normal.count, peak), Number(hours) * hourMs)));
   assert.equal(world.orders.generated, 3);

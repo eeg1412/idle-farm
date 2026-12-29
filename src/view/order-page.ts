@@ -101,7 +101,7 @@ function hasOrderLine(world, item) {
   return lists.some((list) => list?.some((slot) => slot?.recipe === item));
 }
 
-// Unaccepted orders: time for the current production to make the count.
+// Unaccepted orders: time to make the count with every production line serving the order's product chain.
 function standardTime(ui, order) {
   const ms = orderStandardTime(ui.w, order);
   const help = ui.pageHelp?.('standardTime', 'orders');

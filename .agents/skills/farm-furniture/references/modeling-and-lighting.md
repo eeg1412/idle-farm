@@ -7,7 +7,7 @@
 ### 目录结构（`src/game/house-catalog.ts`）
 
 - **7 个大类**：`furnitureCategories = ['kitchen', 'bedroom', 'living', 'bathroom', 'toilet', 'study', 'hobby']`。
-- **25 个小类**：定义在 `furnitureSubcategories`，每个大类最后一项固定为 `<cat>Lighting`（如 `kitchenLighting`、`bedroomLighting`）。现行目录共 139 件家具。
+- **25 个小类**：定义在 `furnitureSubcategories`，每个大类最后一项固定为 `<cat>Lighting`（如 `kitchenLighting`、`bedroomLighting`）。现行目录共 339 件家具。
 - **4 种分层**：`FurnitureLayer = 'solid' | 'floor' | 'wall' | 'ceiling'`。不存在 `'tabletop'` 层；台面摆件须合入家具本体或按实心单品建格。
 - **条目定义与构造**：
 
@@ -145,6 +145,8 @@ node .agents/skills/farm-furniture/scripts/check-coplanar.mjs <家具ID> --near 
   - `src/harbor/interior/furniture-part2.ts`：`living`、`bathroom`、`toilet` 的非照明家具
   - `src/harbor/interior/furniture-part3.ts`：`study`、`hobby` 的非照明家具
   - `src/harbor/interior/furniture-lighting.ts`：全部 7 大类的 `*Lighting` 小类灯具
+- 猫、狗、仓鼠、绵羊、兔主题的家具使用 `src/harbor/interior/animal-motifs.ts` 的毛色、五官、耳朵、爪印与小物（骨头、胡萝卜、毛线球、瓜子、鱼），同一动物在各家具上外观一致。头宽不小于 `0.5`。
+- 桃子、柠檬、西瓜主题的家具使用 `src/harbor/interior/fruit-motifs.ts` 的颜色、图案（`peachOn`、`lemonOn`、`lemonSliceOn`、`melonRoundOn`、`melonWedgeOn`、`blossomOn`、`leafOn`，可画在正面、左右侧面与顶面）与整果（`peachBall`、`lemonBall`、`melonBall`、`melonDrum`）。图案宽不小于 `0.5`，整果半径不小于 `0.16`。
 - 缺失构建函数会在 `furnitureModel()` 与 `furnitureCards()` 中直接抛错，不存在回退模型。
 - **3D 卡片缩略图**：抽屉中的 `160×140` 卡片由 `furnitureCards()` 使用正交相机从 `(10, 14.5, 25)` 看向 `(0, 0, 0)` 离屏渲染，正面（`+Z`）与右侧（`+X`）面向镜头。造型设计须保证右前上方视角下主体轮廓、层次与细节清晰可辨。
 

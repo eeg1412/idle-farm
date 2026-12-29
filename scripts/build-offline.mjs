@@ -14,14 +14,14 @@ if (Object.keys(bundled).length !== entries.length ||
   throw new Error(`${manifestFile} 与 public/ 不一致，请重新运行本次使用的完整构建命令。`);
 }
 
-// Vite records each optional locale's chunks and on-demand BGM chunks from the bundle graph.
+// Vite records the startup chunks and each language's chunks from the bundle graph.
+const shellChunkFile = 'dist/.vite/offline-shell-chunks.json';
+const shellChunks = new Set(JSON.parse(await readFile(shellChunkFile, 'utf8')));
+await rm(shellChunkFile);
+
 const localeChunkFile = 'dist/.vite/offline-locale-chunks.json';
 const localeChunks = JSON.parse(await readFile(localeChunkFile, 'utf8'));
 await rm(localeChunkFile);
-
-const bgmChunkFile = 'dist/.vite/offline-bgm-chunks.json';
-const bgmChunks = JSON.parse(await readFile(bgmChunkFile, 'utf8'));
-await rm(bgmChunkFile);
 
 // Vite copies public/ into dist/ under the original names. Remove the files the runtime never
 // requests (legacy crop atlases, superseded loading layers; see scripts/asset-manifest.mjs) and
@@ -29,15 +29,20 @@ await rm(bgmChunkFile);
 await Promise.all((await listFiles('dist')).filter(isUnpublished).map((path) => rm(`dist/${path}`)));
 for (const [source, published] of entries) await rename(`dist/${source}`, `dist/${published}`);
 
+const published = (await listFiles('dist')).filter((path) => path !== 'sw.js').sort();
+for (const path of shellChunks) if (!published.includes(path)) throw new Error(`启动分块不在 dist/ 中：${path}`);
+// Every script outside the startup chunks loads on first use: languages, buildings, BGM tracks and workers.
 const hashed = new Set([
   ...entries.map(([, published]) => published),
-  ...Object.values(localeChunks).flat(),
-  ...bgmChunks,
+  ...published.filter((path) => /^assets\/.+\.js$/.test(path) && !shellChunks.has(path)),
 ]);
-const published = (await listFiles('dist')).filter((path) => path !== 'sw.js').sort();
-// The shell and its dependencies are precached. Optional locales, on-demand BGM tracks, and hashed
-// public images load on demand, except the surprise balloons the default map can request before worker control.
-const assets = published.filter((path) => path !== 'index.html' && !platformFiles.has(path) &&
+// Published under fixed names but never requested by the running game: install icons (the browser and
+// the operating system fetch and keep their own copies) and license texts.
+const unusedByGame = (path) => path.startsWith('icons/') ||
+  path === 'gl-ui-THIRD_PARTY_LICENSES.md' || path === 'three-LICENSE.txt';
+// The shell and its dependencies are precached. On-demand scripts and hashed public images are cached
+// when first loaded, except the surprise balloons the default map can request before worker control.
+const assets = published.filter((path) => path !== 'index.html' && !platformFiles.has(path) && !unusedByGame(path) &&
   (!hashed.has(path) || path.startsWith('art/estate/surprise-balloon-')))
   .map((path) => './' + path);
 const hashedAssets = [...hashed].sort().map((path) => './' + path);

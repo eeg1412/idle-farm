@@ -277,9 +277,9 @@ export default {
   help: {
     standardTime: {
       // 用途：「标准完成时间」行「？」由订单管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Keine Frist! So lange brauchen alle Fertigungsplätze bei Vollgas für alles, ohne Vorrat und Zeit fürs Material.',
+      female: 'Keine Frist! So lange brauchen alle Linien des Guts bei Vollgas für den Auftrag, samt Material. Vorrat zählt nicht mit.',
       // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Keine Frist. So lange brauchen alle Fertigungsplätze bei Volllast für die Menge, ohne Vorrat und Zeit fürs Material.',
+      male: 'Keine Frist. So lange dauert der Auftrag, wenn alle Linien des Guts voll laufen, samt Material. Vorrat ziehe ich nicht ab.',
     },
   },
 };

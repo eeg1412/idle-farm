@@ -277,9 +277,9 @@ export default {
   help: {
     standardTime: {
       // 用途：「标准完成时间」行「？」由订单管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Son tarih değil bu! Tüm atölye tezgâhları tam hızda siparişi bu sürede yapar. Stoku düşmedim, hazırlığı saymadım.',
+      female: 'Son tarih değil bu! Çiftliğin tüm hatları tam hızda siparişi bu sürede yapar. Malzeme üretimi dahil, stoku düşmedim.',
       // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Tüm atölye tezgâhları tam hızla bütün siparişi bu sürede yapar. Stoku düşmedim. Hazırlığa da zaman ayır.',
+      male: 'Çiftliğin tüm hatları tam hızla bu siparişe çalışsa bu kadar sürer. Malzeme hazırlığını da kattım, stoku düşmedim.',
     },
   },
 };

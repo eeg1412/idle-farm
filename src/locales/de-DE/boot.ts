@@ -89,6 +89,10 @@ export default {
     coinsGained: '+{amount} Goldmünzen',
     // 用途：交付订单后的顶部提示（提示文字区宽 226px，15px 字）｜上限：全角 6／半角 10
     delivered: 'Geliefert',
+    // 用途：在地图上进入房屋、麻将馆或桌游社，下载超过 0.3 秒时的顶部提示，下载结束即撤下（提示文字区宽 226px，15px 字）｜上限：全角 15／半角 27
+    entering: "Wird betreten…",
+    // 用途：在地图上进入房屋、麻将馆或桌游社时下载失败的顶部提示（提示文字区宽 226px，15px 字，可换行）｜上限：每行全角 15／半角 27，最多 3 行
+    enterFailed: "Betreten nicht möglich. Geh online und versuche es noch einmal.",
     buyFacility: {
       // 用途：购买田地后的顶部提示（提示文字区宽 226px，15px 字）｜上限：全角 15／半角 27
       C: 'Feld gekauft',

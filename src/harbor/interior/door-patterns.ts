@@ -1,3 +1,6 @@
+import { BONE, CARROT, COATS, INK, LEAF, PINK, TONGUE } from './animal-motifs.ts'
+import { BLOSSOM, BLOSSOM_HEART, FRUITS, LEAF_DARK, SEED, STEM } from './fruit-motifs.ts'
+
 // Draw on a 100 × 200 grid, with the hinge at the left. Both the card and
 // the moving leaf use the resulting normalized centres and full dimensions.
 type Level = 1 | 2 | 3 | 4
@@ -55,6 +58,14 @@ function door(base: number, trim: number, parts: Part[], handle = lever(brass, b
   // Resolve paint order just once, independently of how many rooms use a style.
   const ordered: readonly Part[] = [...parts, ...handle].sort((a, b) => a[5] - b[5])
   return { base, trim, parts: ordered } as const
+}
+
+// Two eyes with a glint, d either side of the middle.
+function eyes(d: number, y: number, w: number, h: number, level: 2 | 3): Part[] {
+  return [-d, d].flatMap(dx => [
+    block(50 + dx, y, w, h, INK, level),
+    block(50 + dx + w * 0.2, y - h * 0.24, w * 0.32, h * 0.28, 0xffffff, level === 2 ? 3 : 4),
+  ])
 }
 
 export const doorPatterns = Object.freeze({
@@ -433,4 +444,98 @@ export const doorPatterns = Object.freeze({
     diamond(50, 83, 23, cream, 4),
     ...[18, 148, 163, 178].map((y, i) => block(50, y, [64, 76, 54, 32][i], 7, 0xff9811)),
   ]),
+
+  // Animals standing in the doorway, head to paws
+  catDoor: door(COATS.cat.accent, 0x2872a8, [
+    ...[28, 72].flatMap(x => [diamond(x, 40, 34, COATS.cat.coat, 1), diamond(x, 38, 16, PINK, 2)]),
+    block(50, 74, 72, 58, COATS.cat.coat),
+    ...[41, 50, 59].map(x => block(x, x === 50 ? 53 : 51, 4.5, x === 50 ? 15 : 11, COATS.cat.dark, 2)),
+    ...eyes(17, 71, 10, 12, 2),
+    block(50, 87, 30, 18, COATS.cat.pale, 2), block(50, 82, 9, 6, PINK, 3), block(50, 89.5, 2.5, 7, INK, 3),
+    ...[-1, 1].flatMap(s => [
+      bar(50 + s * 33, 83, 50 + s * 19, 86, 2.5, COATS.cat.dark, 2),
+      bar(50 + s * 33, 94, 50 + s * 19, 91, 2.5, COATS.cat.dark, 2),
+    ]),
+    block(50, 147, 54, 90, COATS.cat.coat), block(50, 148, 32, 58, COATS.cat.pale, 2),
+    block(48, 148, 17, 10, 0x2f8fd0, 3), diamond(59, 148, 11, 0x2f8fd0, 3), block(43.5, 146.5, 2.6, 2.6, INK, 4),
+    block(50, 107, 50, 7, 0xef5943, 2), diamond(50, 113, 11, brass, 3),
+    ...[37, 63].map(x => block(x, 185.5, 18, 11, COATS.cat.pale, 2)),
+    block(80, 181, 8, 8, COATS.cat.coat), block(84, 168, 8, 34, COATS.cat.coat), block(84, 156, 8, 7, COATS.cat.dark, 2),
+  ]),
+  dogDoor: door(COATS.dog.accent, 0x8a2f22, [
+    block(50, 66, 60, 62, COATS.dog.coat), ...[11, 89].map(x => block(x, 70, 15, 52, COATS.dog.dark)),
+    block(66, 58, 23, 26, COATS.dog.dark, 2), ...eyes(16, 59, 10, 12, 3),
+    block(50, 83, 38, 22, COATS.dog.pale, 2), block(50, 77, 15, 9, INK, 3), block(50, 88.5, 11, 10, TONGUE, 3),
+    block(50, 147, 54, 96, COATS.dog.coat), block(50, 105, 50, 8, 0x2c7bd0, 2), diamond(50, 112, 12, brass, 3),
+    block(50, 152, 32, 52, COATS.dog.pale, 2), block(50, 158, 12, 9, COATS.dog.dark, 3),
+    ...[41.8, 47.2, 52.8, 58.2].map((x, i) => block(x, i % 3 ? 147.5 : 151, 4.2, 4.6, COATS.dog.dark, 3)),
+    ...[37, 63].map(x => block(x, 186.5, 18, 11, COATS.dog.pale, 2)),
+    bar(75, 183, 89, 160, 8, COATS.dog.coat, 1),
+  ], lever(brass, iron)),
+  hamsterDoor: door(COATS.hamster.dark, 0x8a4a1c, [
+    ...[26, 74].flatMap(x => [block(x, 36, 20, 20, COATS.hamster.coat), block(x, 35.5, 11, 11, PINK, 2)]),
+    block(50, 76, 74, 64, COATS.hamster.coat), ...eyes(16, 68, 10, 12, 2),
+    block(50, 93, 46, 24, COATS.hamster.pale, 2), ...[20, 80].map(x => block(x, 89, 10, 10, PINK, 2)),
+    block(50, 85, 9, 6, PINK, 3), block(50, 95.5, 11, 9, COATS.hamster.dark, 3), block(50, 94.5, 7, 6, 0xffffff, 4),
+    block(50, 151, 66, 82, COATS.hamster.coat), block(50, 150, 44, 62, COATS.hamster.pale, 2),
+    block(50, 148, 20, 30, INK, 3), diamond(50, 133, 20, INK, 3),
+    ...[45.5, 54.5].map(x => block(x, 149, 3, 20, BONE, 4)),
+    ...[33, 67].map(x => block(x, 150, 11, 9, COATS.hamster.coat, 3)),
+    ...[33, 67].map(x => block(x, 187, 18, 8, PINK, 2)),
+  ]),
+  sheepDoor: door(COATS.sheep.accent, 0x2f7d5f, [
+    block(50, 64, 64, 50, COATS.sheep.coat), block(50, 64, 48, 64, COATS.sheep.coat),
+    block(50, 72, 36, 42, COATS.sheep.pale, 2), ...[23, 77].map(x => block(x, 66, 14, 9, COATS.sheep.pale, 2)),
+    block(50, 52, 20, 11, COATS.sheep.coat, 3), ...eyes(8.5, 70, 6.5, 8.5, 3),
+    ...[37.5, 62.5].map(x => block(x, 81, 6, 5, PINK, 3)),
+    block(50, 81, 10, 5, COATS.hamster.dark, 3), block(50, 87, 2.5, 5, INK, 3),
+    block(50, 138, 72, 60, COATS.sheep.coat), block(50, 138, 56, 78, COATS.sheep.coat),
+    ...[[30, 121], [52, 112], [67, 125], [38, 139], [59, 149], [28, 158]]
+      .map(([x, y]) => block(x, y, 10, 4, COATS.sheep.dark, 2)),
+    ...[36, 64].flatMap(x => [
+      block(x, 184.2, 10, 13, COATS.sheep.pale), block(x, 187, 11, 6, COATS.dog.dark, 2),
+    ]),
+    block(50, 195.5, 94, 7, LEAF),
+  ], lever(cream, 0x2f7d5f)),
+  rabbitDoor: door(COATS.rabbit.accent, 0xd9587f, [
+    ...[34, 66].flatMap(x => [block(x, 32, 15, 54, COATS.rabbit.coat), block(x, 32, 7, 38, PINK, 2)]),
+    block(50, 76, 66, 52, COATS.rabbit.coat), ...eyes(15, 72, 10, 12, 2),
+    block(50, 82, 9, 6, PINK, 2), block(50, 89, 2.5, 6, INK, 2), ...[25, 75].map(x => block(x, 86, 10, 7, PINK, 2)),
+    block(50, 148, 54, 88, COATS.rabbit.coat),
+    ...[41, 59].map(x => block(x, 107, 14, 12, 0xef4f7d, 3)), block(50, 107, 8, 8, 0xc8305f, 4),
+    block(50, 146, 18, 18, CARROT, 3), block(50, 160, 12, 12, CARROT, 3), block(50, 169, 6, 8, CARROT, 3),
+    block(50, 130, 5, 12, LEAF, 3), bar(42, 124.5, 46, 133, 4, LEAF, 3), bar(58, 124.5, 54, 133, 4, LEAF, 3),
+    block(45.5, 143, 7, 2.5, 0xffb066, 4), block(54.5, 150, 7, 2.5, 0xffb066, 4),
+    ...[35, 65].map(x => block(x, 148, 9, 8, COATS.rabbit.dark, 2)),
+    ...[36, 64].map(x => block(x, 186, 15, 8, PINK, 2)),
+  ], lever(brass, 0xc8305f)),
+
+  // One big fruit per door
+  peachDoor: door(FRUITS.peach.dark, 0xc94f55, [
+    block(50, 86, 76, 52, FRUITS.peach.skin), block(50, 86, 58, 70, FRUITS.peach.skin), diamond(50, 114, 50, FRUITS.peach.skin, 1),
+    bar(50, 54, 56, 74, 4, FRUITS.peach.dark, 2), bar(56, 72, 56, 98, 4, FRUITS.peach.dark, 2), bar(56, 96, 50, 120, 4, FRUITS.peach.dark, 2),
+    block(27, 100, 15, 12, FRUITS.peach.dark, 2), block(29, 68, 16, 7, FRUITS.peach.pale, 2, -0.4),
+    block(50, 40, 6, 26, STEM, 2), block(71, 35, 34, 15, LEAF, 3, -0.4), block(30, 36, 28, 13, LEAF_DARK, 3, 0.4),
+    ...rays(28, 165, 5, 3, 17, 12, BLOSSOM, 1), block(28, 165, 9, 9, BLOSSOM_HEART, 2),
+    ...rays(68, 175, 5, 2, 13, 9, 0xfff3df, 1), block(68, 175, 7, 7, BLOSSOM_HEART, 2),
+  ]),
+  lemonDoor: door(FRUITS.lemon.accent, 0x5f8f24, [
+    block(50, 62, 64, 63, FRUITS.lemon.skin), diamond(50, 62, 90, FRUITS.lemon.skin, 1),
+    block(50, 62, 55, 54, FRUITS.lemon.pale, 2), diamond(50, 62, 78, FRUITS.lemon.pale, 2),
+    ...rays(50, 62, 8, 11.5, 26, 8.5, FRUITS.lemon.skin, 3),
+    block(43, 160, 52, 30, FRUITS.lemon.skin), block(43, 160, 38, 40, FRUITS.lemon.skin),
+    ...[14.4, 71.6].map(x => block(x, 160, 5, 12, FRUITS.lemon.dark)),
+    block(31, 149, 14, 5, FRUITS.lemon.pale, 2, -0.3),
+    ...[[50, 166], [58, 157], [42, 172]].map(([x, y]) => block(x, y, 4, 4, FRUITS.lemon.dark, 2)),
+    block(60, 133, 28, 12, LEAF, 2, -0.5), block(35, 134, 20, 10, LEAF_DARK, 3, 0.5),
+  ], lever(cream, 0x5f8f24)),
+  // An ice lolly
+  melonDoor: door(FRUITS.melon.dark, 0x0f4a2a, [
+    block(48, 72, 66, 100, FRUITS.melon.flesh), block(48, 17, 52, 10, FRUITS.melon.flesh),
+    block(48, 127, 66, 10, FRUITS.melon.pale), block(48, 142, 66, 20, FRUITS.melon.skin),
+    ...[24, 40, 56, 72].map((x, i) => block(x, 142, 6, i % 2 ? 14 : 18, FRUITS.melon.dark, 2)),
+    block(48, 171, 17, 38, 0xf2c27a), block(48, 157, 17, 6, 0xc9893f, 2),
+    block(23, 60, 5, 54, 0xff9aa0, 2), block(23, 95, 5, 8, 0xff9aa0, 2),
+    ...[[40, 36], [62, 48], [44, 66], [66, 78], [40, 96], [60, 108]].map(([x, y], i) => block(x, y, 6, 11, SEED, 2, i % 2 ? 0.25 : -0.25)),
+  ], lever(cream, FRUITS.melon.flesh)),
 } as const)

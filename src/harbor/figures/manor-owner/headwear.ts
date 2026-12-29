@@ -710,6 +710,409 @@ function headwearA5HamsterHat(head: Kit) {
   disc(head, -0.42, 2.70, 0.554, 0.046, sunCenter, 0.030)
 }
 
+// 20. Closed-crown plush honey-peach beret with wooden stem, fresh green peach leaf & cream side bow
+function headwearFr1PeachBeret(head: Kit) {
+  const peach = 0xf7a898
+  const peachLight = 0xfde2cc
+  const peachDark = 0xd98476
+  const stem = 0x7a4e2d
+  const leaf = 0x67b056
+  const leafDark = 0x4c8a3e
+  const ribbon = 0xfdf2df
+  const ribbonDark = 0xdcc4a1
+
+  // Snug beret band & generously flared plush peach dome enclosing 10-sided head top (y = 2.846) & flat hair cap
+  head.cyl(0, 2.615, -0.012, 0.648, 0.155, peachDark, 0.664, -0.04, -0.03)
+  head.cyl(0.01, 2.705, -0.012, 0.670, 0.235, peach, 0.785, -0.08, -0.04)
+  head.cyl(0.04, 2.90, -0.02, 0.792, 0.150, peachLight, 0.720, -0.10, -0.05)
+  head.cyl(0.062, 3.025, -0.026, 0.725, 0.105, peach, 0.430, -0.10, -0.05)
+  // Peach wooden stem & crisp green peach leaf perched at top
+  head.cyl(0.085, 3.12, -0.032, 0.042, 0.13, stem, 0.034, -0.22, -0.06)
+  head.box(-0.07, 3.17, -0.01, 0.24, 0.068, 0.135, leaf, 0.26, 0, 0.18)
+  head.flat(-0.07, 3.212, -0.01, 0.18, 0.018, 0.030, leafDark, 0.26, 0, 0.18)
+
+  // Cream lace ribbon bow pinned at front-left band
+  head.box(-0.54, 2.71, 0.38, 0.15, 0.095, 0.060, ribbon, 0.42, 0, -0.74)
+  head.box(-0.44, 2.78, 0.47, 0.15, 0.095, 0.060, ribbon, -0.24, 0, -0.66)
+  head.box(-0.49, 2.74, 0.435, 0.078, 0.078, 0.068, ribbonDark, 0.08, 0, -0.70)
+  head.flat(-0.55, 2.55, 0.39, 0.056, 0.16, 0.032, ribbon, 0.20, 0, -0.76)
+  head.flat(-0.47, 2.56, 0.46, 0.052, 0.14, 0.030, ribbonDark, -0.14, 0, -0.68)
+}
+
+// 21. Closed-crown cream & lemon-yellow soft-brimmed bucket hat with lime band & sliced-lemon emblem
+function headwearFr2LemonCap(head: Kit) {
+  const cream = 0xfaf3e0
+  const creamLight = 0xfffaf0
+  const lemon = 0xf7d547
+  const lemonShade = 0xd9b22e
+  const band = 0x6dbe5b
+  const bandDark = 0x4e9640
+  const rind = 0xfff8de
+
+  const tilt = -0.05
+  const lift = -0.04
+  // Smooth downward-sloping sunny lemon-yellow bucket brim
+  head.cyl(0, 2.62, 0, 0.87, 0.18, lemonShade, 0.63, tilt, lift)
+  head.cyl(0.003, 2.65, -0.002, 0.86, 0.155, lemon, 0.63, tilt, lift)
+  // Cream-white tapered bucket crown enclosing compressed hair & head top
+  head.cyl(0.006, 2.66, -0.004, 0.652, 0.38, cream, 0.575, tilt, lift)
+  head.cyl(0.024, 3.01, -0.017, 0.578, 0.105, creamLight, 0.44, tilt, lift)
+  // Lime-green stitched hatband
+  head.cyl(0.010, 2.77, -0.007, 0.660, 0.092, band, 0.642, tilt, lift)
+
+  // Sliced yellow lemon emblem & tiny lime leaves on front-left hatband
+  head.flat(-0.44, 2.86, 0.49, 0.13, 0.058, 0.032, bandDark, 0.54, 0, -0.66)
+  head.flat(-0.34, 2.89, 0.54, 0.12, 0.052, 0.032, band, -0.28, 0, -0.58)
+  disc(head, -0.42, 2.81, 0.525, 0.088, lemon, 0.042)
+  disc(head, -0.42, 2.81, 0.552, 0.072, rind, 0.022)
+  disc(head, -0.42, 2.81, 0.568, 0.056, lemon, 0.016)
+}
+
+// 22. Open-crown emerald-green striped headband with prominent triangular watermelon-slice ribbon bow
+function headwearFr3WatermelonBow(head: Kit) {
+  const green = 0x3f9b5a
+  const greenDark = 0x266b3a
+  const red = 0xeb5e66
+  const rind = 0xfaf3e4
+  const seed = 0x3a241d
+
+  // Slim emerald-green watermelon-striped headband hugging the hair crown
+  const segs = 11
+  for (let i = 0; i < segs; i++) {
+    const t = (i / (segs - 1)) * 2 - 1
+    const a = t * 1.46
+    const x = Math.sin(a) * 0.665
+    const y = 2.66 + Math.cos(a) * 0.595
+    head.box(x, y, 0.08, 0.14, 0.070, 0.095, i % 2 === 0 ? green : greenDark, -a)
+  }
+
+  // Prominent off-center-left watermelon-slice ribbon bow (green outer rind -> cream line -> red flesh + seeds)
+  head.box(-0.42, 3.13, 0.16, 0.30, 0.22, 0.056, green, 0.36, 0, -0.26)
+  head.box(-0.08, 3.17, 0.21, 0.30, 0.22, 0.056, green, -0.24, 0, -0.18)
+  head.box(-0.415, 3.14, 0.198, 0.265, 0.185, 0.056, rind, 0.36, 0, -0.26)
+  head.box(-0.085, 3.18, 0.248, 0.265, 0.185, 0.056, rind, -0.24, 0, -0.18)
+  head.box(-0.41, 3.15, 0.236, 0.225, 0.145, 0.052, red, 0.36, 0, -0.26)
+  head.box(-0.09, 3.19, 0.286, 0.225, 0.145, 0.052, red, -0.24, 0, -0.18)
+  // Tiny watermelon seeds on bow loops
+  disc(head, -0.45, 3.17, 0.272, 0.018, seed, 0.016)
+  disc(head, -0.37, 3.13, 0.278, 0.018, seed, 0.016)
+  disc(head, -0.12, 3.21, 0.320, 0.018, seed, 0.016)
+  disc(head, -0.04, 3.17, 0.324, 0.018, seed, 0.016)
+  // Center watermelon-slice bow knot
+  head.box(-0.25, 3.16, 0.265, 0.115, 0.12, 0.11, greenDark, 0.06, 0, -0.22)
+  head.flat(-0.264, 3.17, 0.329, 0.080, 0.085, 0.024, red, 0.06, 0, -0.22)
+}
+
+// 23. Open-crown seafoam headband with pearl-white scallop shell, coral starfish & pearl beads
+function headwearOc1ShellCrown(head: Kit) {
+  const band = 0x76c7ba
+  const bandDark = 0x52a397
+  const shell = 0xfff6eb
+  const shellShade = 0xe8d5c3
+  const starfish = 0xf27d77
+  const starLight = 0xffa8a0
+  const pearl = 0xfffdf8
+
+  // Slim seafoam-aqua ribbon headband hugging the hair crown
+  const segs = 11
+  for (let i = 0; i < segs; i++) {
+    const t = (i / (segs - 1)) * 2 - 1
+    const a = t * 1.44
+    const x = Math.sin(a) * 0.665
+    const y = 2.66 + Math.cos(a) * 0.595
+    head.box(x, y, 0.08, 0.135, 0.064, 0.092, i % 2 === 0 ? band : bandDark, -a)
+  }
+
+  // Pearl-white scallop shell sculpted on the upper-left crown (viewer's left)
+  disc(head, -0.40, 3.12, 0.20, 0.165, shellShade, 0.056)
+  disc(head, -0.40, 3.12, 0.244, 0.142, shell, 0.044)
+  head.box(-0.46, 3.16, 0.274, 0.036, 0.15, 0.028, shellShade, 0.34)
+  head.box(-0.39, 3.17, 0.280, 0.036, 0.16, 0.028, shellShade, 0.06)
+  head.box(-0.32, 3.15, 0.274, 0.036, 0.14, 0.028, shellShade, -0.22)
+
+  // Coral-pink five-point starfish nestled beside the scallop shell
+  head.box(-0.14, 3.21, 0.24, 0.22, 0.068, 0.050, starfish, 0.12, 0, -0.14)
+  head.box(-0.14, 3.21, 0.248, 0.068, 0.22, 0.046, starfish, 0.42, 0, -0.14)
+  head.box(-0.14, 3.21, 0.256, 0.068, 0.22, 0.042, starfish, -0.58, 0, -0.14)
+  disc(head, -0.14, 3.21, 0.285, 0.044, starLight, 0.028)
+
+  // Miniature creamy pearl beads & seafoam coral sprig along the band
+  head.flat(-0.52, 3.04, 0.17, 0.12, 0.050, 0.030, band, 0.56, 0, -0.32)
+  for (const [px, py, pz] of [[-0.50, 2.96, 0.21], [-0.26, 3.24, 0.21], [0.02, 3.27, 0.16], [0.18, 3.23, 0.14], [0.34, 3.16, 0.13]]) {
+    disc(head, px, py, pz, 0.036, pearl, 0.036)
+  }
+}
+
+// 24. Closed-crown crisp white & ocean-navy nautical captain peaked cap with gold cord & anchor crest
+function headwearOc2CaptainCap(head: Kit) {
+  const white = 0xfcf8ee
+  const whiteShade = 0xe5ddca
+  const navy = 0x1f3454
+  const navyDark = 0x122138
+  const gold = 0xe8b848
+  const goldDark = 0xba8b26
+
+  const tilt = -0.05
+  const lift = -0.04
+  // Snug deep-navy hatband wrapping completely around 10-sided head top (y = 2.846) & compressed hair cap
+  head.cyl(0, 2.62, -0.012, 0.652, 0.20, navy, 0.668, tilt, lift)
+  // Twisted gold chin cord & twin gold side buttons along front band
+  head.cyl(0.002, 2.665, -0.010, 0.678, 0.052, gold, 0.684, tilt, lift)
+  head.cyl(0.003, 2.688, -0.010, 0.688, 0.018, goldDark, 0.690, tilt, lift)
+  for (const s of sides) {
+    disc(head, s * 0.662, 2.71, 0.14, 0.046, gold, 0.046)
+  }
+
+  // Flared flat-top cream-white yacht captain crown
+  head.cyl(0.010, 2.79, -0.015, 0.666, 0.15, whiteShade, 0.775, tilt, lift)
+  head.cyl(0.018, 2.93, -0.020, 0.780, 0.17, white, 0.795, tilt, lift)
+  head.cyl(0.026, 3.09, -0.024, 0.790, 0.068, white, 0.660, tilt, lift)
+
+  // Glossy dark-navy front visor/peak angled gently forward-down above eyebrows
+  head.box(0, 2.59, 0.64, 0.94, 0.066, 0.44, navyDark, 0, 0.20)
+  head.box(0, 2.62, 0.60, 0.90, 0.046, 0.36, navy, 0, 0.16)
+
+  // Embroidered gold anchor crest centered on front white crown
+  head.box(0, 2.97, 0.785, 0.052, 0.18, 0.036, gold)
+  head.box(0, 3.01, 0.792, 0.15, 0.042, 0.030, gold)
+  head.box(0, 2.895, 0.792, 0.20, 0.046, 0.032, goldDark)
+  disc(head, 0, 3.07, 0.794, 0.034, gold, 0.028)
+}
+
+// 25. Closed-crown dreamy pastel ice-blue & lavender scalloped jellyfish-bell beret with pearls & side bow
+function headwearOc3JellyfishBeret(head: Kit) {
+  const ice = 0xb8d9ff
+  const iceLight = 0xe2f0ff
+  const lavender = 0xc3b0f0
+  const lavDark = 0x9b84d6
+  const pearl = 0xfffdf8
+
+  // Snug lavender beret band & generously puffed luminous ice-blue jellyfish dome
+  head.cyl(0, 2.615, -0.012, 0.648, 0.155, lavDark, 0.664, -0.04, -0.03)
+  head.cyl(0.01, 2.705, -0.012, 0.672, 0.235, ice, 0.795, -0.08, -0.04)
+  head.cyl(0.04, 2.90, -0.02, 0.802, 0.155, iceLight, 0.730, -0.10, -0.05)
+  head.cyl(0.062, 3.03, -0.026, 0.735, 0.105, ice, 0.435, -0.10, -0.05)
+  // Translucent jellyfish-bell droplet tip at crown center
+  head.cyl(0.082, 3.125, -0.030, 0.055, 0.095, iceLight, 0.036, -0.16, -0.06)
+
+  // Scalloped lavender ruffle trim & glossy pearl beads ringing the beret rim
+  const ruffles = 10
+  for (let i = 0; i < ruffles; i++) {
+    const a = (i / ruffles) * Math.PI * 2
+    const rx = Math.sin(a) * 0.735
+    const rz = Math.cos(a) * 0.735 - 0.012
+    const ry = 2.71 - rx * 0.06
+    disc(head, rx, ry, rz, 0.098, i % 2 === 0 ? lavender : iceLight, 0.068)
+    if (i % 2 === 0) {
+      disc(head, rx * 1.11, ry + 0.015, rz * 1.13, 0.032, pearl, 0.032)
+    }
+  }
+
+  // Dainty pastel lavender side bow with short pearl-tipped ribbons on front-left rim
+  head.box(-0.56, 2.71, 0.39, 0.15, 0.095, 0.060, lavender, 0.42, 0, -0.74)
+  head.box(-0.46, 2.78, 0.48, 0.15, 0.095, 0.060, lavender, -0.24, 0, -0.66)
+  head.box(-0.51, 2.74, 0.445, 0.078, 0.078, 0.068, lavDark, 0.08, 0, -0.70)
+  head.flat(-0.57, 2.55, 0.40, 0.056, 0.15, 0.032, lavender, 0.20, 0, -0.76)
+  head.flat(-0.49, 2.56, 0.47, 0.052, 0.13, 0.030, lavDark, -0.14, 0, -0.68)
+  disc(head, -0.58, 2.47, 0.41, 0.028, pearl, 0.028)
+}
+
+// 26. Spring open-crown white lily-of-the-valley blossom cluster, sprout leaves & cream ribbon bow clip
+function headwearSn1SpringClip(head: Kit) {
+  const leaf = 0x6ab35d
+  const leafDark = 0x4b8d42
+  const white = 0xfffdf8
+  const cream = 0xf5ead5
+  const ribbon = 0xe8d7ba
+
+  // Cream satin ribbon bow pinned cleanly on viewer's upper-left above temple
+  head.box(-0.56, 2.86, 0.34, 0.16, 0.10, 0.056, cream, 0.36, 0, -0.64)
+  head.box(-0.46, 2.91, 0.42, 0.16, 0.10, 0.056, cream, -0.22, 0, -0.56)
+  head.box(-0.51, 2.88, 0.39, 0.082, 0.082, 0.068, ribbon, 0.08, 0, -0.60)
+  head.flat(-0.58, 2.71, 0.35, 0.056, 0.15, 0.028, cream, 0.18, 0, -0.66)
+  head.flat(-0.49, 2.72, 0.42, 0.052, 0.13, 0.028, ribbon, -0.14, 0, -0.58)
+
+  // Two fresh spring-green sprout leaves arching upward behind the lily cluster
+  head.box(-0.55, 3.04, 0.28, 0.10, 0.24, 0.044, leafDark, 0.38, -0.16, -0.46)
+  head.box(-0.42, 3.12, 0.34, 0.10, 0.22, 0.042, leaf, -0.24, -0.14, -0.38)
+  // Arched stem + dangling white lily-of-the-valley bell blossoms
+  for (const [bx, by, bz] of [[-0.48, 3.04, 0.41], [-0.39, 3.14, 0.42], [-0.31, 3.21, 0.38], [-0.46, 2.95, 0.44]]) {
+    disc(head, bx, by, bz, 0.046, white, 0.046)
+  }
+}
+
+// 27. Spring closed-crown sage-green & cream-piped linen flat cap / ivy cap with sprout badge
+function headwearSn2SpringCap(head: Kit) {
+  const sage = 0x82aa7c
+  const sageLight = 0x9ec497
+  const sageDark = 0x5d8258
+  const cream = 0xf4ecd6
+  const sprout = 0x62b552
+
+  const tilt = -0.05
+  const lift = -0.03
+  // Snug sage flat-cap base band wrapping deep over 10-sided head top (y = 2.846) & compressed hair
+  head.cyl(0, 2.615, -0.012, 0.654, 0.18, sageDark, 0.674, tilt, lift)
+  head.cyl(0.004, 2.69, -0.012, 0.684, 0.024, cream, 0.690, tilt, lift)
+  // Low sleek flat-cap crown sloping gently forward into the brim
+  head.cyl(0.008, 2.77, -0.004, 0.678, 0.18, sage, 0.720, tilt, lift)
+  head.cyl(0.016, 2.93, 0.012, 0.715, 0.105, sageLight, 0.560, tilt, lift)
+  // Curved forward visor bill tucked smoothly beneath the overhanging flat-cap brow
+  head.box(0, 2.63, 0.59, 0.90, 0.068, 0.46, sageDark, 0, 0.16)
+  head.box(0, 2.665, 0.55, 0.86, 0.048, 0.38, sage, 0, 0.12)
+  // Tiny fresh-green two-leaf sprout enamel badge on front-left side
+  head.flat(-0.46, 2.79, 0.48, 0.11, 0.052, 0.030, sprout, 0.52, 0, -0.68)
+  head.flat(-0.37, 2.81, 0.54, 0.10, 0.048, 0.030, sageLight, -0.34, 0, -0.56)
+}
+
+// 28. Summer open-crown bright sky-blue headband with vivid golden sunflower & leaves
+function headwearSn3SummerBand(head: Kit) {
+  const sky = 0x4fa3e0
+  const skyDark = 0x337db8
+  const gold = 0xf6be2a
+  const petalLight = 0xffd95c
+  const center = 0x6b3f1d
+  const leaf = 0x54a048
+
+  const segs = 11
+  for (let i = 0; i < segs; i++) {
+    const t = (i / (segs - 1)) * 2 - 1
+    const a = t * 1.44
+    const x = Math.sin(a) * 0.665
+    const y = 2.66 + Math.cos(a) * 0.595
+    head.box(x, y, 0.08, 0.14, 0.068, 0.095, i % 2 === 0 ? sky : skyDark, -a)
+  }
+
+  // Two crisp green sunflower leaves behind the blossom on viewer's upper-left
+  head.flat(-0.56, 3.02, 0.15, 0.16, 0.072, 0.032, leaf, 0.62, 0, -0.36)
+  head.flat(-0.32, 3.24, 0.15, 0.16, 0.072, 0.032, leaf, -0.34, 0, -0.22)
+
+  // Vivid golden sunflower (staggered petal squares + dark-brown seed center disc)
+  head.box(-0.42, 3.12, 0.22, 0.26, 0.26, 0.042, gold, 0.24, 0, -0.26)
+  head.box(-0.42, 3.12, 0.258, 0.24, 0.24, 0.036, petalLight, 1.02, 0, -0.26)
+  disc(head, -0.43, 3.12, 0.296, 0.088, center, 0.034)
+}
+
+// 29. Summer open-top crisp sky-blue & white sporty sun visor with golden sunflower emblem
+function headwearSn4SummerVisor(head: Kit) {
+  const sky = 0x56a8e2
+  const skyDark = 0x3581bc
+  const white = 0xfaf8f2
+  const gold = 0xf6be2a
+  const center = 0x6b3f1d
+
+  // Open-top forehead headband wrapping temples cleanly above eyebrows (y = 2.66..2.80)
+  const segs = 9
+  for (let i = 0; i < segs; i++) {
+    const t = (i / (segs - 1)) * 2 - 1
+    const a = t * 1.38
+    const x = Math.sin(a) * 0.648
+    const z = Math.cos(a) * 0.648
+    head.box(x, 2.70, z, 0.17, 0.125, 0.082, i % 2 === 0 ? sky : skyDark, 0, 0, a)
+  }
+  // White sporty piping & curved front sun visor brim
+  head.box(0, 2.625, 0.67, 0.96, 0.056, 0.44, white, 0, 0.20)
+  head.box(0, 2.658, 0.64, 0.92, 0.046, 0.36, sky, 0, 0.17)
+  // Centered golden sunflower emblem on the front forehead band
+  head.box(0, 2.75, 0.706, 0.13, 0.13, 0.028, gold, 0.785)
+  head.box(0, 2.75, 0.720, 0.115, 0.115, 0.022, gold)
+  disc(head, 0, 2.75, 0.742, 0.044, center, 0.024)
+}
+
+// 30. Autumn closed-crown caramel-russet wool beret with crimson maple & golden ginkgo leaf brooch
+function headwearSn5AutumnBeret(head: Kit) {
+  const caramel = 0xb96832
+  const caramelLight = 0xd48348
+  const caramelDark = 0x8f491e
+  const maple = 0xc83728
+  const ginkgo = 0xebb42c
+
+  // Snug ribbed knit beret band + plush tilted caramel wool crown
+  head.cyl(0, 2.615, -0.012, 0.650, 0.155, caramelDark, 0.668, -0.04, -0.03)
+  head.cyl(0.01, 2.71, -0.012, 0.676, 0.23, caramel, 0.805, -0.08, -0.04)
+  head.cyl(0.04, 2.91, -0.020, 0.812, 0.155, caramelLight, 0.725, -0.10, -0.05)
+  head.cyl(0.062, 3.04, -0.026, 0.730, 0.095, caramel, 0.430, -0.10, -0.05)
+  // Classic wool beret top stem
+  head.cyl(0.084, 3.125, -0.030, 0.042, 0.095, caramelDark, 0.036, -0.16, -0.06)
+
+  // Crimson maple leaf + golden ginkgo leaf felt brooch on front-left rim
+  head.box(-0.54, 2.76, 0.46, 0.17, 0.17, 0.042, maple, 0.56, 0, -0.68)
+  head.box(-0.54, 2.76, 0.492, 0.13, 0.13, 0.034, maple, 1.32, 0, -0.68)
+  head.box(-0.42, 2.84, 0.55, 0.15, 0.13, 0.040, ginkgo, -0.28, 0, -0.58)
+}
+
+// 31. Autumn closed-crown chestnut-brown herringbone tweed 8-panel newsboy cap with crimson maple pin
+function headwearSn6AutumnCap(head: Kit) {
+  const tweed = 0x7d4c2d
+  const tweedLight = 0x996441
+  const tweedDark = 0x5c341d
+  const maple = 0xc83728
+
+  const tilt = -0.05
+  const lift = -0.04
+  // Snug newsboy band wrapping deep around 10-sided head top & compressed hair
+  head.cyl(0, 2.615, -0.012, 0.654, 0.17, tweedDark, 0.674, tilt, lift)
+  // Full 8-panel puffed tweed crown with top button
+  head.cyl(0.008, 2.75, -0.010, 0.682, 0.22, tweed, 0.775, tilt, lift)
+  head.cyl(0.018, 2.95, -0.016, 0.770, 0.125, tweedLight, 0.520, tilt, lift)
+  head.cyl(0.026, 3.07, -0.020, 0.075, 0.055, tweedDark, 0.068, tilt, lift)
+  // Curved short tweed front visor
+  head.box(0, 2.61, 0.61, 0.90, 0.068, 0.44, tweedDark, 0, 0.18)
+  head.box(0, 2.645, 0.57, 0.86, 0.048, 0.36, tweed, 0, 0.14)
+  // Crimson maple leaf enamel pin on front-left crown
+  head.box(-0.49, 2.78, 0.49, 0.14, 0.14, 0.036, maple, 0.48, 0, -0.68)
+  head.box(-0.49, 2.78, 0.518, 0.11, 0.11, 0.028, maple, 1.24, 0, -0.68)
+}
+
+// 32. Winter closed-crown frost ice-blue & snow-white Nordic snowflake knit beanie with fluffy pom-pom
+function headwearSn7WinterBeanie(head: Kit) {
+  const ice = 0x7eaad8
+  const iceDark = 0x5d89bc
+  const snow = 0xf7faff
+  const cuffShade = 0xdde7f4
+
+  const tilt = -0.03
+  const lift = -0.02
+  // Thick folded snow-white ribbed knit cuff wrapping snugly over ears/occiput
+  head.cyl(0, 2.60, -0.012, 0.670, 0.195, snow, 0.682, tilt, lift)
+  head.cyl(0.002, 2.61, -0.012, 0.688, 0.032, cuffShade, 0.688, tilt, lift)
+  // Frost ice-blue knit dome with Nordic white snowflake stripe band
+  head.cyl(0.006, 2.77, -0.014, 0.662, 0.24, ice, 0.615, tilt, lift)
+  head.cyl(0.008, 2.845, -0.014, 0.664, 0.072, snow, 0.646, tilt, lift)
+  head.cyl(0.012, 2.99, -0.018, 0.610, 0.14, iceDark, 0.340, tilt, lift)
+  // Fluffy snow-white knit pom-pom perched on beanie top
+  head.cyl(0.018, 3.12, -0.022, 0.145, 0.12, cuffShade, 0.185, tilt, lift)
+  head.cyl(0.022, 3.23, -0.024, 0.185, 0.11, snow, 0.115, tilt, lift)
+}
+
+// 33. Winter closed-crown deep pine-navy quilted trapper ushanka with plush cream fur flaps & snowflake pin
+function headwearSn8WinterUshanka(head: Kit) {
+  const pine = 0x284d5e
+  const pineDark = 0x1b3643
+  const fur = 0xf5efe6
+  const furShade = 0xded4c6
+  const flake = 0x8aa8c8
+
+  const tilt = -0.03
+  const lift = -0.02
+  // Quilted deep winter-pine crown enclosing 10-sided head top & compressed hair
+  head.cyl(0, 2.62, -0.012, 0.656, 0.32, pine, 0.642, tilt, lift)
+  head.cyl(0.008, 2.93, -0.018, 0.640, 0.155, pineDark, 0.450, tilt, lift)
+  // Thick plush cream faux-fur front cuff & back brim
+  head.box(0, 2.63, 0.56, 0.96, 0.25, 0.22, fur)
+  head.box(0, 2.61, -0.56, 0.94, 0.20, 0.19, furShade)
+  // Plush cream faux-fur side earflaps hugging left/right sides cleanly
+  for (const s of sides) {
+    head.box(s * 0.665, 2.52, 0.04, 0.19, 0.46, 0.50, fur, s * 0.08)
+    head.box(s * 0.72, 2.48, 0.04, 0.11, 0.38, 0.42, furShade, s * 0.08)
+  }
+  // Tiny silver-blue snowflake pin centered on the front fur cuff
+  head.box(0, 2.75, 0.685, 0.13, 0.13, 0.028, flake, 0.785)
+  head.box(0, 2.75, 0.700, 0.115, 0.115, 0.022, flake)
+  // Pine tie-ribbon knot on top of crown
+  head.box(0, 3.09, -0.02, 0.20, 0.068, 0.095, pine)
+}
+
 const HEADWEAR_BUILDERS: Record<string, (head: Kit) => void> = {
   headwear_f1_straw_hat:        headwearF1StrawHat,
   headwear_f2_floral_wreath:    headwearF2FloralWreath,
@@ -730,6 +1133,20 @@ const HEADWEAR_BUILDERS: Record<string, (head: Kit) => void> = {
   headwear_a3_cat_ears:         headwearA3CatEars,
   headwear_a4_puppy_beret:      headwearA4PuppyBeret,
   headwear_a5_hamster_hat:      headwearA5HamsterHat,
+  headwear_fr1_peach_beret:     headwearFr1PeachBeret,
+  headwear_fr2_lemon_cap:       headwearFr2LemonCap,
+  headwear_fr3_watermelon_bow:  headwearFr3WatermelonBow,
+  headwear_oc1_shell_crown:     headwearOc1ShellCrown,
+  headwear_oc2_captain_cap:     headwearOc2CaptainCap,
+  headwear_oc3_jellyfish_beret: headwearOc3JellyfishBeret,
+  headwear_sn1_spring_clip:     headwearSn1SpringClip,
+  headwear_sn2_spring_cap:      headwearSn2SpringCap,
+  headwear_sn3_summer_band:     headwearSn3SummerBand,
+  headwear_sn4_summer_visor:    headwearSn4SummerVisor,
+  headwear_sn5_autumn_beret:    headwearSn5AutumnBeret,
+  headwear_sn6_autumn_cap:      headwearSn6AutumnCap,
+  headwear_sn7_winter_beanie:   headwearSn7WinterBeanie,
+  headwear_sn8_winter_ushanka:  headwearSn8WinterUshanka,
 }
 
 export function buildManorOwnerHeadwear(head: Kit, headwearId: string | null) {
