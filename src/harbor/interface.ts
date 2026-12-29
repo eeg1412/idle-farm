@@ -29,6 +29,7 @@ import {createPerformanceHud} from '../view/performance-hud.ts'
 declare const __DEV_TEST_MODE__:boolean
 const development=typeof __DEV_TEST_MODE__!=='undefined'&&__DEV_TEST_MODE__
 
+type Frame={left:number,top:number,right:number,bottom:number}
 const ghostSnapshot=({kind,x,z,turn})=>({kind,x,z,turn})
 const sameGhost=(a,b)=>!!a&&!!b&&a.kind===b.kind&&a.x===b.x&&a.z===b.z&&a.turn===b.turn
 const decorChoice=({variety,stage})=>variety===undefined?{}:stage===undefined?{variety}:{variety,stage}
@@ -89,8 +90,28 @@ export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProg
     if(!cell.visible)scene.focus(b.x,b.z)
     opts.onOpen(id)
    })
-   // full: the building's own box lies wholly in the map view (below the HUD); guided play moves the camera otherwise.
-   let guide,guideSignature='',bounds,full=false
+   let guide,guideSignature='',bounds
+   // The highest point on screen above the roof centre, including a raised signal.
+   function peak(){
+    const {signal}=b,size=scene.scale
+    let y=scene.project(b.x+b.roof.x,b.roof.y,b.z+b.roof.z).y
+    // Hold the full clearance until the lid closes. From the front its
+    // far edge can project above the top of the exclamation mark.
+    if(signal.raised||signal.active){
+     const {top:tip,lidTop}=signal
+     const edge=scene.project(b.x+lidTop.x,lidTop.y,b.z+lidTop.z)
+     // The camera's local up vector projects the lid's half-width onto screen Y.
+     const edgeRise=.98*Math.abs(scene.camera.matrixWorld.elements[4])*size
+     y=Math.min(y,scene.project(b.x+tip.x,tip.y,b.z+tip.z).y,edge.y-edgeRise)
+    }
+    return y
+   }
+   // The whole model with its sign, chimneys and moving parts, a raised signal and the guide bubble.
+   function frame():Frame{
+    const {left,right,top,bottom}=scene.buildingBounds(b)
+    return {left:Math.min(left,guide?.left??left),right:Math.max(right,guide?.right??right),
+     top:Math.min(top,peak(),guide?.top??top),bottom:Math.max(bottom,guide?.bottom??bottom)}
+   }
    function position(){
     const signal=b.signal
     const testing=development&&(previewSite==='all'||previewSite===id)
@@ -103,17 +124,7 @@ export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProg
     const mid=scene.project(b.x,0,b.z),at=scene.project(b.x+b.roof.x,b.roof.y,b.z+b.roof.z)
     const size=scene.scale
     const x=Math.round(at.x),y=Math.round(mid.y)
-    // Hold the full clearance until the lid closes. From the front its
-    // far edge can project above the top of the exclamation mark.
-    let roofY=at.y
-    if(signal.raised||signal.active){
-     const {top:tip,lidTop}=signal
-     const edge=scene.project(b.x+lidTop.x,lidTop.y,b.z+lidTop.z)
-     // The camera's local up vector projects the lid's half-width onto screen Y.
-     const edgeRise=.98*Math.abs(scene.camera.matrixWorld.elements[4])*size
-     roofY=Math.min(roofY,scene.project(b.x+tip.x,tip.y,b.z+tip.z).y,edge.y-edgeRise)
-    }
-    const top=Math.round(roofY-.4*size)
+    const top=Math.round(peak()-.4*size)
     const bottom=Math.round(y+size*5.25),radius=Math.ceil(7.4*size)
     cell.position.set(x,y)
     cell.visible=!edit&&((x>0&&x<W&&bottom>hudBottom&&top<H)||(id==='tasks'&&opts.inIntro()))
@@ -129,14 +140,13 @@ export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProg
      guide=key?taskGuide(cell,name,W,gh,top,bottom,hudBottom,focused):undefined
      guideSignature=key
     }
-    full=cell.visible&&x-radius>=0&&x+radius<=W&&top>=hudBottom&&bottom<=H
     bounds={left:Math.max(0,Math.min(x-radius,guide?.left??W)),
      right:Math.min(W,Math.max(x+radius,guide?.right??0)),
      top:Math.max(hudBottom,Math.min(top,guide?.top??H)),
      bottom:Math.min(H,Math.max(bottom,guide?.bottom??0))}
     bind(cell.visible?bounds:{left:0,top:0,right:0,bottom:0})
    }
-   return {id,cell,position,get bounds(){return bounds},get full(){return full},
+   return {id,cell,position,frame,
     hit(x,y){
      return cell.visible&&guide&&x>=guide.left&&x<=guide.right&&y>=guide.top&&y<=guide.bottom
     }}
@@ -250,6 +260,35 @@ export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProg
     return {x:(base.x+roof.x)/2,y:(base.y+roof.y)/2}
    }
    return scene.project(cx,2.2,cz)
+  }
+  // The model is gathered in the frame after the camera reaches it. Until then use a house-sized box.
+  function houseFrame(house:{x:number;z:number}):Frame{
+   const model=scene.ornamentBounds(house.x,house.z)
+   if(model)return model
+   const base=scene.project(house.x+boardOffset,0,house.z+boardOffset)
+   const roof=scene.project(house.x+boardOffset,7.5,house.z+boardOffset)
+   const side=5.2*scene.scale
+   return {left:base.x-side,right:base.x+side,top:roof.y,bottom:base.y+3.6*scene.scale}
+  }
+  // The guide's ring reaches 12 px past the frame. When any of it would be cut, move the camera, and
+  // zoom out if the frame is too large, leaving room for the arrow above and the small bubble below.
+  function reveal(frameOf:()=>Frame):Frame|undefined{
+   let frame=frameOf()
+   const ring=12
+   if(frame.left<ring||frame.right>W-ring||frame.top<hudBottom+ring||frame.bottom>H-ring){
+    let top=hudBottom+60,bottom=H-80
+    if(bottom-top<96){top=hudBottom+ring+2;bottom=H-ring-2}
+    const side=24
+    const fit=Math.min((W-2*side)/(frame.right-frame.left),(bottom-top)/(frame.bottom-frame.top))
+    if(fit<1){scene.magnify(fit);position();frame=frameOf()}
+    scene.pan((W-frame.left-frame.right)/2,(top+bottom-frame.top-frame.bottom)/2)
+    position()
+    markDirty()
+    frame=frameOf()
+   }
+   const left=Math.max(0,Math.floor(frame.left)),right=Math.min(W,Math.ceil(frame.right))
+   const top=Math.max(hudBottom,Math.floor(frame.top)),bottom=Math.min(H,Math.ceil(frame.bottom))
+   return right>left&&bottom>top?{left,top,right,bottom}:undefined
   }
   const emitSceneFloat=(message:string,at?:{x:number;y:number})=>{
    if(opts.sceneFloat)opts.sceneFloat(message,at)
@@ -767,56 +806,15 @@ export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProg
    }:{}),
    invalidateLiveScenes(){scene.flag=true},
    retryFailedAssets(keys){surprise.retryFailedAssets(keys)},
-   siteBounds(id){return pins.find(p=>p.id===id)?.bounds},
-   // Guided play's map step: a building not wholly in view first brings the camera to it. Returns
-   // its on-screen bounds, or undefined when it still does not show.
+   // Guided play and the opening: bring the building wholly into view, then return the
+   // rectangle around its whole model, or undefined when it does not show.
    revealSite(id){
-    const pin=pins.find(p=>p.id===id),b=scene.buildings.find(b=>b.id===id)
-    if(!pin||!b)return undefined
-    if(!pin.full){scene.focus(b.x,b.z);position();markDirty()}
-    const r=pin.bounds
-    return pin.cell.visible&&r&&r.right>r.left&&r.bottom>r.top?r:undefined
+    const pin=pins.find(p=>p.id===id)
+    return pin&&!edit?reveal(pin.frame):undefined
    },
-   revealHouse(instanceId:number):{left:number;top:number;right:number;bottom:number}|null{
+   revealHouse(instanceId:number):Frame|undefined{
     const house=findHouseById(instanceId)
-    if(!house)return null
-    const wx=house.x+boardOffset,wz=house.z+boardOffset
-    const safeTop=hudBottom+56
-    const safeBottom=Math.max(safeTop+48,H-32)
-    const safeLeft=24,safeRight=Math.max(safeLeft+48,W-24)
-    const boxAt=()=>{
-     const base=scene.project(wx,0,wz)
-     const roof=scene.ornamentRoofPoint(house.x,house.z)??scene.project(wx,7.5,wz)
-     const midX=(base.x+roof.x)/2,midY=(base.y+roof.y)/2
-     const halfW=Math.max(48,Math.ceil(5.2*scene.scale))
-     const rawTop=Math.min(roof.y-.6*scene.scale,midY-48)
-     const rawBottom=Math.max(base.y+3.6*scene.scale,midY+48)
-     return {rawLeft:midX-halfW,rawRight:midX+halfW,rawTop,rawBottom,midX,midY,roof}
-    }
-    let box=boxAt()
-    const fitsBox=box.rawRight-box.rawLeft<=safeRight-safeLeft&&box.rawBottom-box.rawTop<=safeBottom-safeTop
-    const inSafe=fitsBox
-     ?box.rawLeft>=safeLeft&&box.rawRight<=safeRight&&box.rawTop>=safeTop&&box.rawBottom<=safeBottom
-     :box.midX>=safeLeft&&box.midX<=safeRight&&box.midY>=safeTop&&box.midY<=safeBottom
-    if(!inSafe){
-     const prevCx=scene.cx,prevCz=scene.cz
-     scene.focus(wx,wz)
-     box=boxAt()
-     const bubbleTop=houseActions.topAt(box.roof.y,scene.zoom)
-     if(bubbleTop<hudBottom+4){
-      scene.pan(0,hudBottom+8-bubbleTop)
-      box=boxAt()
-     }
-     if(scene.cx!==prevCx||scene.cz!==prevCz){
-      position()
-      markDirty()
-     }
-    }
-    const left=Math.max(0,Math.round(box.rawLeft))
-    const right=Math.min(W,Math.round(box.rawRight))
-    const top=Math.max(hudBottom,Math.round(box.rawTop))
-    const bottom=Math.min(H,Math.round(box.rawBottom))
-    return right>left&&bottom>top?{left,top,right,bottom}:null
+    return house&&reveal(()=>houseFrame(house))
    },
    openHouseActionsById(instanceId:number):boolean{
     const house=findHouseById(instanceId)

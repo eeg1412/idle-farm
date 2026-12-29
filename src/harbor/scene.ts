@@ -40,6 +40,7 @@ import {bakeLampShadows,restoreLampShadows} from './lamp-shadows'
 import {decorationModel,pathConnections,type DecorationChoice} from './decorations'
 import type {DecorationLights} from './decoration-light'
 import {DecorationPlacement,decorationPeakLift,projectedHeight} from './placement'
+import {modelOutline,type Outline} from './model-outline'
 import {PlacementFocus,cameraLimits,clampZoom,lineLift,lineBob} from './placement-camera'
 import {boardOffset,onPlot} from './plot-grid'
 import {decorationFootprint,isProtectedDecoration,layoutOf,plots,validDecorationPlacement} from '../game/harbor.ts'
@@ -597,6 +598,27 @@ export class Harbor {
  }
  tavernWarnings(){
   return this.warningPoints
+ }
+ // Each model is measured once per camera direction. Moving and zooming the map only shift and scale it.
+ private outlines=new WeakMap<T.Group,{angle:number,elevation:number,turn:number,outline:Outline}>()
+ private modelBounds(root:T.Group,skip?:T.Object3D,sweep?:(visit:()=>void)=>void){
+  const {angle,elevation,scale}=this,turn=root.rotation.y
+  let known=this.outlines.get(root)
+  if(!known||known.angle!==angle||known.elevation!==elevation||known.turn!==turn){
+   known={angle,elevation,turn,outline:modelOutline(root,this.camera,skip,sweep)}
+   this.outlines.set(root,known)
+  }
+  const {left,right,bottom,top}=known.outline
+  const {x,y,z}=root.position,at=this.project(x,y,z)
+  return {left:at.x+left*scale,right:at.x+right*scale,top:at.y-top*scale,bottom:at.y-bottom*scale}
+ }
+ // Canvas rectangles around the whole model, wherever it lies on or off the screen.
+ // The roof signal is left out: its height depends on whether it is raised.
+ buildingBounds(b:Harbor['buildings'][number]){return this.modelBounds(b.root,b.signal.root,b.sweep)}
+ // Undefined until the decoration's model has been gathered for the view.
+ ornamentBounds(x:number,z:number){
+  const m=this.visibleOrnaments.get(x+','+z)
+  return m&&this.modelBounds(m.root)
  }
  ornamentRoofPoint(x:number,z:number):{x:number,y:number}|null{
   const m=this.visibleOrnaments.get(x+','+z)

@@ -342,7 +342,7 @@ const shade=new T.ShaderMaterial({
       float a=1.-smoothstep(.0,.144,length(p));
       gl_FragColor=vec4(.062,.055,.082,.44*a*a);}`
 })
-export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tick:Update,roof:T.Vector3,hatch:RoofHatch,plaqueLights?:T.Vector3[]} {
+export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tick:Update,roof:T.Vector3,hatch:RoofHatch,plaqueLights?:T.Vector3[],sweep:(visit:()=>void)=>void} {
   const k=new Kit(), panes=new Kit(), animated:T.Group[]=[], updates:Update[]=[]
   let hatch:RoofHatch|undefined
   let width=0,depth=0,exhaustLevel=0
@@ -1305,6 +1305,7 @@ export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tic
   }
   if(plaque)root.add(plaque.root)
   root.add(glass,...animated)
+  let pose:[number,number,number]=[0,0,0]
   function tick(timeSeconds:number,night:number,doorOpen=0,exhaust=0) {
     exhaustLevel=exhaust
     const n=T.MathUtils.clamp(night,0,1)
@@ -1312,8 +1313,18 @@ export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tic
     glazing.color.copy(noon).lerp(dusk,n)
     glazing.emissiveIntensity=n*1.52
     plaque?.tick(n)
-    for(const update of updates)update(id==='warehouse'&&aperture===0?0:timeSeconds,n,aperture)
+    pose=[id==='warehouse'&&aperture===0?0:timeSeconds,n,aperture]
+    for(const update of updates)update(...pose)
+  }
+  // Visit the moving parts across their whole travel with the doors shut, then
+  // restore the current pose. The slowest swing repeats after 16.5 seconds.
+  function sweep(visit:()=>void) {
+    for(let i=0;i<=36;i++) {
+      for(const update of updates)update(i*.46,0,0)
+      visit()
+    }
+    for(const update of updates)update(...pose)
   }
   tick(0,0)
-  return {root,tick,roof,hatch,plaqueLights:plaque?.plaqueLights}
+  return {root,tick,roof,hatch,plaqueLights:plaque?.plaqueLights,sweep}
 }

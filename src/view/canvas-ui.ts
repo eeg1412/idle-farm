@@ -7982,7 +7982,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     let spotlight;
     let introTip;
     if (introShown && intro.stage === 'spotlight') {
-      const bounds = estateMap?.siteBounds('tasks');
+      const bounds = estateMap?.revealSite('tasks');
       const scroll = locals[homePage].scroll ?? 0;
       spotlight = bounds && { left: bounds.left, right: bounds.right, top: bounds.top - scroll, bottom: bounds.bottom - scroll };
       // The lit task house carries the introduction speaker's small bubble (guided play §10.2).
