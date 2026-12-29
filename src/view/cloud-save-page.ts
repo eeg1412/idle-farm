@@ -158,7 +158,7 @@ async function syncNow(ui: any, cloud: CloudSaveView) {
   const refresh = () => { if (blockWatch?.cloud === cloud && blockWatch.ui.isActive()) blockWatch.ui.refresh(); };
   setTimeout(refresh, syncRestMs + 50);
   refresh();
-  // The drawer covers the capsule at the bottom left, so a sync the player asked for is confirmed here.
+  // A sync the player asked for is confirmed here as well as by the capsule in the corner.
   if (saved && ui.isActive()) ui.toast(t('cloudSave.indicator.saved'));
 }
 

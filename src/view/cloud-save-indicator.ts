@@ -2,9 +2,9 @@ import { Container, Graphics } from '../gl-ui/index.ts';
 import { t } from '../i18n/index.ts';
 import type { CloudIndicatorPhase } from '../platform/cloud-save-types.ts';
 
-// The cloud save capsule at the bottom left (docs/tasks/2026-12-28-cloud-save.md#左下角保存提示).
-// It is above the map and the scenes and below drawers and dialogs, takes no input and changes only
-// transforms and alpha per frame.
+// The cloud save capsule in a corner of the screen (docs/tasks/2026-12-28-cloud-save.md#角落保存提示).
+// It is above everything but the opening screens, takes no input and changes only transforms and alpha per frame.
+// The corner is chosen when the capsule appears and kept until it is gone.
 
 export type OccupiedRect = { x: number; y: number; width: number; height: number };
 
@@ -16,7 +16,6 @@ const TEXT_X = 29;
 const TEXT_RIGHT = 12;
 const TEXT_SIZE = 13;
 const EDGE = 12;
-const CLEARANCE = 8;
 const SPIN_MS = 900;
 const MIN_SPIN_MS = 800;
 const FADE_IN_MS = 150;
@@ -27,8 +26,6 @@ const RESULT = {
 };
 const SHAKES = 3;
 const SHAKE_PX = 2.5;
-// Pages change their controls without telling the indicator, so a shown capsule rechecks them.
-const PLACE_MS = 150;
 
 const colors = { fill: 0x223524, cream: 0xfffdf7, green: 0x63bb4a, red: 0xe85a45 };
 const labels = { saving: 'cloudSave.indicator.saving', saved: 'cloudSave.indicator.saved', failed: 'cloudSave.indicator.failed' };
@@ -57,29 +54,19 @@ function growingLine(parent: Container, x1: number, y1: number, x2: number, y2: 
   };
 }
 
-/** Lowest top edge of a `width`×`height` box at `x` that clears every obstacle, kept below `minTop`. */
-export function clearedTop(x: number, top: number, width: number, height: number, minTop: number,
-  obstacles: readonly OccupiedRect[]): number {
-  for (let step = 0; step <= obstacles.length; step += 1) {
-    let highest = Infinity;
-    for (const rect of obstacles) {
-      if (rect.x < x + width && rect.x + rect.width > x && rect.y < top + height && rect.y + rect.height > top) {
-        highest = Math.min(highest, rect.y);
-      }
-    }
-    if (highest === Infinity) break;
-    top = highest - CLEARANCE - height;
-  }
-  return Math.max(minTop, top);
-}
+// In order of preference. With a control in every corner the capsule covers the top right one, which stays tappable.
+const corners = ['bottomLeft', 'bottomRight', 'topLeft', 'topRight'] as const;
+type Corner = typeof corners[number];
 
-export function createCloudSaveIndicator({ textNode, markDirty, blocked, obstacles }: {
+export function createCloudSaveIndicator({ textNode, markDirty, blocked, ready, occupied }: {
   textNode: (parent: any, value: string, x: number, y: number, width: number, options?: any) => any;
   markDirty: () => void;
-  // The opening screens cover the game: nothing is shown and finished results are dropped.
+  // The opening screens and status pages take the game's place: nothing is shown and finished results are dropped.
   blocked: () => boolean;
-  // Controls of the map or scene now on screen, in logical screen coordinates.
-  obstacles: () => readonly OccupiedRect[];
+  // False while the controls are moving or switched off for a moment; the capsule waits to choose its corner.
+  ready: () => boolean;
+  // Whether a control or a balance lies in the box, in logical screen coordinates.
+  occupied: (box: OccupiedRect) => boolean;
 }) {
   const layer = new Container({ label: 'cloud-save-indicator' });
   layer.eventMode = 'none';
@@ -123,7 +110,7 @@ export function createCloudSaveIndicator({ textNode, markDirty, blocked, obstacl
   let leaving: { at: number; from: number } | undefined;
   let label: any;
   let capsuleWidth = 0;
-  let placedAt = -Infinity;
+  let corner: Corner | undefined;
   // The result has been drawn in its final state; nothing moves until it fades.
   let settled = false;
   let disposed = false;
@@ -140,20 +127,30 @@ export function createCloudSaveIndicator({ textNode, markDirty, blocked, obstacl
     label.y = (HEIGHT - label.height) / 2;
     capsuleWidth = Math.ceil(TEXT_X + label.width + TEXT_RIGHT);
     background.clear().roundRect(0, 0, capsuleWidth, HEIGHT, HEIGHT / 2).fill({ color: colors.fill, alpha: 0.84 });
-    placedAt = -Infinity;
+    if (corner) capsule.position.copyFrom(cornerPosition(corner, capsuleWidth));
     markDirty();
   }
 
-  function place(now: number) {
-    if (now - placedAt < PLACE_MS) return;
-    placedAt = now;
+  function cornerPosition(at: Corner, width: number) {
     const { inset, scale } = layout;
-    const left = inset.left + EDGE;
-    const bottom = layout.height / scale - inset.bottom - EDGE - HEIGHT;
-    const top = Math.round(clearedTop(left, bottom, capsuleWidth, HEIGHT, inset.top + EDGE, obstacles()));
-    if (capsule.x === left && capsule.y === top) return;
-    capsule.position.set(left, top);
-    markDirty();
+    return {
+      x: at === 'bottomLeft' || at === 'topLeft' ? inset.left + EDGE : Math.round(layout.width / scale - inset.right - EDGE - width),
+      y: at === 'topLeft' || at === 'topRight' ? inset.top + EDGE : Math.round(layout.height / scale - inset.bottom - EDGE - HEIGHT),
+    };
+  }
+
+  // Room is checked for the longest of the three texts, because the corner outlasts the current one.
+  function chooseCorner() {
+    const { scale, inset } = layout;
+    const available = Math.max(8, layout.width / scale - inset.left - inset.right - EDGE * 2 - TEXT_X - TEXT_RIGHT);
+    const width = Math.ceil(TEXT_X + TEXT_RIGHT + Math.max(...Object.values(labels).map((key) => {
+      const sample = textNode(capsule, t(key), TEXT_X, 0, available, { size: TEXT_SIZE, wrap: false });
+      const measured = sample.width;
+      sample.destroy();
+      return measured;
+    })));
+    corner = corners.find((at) => !occupied({ ...cornerPosition(at, width), width, height: HEIGHT })) ?? 'topRight';
+    capsule.position.copyFrom(cornerPosition(corner, capsuleWidth));
   }
 
   function start(next: CloudIndicatorPhase, now: number) {
@@ -180,6 +177,7 @@ export function createCloudSaveIndicator({ textNode, markDirty, blocked, obstacl
     pending = undefined;
     leaving = undefined;
     fadeFrom = 0;
+    corner = undefined;
     layer.visible = false;
     markDirty();
   }
@@ -212,7 +210,6 @@ export function createCloudSaveIndicator({ textNode, markDirty, blocked, obstacl
   }
 
   return {
-    // Mounted by the page tree, in logical screen coordinates; taken out before a rebuild destroys its parent.
     layer,
     phase(next: CloudIndicatorPhase) {
       if (disposed) return;
@@ -237,12 +234,12 @@ export function createCloudSaveIndicator({ textNode, markDirty, blocked, obstacl
     resize(nextLayout: any) {
       if (disposed || layout === nextLayout) return;
       layout = nextLayout;
+      layer.position.set(layout.x, layout.y);
+      layer.scale.set(layout.scale);
       drawCapsule();
     },
     /** Redraws the text in the current language. */
     refresh: drawCapsule,
-    /** Rechecks the controls below the capsule on the next frame. */
-    invalidate() { placedAt = -Infinity; },
     /** The page was hidden or shown: a result half played is over; an unfinished upload keeps turning. */
     pause() {
       if (phase !== 'saving' || pending || leaving) stop();
@@ -257,7 +254,12 @@ export function createCloudSaveIndicator({ textNode, markDirty, blocked, obstacl
         shownAt = undefined;
         fadeFrom = 0;
         phaseStarted = now;
+        corner = undefined;
         return;
+      }
+      if (!corner) {
+        if (!ready()) return;
+        chooseCorner();
       }
       if (pending && now - phaseStarted >= MIN_SPIN_MS) start(pending, now);
       shownAt ??= now;
@@ -276,15 +278,11 @@ export function createCloudSaveIndicator({ textNode, markDirty, blocked, obstacl
         if (phase === 'saved') drawSaved(age);
         else drawFailed(age);
         alpha = Math.min(alpha, 1 - clamp01((age - act - hold) / FADE_OUT_MS));
-        if (settled && age < act + hold) {
-          place(now);
-          return;
-        }
+        if (settled && age < act + hold) return;
         settled = age >= act && alpha === 1;
       }
       layer.alpha = alpha;
       layer.visible = true;
-      place(now);
       markDirty();
     },
     dispose() {

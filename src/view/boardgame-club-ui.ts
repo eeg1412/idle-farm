@@ -149,8 +149,6 @@ export type BoardGameClubController = {
   releaseBackgroundResources?(): void;
   /** Controls shown now, in screen coordinates; the cloud save capsule keeps clear of them. */
   bottomControls?(): OccupiedRect[];
-  /** Shows a layer of the page above the scene and below its dialogs. It outlives this controller. */
-  mountBelowOverlay?(layer: Container): void;
   dispose(): void;
 };
 
@@ -388,7 +386,6 @@ export function mountBoardGameClub(
   const overlayLayer = new Container();
   overlayLayer.label = 'boardgame-overlay-layer';
   root.addChild(overlayLayer);
-  let guestLayer: Container | undefined;
 
   // ── 2× HD Canvas2D Procedural Textures (tracked & released on rebuild/dispose) ─
 
@@ -7146,12 +7143,6 @@ export function mountBoardGameClub(
       opts.markDirty();
     },
 
-    mountBelowOverlay(layer: Container): void {
-      if (disposed) return;
-      guestLayer = layer;
-      root.addChildAt(layer, root.getChildIndex(overlayLayer));
-    },
-
     bottomControls(): OccupiedRect[] {
       if (disposed) return [];
       return [...tableRects, ...tapTargetRects(root, [screenLayer, tableControlsLayer], viewport)];
@@ -7580,7 +7571,6 @@ export function mountBoardGameClub(
       if (root.parent) {
         root.parent.removeChild(root);
       }
-      if (guestLayer?.parent === root) guestLayer.removeFromParent();
       root.destroy({ children: true });
     },
   };

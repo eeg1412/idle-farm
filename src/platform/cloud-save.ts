@@ -1,7 +1,7 @@
 // Cloud saving (docs/tasks/2026-12-28-cloud-save.md): the local sync record, uploads, and which save to use.
 // Loaded only by builds with VITE_CLOUD_SAVE=1. src/main.ts owns the world, the save queue and the status pages.
 import type {
-  CloudFailureCode, CloudHistoryItem, CloudIndicatorPhase, CloudResult, CloudSaveSide, CloudSaveState, CloudSaveView,
+  CloudFailureCode, CloudHistoryItem, CloudIndicatorEvent, CloudResult, CloudSaveSide, CloudSaveState, CloudSaveView,
 } from './cloud-save-types.ts';
 import {
   CloudError, createCloudRequest, encodeFrame, online, packWorld, randomId, readSummary, summarize, unpackWorld,
@@ -42,7 +42,10 @@ type Link = Pick<CloudRecord, 'code' | 'baseVersion' | 'baseOps' | 'baseUpload' 
 type Change = (record: CloudRecord) => CloudRecord;
 
 export type CloudOperation = {
-  kind?: 'action' | 'draw' | 'sale' | 'replace';
+  kind?: 'action' | 'sale' | 'replace';
+  // Rewards, building and upgrades: uploaded after a short quiet time, whatever the gap to the last upload.
+  // Without a `kind` the player did nothing: the save is uploaded, but never counts as newer than the cloud's.
+  soon?: boolean;
   // Moves this device onto another base: adopted, kept or restored saves.
   change?: Change;
   // The next upload overwrites the cloud whatever its version is by then.
@@ -82,7 +85,9 @@ type Snapshot = { uploadId: string; ops: number; at?: number; force: boolean; se
 type Claimed = { before: CloudMeta; meta: CloudMeta };
 
 const idleMs = 3_000;
-const uploadGapMs = 60_000;
+// The longest wait for that quiet time while operations keep coming.
+const quietLimitMs = 10_000;
+const uploadGapMs = 30_000;
 const heartbeatMs = 5 * 60_000;
 const silentRetryMs = 2_000;
 const retryDelaysMs = [30_000, 60_000, 120_000, 300_000];
@@ -144,18 +149,23 @@ export function createCloudSave(host: CloudHost) {
   let urgentAt: number | undefined;
   let firstActionAt: number | undefined;
   let lastActionAt = 0;
+  // The due time of a `soon` upload, and when the first operation waiting for it was made.
+  let soonAt: number | undefined;
+  let soonSince: number | undefined;
   let lastStartAt = -Infinity;
   let enteredAt = 0;
   let retryAt: number | undefined;
   let retryWallAt: number | undefined;
   let retryStep = 0;
+  // The indicator already shows the coming upload.
+  let announced = false;
 
   let outbox = true;
   let flushing = false;
   let flushAfter = 0;
 
   const listeners = new Set<() => void>();
-  const indicatorListeners = new Set<(phase: CloudIndicatorPhase) => void>();
+  const indicatorListeners = new Set<(event: CloudIndicatorEvent) => void>();
   let state: CloudSaveState = { linked: false, busy: false };
 
   function changed() {
@@ -166,11 +176,12 @@ export function createCloudSave(host: CloudHost) {
     };
     for (const listener of [...listeners]) listener();
   }
-  function emit(phase: CloudIndicatorPhase) {
-    for (const listener of [...indicatorListeners]) listener(phase);
+  function emit(event: CloudIndicatorEvent) {
+    for (const listener of [...indicatorListeners]) listener(event);
   }
 
   const dirty = () => Boolean(record?.code) && record.ops > (record.baseOps ?? -1);
+  const unsent = () => dirty() || soonAt !== undefined;
 
   // ---- The sync record ----
 
@@ -209,8 +220,8 @@ export function createCloudSave(host: CloudHost) {
     turn += 1;
     snapshot = undefined;
     forceOps = undefined;
-    urgentAt = undefined;
-    firstActionAt = undefined;
+    clearSchedule();
+    withdraw();
     retryAt = undefined;
     retryStep = 0;
     blocked = false;
@@ -221,7 +232,7 @@ export function createCloudSave(host: CloudHost) {
 
   // Runs a save transaction and commits the sync record inside it.
   async function commit<T>(write: (cloud: CloudCommit) => Promise<T>, operation: CloudOperation = {}): Promise<T> {
-    const { kind, change, force, replaced } = operation;
+    const { kind, soon, change, force, replaced } = operation;
     let next: CloudRecord;
     let applied: Change[] = [];
     const result = await write({
@@ -249,9 +260,12 @@ export function createCloudSave(host: CloudHost) {
       lastActionAt = now;
       firstActionAt ??= now;
     }
+    if (soon && record.code) {
+      soonSince ??= now;
+      soonAt = Math.min(now + idleMs, soonSince + quietLimitMs);
+    }
     if (force) forceOps = record.ops;
     if (force || kind === 'sale' || kind === 'replace') urgentAt = now;
-    else if (kind === 'draw') urgentAt = Math.min(urgentAt ?? Infinity, now + idleMs);
     if (kind || change) changed();
     pump();
     return result;
@@ -381,6 +395,7 @@ export function createCloudSave(host: CloudHost) {
     const { code } = record;
     const deadline = (waiting?.startedAt ?? performance.now()) + limitMs;
     arriving = true;
+    withdraw();
     try {
       // Not `running`: that may be waiting for the save queue, which this call occupies.
       if (sending && await within(sending, deadline) === late) return local;
@@ -413,7 +428,10 @@ export function createCloudSave(host: CloudHost) {
     } catch (error) {
       await noteRefusal(error);
       return local;
-    } finally { arriving = false; }
+    } finally {
+      arriving = false;
+      pump();
+    }
   }
 
   // Outside uploads only refusals that need the player are shown; an unreachable cloud shows at the next upload.
@@ -425,6 +443,7 @@ export function createCloudSave(host: CloudHost) {
   function takenOver() {
     recheck = true;
     suspended = true;
+    withdraw();
     const started = turn;
     if (host.visible()) host.takenOver(() => started === turn && recheck && !stopped && host.visible());
   }
@@ -473,21 +492,52 @@ export function createCloudSave(host: CloudHost) {
     const { failure } = record;
     // Offline is reported once; the `online` event continues.
     if (failure?.code === 'NET-OFFLINE' && !online()) return Infinity;
-    const unsent = dirty();
-    if (!unsent && !host.visible()) return Infinity;
-    if (unsent && urgentAt !== undefined) return urgentAt;
+    if (!unsent() && !host.visible()) return Infinity;
+    if (unsent() && urgentAt !== undefined) return urgentAt;
+    // Rewards do not cut the retry wait short: with the quota used up, each one would fail again.
     if (failure) return retryAt ?? performance.now();
-    if (!unsent) return Math.max(lastStartAt, enteredAt) + heartbeatMs;
-    return Math.max(lastStartAt + uploadGapMs,
-      Math.min(lastActionAt + idleMs, (firstActionAt ?? lastActionAt) + uploadGapMs));
+    if (!unsent()) return Math.max(lastStartAt, enteredAt) + heartbeatMs;
+    const regular = !dirty() ? Infinity : Math.max(lastStartAt + uploadGapMs,
+      Math.min(lastActionAt + idleMs, (firstActionAt ?? lastActionAt) + quietLimitMs));
+    return Math.min(regular, soonAt ?? Infinity);
+  }
+
+  function clearSchedule() {
+    urgentAt = undefined;
+    firstActionAt = undefined;
+    soonAt = undefined;
+    soonSince = undefined;
   }
 
   function pump() {
     clearTimeout(timer);
-    const wait = dueAt() - performance.now();
-    if (wait === Infinity) return;
-    if (wait <= 0) void upload();
-    else timer = setTimeout(pump, wait);
+    // The end of the running upload pumps again.
+    if (running) return;
+    const due = dueAt();
+    const now = performance.now();
+    if (due <= now) {
+      void upload();
+      return;
+    }
+    // The indicator already turns during the last quiet seconds, so the player knows that a save is coming.
+    const announceAt = announceable() ? due - idleMs : Infinity;
+    if (announceAt > now) withdraw();
+    else if (!announced) {
+      announced = true;
+      emit('saving');
+    }
+    const next = announceAt > now ? Math.min(due, announceAt) : due;
+    if (next !== Infinity) timer = setTimeout(pump, next - now);
+  }
+
+  // Retries, uploads without new progress and estates still waiting for their registration are not announced.
+  const announceable = () => unsent() && !record.failure && online() && host.visible() &&
+    host.world()?.manorProfile?.completed === true;
+
+  function withdraw() {
+    if (!announced || running) return;
+    announced = false;
+    emit('ended');
   }
 
   function scheduleRetry(ms: number) {
@@ -511,8 +561,7 @@ export function createCloudSave(host: CloudHost) {
       const world = host.world();
       // A new estate waits for its registration: until then the player may still take the cloud save back.
       if (!world || !record.code || world.manorProfile?.completed !== true) return undefined;
-      urgentAt = undefined;
-      firstActionAt = undefined;
+      clearSchedule();
       return { world, ops: record.ops, at: record.lastOpAt, keep: record.keep !== undefined, force: forceOps !== undefined };
     });
     if (!taken) {
@@ -550,6 +599,9 @@ export function createCloudSave(host: CloudHost) {
     running ??= uploadOnce().finally(() => {
       running = undefined;
       busy = false;
+      announced = false;
+      // Ignored by the indicator when the upload told its result.
+      emit('ended');
       changed();
       pump();
     });
@@ -619,7 +671,7 @@ export function createCloudSave(host: CloudHost) {
         snapshot = undefined;
         await accept(sent, meta);
         if (moved()) return { ok: false };
-        if (resending && dirty()) {
+        if (resending && unsent()) {
           resending = false;
           continue;
         }
@@ -676,7 +728,7 @@ export function createCloudSave(host: CloudHost) {
   // Call after the save that follows hiding the page.
   function hidden() {
     if (host.visible()) return;
-    if (dirty()) urgentAt = performance.now();
+    if (unsent()) urgentAt = performance.now();
     pump();
   }
 
@@ -684,6 +736,7 @@ export function createCloudSave(host: CloudHost) {
     stopped = true;
     turn += 1;
     clearTimeout(timer);
+    withdraw();
   }
 
   window.addEventListener('online', () => {
@@ -696,6 +749,7 @@ export function createCloudSave(host: CloudHost) {
   async function exclusively(work: () => Promise<CloudResult>): Promise<CloudResult> {
     if (stopped || exclusive || !record) return { ok: false };
     exclusive = true;
+    withdraw();
     try {
       await running;
       return await work();

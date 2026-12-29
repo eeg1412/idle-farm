@@ -168,8 +168,6 @@ export type MahjongParlorController = {
   releaseBackgroundResources?(): void;
   /** Controls shown now, in screen coordinates; the cloud save capsule keeps clear of them. */
   bottomControls?(): OccupiedRect[];
-  /** Shows a layer of the page above the scene and below its dialogs. It outlives this controller. */
-  mountBelowOverlay?(layer: Container): void;
   onIconsLoaded(): void;
   dispose(): void;
 };
@@ -448,7 +446,6 @@ export function mountMahjongParlor(
   const overlayLayer = new Container();
   overlayLayer.label = 'mahjong-overlay-layer';
   root.addChild(overlayLayer);
-  let guestLayer: Container | undefined;
 
   // The hand, the status bar and the seat plates of the table, which take no taps of their own.
   const tableRects: OccupiedRect[] = [];
@@ -8845,12 +8842,6 @@ export function mountMahjongParlor(
       opts.markDirty();
     },
 
-    mountBelowOverlay(layer: Container): void {
-      if (disposed) return;
-      guestLayer = layer;
-      root.addChildAt(layer, root.getChildIndex(overlayLayer));
-    },
-
     bottomControls(): OccupiedRect[] {
       if (disposed) return [];
       const controls = tapTargetRects(root, [screenLayer, tableControlsLayer, tenpaiButtonLayer], viewport);
@@ -9232,7 +9223,6 @@ export function mountMahjongParlor(
       if (root.parent) {
         root.parent.removeChild(root);
       }
-      if (guestLayer?.parent === root) guestLayer.removeFromParent();
       root.destroy({ children: true });
     },
   };

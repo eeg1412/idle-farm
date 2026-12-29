@@ -38,11 +38,13 @@ export type CloudChoice = {
 };
 
 export type CloudIndicatorPhase = 'saving' | 'saved' | 'failed';
+// `ended`: an announced or running upload ended without a result.
+export type CloudIndicatorEvent = CloudIndicatorPhase | 'ended';
 
 export interface CloudSaveView {
   readonly state: CloudSaveState;
   subscribe(listener: () => void): () => void;
-  onIndicator(listener: (phase: CloudIndicatorPhase) => void): () => void;
+  onIndicator(listener: (event: CloudIndicatorEvent) => void): () => void;
   enable(): Promise<CloudResult>;
   // `replace`: the player asked to inherit in place of a new estate, so no choice between the two follows.
   link(code: string, options?: { replace?: boolean }): Promise<CloudResult>;

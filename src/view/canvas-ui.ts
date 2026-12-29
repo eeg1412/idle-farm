@@ -1,4 +1,4 @@
-import { CanvasSource, Container, FillGradient, Graphics, ImageSource, Rectangle, Sprite, Text, TextStyle, CanvasTextMetrics, Texture, Assets, UPDATE_PRIORITY } from '../gl-ui/index.ts';
+import { CanvasSource, Container, EventBoundary, FillGradient, Graphics, ImageSource, Rectangle, Sprite, Text, TextStyle, CanvasTextMetrics, Texture, Assets, UPDATE_PRIORITY, updateRenderGroup } from '../gl-ui/index.ts';
 import data from '../content/game-data.json' with { type: 'json' };
 import { playGuideCandidates, playGuideTarget } from '../game/play-guides.ts';
 import { findCourseHouse, houseCourseNeedsLock, nextHouseCourseStep, type HouseCourseStep } from '../game/house-course.ts';
@@ -1255,30 +1255,61 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     };
   })();
   const centerModalActive = () => centerConfirm.active || centerInput.active || manorProfileModal.active || activeGamesModal.active;
-  // Controls drawn over the map near the bottom edge, collected on every build.
+  // The balances at the top and the controls over the map near the bottom edge, collected on every build.
   const occupiedRects: OccupiedRect[] = [];
-  // The controls the cloud save capsule must stay clear of on the map or scene shown now.
-  // Drawers and dialogs cover the capsule, so their controls do not count.
-  function screenObstacles(): readonly OccupiedRect[] {
+  // Whether a tap in the box could reach a button, or the box covers a balance or a table's plates: the cloud save
+  // capsule then takes another corner. Asked once per appearance, so the whole page tree is searched.
+  function cornerOccupied({ x, y, width, height }: OccupiedRect): boolean {
     const interior = activeEntertainment() ?? activeHouse;
-    return interior?.controller.bottomControls
-      ? [...occupiedRects, ...interior.controller.bottomControls()] : occupiedRects;
+    const rects = [...occupiedRects, ...interior?.controller.bottomControls?.() ?? []];
+    if (rects.some((rect) => rect.x < x + width && rect.x + rect.width > x &&
+        rect.y < y + height && rect.y + rect.height > y)) return true;
+    // Nodes built since the last frame have no current transform yet.
+    updateRenderGroup(app.stage);
+    const boundary = new EventBoundary(app.stage);
+    // The page under a reward shows its buttons again as soon as the reward is closed.
+    const { eventMode } = rewardNotice.layer;
+    rewardNotice.layer.eventMode = 'none';
+    try {
+      const columns = Math.ceil(width / 12);
+      const rows = Math.ceil(height / 12);
+      for (let column = 0; column <= columns; column += 1) {
+        for (let row = 0; row <= rows; row += 1) {
+          const at = root.toGlobal({ x: x + width * column / columns, y: y + height * row / rows });
+          if (isButton(boundary.hitTest(at.x, at.y))) return true;
+        }
+      }
+      return false;
+    } finally { rewardNotice.layer.eventMode = eventMode; }
+  }
+  // Surfaces over a quarter of the screen are backdrops, and the map's own buildings and people are no buttons.
+  function isButton(target: Container | null): boolean {
+    let found = false;
+    for (let node = target; node; node = node.parent) {
+      if (node === retainedEstate?.body) return false;
+      if (found || !node.isInteractive() || !node.listenerCount('pointertap')) continue;
+      const area = node.hitArea instanceof Rectangle ? node.hitArea : node.getLocalBounds();
+      found = area.width * area.height <= frame.width * frame.height / 4;
+    }
+    return found;
   }
   // Without cloud saves none of this exists. The view object of `cloud` never changes.
   const cloudView = saveManagement.cloud;
   const cloudIndicator = cloudView && createCloudSaveIndicator({
     textNode, markDirty,
-    blocked: () => openingBlocked() || coveringHarbor(),
-    obstacles: screenObstacles,
+    blocked: () => openingBlocked() || coveringHarbor() || !world || Boolean(status?.busy),
+    // Buttons take no taps while an action runs, and move with an opening drawer.
+    ready: () => !waiting && !drawerMoving(),
+    occupied: cornerOccupied,
   });
+  // Above the center dialogs, which are on the stage already; the opening screens come later and cover it.
+  if (cloudIndicator) app.stage.addChild(cloudIndicator.layer);
   let cloudAlertShown = cloudSaveAlert(cloudView);
-  let cloudBusy = Boolean(cloudView?.state.busy);
-  const stopCloudIndicator = cloudView?.onIndicator((phase) => cloudIndicator.phase(phase));
+  const stopCloudIndicator = cloudView?.onIndicator((event) => {
+    if (event === 'ended') cloudIndicator.cancel();
+    else cloudIndicator.phase(event);
+  });
   const stopCloudState = cloudView?.subscribe(() => {
-    // A result is reported before `busy` ends; an upload cut short reports none.
-    const { busy } = cloudView.state;
-    if (cloudBusy && !busy) cloudIndicator.cancel();
-    cloudBusy = busy;
     const shown = cloudSaveAlert(cloudView);
     if (shown === cloudAlertShown) return;
     cloudAlertShown = shown;
@@ -11025,7 +11056,6 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     managerPortraitMounts = new Map();
     lineObservers.length = 0;
     occupiedRects.length = 0;
-    cloudIndicator?.invalidate();
     for (const view of liveLinePreviews.values()) {
       view.last = view.slot;
       view.slot = undefined;
@@ -11054,7 +11084,6 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       for (const page of entertainmentPages) page.close(true, false);
       sharedHost?.hideCanvas();
     }
-    cloudIndicator?.layer.removeFromParent();
     if (activeHouse) activeHouse.layer.removeFromParent();
     activeEntertainment()?.layer.removeFromParent();
     // A page drawer stays while a page is shown; a dialog stays unless it closes or returns to one under it.
@@ -11209,6 +11238,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           homeBalances(hud, world, left, menu);
         }
         root.addChild(hud);
+        occupiedRects.push({ x: left, y: inset.top, width: w, height: 48 });
         if (!isHome || modal) controls = menu.control ? [menu.control] : [];
       }
     } else {
@@ -11248,12 +11278,6 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       }
       if (estateMap.edit && !modal && !pendingModal && !navigationMenu) drawPlacementPanel(estateMap, left, w);
       else if (roofColorOpen) drawHouseRoofColorPanel(left, w);
-    }
-    // Above the map or scene, below every drawer and dialog, a scene's own dialogs included.
-    if (cloudIndicator) {
-      const scene = activeEntertainment()?.controller;
-      if (hasWorld && scene?.mountBelowOverlay) scene.mountBelowOverlay(cloudIndicator.layer);
-      else root.addChild(cloudIndicator.layer);
     }
     if (hasWorld && !isHome && !activeHouse && !activeEntertainment()) {
       pageDrawer = createDrawer(pageDrawer, current, menu.y);
@@ -12084,7 +12108,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
     if (coast) markDirty();
     updateScrollThumb(now);
-    // Last, so it is placed clear of the controls this frame draws.
+    // Last, so its corner is chosen among the controls this frame draws.
     cloudIndicator?.update(now);
   });
   // The stage renders only on dirty frames (R6): the Application's per-tick render is replaced by this

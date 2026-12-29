@@ -16,7 +16,7 @@
 | `src/platform/cloud-save.ts` | 云存档同步：本机同步记录、上传调度与重试、判定使用哪份存档、落选存档补传。仅 `VITE_CLOUD_SAVE=1` 的构建动态加载 |
 | `src/platform/cloud-transport.ts` | 云存档请求帧、超时、错误码映射、存档压缩与解包校验 |
 | `src/platform/cloud-save-types.ts`、`src/platform/sync-code.ts` | 界面与同步核心共用的类型；同步码的规范化与显示格式 |
-| `src/view/cloud-save-page.ts`、`src/view/cloud-save-indicator.ts` | 存档管理的云存档区块、同步码、历史存档与选择存档；左下角保存提示 |
+| `src/view/cloud-save-page.ts`、`src/view/cloud-save-indicator.ts` | 存档管理的云存档区块、同步码、历史存档与选择存档；角落保存提示 |
 | `functions/` | Cloudflare Pages Functions 云存档接口与 D1 建表语句，部署见[Cloudflare Pages](cloudflare.md) |
 | `src/platform/layout.ts` | 竖屏响应式布局与横屏最大宽度 |
 | `src/platform/farm-audio.ts` | 游戏音乐、操作音效和音量 |

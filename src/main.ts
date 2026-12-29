@@ -218,8 +218,20 @@ if (__CLOUD_SAVE__) {
 }
 // Actions that change no progress: they never make this device's save newer than the cloud's.
 const uncountedActions = new Set(['visitMerchant', 'updateSettings']);
+// Actions the cloud saves within seconds. Task, daily and achievement rewards are recognized in `commit`.
+const soonActions = new Set([
+  // Rewards
+  'claimEstateSurprise', 'claimManagerGift', 'claimAllManagerGifts', 'claimTaskCapsules', 'claimExpedition', 'rushExpedition',
+  'deliverOrder', 'deliverOfferedOrder', 'accelerateOrder', 'completeMahjongMatch', 'drawQuality',
+  // Building and placing
+  'buyFacility', 'buyStation', 'placeBrick', 'placeDecoration', 'removeLineGhost', 'placeHouseFurniture', 'removeHouseFurniture',
+  'applyHouseSurface', 'setHouseRoofColor',
+  // Upgrades
+  'upgradeFacility', 'upgradeStation', 'upgradeProductionBatch', 'upgradeLines', 'upgradeTech', 'upgradeShopStorage',
+  'upgradeShopMarketing',
+]);
 const cloudOperation = (name): CloudOperation | undefined => uncountedActions.has(name) ? undefined
-  : { kind: name === 'sellFarm' ? 'sale' : name === 'drawQuality' ? 'draw' : 'action' };
+  : { kind: name === 'sellFarm' ? 'sale' : 'action', soon: soonActions.has(name) };
 // Runs a save transaction. With cloud saving its sync record is committed in the same transaction.
 const saveWith = (write, operation?: CloudOperation) => cloud ? cloud.commit(write, operation) : write(undefined);
 
@@ -428,7 +440,10 @@ async function commit(draft, anchor, { operation, ...options }: any = {}, initia
   const daily = settleDailyTasks(draft);
   const rewards = settleTaskRewards(draft);
   synchronizeDailyTasks(draft, localCalendarDay(draft.wallAnchorMs));
-  draft.revision = await saveWith((sync) => writeWorldSave(db, draft, { ...options, cloud: sync }), operation);
+  // Rewards also arrive without an action, when production finishes a task.
+  const rewarded = rewards.ids.length > 0 || daily.ids.length > 0 || daily.bonus;
+  draft.revision = await saveWith((sync) => writeWorldSave(db, draft, { ...options, cloud: sync }),
+    rewarded ? { ...operation, soon: true } : operation);
   world = draft;
   if (estateSurpriseDaySeen?.epoch === worldEpoch &&
       estateSurpriseDaySeen.day === draft.estateSurprise?.day) estateSurpriseDaySeen = undefined;
