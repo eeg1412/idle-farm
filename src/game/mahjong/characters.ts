@@ -86,6 +86,14 @@ export const MAHJONG_CHARACTER_PROFILES: Readonly<
     female: profile('commerce', 'female', 'openSpeed', 2),
     male: profile('commerce', 'male', 'scientific', 4),
   }),
+  entertainment: Object.freeze({
+    female: profile('entertainment', 'female', 'riichiAttack', 3),
+    male: profile('entertainment', 'male', 'scientific', 4),
+  }),
+  house: Object.freeze({
+    female: profile('house', 'female', 'openSpeed', 3),
+    male: profile('house', 'male', 'balanced', 3),
+  }),
   robot: Object.freeze({
     female: profile('robot', 'female', 'scientific', 3),
     male: profile('robot', 'male', 'scientific', 4),

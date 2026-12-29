@@ -1008,6 +1008,10 @@ export default {
       settings: 'Đã tải Cài đặt. Chỉnh âm thanh hoặc quản lý bản lưu.',
       // 用途：机器人·商业页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       commerce: 'Đã tải tổng quan thương mại. Dùng 「Nhập nhanh」, hoặc nâng cấp 「Tồn kho」 và 「Tiếp thị」.',
+      // 用途：机器人·娱乐页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      entertainment: 'Đã tải tổng quan giải trí. Xem thu nhập, hoặc bấm 「Vào trong」 đến công trình giải trí.',
+      // 用途：机器人·房屋页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      house: 'Đã tải tổng quan nhà ở. Xem giới hạn viên nang mỗi ngày, hoặc bấm 「Vào trong」 vào phòng.',
     },
     female: {
       // 用途：女管理员·成就页介绍（管理员气泡）｜上限：多行，单段全角 33／半角 60
@@ -1026,6 +1030,10 @@ export default {
       settings: 'Bạn chỉnh âm thanh và quản lý bản lưu ở đây nhé.',
       // 用途：蜜可·商业页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       commerce: 'Bạn bấm 「Nhập nhanh」 là đầy kệ ngay, còn nâng được 「Tồn kho」 và 「Tiếp thị」 nữa!',
+      // 用途：罗莎·娱乐页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      entertainment: 'Mình ghi hết thu nhập các quán giải trí rồi. Bạn bấm 「Vào trong」 chơi với mình nhé.',
+      // 用途：琪珂·房屋页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      house: 'Nhà bạn và giới hạn viên nang mỗi ngày ở cả đây! Bấm 「Vào trong」, mình mở cửa cho.',
     },
     male: {
       // 用途：男管理员·成就页介绍（管理员气泡）｜上限：多行，单段全角 33／半角 60
@@ -1044,6 +1052,10 @@ export default {
       settings: 'Bạn muốn chỉnh âm thanh hay nhập, xuất bản lưu?',
       // 用途：克洛·商业页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       commerce: 'Tôi tính sổ xong rồi. Bạn bấm 「Nhập nhanh」 để bày hàng, hoặc nâng 「Tồn kho」 và 「Tiếp thị」.',
+      // 用途：卢西·娱乐页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      entertainment: 'Mọi khoản thu nhập đều kê rõ ở đây, không thiếu một xu. Muốn chơi ván nào, bấm 「Vào trong」.',
+      // 用途：诺恩·房屋页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      house: 'Nhà và giới hạn viên nang mỗi ngày đều kê ở đây. Muốn xem nội thất, bấm 「Vào trong」.',
     },
   },
   // 用途：页面介绍中额外标红的关键词，须与对应介绍正文中的写法一致（未出现的词不显示）｜上限：每项全角 6／半角 12
@@ -1057,6 +1069,8 @@ export default {
     codex: ['nguyên liệu', 'nguồn', 'công dụng', 'điều kiện nghiên cứu'],
     farmSale: ['điểm NC cao cấp', 'thiết lập vòng mới'],
     commerce: ['Nhập nhanh', 'Tồn kho', 'Tiếp thị'],
+    entertainment: ['thu nhập'],
+    house: ['giới hạn viên nang'],
   },
   // 田地、畜牧、鱼塘、矿洞页存在空位时的页面情境提示，{slot} 为空位，{button} 为排产按钮。
   context: {
@@ -1179,6 +1193,22 @@ export default {
       noShop: 'Không phát hiện cửa hàng đang mở. Bấm 「Đến xây dựng」 để xây trên bản đồ.',
       // 用途：机器人·商业页有空仓商店可补货｜上限：多行，单段建议全角 33 以内（管理员气泡）
       restock: 'Có cửa hàng trống kệ và kho tổng còn hàng. Bấm 「Nhập nhanh mọi tiệm」.',
+    },
+    entertainment: {
+      // 用途：机器人·娱乐页尚无已建娱乐建筑｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      noBuilding: 'Không phát hiện công trình giải trí. Bấm 「Đến xây dựng」, chọn công trình rồi đặt.',
+      // 用途：机器人·娱乐页娱乐建筑营业中｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      running: 'Công trình giải trí đang mở, thu nhập tính mỗi giờ. Bấm 「Vào trong」 để chơi.',
+    },
+    house: {
+      // 用途：机器人·房屋页尚无已摆放房屋｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      noHouse: 'Không phát hiện nhà ở. Bấm 「Đến xây dựng」, chọn nhà rồi đặt.',
+      // 用途：机器人·房屋页有房屋未合格｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      unqualified: 'Phát hiện nhà chưa đủ chuẩn. Bấm 「Vào trong」 để bổ sung điều kiện còn thiếu.',
+      // 用途：机器人·房屋页房屋都已合格，仍有房间没布置好｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      unfurnished: 'Phát hiện phòng chưa bày trí. Đặt 2 nội thất khác nhau mỗi phòng, không tính đèn.',
+      // 用途：机器人·房屋页全部房屋都已布置好｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      ready: 'Tất cả các phòng đã bày trí xong. Hiện không có mục cần xử lý.',
     },
   },
   // 「全部产线」弹窗管理员横幅的情境提示（help）。none：六类合计没有产线；idle：有空闲产线且「智能排产」可用；
@@ -1430,6 +1460,42 @@ export default {
         noShop: 'Khu phố chưa có cửa hàng nào. Bạn bấm 「Đến xây dựng」 mở tiệm đầu tiên để đón khách.',
         // 用途：克洛·有空仓商店可补货｜上限：多行，单段建议全角 33 以内（管理员气泡）
         restock: 'Có cửa hàng đã bán hết hàng. Bạn bấm 「Nhập nhanh mọi tiệm」, đừng lãng phí lượng khách.',
+      },
+    },
+    entertainment: {
+      female: {
+        // 用途：罗莎·尚无已建娱乐建筑｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        noBuilding: 'Chưa có quán giải trí nào cả. Bạn bấm 「Đến xây dựng」 dựng một quán, mình giữ khách giúp bạn.',
+        // 用途：罗莎·娱乐建筑营业中｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        running: 'Khách chơi vui chẳng nỡ về kìa. Bạn cũng bấm 「Vào trong」 chơi với mình một ván nha.',
+      },
+      male: {
+        // 用途：卢西·尚无已建娱乐建筑｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        noBuilding: 'Chưa có quán thì bài tôi biết xáo ở đâu. Bạn bấm 「Đến xây dựng」 mở một chỗ trước nhé.',
+        // 用途：卢西·娱乐建筑营业中｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        running: 'Khách ngồi kín cả rồi. Bạn bấm 「Vào trong」 làm một ván, tôi hứa không nhìn bài bạn.',
+      },
+    },
+    house: {
+      female: {
+        // 用途：琪珂·尚无已摆放房屋｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        noHouse: 'Ủa, bạn chưa có nhà sao? Bấm 「Đến xây dựng」 chọn một căn, mình đưa chìa khóa cho!',
+        // 用途：琪珂·有房屋未合格｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        unqualified: 'Có nhà chưa đủ chuẩn kìa! Bạn bấm 「Vào trong」 bổ sung đồ còn thiếu đi.',
+        // 用途：琪珂·房屋都已合格，仍有房间没布置好｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        unfurnished: 'Vẫn còn phòng trống trơn! Mỗi phòng chọn 2 nội thất khác nhau là đủ, không tính đèn nhé.',
+        // 用途：琪珂·全部房屋都已布置好｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        ready: 'Phòng nào cũng bày trí xong rồi! Hì hì, mình trốn trong tủ áo chờ bạn về nhà.',
+      },
+      male: {
+        // 用途：诺恩·尚无已摆放房屋｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        noHouse: 'Bạn chưa đứng tên căn nhà nào, chìa khóa tôi để không mất. Bấm 「Đến xây dựng」 chọn một căn đi.',
+        // 用途：诺恩·有房屋未合格｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        unqualified: 'Có nhà chưa đủ chuẩn. Bạn bấm 「Vào trong」 bổ sung phần thiếu, tôi đợi ngoài cửa.',
+        // 用途：诺恩·房屋都已合格，仍有房间没布置好｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        unfurnished: 'Có phòng chưa bày trí. Mỗi phòng 2 nội thất khác nhau là đủ, trừ đèn, bạn cứ chọn theo ý thích.',
+        // 用途：诺恩·全部房屋都已布置好｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        ready: 'Phòng nào cũng bày trí xong cả, lạ là tôi chẳng chê được gì. Bạn cứ yên tâm ở.',
       },
     },
   },

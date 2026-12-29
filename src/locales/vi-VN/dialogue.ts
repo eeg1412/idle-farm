@@ -2892,4 +2892,356 @@ export default {
       ],
     },
   },
+  entertainment: {
+    female: {
+      // 用途：罗莎有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
+      returnPrompts: [
+        'Mình chuẩn bị quà đáp lễ rồi, chỉ ghi tên riêng bạn thôi.',
+        'Món quà này mình ôm cả ngày rồi, bạn mau qua nhận nhé.',
+        'Quà đáp lễ ở chỗ mình. Ai hỏi mình cũng chẳng cho xem đâu.',
+        'Lúc chọn quà, đầu mình toàn hình bóng bạn. Mau nhận lấy nha.',
+        'Mình đợi bạn qua lấy quà mãi. Bạn đâu có quên mình chứ?',
+      ],
+      // 用途：罗莎问候气泡，随机抽取，点头像依次轮换｜上限：每行全角 11／半角 21，最多 3 行
+      hello: [
+        'Cuối cùng bạn cũng tới. Mình đếm tiếng bước chân đợi riêng bạn.',
+        'Hôm nay bạn gặp mình đầu tiên nhỉ? Mình ghi vào sổ đây.',
+        'Mình giữ ghế đẹp nhất cho bạn, ai hỏi mình đều bảo có chủ.',
+        'Cuốn sổ sự kiện này, trang nào cũng xếp tên bạn hết đấy.',
+        'Chơi thêm ván nữa với mình đi. Một ván cuối thôi, thật đó.',
+        'Khách cứ bảo chẳng nỡ về. Mình vui lắm, bạn cũng đừng về nha.',
+        'Nãy bạn vừa đi đâu à? Không sao, bạn quay về là được rồi.',
+        'Mình nhớ bạn thích ghế nào, nhớ cả hôm qua bạn cười mấy lần.',
+        'Đèn đã thắp sáng, trà cũng ấm rồi, chỉ chờ mỗi bạn ngồi xuống.',
+        'Bên ngoài có gì vui chứ? Chỗ mình có đủ hết, bạn ở lại nhé.',
+      ],
+      // 用途：罗莎收到普通礼物后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      thanks: [
+        'Bạn tặng mình sao? Mình sẽ cất vào ngăn kéo chỉ mình biết.',
+        'Cảm ơn bạn. Lúc chọn món này, bạn có nghĩ tới mình không?',
+        'Mình thích quá. Tối nay mình sẽ ngắm nó mà khen bạn trăm lần.',
+        'Đồ bạn tặng, mình chưa từng để ai chạm vào dù chỉ một món.',
+        'Mình khoanh tròn hôm nay trong sổ, vẽ thêm ngôi sao to nhất.',
+        'Bạn tốt với mình thế này, mình càng chẳng nỡ để bạn đi đâu.',
+        'Cảm ơn bạn. Giấy gói mình cũng giữ lại, có nút thắt tay bạn.',
+        'Cứ nhận quà bạn là mặt mình nóng bừng lên. Đừng cười mình mà.',
+        'Mình xin nhận. Từ giờ có quà gì, nhớ đưa mình xem trước nhé?',
+        'Bạn lại nhớ đến mình rồi, vui quá. Mình sẽ ôm mãi tấm lòng này.',
+      ],
+      // 用途：罗莎收到今日心愿物品后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      wantedThanks: [
+        'Sao bạn biết mình muốn nó? Quả nhiên bạn luôn dõi theo mình.',
+        'Lúc ước mình thầm gọi tên bạn đó. Linh nghiệm thật rồi!',
+        'Mình chỉ lén nghĩ thôi mà bạn mang tới ngay. Ta thật hiểu nhau.',
+        'Mình vui quá đi... Cho mình ôm nó xoay hai vòng được không?',
+        'Món này mình ngóng cả ngày, lại do chính tay bạn mang tới.',
+        'Cả trang trại chỉ bạn hiểu mình. Ai đoán mình cũng chẳng nói.',
+        'Mình sẽ bày nó trên quầy, ngày nào ngắm cũng nhớ tới bạn.',
+        'Bạn để tâm điều ước của mình à? Vậy mình dọn vào tim bạn nhé.',
+        'Cảm ơn bạn! Sự kiện hôm nay đổi hết thành tiệc mừng bạn tới.',
+        'Tim mình đập nhanh quá. Ở lại thêm chút, ngắm nó cùng mình nha.',
+      ],
+      // 用途：罗莎回礼备好时的台词（保留词条）｜上限：每行全角 11／半角 21，最多 3 行
+      return: 'Mình thắt ruy băng quà đáp lễ rồi, bạn tự qua lấy được không?',
+      // 用途：罗莎资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
+      received: 'Bạn nhận rồi! Từ giờ cứ nhìn thấy nó là phải nhớ tới mình nhé.',
+      // 用途：大地图点击罗莎时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Mình ra ngoài hóng gió, tiện xem hôm nay bạn đã ghé những đâu.',
+        'Mấy vị khách kia chơi quên cả ăn. Mình châm thêm trà, họ càng chẳng muốn về.',
+        'Kìa, du khách đang đi về phía quán giải trí của mình. Vào rồi là khó ra lắm.',
+        'Mình xếp lịch sự kiện tới tận tháng sau rồi, ngày nào cũng chừa chỗ cho bạn.',
+        'Gió thổi dải ruy băng của mình bay về phía bạn kìa. Đến nó cũng muốn theo bạn.',
+        'Nãy có khách bảo mai về nhà, mình tặng ngay tấm thiệp mời quay lại lần sau.',
+        'Mình đứng ven đường đợi lâu lắm rồi, chỉ để giả vờ tình cờ gặp bạn thôi.',
+        'Bạn đi chậm lại chút đi, mình muốn sóng bước cùng bạn thêm vài nhịp.',
+        'Mình vừa học được kiểu xáo bài mới, muốn biểu diễn cho bạn xem đầu tiên.',
+        'Trong sổ còn trống đúng một ô. Tối nay bạn sang chơi với mình để điền kín nhé.',
+      ],
+      // 用途：大地图点击罗莎时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Trời mưa thích thật, khách ở hết trong nhà chơi với mình, chẳng ai vội về.',
+        'Bạn quên mang ô à? Xích lại gần đây chút, mình che chung nửa áo mưa cho.',
+        'Mình bọc sổ tới ba lớp vải dầu rồi, có tên bạn trong đó nên không được lem.',
+        'Mưa to thế này, vào quán mình ngồi chơi nhé, tạnh rồi vẫn ở lại được mà.',
+        'Mình vừa vẽ ngôi sao trên lớp sương cửa kính, ngay bên cạnh là vẽ bạn đấy.',
+        'Giày bạn ướt rồi à? Chỗ mình có khăn khô, mình chuẩn bị sẵn cho bạn từ lâu.',
+        'Mình thích nghe tiếng mưa rơi. Nếu có bạn ngồi nghe cùng thì còn thích hơn.',
+        'Nãy mình đội mưa đón ba vị khách vào quán, họ bảo sẽ chơi tới tối mịt mới về.',
+        'Đường trơn lắm, bạn nắm tay áo mình đi nhé. Mình sẽ không buông tay đâu.',
+        'Trước khi tạnh mưa mình cứ ở bên bạn. Nghĩ vậy thì mưa lâu thêm chút cũng hay.',
+      ],
+      // 用途：大地图点按有心愿的罗莎时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Mình thích có {item} lắm. Nếu chính tay bạn tặng thì tuyệt nhất.',
+        'Bạn tặng mình {item} được không? Mình chỉ muốn nhận từ bạn thôi.',
+        'Mình viết kín cả một trang sổ chữ {item}, bạn có thấy không?',
+        'Nếu bạn mang {item} tới, chỗ ngồi kế bên mình chỉ dành cho bạn.',
+        'Nhắm mắt lại, trong đầu mình toàn là {item}, và cả bạn nữa.',
+      ],
+    },
+    male: {
+      // 用途：卢西有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
+      returnPrompts: [
+        'Quà đáp lễ tôi đã gói xong. Còn bên trong là gì, mời bạn đoán.',
+        'Tôi để riêng cho bạn một phần quà đáp lễ, tiện thì ghé lấy nhé.',
+        'Quà ở chỗ tôi. Bạn chưa qua lấy là tôi tính phí giữ hộ đấy.',
+        'Tôi đoán trúng bạn sẽ qua lúc này. Mời nhận quà đáp lễ nhé.',
+        'Quà tôi chuẩn bị xong từ lâu, chỉ chờ bạn chìa tay nhận. Mời.',
+      ],
+      // 用途：卢西问候气泡，随机抽取，点头像依次轮换｜上限：每行全角 11／半角 21，最多 3 行
+      hello: [
+        'Chào mừng. Hôm nay bạn đi lối bên trái, tôi đoán đúng chứ?',
+        'Mời ngồi. Trà vừa đúng độ ấm bạn thích, đừng hỏi sao tôi biết.',
+        'Tôi không gian lận. Chỉ nhớ thói quen bốc bài của từng người.',
+        'Vị khách kia bảo chơi thêm một ván. Anh ta nói bảy lần rồi.',
+        'Mỗi lúc bạn nhíu mày, tay hay cầm bài đẹp. Tôi nhắc trước đấy.',
+        'Tôi thật thà nhất rồi. Bạn xem, trong tay áo làm gì có thứ gì.',
+        'Có người bảo tôi cười gian. Oan thật, tôi vốn cười thế mà.',
+        'Bộ bài này tôi xáo ba lần rồi, rất công bằng. Bạn muốn xáo lại?',
+        'Chơi cờ với khách, thắng thua chia đôi. Tôi giữ chừng mực lắm.',
+        'Găng tay tôi màu trắng, còn lòng dạ... bạn đoán xem màu gì?',
+      ],
+      // 用途：卢西收到普通礼物后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      thanks: [
+        'Đa tạ. Tôi soạn sẵn ba câu xã giao, giờ lại chẳng dùng tới.',
+        'Bạn tặng quà thế, không sợ bị coi là hối lộ? Tôi rất sẵn lòng.',
+        'Cảm ơn bạn. Món nợ ân tình này tôi ghi nhớ, lãi cứ để tôi trả.',
+        'Nước này tôi không tính ra. Bạn thắng rồi, tôi xin nhận quà.',
+        'Cảm ơn tấm lòng bạn. Tôi sẽ tháo găng tay mới mở, kẻo thất lễ.',
+        'Tôi rất thích. Đừng kể với khách, kẻo họ bắt chước mua chuộc.',
+        'Cảm ơn. Hiếm khi tôi nói thẳng một câu: hôm nay tôi rất vui.',
+        'Mắt nhìn bạn rất chuẩn, chọn quà giỏi mà chọn quản lý cũng tài.',
+        'Tôi nhận nhé. Ván sau tôi nhường bạn một nước, đúng một thôi.',
+        'Món quà rất hợp ý tôi. Bình thường bạn cũng hay để ý tôi nhỉ.',
+      ],
+      // 用途：卢西收到今日心愿物品后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      wantedThanks: [
+        'Tôi giấu kỹ thế mà vẫn bị bạn nhìn thấu. Cảm ơn bạn nhiều.',
+        'Chính nó rồi. Xem ra ván này bạn đã nhìn trước bài tẩy của tôi.',
+        'Hôm qua tôi mới liếc thêm một cái mà bạn đã nhớ? Thật bái phục.',
+        'Cảm ơn bạn. Nụ cười lúc này là thật đấy, bạn cứ nhìn kỹ đi.',
+        'Tôi định bày kế để kiếm nó, bạn giúp tôi đỡ mất ba bước rồi.',
+        'Món này tôi phải đáp lễ tử tế. Đừng lo, là thật lòng đáp lễ.',
+        'Tôi đâu bao giờ lộ điều muốn trên mặt. Sao bạn đoán ra được?',
+        'Bạn lật lá bài này thì tôi đành chịu thua. Thua rất vui vẻ.',
+        'Tôi mong nó lâu lắm rồi. Tối nay chơi bài chắc dễ lơ đãng.',
+        'Cảm ơn. Người làm tôi cứng họng không đùa nổi, bạn là đầu tiên.',
+      ],
+      // 用途：卢西回礼备好时的台词（保留词条）｜上限：每行全角 11／半角 21，最多 3 行
+      return: 'Quà đáp lễ của bạn đã sẵn sàng, mời bạn tự tay lật bài tẩy.',
+      // 用途：卢西资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
+      received: 'Quà thuộc về bạn rồi. Tôi rất mong biểu cảm của bạn lúc mở ra.',
+      // 用途：大地图点击卢西时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Tôi đi dạo một vòng, tiện xem hôm nay vị khách nào lại đòi chơi ván cuối.',
+        'Hai vị kia đang tranh xem ai đi trước. Lát nữa họ sẽ cùng tới hỏi ý tôi thôi.',
+        'Tôi mới trò chuyện ba câu thời tiết với du khách kia, thế là họ ghé quán luôn.',
+        'Càng nhiều bãi đỗ xe khách càng đông. Công ai vậy nhỉ? Tôi đang khen bạn đấy.',
+        'Đây là lần thứ ba bạn đi lối này tìm tôi rồi. Tôi không đếm, chỉ là nhớ dai.',
+        'Nãy có khách khen tôi nhường cờ tự nhiên lắm. Chà, bị họ nhìn ra mất rồi.',
+        'Trong túi tôi có một đồng xu. Bạn đoán sấp ngửa, trúng thì tôi mời trà.',
+        'Gió hôm nay rất hợp thả diều, cũng rất hợp mời khách vào trong quán.',
+        'Có người muốn học cách đọc bài của tôi. Tôi chỉ dạy một nửa, giữ lại một nửa.',
+        'Ai trong trang trại cũng có sơ hở nhỏ. Còn sơ hở của bạn, tôi giữ bí mật giúp.',
+      ],
+      // 用途：大地图点击卢西时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Ngày mưa khách chẳng tìm được cớ ra về. Tôi chỉ việc rót thêm trà nóng thôi.',
+        'Bạn bị ướt rồi. Lau khô trước đã, lát nữa tôi mới thắng bạn.',
+        'Trận mưa này tôi đoán trước rồi. Xem kìa, tôi còn mang sẵn một áo mưa dự phòng.',
+        'Tôi cất găng tay vào túi áo trong rồi. Lỡ dính bùn thì ai tin tôi trong sạch?',
+        'Tiếng mưa che được tiếng thở dài. Mấy vị khách thua bài đều cảm ơn cơn mưa này.',
+        'Đường đọng nước rồi, mời bạn đi bên trái tôi. Phiến đá bên phải hơi lỏng đấy.',
+        'Có người cá mưa sắp tạnh, tôi cá còn mưa dài. Xem ra lần này tôi lại thắng.',
+        'Ngày mưa tôi nhường cờ rộng tay hơn chút, giữ chân khách ở lại mới là chính.',
+        'Áo mưa che mất vạt áo đuôi én, hôm nay trông tôi chắc thật thà hơn hẳn.',
+        'Đợi tạnh mưa rồi, khách vẫn sẽ bảo ngồi thêm lát nữa. Bạn có tin không?',
+      ],
+      // 用途：大地图点按有心愿的卢西时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Thật ngại quá, thứ hôm nay tôi muốn có là {item}.',
+        'Nếu bạn mang tới {item}, tôi sẽ bật mí một mẹo thắng bài.',
+        'Tôi ít khi nói ra điều ước. Nhưng lần này là {item}.',
+        'Ta cá cược đi, tôi cá bạn sẽ tặng tôi {item}.',
+        'Bài tẩy hôm nay của tôi là {item}, chỉ lật riêng cho bạn xem.',
+      ],
+    },
+  },
+  house: {
+    female: {
+      // 用途：琪珂有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
+      returnPrompts: [
+        'Hì hì, quà của bạn bị mình giấu rồi! Qua đây mình chỉ chỗ cho.',
+        'Quà đáp lễ ở chỗ mình! Bạn chọn tay trái hay tay phải nào?',
+        'Hộp quà khóa rồi, còn chìa khóa... gọi mình một tiếng là đưa!',
+        'Mình đâu có mở trộm quà của bạn! Thật mà, chỉ lắc thử thôi.',
+        'Bạn không mau qua lấy quà, mình nhét ếch giấy vào hộp bây giờ!',
+      ],
+      // 用途：琪珂问候气泡，随机抽取，点头像依次轮换｜上限：每行全角 11／半角 21，最多 3 行
+      hello: [
+        'Bạn tới rồi! Chùm chìa khóa này có một cái giả, đoán xem nào?',
+        'Hì hì, nãy mình nấp ngay sau cửa mà bạn không phát hiện ra!',
+        'Xem nhà trước tiên coi ánh sáng, sau coi gió. Câu này miễn phí!',
+        'Chìa khóa bạn mất à? Mình đâu lấy. Thử lục túi bên trái xem.',
+        'Nhà mình chọn chưa từng sai! Còn trò đùa thì thỉnh thoảng thôi.',
+        'Gõ tường xem. Tiếng đục mới chắc chắn, chiêu này không đùa đâu.',
+        'Răng khểnh mình xinh chứ? Cười càng ngọt bạn càng coi chừng!',
+        'Bạn muốn ở nhà kiểu gì? Cứ nói, mình hứa chỉ phá nhẹ chút xíu.',
+        'Tiếng mèo kêu nãy là mình giả đấy! Bạn còn ngồi xổm tìm thật!',
+        'Chìa nào mình cũng đặt tên, chiếc này tên là Nhóc Khó Chiều.',
+      ],
+      // 用途：琪珂收到普通礼物后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      thanks: [
+        'Tặng mình à? Bên trong không giấu búp bê lò xo đấy chứ?',
+        'Oa, quà thật kìa! Mình còn chờ bị bạn làm hết hồn cơ.',
+        'Cảm ơn bạn! Để đáp lại, hôm nay mình chỉ chọc bạn một lần thôi.',
+        'Mình thích lắm! Này, đừng nhìn chằm chằm, mình đâu có đỏ mặt.',
+        'Bạn tốt với mình thế này, mình hết nỡ giấu giày của bạn luôn.',
+        'Hì hì, mình sẽ khóa nó vào tủ, chìa khóa đeo ngay trên cổ!',
+        'Cảm ơn! Mình nợ bạn một lần, cứ sai mình thoải mái... một lát.',
+        'Quà bạn tặng, mình chưa từng lấy món nào làm bẫy đồ chơi đâu.',
+        'Mình nhận nhé! Nãy nhìn mặt bạn nghiêm túc trông đáng yêu ghê.',
+        'Hừ hừ, bạn cũng học trò đánh úp rồi à? Chiêu này mình thích!',
+      ],
+      // 用途：琪珂收到今日心愿物品后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      wantedThanks: [
+        'Ủa, sao bạn biết hay vậy? Bạn đọc trộm sổ tay của mình chứ gì!',
+        'Chính nó! Mình mê lâu lắm rồi, hôm nay miễn chọc phá cho bạn!',
+        'Ui cha, lần này tới lượt mình hết hồn. Kiểu hết hồn vui sướng!',
+        'Định đùa bạn sao cũng được. Thật ra mình mê nhất món này đó.',
+        'Đoán trúng thật à! Nào, cho mượn chìa khóa may mắn một ngày.',
+        'Cảm ơn bạn! Mình nói thật lòng đấy, câu này không có bẫy đâu.',
+        'Mình sẽ ôm nó đi ngủ! Tối nay ai gõ cửa mình cũng không mở.',
+        'Bạn thắng rồi, tiểu ác ma chịu thua hôm nay! Đúng hôm nay thôi.',
+        'Giá mà mình có đuôi, lúc này chắc vẫy tít mù lên rồi ấy!',
+        'Tuyệt quá! Mình trả hết mấy món giấu của bạn ngay bây giờ đây.',
+      ],
+      // 用途：琪珂回礼备好时的台词（保留词条）｜上限：每行全角 11／半角 21，最多 3 行
+      return: 'Mình chuẩn bị quà đáp lễ rồi. Yên tâm, hộp không có bẫy đâu!',
+      // 用途：琪珂资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
+      received: 'Quà về tay bạn rồi! Cứ từ từ mở, mình đứng xa một chút ngắm.',
+      // 用途：大地图点击琪珂时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Mình đang tìm mảnh đất đẹp tiếp theo. Giẫm thử xem, đất bằng chắc lại đón nắng.',
+        'Suỵt, mình giấu viên kẹo sau cây cột kia rồi, xem ai tìm ra trước nhé.',
+        'Nhìn ô cửa sổ kia đi, nắng chiều rọi đúng chiếc ghế. Căn đó mình chọn đấy.',
+        'Mình vừa gõ cửa nhà người ta rồi bỏ chạy... đùa thôi, chỉ nghĩ trong đầu.',
+        'Đứng ngoài cửa một lát là biết ngay. Nhà khiến bạn chẳng muốn đi là nhà tốt.',
+        'Bạn bước không tiếng động, định hù mình à? Đó là chiêu tủ của mình mà!',
+        'Mình chỉ cần nghe tiếng lách cách là nhận ra từng chìa khóa. Thử đố xem?',
+        'Trên đầu bạn có chiếc lá kìa. ...Bạn sờ thật luôn sao? Hì hì.',
+        'Mái hiên bên kia vươn ra vừa khéo, trời mưa cũng không tạt ướt hoa trước cửa.',
+        'Mình đi theo một chú mèo nửa con phố, chỗ nó chọn ngủ còn kỹ tính hơn ai hết.',
+      ],
+      // 用途：大地图点击琪珂时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Trời mưa là lúc xem nhà chuẩn nhất! Chỗ nào dột mình liếc cái biết ngay.',
+        'Đừng giẫm vào vũng nước kia! ...À mà thật ra nó nông choèn à.',
+        'Trong túi áo mưa mình có một chú ếch. Đùa thôi, chìa khóa đấy!',
+        'Nghe tiếng tí tách không? Mái hiên thoát nước êm lắm, căn này mình ưng.',
+        'Mình vừa vẽ mặt quỷ lên cửa sổ nhà bạn, mưa trôi mất tiêu rồi, tiếc ghê.',
+        'Mau vào dưới mái hiên trú đi! Mình hứa không vẩy nước vào người bạn đâu.',
+        'Chìa khóa dính mưa sẽ gỉ mất, mình nhét hết vào trong áo rồi nè.',
+        'Ngày mưa bật ngọn đèn ánh ấm là phòng dễ chịu hẳn. Về nhà bạn thử xem.',
+        'Mình thấy hai dấu chân của bạn bị trượt lệch đấy. Đường trơn, đi chậm thôi.',
+        'Đợi tạnh mưa, ta đi xem trước cửa nhà ai soi được cầu vồng nhé!',
+      ],
+      // 用途：大地图点按有心愿的琪珂时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Mình muốn {item}! Bạn không cho là mình bám theo bạn cả ngày.',
+        'Đoán xem mình thích gì nào? Thôi khỏi, là {item} đấy!',
+        'Bạn có {item} không? Mình đổi một bí mật nhỏ lấy nó nhé!',
+        'Hôm nay ai tặng mình {item}, mình sẽ tha không chọc người đó!',
+        'Lần này không đùa đâu, mình thật sự muốn có {item}.',
+      ],
+    },
+    male: {
+      // 用途：诺恩有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
+      returnPrompts: [
+        'Quà đáp lễ xong rồi. Yên tâm, tôi không để ai gói lung tung.',
+        'Quà ở chỗ tôi, khỏi cần ghi sổ ký nhận, bạn cứ qua lấy.',
+        'Quà của bạn để hơi lâu rồi đấy. Chưa lấy là đóng bụi mất.',
+        'Quà tôi chọn rất bình thường. Ở trang trại này, thế là hiếm.',
+        'Rảnh thì ghé lấy quà đáp lễ nhé. Tôi đặt trên bàn, dễ thấy lắm.',
+      ],
+      // 用途：诺恩问候气泡，随机抽取，点头像依次轮换｜上限：每行全角 11／半角 21，最多 3 行
+      hello: [
+        'Bạn tới rồi. Nói trước, đừng hỏi đặt bồn tắm ở phòng khách.',
+        'Ai đó kê giường đối cửa chính. Tôi nhìn ba giây rồi uống nước.',
+        'Chìa khóa đủ cả, tôi xếp theo số nhà rồi. Ít ra chỗ này ổn.',
+        'Một phòng đặt sáu chiếc đèn cây, định trồng rau trong nhà à?',
+        'Cà vạt lệch à? Nãy xem bộ nội thất kia làm tôi phải vịn tường.',
+        'Bạn muốn xem căn nhà nào, tôi dẫn thẳng tới, không đi vòng.',
+        'Có người quay ghế úp tường cho yên tĩnh. Thôi, họ vui là được.',
+        'Chuyện nhà cửa cứ hỏi tôi. Chuyện kỳ quặc cũng được, tôi quen.',
+        'Tôi đâu mê châm chọc, chỉ hay gặp chuyện buộc phải lên tiếng.',
+        'Vừa giao một chìa khóa. Hiếm có khách không hỏi nuôi cừu.',
+      ],
+      // 用途：诺恩收到普通礼物后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      thanks: [
+        'Cho tôi à? Lại chẳng thắt nơ bướm... ý tôi là, cảm ơn nhé.',
+        'Cảm ơn bạn. Món này rất thực dụng, không chê đâu được.',
+        'Tôi xin nhận. Hôm nay cuối cùng cũng có chuyện hợp tình hợp lý.',
+        'Bạn chọn món này kỹ lắm nhỉ, tôi nhận ra ngay. Đa tạ nhé.',
+        'Cảm ơn. Tôi sẽ đặt chỗ dễ thấy, lúc bực mình liếc qua cho dịu.',
+        'Bạn không cần khách sáo vậy đâu. ...Nhưng tôi thật sự thích.',
+        'Tôi nhận rồi. Tôi không khéo nói lời hay, nhưng sẽ dùng kỹ.',
+        'Cứ tưởng bạn lại mang bản vẽ nội thất ra thử thách tôi. Cảm ơn.',
+        'Cảm ơn. Mắt thẩm mỹ bạn rất ổn định, tôi bớt lo hẳn một phần.',
+        'Món quà này tôi ghi nhớ. Sau có việc rắc rối cứ gọi thẳng tôi.',
+      ],
+      // 用途：诺恩收到今日心愿物品后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      wantedThanks: [
+        'Chính nó. ...Khoan đã, trên mặt tôi có viết chữ gì không?',
+        'Bạn nhớ thật à. Công nhận lần này tôi chẳng có gì để chê.',
+        'Cảm ơn, tôi tìm nó lâu rồi. Hôm nay tôi ngừng phàn nàn nhé.',
+        'Tôi buột miệng nhắc thôi mà bạn để tâm thật? ...Bạn đúng là.',
+        'Đúng thứ tôi đang muốn. Suôn sẻ quá làm tôi hơi không quen.',
+        'Đa tạ. Hôm nay ai bê bồn tắm ra phòng khách tôi cũng nhịn nổi.',
+        'Tôi rất vui. Mặt tôi vốn biểu cảm thế này, bạn cứ tin tôi.',
+        'Món này tôi muốn lâu lắm rồi. Cảm ơn bạn, tôi nói thật lòng.',
+        'Bạn đáng tin hơn mấy chủ nhà kia nhiều. Quà này tôi thích lắm.',
+        'Tôi định tự mua. Bạn giúp tôi đỡ một chuyến, lại vui cả ngày.',
+      ],
+      // 用途：诺恩回礼备好时的台词（保留词条）｜上限：每行全角 11／半角 21，最多 3 行
+      return: 'Quà đáp lễ của bạn xong rồi. Qua lấy đi, tôi đợi ở đây.',
+      // 用途：诺恩资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
+      received: 'Quà giao bạn rồi đấy. Dùng không thuận tay thì cứ quay lại báo.',
+      // 用途：大地图点击诺恩时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Tôi đang rà lại biển số nhà. Có hộ treo ngược biển rồi bảo đó là nghệ thuật.',
+        'Nhà kia xếp chậu hoa thành một hàng chắn luôn cửa chính. Tôi có nên nhắc không?',
+        'Thiếu một chìa khóa là tôi mất ngủ. May quá, hôm nay vẫn đủ cả.',
+        'Nhìn căn nhà kia xem, hướng đẹp, lối đi thoáng. Hiếm khi tôi chẳng chê câu nào.',
+        'Nãy có du khách hỏi tôi có bán mái nhà không. Tôi mời họ sang xem lều rồi.',
+        'Tôi ra ngoài đi dạo. Nhìn thêm giấy dán tường hoa hòe kia chắc tôi đeo kính râm.',
+        'Chú mèo kia ngồi bên chân tôi mười phút rồi, yên tĩnh hơn đa số khách nhiều.',
+        'Nhà ở thoải mái là đủ, cần gì giống cung điện. Nếu bạn có cung điện thì khác.',
+        'Có người hỏi tôi đút tay vào túi cho ngầu à. Không, trong túi ấm thôi.',
+        'Bạn định đi xem căn nào? Tiện đường thì để tôi mở cửa giúp cho.',
+      ],
+      // 用途：大地图点击诺恩时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Trời mưa rồi. Có người trải thảm ngoài sân, giờ tôi hơi ngại sang nhìn.',
+        'Tôi vừa kiểm tra mái hiên xong, thoát nước tốt. Cuối cùng hôm nay có tin vui.',
+        'Cửa sổ nhà bạn đóng chưa? Chưa thì tôi cầm chìa đây, chạy qua giúp một chuyến.',
+        'Chiếc áo mưa này không phải tôi chọn, xin miễn bình luận kiểu dáng của nó.',
+        'Đường trơn, bạn đi cẩn thận. Tôi không muốn ghi vào sổ là bạn bị trượt ngã.',
+        'Có nhà nhân trời mưa bê ghế sofa ra sân giặt. Tôi đã khuyên rồi, thật đấy.',
+        'Cà vạt dính mưa sẽ nhăn, tôi nhét vào túi rồi. Coi như bạn không thấy nhé.',
+        'Trời mưa hợp ở trong nhà. Lạ ở chỗ, cả bạn lẫn tôi đều đang đứng ngoài này.',
+        'Ổ khóa nào tôi cũng tra dầu hết rồi, trời mưa không kẹt đâu, bạn yên tâm.',
+        'Đợi tạnh mưa, tôi lại sang khuyên gia đình kia cất tấm thảm vào nhà.',
+      ],
+      // 用途：大地图点按有心愿的诺恩时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Hôm nay tôi muốn có {item}. Điều ước rất bình thường, đúng không?',
+        'Nếu bạn còn dư {item}, tôi sẵn lòng nhận lấy.',
+        'Nói vào việc chính, hôm nay tôi đang thiếu một phần {item}.',
+        'Đừng tặng tôi đồ bày kỳ quặc nhé, cứ {item} là ổn rồi.',
+        'Tôi nghĩ tới nghĩ lui một vòng, vẫn là muốn có {item}.',
+      ],
+    },
+  },
 };

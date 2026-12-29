@@ -86,6 +86,8 @@
 | 茜梨、奥林 | Quili, Olin | 人名 | 自拟 |
 | 妮娅、赫曼 | Nia, Hermann | 人名 | 自拟 |
 | 赛琳、洛缇 | Celin, Loti | 人名 | 自拟 |
+| 罗莎、卢西 | Rosa, Lucio | 人名 | 自拟 |
+| 琪珂、诺恩 | Kika, Noen | 人名 | 自拟 |
 | 晨星 | Lucero | 妮娅给礼物起的名字 | 自拟 |
 | 老黄 | Viejo Rubio | 动物名 | 自拟 |
 | 老大 | Jefazo | 动物名 | 自拟 |

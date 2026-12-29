@@ -808,6 +808,196 @@ function hairF10RosewoodBuns(head: Kit, underClosedHat: boolean) {
   }
 }
 
+// 16. Rabbit creamy pastel-pink low floppy twin ponytails with pink ribbons
+function hairA1RabbitTwintails(head: Kit, underClosedHat: boolean) {
+  const main = 0xf4c4c8
+  const light = 0xffdfe2
+  const shade = 0xd6969d
+  const ribbon = 0xe87b92
+  const ribbonDark = 0xc95a73
+
+  crownBase(head, main, shade, underClosedHat)
+
+  if (!underClosedHat) {
+    partedCrownArches(head, main, light, shade, -0.02, false, 0.66)
+    roundedBackLocks(head, main, light, shade, true)
+  }
+
+  // Soft airy parted bangs
+  if (underClosedHat) {
+    head.box(-0.16, 2.53, 0.502, 0.30, 0.21, 0.145, light, -0.44, 0, -0.22)
+    head.box(0.18, 2.54, 0.488, 0.26, 0.20, 0.140, main, 0.40, 0, 0.22)
+    head.box(0.01, 2.50, 0.534, 0.14, 0.19, 0.118, shade, -0.18)
+  } else {
+    head.box(-0.18, 2.59, 0.476, 0.34, 0.37, 0.175, light, -0.40, -0.24, -0.24)
+    head.box(0.20, 2.60, 0.466, 0.31, 0.36, 0.170, main, 0.36, -0.24, 0.26)
+    head.box(0.01, 2.56, 0.514, 0.18, 0.35, 0.150, shade, -0.16, -0.22)
+  }
+
+  for (const s of sides) {
+    // Cheek-framing front strands
+    head.box(s * 0.44, 2.42, 0.35, 0.18, 0.36, 0.18, light, s * 0.32, 0, s * 0.48)
+    head.box(s * 0.48, 2.16, 0.24, 0.14, 0.34, 0.16, main, s * 0.14)
+    head.cyl(s * 0.46, 1.94, 0.26, 0.030, 0.18, shade, 0.068, -s * 0.22)
+
+    // Low ribbon ties below ears (y = 2.02 << hat rim 2.62) + floppy bunny-ear low long ponytails behind shoulders
+    head.box(s * 0.49, 2.12, -0.16, 0.21, 0.44, 0.34, main, s * 0.12, 0, -s * 0.24)
+    head.box(s * 0.56, 2.00, -0.26, 0.14, 0.10, 0.12, ribbonDark)
+    head.box(s * 0.62, 2.04, -0.22, 0.16, 0.12, 0.08, ribbon, s * 0.32, 0, s * 0.24)
+    head.box(s * 0.58, 1.92, -0.24, 0.08, 0.18, 0.06, ribbon, s * 0.26)
+
+    // Long softly waving low twintails draping behind shoulders (strictly z <= -0.40)
+    head.box(s * 0.52, 1.72, -0.48, 0.24, 0.52, 0.22, main, -s * 0.18, 0.14)
+    head.box(s * 0.58, 1.38, -0.52, 0.26, 0.44, 0.20, light, s * 0.24, 0.12)
+    head.box(s * 0.54, 1.08, -0.55, 0.22, 0.34, 0.18, main, -s * 0.28, 0.10)
+    head.cyl(s * 0.50, 0.88, -0.57, 0.045, 0.24, shade, 0.105, s * 0.30)
+  }
+}
+
+// 17. Sheep fluffy cream lamb-wool short-medium curls below ears
+function hairA2SheepCurls(head: Kit, underClosedHat: boolean) {
+  const main = 0xf5ebd2
+  const light = 0xfff8e8
+  const shade = 0xd8c6a1
+
+  crownBase(head, main, shade, underClosedHat)
+
+  if (!underClosedHat) {
+    partedCrownArches(head, main, light, shade, 0.02, true, 0.68)
+    for (const s of sides) {
+      head.box(s * 0.24, 3.04, 0.01, 0.26, 0.14, 0.54, s > 0 ? light : main, -s * 0.32, 0.04, -s * 0.08)
+    }
+    roundedBackLocks(head, main, light, shade, true)
+  }
+
+  // Fluffy soft curly bangs
+  if (underClosedHat) {
+    head.box(-0.15, 2.52, 0.502, 0.29, 0.21, 0.145, light, -0.42, 0, -0.22)
+    head.box(0.17, 2.53, 0.488, 0.27, 0.20, 0.140, main, 0.42, 0, 0.24)
+    head.box(0.0, 2.49, 0.532, 0.16, 0.18, 0.118, shade, 0.16)
+  } else {
+    head.box(-0.18, 2.58, 0.476, 0.34, 0.36, 0.178, light, -0.38, -0.22, -0.24)
+    head.box(0.20, 2.59, 0.466, 0.32, 0.35, 0.172, main, 0.38, -0.22, 0.26)
+    head.box(0.0, 2.54, 0.514, 0.19, 0.33, 0.152, shade, 0.14, -0.20)
+  }
+
+  for (const s of sides) {
+    // Fluffy rounded sheep-wool curl clusters around and below the ears (y = 1.98..2.44)
+    head.box(s * 0.46, 2.40, 0.32, 0.20, 0.30, 0.22, light, s * 0.34, 0, s * 0.42)
+    head.box(s * 0.54, 2.18, 0.16, 0.22, 0.28, 0.24, main, -s * 0.28, 0.12, s * 0.22)
+    head.box(s * 0.52, 2.02, 0.02, 0.24, 0.24, 0.26, light, s * 0.38, -0.14, -s * 0.18)
+    head.box(s * 0.44, 1.98, -0.24, 0.24, 0.26, 0.28, shade, -s * 0.32, 0.16, -s * 0.32)
+    head.box(s * 0.56, 2.26, -0.16, 0.20, 0.26, 0.24, light, s * 0.24, -0.10, -s * 0.26)
+  }
+  // Fluffy back-nape lamb curls
+  head.box(0, 2.02, -0.46, 0.56, 0.28, 0.22, main)
+  head.box(0, 1.96, -0.49, 0.44, 0.20, 0.18, shade)
+}
+
+// 18. Cat milk-tea brown bob with playful outward-flicked cat-tail tips
+function hairA3CatFlick(head: Kit, underClosedHat: boolean) {
+  const main = 0xc99c74
+  const light = 0xe5be98
+  const shade = 0x9e714c
+
+  crownBase(head, main, shade, underClosedHat)
+
+  if (!underClosedHat) {
+    partedCrownArches(head, main, light, shade, -0.05, false, 0.66)
+    roundedBackLocks(head, main, light, shade, true)
+  }
+
+  // Light wispy bangs
+  if (underClosedHat) {
+    head.box(-0.15, 2.53, 0.502, 0.30, 0.21, 0.145, light, -0.44, 0, -0.20)
+    head.box(0.18, 2.54, 0.488, 0.26, 0.20, 0.140, main, 0.38, 0, 0.22)
+    head.box(0.01, 2.50, 0.532, 0.15, 0.19, 0.118, shade, -0.22)
+  } else {
+    head.box(-0.18, 2.59, 0.476, 0.34, 0.37, 0.175, light, -0.42, -0.24, -0.24)
+    head.box(0.20, 2.60, 0.466, 0.31, 0.36, 0.170, main, 0.38, -0.24, 0.26)
+    head.box(0.01, 2.55, 0.514, 0.18, 0.35, 0.150, shade, -0.18, -0.22)
+  }
+
+  for (const s of sides) {
+    // Sleek side bob framing cheeks
+    head.box(s * 0.45, 2.40, 0.34, 0.18, 0.36, 0.20, light, s * 0.26, 0, s * 0.44)
+    head.box(s * 0.48, 2.16, 0.10, 0.18, 0.38, 0.34, main, s * 0.12)
+    // Signature playful outward-flicked cat-tail ends below ears
+    head.cyl(s * 0.57, 2.02, 0.18, 0.032, 0.22, light, 0.082, -s * 0.72, 0.16)
+    head.cyl(s * 0.56, 1.98, -0.10, 0.034, 0.24, main, 0.088, -s * 0.68, -0.18)
+    head.cyl(s * 0.48, 1.94, -0.32, 0.034, 0.20, shade, 0.082, -s * 0.56, -0.26)
+  }
+}
+
+// 19. Dog warm caramel-brown fluffy floppy-ear wavy short-medium hair
+function hairA4DogWaves(head: Kit, underClosedHat: boolean) {
+  const main = 0xb57745
+  const light = 0xd49967
+  const shade = 0x875229
+
+  crownBase(head, main, shade, underClosedHat)
+
+  if (!underClosedHat) {
+    partedCrownArches(head, main, light, shade, 0.06, false, 0.68)
+    roundedBackLocks(head, main, light, shade, true)
+  }
+
+  // Relaxed parted puppy-fluff bangs
+  if (underClosedHat) {
+    head.box(-0.18, 2.53, 0.502, 0.32, 0.21, 0.145, light, -0.46, 0, -0.22)
+    head.box(0.18, 2.54, 0.488, 0.28, 0.20, 0.140, main, 0.42, 0, 0.24)
+    head.box(-0.02, 2.50, 0.532, 0.16, 0.18, 0.118, shade, -0.20)
+  } else {
+    head.box(-0.20, 2.59, 0.476, 0.36, 0.37, 0.178, light, -0.44, -0.24, -0.26)
+    head.box(0.20, 2.60, 0.466, 0.32, 0.36, 0.172, main, 0.40, -0.24, 0.28)
+    head.box(-0.02, 2.55, 0.514, 0.19, 0.34, 0.152, shade, -0.18, -0.22)
+  }
+
+  for (const s of sides) {
+    // Full floppy-dog-ear silhouette soft waves draping beside the ears and jaw
+    head.box(s * 0.46, 2.40, 0.28, 0.20, 0.34, 0.24, light, s * 0.30, 0, s * 0.38)
+    head.box(s * 0.54, 2.16, 0.04, 0.22, 0.40, 0.38, main, -s * 0.18, 0.08, s * 0.14)
+    head.box(s * 0.55, 1.98, -0.06, 0.21, 0.24, 0.32, light, s * 0.26, -0.10, -s * 0.16)
+    head.cyl(s * 0.52, 1.90, 0.12, 0.034, 0.20, shade, 0.082, -s * 0.46, 0.18)
+    head.cyl(s * 0.48, 1.90, -0.24, 0.036, 0.22, shade, 0.086, -s * 0.40, -0.20)
+  }
+  head.box(0, 2.02, -0.46, 0.58, 0.28, 0.20, shade)
+}
+
+// 20. Hamster honey-gold plump inward-curving apple bob
+function hairA5HamsterBob(head: Kit, underClosedHat: boolean) {
+  const main = 0xe6be7c
+  const light = 0xf8db9f
+  const shade = 0xc29352
+
+  crownBase(head, main, shade, underClosedHat)
+
+  if (!underClosedHat) {
+    partedCrownArches(head, main, light, shade, 0, false, 0.68)
+    roundedBackLocks(head, main, light, shade, true)
+  }
+
+  // Full soft straight bangs
+  if (underClosedHat) {
+    head.box(0, 2.53, 0.504, 0.56, 0.20, 0.145, main)
+    head.box(-0.16, 2.55, 0.528, 0.22, 0.17, 0.115, light, -0.18)
+    head.box(0.16, 2.55, 0.528, 0.22, 0.17, 0.115, light, 0.18)
+  } else {
+    head.box(0, 2.60, 0.478, 0.60, 0.35, 0.175, main, 0, -0.22)
+    head.box(-0.18, 2.62, 0.498, 0.24, 0.31, 0.148, light, -0.16, -0.22)
+    head.box(0.18, 2.62, 0.498, 0.24, 0.31, 0.148, light, 0.16, -0.22)
+  }
+
+  for (const s of sides) {
+    // Plump rounded apple-bob sides curving snugly inward around cheeks like hamster cheeks
+    head.box(s * 0.46, 2.40, 0.26, 0.20, 0.36, 0.28, light, s * 0.20, 0, s * 0.30)
+    head.box(s * 0.51, 2.18, 0.08, 0.21, 0.34, 0.42, main, -s * 0.14)
+    head.box(s * 0.45, 2.02, 0.18, 0.19, 0.20, 0.32, light, s * 0.44, 0.14, s * 0.24)
+    head.box(s * 0.41, 2.00, -0.18, 0.22, 0.24, 0.30, shade, s * 0.30, -0.12, -s * 0.22)
+  }
+  head.box(0, 2.04, -0.45, 0.58, 0.26, 0.20, main)
+}
+
 const HAIR_BUILDERS: Record<string, (head: Kit, underClosedHat: boolean) => void> = {
   hair_f1_cream_braids:     hairF1CreamBraids,
   hair_f2_cherry_sidepony:  hairF2CherrySidepony,
@@ -824,6 +1014,11 @@ const HAIR_BUILDERS: Record<string, (head: Kit, underClosedHat: boolean) => void
   hair_m3_copper_wolf:      hairM3CopperWolf,
   hair_m4_blonde_part:      hairM4BlondePart,
   hair_m5_mahogany_spiky:   hairM5MahoganySpiky,
+  hair_a1_rabbit_twintails: hairA1RabbitTwintails,
+  hair_a2_sheep_curls:      hairA2SheepCurls,
+  hair_a3_cat_flick:        hairA3CatFlick,
+  hair_a4_dog_waves:        hairA4DogWaves,
+  hair_a5_hamster_bob:      hairA5HamsterBob,
 }
 
 export function buildManorOwnerHair(head: Kit, hairId: string, underClosedHat: boolean) {

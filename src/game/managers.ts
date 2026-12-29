@@ -2,6 +2,7 @@ import catalog from '../content/game-data.json' with { type: 'json' };
 import { accountRandom } from './account-random.ts';
 import { grantCapsules } from './capsules.ts';
 import { recordAchievementStat, recordDailyEvent } from './daily-task-pool.ts';
+import { managerCapsuleLimit, shareCapsules } from './house-capsules.ts';
 import {
   managerAffinityLevel, managerAffinityThreshold, managerOrderDecayFloor, managerPassiveLevel, managerRewardLevelCap,
 } from './manager-affinity.ts';
@@ -57,6 +58,8 @@ const passiveEffects = {
   tasks: (level) => ({ stepMs: 60_000 + 3_000 * level }),
   construction: (level) => ({ lineDiscountPercent: level, decorDiscountPercent: level }),
   commerce: (level) => ({ markupBp: 500 * level }),
+  entertainment: (level) => ({ incomeBp: 500 * level }),
+  house: (level) => ({ capsuleLimitPercent: 2 * level }),
   robot: (level) => ({ rateBp: 100 * level }),
 };
 
@@ -167,13 +170,18 @@ export function synchronizeManagerCalendar(world, day) {
   // A return gift is claimable only on the day after it was earned. Each settlement replaces the
   // unclaimed one; after a gap of more than one day the last earned return has already expired.
   const consecutive = nextDay && previous.day !== null && followingDay(previous.day) === day;
-  const roles = Object.fromEntries(managerIds.map((id) => {
+  const draws = managerIds.map((id) => {
     const role = previous.roles[id];
-    const capsules = consecutive && world.accountSeed && role.dailyGain >= managerDailyCap
+    return consecutive && world.accountSeed && role.dailyGain >= managerDailyCap
       ? drawCapsules(world, id, previous.day, managerLevel(role.affinity)) : 0n;
+  });
+  // All roles together stay within one daily limit, set by the houses and affinity at this moment.
+  const capsules = draws.some((draw) => draw > 0n) ? shareCapsules(draws, managerCapsuleLimit(world).total) : draws;
+  const roles = Object.fromEntries(managerIds.map((id, index) => {
+    const role = previous.roles[id];
     const current = nextDay ? { ...role, dailyGain: 0n, affinityRemainder: 0n, wants: [],
       currentReturn: 0n, readyReturn: consecutive ? role.currentReturn : 0n,
-      readyCapsules: capsules } : role;
+      readyCapsules: capsules[index] } : role;
     return [id, draw && current.wants.length === 0
       ? { ...current, wants: drawWants(world, id, effectiveDay, candidates) } : current];
   }));

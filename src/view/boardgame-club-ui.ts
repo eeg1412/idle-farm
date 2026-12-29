@@ -221,6 +221,17 @@ type SugorokuItemSubPicker =
 
 type SugorokuCalloutTone = 'good' | 'bad' | 'neutral';
 
+/** What one seat says and shows about an event, once the callout of step `atStep` appears. */
+type SugorokuReaction = {
+  readonly seat: number;
+  readonly text: string | null;
+  readonly expr: LudoExpression;
+  readonly durationMs: number;
+  /** -1 is the showcase of an item without steps. */
+  readonly atStep: number;
+  fired: boolean;
+};
+
 const SUGOROKU_CALLOUT_SFX: Record<SugorokuCalloutTone, BoardGameSfxKind> = {
   good: 'sugorokuCalloutGood',
   bad: 'sugorokuCalloutBad',
@@ -572,6 +583,7 @@ export function mountBoardGameClub(
     playerPortraits.clearFailed();
     playerPortraits.avatarTexture('smile');
     playerPortraits.avatarTexture('happy');
+    playerPortraits.avatarTexture('angry');
     playerPortraits.avatarTexture('sad');
     playerPortraits.fullTexture('happy');
     if (!seats) return;
@@ -619,7 +631,13 @@ export function mountBoardGameClub(
   let pendingSugorokuEvent: SugorokuEvent | null = null;
   let pendingSugorokuBeforeSnap: SugorokuMatchSnapshot | null = null;
   let pendingSugorokuAfterSnap: SugorokuMatchSnapshot | null = null;
+  // The player's hand before the roll being played out: cards won by it appear once the show ends.
+  let pendingSugorokuHandBefore: readonly SugorokuItemId[] | null = null;
   let pendingSugorokuAutoRollAfter = false;
+  let sugorokuReactions: SugorokuReaction[] = [];
+  let sugorokuBubblesShown = false;
+  // Speech bubbles as last laid out, which the head callout keeps clear of
+  let tableBubbleRects: Array<{ seat: number; x: number; y: number; w: number; h: number }> = [];
   let sugorokuItemSubPicker: SugorokuItemSubPicker = null;
   let lastSugorokuCalloutSfxKey: string | null = null;
   let hoveredPieceId: number | null = null;
@@ -1011,6 +1029,10 @@ export function mountBoardGameClub(
     );
   }
 
+  function shownSugorokuHand(liveSnap: SugorokuMatchSnapshot): readonly SugorokuItemId[] {
+    return pendingSugorokuHandBefore ?? liveSnap.seats[0]?.items ?? [];
+  }
+
   function syncSugoroku3dState(): void {
     if (!sugoroku3d) return;
     const appearance = resolvePlayerAppearance(opts.getWorld());
@@ -1118,6 +1140,7 @@ export function mountBoardGameClub(
       isLandscape: boolean;
       toolbarBottom: number;
       avSize: number;
+      bubbleRects: ReadonlyArray<{ x: number; y: number; w: number; h: number }>;
     }) => boolean;
     hide: () => boolean;
     dispose: () => void;
@@ -2463,6 +2486,8 @@ export function mountBoardGameClub(
     let curKey = '';
     let curW = 0;
     let curH = 0;
+    let placedKey = '';
+    let placedTopY = 0;
     let lastX = Number.NaN;
     let lastY = Number.NaN;
     let lastScale = Number.NaN;
@@ -2474,6 +2499,7 @@ export function mountBoardGameClub(
         if (calloutRoot.destroyed || bgGfx.destroyed || labelNode.destroyed) return false;
         const { visible, key, text, anchor, H, inset, usableW, isLandscape, toolbarBottom, avSize } =
           params;
+        const { bubbleRects } = params;
         if (!visible || !text || anchor.alpha <= 0.005) {
           if (calloutRoot.visible) {
             calloutRoot.visible = false;
@@ -2565,13 +2591,32 @@ export function mountBoardGameClub(
 
         const effScale = clamp(anchor.scale, 0.4, 1.35);
         const effAlpha = clamp(anchor.alpha, 0, 1);
-        const topY = isLandscape
-          ? shortL
-            ? toolbarBottom + 6
-            : Math.max(toolbarBottom + 12, Math.round(H * 0.115))
-          : Math.min(toolbarBottom + avSize + 34, Math.round(H * 0.24));
         const px = Math.round(inset.left + usableW * 0.5);
-        const py = Math.round(topY + curH * 0.5);
+        // Placed once per callout, so a bubble that ends does not make it jump
+        const nextPlacedKey = `${renderKey}|${usableW}|${H}`;
+        if (nextPlacedKey !== placedKey) {
+          placedKey = nextPlacedKey;
+          const baseTopY = isLandscape
+            ? shortL
+              ? toolbarBottom + 6
+              : Math.max(toolbarBottom + 12, Math.round(H * 0.115))
+            : Math.min(toolbarBottom + avSize + 34, Math.round(H * 0.24));
+          const maxTopY = Math.max(baseTopY, Math.round(H * 0.36));
+          const left = px - curW * 0.5;
+          placedTopY = baseTopY;
+          for (let pass = 0; pass < bubbleRects.length; pass++) {
+            const hit = bubbleRects.find(
+              (r) =>
+                left < r.x + r.w &&
+                left + curW > r.x &&
+                placedTopY < r.y + r.h &&
+                placedTopY + curH > r.y,
+            );
+            if (!hit) break;
+            placedTopY = Math.min(maxTopY, hit.y + hit.h + 8);
+          }
+        }
+        const py = Math.round(placedTopY + curH * 0.5);
 
         if (!calloutRoot.visible) {
           calloutRoot.visible = true;
@@ -2597,6 +2642,7 @@ export function mountBoardGameClub(
         return changed;
       },
       hide() {
+        placedKey = '';
         if (!calloutRoot.destroyed && calloutRoot.visible) {
           calloutRoot.visible = false;
           return true;
@@ -2758,6 +2804,7 @@ export function mountBoardGameClub(
   function syncTableControls(): void {
     if (disposed || screen !== 'table' || !hasActiveMatch()) {
       tableControlsLayer.visible = false;
+      sugoroku3d?.setTargetSeats([], 0);
       hideSugorokuHeadCallout();
       resetTableControlsPointerState();
       return;
@@ -2922,11 +2969,6 @@ export function mountBoardGameClub(
     // Persistent Sugoroku Nano Banana item card dock & sub-picker
     if (sugorokuMatch) {
       const liveSnap = sugorokuMatch.getSnapshot();
-      const shownSnap =
-        animPhase === 'sugoroku_dice' && pendingSugorokuBeforeSnap
-          ? pendingSugorokuBeforeSnap
-          : liveSnap;
-      const humanSeat = shownSnap.seats[0];
       const isHumanTurnReady = canHumanRollSugoroku(liveSnap) && overlay === null;
       const canUseAnyItem = isHumanTurnReady && !liveSnap.seats[0].itemUsedThisTurn;
 
@@ -2937,7 +2979,16 @@ export function mountBoardGameClub(
         sugorokuItemSubPicker = null;
       }
 
-      const items = humanSeat?.items ?? [];
+      if (sugorokuItemSubPicker?.kind === 'target') {
+        sugoroku3d?.setTargetSeats(
+          liveSnap.seats.filter((s) => s.seat !== 0).map((s) => s.seat),
+          SUGOROKU_ITEM_VISUALS[sugorokuItemSubPicker.itemId].accent,
+        );
+      } else {
+        sugoroku3d?.setTargetSeats([], 0);
+      }
+
+      const items = shownSugorokuHand(liveSnap);
       const common = computeTableCommonLayout(metrics);
       const dockMetrics = computeSugorokuItemDockMetrics(metrics, common, items.length);
 
@@ -2971,6 +3022,7 @@ export function mountBoardGameClub(
         hideSugorokuHeadCallout();
       }
     } else {
+      sugoroku3d?.setTargetSeats([], 0);
       hideSugorokuHeadCallout();
       sugorokuItemDock?.update({
         visible: false,
@@ -3673,7 +3725,9 @@ export function mountBoardGameClub(
     pendingSugorokuEvent = null;
     pendingSugorokuBeforeSnap = null;
     pendingSugorokuAfterSnap = null;
+    pendingSugorokuHandBefore = null;
     pendingSugorokuAutoRollAfter = false;
+    setSugorokuReactions([]);
     sugorokuItemSubPicker = null;
     hideSugorokuHeadCallout();
     hoveredPieceId = null;
@@ -4124,7 +4178,8 @@ export function mountBoardGameClub(
     animPhase = 'piece_moving';
     pendingPostMoveEvent = ev;
 
-    if (move) {
+    // The 3D board plays each sound in sync with its own animation
+    if (!table3d && move) {
       if (move.isTakeoff) {
         opts.playSfx?.('takeoff');
       } else if (move.shortcutToStep !== undefined) {
@@ -4137,7 +4192,9 @@ export function mountBoardGameClub(
     }
 
     if (table3d && move) {
-      table3d.startMoveAnimation(moverSeat, moverColor, move, speedMultiplier);
+      table3d.startMoveAnimation(moverSeat, moverColor, move, speedMultiplier, (kind) =>
+        opts.playSfx?.(kind),
+      );
       table3d.setState(afterSnap, [], null, afterSnap.turnSeat);
       animFallbackEndAt = 0;
     } else {
@@ -4158,11 +4215,13 @@ export function mountBoardGameClub(
     const snap = match.getSnapshot();
     const move = ev.move;
 
-    if (move && move.bumpedTargets.length > 0) {
-      opts.playSfx?.('bump');
-    }
-    if (move?.isArrival) {
-      opts.playSfx?.('arrive');
+    if (!table3d) {
+      if (move && move.bumpedTargets.length > 0) {
+        opts.playSfx?.('bump');
+      }
+      if (move?.isArrival) {
+        opts.playSfx?.('arrive');
+      }
     }
 
     if (ev.kind === 'match_end' || snap.phase === 'match_end') {
@@ -4484,6 +4543,55 @@ export function mountBoardGameClub(
     return null;
   }
 
+  /** Faces one step puts on: happy for a gain, angry for a setback, smile for a rest. */
+  function sugorokuStepExpressions(
+    step: SugorokuEvent['steps'][number],
+  ): Map<number, LudoExpression> {
+    const faces = new Map<number, LudoExpression>();
+    switch (step.kind) {
+      case 'boost':
+        if (step.toTile !== step.fromTile) faces.set(step.seat, 'happy');
+        break;
+      case 'gainItem':
+      case 'bonusRoll':
+      case 'shieldBlock':
+        faces.set(step.seat, 'happy');
+        break;
+      case 'slip':
+        faces.set(step.seat, 'angry');
+        break;
+      case 'restSet':
+        faces.set(step.seat, 'smile');
+        break;
+      case 'swap':
+        for (const move of step.moves) {
+          if (move.toTile !== move.fromTile) {
+            faces.set(move.seat, move.toTile > move.fromTile ? 'happy' : 'angry');
+          }
+        }
+        break;
+    }
+    return faces;
+  }
+
+  /** Faces a whole event leaves behind. Later steps win. */
+  function sugorokuFinalExpressions(ev: SugorokuEvent): Map<number, LudoExpression> {
+    const faces = new Map<number, LudoExpression>();
+    for (const step of ev.steps) {
+      for (const [seat, face] of sugorokuStepExpressions(step)) faces.set(seat, face);
+    }
+    // Whoever plays an item stays happy, whatever comes of it
+    if (ev.usedItem) faces.set(ev.seat, 'happy');
+    return faces;
+  }
+
+  /** Before a new roll or item: a face left without a live bubble does not carry over. */
+  function dropSilentSugorokuExpressions(): void {
+    for (const seat of seatExpressions.keys()) {
+      if (!activeSpeeches.has(seat)) seatExpressions.delete(seat);
+    }
+  }
+
   function resolveSugorokuPlayerBubble(
     ev: SugorokuEvent,
     snap: SugorokuMatchSnapshot,
@@ -4511,7 +4619,7 @@ export function mountBoardGameClub(
           if (ev.steps.some((s) => s.kind === 'shieldBlock')) {
             return {
               text: t('boardgame.sugoroku.table.bananaBlockedSelf', { target: targetName }),
-              expr: 'sad',
+              expr: 'happy',
             };
           }
           return {
@@ -4530,12 +4638,12 @@ export function mountBoardGameClub(
           return { text: t('boardgame.sugoroku.table.shieldBlocked'), expr: 'happy' };
         }
         if (ev.usedItem === 'bananaTrap') {
-          return { text: t('boardgame.sugoroku.table.slippedSelf'), expr: 'sad' };
+          return { text: t('boardgame.sugoroku.table.slippedSelf'), expr: 'angry' };
         }
         if (ev.usedItem === 'swapPlace') {
           return {
             text: t('boardgame.sugoroku.table.swappedSelf', { target: actorName }),
-            expr: 'sad',
+            expr: 'smile',
           };
         }
       }
@@ -4634,7 +4742,7 @@ export function mountBoardGameClub(
           }
           if (slipStep && slipStep.kind === 'slip') {
             if (slipStep.seat === 0) {
-              return { text: t('boardgame.sugoroku.table.slippedSelf'), expr: 'sad' };
+              return { text: t('boardgame.sugoroku.table.slippedSelf'), expr: 'angry' };
             }
             const victim = snap.seats[slipStep.seat];
             return {
@@ -4697,11 +4805,11 @@ export function mountBoardGameClub(
           return { text: t('boardgame.sugoroku.table.boostSelf', { n: delta }), expr: 'happy' };
         }
         if (step.kind === 'restSet' && step.seat === 0) {
-          return { text: t('boardgame.sugoroku.table.restSelf'), expr: 'sad' };
+          return { text: t('boardgame.sugoroku.table.restSelf'), expr: 'smile' };
         }
         if (step.kind === 'slip' && step.seat === 0) {
           const delta = Math.max(1, step.fromTile - step.toTile);
-          return { text: t('boardgame.sugoroku.table.slipSelf', { n: delta }), expr: 'sad' };
+          return { text: t('boardgame.sugoroku.table.slipSelf', { n: delta }), expr: 'angry' };
         }
       }
     }
@@ -4709,85 +4817,119 @@ export function mountBoardGameClub(
     return null;
   }
 
-  function triggerSugorokuEventBubbles(
+  /** Steps a surprise event produces, as opposed to the tiles that led to it. */
+  function isSurpriseStep(step: SugorokuEvent['steps'][number]): boolean {
+    switch (step.kind) {
+      case 'swap':
+      case 'gainItem':
+      case 'bonusRoll':
+        return true;
+      case 'boost':
+        return step.reason === 'event' || step.reason === 'fullHandBonus';
+      case 'slip':
+        return step.reason === 'event';
+      case 'shieldBlock':
+        return step.blocked === 'event';
+      default:
+        return false;
+    }
+  }
+
+  /** One reaction per seat, timed to the callout of the step that settles that seat's outcome. */
+  function sugorokuReactionsFor(
     ev: SugorokuEvent,
     snap: SugorokuMatchSnapshot,
-    now: number,
-  ): void {
-    const primaryAiSeat =
-      ev.speechSeat !== undefined &&
-      Boolean(ev.speechEvent) &&
-      !snap.seats[ev.speechSeat]?.isHuman
-        ? ev.speechSeat
-        : null;
-    const primaryAiEvent = primaryAiSeat !== null ? ev.speechEvent! : null;
-    const primaryAiExpr: LudoExpression = ev.expression ?? 'happy';
+  ): SugorokuReaction[] {
+    // The victory cue speaks for the end of a match
+    if (ev.kind === 'match_end') return [];
 
-    const affectedAiReactions: Array<{
-      seat: number;
-      event: SugorokuSpeechEvent;
-      expr: LudoExpression;
-    }> = [];
-    const queuedAiSeats = new Set<number>();
-    if (primaryAiSeat !== null) queuedAiSeats.add(primaryAiSeat);
-
-    const pushAiReaction = (seatIdx: number, event: SugorokuSpeechEvent, expr: LudoExpression) => {
-      if (queuedAiSeats.has(seatIdx)) return;
+    const bubbles: Array<{ seat: number; text: string; expr: LudoExpression; durationMs: number }> = [];
+    const pushAiBubble = (seatIdx: number, event: SugorokuSpeechEvent, expr: LudoExpression) => {
+      if (bubbles.some((b) => b.seat === seatIdx)) return;
       const seat = snap.seats[seatIdx];
       if (!seat || seat.isHuman || !seat.profile) return;
-      queuedAiSeats.add(seatIdx);
-      affectedAiReactions.push({ seat: seatIdx, event, expr });
+      const text = sugorokuSpeechTextFor(seat.profile, event);
+      if (text) bubbles.push({ seat: seatIdx, text, expr, durationMs: 2600 });
     };
 
-    for (let i = 0; i < ev.steps.length; i++) {
-      const step = ev.steps[i];
+    if (ev.speechSeat !== undefined && ev.speechEvent) {
+      pushAiBubble(ev.speechSeat, ev.speechEvent, ev.expression ?? 'happy');
+    }
+    for (const step of ev.steps) {
       if (step.kind === 'slip' && (step.reason === 'banana' || step.reason === 'event')) {
-        pushAiReaction(step.seat, 'slip', 'angry');
-      } else if (step.kind === 'swap') {
-        if (step.reason === 'item' || step.reason === 'randomSwap') {
-          for (let j = 0; j < step.moves.length; j++) {
-            const targetIdx = step.moves[j].seat;
-            if (targetIdx !== ev.seat) {
-              pushAiReaction(targetIdx, 'event', 'sad');
-            }
-          }
+        pushAiBubble(step.seat, 'slip', 'angry');
+      } else if (step.kind === 'swap' && (step.reason === 'item' || step.reason === 'randomSwap')) {
+        for (const move of step.moves) {
+          if (move.seat !== ev.seat) pushAiBubble(move.seat, 'event', 'smile');
         }
       }
     }
-
     const playerBubble = resolveSugorokuPlayerBubble(ev, snap);
-    const hasAnyBubble =
-      primaryAiSeat !== null || affectedAiReactions.length > 0 || playerBubble !== null;
-
-    if (!hasAnyBubble) {
-      if (ev.steps.some((s) => (s.kind === 'slip' || s.kind === 'restSet') && s.seat === 0)) {
-        seatExpressions.set(0, 'sad');
-      }
-      return;
-    }
-
-    clearSpeech();
-
-    if (primaryAiSeat !== null && primaryAiEvent) {
-      triggerSugorokuSpeech(primaryAiSeat, primaryAiEvent, primaryAiExpr, now, true);
-    }
-
-    for (let i = 0; i < affectedAiReactions.length; i++) {
-      const r = affectedAiReactions[i];
-      triggerSugorokuSpeech(r.seat, r.event, r.expr, now, true);
-    }
-
     if (playerBubble) {
-      triggerSpeechText(
-        0,
-        playerBubble.text,
-        playerBubble.expr,
-        now,
-        Math.round(2300 / speedMultiplier),
-        true,
-      );
-    } else if (ev.steps.some((s) => (s.kind === 'slip' || s.kind === 'restSet') && s.seat === 0)) {
-      seatExpressions.set(0, 'sad');
+      bubbles.push({ seat: 0, ...playerBubble, durationMs: Math.round(2300 / speedMultiplier) });
+    }
+
+    // A surprise is only talked about once it happens, not at the tiles that led to it
+    const firstStep = ev.surpriseEvent ? Math.max(0, ev.steps.findIndex(isSurpriseStep)) : 0;
+    const atSteps = new Map<number, number>();
+    let lastCalloutStep = -1;
+    for (let i = firstStep; i < ev.steps.length; i++) {
+      const step = ev.steps[i];
+      if (step.kind === 'walk') continue;
+      // The board plays the tailwind boosts as one step, under the index of the first
+      const calloutStep = ev.surpriseEvent === 'tailwindAll' ? firstStep : i;
+      lastCalloutStep = calloutStep;
+      for (const seat of sugorokuStepExpressions(step).keys()) atSteps.set(seat, calloutStep);
+    }
+    if (ev.usedItem) atSteps.set(ev.seat, ev.steps.length > 0 ? 0 : -1);
+
+    const faces = sugorokuFinalExpressions(ev);
+    const reactions: SugorokuReaction[] = bubbles.map((b) => ({
+      ...b,
+      expr: faces.get(b.seat) ?? b.expr,
+      atStep: atSteps.get(b.seat) ?? lastCalloutStep,
+      fired: false,
+    }));
+    for (const [seat, expr] of faces) {
+      if (bubbles.some((b) => b.seat === seat)) continue;
+      const atStep = atSteps.get(seat) ?? lastCalloutStep;
+      reactions.push({ seat, text: null, expr, durationMs: 0, atStep, fired: false });
+    }
+    return reactions;
+  }
+
+  function setSugorokuReactions(reactions: SugorokuReaction[]): void {
+    sugorokuReactions = reactions;
+    sugorokuBubblesShown = false;
+  }
+
+  /** Shows the bubble and face of every reaction due by the callout of `stepIndex`, each once. */
+  function fireSugorokuReactions(stepIndex: number, now: number): boolean {
+    let fired = false;
+    for (const r of sugorokuReactions) {
+      if (r.fired || r.atStep > stepIndex) continue;
+      if (r.text !== null) {
+        if (!sugorokuBubblesShown) {
+          // The first bubble of this event replaces those of earlier ones, not the faces already shown
+          clearSpeech();
+          restoreSugorokuFaces();
+          sugorokuBubblesShown = true;
+        }
+        triggerSpeechText(r.seat, r.text, r.expr, now, r.durationMs, true);
+      } else {
+        seatExpressions.set(r.seat, r.expr);
+      }
+      r.fired = true;
+      fired = true;
+    }
+    return fired;
+  }
+
+  /** Until this event has a bubble of its own, older bubbles ending must not take its faces along. */
+  function restoreSugorokuFaces(): void {
+    if (sugorokuBubblesShown) return;
+    for (const r of sugorokuReactions) {
+      if (r.fired) seatExpressions.set(r.seat, r.expr);
     }
   }
 
@@ -4812,6 +4954,7 @@ export function mountBoardGameClub(
     pruneExpiredSpeeches(now);
 
     const ev = sugorokuMatch.resolveSkipTurn();
+    setSugorokuReactions([]);
     const afterSnap = sugorokuMatch.getSnapshot();
     opts.playSfx?.('sugorokuRest');
 
@@ -4819,12 +4962,12 @@ export function mountBoardGameClub(
       triggerSpeechText(
         0,
         t('boardgame.sugoroku.table.skipRestSelf'),
-        'sad',
+        'smile',
         now,
         Math.round(2200 / speedMultiplier),
       );
     } else if (ev.speechSeat !== undefined && ev.speechEvent) {
-      triggerSugorokuSpeech(ev.speechSeat, ev.speechEvent, ev.expression ?? 'sad', now);
+      triggerSugorokuSpeech(ev.speechSeat, ev.speechEvent, ev.expression ?? 'smile', now);
     }
 
     syncSugoroku3dState();
@@ -4863,6 +5006,8 @@ export function mountBoardGameClub(
 
     const ev = sugorokuMatch.useItem(itemIndex, options);
     const afterSnap = sugorokuMatch.getSnapshot();
+    dropSilentSugorokuExpressions();
+    setSugorokuReactions(sugorokuReactionsFor(ev, afterSnap));
 
     if (ev.usedItem === 'luckyShield') {
       opts.playSfx?.('sugorokuShield');
@@ -4959,11 +5104,14 @@ export function mountBoardGameClub(
 
     const ev = sugorokuMatch.rollDice();
     const afterSnap = sugorokuMatch.getSnapshot();
+    dropSilentSugorokuExpressions();
+    setSugorokuReactions(sugorokuReactionsFor(ev, afterSnap));
 
     nextStepAt = 0;
     animPhase = 'sugoroku_dice';
     pendingSugorokuEvent = ev;
     pendingSugorokuBeforeSnap = beforeSnap;
+    pendingSugorokuHandBefore = beforeSnap.seats[0].items;
     pendingSugorokuAfterSnap = afterSnap;
     pendingSugorokuAutoRollAfter = false;
     opts.playSfx?.('diceRoll');
@@ -4990,7 +5138,9 @@ export function mountBoardGameClub(
       pendingSugorokuEvent = null;
       pendingSugorokuBeforeSnap = null;
       pendingSugorokuAfterSnap = null;
+      pendingSugorokuHandBefore = null;
       pendingSugorokuAutoRollAfter = false;
+      setSugorokuReactions([]);
       return;
     }
 
@@ -5008,6 +5158,9 @@ export function mountBoardGameClub(
         Math.round(2100 / speedMultiplier),
       );
     }
+
+    // A plain walk has no callout to wait for
+    if (ev.steps.every((step) => step.kind === 'walk')) fireSugorokuReactions(Infinity, now);
 
     if (ev.steps.length > 0) {
       animPhase = 'sugoroku_steps';
@@ -5042,6 +5195,7 @@ export function mountBoardGameClub(
     pendingSugorokuEvent = null;
     pendingSugorokuBeforeSnap = null;
     pendingSugorokuAfterSnap = null;
+    pendingSugorokuHandBefore = null;
     pendingSugorokuAutoRollAfter = false;
     animPhase = 'idle';
     animFallbackEndAt = 0;
@@ -5091,7 +5245,8 @@ export function mountBoardGameClub(
     }
 
     const isShowcaseOnlyItem = ev.kind === 'use_item' && ev.steps.length === 0;
-    triggerSugorokuEventBubbles(ev, snap, now);
+    // Whatever no callout has shown: without a 3D board, or missed under a dialog
+    fireSugorokuReactions(Infinity, now);
 
     syncSugoroku3dState();
     queueSave(snap);
@@ -5634,6 +5789,7 @@ export function mountBoardGameClub(
     lastTableSeat3Bounds = plateBoundsMap.get(3) ?? null;
     syncTableControls();
 
+    tableBubbleRects = [];
     if (activeSpeeches.size > 0) {
       const placedBubbleRects: Array<{ x: number; y: number; w: number; h: number }> = [];
       const safeDiceY = params.bubbleSafeDiceY ?? dicePadY;
@@ -5656,6 +5812,7 @@ export function mountBoardGameClub(
           pillsBottomY,
           placedBubbleRects,
         );
+        tableBubbleRects.push({ seat: seatIdx, ...placedBubbleRects[placedBubbleRects.length - 1] });
         node.alpha = speech.alpha;
         activeSpeechNodes.set(seatIdx, node);
         screenLayer.addChild(node);
@@ -6304,8 +6461,11 @@ export function mountBoardGameClub(
         boardHitLayer.cursor = 'default';
         return;
       }
-      const overDice = sugoroku3d.pickDice(ev.global.x, ev.global.y);
-      boardHitLayer.cursor = overDice ? 'pointer' : 'default';
+      const overTarget =
+        sugorokuItemSubPicker?.kind === 'target'
+          ? sugoroku3d.pickTargetSeat(ev.global.x, ev.global.y) !== null
+          : sugoroku3d.pickDice(ev.global.x, ev.global.y);
+      boardHitLayer.cursor = overTarget ? 'pointer' : 'default';
     });
     boardHitLayer.on('pointertap', (ev: FederatedPointerEvent) => {
       if (
@@ -6318,6 +6478,19 @@ export function mountBoardGameClub(
         return;
       }
       if (sugorokuItemSubPicker !== null) {
+        if (sugorokuItemSubPicker.kind === 'target' && sugoroku3d) {
+          const targetSeat = sugoroku3d.pickTargetSeat(ev.global.x, ev.global.y);
+          if (targetSeat !== null) {
+            ev.stopPropagation();
+            triggerSugorokuUseItem(
+              sugorokuItemSubPicker.itemIndex,
+              { targetSeat },
+              performance.now(),
+              false,
+            );
+            return;
+          }
+        }
         sugorokuItemSubPicker = null;
         syncTableControls();
         opts.markDirty();
@@ -6343,9 +6516,10 @@ export function mountBoardGameClub(
 
     // 2. Four-Corner Minimalist Avatars, Persistent Table Controls (incl. Item Cards) & Speech Bubbles
     const humanSeat = snap.seats[0];
-    const hasHumanItems = Boolean(humanSeat && humanSeat.items.length > 0 && liveSnap.phase !== 'match_end');
+    const handCount = shownSugorokuHand(liveSnap).length;
+    const hasHumanItems = handCount > 0 && liveSnap.phase !== 'match_end';
     const itemDockMetrics = hasHumanItems
-      ? computeSugorokuItemDockMetrics(metrics, layout, humanSeat.items.length)
+      ? computeSugorokuItemDockMetrics(metrics, layout, handCount)
       : null;
     const bubbleSafeDiceY =
       !isLandscape && itemDockMetrics
@@ -7302,6 +7476,10 @@ export function mountBoardGameClub(
               if (calloutKey !== lastSugorokuCalloutSfxKey) {
                 lastSugorokuCalloutSfxKey = calloutKey;
                 opts.playSfx?.(SUGOROKU_CALLOUT_SFX[callout.tone]);
+                if (fireSugorokuReactions(anchor.stepIndex, now)) {
+                  rebuildScreen();
+                  dirty = true;
+                }
               }
               const metrics = computeLayoutMetrics();
               const { toolbarBottom } = computeTableToolbarLayout(metrics);
@@ -7324,6 +7502,7 @@ export function mountBoardGameClub(
                   isLandscape: metrics.isLandscape,
                   toolbarBottom,
                   avSize,
+                  bubbleRects: tableBubbleRects.filter((r) => activeSpeeches.has(r.seat)),
                 })
               ) {
                 dirty = true;
@@ -7377,6 +7556,7 @@ export function mountBoardGameClub(
             seatExpressions.clear();
             needsRebuild = true;
           }
+          if (expiredAny) restoreSugorokuFaces();
 
           if (needsRebuild) {
             rebuildScreen();

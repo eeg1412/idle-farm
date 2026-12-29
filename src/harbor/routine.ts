@@ -776,7 +776,7 @@ export function harborRoutine(id: string, sessionSeed: number, book?: PassageBoo
   const bay = id === 'livestock' || id === 'warehouse';
   const pier = ['field', 'livestock', 'fish', 'mine'].includes(id);
   const lane = pier ? 8.1 : 9.6;
-  const side = ['fish', 'orders', 'refining', 'tasks', 'operations', 'mine'].includes(id) ? -1 : 1;
+  const side = ['fish', 'orders', 'refining', 'tasks', 'operations', 'mine', 'house'].includes(id) ? -1 : 1;
   const inside = point(0, 1.95);
   const apron = point(0, lane);
   // At these six storefronts the stroll heads toward a crossing eight

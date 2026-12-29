@@ -7,6 +7,8 @@ const routes: Record<string, any> = {
   订单中心: ['orders', {}],
   行脚商: ['merchant', { 买入: 'buy', 卖出: 'sell', 远征: 'expedition' }],
   商业: ['commerce', {}],
+  娱乐: ['entertainment', {}],
+  房屋: ['housing', {}],
   研究: ['research', { 品种配方: 'recipes', 品质: 'quality', 经营改良: 'efficiency' }],
   经营: ['management', {}],
   角色管理: ['managers', {}],

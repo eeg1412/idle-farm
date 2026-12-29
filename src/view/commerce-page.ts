@@ -13,7 +13,7 @@ import {
   shopUnitPrice,
   type ShopRestockStrategy,
 } from '../game/commerce.ts';
-import { countDecorations, decorationQuote } from '../game/decoration-economy.ts';
+import { countDecorations } from '../game/decoration-economy.ts';
 import { marketRate } from '../game/market.ts';
 import {
   isShopKind,
@@ -26,6 +26,7 @@ import {
 } from '../game/shop-catalog.ts';
 import { itemName } from '../i18n/game-text.ts';
 import { t } from '../i18n/index.ts';
+import { buildButton, buildOffer, shellShortfallReason } from './building-cards.ts';
 import { roboticLine } from './manager-dialogue.ts';
 import { compact } from './numbers.ts';
 import { remainingTime } from './production-pages.ts';
@@ -125,11 +126,6 @@ export function hasCommerceRestockAlert(world): boolean {
   return false;
 }
 
-function shellShortfallReason(cost: bigint, shells: bigint): string {
-  const missing = cost > shells ? cost - shells : 1n;
-  return t('commerce.reason.shellShort', { amount: compact(missing) });
-}
-
 function renderOverview(ui, placedKinds: ShopKind[]) {
   const markup = shopMarkupBreakdown(ui.w);
   const traffic = commerceTrafficBonus(ui.w);
@@ -178,7 +174,6 @@ function renderShopList(ui, placedSet: ReadonlySet<ShopKind>) {
   });
 
   const placedCounts = countDecorations(ui.w.decorations ?? []);
-  const shells: bigint = ui.w.decorationShells ?? 0n;
 
   ui.scrollList(shopKinds, (cell, kind) => {
     const def = shopDefinitions[kind];
@@ -236,18 +231,7 @@ function renderShopList(ui, placedSet: ReadonlySet<ShopKind>) {
             { tone: 'plain', guide: `commerce:open:${kind}` },
           );
         } else {
-          const quote = decorationQuote(ui.w, kind, null, placedCounts);
-          const affordable = shells >= quote.cost;
-          footer.button(
-            t(affordable ? 'commerce.actions.goBuild' : 'harbor.shellShort'),
-            () => ui.openBuildCommerce?.(kind),
-            {
-              tone: 'gold',
-              disabled: !affordable,
-              reason: affordable ? undefined : shellShortfallReason(quote.cost, shells),
-              guide: `commerce:build:${kind}`,
-            },
-          );
+          buildButton(footer, ui, buildOffer(ui.w, kind, placedCounts), `commerce:build:${kind}`);
         }
       },
     });

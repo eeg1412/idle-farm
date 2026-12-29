@@ -73,7 +73,7 @@ const spokenTasks = new Set([
 const pageSites = {
   田地: 'field', 畜牧: 'livestock', 鱼塘: 'fish', 矿洞: 'mine', 料坊: 'processing', 工房: 'refining',
   仓库: 'warehouse', 订单中心: 'orders', 研究: 'research', 经营: 'operations', 任务: 'tasks', 行脚商: 'merchant',
-  商业: 'commerce',
+  商业: 'commerce', 娱乐: 'entertainment', 房屋: 'house',
 };
 // Guiding role of each lesson (§3.1).
 const lessonRoles = {

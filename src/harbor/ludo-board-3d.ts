@@ -61,6 +61,11 @@ export type LudoBoard3DAnchors = {
   readonly center: LudoBoard3DAnchor;
 };
 
+/** Fired once at the true start of each action, on impact for `bump`, on touchdown for `arrive`. */
+export type LudoBoard3DSfxCallback = (
+  kind: 'takeoff' | 'step' | 'jump' | 'shortcut' | 'bump' | 'arrive',
+) => void;
+
 // ── Board architectural constants (world units, ivory board deck at y = 0) ───
 
 const BOARD_SCALE = 0.92;
@@ -124,6 +129,30 @@ const PIECES_PER_COLOR = 4;
 const TRAIL_ORB_COUNT = 10;
 const PREVIEW_ARC_ORB_COUNT = 12;
 const BUMP_RING_POOL_SIZE = 4;
+
+// Move timeline (ms at 1x speed)
+const WALK_HOP_MS = 175;
+const TAKEOFF_MS = 460;
+const JUMP_MS = 460;
+const SHORTCUT_MS = 820;
+const ARRIVAL_MS = 560;
+const BUMP_FLIGHT_MS = 520;
+const BUMP_FLIGHT_ARC = 2.65;
+const CUE_MS = 260;
+const CUE_CHAINED_MS = 120; // Lock-on when the previous action was already a close-up
+const NO_TRIGGER_STEP = -99; // Pauses never match a bump step
+const MOVE_START_TOLERANCE = 0.6; // Max distance from the tile center still counted as parked on it
+
+// Close-up camera rig
+const FOCUS_FOV_DEG = 38;
+const FOCUS_TRACK_RATE = 11; // Exponential tracking rate per second at 1x speed
+const FOCUS_TRACK_LAG_MS = 1000 / FOCUS_TRACK_RATE;
+const FOCUS_PORTRAIT_MUL = 1.14;
+const FOCUS_PITCH_DEG = 32;
+const FOCUS_ORBIT_RAD = 0.12;
+// Blue parks right behind the center die: steeper, and swung to the side it parks on
+const BLUE_ARRIVAL_PITCH_DEG = 50;
+const BLUE_ARRIVAL_AZIMUTH_RAD = Math.PI / 3;
 
 // High-contrast indicator palette (normal blending + crisp black outline backing)
 const INDICATOR_OUTLINE_COLOR = 0x111111;
@@ -326,7 +355,8 @@ type DiceRollAnim = {
   impactFired: boolean;
 };
 
-type MoveSegmentKind = 'walk' | 'takeoff' | 'jump' | 'shortcut' | 'arrival';
+/** `cue` = camera lock-on before a close-up action, `hold` = wait for bumped planes to fly home. */
+type MoveSegmentKind = 'cue' | 'hold' | 'walk' | 'takeoff' | 'jump' | 'shortcut' | 'arrival';
 
 type MoveSegment = {
   readonly kind: MoveSegmentKind;
@@ -342,6 +372,9 @@ type MoveSegment = {
   readonly endMs: number;
   readonly triggerStep: number;
   readonly triggerShortcutMid: boolean;
+  readonly bumpsOnLanding: boolean;
+  /** Travel heading; pauses keep the heading they start with. */
+  readonly yaw: number;
 };
 
 type PendingBump = {
@@ -350,10 +383,18 @@ type PendingBump = {
   readonly fromX: number;
   readonly fromY: number;
   readonly fromZ: number;
+  readonly fromYaw: number;
+  readonly fromScale: number;
+  readonly hitX: number;
+  readonly hitY: number;
+  readonly hitZ: number;
   readonly toX: number;
   readonly toY: number;
   readonly toZ: number;
   readonly triggerAtMs: number;
+  /** Flight segment that causes the impact. */
+  readonly segIndex: number;
+  readonly viaShortcut: boolean;
   triggered: boolean;
 };
 
@@ -364,6 +405,8 @@ type ActiveBumpFlight = {
   readonly fromX: number;
   readonly fromY: number;
   readonly fromZ: number;
+  readonly fromYaw: number;
+  readonly fromScale: number;
   readonly toX: number;
   readonly toY: number;
   readonly toZ: number;
@@ -424,12 +467,84 @@ type MoveAnimState = {
   segments: MoveSegment[];
   pendingBumps: PendingBump[];
   activeBumps: ActiveBumpFlight[];
+  finalStep: number;
+  startScale: number;
+  startLift: number;
+  // Resting pose the last flight lands on
+  endX: number;
+  endZ: number;
+  endYaw: number;
+  endScale: number;
+  onSfx: LudoBoard3DSfxCallback | null;
+  sfxCursor: number;
+  stepSfxFired: boolean;
+  arriveSfxFired: boolean;
+};
+
+type FocusCameraState = {
+  active: boolean;
+  rawBlend: number;
+  holdUntilMs: number;
+  targetX: number;
+  targetY: number;
+  targetZ: number;
+  smoothX: number;
+  smoothY: number;
+  smoothZ: number;
+  distance: number;
+  smoothDist: number;
+  pitchDeg: number;
+  smoothPitch: number;
+  azimuthRad: number;
+  smoothAzimuth: number;
+  orbitAmpRad: number;
+  smoothOrbitAmp: number;
+  orbitPhase: number;
+  shakeStartMs: number;
+  shakeDurMs: number;
+  lastNow: number;
+  speedMultiplier: number;
 };
 
 // ── Math, coordinate & geometry helpers ──────────────────────────────────────
 
 function clamp(v: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, v));
+}
+
+function lerp(a: number, b: number, t: number): number {
+  return a + (b - a) * t;
+}
+
+function smooth01(t: number): number {
+  const c = clamp(t, 0, 1);
+  return c * c * (3 - 2 * c);
+}
+
+/** Shortest signed turn from `from` to `to`. */
+function angleDelta(from: number, to: number): number {
+  const full = Math.PI * 2;
+  let d = (to - from) % full;
+  if (d > Math.PI) d -= full;
+  else if (d < -Math.PI) d += full;
+  return d;
+}
+
+/** Nose-up angle at the start of a flight, mirrored to nose-down at its end. */
+function flightPitchAmp(kind: MoveSegmentKind): number {
+  if (kind === 'jump') return 0.42;
+  if (kind === 'shortcut') return 0.56;
+  if (kind === 'arrival') return 0.28;
+  return 0.24;
+}
+
+function flightProgress(kind: MoveSegmentKind, t: number): number {
+  return kind === 'shortcut' || kind === 'jump' ? smooth01(t) : t;
+}
+
+/** Lift that keeps the tail above the board while the nose is pitched up. */
+function tailClearance(pitch: number): number {
+  return pitch < 0 ? Math.max(0, -0.34 * Math.sin(pitch) - 0.09 * Math.cos(pitch)) : 0;
 }
 
 /**
@@ -502,6 +617,14 @@ function stepDirectionYaw(colorIndex: LudoColorIndex, pieceId: number, step: num
   const nextStep = Math.min(LUDO_FINISH_STEP, step + 1);
   const nxt = pieceBoardWorldXZ(colorIndex, pieceId, nextStep);
   return Math.atan2(boardToWorldX(nxt.x - cur.x), boardToWorldZ(nxt.z - cur.z));
+}
+
+/** Whether the plane is currently shown parked (stack offset included) on the tile at (x, z). */
+function isSlotParkedNear(slot: PlaneSlot, x: number, z: number): boolean {
+  return (
+    slot.root.visible &&
+    Math.hypot(slot.root.position.x - x, slot.root.position.z - z) < MOVE_START_TOLERANCE
+  );
 }
 
 function finishParkOffsetFor(colorIndex: LudoColorIndex, indexInFinish: number): readonly [number, number] {
@@ -1410,7 +1533,14 @@ export class LudoBoard3DScene {
   private unsubscribeGraphics: (() => void) | null = null;
 
   private readonly scene = new T.Scene();
+  // `camera` draws; `baseCamera` keeps the overview solution for HUD anchors
   private readonly camera = new T.PerspectiveCamera(35, 16 / 9, 0.5, 220);
+  private readonly baseCamera = new T.PerspectiveCamera(35, 16 / 9, 0.5, 220);
+  private readonly baseCamPos = new T.Vector3();
+  private readonly baseLookAt = new T.Vector3();
+  private baseFov = 35;
+  private baseViewOffsetX = 0;
+  private baseViewOffsetY = 0;
   private readonly clearColor = new T.Color(0x22150d);
 
   // Owned GPU resources for deterministic zero-leak disposal
@@ -1533,6 +1663,42 @@ export class LudoBoard3DScene {
     segments: [],
     pendingBumps: [],
     activeBumps: [],
+    finalStep: 0,
+    startScale: 1,
+    startLift: 0,
+    endX: 0,
+    endZ: 0,
+    endYaw: 0,
+    endScale: 1,
+    onSfx: null,
+    sfxCursor: 0,
+    stepSfxFired: false,
+    arriveSfxFired: false,
+  };
+
+  private readonly focusCam: FocusCameraState = {
+    active: false,
+    rawBlend: 0,
+    holdUntilMs: 0,
+    targetX: 0,
+    targetY: 0.45,
+    targetZ: 0,
+    smoothX: 0,
+    smoothY: 0.45,
+    smoothZ: 0,
+    distance: 5.2,
+    smoothDist: 5.2,
+    pitchDeg: FOCUS_PITCH_DEG,
+    smoothPitch: FOCUS_PITCH_DEG,
+    azimuthRad: 0,
+    smoothAzimuth: 0,
+    orbitAmpRad: 0,
+    smoothOrbitAmp: 0,
+    orbitPhase: 0,
+    shakeStartMs: -1,
+    shakeDurMs: 300,
+    lastNow: -1,
+    speedMultiplier: 1,
   };
 
   private readonly openingAnim: OpeningAnimState = {
@@ -1565,6 +1731,8 @@ export class LudoBoard3DScene {
   private readonly raycaster = new T.Raycaster();
   private readonly tmpNdc = new T.Vector2();
   private readonly tmpProj = new T.Vector3();
+  private readonly tmpCamPos = new T.Vector3();
+  private readonly tmpLookAt = new T.Vector3();
   private readonly tmpQuatA = new T.Quaternion();
   private readonly tmpQuatB = new T.Quaternion();
 
@@ -1777,6 +1945,7 @@ export class LudoBoard3DScene {
         this.visible = false;
         this.host.hideCanvas();
       }
+      this.resetFocusCamera();
     }
   }
 
@@ -1824,6 +1993,8 @@ export class LudoBoard3DScene {
       this.moveAnim.active = false;
       this.moveAnim.activeBumps.length = 0;
       this.moveAnim.pendingBumps.length = 0;
+      this.moveAnim.onSfx = null;
+      this.resetFocusCamera();
       this.openingAnim.active = false;
       this.openingAnim.startTime = -1;
       this.openingAnim.dicePulseFired = false;
@@ -1923,6 +2094,8 @@ export class LudoBoard3DScene {
     this.diceGroup.position.set(this.diceAnim.startX, DIE_REST_Y + 0.45, this.diceAnim.startZ);
     this.diceShadow.position.set(this.diceAnim.startX, CENTER_RING_TOP_Y + 0.008, this.diceAnim.startZ);
     this.diceShadow.scale.setScalar(0.85);
+    // Pull straight back to the overview if a close-up is still lingering
+    this.pullBackFocusCamera(speed);
     this.needsRender = true;
   }
 
@@ -1931,18 +2104,20 @@ export class LudoBoard3DScene {
     colorIndex: LudoColorIndex,
     move: LudoMovePreview,
     speedMultiplier: number,
+    onSfx?: LudoBoard3DSfxCallback,
   ): void {
     if (this.disposed) return;
+
+    const anim = this.moveAnim;
+    anim.onSfx = null;
 
     const speed = clamp(Number.isFinite(speedMultiplier) ? speedMultiplier : 1, 0.5, 4);
     const slotKey = slotKeyOf(colorIndex, move.pieceId);
     const slot = this.planeSlots[slotKey];
     if (!slot) return;
 
-    // Build sequential animation segments
-    const segments: MoveSegment[] = [];
-    let cursorMs = 0;
-    let curStep = move.fromStep;
+    // An interrupted previous move must not leave its close-up locked on
+    if (this.focusCam.active) this.pullBackFocusCamera(speed);
 
     const stepWorld = (cIdx: LudoColorIndex, pId: number, step: number): readonly [number, number, number] => {
       const pt = pieceBoardWorldXZ(cIdx, pId, step);
@@ -1957,22 +2132,69 @@ export class LudoBoard3DScene {
       return [wx, wy, wz];
     };
 
-    const pushSeg = (
+    // Depart from the pose on screen (stack offset, scale, selection lift), not the tile center
+    const [cellX, cellY, cellZ] = stepWorld(colorIndex, move.pieceId, move.fromStep);
+    const parked = isSlotParkedNear(slot, cellX, cellZ);
+    const startYaw = parked ? slot.body.rotation.y : slot.restYaw;
+    const startScale = parked ? slot.body.scale.x : 1;
+    const startLift = parked ? slot.body.position.y : 0;
+
+    // Build sequential animation segments
+    const segments: MoveSegment[] = [];
+    let cursorMs = 0;
+    let curStep = move.fromStep;
+    let curX = parked ? slot.root.position.x : cellX;
+    let curY = cellY;
+    let curZ = parked ? slot.root.position.z : cellZ;
+    let curYaw = startYaw;
+    let closeUp = false;
+
+    const bumpsAt = (step: number): boolean =>
+      move.bumpedTargets.some((b) => !b.viaShortcut && b.atStep === step);
+
+    const pushPause = (kind: 'cue' | 'hold', baseDurationMs: number): void => {
+      const dur = Math.round(baseDurationMs / speed);
+      segments.push({
+        kind,
+        fromX: curX,
+        fromY: curY,
+        fromZ: curZ,
+        toX: curX,
+        toY: curY,
+        toZ: curZ,
+        arcHeight: 0,
+        durationMs: dur,
+        startMs: cursorMs,
+        endMs: cursorMs + dur,
+        triggerStep: NO_TRIGGER_STEP,
+        triggerShortcutMid: false,
+        bumpsOnLanding: false,
+        yaw: curYaw,
+      });
+      cursorMs += dur;
+    };
+
+    const pushFlight = (
       kind: MoveSegmentKind,
-      fromStep: number,
       toStep: number,
       arcHeight: number,
       baseDurationMs: number,
-      triggerShortcutMid: boolean,
     ): void => {
-      const [fx, fy, fz] = stepWorld(colorIndex, move.pieceId, fromStep);
+      const bumpsOnLanding = bumpsAt(toStep);
+      if (kind !== 'walk' || bumpsOnLanding) {
+        pushPause('cue', closeUp ? CUE_CHAINED_MS : CUE_MS);
+        closeUp = true;
+      }
+      // Heading follows tile centers so stack offsets never tilt it
+      const [fx, , fz] = stepWorld(colorIndex, move.pieceId, curStep);
       const [tx, ty, tz] = stepWorld(colorIndex, move.pieceId, toStep);
+      const yaw = Math.hypot(tx - fx, tz - fz) > 1e-4 ? Math.atan2(tx - fx, tz - fz) : curYaw;
       const dur = Math.max(60, Math.round(baseDurationMs / speed));
       segments.push({
         kind,
-        fromX: fx,
-        fromY: fy,
-        fromZ: fz,
+        fromX: curX,
+        fromY: curY,
+        fromZ: curZ,
         toX: tx,
         toY: ty,
         toZ: tz,
@@ -1981,42 +2203,42 @@ export class LudoBoard3DScene {
         startMs: cursorMs,
         endMs: cursorMs + dur,
         triggerStep: toStep,
-        triggerShortcutMid,
+        triggerShortcutMid: kind === 'shortcut',
+        bumpsOnLanding,
+        yaw,
       });
       cursorMs += dur;
+      curStep = toStep;
+      curX = tx;
+      curY = ty;
+      curZ = tz;
+      curYaw = yaw;
+      // Any follow-up action waits until the bumped planes are home
+      if (bumpsOnLanding && toStep !== move.finalStep) pushPause('hold', BUMP_FLIGHT_MS);
     };
 
     if (move.isTakeoff) {
-      pushSeg('takeoff', move.fromStep, LUDO_STEP_LAUNCH, 1.35, 340, false);
-      curStep = LUDO_STEP_LAUNCH;
+      pushFlight('takeoff', LUDO_STEP_LAUNCH, 1.35, TAKEOFF_MS);
     } else {
       for (let i = 0; i < move.walkPath.length; i++) {
         const nextStep = move.walkPath[i];
-        const isFinalArrivalHop = move.isArrival && i === move.walkPath.length - 1 && nextStep === LUDO_FINISH_STEP;
-        pushSeg(
-          isFinalArrivalHop ? 'arrival' : 'walk',
-          curStep,
-          nextStep,
-          isFinalArrivalHop ? 1.55 : 0.68,
-          isFinalArrivalHop ? 460 : 175,
-          false,
-        );
-        curStep = nextStep;
+        if (move.isArrival && i === move.walkPath.length - 1 && nextStep === LUDO_FINISH_STEP) {
+          pushFlight('arrival', nextStep, 1.55, ARRIVAL_MS);
+        } else {
+          pushFlight('walk', nextStep, 0.68, WALK_HOP_MS);
+        }
       }
     }
 
     if (move.jumpToStep !== undefined) {
-      pushSeg('jump', curStep, move.jumpToStep, 1.75, 350, false);
-      curStep = move.jumpToStep;
+      pushFlight('jump', move.jumpToStep, 1.75, JUMP_MS);
     }
-
     if (move.shortcutToStep !== undefined) {
-      pushSeg('shortcut', curStep, move.shortcutToStep, 3.05, 580, true);
-      curStep = move.shortcutToStep;
+      pushFlight('shortcut', move.shortcutToStep, 3.05, SHORTCUT_MS);
     }
 
     if (segments.length === 0) {
-      this.moveAnim.active = false;
+      anim.active = false;
       return;
     }
 
@@ -2028,69 +2250,86 @@ export class LudoBoard3DScene {
         ? oppositeColorIndex(colorIndex)
         : seatColorFor(this.snapshot, b.seat);
 
-      let triggerAtMs = cursorMs;
-      let hitX = 0;
-      let hitY = TILE_TOP_Y;
-      let hitZ = 0;
+      const hitStep = b.viaShortcut ? LUDO_SHORTCUT_CROSS_STEP : b.atStep;
+      const hitPt = b.viaShortcut
+        ? pieceBoardWorldXZ(victimColor, b.pieceId, hitStep)
+        : pieceBoardWorldXZ(colorIndex, 0, hitStep);
+      const hitX = boardToWorldX(hitPt.x);
+      const hitY = surfaceYForStep(hitStep);
+      const hitZ = boardToWorldZ(hitPt.z);
 
-      if (b.viaShortcut) {
-        const scSeg = segments.find((s) => s.triggerShortcutMid);
-        triggerAtMs = scSeg ? scSeg.startMs + scSeg.durationMs * 0.5 : cursorMs * 0.5;
-        const crossPt = pieceBoardWorldXZ(victimColor, b.pieceId, LUDO_SHORTCUT_CROSS_STEP);
-        hitX = boardToWorldX(crossPt.x);
-        hitY = surfaceYForStep(LUDO_SHORTCUT_CROSS_STEP);
-        hitZ = boardToWorldZ(crossPt.z);
-      } else {
-        const matchSeg = segments.find((s) => s.triggerStep === b.atStep);
-        triggerAtMs = matchSeg ? matchSeg.endMs : cursorMs;
-        const hitPt = pieceBoardWorldXZ(colorIndex, 0, b.atStep);
-        hitX = boardToWorldX(hitPt.x);
-        hitY = surfaceYForStep(b.atStep);
-        hitZ = boardToWorldZ(hitPt.z);
-      }
+      const foundIndex = segments.findIndex((s) =>
+        b.viaShortcut ? s.triggerShortcutMid : s.triggerStep === b.atStep,
+      );
+      const segIndex = foundIndex >= 0 ? foundIndex : segments.length - 1;
+      const hitSeg = segments[segIndex];
+      const triggerAtMs = b.viaShortcut
+        ? hitSeg.startMs + hitSeg.durationMs * 0.5
+        : hitSeg.endMs;
+
+      // Victims stay in their own stack spot until impact; setState rewrites rest* right after this call
+      const victimSlot = this.planeSlots[slotKeyOf(victimColor, b.pieceId)];
+      const victimParked = victimSlot !== undefined && isSlotParkedNear(victimSlot, hitX, hitZ);
+      const fromX = victimParked ? victimSlot.root.position.x : hitX;
+      const fromZ = victimParked ? victimSlot.root.position.z : hitZ;
+      const fromYaw = victimSlot ? (victimParked ? victimSlot.body.rotation.y : victimSlot.restYaw) : 0;
+      const fromScale = victimParked ? victimSlot.body.scale.x : 1;
 
       const hangarPt = LUDO_HANGAR_WORLD[victimColor].slots[b.pieceId];
       pendingBumps.push({
         victimColorIndex: victimColor,
         pieceId: b.pieceId,
-        fromX: hitX,
+        fromX,
         fromY: hitY,
-        fromZ: hitZ,
+        fromZ,
+        fromYaw,
+        fromScale,
+        hitX,
+        hitY,
+        hitZ,
         toX: boardToWorldX(hangarPt.x),
         toY: surfaceYForStep(LUDO_STEP_HANGAR),
         toZ: boardToWorldZ(hangarPt.z),
         triggerAtMs,
+        segIndex,
+        viaShortcut: b.viaShortcut,
         triggered: false,
       });
 
-      // Keep victim visible at its pre-bump position until collision moment
-      const victimSlot = this.planeSlots[slotKeyOf(victimColor, b.pieceId)];
       if (victimSlot) {
         victimSlot.root.visible = true;
-        victimSlot.root.position.set(hitX, hitY, hitZ);
+        victimSlot.root.position.set(fromX, hitY, fromZ);
         victimSlot.body.position.y = 0;
-        victimSlot.body.rotation.set(0, victimSlot.restYaw, 0);
-        victimSlot.body.scale.setScalar(1);
+        victimSlot.body.rotation.set(0, fromYaw, 0);
+        victimSlot.body.scale.setScalar(fromScale);
+        victimSlot.shadow.scale.setScalar(fromScale);
       }
     }
 
-    const bumpFlyMs = Math.round(520 / speed);
+    const bumpFlyMs = Math.round(BUMP_FLIGHT_MS / speed);
     let maxTotalMs = cursorMs;
     for (const pb of pendingBumps) {
       maxTotalMs = Math.max(maxTotalMs, pb.triggerAtMs + bumpFlyMs);
     }
 
-    this.moveAnim.active = true;
-    this.moveAnim.startTime = -1;
-    this.moveAnim.totalMs = maxTotalMs;
-    this.moveAnim.speedMultiplier = speed;
-    this.moveAnim.seatIndex = seatIndex;
-    this.moveAnim.colorIndex = colorIndex;
-    this.moveAnim.pieceId = move.pieceId;
-    this.moveAnim.slotKey = slotKey;
-    this.moveAnim.segments = segments;
-    this.moveAnim.pendingBumps = pendingBumps;
-    this.moveAnim.activeBumps = [];
+    anim.active = true;
+    anim.startTime = -1;
+    anim.totalMs = maxTotalMs;
+    anim.speedMultiplier = speed;
+    anim.seatIndex = seatIndex;
+    anim.colorIndex = colorIndex;
+    anim.pieceId = move.pieceId;
+    anim.slotKey = slotKey;
+    anim.segments = segments;
+    anim.pendingBumps = pendingBumps;
+    anim.activeBumps = [];
+    anim.finalStep = move.finalStep;
+    anim.startScale = startScale;
+    anim.startLift = startLift;
+    anim.onSfx = onSfx ?? null;
+    anim.sfxCursor = 0;
+    anim.stepSfxFired = false;
+    anim.arriveSfxFired = false;
 
     // Hide landing preview and all selection indicators while flying
     this.previewGroup.visible = false;
@@ -2103,15 +2342,10 @@ export class LudoBoard3DScene {
     // Immediately position plane at segment 0 start
     const first = segments[0];
     slot.root.visible = true;
-    this.setSlotSelectionVisible(slot, false);
     slot.root.position.set(first.fromX, first.fromY, first.fromZ);
-    slot.body.position.y = 0;
-    slot.body.scale.setScalar(1);
-    slot.body.rotation.set(
-      0,
-      Math.atan2(first.toX - first.fromX, first.toZ - first.fromZ),
-      0,
-    );
+    slot.body.position.y = startLift;
+    slot.body.scale.setScalar(startScale);
+    slot.body.rotation.set(0, first.yaw, 0);
     this.needsRender = true;
   }
 
@@ -2124,6 +2358,7 @@ export class LudoBoard3DScene {
     if (this.openingAnim.active) {
       this.stopOpeningAnimation();
     }
+    this.resetFocusCamera();
 
     const speed = speedMultiplier === 2 ? 2 : 1;
     // Ensure rest positions & visibility flags reflect the latest snapshot before starting drop-in
@@ -2308,11 +2543,17 @@ export class LudoBoard3DScene {
       if (moving) changed = true;
     }
 
+    // 6. Advance the close-up camera (keeps pulling back after the move has ended)
+    if (this.isFocusCameraMoving()) {
+      this.stepFocusCamera(now);
+      changed = true;
+    }
+
     if (!this.visible) {
       return false;
     }
 
-    // 6. Idle breathing glows, selectable plane hover bob & preview beacon pulse
+    // 7. Idle breathing glows, selectable plane hover bob & preview beacon pulse
     const hasIdlePulse =
       this.diceIdleActive ||
       this.previewVisible ||
@@ -2334,6 +2575,7 @@ export class LudoBoard3DScene {
       animActive ||
       this.openingAnim.active ||
       (this.victoryAnim.active && !this.victoryAnim.settled) ||
+      this.isFocusCameraMoving() ||
       !this.bufferFits()
     );
   }
@@ -2409,7 +2651,7 @@ export class LudoBoard3DScene {
   }
 
   getSeatAnchors(): LudoBoard3DAnchors {
-    this.camera.updateMatrixWorld();
+    this.baseCamera.updateMatrixWorld();
     const pts = this.isPortraitViewport() ? PORTRAIT_COLOR_ANCHORS : LANDSCAPE_COLOR_ANCHORS;
     if (this.playerCount === 2) {
       return {
@@ -2444,6 +2686,9 @@ export class LudoBoard3DScene {
     this.victoryAnim.active = false;
     this.victoryAnim.startTime = -1;
     this.hideVictoryRings();
+    this.moveAnim.active = false;
+    this.moveAnim.onSfx = null;
+    this.resetFocusCamera();
 
     if (this.visible) {
       this.visible = false;
@@ -3841,7 +4086,9 @@ export class LudoBoard3DScene {
     const slot = this.planeSlots[anim.slotKey];
     const segs = anim.segments;
 
-    // 1. Trigger any pending bump knockbacks whose collision timestamp has arrived
+    // 1. Trigger sounds & bump knockbacks whose timestamp has arrived (late frames catch up)
+    this.fireMoveStartSfx(elapsed);
+    let lastImpactMs = -1;
     for (let i = 0; i < anim.pendingBumps.length; i++) {
       const pb = anim.pendingBumps[i];
       if (!pb.triggered && elapsed >= pb.triggerAtMs) {
@@ -3850,79 +4097,62 @@ export class LudoBoard3DScene {
         anim.activeBumps.push({
           slotKey: vKey,
           startMs: pb.triggerAtMs,
-          durationMs: Math.round(520 / anim.speedMultiplier),
+          durationMs: Math.round(BUMP_FLIGHT_MS / anim.speedMultiplier),
           fromX: pb.fromX,
           fromY: pb.fromY,
           fromZ: pb.fromZ,
+          fromYaw: pb.fromYaw,
+          fromScale: pb.fromScale,
           toX: pb.toX,
           toY: pb.toY,
           toZ: pb.toZ,
           spinDir: (pb.pieceId % 2 === 0 ? 1 : -1),
         });
-        this.spawnImpactFlash(pb.fromX, pb.fromY + 0.04, pb.fromZ, now);
+        this.spawnImpactFlash(pb.hitX, pb.hitY + 0.04, pb.hitZ, now);
+        // Planes hit at the same instant share one shake & one sound
+        if (pb.triggerAtMs !== lastImpactMs) {
+          lastImpactMs = pb.triggerAtMs;
+          this.triggerCameraShake(now, Math.round(320 / anim.speedMultiplier));
+          anim.onSfx?.('bump');
+        }
       }
     }
+    const lastSeg = segs[segs.length - 1];
+    if (!anim.arriveSfxFired && lastSeg?.kind === 'arrival' && elapsed >= lastSeg.endMs) {
+      anim.arriveSfxFired = true;
+      anim.onSfx?.('arrive');
+    }
+    // A sound callback may have cleared the match
+    if (!anim.active) return;
 
     // 2. Update moving airplane along its active segment
+    let segIndex = segs.length - 1;
+    for (let i = 0; i < segs.length; i++) {
+      if (elapsed <= segs[i].endMs) {
+        segIndex = i;
+        break;
+      }
+    }
     let showShortcutTrail = false;
     if (slot && segs.length > 0) {
-      let activeSeg = segs[segs.length - 1];
-      let segT = 1;
-      for (let i = 0; i < segs.length; i++) {
-        if (elapsed <= segs[i].endMs) {
-          activeSeg = segs[i];
-          segT = clamp((elapsed - activeSeg.startMs) / activeSeg.durationMs, 0, 1);
-          break;
-        }
-      }
-
-      const dx = activeSeg.toX - activeSeg.fromX;
-      const dz = activeSeg.toZ - activeSeg.fromZ;
-      const baseYaw = Math.hypot(dx, dz) > 1e-4 ? Math.atan2(dx, dz) : slot.restYaw;
-
-      const smoothU =
-        activeSeg.kind === 'shortcut' || activeSeg.kind === 'jump'
-          ? segT * segT * (3 - 2 * segT)
-          : segT;
-      let px = activeSeg.fromX + dx * smoothU;
-      let pz = activeSeg.fromZ + dz * smoothU;
-      const baseY = activeSeg.fromY + (activeSeg.toY - activeSeg.fromY) * smoothU;
-      const arc = 4 * segT * (1 - segT) * activeSeg.arcHeight;
-
-      let yaw = baseYaw;
-      let pitch = 0;
-      let roll = 0;
-
-      if (activeSeg.kind === 'walk' || activeSeg.kind === 'takeoff') {
-        pitch = -(1 - 2 * segT) * 0.24;
-      } else if (activeSeg.kind === 'jump') {
-        pitch = -(1 - 2 * segT) * 0.42;
-        roll = Math.sin(segT * Math.PI) * 0.22;
-      } else if (activeSeg.kind === 'shortcut') {
-        pitch = -(1 - 2 * segT) * 0.56;
-        roll = Math.sin(segT * Math.PI * 2) * 0.34;
-        showShortcutTrail = segT > 0.03 && segT < 0.97;
-        if (showShortcutTrail) {
-          this.updateShortcutTrail(activeSeg, segT);
-        }
-      } else if (activeSeg.kind === 'arrival') {
-        const spiralRadius = (1 - segT) * 0.44 * Math.sin(segT * Math.PI);
-        const spiralAngle = segT * Math.PI * 2;
-        px += Math.cos(spiralAngle) * spiralRadius;
-        pz += Math.sin(spiralAngle) * spiralRadius;
-        yaw = baseYaw + spiralAngle;
-        pitch = -(1 - 2 * segT) * 0.28;
-        roll = Math.sin(segT * Math.PI) * 0.38;
-      }
+      this.resolveMoveEndPose(slot);
+      const seg = segs[segIndex];
+      const segT = clamp((elapsed - seg.startMs) / seg.durationMs, 0, 1);
 
       slot.root.visible = true;
       this.setSlotSelectionVisible(slot, false);
-      slot.root.position.set(px, baseY, pz);
-      slot.body.position.y = arc;
-      slot.body.rotation.set(pitch, yaw, roll);
-      slot.body.scale.setScalar(1 + Math.min(0.18, arc * 0.06));
-      slot.shadow.scale.setScalar(clamp(1 - arc * 0.16, 0.35, 1.0));
-      slot.propeller.rotation.z += 0.52;
+      if (seg.kind === 'cue') {
+        this.applyMoveCuePose(slot, segIndex, segT);
+      } else if (seg.kind === 'hold') {
+        slot.root.position.set(seg.fromX, seg.fromY, seg.fromZ);
+        slot.body.position.y = 0;
+        slot.body.rotation.set(0, seg.yaw, 0);
+        slot.body.scale.setScalar(1);
+        slot.shadow.scale.setScalar(1);
+        slot.propeller.rotation.z += 0.16;
+      } else {
+        showShortcutTrail = this.applyMoveFlightPose(slot, segIndex, segT);
+      }
     }
 
     if (!showShortcutTrail) {
@@ -3935,39 +4165,293 @@ export class LudoBoard3DScene {
       const vSlot = this.planeSlots[bf.slotKey];
       if (!vSlot) continue;
       const bt = clamp((elapsed - bf.startMs) / bf.durationMs, 0, 1);
-      const bx = bf.fromX + (bf.toX - bf.fromX) * bt;
-      const bz = bf.fromZ + (bf.toZ - bf.fromZ) * bt;
-      const by = bf.fromY + (bf.toY - bf.fromY) * bt;
-      const bArc = 4 * bt * (1 - bt) * 2.65;
+      const bArc = 4 * bt * (1 - bt) * BUMP_FLIGHT_ARC;
+      const bScale = lerp(bf.fromScale, vSlot.restScale, bt);
 
       vSlot.root.visible = true;
       this.setSlotSelectionVisible(vSlot, false);
-      vSlot.root.position.set(bx, by, bz);
+      vSlot.root.position.set(
+        lerp(bf.fromX, bf.toX, bt),
+        lerp(bf.fromY, bf.toY, bt),
+        lerp(bf.fromZ, bf.toZ, bt),
+      );
       vSlot.body.position.y = bArc;
       vSlot.body.rotation.set(
         Math.sin(bt * Math.PI * 3) * 0.45,
-        vSlot.restYaw + bf.spinDir * bt * Math.PI * 6,
+        bf.fromYaw + angleDelta(bf.fromYaw, vSlot.restYaw) * bt + bf.spinDir * bt * Math.PI * 6,
         Math.sin(bt * Math.PI * 4) * 0.55,
       );
-      vSlot.body.scale.setScalar(1);
-      vSlot.shadow.scale.setScalar(clamp(1 - bArc * 0.18, 0.32, 1.0));
+      vSlot.body.scale.setScalar(bScale);
+      vSlot.shadow.scale.setScalar(clamp(1 - bArc * 0.18, 0.32, 1.0) * bScale);
     }
 
-    // 4. Finish animation and settle cleanly onto current snapshot layout
+    // 4. Aim the close-up camera at this frame's action
+    this.updateMoveFocus(elapsed, segIndex);
+
+    // 5. Finish animation and settle cleanly onto current snapshot layout
     if (elapsed >= anim.totalMs) {
       anim.active = false;
       anim.segments = [];
       anim.pendingBumps = [];
       anim.activeBumps = [];
+      anim.onSfx = null;
+      this.releaseFocusCamera(now, anim.speedMultiplier);
       this.hideTrailOrbs();
       this.syncAirplanesFromSnapshot();
       this.syncLandingPreview();
     }
   }
 
-  private updateShortcutTrail(seg: MoveSegment, segT: number): void {
-    const dx = seg.toX - seg.fromX;
-    const dz = seg.toZ - seg.fromZ;
+  private fireMoveStartSfx(elapsed: number): void {
+    const anim = this.moveAnim;
+    const segs = anim.segments;
+    while (anim.sfxCursor < segs.length && elapsed >= segs[anim.sfxCursor].startMs) {
+      const kind = segs[anim.sfxCursor].kind;
+      anim.sfxCursor++;
+      if (kind === 'walk') {
+        // One sound for the whole walk
+        if (!anim.stepSfxFired) {
+          anim.stepSfxFired = true;
+          anim.onSfx?.('step');
+        }
+      } else if (kind === 'takeoff' || kind === 'jump' || kind === 'shortcut') {
+        anim.onSfx?.(kind);
+      }
+    }
+  }
+
+  /** Lands the last flight on the plane's final parking pose once the post-move snapshot is in. */
+  private resolveMoveEndPose(slot: PlaneSlot): void {
+    const anim = this.moveAnim;
+    const last = anim.segments[anim.segments.length - 1];
+    anim.endX = last.toX;
+    anim.endZ = last.toZ;
+    anim.endYaw = last.yaw;
+    anim.endScale = 1;
+    const snap = this.snapshot;
+    if (!snap) return;
+    for (let s = 0; s < snap.seats.length; s++) {
+      const seat = snap.seats[s];
+      if (seat.colorIndex !== anim.colorIndex) continue;
+      for (let i = 0; i < seat.pieces.length; i++) {
+        const piece = seat.pieces[i];
+        if (piece.id !== anim.pieceId || piece.step !== anim.finalStep) continue;
+        anim.endX = slot.restX;
+        anim.endZ = slot.restZ;
+        anim.endYaw = slot.restYaw;
+        anim.endScale = slot.restScale;
+        return;
+      }
+    }
+  }
+
+  /** Wind-up before a close-up action: press down, spring back, nose up into the flight's first pose. */
+  private applyMoveCuePose(slot: PlaneSlot, segIndex: number, segT: number): void {
+    const anim = this.moveAnim;
+    const seg = anim.segments[segIndex];
+    const flight = anim.segments[segIndex + 1];
+    const scale = segIndex === 0 ? anim.startScale : 1;
+    const lift = segIndex === 0 ? anim.startLift * (1 - smooth01(segT / 0.5)) : 0;
+    const pitch = -flightPitchAmp(flight.kind) * smooth01(segT);
+    const yaw = seg.yaw + angleDelta(seg.yaw, flight.yaw) * smooth01(segT / 0.7);
+    const press =
+      segT < 0.6
+        ? Math.sin((segT / 0.6) * Math.PI)
+        : -0.45 * Math.sin(((segT - 0.6) / 0.4) * Math.PI);
+    const wide = scale * (1 + press * 0.05);
+
+    slot.root.position.set(seg.fromX, seg.fromY, seg.fromZ);
+    slot.body.position.y = Math.max(lift, tailClearance(pitch) * scale);
+    slot.body.rotation.set(pitch, yaw, 0);
+    slot.body.scale.set(wide, scale * (1 - press * 0.13), wide);
+    slot.shadow.scale.setScalar(scale);
+    slot.propeller.rotation.z += 0.52 + segT * 0.7;
+  }
+
+  /** Poses the plane along a flight segment; returns whether the shortcut light trail is showing. */
+  private applyMoveFlightPose(slot: PlaneSlot, segIndex: number, segT: number): boolean {
+    const anim = this.moveAnim;
+    const segs = anim.segments;
+    const seg = segs[segIndex];
+    const isLast = segIndex === segs.length - 1;
+    const isFirst = segIndex === 0 || (segIndex === 1 && segs[0].kind === 'cue');
+    const toX = isLast ? anim.endX : seg.toX;
+    const toZ = isLast ? anim.endZ : seg.toZ;
+
+    const u = flightProgress(seg.kind, segT);
+    let px = lerp(seg.fromX, toX, u);
+    let pz = lerp(seg.fromZ, toZ, u);
+    const baseY = lerp(seg.fromY, seg.toY, u);
+    const arc = 4 * segT * (1 - segT) * seg.arcHeight;
+    const scale = lerp(isFirst ? anim.startScale : 1, isLast ? anim.endScale : 1, u);
+
+    let yaw = seg.yaw;
+    let pitch = -(1 - 2 * segT) * flightPitchAmp(seg.kind);
+    let roll = 0;
+    let trail = false;
+
+    if (seg.kind === 'jump') {
+      roll = Math.sin(segT * Math.PI) * 0.22;
+    } else if (seg.kind === 'shortcut') {
+      roll = Math.sin(segT * Math.PI * 2) * 0.34;
+      trail = segT > 0.03 && segT < 0.97;
+      if (trail) {
+        this.updateShortcutTrail(seg, segT, toX, toZ);
+      }
+    } else if (seg.kind === 'arrival') {
+      const spiralRadius = (1 - segT) * 0.44 * Math.sin(segT * Math.PI);
+      const spiralAngle = segT * Math.PI * 2;
+      px += Math.cos(spiralAngle) * spiralRadius;
+      pz += Math.sin(spiralAngle) * spiralRadius;
+      yaw += spiralAngle;
+      roll = Math.sin(segT * Math.PI) * 0.38;
+    }
+
+    // Level out on touchdown unless another walking hop follows immediately
+    if (isLast || segs[segIndex + 1].kind !== 'walk') {
+      pitch *= 1 - smooth01((segT - 0.7) / 0.3);
+    }
+    if (isLast) {
+      yaw += angleDelta(seg.yaw, anim.endYaw) * smooth01((segT - 0.5) / 0.5);
+    }
+    const lift = segIndex === 0 ? anim.startLift * (1 - segT) * (1 - segT) : 0;
+
+    slot.root.position.set(px, baseY, pz);
+    slot.body.position.y = Math.max(arc + lift, tailClearance(pitch) * scale);
+    slot.body.rotation.set(pitch, yaw, roll);
+    slot.body.scale.setScalar(scale * (1 + Math.min(0.18, arc * 0.06)));
+    slot.shadow.scale.setScalar(clamp(1 - arc * 0.16, 0.35, 1.0) * scale);
+    slot.propeller.rotation.z += segT < 1 ? 0.52 : 0.16;
+    return trail;
+  }
+
+  /** Chooses the close-up framing for the current moment; plain walking hops stay on the overview. */
+  private updateMoveFocus(elapsed: number, segIndex: number): void {
+    const anim = this.moveAnim;
+    const segs = anim.segments;
+    const seg = segs[segIndex];
+    if (!seg) return;
+
+    if (seg.kind === 'hold') {
+      this.focusOnBumpedPlanes(elapsed, segIndex - 1);
+      return;
+    }
+    const lastIndex = segs.length - 1;
+    if (segIndex === lastIndex && seg.bumpsOnLanding && elapsed >= seg.endMs) {
+      this.focusOnBumpedPlanes(elapsed, segIndex);
+      return;
+    }
+
+    const flightIndex = seg.kind === 'cue' ? segIndex + 1 : segIndex;
+    const flight = segs[flightIndex];
+    if (flight.kind === 'walk' && !flight.bumpsOnLanding) return;
+
+    // Aim half the tracking lag ahead so fast flights stay near the frame center
+    const aheadMs = (FOCUS_TRACK_LAG_MS * 0.5) / anim.speedMultiplier;
+    const t = clamp((elapsed + aheadMs - flight.startMs) / flight.durationMs, 0, 1);
+    const u = flightProgress(flight.kind, t);
+    let tx = lerp(flight.fromX, flightIndex === lastIndex ? anim.endX : flight.toX, u);
+    let tz = lerp(flight.fromZ, flightIndex === lastIndex ? anim.endZ : flight.toZ, u);
+    const arc = 4 * t * (1 - t) * flight.arcHeight;
+    const ty = lerp(flight.fromY, flight.toY, u) + 0.35 + Math.min(arc * 0.6, 1.9);
+
+    let distance = 4.8;
+    let pitchDeg = FOCUS_PITCH_DEG;
+    let azimuthRad = 0;
+    let orbitAmpRad = FOCUS_ORBIT_RAD;
+    if (flight.kind === 'walk') {
+      // Frame attacker & victims together
+      let count = 0;
+      let vx = 0;
+      let vz = 0;
+      for (let i = 0; i < anim.pendingBumps.length; i++) {
+        const pb = anim.pendingBumps[i];
+        if (pb.viaShortcut || pb.segIndex !== flightIndex) continue;
+        vx += pb.fromX;
+        vz += pb.fromZ;
+        count++;
+      }
+      if (count > 0) {
+        tx = (tx + vx / count) * 0.5;
+        tz = (tz + vz / count) * 0.5;
+      }
+      distance = 5.0;
+      orbitAmpRad = 0;
+    } else if (flight.kind === 'jump') {
+      distance = 5.2;
+    } else if (flight.kind === 'shortcut') {
+      distance = lerp(5.4, 7.0, t);
+    } else if (flight.kind === 'arrival' && anim.colorIndex === 2) {
+      pitchDeg = BLUE_ARRIVAL_PITCH_DEG;
+      azimuthRad = anim.endX >= 0 ? BLUE_ARRIVAL_AZIMUTH_RAD : -BLUE_ARRIVAL_AZIMUTH_RAD;
+    }
+
+    this.requestFocusCamera(
+      tx,
+      ty,
+      tz,
+      distance,
+      pitchDeg,
+      azimuthRad,
+      orbitAmpRad,
+      anim.speedMultiplier,
+    );
+  }
+
+  /** Frames the impact tile and the planes knocked back from it, widening as they fly home. */
+  private focusOnBumpedPlanes(elapsed: number, flightIndex: number): void {
+    const anim = this.moveAnim;
+    const speed = anim.speedMultiplier;
+    const durMs = Math.round(BUMP_FLIGHT_MS / speed);
+    // The flight is linear, so leading by the full tracking lag cancels it
+    const aheadMs = FOCUS_TRACK_LAG_MS / speed;
+    let count = 0;
+    let vx = 0;
+    let vy = 0;
+    let vz = 0;
+    let hitX = 0;
+    let hitZ = 0;
+    let arc = 0;
+    for (let i = 0; i < anim.pendingBumps.length; i++) {
+      const pb = anim.pendingBumps[i];
+      if (pb.viaShortcut || pb.segIndex !== flightIndex) continue;
+      const t = clamp((elapsed + aheadMs - pb.triggerAtMs) / durMs, 0, 1);
+      vx += lerp(pb.fromX, pb.toX, t);
+      vy += lerp(pb.fromY, pb.toY, t);
+      vz += lerp(pb.fromZ, pb.toZ, t);
+      arc = 4 * t * (1 - t) * BUMP_FLIGHT_ARC;
+      hitX = pb.hitX;
+      hitZ = pb.hitZ;
+      count++;
+    }
+    if (count === 0) return;
+    vx /= count;
+    vy /= count;
+    vz /= count;
+
+    const distance = clamp(5.4 + Math.hypot(vx - hitX, vz - hitZ) * 0.72, 5.8, 12.8);
+    // Aim midway to the impact tile, but never so far that the flying planes leave the frame
+    const viewDist = distance * (this.isPortraitViewport() ? FOCUS_PORTRAIT_MUL : 1);
+    const halfWidth =
+      Math.tan(T.MathUtils.degToRad(FOCUS_FOV_DEG * 0.5)) * this.baseCamera.aspect * viewDist;
+    const maxX = halfWidth * 0.45;
+    const maxNear = viewDist * 0.14;
+    const maxFar = viewDist * 0.35;
+    this.requestFocusCamera(
+      vx + clamp((hitX - vx) * 0.5, -maxX, maxX),
+      vy + 0.35 + Math.min(arc * 0.6, 1.9),
+      vz + clamp((hitZ - vz) * 0.5, -maxNear, maxFar),
+      distance,
+      FOCUS_PITCH_DEG,
+      0,
+      0,
+      speed,
+    );
+  }
+
+  private updateShortcutTrail(seg: MoveSegment, segT: number, toX: number, toZ: number): void {
+    const dx = toX - seg.fromX;
+    const dz = toZ - seg.fromZ;
     for (let i = 0; i < TRAIL_ORB_COUNT; i++) {
       const lagT = segT - (i + 1) * 0.042;
       const orb = this.trailOrbs[i];
@@ -4319,8 +4803,178 @@ export class LudoBoard3DScene {
     }
   }
 
+  // ── Close-up camera rig ────────────────────────────────────────────────────
+
+  private isFocusCameraMoving(): boolean {
+    return this.focusCam.active || this.focusCam.rawBlend > 0.0001;
+  }
+
+  private requestFocusCamera(
+    tx: number,
+    ty: number,
+    tz: number,
+    distance: number,
+    pitchDeg: number,
+    azimuthRad: number,
+    orbitAmpRad: number,
+    speedMultiplier: number,
+  ): void {
+    if (!this.visible) return;
+    const fc = this.focusCam;
+    if (!fc.active && fc.rawBlend <= 0.01) {
+      fc.smoothX = tx;
+      fc.smoothY = ty;
+      fc.smoothZ = tz;
+      fc.smoothDist = distance;
+      fc.smoothPitch = pitchDeg;
+      fc.smoothAzimuth = azimuthRad;
+      fc.smoothOrbitAmp = orbitAmpRad;
+      fc.orbitPhase = 0;
+    }
+    fc.active = true;
+    fc.holdUntilMs = 0;
+    fc.targetX = tx;
+    fc.targetY = ty;
+    fc.targetZ = tz;
+    fc.distance = distance;
+    fc.pitchDeg = pitchDeg;
+    fc.azimuthRad = azimuthRad;
+    fc.orbitAmpRad = orbitAmpRad;
+    fc.speedMultiplier = speedMultiplier;
+  }
+
+  private releaseFocusCamera(now: number, speedMultiplier: number): void {
+    const fc = this.focusCam;
+    if (!fc.active) return;
+    fc.active = false;
+    fc.speedMultiplier = speedMultiplier;
+    fc.holdUntilMs = now + Math.round(210 / speedMultiplier);
+  }
+
+  /** Starts returning to the overview at once, skipping the release hold. */
+  private pullBackFocusCamera(speedMultiplier: number): void {
+    if (!this.isFocusCameraMoving()) return;
+    this.focusCam.active = false;
+    this.focusCam.holdUntilMs = 0;
+    this.focusCam.speedMultiplier = speedMultiplier;
+  }
+
+  private triggerCameraShake(now: number, durationMs: number): void {
+    this.focusCam.shakeStartMs = now;
+    this.focusCam.shakeDurMs = durationMs;
+  }
+
+  private resetFocusCamera(): void {
+    const fc = this.focusCam;
+    fc.active = false;
+    fc.rawBlend = 0;
+    fc.holdUntilMs = 0;
+    fc.shakeStartMs = -1;
+    fc.lastNow = -1;
+    this.applyOverviewToRenderCamera();
+  }
+
+  private applyOverviewToRenderCamera(): void {
+    const { width, height } = this.viewport;
+    this.camera.fov = this.baseFov;
+    this.camera.aspect = this.baseCamera.aspect;
+    this.camera.setViewOffset(width, height, this.baseViewOffsetX, this.baseViewOffsetY, width, height);
+    this.camera.position.copy(this.baseCamPos);
+    this.camera.lookAt(this.baseLookAt);
+    this.camera.updateMatrixWorld();
+  }
+
+  private stepFocusCamera(now: number): void {
+    const fc = this.focusCam;
+    if (fc.lastNow < 0) fc.lastNow = now;
+    const dtMs = clamp(now - fc.lastNow, 0, 50);
+    fc.lastNow = now;
+    const dtSec = dtMs * 0.001;
+
+    // Exponentially damp every framing parameter so consecutive actions blend without a cut
+    const trackRate = 1 - Math.exp(-dtSec * FOCUS_TRACK_RATE * fc.speedMultiplier);
+    fc.smoothX += (fc.targetX - fc.smoothX) * trackRate;
+    fc.smoothY += (fc.targetY - fc.smoothY) * trackRate;
+    fc.smoothZ += (fc.targetZ - fc.smoothZ) * trackRate;
+    fc.smoothDist += (fc.distance - fc.smoothDist) * trackRate;
+    fc.smoothPitch += (fc.pitchDeg - fc.smoothPitch) * trackRate;
+    fc.smoothAzimuth += (fc.azimuthRad - fc.smoothAzimuth) * trackRate;
+    fc.smoothOrbitAmp += (fc.orbitAmpRad - fc.smoothOrbitAmp) * trackRate;
+
+    if (fc.active) {
+      const rampInMs = 220 / fc.speedMultiplier;
+      fc.rawBlend = clamp(fc.rawBlend + dtMs / rampInMs, 0, 1);
+      if (fc.orbitAmpRad > 0) {
+        fc.orbitPhase += dtSec * 1.95 * fc.speedMultiplier;
+      }
+    } else if (now >= fc.holdUntilMs) {
+      const rampOutMs = 340 / fc.speedMultiplier;
+      fc.rawBlend = clamp(fc.rawBlend - dtMs / rampOutMs, 0, 1);
+    }
+
+    if (fc.rawBlend <= 0.0001 && !fc.active) {
+      this.resetFocusCamera();
+      return;
+    }
+
+    const eased = smooth01(fc.rawBlend);
+    const dist = fc.smoothDist * (this.isPortraitViewport() ? FOCUS_PORTRAIT_MUL : 1);
+    const pitchRad = T.MathUtils.degToRad(fc.smoothPitch);
+    const azimuth = fc.smoothAzimuth + Math.sin(fc.orbitPhase) * fc.smoothOrbitAmp;
+    const horiz = dist * Math.cos(pitchRad);
+
+    const fx = fc.smoothX + horiz * Math.sin(azimuth);
+    const fy = Math.max(1.85, fc.smoothY + dist * Math.sin(pitchRad));
+    const fz = fc.smoothZ + horiz * Math.cos(azimuth);
+
+    this.tmpCamPos.set(
+      lerp(this.baseCamPos.x, fx, eased),
+      lerp(this.baseCamPos.y, fy, eased),
+      lerp(this.baseCamPos.z, fz, eased),
+    );
+    this.tmpLookAt.set(
+      lerp(this.baseLookAt.x, fc.smoothX, eased),
+      lerp(this.baseLookAt.y, fc.smoothY, eased),
+      lerp(this.baseLookAt.z, fc.smoothZ, eased),
+    );
+
+    // Decaying micro-shake on impact
+    if (fc.shakeStartMs >= 0) {
+      const sElapsed = now - fc.shakeStartMs;
+      if (sElapsed >= fc.shakeDurMs) {
+        fc.shakeStartMs = -1;
+      } else if (sElapsed >= 0) {
+        const st = sElapsed / fc.shakeDurMs;
+        const amp = 0.14 * (1 - st) * (1 - st) * eased;
+        const ox = Math.sin(st * Math.PI * 10) * amp;
+        const oy = Math.cos(st * Math.PI * 8) * amp * 0.65;
+        this.tmpCamPos.x += ox;
+        this.tmpCamPos.y += oy;
+        this.tmpLookAt.x += ox * 0.5;
+        this.tmpLookAt.y += oy * 0.5;
+      }
+    }
+
+    const { width, height } = this.viewport;
+    const offsetWeight = 1 - eased * 0.55;
+    this.camera.fov = lerp(this.baseFov, FOCUS_FOV_DEG, eased);
+    this.camera.aspect = this.baseCamera.aspect;
+    this.camera.setViewOffset(
+      width,
+      height,
+      this.baseViewOffsetX * offsetWeight,
+      this.baseViewOffsetY * offsetWeight,
+      width,
+      height,
+    );
+    this.camera.position.copy(this.tmpCamPos);
+    this.camera.lookAt(this.tmpLookAt);
+    this.camera.updateMatrixWorld();
+  }
+
   // ── Raycasting & responsive camera solver ──────────────────────────────────
 
+  /** Picks through the drawn camera, so clicks match the picture even while it pulls back. */
   private setRayFromCssPixel(clientX: number, clientY: number): void {
     this.tmpNdc.set(
       (clientX / this.viewport.width) * 2 - 1,
@@ -4385,9 +5039,12 @@ export class LudoBoard3DScene {
     const viewOffsetX = width * 0.5 - targetX;
     const viewOffsetY = height * 0.5 - targetY;
 
-    this.camera.fov = fovDeg;
-    this.camera.aspect = aspect;
-    this.camera.setViewOffset(width, height, viewOffsetX, viewOffsetY, width, height);
+    this.baseFov = fovDeg;
+    this.baseViewOffsetX = viewOffsetX;
+    this.baseViewOffsetY = viewOffsetY;
+    this.baseCamera.fov = fovDeg;
+    this.baseCamera.aspect = aspect;
+    this.baseCamera.setViewOffset(width, height, viewOffsetX, viewOffsetY, width, height);
 
     const ndcMinX = (safeLeft / width) * 2 - 1;
     const ndcMaxX = (safeRight / width) * 2 - 1;
@@ -4404,13 +5061,13 @@ export class LudoBoard3DScene {
 
     let dist = 28;
     for (let iter = 0; iter < 4; iter++) {
-      this.camera.position.set(0, dist * sinP, dist * cosP);
-      this.camera.lookAt(0, 0, 0);
-      this.camera.updateMatrixWorld();
+      this.baseCamera.position.set(0, dist * sinP, dist * cosP);
+      this.baseCamera.lookAt(0, 0, 0);
+      this.baseCamera.updateMatrixWorld();
 
       let maxRatio = 0;
       for (let i = 0; i < fitPoints.length; i++) {
-        this.tmpProj.copy(fitPoints[i]).project(this.camera);
+        this.tmpProj.copy(fitPoints[i]).project(this.baseCamera);
         const rx = Math.abs(this.tmpProj.x - ndcCenterX) / ndcHalfW;
         const ry = Math.abs(this.tmpProj.y - ndcCenterY) / ndcHalfH;
         if (rx > maxRatio) maxRatio = rx;
@@ -4422,13 +5079,21 @@ export class LudoBoard3DScene {
       }
     }
 
-    this.camera.position.set(0, dist * sinP, dist * cosP);
-    this.camera.lookAt(0, 0, 0);
-    this.camera.updateMatrixWorld();
+    this.baseCamPos.set(0, dist * sinP, dist * cosP);
+    this.baseLookAt.set(0, 0, 0);
+    this.baseCamera.position.copy(this.baseCamPos);
+    this.baseCamera.lookAt(this.baseLookAt);
+    this.baseCamera.updateMatrixWorld();
+
+    // A running close-up keeps going and picks up the new overview on its next step
+    if (!this.isFocusCameraMoving()) {
+      this.applyOverviewToRenderCamera();
+    }
   }
 
   private projectWorldPoint(point: T.Vector3): LudoBoard3DAnchor {
-    this.tmpProj.copy(point).project(this.camera);
+    // Overview camera only, so HUD avatars never follow a close-up
+    this.tmpProj.copy(point).project(this.baseCamera);
     const x = (this.tmpProj.x * 0.5 + 0.5) * this.viewport.width;
     const y = (-this.tmpProj.y * 0.5 + 0.5) * this.viewport.height;
     const visible =

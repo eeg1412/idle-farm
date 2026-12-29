@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { accountRandom } from '../src/game/account-random.ts';
+import { houseCapsuleQuotas, houseRoomProgress, managerCapsuleLimit, shareCapsules } from '../src/game/house-capsules.ts';
+import { houseLayouts, roomRects } from '../src/game/house-catalog.ts';
 import { claimManagerGift, managerAffinityLevel, managerAffinityThreshold, managerAffinityThresholds,
-  managerAffinityUnitCost, managerDailyCap, managerStatus, quoteManagerGift,
+  managerAffinityUnitCost, managerDailyCap, managerIds, managerStatus, quoteManagerGift,
   synchronizeManagerCalendar } from '../src/game/managers.ts';
 import { newWorld } from '../src/game/world.ts';
 
@@ -53,6 +55,27 @@ function managerWorld() {
 function setRole(world, id, fields) {
   const role = world.managers.roles[id];
   world.managers = { ...world.managers, roles: { ...world.managers.roles, [id]: { ...role, ...fields } } };
+}
+
+// One of each piece a qualified house needs; together with a lamp per room the house qualifies.
+const essentials = ['bbOakSingle', 'tfClassicWhite', 'btFreeTub', 'kcGasStove', 'kdOakFour'];
+
+function placeInRoom(furniture, room, ...ids) {
+  const { x, z } = roomRects(room)[0];
+  for (const id of ids) furniture.push({ uid: furniture.length + 1, id, x, z, turn: 0 });
+}
+
+// Adds a qualified house. The essentials go to different rooms where there are enough of them,
+// and the first `furnishedRooms` rooms get two more pieces each.
+function addHouse(world, kind, instanceId, furnishedRooms = houseLayouts[kind].rooms.length) {
+  const { rooms } = houseLayouts[kind];
+  const furniture = [];
+  for (const room of rooms) placeInRoom(furniture, room, 'blPleatedFloor');
+  essentials.forEach((id, index) => placeInRoom(furniture, rooms[index % rooms.length], id));
+  for (const room of rooms.slice(0, furnishedRooms)) placeInRoom(furniture, room, 'bvOakNightstand', 'ltFireplaceTv');
+  world.decorations = [...world.decorations, { kind, x: 0, z: 0, turn: 0, instanceId }];
+  world.houseInteriors = { ...world.houseInteriors, [instanceId]: { rooms: {}, doors: {}, furniture } };
+  return furniture;
 }
 
 function giftableWorld() {
@@ -150,6 +173,9 @@ test('affinity keeps rising past level 10 while return rate stops at 150%', () =
 test('a day that reached the affinity cap draws capsules from the level range on rollover', () => {
   const world = managerWorld();
   const day = world.managers.day;
+  // A daily limit of 3,800 keeps both draws below whole.
+  addHouse(world, 'villaPalace', 1);
+  addHouse(world, 'villaPalace', 2);
   setRole(world, 'field', { affinity: managerAffinityThreshold(3), dailyGain: managerDailyCap });
   setRole(world, 'estate', { affinity: managerAffinityThreshold(12), dailyGain: managerDailyCap });
   setRole(world, 'mine', { affinity: managerAffinityThreshold(10), dailyGain: managerDailyCap - 1n });
@@ -175,6 +201,8 @@ test('a day that reached the affinity cap draws capsules from the level range on
 
 test('capsule draws replace the unclaimed ones the next day, clear over a gap and need an account seed', () => {
   const world = managerWorld();
+  addHouse(world, 'villaPalace', 1);
+  addHouse(world, 'villaPalace', 2);
   setRole(world, 'field', { affinity: managerAffinityThreshold(10), dailyGain: managerDailyCap,
     currentReturn: 1_000n, readyReturn: 77n });
   synchronizeManagerCalendar(world, '2026-11-19');
@@ -207,6 +235,84 @@ test('capsule draws replace the unclaimed ones the next day, clear over a gap an
   setRole(unseeded, 'field', { affinity: managerAffinityThreshold(10), dailyGain: managerDailyCap });
   synchronizeManagerCalendar(unseeded, '2026-11-19');
   assert.equal(unseeded.managers.roles.field.readyCapsules, 0n);
+});
+
+test('without a qualified house the daily capsule limit is 1,200 and rises 2% per house manager level', () => {
+  const world = managerWorld();
+  assert.equal(managerCapsuleLimit(world).total, 1_200n);
+  setRole(world, 'field', { affinity: managerAffinityThreshold(10), dailyGain: managerDailyCap });
+  const raised = structuredClone(world);
+  synchronizeManagerCalendar(world, '2026-11-19');
+  // A level 10 draw is at least 1,800.
+  assert.equal(world.managers.roles.field.readyCapsules, 1_200n);
+
+  setRole(raised, 'house', { affinity: managerAffinityThreshold(10) });
+  const limit = managerCapsuleLimit(raised);
+  assert.deepEqual([limit.base, limit.houseTotal, limit.managerPercent, limit.total], [1_200n, 0n, 20, 1_440n]);
+  synchronizeManagerCalendar(raised, '2026-11-19');
+  assert.equal(raised.managers.roles.field.readyCapsules, 1_440n);
+});
+
+test('a qualified house gives 60% of its full quota and the rest by the share of furnished rooms', () => {
+  for (const [furnishedRooms, quota] of [[0, 540n], [4, 828n], [5, 900n]]) {
+    const world = managerWorld();
+    addHouse(world, 'villa', 1, furnishedRooms);
+    const { houses: [house], houseTotal, total } = managerCapsuleLimit(world);
+    assert.equal(house.qualification.qualified, true);
+    assert.equal(house.furnishedRooms, furnishedRooms);
+    assert.deepEqual([house.quota, house.fullQuota, houseTotal, total], [quota, 900n, quota, 1_200n + quota]);
+  }
+
+  const unqualified = managerWorld();
+  const furniture = addHouse(unqualified, 'villa', 1);
+  furniture.splice(furniture.findIndex(({ id }) => id === 'bbOakSingle'), 1);
+  const [house] = managerCapsuleLimit(unqualified).houses;
+  assert.deepEqual([house.qualification.hasBed, house.furnishedRooms, house.quota], [false, 5, 0n]);
+
+  const full = managerWorld();
+  let instanceId = 0;
+  for (const kind of Object.keys(houseCapsuleQuotas)) {
+    for (let count = 0; count < 3; count += 1) addHouse(full, kind, instanceId += 1);
+  }
+  assert.equal(managerCapsuleLimit(full).total, 12_000n);
+  setRole(full, 'house', { affinity: managerAffinityThreshold(12) });
+  assert.equal(managerCapsuleLimit(full).total, 14_400n);
+});
+
+test('furnished rooms count different pieces, without lamps or repeats', () => {
+  const layout = houseLayouts.villa;
+  const progress = (...ids) => {
+    const furniture = [];
+    placeInRoom(furniture, layout.rooms[0], ...ids);
+    const [first, ...others] = houseRoomProgress(layout, { rooms: {}, doors: {}, furniture });
+    assert.ok(others.every(({ pieces, furnished }) => pieces === 0 && !furnished));
+    return [first.pieces, first.furnished];
+  };
+  assert.deepEqual(progress('blPleatedFloor', 'blMoonNightLamp', 'bbOakSingle'), [1, false]);
+  assert.deepEqual(progress('bbOakSingle', 'bbOakSingle', 'bbOakSingle'), [1, false]);
+  // Furniture with a built-in light is not a lamp.
+  assert.deepEqual(progress('bvOakNightstand', 'ltFireplaceTv'), [2, true]);
+  assert.deepEqual(houseRoomProgress(layout, undefined).map(({ pieces }) => pieces), [0, 0, 0, 0, 0]);
+});
+
+test('capsules above the daily limit are shared in proportion and sum to exactly the limit', () => {
+  assert.deepEqual(shareCapsules([100n, 200n, 300n], 600n), [100n, 200n, 300n]);
+  assert.deepEqual(shareCapsules([100n, 200n, 300n], 599n), [100n, 200n, 299n]);
+  assert.deepEqual(shareCapsules([0n, 10n, 10n], 5n), [0n, 3n, 2n]);
+
+  const world = managerWorld();
+  const day = world.managers.day;
+  for (const id of managerIds) setRole(world, id, { affinity: managerAffinityThreshold(10), dailyGain: managerDailyCap });
+  addHouse(world, 'villa', 1);
+  const limit = managerCapsuleLimit(world).total;
+  assert.equal(limit, 2_520n);
+  synchronizeManagerCalendar(world, '2026-11-19');
+  const given = managerIds.map((id) => world.managers.roles[id].readyCapsules);
+  assert.equal(given.reduce((sum, count) => sum + count, 0n), limit);
+  managerIds.forEach((id, index) => {
+    const draw = 1_800n + accountRandom(world.accountSeed, `manager-capsule:${id}:${day}`, 0n)(901n);
+    assert.ok(given[index] > 0n && given[index] <= draw);
+  });
 });
 
 test('claiming capsules alone credits all of them because holdings have no cap', () => {

@@ -2081,6 +2081,7 @@ export function mountMahjongParlor(
       case 'orders:female':
       case 'commerce:female':
       case 'field:male':
+      case 'house:male':
         return 'angry';
       case 'refining:female':
       case 'warehouse:female':
@@ -2088,6 +2089,7 @@ export function mountMahjongParlor(
       case 'merchant:female':
       case 'research:male':
       case 'construction:female':
+      case 'entertainment:female':
         return kind === 'kan' || kind === 'ankan' || kind === 'riichi' ? 'angry' : 'sad';
       default:
         return 'sad';

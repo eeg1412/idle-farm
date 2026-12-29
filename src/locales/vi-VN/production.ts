@@ -132,26 +132,28 @@ export default {
   },
   // 用途：手动改动订单排产线（换种／换配方、清空、批量更换与停止）前的确认弹窗
   planChange: {
-    // 用途：确认弹窗标题（标题区 192px，26px 字）｜上限：全角 7／半角 13
+    // 用途：改动订单排产线居中确认窗标题（标题区 256px，20px 字，单行）｜上限：全角 12／半角 23
     title: 'Đổi dây chuyền lịch đơn',
-    // 用途：单条改动订单排产线的确认正文（弹窗内容 284px，16px 字）｜上限：每行全角 17／半角 32，最多 3 行
-    single: 'Dây chuyền này sẽ không còn cung cấp cho đơn hàng và cũng không tự gỡ theo đơn hàng.',
-    // 用途：批量改动的确认正文，count 为将被实际改动的订单排产线条数（弹窗内容 284px，16px 字）｜上限：每行全角 17／半角 32，最多 4 行
+    // 用途：单条改动订单排产线的确认正文，末行接 planChange.ask（内容 256px，16px 字）｜上限：每行全角 16／半角 29，最多 5 行
+    single: 'Sau khi đổi, dây chuyền này không còn cung cấp cho đơn hàng và cũng không tự gỡ theo đơn hàng.',
+    // 用途：批量改动的确认正文，count 为将被实际改动的订单排产线条数，末行接 planChange.ask（内容 256px，16px 字）｜上限：每行全角 16／半角 29，最多 7 行
     batch: 'Trong các dây chuyền đã chọn có {count} dây chuyền theo lịch đơn. Sau khi đổi, chúng không còn cung cấp cho đơn hàng và cũng không tự gỡ theo đơn hàng.',
-    // 用途：确认弹窗取消按钮，关闭确认回到原弹窗或页面（两键并排，每键文字区约 122px，16px 字）｜上限：全角 7／半角 13
+    // 用途：改动订单排产线、智能排产线及两者合并的确认窗正文最后一行（内容 256px，16px 字）｜上限：每行全角 16／半角 29，最多 2 行
+    ask: 'Bạn có chắc muốn đổi không?',
+    // 用途：确认窗取消按钮，关闭确认回到原弹窗或页面（两键并排，每键文字区 106px，16px 字）｜上限：每行全角 6／半角 12，最多 2 行
     keep: 'Để nghĩ thêm',
-    // 用途：确认弹窗确认按钮，提交原操作（两键并排，每键文字区约 122px，16px 字）｜上限：全角 7／半角 13
+    // 用途：确认窗确认按钮，提交原操作（两键并排，每键文字区 106px，16px 字）｜上限：每行全角 6／半角 12，最多 2 行
     confirm: 'Đổi',
   },
   // 用途：手动改动智能排产线（换种／换配方、清空、批量更换与停止）前的确认弹窗；与订单排产线确认合并为一个弹窗时标题用 mixedTitle，正文依次显示两段；按钮沿用 planChange.keep／confirm
   autoChange: {
-    // 用途：确认弹窗标题（标题区 192px，26px 字）｜上限：全角 7／半角 13
+    // 用途：改动智能排产线居中确认窗标题（标题区 256px，20px 字，单行）｜上限：全角 12／半角 23
     title: 'Đổi dây chuyền lịch tự động',
-    // 用途：订单排产线与智能排产线两种确认合并时的弹窗标题（标题区 192px，26px 字）｜上限：全角 7／半角 13
+    // 用途：订单排产线与智能排产线两种确认合并时的居中确认窗标题（标题区 256px，20px 字，单行）｜上限：全角 12／半角 23
     mixedTitle: 'Đổi dây chuyền',
-    // 用途：单条改动智能排产线的确认正文（弹窗内容 284px，16px 字）｜上限：每行全角 17／半角 32，最多 3 行
-    single: 'Lịch tự động sẽ không còn điều chỉnh dây chuyền này.',
-    // 用途：批量改动的确认正文，count 为将被实际改动的智能排产线条数（弹窗内容 284px，16px 字）｜上限：每行全角 17／半角 32，最多 4 行
+    // 用途：单条改动智能排产线的确认正文，末行接 planChange.ask（内容 256px，16px 字）｜上限：每行全角 16／半角 29，最多 3 行
+    single: 'Sau khi đổi, lịch tự động sẽ không điều chỉnh dây chuyền này nữa.',
+    // 用途：批量改动的确认正文，count 为将被实际改动的智能排产线条数，末行接 planChange.ask（内容 256px，16px 字）｜上限：每行全角 16／半角 29，最多 5 行
     batch: 'Trong các dây chuyền đã chọn có {count} dây chuyền theo lịch tự động. Sau khi đổi, lịch tự động sẽ không điều chỉnh chúng nữa.',
   },
   reason: {
@@ -242,15 +244,15 @@ export default {
     noneRecipes: 'Chưa có công thức đã nghiên cứu phù hợp.',
     // 用途：批量选择无品种空状态｜上限：每行全角 18／半角 32，最多 2 行
     noneVarieties: 'Chưa có giống đã nghiên cứu phù hợp.',
-    // 用途：批量清空弹窗标题｜上限：全角 12／半角 22
+    // 用途：批量清空居中确认窗标题（标题区 256px，20px 字，单行）｜上限：全角 12／半角 23
     clearTitle: 'Dọn trống hàng loạt',
-    // 用途：批量清空弹窗行标签（15px，宽约 130px）｜上限：全角 8／半角 15
-    clearCount: 'Số vị trí cần dọn',
-    // 用途：批量清空确认按钮（两列约 125px）｜上限：全角 8／半角 15
+    // 用途：批量清空确认窗正文，count 为将停止生产并清空的条数（内容 256px，16px 字）｜上限：每行全角 16／半角 29，最多 5 行
+    clearQuestion: 'Trong các dây chuyền đã chọn có {count} dây chuyền sẽ ngừng sản xuất và được dọn trống. Bạn có chắc muốn dọn trống không?',
+    // 用途：批量清空确认窗确认按钮（两键并排，每键文字区 106px，16px 字）｜上限：每行全角 6／半角 12，最多 2 行
     confirmClear: 'Xác nhận dọn trống',
     // 用途：批量清空成功浮动提示｜上限：全角 15／半角 27
     cleared: 'Đã dọn trống hàng loạt',
-    // 用途：清空按钮禁用原因，place 为设施或工位名（17px 浮动提示）｜上限：全角 15／半角 27
+    // 用途：批量清空确认窗灰色确认键与管理弹窗清空按钮的禁用原因，place 为设施或工位名（宽 296px，16px 字）｜上限：每行全角 18／半角 34，最多 2 行
     allEmpty: 'Các {place} đã chọn đều trống',
     // 用途：批量升级弹窗标题｜上限：全角 12／半角 22
     upgradeTitle: 'Nâng cấp hàng loạt',

@@ -243,6 +243,38 @@ export default {
         bio: 'Gestor comercial de óculos dourados e relógio de bolso. Parece sempre contido, mas ajeita os óculos orgulhoso quando os itens caros esgotam.',
       },
     },
+    entertainment: {
+      // 用途：资料卡与角色管理卡中名字下方的称号（14px 字，文字区约 170px）｜上限：全角 12／半角 22
+      title: 'Gestão de lazer',
+      female: {
+        // 用途：管理员名字，资料卡标题（19px 字，文字区约 170px）与全员送礼卡片标题｜上限：全角 8／半角 16
+        name: 'Rosa',
+        // 用途：管理员资料弹窗中的简介（14px 字，文字区约 170px）｜上限：每行全角 12／半角 22，建议 5 行以内
+        bio: 'Sempre abraça a agenda estrelada, cheia do seu nome. Sorri doce vendo visitas ficarem — e quer manter você por perto.',
+      },
+      male: {
+        // 用途：管理员名字，资料卡标题（19px 字，文字区约 170px）与全员送礼卡片标题｜上限：全角 8／半角 16
+        name: 'Lúcio',
+        // 用途：管理员资料弹窗中的简介（14px 字，文字区约 170px）｜上限：每行全角 12／半角 22，建议 5 行以内
+        bio: 'De fraque e luvas brancas, serve o chá com toda cortesia e já sorri adivinhando as cartas antes de a visita se acomodar.',
+      },
+    },
+    house: {
+      // 用途：资料卡与角色管理卡中名字下方的称号（14px 字，文字区约 170px）｜上限：全角 12／半角 22
+      title: 'Gestão de casas',
+      female: {
+        // 用途：管理员名字，资料卡标题（19px 字，文字区约 170px）与全员送礼卡片标题｜上限：全角 8／半角 16
+        name: 'Kika',
+        // 用途：管理员资料弹窗中的简介（14px 字，文字区约 170px）｜上限：每行全角 12／半角 22，建议 5 行以内
+        bio: 'Travessa de presinha à mostra que provoca com as chaves. Adora dar susto atrás da porta, mas só escolhe casa clara e arejada.',
+      },
+      male: {
+        // 用途：管理员名字，资料卡标题（19px 字，文字区约 170px）与全员送礼卡片标题｜上限：全角 8／半角 16
+        name: 'Noen',
+        // 用途：管理员资料弹窗中的简介（14px 字，文字区约 170px）｜上限：每行全角 12／半角 22，建议 5 行以内
+        bio: 'Gravata alinhada e uma mão sempre no bolso. Não resiste a comentar decorações absurdas, mas nunca falha numa tarefa.',
+      },
+    },
   },
   units: {
     // 用途：金额显示，{value} 为已缩写的数字，如「1.2K 金币」｜上限：半角 6 加数字
@@ -480,6 +512,26 @@ export default {
           label: 'Bônus nas lojas',
           // 用途：管理员资料专长效果行右列的效果值，{value} 为已按语言格式化的两位小数｜上限：半角 8（含数字）
           value: '+{value}×',
+        },
+      },
+      entertainment: {
+        // 用途：管理员资料「岗位专长」首行右列的专长名（与标签同行，16px 字）｜上限：全角 8／半角 15（满级另加「已满」后缀）
+        name: 'Casa cheia',
+        income: {
+          // 用途：管理员资料专长效果行左列标签（detailRows 单行，卡内宽约 266px，16px 字，右列留约 115px）｜上限：全角 9／半角 16
+          label: 'Receita de lazer',
+          // 用途：管理员资料专长效果行右列的效果值，{value} 为已按语言格式化的数字｜上限：半角 6（含数字）
+          value: '+{value}%',
+        },
+      },
+      house: {
+        // 用途：管理员资料「岗位专长」首行右列的专长名（与标签同行，16px 字）｜上限：全角 8／半角 15（满级另加「已满」后缀）
+        name: 'Toque de lar',
+        capsules: {
+          // 用途：管理员资料专长效果行左列标签（detailRows 单行，卡内宽约 266px，16px 字，右列留约 115px）｜上限：全角 9／半角 16
+          label: 'Teto de cápsulas',
+          // 用途：管理员资料专长效果行右列的效果值，{value} 为已按语言格式化的数字｜上限：半角 6（含数字）
+          value: '+{value}%',
         },
       },
       robot: {

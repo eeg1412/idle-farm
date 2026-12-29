@@ -41,7 +41,7 @@ import {decorationModel,pathConnections,type DecorationChoice} from './decoratio
 import type {DecorationLights} from './decoration-light'
 import {DecorationPlacement,decorationPeakLift,projectedHeight} from './placement'
 import {modelOutline,type Outline} from './model-outline'
-import {PlacementFocus,cameraLimits,clampZoom,lineLift,lineBob} from './placement-camera'
+import {CameraGlide,PlacementFocus,cameraLimits,clampZoom,lineLift,lineBob} from './placement-camera'
 import {boardOffset,onPlot} from './plot-grid'
 import {decorationFootprint,isProtectedDecoration,layoutOf,plots,validDecorationPlacement} from '../game/harbor.ts'
 import {estateDayAt,estateSunAt} from './day-cycle'
@@ -203,7 +203,7 @@ export class Harbor {
  private fixtureLights:DecorationLights[]=[]
  private lampPosition=new T.Vector3()
  private placement?:DecorationPlacement
- private placementFocus?:PlacementFocus
+ private placementFocus?:PlacementFocus|CameraGlide
 
  w=1;h=1;scale=1;zoom=1;cx=-8;cz=-3
  angle=.165;targetAngle=.165; elevation=.747
@@ -464,6 +464,16 @@ export class Harbor {
  }
  home(){this.stopPlacementFocus();this.cx=-8;this.cz=-3;this.zoom=1;this.angle=this.targetAngle=.165;this.view()}
  focus(x:number,z:number){this.stopPlacementFocus();this.cx=x;this.cz=z+2;this.view()}
+ // Returns the camera to `start` and slides it to where it stands now. Any manual input stops the trip.
+ glideFrom(start:{cx:number,cz:number}){
+  this.stopPlacementFocus()
+  const glide=new CameraGlide(start,this)
+  if(glide.arrived)return glide
+  this.cx=start.cx;this.cz=start.cz;this.view()
+  this.placementFocus=glide
+  return glide
+ }
+ following(glide:CameraGlide){return this.placementFocus===glide}
  pan(dx:number,dy:number){
   this.stopPlacementFocus()
   const a=this.angle,cs=Math.cos(a),sn=Math.sin(a)

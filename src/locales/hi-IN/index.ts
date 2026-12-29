@@ -16,6 +16,8 @@ import help from './help.ts';
 import orders from './orders.ts';
 import merchant from './merchant.ts';
 import commerce from './commerce.ts';
+import entertainmentBusiness from './entertainmentBusiness.ts';
+import housing from './housing.ts';
 import onboarding from './onboarding.ts';
 import playGuide from './playGuide.ts';
 import harbor from './harbor.ts';
@@ -42,6 +44,6 @@ export default {
     entertainment,
     manorProfile,
     common, boot, save, cloudSave, nav, hud, language, estate, management, production, research,
-    managers, dialogue, help, orders, merchant, commerce, onboarding, playGuide, game, items, subjects,
+    managers, dialogue, help, orders, merchant, commerce, entertainmentBusiness, housing, onboarding, playGuide, game, items, subjects,
   },
 };

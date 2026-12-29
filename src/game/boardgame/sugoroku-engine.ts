@@ -499,7 +499,7 @@ export class SugorokuMatch {
       speech = {
         speechSeat: bananaHitSeat,
         speechEvent: 'slip',
-        expression: 'sad',
+        expression: 'angry',
       };
     }
 
@@ -535,7 +535,7 @@ export class SugorokuMatch {
       ? {
           speechSeat: actingSeat,
           speechEvent: 'rest' as SugorokuSpeechEvent,
-          expression: 'sad' as LudoExpression,
+          expression: 'smile' as LudoExpression,
         }
       : undefined;
 
@@ -781,16 +781,16 @@ export class SugorokuMatch {
       if (surpriseEvent !== undefined) {
         speech = { speechSeat: actingSeat, speechEvent: 'event', expression: 'happy' };
       } else if (didSlip) {
-        speech = { speechSeat: actingSeat, speechEvent: 'slip', expression: 'sad' };
+        speech = { speechSeat: actingSeat, speechEvent: 'slip', expression: 'angry' };
       } else if (didRest) {
-        speech = { speechSeat: actingSeat, speechEvent: 'rest', expression: 'sad' };
+        speech = { speechSeat: actingSeat, speechEvent: 'rest', expression: 'smile' };
       } else if (grantsBonusRoll) {
         speech = { speechSeat: actingSeat, speechEvent: 'bonusRoll', expression: 'happy' };
       } else if (didBoost || totalRoll >= 6) {
         speech = { speechSeat: actingSeat, speechEvent: 'boost', expression: 'happy' };
       }
     } else if (eventSlippedAiSeat !== undefined) {
-      speech = { speechSeat: eventSlippedAiSeat, speechEvent: 'slip', expression: 'sad' };
+      speech = { speechSeat: eventSlippedAiSeat, speechEvent: 'slip', expression: 'angry' };
     }
 
     // 5. Advance turn or grant bonus roll.

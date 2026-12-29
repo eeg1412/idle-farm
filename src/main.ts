@@ -552,6 +552,12 @@ function showOffline() {
       : t('common.duration.seconds', { seconds });
   view.dialog(t('boot.offline.title'), (ui) => {
     ui.row(t('boot.offline.duration'), span);
+    const entertainmentShells = report.entertainmentShells ?? 0n;
+    if (entertainmentShells > 0n) {
+      ui.row(t('boot.offline.entertainmentShells'), '+' + compact(entertainmentShells), {
+        icon: 'decoration-shell', valueIcon: true, iconBeforeValue: true, tone: 'green',
+      });
+    }
     for (const [title, amounts] of [['boot.offline.produced', report.produced], ['boot.offline.inventoryDelta', report.inventoryDelta]]) {
       ui.heading(t(title));
       const entries = Object.entries(amounts);

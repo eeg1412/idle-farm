@@ -1159,7 +1159,8 @@ export class HouseInteriorScene {
   private highlightGeos: T.BufferGeometry[] = []
   private highlightFillMat: T.MeshBasicMaterial | null = null
   private highlightBorderMat: T.MeshBasicMaterial | null = null
-  private surfaceHighlight: string | 'all' | null = null
+  // One room, all rooms, or the listed rooms a talk points at.
+  private surfaceHighlight: string | 'all' | readonly string[] | null = null
 
   private readonly doorHighlightGroup = new T.Group()
   private doorHighlightGeos: T.BufferGeometry[] = []
@@ -2148,7 +2149,7 @@ export class HouseInteriorScene {
     }
   }
 
-  setSurfaceHighlight(roomId: string | 'all' | null): void {
+  setSurfaceHighlight(roomId: string | 'all' | readonly string[] | null): void {
     if (this.disposed) return
     const next = roomId ?? null
     if (this.surfaceHighlight === next) return
@@ -3668,7 +3669,7 @@ export class HouseInteriorScene {
   private updateGridVisibility(): void {
     if (this.gridMesh) {
       this.gridMesh.visible =
-        this.gridRequested || this.editPreview !== null || this.surfaceHighlight !== null
+        this.gridRequested || this.editPreview !== null || typeof this.surfaceHighlight === 'string'
     }
     if (this.doorClearanceOverlay) {
       this.doorClearanceOverlay.group.visible =
@@ -3680,18 +3681,21 @@ export class HouseInteriorScene {
 
   private rebuildSurfaceHighlight(): void {
     this.disposeSurfaceHighlight()
-    if (!this.surfaceHighlight) return
+    const highlight = this.surfaceHighlight
+    if (!highlight) return
 
+    const listed = typeof highlight !== 'string'
     const targetRooms: RoomDef[] =
-      this.surfaceHighlight === 'all'
+      highlight === 'all'
         ? [...this.layout.rooms]
-        : this.layout.rooms.filter((r) => r.id === this.surfaceHighlight)
+        : this.layout.rooms.filter((r) => listed ? highlight.includes(r.id) : r.id === highlight)
     if (targetRooms.length === 0) return
 
     this.highlightFillMat = new T.MeshBasicMaterial({
       color: 0xfbbf24,
       transparent: true,
-      opacity: 0.16,
+      // A talk dims the scene, so its rooms need a stronger fill.
+      opacity: listed ? 0.36 : 0.16,
       depthWrite: false,
       side: T.DoubleSide,
     })

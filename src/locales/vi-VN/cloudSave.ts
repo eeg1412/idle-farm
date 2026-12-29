@@ -100,8 +100,8 @@ export default {
     unlinked: 'Đã tắt lưu đám mây trên máy này',
     // 用途：同步码弹窗底部红色按钮，也作为删除确认窗标题（两个并排按钮，文字区约 122px，最大 18px 字）｜上限：全角 6／半角 12
     remove: 'Xóa đám mây',
-    // 用途：删除确认窗正文（宽约 256px，16px 字，可换行）｜上限：每行全角 16／半角 29，最多 3 行
-    removeBody: 'Bản lưu đám mây và lịch sử sẽ bị xóa vĩnh viễn. Bản lưu trên máy này vẫn còn.',
+    // 用途：删除确认窗正文（宽约 256px，16px 字，可换行）｜上限：每行全角 16／半角 29，最多 6 行
+    removeBody: 'Bản lưu đám mây và lịch sử sẽ bị xóa vĩnh viễn, bản lưu trên máy này vẫn còn. Bạn có chắc muốn xóa không?',
     // 用途：删除确认窗的红色确认按钮（宽约 106px，最大 17px 字）｜上限：全角 6／半角 11
     removeConfirm: 'Xóa',
     // 用途：删除确认窗正在执行时的提示（宽约 256px，16px 字）｜上限：全角 16／半角 29
@@ -130,8 +130,8 @@ export default {
     restore: 'Khôi phục',
     // 用途：恢复确认窗标题（标题栏宽约 220px，20px 字）｜上限：全角 11／半角 20
     restoreTitle: 'Khôi phục bản lưu',
-    // 用途：恢复确认窗正文（宽约 256px，16px 字，可换行）｜上限：每行全角 16／半角 29，最多 3 行
-    restoreBody: 'Bản lưu hiện tại sẽ vào lịch sử, rồi được thay bằng bản lưu này.',
+    // 用途：恢复确认窗正文（宽约 256px，16px 字，可换行）｜上限：每行全角 16／半角 29，最多 4 行
+    restoreBody: 'Bản lưu hiện tại sẽ vào lịch sử trước, rồi được thay bằng bản lưu này. Bạn có muốn khôi phục không?',
     // 用途：恢复确认窗正在执行时的提示（宽约 256px，16px 字）｜上限：全角 16／半角 29
     restoring: 'Đang khôi phục',
     // 用途：恢复成功的提示条（文字区宽 226px，15px 字，可换行）｜上限：每行全角 15／半角 27，最多 2 行

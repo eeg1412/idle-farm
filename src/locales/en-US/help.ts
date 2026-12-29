@@ -1006,6 +1006,10 @@ export default {
       settings: 'Settings loaded. Adjust sound or manage save data.',
       // 用途：机器人·商业页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       commerce: 'Commerce overview loaded. Use 「Quick Restock」, or upgrade each shop’s 「Storage」 and 「Marketing」.',
+      // 用途：机器人·娱乐页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      entertainment: 'Entertainment loaded. Check venue income or press 「Enter」.',
+      // 用途：机器人·房屋页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      house: 'Housing loaded. Check daily capsule cap or press 「Enter」.',
     },
     female: {
       // 用途：女管理员·成就页介绍（管理员气泡）｜上限：多行，单段全角 33／半角 60
@@ -1024,6 +1028,10 @@ export default {
       settings: 'You can adjust sound or manage your save data here.',
       // 用途：蜜可·商业页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       commerce: 'Tap 「Quick Restock」 to fill shelves fast, and upgrade 「Storage」 and 「Marketing」!',
+      // 用途：罗莎·娱乐页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      entertainment: 'I keep track of venue income. Tap 「Enter」 to play with me.',
+      // 用途：琪珂·房屋页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      house: 'Houses and your daily capsule cap! Tap 「Enter」—I’ll unlock!',
     },
     male: {
       // 用途：男管理员·成就页介绍（管理员气泡）｜上限：多行，单段全角 33／半角 60
@@ -1042,6 +1050,10 @@ export default {
       settings: 'You can adjust sound or import and export save data here!',
       // 用途：克洛·商业页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       commerce: 'The ledger’s ready. Tap 「Quick Restock」 to stock up, or upgrade 「Storage」 and 「Marketing」.',
+      // 用途：卢西·娱乐页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      entertainment: 'Every coin of venue income is here. Tap 「Enter」 for a game.',
+      // 用途：诺恩·房屋页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      house: 'Houses and daily capsule cap are here. Tap 「Enter」 to look.',
     },
   },
   // 用途：页面介绍中额外标红的关键词，须与对应介绍正文中的写法一致（未出现的词不显示）｜上限：每项全角 6／半角 12
@@ -1055,6 +1067,8 @@ export default {
     codex: ['materials', 'sources', 'uses', 'research requirements'],
     farmSale: ['Advanced Research Points', 'next run’s setup'],
     commerce: ['Quick Restock', 'Storage', 'Marketing'],
+    entertainment: ['venue income'],
+    house: ['capsule cap'],
   },
   // 田地、畜牧、鱼塘、矿洞页存在空位时的页面情境提示，{slot} 为空位，{button} 为排产按钮。
   context: {
@@ -1177,6 +1191,22 @@ export default {
       noShop: 'No open shops detected. Press 「Go Build」 to construct a shop on the map.',
       // 用途：机器人·商业页有空仓商店可补货｜上限：多行，单段建议全角 33 以内（管理员气泡）
       restock: 'Empty shop detected with Warehouse stock available. Press 「Restock All Shops」.',
+    },
+    entertainment: {
+      // 用途：机器人·娱乐页尚无已建娱乐建筑｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      noBuilding: 'No venue detected. Press 「Go Build」 to place one.',
+      // 用途：机器人·娱乐页娱乐建筑营业中｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      running: 'Venues active; income settles hourly. Press 「Enter」 to play.',
+    },
+    house: {
+      // 用途：机器人·房屋页尚无已摆放房屋｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      noHouse: 'No house detected. Press 「Go Build」 to place one.',
+      // 用途：机器人·房屋页有房屋未合格｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      unqualified: 'Unlivable house detected. Press 「Enter」 to meet conditions.',
+      // 用途：机器人·房屋页房屋都已合格，仍有房间没布置好｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      unfurnished: 'Unfurnished room: put 2 unique furniture pieces (no lamps).',
+      // 用途：机器人·房屋页全部房屋都已布置好｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      ready: 'All rooms furnished. No pending actions.',
     },
   },
   // 「全部产线」弹窗管理员横幅的情境提示（help）。none：六类合计没有产线；idle：有空闲产线且「智能排产」可用；
@@ -1428,6 +1458,42 @@ export default {
         noShop: 'We have no shops on the block yet. Tap 「Go Build」 to turn foot traffic into profit.',
         // 用途：克洛·有空仓商店可补货｜上限：多行，单段建议全角 33 以内（管理员气泡）
         restock: 'A shop has run out of stock. Tap 「Restock All Shops」 so no foot traffic goes to waste.',
+      },
+    },
+    entertainment: {
+      female: {
+        // 用途：罗莎·尚无已建娱乐建筑｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        noBuilding: 'No venue yet! Tap 「Go Build」 for one—I’ll keep guests here.',
+        // 用途：罗莎·娱乐建筑营业中｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        running: 'Guests never want to leave! Tap 「Enter」 and play with me.',
+      },
+      male: {
+        // 用途：卢西·尚无已建娱乐建筑｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        noBuilding: 'Nowhere to deal yet. Tap 「Go Build」 to open a venue.',
+        // 用途：卢西·娱乐建筑营业中｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        running: 'Full house tonight. Tap 「Enter」—I promise not to peek.',
+      },
+    },
+    house: {
+      female: {
+        // 用途：琪珂·尚无已摆放房屋｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        noHouse: 'No house yet? Tap 「Go Build」 to pick one—I’ve got the keys!',
+        // 用途：琪珂·有房屋未合格｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        unqualified: 'A house is still Unlivable! Tap 「Enter」 to fix what’s short.',
+        // 用途：琪珂·房屋都已合格，仍有房间没布置好｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        unfurnished: 'Rooms still empty! 2 unique furniture pieces each—no lamps!',
+        // 用途：琪珂·全部房屋都已布置好｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        ready: 'All furnished! Hehe, I’ll hide in a closet waiting for you.',
+      },
+      male: {
+        // 用途：诺恩·尚无已摆放房屋｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        noHouse: 'No house to your name, so my keys sit idle. Tap 「Go Build」.',
+        // 用途：诺恩·有房屋未合格｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        unqualified: 'A house is Unlivable. Tap 「Enter」—I’ll wait by the door.',
+        // 用途：诺恩·房屋都已合格，仍有房间没布置好｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        unfurnished: 'Rooms unfurnished. 2 unique furniture pieces each—no lamps.',
+        // 用途：诺恩·全部房屋都已布置好｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        ready: 'All rooms furnished. Nothing to roast for once—enjoy home.',
       },
     },
   },

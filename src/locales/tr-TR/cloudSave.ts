@@ -100,8 +100,8 @@ export default {
     unlinked: 'Bulut bu cihazda kapatıldı',
     // 用途：同步码弹窗底部红色按钮，也作为删除确认窗标题（两个并排按钮，文字区约 122px，最大 18px 字）｜上限：全角 6／半角 12
     remove: 'Bulutu Sil',
-    // 用途：删除确认窗正文（宽约 256px，16px 字，可换行）｜上限：每行全角 16／半角 29，最多 3 行
-    removeBody: 'Bulut kaydı ve geçmişi kalıcı olarak silinir. Bu cihazdaki kayıt kalır.',
+    // 用途：删除确认窗正文（宽约 256px，16px 字，可换行）｜上限：每行全角 16／半角 29，最多 6 行
+    removeBody: 'Bulut kaydı ve geçmişi kalıcı olarak silinecek, bu cihazdaki kayıt kalacak. Silmek istediğine emin misin?',
     // 用途：删除确认窗的红色确认按钮（宽约 106px，最大 17px 字）｜上限：全角 6／半角 11
     removeConfirm: 'Sil',
     // 用途：删除确认窗正在执行时的提示（宽约 256px，16px 字）｜上限：全角 16／半角 29
@@ -130,8 +130,8 @@ export default {
     restore: 'Yükle',
     // 用途：恢复确认窗标题（标题栏宽约 220px，20px 字）｜上限：全角 11／半角 20
     restoreTitle: 'Kaydı Geri Yükle',
-    // 用途：恢复确认窗正文（宽约 256px，16px 字，可换行）｜上限：每行全角 16／半角 29，最多 3 行
-    restoreBody: 'Şu anki kayıt geçmişe eklenir, sonra bu kayıt yüklenir.',
+    // 用途：恢复确认窗正文（宽约 256px，16px 字，可换行）｜上限：每行全角 16／半角 29，最多 4 行
+    restoreBody: 'Şu anki kayıt önce geçmişe eklenecek, sonra yerine bu kayıt yüklenecek. Bu kayıt geri yüklensin mi?',
     // 用途：恢复确认窗正在执行时的提示（宽约 256px，16px 字）｜上限：全角 16／半角 29
     restoring: 'Geri yükleniyor',
     // 用途：恢复成功的提示条（文字区宽 226px，15px 字，可换行）｜上限：每行全角 15／半角 27，最多 2 行

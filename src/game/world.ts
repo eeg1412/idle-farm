@@ -8,6 +8,7 @@ import { resetBoardGameRun } from './boardgame/save.ts';
 import { achievementStatKeys, recordAchievementStat, recordDailyEvent } from './daily-task-pool.ts';
 import { synchronizeDailyTasks } from './daily-tasks.ts';
 import { countDecorations } from './decoration-economy.ts';
+import { newEntertainmentBusiness, settleEntertainmentElapsed } from './entertainment-business.ts';
 import { deferEstateSurprise, newEstateSurprise } from './estate-surprise.ts';
 import { expeditionStatus, newExpedition, resetExpeditionRun, synchronizeExpedition } from './expedition.ts';
 import { localCalendarDay, marketRate, marketUnitPrice, synchronizeMarket } from './market.ts';
@@ -392,7 +393,8 @@ export function newWorld(now = 0, accountSeed = now.toString(16).padStart(32, '0
     inventory: {}, reserves: {}, unlocked: [...catalog.initial], quality: {}, tech: {},
     researchPoints: 0n, basicResearchPoints: 0n,
     accountSeed, qualityDraws: 0n, market: null, newItemBoosts: {}, merchant: newMerchant(day), expedition: newExpedition(day),
-    managers: newManagers(day), orders: newOrders(day), commerce: newCommerce(), productionValue: 0n, completedRuns: 0, farmSaleHistory: [],
+    managers: newManagers(day), orders: newOrders(day), commerce: newCommerce(),
+    entertainmentBusiness: newEntertainmentBusiness(), productionValue: 0n, completedRuns: 0, farmSaleHistory: [],
     capsules: 0n, pendingTaskCapsules: 0n, challengeCapsuleItems: [],
     estateSurprise: newEstateSurprise(day),
     achievementStats: Object.fromEntries(achievementStatKeys.map((key) => [key, 0n])),
@@ -766,6 +768,7 @@ export function advanceWorld(world, targetMs, {
       const eventWallAt = orderWallStartMs + elapsed;
       if (eventAt === midnight) {
         settleCommerceElapsed(world, eventAt - lastCommerceClock);
+        settleEntertainmentElapsed(world, eventAt - lastCommerceClock);
         lastCommerceClock = eventAt;
         const day = localCalendarDay(eventWallAt);
         synchronizeMarket(world, day);
@@ -805,6 +808,7 @@ export function advanceWorld(world, targetMs, {
   }
   world.clockMs = targetMs;
   settleCommerceElapsed(world, targetMs - lastCommerceClock);
+  settleEntertainmentElapsed(world, targetMs - lastCommerceClock);
   // Completions change stock and so real output; record the peak once per advance after settlement.
   if (completedAny) recordOrderCapacity(world);
 }
@@ -1449,6 +1453,7 @@ export function sellFarm(world, expectedOffer, soldAt = world.wallAnchorMs) {
   resetCommerceRun(world);
   resetMahjongRun(world);
   resetBoardGameRun(world);
+  // The entertainment business clock, fraction and lifetime income stay with the account, as do platinum coins.
   // Estate surprise limits, cooldown and manor profile belong to the account across farm sales.
   world.inventory = {};
   world.reserves = {};

@@ -173,21 +173,56 @@ function isCurrentOrder(world, order) {
     ? current : undefined;
 }
 
+// Runs a submission that takes the order off the list. With `inDetail`, `ui` is the order's detail dialog, which
+// keeps showing the order as it was (`heldWorld`) from here until leaveDetail; a submission that fails or throws
+// shows the current state again. Off the dialog `ui.local` is the page's own state and stays untouched.
+async function submitEnding(ui, inDetail, run) {
+  if (!inDetail) return run();
+  const { local } = ui;
+  local.heldWorld = ui.currentWorld();
+  let done;
+  try {
+    done = await run();
+  } finally {
+    if (!done) {
+      delete local.heldWorld;
+      if (ui.isActive()) ui.refresh();
+    }
+  }
+  return done;
+}
+
+// Closes the detail dialog if it is still open. Closing redraws at once, so the held world can go right after:
+// a dialog brought back by the browser's Forward shows the current state.
+function leaveDetail(ui) {
+  if (ui.isActive()) ui.close();
+  delete ui.local.heldWorld;
+}
+
+// The order's detail dialog closes after the confirmation it opened.
+const closeDetail = (ui) => ui.afterConfirm(() => leaveDetail(ui));
+
+// `ui` is the order page or, with `inDetail`, the order's detail dialog.
 function confirmAbandon(ui, order, inDetail) {
-  ui.dialog(t('orders.abandon.title'), (panel) => {
-    panel.text(t('orders.abandon.question', { item: itemName(order.item), count: compact(order.count) }));
-    // A new-recipe challenge leaves no cooldown, so its note matches the plain one.
-    const note = isUnlockChallenge(order) ? 'normal' : orderType(order);
-    panel.text(t(`orders.abandon.note.${note}`), { muted: true, fontSize: 14 });
-    panel.buttons([
-      { label: t('orders.keep'), onClick: panel.close },
-      { label: t('orders.abandon.confirm'), tone: 'danger', onClick: async () => {
-        if (!panel.isActive() || !await panel.action('abandonOrder', order) || !panel.isActive()) return;
-        await panel.close();
-        if (inDetail && ui.isActive()) ui.close();
-      } },
-    ]);
-  }, { center: true, maxHeight: 240 });
+  const current = () => isCurrentOrder(ui.currentWorld(), order);
+  // A new-recipe challenge leaves no cooldown, so its note matches the plain one.
+  const note = isUnlockChallenge(order) ? 'normal' : orderType(order);
+  ui.centerConfirm({
+    icon: () => order.item,
+    title: () => t('orders.abandon.title'),
+    body: () => current() ? t('orders.abandon.question', { item: itemName(order.item), count: compact(order.count) })
+      : t('orders.ended'),
+    note: () => current() ? t(`orders.abandon.note.${note}`) : '',
+    cancel: () => t(current() ? 'orders.keep' : 'common.close'),
+    confirm: () => current() ? t('orders.abandon.confirm') : null,
+    tone: 'danger',
+    async onConfirm() {
+      // Quiet over the detail: its buttons under the confirmation do not turn gray and back.
+      if (!await submitEnding(ui, inDetail, () => (inDetail ? ui.quietAction : ui.action)('abandonOrder', order))) return 'retry';
+      if (inDetail) closeDetail(ui);
+      return undefined;
+    },
+  });
 }
 
 const placeKinds = new Set(['C', 'L', 'F', 'M', 'I', 'P']);
@@ -452,50 +487,48 @@ function accelerateBlockedReason(quote) {
 }
 
 function confirmOrderAccelerate(ui, order, inDetail) {
-  ui.dialog(() => t('orders.accelerate.title'), (panel) => {
-    const current = isCurrentOrder(panel.w, order);
-    if (!current) {
-      panel.text(t('orders.ended'), { muted: true });
-      panel.buttons([{ label: t('common.close'), onClick: panel.close }]);
-      return;
+  // One quote per world: the texts, the price and the button are read from it separately.
+  let read;
+  const state = () => {
+    const world = ui.currentWorld();
+    if (read?.world !== world) {
+      const current = isCurrentOrder(world, order);
+      read = { world, current, quote: current && orderCapsuleQuote(world, current) };
     }
-    const quote = orderCapsuleQuote(panel.w, current);
-    if (quote.status === 'blocked') {
-      panel.text(accelerateBlockedReason(quote), { muted: true });
-      panel.buttons([{ label: t('common.close'), onClick: panel.close }]);
-      return;
-    }
-    const submit = async (confirmedCapsules) => {
-      if (!panel.isActive()) return;
-      const ok = await panel.action('accelerateOrder', current, confirmedCapsules, orderDeliveryRewards(panel.w, current));
-      if (!panel.isActive()) return;
-      if (!ok) {
-        panel.refresh();
-        return;
-      }
-      await panel.close();
-      if (inDetail && ui.isActive()) ui.close();
-    };
-    if (quote.status === 'ready') {
-      panel.text(t('orders.accelerate.readyQuestion', { item: itemName(current.item), count: compact(current.count) }));
-      panel.buttons([
-        { label: t('orders.keep'), onClick: panel.close },
-        { label: t('common.confirm'), tone: 'gold', onClick: () => submit(0n) },
-      ]);
-      return;
-    }
-    const cost = quote.capsules;
-    const short = !quote.affordable;
-    panel.text(t('orders.accelerate.question', {
-      capsules: compact(cost), item: itemName(current.item), count: compact(current.count),
-    }));
-    if (short) panel.text(t('orders.rush.short'), { muted: true, fontSize: 14 });
-    panel.buttons([
-      { label: t('orders.keep'), onClick: panel.close },
-      { label: t('common.confirm'), tone: 'gold', disabled: short, reason: t('orders.rush.short'),
-        onClick: () => submit(cost) },
-    ]);
-  }, { center: true, maxHeight: 240 });
+    return read;
+  };
+  const priced = () => state().quote?.status === 'ok';
+  const open = () => priced() || state().quote?.status === 'ready';
+  // The price on screen; a higher one at submission is refused and shown anew.
+  let shown = 0n;
+  ui.centerConfirm({
+    cost: () => {
+      const { quote } = state();
+      shown = priced() ? quote.capsules : 0n;
+      return priced() ? { label: t('orders.rush.costLabel'), icon: 'time-capsule', value: compact(shown),
+        short: !quote.affordable } : undefined;
+    },
+    icon: () => order.item,
+    title: () => t('orders.accelerate.title'),
+    body: () => {
+      const { quote } = state();
+      if (!quote) return t('orders.ended');
+      if (quote.status === 'blocked') return accelerateBlockedReason(quote);
+      return t(priced() ? 'orders.accelerate.question' : 'orders.accelerate.readyQuestion',
+        { item: itemName(order.item), count: compact(order.count) });
+    },
+    cancel: () => t(open() ? 'orders.keep' : 'common.close'),
+    confirm: () => open() ? t('common.confirm') : null,
+    tone: 'gold',
+    disabledReason: () => priced() && !state().quote.affordable ? t('orders.rush.short') : '',
+    async onConfirm() {
+      const { world, current } = state();
+      if (!current || !await submitEnding(ui, inDetail, () => (inDetail ? ui.quietAction : ui.action)('accelerateOrder',
+        current, shown, orderDeliveryRewards(world, current)))) return 'retry';
+      if (inDetail) closeDetail(ui);
+      return undefined;
+    },
+  });
 }
 
 function accelerateButton(ui, order, inDetail, quote = orderCapsuleQuote(ui.w, order)) {
@@ -516,9 +549,11 @@ function orderActions(ui, order, inDetail = false, accelQuote = null) {
   const submit = async (action) => {
     if (!ui.isActive()) return;
     const args = action === 'deliverOrder' || action === 'deliverOfferedOrder' ? [order, expectedReward] : [order];
-    if (!await ui.action(action, ...args)) return;
+    // Accepting keeps the order and its detail.
+    const leaves = inDetail && action !== 'acceptOrder';
+    if (!await submitEnding(ui, leaves, () => ui.action(action, ...args))) return;
     if (successFloat[action]) ui.float(successFloat[action](order));
-    if (inDetail && action !== 'acceptOrder' && ui.isActive()) ui.close();
+    if (leaves) leaveDetail(ui);
   };
   // Guide marks `order.<id>.deliver|deliverNow|accept` ride on these buttons while usable.
   const mark = 'order.' + order.id;
@@ -662,41 +697,42 @@ function placeholderCard(cell, placeholder, rush = null) {
     action: rush && rushAction(rush) });
 }
 
-// costOf(world) gives the price shown when the dialog draws; null means the rush no longer applies.
-// submit(panel, cost) dispatches the rush action.
-function confirmCapsuleRush(ui, title, question, ended, costOf, submit) {
-  ui.dialog(title, (panel) => {
-    const cost = costOf(panel.w);
-    if (cost === null) {
-      panel.text(ended, { muted: true });
-      panel.buttons([{ label: t('common.close'), onClick: panel.close }]);
-      return;
-    }
-    panel.text(t('orders.rush.cost', { count: compact(cost), question }));
-    panel.buttons([
-      { label: t('orders.keep'), onClick: panel.close },
-      { label: t('common.confirm'), tone: 'gold', onClick: async () => {
-        if (!panel.isActive() || !await submit(panel, cost) || !panel.isActive()) return;
-        await panel.close();
-      } },
-    ]);
-  }, { center: true, maxHeight: 240 });
+// Asks before capsules are spent to end a wait. `texts` gives the title, the question and the note shown once
+// there is nothing to rush; costOf(world) the price, null when the rush no longer applies; submit(cost) runs it.
+// The price only falls. The one submitted is that of the pressing moment, never more than the one shown.
+export function confirmCapsuleRush(ui, { title, question, ended }, costOf, submit) {
+  const cost = () => costOf(ui.currentWorld());
+  const costNow = () => costOf({ ...ui.currentWorld(), clockMs: ui.clockNow() });
+  const short = () => (ui.currentWorld().capsules ?? 0n) < (cost() ?? 0n);
+  ui.centerConfirm({
+    cost: () => cost() === null ? undefined
+      : { label: t('orders.rush.costLabel'), icon: 'time-capsule', value: compact(cost()), short: short() },
+    title,
+    body: () => cost() === null ? ended() : question(),
+    cancel: () => t(cost() === null ? 'common.close' : 'orders.keep'),
+    confirm: () => cost() === null ? null : t('common.confirm'),
+    tone: 'gold',
+    disabledReason: () => short() ? t('orders.rush.short') : '',
+    async onConfirm() {
+      const price = costNow();
+      return price !== null && await submit(price) ? undefined : 'retry';
+    },
+  });
 }
 
 const checkpointRushCost = (world) => orderRushCost(world, nextMidnightClock(world));
 
-// Both rush dialogs recalculate the price from the world when they draw.
 function confirmRush(ui) {
-  confirmCapsuleRush(ui, t('orders.rush.orderTitle'), t('orders.rush.orderQuestion'), t('orders.rush.orderEnded'),
-    checkpointRushCost,
-    (panel) => panel.action('rushOrder', { dayEndMs: nextMidnightClock(panel.w) }));
+  confirmCapsuleRush(ui, {
+    title: () => t('orders.rush.orderTitle'), question: () => t('orders.rush.orderQuestion'), ended: () => t('orders.rush.orderEnded'),
+  }, checkpointRushCost, () => ui.action('rushOrder', { dayEndMs: nextMidnightClock(ui.currentWorld()) }));
 }
 
-// The cooldown price is also sent along as the confirmed price.
 function confirmChallengeRush(ui) {
-  confirmCapsuleRush(ui, t('orders.rush.challengeTitle'), t('orders.rush.challengeQuestion'),
-    t('orders.rush.challengeEnded'), challengeCooldownRushCost,
-    (panel, cost) => panel.action('rushChallengeCooldown', cost));
+  confirmCapsuleRush(ui, {
+    title: () => t('orders.rush.challengeTitle'), question: () => t('orders.rush.challengeQuestion'),
+    ended: () => t('orders.rush.challengeEnded'),
+  }, challengeCooldownRushCost, (cost) => ui.action('rushChallengeCooldown', cost));
 }
 
 // Whether each rush button (checkpoint, challenge cooldown) is affordable at the world's clock. The price

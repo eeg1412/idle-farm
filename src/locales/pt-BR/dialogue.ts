@@ -2892,4 +2892,356 @@ export default {
       ],
     },
   },
+  entertainment: {
+    female: {
+      // 用途：罗莎有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
+      returnPrompts: [
+        'Preparei sua retribuição — só tem o seu nome escrito nela.',
+        'Fiquei abraçada com sua retribuição o dia todo. Vem pegar.',
+        'Sua retribuição tá comigo. Não mostrei pra mais ninguém.',
+        'Só pensei em você escolhendo essa retribuição. Vem aceitar.',
+        'Fiquei te esperando pra pegar a retribuição. Não me esquece.',
+      ],
+      // 用途：罗莎问候气泡，随机抽取，点头像依次轮换｜上限：每行全角 11／半角 21，最多 3 行
+      hello: [
+        'Até que enfim chegou. Contei os passos na porta por você.',
+        'Veio me ver primeiro hoje, né? Vou anotar na minha agenda.',
+        'Guardei o melhor lugar pra você. Disse que já tinha dono.',
+        'Cada página desta agenda tem o seu nome reservado.',
+        'Joga mais uma comigo, vai… só mais uma. Prometo, a última.',
+        'As visitas não querem ir embora. Fico feliz — você fica também.',
+        'Foi a outro lugar antes? Tudo bem, só importa que voltou.',
+        'Lembro da sua cadeira favorita e de quantas vezes você riu.',
+        'Já acendi as luzes e aqueci o chá. Só falta você sentar.',
+        'O que tem de bom lá fora? Aqui tenho tudo — fica comigo.',
+      ],
+      // 用途：罗莎收到普通礼物后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      thanks: [
+        'É pra mim? Vou guardar na gaveta que só eu sei onde fica.',
+        'Obrigada. Você pensou em mim escolhendo isso, não foi?',
+        'Amei tanto. Hoje à noite vou olhar pra isso e te elogiar.',
+        'Tudo que você me dá, ninguém mais encosta nem um dedo.',
+        'Circulei hoje na agenda e desenhei a maior estrela do lado.',
+        'Com você me tratando assim, nunca mais vou querer te soltar.',
+        'Obrigada. Vou guardar até o papel — tem o laço que você fez.',
+        'Sempre que me traz presente, meu rosto esquenta. Não ri!',
+        'Aceito! Da próxima vez, me mostra seus presentes primeiro?',
+        'Lembrou de mim de novo… vou guardar esse carinho bem perto.',
+      ],
+      // 用途：罗莎收到今日心愿物品后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      wantedThanks: [
+        'Como sabia que eu queria isso? Você vive me observando, né?',
+        'Quando fiz o pedido, pensei no seu nome. Deu certo mesmo!',
+        'Só pensei nisso em segredo e você já trouxe. Quanta sintonia.',
+        'Tô tão feliz… deixa eu abraçar isso e dar uma voltinha?',
+        'Passei o dia esperando por isso — e veio das suas mãos.',
+        'Na fazenda inteira, só você me entende. Pro resto não conto.',
+        'Vou pôr no balcão pra ver todo dia e lembrar de você.',
+        'Guardou meu desejo no coração? Então vou morar aí também.',
+        'Obrigada! Hoje mudei a programação toda pra celebrar você.',
+        'Meu coração disparou… fica mais um pouco olhando comigo?',
+      ],
+      // 用途：罗莎回礼备好时的台词（保留词条）｜上限：每行全角 11／半角 21，最多 3 行
+      return: 'Já amarrei a fita na retribuição. Vem buscar pessoalmente?',
+      // 用途：罗莎资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
+      received: 'Aceitou! Sempre que olhar pra isso, lembra de mim, tá?',
+      // 用途：大地图点击罗莎时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Saí pra tomar um ar e ver por onde você andou hoje.',
+        'Aquelas visitas até esqueceram de comer. Servi mais chá e ficaram.',
+        'Olha, os visitantes indo pro salão. Depois que entram, ninguém sai.',
+        'Já montei a agenda até o mês que vem — com seu lugar todo dia.',
+        'O vento levou minha fita na sua direção. Até ela quer ir contigo.',
+        'Um hóspede disse que vai amanhã, aí já dei o convite da volta.',
+        'Fiquei parada aqui um tempão só pra fingir que te encontrei sem querer.',
+        'Anda mais devagar, vai… quero caminhar do seu lado mais um pouco.',
+        'Aprendi um jeito novo de embaralhar e quero mostrar pra você primeiro.',
+        'Falta um espaço na agenda. Se vier jogar hoje à noite, eu preencho.',
+      ],
+      // 用途：大地图点击罗莎时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Adoro chuva: as visitas ficam lá dentro comigo e ninguém tem pressa.',
+        'Sem guarda-chuva? Chega bem perto que eu divido minha capa.',
+        'Enrolei a agenda três vezes. Tem seu nome nela, não pode borrar.',
+        'Que chuva forte… vem pro meu salão. Nem precisa ir quando parar.',
+        'Desenhei uma estrela na janela embaçada… e você bem do lado.',
+        'Molhou o sapato? Já deixei uma toalha seca separada pra você.',
+        'Gosto do som da chuva. Mas ouvindo do seu lado, gosto bem mais.',
+        'Busquei três visitas na chuva e disseram que ficam até anoitecer.',
+        'Tá escorregadio, segura na minha manga. Eu não vou soltar.',
+        'Fico com você até a chuva parar. Pensando bem, pode chover mais.',
+      ],
+      // 用途：大地图点按有心愿的罗莎时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Queria tanto {item}… melhor ainda se vier das suas mãos.',
+        'Me dá {item}? Só quero aceitar se for de você.',
+        'Enchi uma página da agenda escrevendo {item}. Você viu?',
+        'Se você trouxer {item}, o lugar ao meu lado fica só seu.',
+        'Quando fecho os olhos, só penso em {item}… e em você.',
+      ],
+    },
+    male: {
+      // 用途：卢西有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
+      returnPrompts: [
+        'Sua retribuição está embalada. Tente adivinhar o que há dentro.',
+        'Separei uma retribuição para você. Passe aqui quando puder.',
+        'Sua retribuição está comigo. Se demorar, vou cobrar guarda.',
+        'Sabia que chegaria agora. Por favor, aceite esta retribuição.',
+        'A retribuição já está pronta; só falta estender a mão.',
+      ],
+      // 用途：卢西问候气泡，随机抽取，点头像依次轮换｜上限：每行全角 11／半角 21，最多 3 行
+      hello: [
+        'Que prazer. Hoje veio pelo caminho da esquerda, acertei?',
+        'Sente-se. O chá está na sua temperatura; não pergunte como.',
+        'Nunca trapaceio. Apenas noto os tiques de quem puxa cartas.',
+        'Aquele convidado pediu “só mais uma” — pela sétima vez.',
+        'Quando você franze a testa, costuma ter boa mão. Fica o aviso.',
+        'Sou a própria honestidade. Veja, não há nada na minha manga.',
+        'Dizem que meu sorriso parece suspeito. Injustiça, nasci assim.',
+        'Embaralhei três vezes, tudo justo. Deseja embaralhar de novo?',
+        'Jogo com os convidados e divido vitórias. Meço bem a dose.',
+        'Minhas luvas são brancas. Já o coração… de que cor acha?',
+      ],
+      // 用途：卢西收到普通礼物后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      thanks: [
+        'Muito obrigado. Preparei três cortesias, mas não precisei.',
+        'Não teme que eu chame isso de suborno? …Caio com prazer.',
+        'Obrigado. Anotei este favor; eu mesmo pagarei os juros.',
+        'Essa jogada eu não previ. Você venceu; aceito o presente.',
+        'Agradeço o zelo. Vou tirar as luvas para abrir com respeito.',
+        'Gostei muito. Não conte às visitas ou tentarão me agradar.',
+        'Obrigado. Serei direto desta vez: fiquei realmente contente.',
+        'Ótimo faro — tanto para presentes quanto para me escolher.',
+        'Aceito. Na próxima partida, concedo uma jogada. Só uma.',
+        'Acertou em cheio no meu gosto. Anda me observando bem.',
+      ],
+      // 用途：卢西收到今日心愿物品后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      wantedThanks: [
+        'Escondi tão bem e mesmo assim você me leu. Muito obrigado.',
+        'Exatamente isso. Pelo visto, você já conhecia minha carta.',
+        'Ontem só olhei um segundo a mais e você gravou? Impressionante.',
+        'Obrigado. Este sorriso agora é sincero; pode reparar bem.',
+        'Eu já armava um plano para consegui-lo; poupou três passos.',
+        'Preciso retribuir à altura. Sem truques, de verdade.',
+        'Nunca deixo meus desejos no rosto. Como conseguiu adivinhar?',
+        'Com essa carta na mesa, me rendo — e perco com prazer.',
+        'Queria isso há tempos. Hoje à noite vou até me distrair.',
+        'Obrigado. É a primeira pessoa que me deixa sem resposta.',
+      ],
+      // 用途：卢西回礼备好时的台词（保留词条）｜上限：每行全角 11／半角 21，最多 3 行
+      return: 'Sua retribuição está pronta. Venha revelar a carta oculta.',
+      // 用途：卢西资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
+      received: 'É sua. Mal posso esperar pela sua expressão ao abrir.',
+      // 用途：大地图点击卢西时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Só dando uma volta, observando quem pedirá “só mais uma” hoje.',
+        'Aqueles dois disputam quem começa. Logo virão pedir minha decisão.',
+        'Conversei três frases sobre o clima e o turista decidiu entrar.',
+        'Mais estacionamentos, mais movimento. Mérito de quem? Seu, claro.',
+        'Terceira vez que vem por esta rua. Não contei, só boa memória.',
+        'Um hóspede elogiou como cedi a vitória com leveza. Fui descoberto.',
+        'Tenho uma moeda no bolso. Acerte cara ou coroa e pago um chá.',
+        'Vento ótimo para soltar pipa… e para convidar visitas para dentro.',
+        'Pediram para aprender a ler cartas. Ensinei metade e guardei o resto.',
+        'Todo mundo na fazenda tem um deslize. O seu, eu guardo em segredo.',
+      ],
+      // 用途：大地图点击卢西时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Com chuva, ninguém acha motivo para ir embora. Só ofereço chá quente.',
+        'Você se molhou. Seque-se primeiro; venço você mais tarde.',
+        'Já previa esta chuva. Veja, trouxe até uma capa reserva.',
+        'Guardei as luvas no bolso. Com lama nelas, quem crê na minha inocência?',
+        'A chuva abafa os suspiros. Quem perde nas cartas até agradece.',
+        'Há poças no caminho; venha à minha esquerda. A pedra à direita balança.',
+        'Apostaram que a chuva parava logo; apostei que durava. Ganhei.',
+        'Em dia chuvoso cedo mais no jogo — o importante é manter a casa cheia.',
+        'A capa esconde meu fraque. Hoje devo parecer bem mais inofensivo.',
+        'Quando a chuva parar, as visitas dirão “só mais um pouco”. Quer ver?',
+      ],
+      // 用途：大地图点按有心愿的卢西时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Confesso que hoje eu gostaria de {item}.',
+        'Se trouxer {item}, revelo um segredo para vencer nas cartas.',
+        'Não costumo declarar desejos… mas seria {item}.',
+        'Façamos uma aposta: aposto que você me trará {item}.',
+        'Minha carta secreta de hoje é {item}. Mostro só para você.',
+      ],
+    },
+  },
+  house: {
+    female: {
+      // 用途：琪珂有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
+      returnPrompts: [
+        'Hehe, escondi sua retribuição! Chega aí que eu conto onde tá.',
+        'Sua retribuição tá comigo! Mão esquerda ou mão direita?',
+        'Tranquei a caixa! A chave… chama meu nome que eu entrego.',
+        'Não abri sua retribuição, juro! Só dei uma balançadinha.',
+        'Se não vier logo pegar, vou pôr sapinho de papel na caixa!',
+      ],
+      // 用途：琪珂问候气泡，随机抽取，点头像依次轮换｜上限：每行全角 11／半角 21，最多 3 行
+      hello: [
+        'Chegou! Uma chave deste molho é falsa — adivinha qual?',
+        'Hehe, eu tava atrás da porta e você nem me viu!',
+        'Pra ver casa: primeiro a luz, depois o vento. Dica de graça!',
+        'Sua chave sumiu? Não fui eu! Dá uma olhada no bolso esquerdo.',
+        'Nunca erro na escolha de casa! Já nas pegadinhas… às vezes.',
+        'Bate na parede: som firme mostra que é sólida. Essa é séria!',
+        'Viu minha presinha? Se eu sorrir doce demais, abre o olho!',
+        'Que tipo de casa você quer? Prometo só aprontar um pouquinho.',
+        'Aquele miado era eu! E você ainda agachou pra procurar!',
+        'Dei nome pra cada chave — esta aqui se chama Teimosinha.',
+      ],
+      // 用途：琪珂收到普通礼物后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      thanks: [
+        'Pra mim? Não tem nenhum boneco de mola pulando daí, né?',
+        'Uau, presente de verdade! Eu até achei que era pegadinha.',
+        'Obrigada! Em troca, hoje só vou te pregar uma peça.',
+        'Adorei! Ei, para de encarar, eu não tô corada nada!',
+        'Tão legal comigo… nem dá coragem de esconder seu sapato.',
+        'Hehe, vou trancar no armário e pendurar a chave no pescoço!',
+        'Obrigada! Tô te devendo uma — pode mandar em mim… um pouco.',
+        'Nunca usei nenhum presente seu em armadilha minha, tá?',
+        'Aceitei! Essa sua carinha séria na hora de entregar foi fofa.',
+        'Hã, aprendeu a fazer surpresa também? Curti esse truque!',
+      ],
+      // 用途：琪珂收到今日心愿物品后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      wantedThanks: [
+        'Ué, como sabia?! Espiou meu caderninho escondido, foi?',
+        'É isso! Queria faz tempo — hoje você tá livre de pegadinhas!',
+        'Uau, dessa vez eu que levei susto — dos bons!',
+        'Ia fingir que tanto fazia… mas era bem isso que eu queria.',
+        'Acertou mesmo! Toma, empresto minha chave da sorte por hoje.',
+        'Obrigada! Tô falando sério, zero pegadinha nessa frase.',
+        'Vou dormir abraçada nisso! Hoje não abro a porta pra ninguém.',
+        'Você venceu, a travessa se rende hoje! Mas só hoje, tá?',
+        'Se eu tivesse rabinho, tava abanando sem parar agora!',
+        'Oba! Já vou devolver tudo que escondi de você!',
+      ],
+      // 用途：琪珂回礼备好时的台词（保留词条）｜上限：每行全角 11／半角 21，最多 3 行
+      return: 'Separei sua retribuição. Relaxa, sem pegadinha na caixa!',
+      // 用途：琪珂资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
+      received: 'Entregue! Abre devagarinho que eu olho daqui de longe.',
+      // 用途：大地图点击琪珂时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Buscando o próximo terreno bom. Olha aqui: plano, firme e pega sol.',
+        'Psiu, escondi uma bala atrás do pilar. Vamos ver quem acha antes!',
+        'Olha aquela janela: o sol da tarde bate certinho na cadeira. Escolhi bem!',
+        'Bati na porta e saí correndo… brincadeirinha, só fiquei com vontade.',
+        'Para um segundo na porta: se der vontade de ficar, a casa é boa.',
+        'Andando de mansinho pra me assustar? Ei, esse truque é meu!',
+        'Reconheço cada chave só pelo tilintar. Duvida? Pode testar!',
+        'Tem uma folha na sua cabeça… ah, você foi mesmo olhar! Hehe.',
+        'Aquele beiral tem a medida certa: nem na chuva molha as flores da porta.',
+        'Segui um gato meia rua; bicho exigente pra achar o canto perfeito!',
+      ],
+      // 用途：大地图点击琪珂时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Dia de chuva é ótimo pra visitar casa! Vejo goteira na hora.',
+        'Não pisa nessa poça! …Hehe, na real nem é funda.',
+        'Tem um sapo no bolso da minha capa. Brincadeira, são chaves!',
+        'Ouviu o pinga-pinga? A calha escoa direitinho — casa aprovada!',
+        'Desenhei uma careta na sua janela, mas a chuva apagou. Que pena!',
+        'Vem pro beiral! Prometo que não vou sacudir água em você.',
+        'Chave molhada enferruja, então guardei todas bem quentinhas.',
+        'Na chuva, uma luz quentinha já deixa a casa aconchegante. Testa lá!',
+        'Duas pegadas suas saíram tortas. Tá liso, vai mais devagar!',
+        'Quando a chuva parar, bora ver qual porta pega o arco-íris!',
+      ],
+      // 用途：大地图点按有心愿的琪珂时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Quero {item}! Se não me der, vou te seguir o dia inteiro!',
+        'Adivinha o que eu quero? Ah, esquece: é {item}!',
+        'Você tem {item}? Troco por um segredinho meu!',
+        'Quem me trouxer {item} hoje escapa das minhas pegadinhas!',
+        'Dessa vez não é brincadeira: quero mesmo {item}.',
+      ],
+    },
+    male: {
+      // 用途：诺恩有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
+      returnPrompts: [
+        'Sua retribuição tá pronta. Relaxe, não deixei ninguém mexer.',
+        'Sua retribuição está aqui. Poupei a papelada, só vir pegar.',
+        'Sua retribuição tá esperando faz tempo. Vai até juntar pó.',
+        'Sua retribuição é bem normal. Nesta fazenda, isso é raro.',
+        'Passe aqui pra pegar sua retribuição. Deixei bem à vista.',
+      ],
+      // 用途：诺恩问候气泡，随机抽取，点头像依次轮换｜上限：每行全角 11／半角 21，最多 3 行
+      hello: [
+        'Chegou. Já aviso: não pergunte se cabe banheira na sala.',
+        'Puseram a cama de frente pra porta. Bebi água antes de reagir.',
+        'Chaves em ordem por número. Pelo menos aqui há bom senso.',
+        'Seis abajures num quarto só. Vão plantar horta lá dentro?',
+        'Gravata torta? É que a última reforma quase me derrubou.',
+        'Qual casa quer visitar? Levo direto, sem enrolação.',
+        'Viraram a cadeira pra parede por paz. Enfim, se gostam…',
+        'Assunto de casa é comigo. Coisas absurdas também, já acostumei.',
+        'Não sou de reclamar. Só aparecem coisas que pedem resposta.',
+        'Entreguei uma chave e não perguntaram se podiam criar ovelha.',
+      ],
+      // 用途：诺恩收到普通礼物后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      thanks: [
+        'Pra mim? Nem tem laço exagerado… quer dizer, obrigado.',
+        'Obrigado. É prático e sem defeitos — bem raro por aqui.',
+        'Aceito. Enfim algo que faz sentido hoje.',
+        'Dá pra ver que escolheu com cuidado. Muito obrigado.',
+        'Obrigado. Vou deixar à vista pra quando o dia cansar.',
+        'Não precisava de tanto… mas gostei de verdade.',
+        'Recebido. Não sou bom de elogios, mas vou usar muito bem.',
+        'Achei que vinha me testar com outra planta maluca. Obrigado.',
+        'Obrigado. Seu gosto é sensato — já me poupa trabalho.',
+        'Fico devendo essa. Se surgir problema, me chama direto.',
+      ],
+      // 用途：诺恩收到今日心愿物品后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      wantedThanks: [
+        'É isso mesmo… espera, estava escrito na minha testa?',
+        'Você lembrou mesmo. Admito: dessa vez não tenho nada a zoar.',
+        'Obrigado, procurei isso faz tempo. Hoje dou folga às críticas.',
+        'Comentei por alto e você levou a sério? …Olha só você.',
+        'Era bem o que eu queria. Deu tão certo que até estranhei.',
+        'Obrigado. Hoje aguento até banheira na sala sem piscar.',
+        'Estou feliz. Minha cara é sempre assim, pode acreditar.',
+        'Queria isso há muito tempo. Obrigado, falo sério.',
+        'Bem mais confiável que certos moradores. Gostei muito.',
+        'Ia comprar eu mesmo. Me poupou a viagem e ganhou meu dia.',
+      ],
+      // 用途：诺恩回礼备好时的台词（保留词条）｜上限：每行全角 11／半角 21，最多 3 行
+      return: 'Sua retribuição está pronta. Pode vir buscar, fico aqui.',
+      // 用途：诺恩资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
+      received: 'Entregue. Se não servir direito, volta e me avisa.',
+      // 用途：大地图点击诺恩时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Conferindo placas. Uma casa pôs ao contrário e chamou de arte.',
+        'Alinharam vasos bem na frente da própria porta. Será que aviso?',
+        'Se faltar uma chave, nem durmo. Ainda bem, hoje estão todas.',
+        'Olha aquela casa: bem alinhada e fácil acesso. Raro eu não comentar.',
+        'Um turista perguntou se vendia só o telhado. Indiquei uma barraca.',
+        'Saí pra caminhar. Mais um minuto daquele papel de parede e uso óculos.',
+        'Aquele gato ficou dez minutos no meu pé. Mais quieto que muita visita.',
+        'Casa boa basta ser confortável, não palácio. Bom, salvo se tiver um.',
+        'Perguntam se a mão no bolso é pose. Não, é só quentinho mesmo.',
+        'Vai visitar alguma casa? Se for caminho, já abro a porta pra você.',
+      ],
+      // 用途：大地图点击诺恩时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Chovendo… e alguém botou tapete do lado de fora. Prefiro nem olhar.',
+        'Chequei os beirais, escoamento em ordem. Enfim uma boa notícia.',
+        'Fechou suas janelas? Se não, estou com a chave e dou um pulo lá.',
+        'Não fui eu que escolhi esta capa. Sem comentários, por favor.',
+        'Piso liso, olhe onde pisa. Não quero anotar um tombo seu no livro.',
+        'Puseram o sofá na chuva pra lavar. Juro que tentei impedir.',
+        'A gravata amassa na chuva, pus no bolso. Finja que não viu.',
+        'Dia de chuva pede ficar em casa. Curioso nós dois aqui fora.',
+        'Lubrifiquei todas as fechaduras; não vão emperrar na chuva.',
+        'Quando a chuva passar, tento de novo tirar aquele tapete da rua.',
+      ],
+      // 用途：大地图点按有心愿的诺恩时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Hoje eu gostaria de {item}. Pedido bem normal, né?',
+        'Se tiver sobrando {item}, eu aceito numa boa.',
+        'Falando sério, hoje estou precisando de {item}.',
+        'Sem enfeites bizarros, por favor; {item} já está ótimo.',
+        'Pensei bastante e, no fim, quero mesmo {item}.',
+      ],
+    },
+  },
 };

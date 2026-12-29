@@ -100,8 +100,8 @@ export default {
     unlinked: "Cloud save disabled on this device",
     // 用途：同步码弹窗底部红色按钮，也作为删除确认窗标题（两个并排按钮，文字区约 122px，最大 18px 字）｜上限：全角 6／半角 12
     remove: "Delete Cloud",
-    // 用途：删除确认窗正文（宽约 256px，16px 字，可换行）｜上限：每行全角 16／半角 29，最多 3 行
-    removeBody: "Cloud save and history will be permanently deleted. The save on this device stays.",
+    // 用途：删除确认窗正文（宽约 256px，16px 字，可换行）｜上限：每行全角 16／半角 29，最多 6 行
+    removeBody: "The cloud save and its history will be permanently deleted. The save on this device stays. Delete them?",
     // 用途：删除确认窗的红色确认按钮（宽约 106px，最大 17px 字）｜上限：全角 6／半角 11
     removeConfirm: "Delete",
     // 用途：删除确认窗正在执行时的提示（宽约 256px，16px 字）｜上限：全角 16／半角 29
@@ -130,8 +130,8 @@ export default {
     restore: "Restore",
     // 用途：恢复确认窗标题（标题栏宽约 220px，20px 字）｜上限：全角 11／半角 20
     restoreTitle: "Restore Save",
-    // 用途：恢复确认窗正文（宽约 256px，16px 字，可换行）｜上限：每行全角 16／半角 29，最多 3 行
-    restoreBody: "Your current save goes to history, then this save takes its place.",
+    // 用途：恢复确认窗正文（宽约 256px，16px 字，可换行）｜上限：每行全角 16／半角 29，最多 4 行
+    restoreBody: "Your current save goes to history first, then this save takes its place. Restore it?",
     // 用途：恢复确认窗正在执行时的提示（宽约 256px，16px 字）｜上限：全角 16／半角 29
     restoring: "Restoring",
     // 用途：恢复成功的提示条（文字区宽 226px，15px 字，可换行）｜上限：每行全角 15／半角 27，最多 2 行

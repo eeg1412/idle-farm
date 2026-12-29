@@ -11,7 +11,7 @@ function profile(
 }
 
 /**
- * Exhaustive Ludo AI personality profiles for all 15 manager roles x 2 genders (30 characters).
+ * Exhaustive Ludo AI personality profiles for all 17 manager roles x 2 genders (34 characters).
  * Only encodes implicit playstyle (`aggressive` / `cautious` / `balanced`); no difficulty tier.
  */
 export const LUDO_CHARACTER_PROFILES: Readonly<
@@ -72,6 +72,14 @@ export const LUDO_CHARACTER_PROFILES: Readonly<
   commerce: Object.freeze({
     female: profile('commerce', 'female', 'aggressive'),
     male: profile('commerce', 'male', 'cautious'),
+  }),
+  entertainment: Object.freeze({
+    female: profile('entertainment', 'female', 'aggressive'),
+    male: profile('entertainment', 'male', 'cautious'),
+  }),
+  house: Object.freeze({
+    female: profile('house', 'female', 'aggressive'),
+    male: profile('house', 'male', 'balanced'),
   }),
   robot: Object.freeze({
     female: profile('robot', 'female', 'balanced'),

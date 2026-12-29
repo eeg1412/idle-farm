@@ -57,7 +57,7 @@ description: 新增或修改《放置农场》的作物、牲畜、鱼类、矿�
 
 ## 三维产线登记
 
-大地图产线与产线管理页的完整卡、批量选择和详情共用 `src/harbor/` 的三维模型，按目录 ID 读取下列登记生成。运行规则（作物四期、牲畜数量与成长缩放、鱼塘、矿车行程）见[三维产线](../../../docs/development.md#三维产线)。
+大地图产线与产线管理页的完整卡、批量选择和详情共用 `src/harbor/` 的三维模型，按目录 ID 读取下列登记生成。运行规则（作物四期、牲畜数量与固定体型、鱼塘、矿车行程）见[三维产线](../../../docs/development.md#三维产线)。
 
 | 类别 | 必交项 | 位置与写法 |
 | --- | --- | --- |
@@ -66,11 +66,12 @@ description: 新增或修改《放置农场》的作物、牲畜、鱼类、矿�
 | C | 种植地表 | `src/harbor/crop-surface.ts`：果园作物加入 `orchard`，林木同时加入 `timber`，水田作物加入 `paddy`，其余为耕地 |
 | C | 采收方式 | `src/content/harbor-crops.json`，形如 `{"C88":{"harvestMode":"wholePlant"}}`。`wholePlant` 为整株采收、每轮重新播种；`retainedPlant` 为保留植株、采收果、花或叶 |
 | L | 体型 | `src/harbor/livestock-layout.ts` 的牲畜体型登记 `livestockSizeById` 填 `small`／`medium`／`large`，决定每栏 3／2／1 只及缩放 |
-| L | 毛色 | `src/harbor/line-ranch.ts` 的 `coats` 按目录顺序追加 `[躯体, 斑纹或翅, 口鼻]` 三色 |
-| L | 形体 | 按形态把编号加入 `line-ranch.ts` 的禽类、鹿、毛用、长颈、猪、牛等分组。形态不符合通用棚舍造型时另写专用模块，现有兔（`line-rabbits.ts`）、蜜蜂与家蚕（`src/content/tiny-livestock.json` 与 `line-silkworms.ts`） |
+| L | 毛色 | `src/harbor/line-ranch.ts` 的 `coats` 按目录顺序追加 `[躯体, 斑纹或翅, 口鼻]` 三色，取自该品种的选择图 |
+| L | 品种特征 | `src/harbor/livestock-traits.ts`：耳、尾、蹄、头颈等局部颜色写入 `looks`，角写入 `horns`，其他专属造型写入 `features`；对照选择图逐项登记 |
+| L | 形体 | 按形态把编号加入 `line-ranch.ts` 的禽类、毛用、长颈分组。形态不符合通用棚舍造型时另写专用模块，现有兔（`line-rabbits.ts`）、蜜蜂与家蚕（`src/content/tiny-livestock.json` 与 `line-silkworms.ts`） |
 | F | 栖息地与体型 | `src/content/harbor-fish.json`，形如 `{"F34":{"habitat":"river","size":"small"}}`。`habitat` 为 `river`／`sea`，`size` 为 `small`／`medium`／`large` |
-| F | 体色 | `src/harbor/line-water.ts` 的 `scales` 按目录顺序追加一项 |
-| F | 形体 | 按形态把编号加入 `line-water.ts` 的鳗形、宽体等分组。非鱼形水产使用专用造型，现有泥鳅与中华鳖在 `pond-species.ts`，牡蛎、乌贼在 `line-water.ts` 内单独分支 |
+| F | 体色 | `src/harbor/line-water.ts` 的 `scales` 按目录顺序追加侧面色，取自该品种的选择图 |
+| F | 形体 | `src/harbor/pond-fish.ts` 的 `looks` 必填背、腹、鳍颜色，按选择图填写宽高、尾形、背鳍与斑纹，专属造型写入 `features`，缺登记时报错。鳗形加入 `pond-species.ts` 的 `eels`。非鱼形水产使用专用造型，现有泥鳅与中华鳖在 `pond-species.ts`，大菱鲆与乌贼在 `pond-fish.ts`，牡蛎在 `line-water.ts` |
 | M | 矿石颜色 | `src/harbor/line-mine.ts` 的 `ore` 按目录顺序追加一项 |
 
 - 任一必交项缺失时，生成该产线模型抛出错误，不改用通用造型、灰色或其他品种的模型。
@@ -85,7 +86,7 @@ description: 新增或修改《放置农场》的作物、牲畜、鱼类、矿�
 | 目录所有者（一名） | `docs/expansion/02/03/04/05/06/07/08`、`README.md`、`01` 计数文字、`scripts/catalog-rules.mjs`；授权后运行生成器写 `src/content/game-data.json` 与 `src/content/task-coin-caps.json` | 式样行、计数文字、kindCounts、生成结果 |
 | 图标所有者（一名） | `assets/source/items/overrides*`、`public/wiki/icons/` | 物品图标原稿、成品、登记 |
 | 选择图所有者（L／F 各一名，可同一人） | `assets/source/art/choices/`（含 `registration.json`）、`public/ui-icons/livestock-*`、`public/ui-icons/fish-*` | 选择图原稿、成品、来源 |
-| 三维产线所有者（C／L／F／M 新增时必设，一名） | 本次涉及的 `src/harbor/crops/catalog.ts` 与株型文件、`src/harbor/crop-surface.ts`、`src/content/harbor-crops.json`、`src/harbor/livestock-layout.ts`、`line-ranch.ts`、`line-water.ts`、`line-mine.ts`、`src/content/harbor-fish.json` | 三维登记与逐 ID 造型 |
+| 三维产线所有者（C／L／F／M 新增时必设，一名） | 本次涉及的 `src/harbor/crops/catalog.ts` 与株型文件、`src/harbor/crop-surface.ts`、`src/content/harbor-crops.json`、`src/harbor/livestock-layout.ts`、`line-ranch.ts`、`livestock-traits.ts`、`line-water.ts`、`pond-fish.ts`、`pond-species.ts`、`line-mine.ts`、`src/content/harbor-fish.json` | 三维登记与逐 ID 造型 |
 | 作物装饰所有者（新增树类或花类配方时，可由三维产线所有者兼任） | `src/game/crop-decorations.ts`、任务卡指定的装饰名称语言包 | 逐作物登记款式与名称，复用成熟期模型 |
 | 审图者 | `docs/art-reviews/<日期>-<主题>.md` | farm-art-review 结论 |
 | 视图所有者（按需） | `src/view/` 下任务卡指定的文件 | 只在任务卡列出界面改动时设此所有者 |

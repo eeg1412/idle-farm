@@ -7,7 +7,7 @@ export default {
     // 用途：游戏更新弹窗标题（宽 256px，20px 字）｜上限：全角 12／半角 23
     title: "Game Update",
     // 用途：游戏更新弹窗正文（宽 256px，16px 字）｜上限：每行全角 16／半角 29，多行随可用高度缩放
-    ready: "An update is ready.",
+    ready: "A new version is ready. Update the game now?",
     // 用途：游戏更新弹窗状态行，点更新后保存中（宽 256px，16px 字）｜上限：每行全角 16／半角 29，多行随可用高度缩放
     saving: "Saving and updating…",
     // 用途：游戏更新弹窗状态行，即将重新打开（宽 256px，16px 字）｜上限：每行全角 16／半角 29，多行随可用高度缩放
@@ -25,8 +25,10 @@ export default {
     // 用途：更新按钮置灰时点击浮动红字，暂不可更新（浮动小字宽约 210px，15px 字）｜上限：全角 14／半角 25（式样要求 2–8 字短句）
     unavailableReason: "Update unavailable",
   },
-  // 用途：行脚商货品刷新时的居中弹窗标题｜上限：全角 7／半角 13
+  // 用途：行脚商货品刷新时的居中确认窗标题（标题区 256px，20px 字，单行）｜上限：全角 12／半角 23
   merchantRestocked: "Traveling Merchant restocked",
+  // 用途：行脚商货品刷新时的居中确认窗正文（内容 256px，16px 字）｜上限：每行全角 16／半角 29，最多 3 行
+  merchantRestockedBody: "The merchant’s stock and requests are all new. Take a look!",
   save: {
     // 用途：存档操作被拒时返回给设置页显示的提示，正在处理中（内容区约 284px，15px 字）｜上限：多行，单段建议全角 18 以内
     busy: "Processing save…",

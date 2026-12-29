@@ -1,6 +1,7 @@
 import { CanvasSource, Container, EventBoundary, FillGradient, Graphics, ImageSource, Rectangle, Sprite, Text, TextStyle, CanvasTextMetrics, Texture, Assets, UPDATE_PRIORITY, updateRenderGroup } from '../gl-ui/index.ts';
 import data from '../content/game-data.json' with { type: 'json' };
 import { playGuideCandidates, playGuideTarget } from '../game/play-guides.ts';
+import { furnishedRoomPieces } from '../game/house-capsules.ts';
 import { findCourseHouse, houseCourseNeedsLock, nextHouseCourseStep, type HouseCourseStep } from '../game/house-course.ts';
 import { nearestEmptyPlot } from '../game/production-lines.ts';
 import { farmDecorKind } from '../game/harbor.ts';
@@ -77,7 +78,9 @@ import { merchantEntryIndicator, renderMerchant } from './merchant-page.ts';
 import { expeditionRewardReady, expeditionRushAffordability } from './merchant-expedition.ts';
 import { orderRushAffordability, renderOrders } from './order-page.ts';
 import { hasCommerceRestockAlert, openShopDetail, renderCommerce, shopRemainingTexts } from './commerce-page.ts';
-import { managerPages, openManagerGift, renderManager, renderManagerDirectory, renderSaveManager, renderShopManager } from './manager-page.ts';
+import { renderEntertainment } from './entertainment-page.ts';
+import { houseDisplayName, houseKindIcons, missingHouseFurniture, renderHousing } from './housing-page.ts';
+import { managerBackground, managerPages, openManagerGift, renderManager, renderManagerDirectory, renderSaveManager, renderShopManager } from './manager-page.ts';
 import { renderStatistics, renderFarmSaleHistory } from './management-records.ts';
 import { createManagerSpeechQueue, fitManagerSpeech, managerSpeechReadMs, managerSpeechTypingMs } from './manager-speech.ts';
 import { createGuideTip, createOnboardingSpeech, mountOnboardingOverlay } from './onboarding-overlay.ts';
@@ -98,7 +101,7 @@ import {
 import { managerTaskGuide, managerTutorial } from './manager-help.ts';
 import { roboticLine, robotTaskPageLines } from './manager-dialogue.ts';
 import {
-  achievementsViewKey, objectiveIconKeys,
+  achievementsViewKey, catalogCanStepBack, closeCatalogDetail, objectiveIconKeys,
   renderWarehouse, renderCatalog, renderTasks, renderAchievements, renderSettings, renderSaveActions, renderFarmSale, renderManagement,
 } from './management-pages.ts';
 import type { HouseInteriorController } from './house-interior-ui.ts';
@@ -119,7 +122,8 @@ const pages = {
   田地: (ui) => renderProduction(ui, 'C'), 畜牧: (ui) => renderProduction(ui, 'L'),
   鱼塘: (ui) => renderProduction(ui, 'F'), 矿洞: (ui) => renderProduction(ui, 'M'),
   料坊: (ui) => renderWorkshop(ui, 'I'), 工房: (ui) => renderWorkshop(ui, 'P'),
-  仓库: renderWarehouse, 订单中心: renderOrders, 行脚商: renderMerchant, 商业: renderCommerce, 研究: renderResearch, 经营: renderManagement,
+  仓库: renderWarehouse, 订单中心: renderOrders, 行脚商: renderMerchant, 商业: renderCommerce,
+  娱乐: renderEntertainment, 房屋: renderHousing, 研究: renderResearch, 经营: renderManagement,
   角色管理: renderManagerDirectory, 成就: renderAchievements, 统计: renderStatistics, 出售庄园历史: renderFarmSaleHistory,
   图鉴: renderCatalog, 任务: renderTasks, 出售庄园: renderFarmSale, 设置: renderSettings,
 };
@@ -127,7 +131,7 @@ const menuPages = Object.keys(pages);
 const menuIcons = {
   [homePage]: 'menu-map', 田地: 'menu-field', 畜牧: 'menu-livestock', 鱼塘: 'menu-fish', 矿洞: 'menu-mine',
   料坊: 'menu-processing', 工房: 'menu-refining', 仓库: 'menu-warehouse', 订单中心: 'menu-orders', 行脚商: 'menu-merchant',
-  商业: 'menu-commerce',
+  商业: 'menu-commerce', 娱乐: 'entertainment-hub', 房屋: 'menu-house',
   研究: 'menu-research', 经营: 'menu-operations', 图鉴: 'menu-catalog', 任务: 'menu-tasks',
   角色管理: 'manager-directory', 成就: 'menu-achievements', 统计: 'statistics', 出售庄园历史: 'sale-history',
   出售庄园: 'menu-farm-sale', 设置: 'menu-settings',
@@ -135,7 +139,7 @@ const menuIcons = {
 const estateDestinations = {
   field: '田地', livestock: '畜牧', fish: '鱼塘', mine: '矿洞', processing: '料坊', refining: '工房',
   warehouse: '仓库', orders: '订单中心', research: '研究', operations: '经营', tasks: '任务', merchant: '行脚商',
-  commerce: '商业',
+  commerce: '商业', entertainment: '娱乐', house: '房屋',
 };
 const noResearchReadyTabs = new Set();
 const defaultDialogSampleEveryMs = 3000;
@@ -160,7 +164,8 @@ const uiIconKeys = new Set([...Object.keys(drawnIcons), ...techIconPaths.keys(),
   'boardgame-event-rainbow-bridge', 'boardgame-event-gacha-party',
   'boardgame-abandon', 'boardgame-trophy', 'boardgame-coming-soon',
   'owner-edit', 'owner-random', 'owner-none', 'owner-estate', 'owner-person', 'hud-medallion', 'hud-plaque', 'hud-flourish',
-  ...Object.values(menuIcons), ...shopKinds.map((kind) => shopDefinitions[kind].icon), ...objectiveIconKeys, 'menu-language', 'menu-save', 'task-surprise',
+  ...Object.values(menuIcons), ...shopKinds.map((kind) => shopDefinitions[kind].icon), ...objectiveIconKeys,
+  ...Object.values(houseKindIcons), 'menu-language', 'menu-save', 'task-surprise',
   'nav-catalog', 'facility-field', 'facility-empty-field',
   'mining-tab', 'facility-empty-mine',
   'facility-hen', 'facility-empty-barn', 'facility-fish', 'facility-empty-pond', 'facility-mill',
@@ -223,7 +228,7 @@ const managerGenders = ['female', 'male'];
 const managerExpressions = ['smile', 'happy', 'sad', 'angry'];
 const managerActionIcons = ['gift', 'info', 'receive', 'switch'];
 const outdoorManagerScenes = new Set(['estate', 'field', 'fish', 'livestock', 'merchant', 'mine', 'tasks']);
-const managerScenePath = (role) => imageAssetPath('manager-art:backgrounds/' + role);
+const managerScenePath = (role) => imageAssetPath(managerBackground(role));
 const mapManagerIds = managerIds.filter((role) => role !== 'robot');
 function addSceneVariants(add, path) {
   for (const variant of sceneVariants) add(sceneVariantPath(normalizeAssetPath(path), variant));
@@ -420,13 +425,15 @@ function sameState(a, b, skip?) {
   }
   return true;
 }
-// Whether two worlds differ only in what the clock moves. `commerce.clockRemainderMs` is such a field one
-// level down; the texts it drives are compared as drawn (clockDrawnKey).
-const worldClockFields = new Set([...clockOnlyFields, 'commerce']);
-const commerceClockFields = new Set(['clockRemainderMs']);
+// Whether two worlds differ only in what the clock moves. `clockRemainderMs` of the shops and of the
+// entertainment business is such a field one level down; the texts it drives are compared as drawn (clockDrawnKey).
+const worldClockFields = new Set([...clockOnlyFields, 'commerce', 'entertainmentBusiness']);
+const businessClockFields = new Set(['clockRemainderMs']);
 function sameWorld(a, b) {
   if (a === b) return true;
-  return Boolean(a && b) && sameState(a, b, worldClockFields) && sameState(a.commerce, b.commerce, commerceClockFields);
+  return Boolean(a && b) && sameState(a, b, worldClockFields) &&
+    sameState(a.commerce, b.commerce, businessClockFields) &&
+    sameState(a.entertainmentBusiness, b.entertainmentBusiness, businessClockFields);
 }
 
 function paintPanel(g, x, y, width, height, fill, outline, radius) {
@@ -681,7 +688,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // Separate lifetimes let a dialog slide over a page without restarting the page's entrance.
   let pageDrawer;
   let dialogDrawer;
-  // Closed drawers still sliding out: { layer, side, distance, from, started, above }.
+  // Closed drawers still sliding out: { layer, side, distance, from, started, above, close, closeGuard }.
   const leavingDrawers = [];
   // The dialog under one sliding in over it: { layer, over }, `over` being the opened dialog.
   let coveredDrawer;
@@ -721,6 +728,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let estateMap;
   let pendingPlacement;
   let pendingDecorationEdit: string | undefined;
+  // The placed building whose action bubble the bare map opens next.
+  let pendingBuildingView: number | undefined;
   let retainedEstate;
   let activeHouse: { instanceId: number; kind: string; layer: Container; controller: HouseInteriorController } | undefined;
   // Full-screen entertainment buildings, in dispatch order.
@@ -914,6 +923,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let confirmEntry;
   let deferredOffline;
   let pendingHouseName: { house: any; cancellable: boolean } | undefined;
+  // What waits for the centered dialogs to be gone and their Back step to be given back: closing a drawer,
+  // starting an action or opening the next confirmation. One runs per frame, in order.
+  const confirmFollowUps: (() => void)[] = [];
+  // 「行脚商已换货」, from the batch change until the notice has left the screen.
+  let merchantNotice: { afterClose?: () => void } | undefined;
   let houseRoofColorDraft: {
     instanceId: number;
     kind: HouseKind;
@@ -970,11 +984,20 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   const onboardingTopLayer = app.stage.addChild(new Container({ label: 'onboarding-top-layer' }));
   onboardingTopLayer.eventMode = 'passive';
   function clearOnboardingTopLayer() {
-    if (onboardingTopLayer.destroyed) return;
-    for (const child of onboardingTopLayer.removeChildren()) child.destroy({ children: true });
+    for (const top of [onboardingTopLayer, confirmGuideLayer]) {
+      if (top.destroyed) continue;
+      for (const child of top.removeChildren()) child.destroy({ children: true });
+    }
   }
   const centerConfirm = createCenterConfirm({
     stage: app.stage, panel, textNode, palette, markDirty,
+    drawIcon(parent, id, x, y, size) {
+      drawImage(parent, id, x, y, size, size, false, false);
+      const path = imageAssetPath(id);
+      const url = path && assetUrl(path);
+      // drawImage asks for no rebuild when another view is already loading the file.
+      if (url && !textures.has(url)) void loadImage(url).then((asset) => { if (asset) requestRender(); });
+    },
     canInteract: () => !!world && !document.hidden && !openingBlocked() && !status?.busy && !waiting,
     onOpen() {
       if (closeHouseRoofColor(false)) requestRender();
@@ -983,10 +1006,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       ensureConfirmEntry();
       app.canvas.focus?.({ preventScroll: true });
     },
+    // A guide's ring appears on the shown button, and leaves with the prompt.
+    onShown() { if (taskGuide) requestRender(); },
     onClosing() {
       if (!centerInput.active && !manorProfileModal.active && !activeGamesModal.active) releaseConfirmEntry();
+      if (taskGuide) requestRender();
     },
     onClosed() {
+      if (taskGuide) requestRender();
       root.eventMode = offlineOpening || harborOpening || centerModalActive() ? 'none' : 'static';
       if (pendingHouseName && !centerInput.active) {
         const next = pendingHouseName;
@@ -996,6 +1023,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       flushDeferredOffline();
     },
   });
+  // The guide's ring on a confirmation's button, above the confirmation.
+  const confirmGuideLayer = app.stage.addChild(new Container({ label: 'confirm-guide-layer' }));
+  confirmGuideLayer.eventMode = 'passive';
   const centerInput = createCenterInput({
     stage: app.stage, panel, textNode, palette, markDirty, canvas: app.canvas,
     canInteract: () => !!world && !document.hidden && !openingBlocked() && !status?.busy && !waiting,
@@ -1287,6 +1317,28 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     };
   })();
   const centerModalActive = () => centerConfirm.active || centerInput.active || manorProfileModal.active || activeGamesModal.active;
+  // The open confirmation is a step of the running guide: its button carries a mark of the chain.
+  const guidedConfirm = () => Boolean(taskGuide && centerConfirm.guide &&
+    taskGuide.chain.some((entry) => entry?.mark && hasGuideMark(centerConfirm.guide, entry.mark)));
+
+  function afterConfirm(run: () => void) {
+    confirmFollowUps.push(run);
+    markDirty();
+  }
+
+  function runConfirmFollowUp() {
+    if (!confirmFollowUps.length || !world || status?.busy || waiting || building || openingBlocked() || centerModalActive() ||
+        navigation?.returning || (confirmEntry && navigation?.active === confirmEntry)) return;
+    confirmFollowUps.shift()!();
+    flushDeferredOffline();
+  }
+
+  function dropConfirmFollowUps() {
+    confirmFollowUps.length = 0;
+    // The dropped closing leaves its dialog open: it shows the current world again.
+    if (modal) delete modal.heldWorld;
+    if (merchantNotice && !centerConfirm.active) endMerchantNotice(merchantNotice);
+  }
   // The balances at the top and the controls over the map near the bottom edge, collected on every build.
   const occupiedRects: OccupiedRect[] = [];
   // Whether a tap in the box could reach a button, or the box covers a balance or a table's plates: the cloud save
@@ -2765,10 +2817,6 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
     if (modal === dialog) return;
     if (modal?.sample) delete modal.sampledValue;
-    if (modal?.flow === 'merchant-refresh') {
-      modal.dismissed = true;
-      if (modal.afterClose) queueMicrotask(modal.afterClose);
-    }
     modal = dialog;
     nextDialogSampleAt = 0;
     updateDialogSampleProgress = undefined;
@@ -2779,7 +2827,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // A report arriving during an overwrite must not take its Back step or cover the
   // placement it returns to. Recheck the report ID after editing / line detail ends.
   function flushDeferredOffline() {
-    if (!deferredOffline || taskTalk?.inherited || centerModalActive() || confirmEntry || navigation?.returning || openingBlocked() ||
+    if (!deferredOffline || confirmFollowUps.length || merchantNotice || taskTalk?.inherited || centerModalActive() || confirmEntry || navigation?.returning || openingBlocked() ||
         waiting || building || status?.busy || estateMap?.edit || houseRoofColorDraft || activeHouse || activeEntertainment() ||
         houseRoutePending() || entertainmentRoutePending() ||
         modal || pendingModal || navigationMenu) return;
@@ -2790,8 +2838,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   function setDialog(title, draw, options: any = false) {
     // The report follows the manager's word that the save was inherited.
-    if (options?.flow === 'offline-report' && (taskTalk?.inherited || centerModalActive() || confirmEntry || deferredOffline ||
-        activeHouse || activeEntertainment() || houseRoutePending() || entertainmentRoutePending())) {
+    if (options?.flow === 'offline-report' && (confirmFollowUps.length || merchantNotice || taskTalk?.inherited || centerModalActive() ||
+        confirmEntry || deferredOffline || activeHouse || activeEntertainment() || houseRoutePending() || entertainmentRoutePending())) {
       deferredOffline = { title, draw, options };
       return;
     }
@@ -2832,9 +2880,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function showGameUpdate({ accept, isAvailable, onDismiss }) {
     if (!openingScreen.complete || offlineOpening || harborOpening || !world || status?.busy || document.hidden || waiting || modal || pendingModal ||
         navigationMenu || navigation?.returning || building || pendingRender || drag || sliderDrag || treeGesture ||
-        centerModalActive() || deferredOffline || estateMap?.edit || houseRoofColorDraft || activeHouse || activeEntertainment() ||
+        centerModalActive() || confirmFollowUps.length || merchantNotice || deferredOffline || estateMap?.edit || houseRoofColorDraft || activeHouse || activeEntertainment() ||
         houseRoutePending() || entertainmentRoutePending() ||
-        pendingPlacement || pendingDecorationEdit || mapActionAfterReturn || drawerMoving() ||
+        pendingPlacement || pendingDecorationEdit || pendingBuildingView !== undefined || mapActionAfterReturn || drawerMoving() ||
         onboardingShown() || intro || taskTalk || estateDevelopmentPanel?.isOpen || developmentPanelRequest ||
         pressedPointer !== null || !isAvailable()) return false;
     endTaskGuide();
@@ -3020,14 +3068,25 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     else requestRender();
   }
 
-  async function closeDialog() {
+  // Back: one step, first through the dialog's own earlier steps (canStepBack).
+  function closeDialog() {
+    return leaveDialog();
+  }
+
+  // × on a dialog closes that dialog only, whatever its own earlier steps. A repeated tap can still
+  // reach the × of a dialog that has closed while its rebuild is pending.
+  function closeDialogDrawer() {
+    if (modal) void leaveDialog({ replace: true });
+  }
+
+  async function leaveDialog(options?) {
     if (waiting || navigation?.returning) return;
     const shown = modal;
     if (shown?.closing) return;
     if (shown?.onClose) {
       shown.closing = true;
       try {
-        if (await shown.onClose() === false || modal !== shown) return;
+        if (await shown.onClose(options) === false || modal !== shown) return;
       } finally {
         shown.closing = false;
       }
@@ -3130,22 +3189,61 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   function hasMerchantRefreshNotice() {
-    return modal?.flow === 'merchant-refresh' || pendingModal?.flow === 'merchant-refresh';
+    return Boolean(merchantNotice);
   }
 
+  // The shelf changed on the open trading page: the page starts afresh under one notice. Returns whether
+  // the notice displaced the offline report, which `afterClose` shows again.
   function merchantBatchChanged(afterClose) {
     if (current !== '行脚商') return false;
     // Shelf changes do not invalidate expedition cargo or its independent quote.
-    if ((locals.行脚商.tab ?? '远征') === '远征') return false;
+    const { tab } = locals.行脚商;
+    if ((tab ?? '远征') === '远征') return false;
+    // A second change before the notice is closed needs no other one.
+    if (merchantNotice) return false;
+    const notice = merchantNotice = { afterClose };
+    if (centerModalActive() || confirmEntry) {
+      // A restock confirmation still holds the page's Back step, so the address changes once it is gone.
+      // One not submitted yet offered the previous shelf and closes.
+      centerConfirm.cancel();
+      clearMerchantPage(false);
+      locals.行脚商.tab = tab;
+      afterConfirm(() => openMerchantNotice(notice));
+      return false;
+    }
     const preemptedOffline = modal?.flow === 'offline-report' || pendingModal?.flow === 'offline-report';
+    openMerchantNotice(notice);
+    return preemptedOffline;
+  }
+
+  function openMerchantNotice(notice) {
+    if (merchantNotice !== notice) return;
+    if (current !== '行脚商') {
+      endMerchantNotice(notice);
+      return;
+    }
     clearMerchantPage(false);
     pendingModal = undefined;
     activateDialog(undefined);
+    focusIndex = -1;
     recordRoute(true);
-    setDialog(() => t('hud.merchantRestocked'), (panel) => {
-      panel.button(t('common.gotIt'), panel.close, { tone: 'gold' });
-    }, { center: true, maxHeight: 172, flow: 'merchant-refresh', afterClose });
-    return preemptedOffline;
+    requestRender();
+    afterConfirm(() => {
+      if (merchantNotice !== notice) return;
+      const shown = centerConfirm.show({
+        title: () => t('hud.merchantRestocked'), body: () => t('hud.merchantRestockedBody'), icon: () => 'menu-merchant',
+        cancel: () => t('common.gotIt'), tone: 'gold',
+        onDismiss: () => endMerchantNotice(notice),
+      });
+      if (!shown) endMerchantNotice(notice);
+    });
+  }
+
+  function endMerchantNotice(notice) {
+    if (merchantNotice !== notice) return;
+    merchantNotice = undefined;
+    if (notice.afterClose) queueMicrotask(notice.afterClose);
+    flushDeferredOffline();
   }
 
   function captureContext(sourceDialog = modal) {
@@ -3190,11 +3288,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     return true;
   }
 
+  // The parent of a page opened from the menu or a direct link. `implied`: the player has not opened it,
+  // so × skips it; Escape and browser Back still lead to it.
   function defaultParent(page) {
     const parent = ['图鉴', '出售庄园', '角色管理', '成就', '统计', '出售庄园历史'].includes(page) ? '经营' : homePage;
     return {
       page: parent, local: copyViewState(locals[parent]), modal: undefined,
-      parent: parent === homePage ? undefined : defaultParent(parent), epoch: navigationEpoch,
+      parent: parent === homePage ? undefined : defaultParent(parent), epoch: navigationEpoch, implied: true,
     };
   }
 
@@ -3207,13 +3307,19 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     return { page: homePage, local: copyViewState(locals[homePage]), epoch: navigationEpoch };
   }
 
+  // × on a page closes the catalog's item detail onto its list, otherwise the page onto the page or
+  // dialog it was opened from, or onto the map.
   function closePageDrawer() {
     if (waiting || navigation?.returning || current === homePage || modal || pendingModal) return;
     coast = null;
     pendingPageGuide = undefined;
-    // X closes the entire page stack. Escape and browser Back still unwind one level at a time.
-    restoreContext(mapParent(pageParent));
-    returnToRecordedParent();
+    applyingRoute = true;
+    let moved;
+    try {
+      moved = current === '图鉴' && closeCatalogDetail(locals[current]) ||
+        restoreContext(hasParentDrawer() && !pageParent.implied ? pageParent : mapParent(pageParent));
+    } finally { applyingRoute = false; }
+    if (moved) returnToRecordedParent();
   }
 
   // A map tap that opens something (a site, a line, the build menu, a chat or a move) while a page
@@ -3244,15 +3350,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (run && !waiting && current === homePage && !modal && !pendingModal) run();
   }
 
-  // A dialog has a drawer to go back to when a parent dialog, the page it was opened on or a recorded
-  // page lies under it, or when it has an earlier step of its own (canStepBack); ‹ goes back one level.
-  function dialogHasParent(shown) {
-    return Boolean(shown && (availableDialog(shown.parentDialog) || shown.ownerPage !== homePage ||
-      shown.parentPage?.epoch === navigationEpoch || shown.canStepBack?.()));
-  }
-
-  // × on a dialog closes the whole stack, its parent dialogs and pages included, back to the map.
-  // A dialog that refuses to close (a pending save or import) keeps everything open.
+  // Closes the whole stack, parent dialogs and pages included, back to the map. A dialog that refuses to
+  // close (a pending save or import) keeps everything open.
   function closeAllDrawers() {
     void replaceWithMapAction();
   }
@@ -3264,15 +3363,15 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       Object.hasOwn(pages, pageParent.page) && (pageParent.page !== homePage || availableDialog(pageParent.modal)));
   }
 
-  // A page with its own steps (the catalog's item trail) goes back one step before leaving the page.
+  // The catalog's item trail: ‹ goes back through it one item at a time.
   function canStepBack() {
-    return Boolean(current !== homePage && locals[current].canStepBack?.());
+    return current === '图鉴' && catalogCanStepBack(locals[current]);
   }
 
-  // A production page entered from the map or from 「全部产线」 shows the house in place of ‹. The line
+  // A production page entered from the map or from 「全部产线」 shows the house at the left. The line
   // tabs keep the page's origin, so switching them does not change this.
   function lineHomeShown() {
-    if (!Object.hasOwn(productionPageKinds, current) || canStepBack()) return false;
+    if (!Object.hasOwn(productionPageKinds, current)) return false;
     return !hasParentDrawer() || (pageParent.page === homePage && Boolean(pageParent.modal?.lineOverview));
   }
 
@@ -3285,7 +3384,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     pendingPageGuide = undefined;
     applyingRoute = true;
     let moved;
-    try { moved = step && locals[current].onBack?.() || restoreContext(pageParent); }
+    try { moved = step ? locals[current].onBack?.() : restoreContext(pageParent); }
     finally { applyingRoute = false; }
     if (moved) returnToRecordedParent();
   }
@@ -3299,6 +3398,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (page !== homePage) {
       pendingPlacement = undefined;
       pendingDecorationEdit = undefined;
+      pendingBuildingView = undefined;
     }
     pendingHouseRoute = undefined;
     houseOpeningTarget = undefined;
@@ -3551,6 +3651,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (!initial && (page !== homePage || targetHouse || targetEntertainment.length)) {
       pendingPlacement = undefined;
       pendingDecorationEdit = undefined;
+      pendingBuildingView = undefined;
     }
     const tab = page === destination ? routeTab : undefined;
     applyingRoute = true;
@@ -4243,7 +4344,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       };
     }
     const ui: any = {
-      w: world, local, width, height: availableHeight, nightShift, refresh, back, action, quietAction, float, toast,
+      // A dialog that closes once its submission succeeds is drawn from the world before it until it has left.
+      w: local.heldWorld ?? world, local, width, height: availableHeight, nightShift, refresh, back, action, quietAction, float, toast,
       currentWorld: () => world, reserveMerchantSale, switchMerchantTab, switchProductionPage,
       go: (page, settings) => go(page, settings, local.routeKey ? local : undefined),
       placeOnMap(kind,cost,plot,index=-1) {
@@ -4261,14 +4363,18 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         if(current===homePage) dismissDialog();
         else go(homePage);
       },
-      openBuildCommerce,
-      editShopOnMap,
+      openBuildOnMap, editShopOnMap, enterBuilding, showBuildingOnMap,
       isActive: () => local.routeKey ? modal === local && local.navigationEpoch === navigationEpoch : locals[current] === local,
       // Whether an action or save operation runs now; action and quietAction refuse to start meanwhile.
       isBusy: () => waiting,
       saveManagement, saveAction, cloudAction,
       // The centered confirmation and text input, above every page and dialog.
       centerConfirm: (spec) => centerConfirm.show(spec), centerInput: (spec) => centerInput.show(spec),
+      // Runs once the centered confirmation has left the screen and given its Back step back: closing this
+      // dialog, starting an action that closes it, or asking the next confirmation.
+      afterConfirm,
+      // The operating clock at this moment; `w` and `currentWorld()` can be a few seconds older.
+      clockNow: () => progressClock(performance.now()),
       dialog: setDialog, close: closeDialog, closeManagerGift, queueManagerSpeech, queueManagerReplies, advanceManagerSpeech,
       // The task page's explanation trigger, or undefined when the task has no explanation.
       taskHelp: (taskId) => (!local.routeKey && current === '任务' && taskExplanationText(taskId)
@@ -7218,12 +7324,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     redraw();
   }
 
-  // The line `manager` (or the night robot in its place, always in the male voice) says for a
-  // page 「？」 topic; null when the speaker has no appearance or the topic no line.
+  // The line `manager` (or the night robot in its place: the topic's robot wording, else the male
+  // voice) says for a page 「？」 topic; null when the speaker has no appearance or the topic no line.
   function pageExplanationText(topic, manager) {
     const role = onDutyRole(manager);
     const gender = dutyAppearance(role);
-    return gender ? pageExplanation(topic, role === 'robot' ? 'male' : gender, world) : null;
+    return gender ? pageExplanation(topic, role === 'robot' ? 'male' : gender, world, role === 'robot') : null;
   }
 
   // A manager page's 「？」: the named manager rises and explains, on the page or over a dialog
@@ -7256,29 +7362,40 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   // The 「？」 of a house's move-in notice: the house robot rises and says, tap by tap, which
-  // furniture groups (named as in the decorate drawer) and which rooms' lamps are still missing.
+  // furniture groups (named as in the decorate drawer) are missing and how many rooms have no lamp.
   function explainHouseMoveIn(gender: 'female' | 'male', qualification: HouseQualification) {
     if (!activeHouse) return;
     const separator = t('estate.mapWish.itemSeparator');
-    const items = [
-      [qualification.hasBed, 'bedroomBed'],
-      [qualification.hasToilet, 'toiletFixture'],
-      [qualification.hasBath, 'bathroomTub'],
-      [qualification.hasStove, 'kitchenCounter'],
-      [qualification.hasDiningTable, 'kitchenDining'],
-    ].filter(([owned]) => !owned).map(([, sub]) => t('house.subs.' + sub));
+    const items = missingHouseFurniture(qualification);
     const lines: Array<{ text: string; emphasis?: string[] }> = [{ text: t('house.moveIn.lead') }];
+    // Lit while the last line, the one about lamps, is told.
+    let floorRoomIds: readonly string[] | undefined;
     if (items.length) {
       lines.push({ text: t('house.moveIn.furniture', { items: items.join(separator) }), emphasis: [...items, t('house.decorate')] });
     }
     if (!qualification.everyRoomLit) {
       const unlit = qualification.unlitRoomIds;
-      const total = houseLayouts[activeHouse.kind as HouseKind].rooms.length;
-      const rooms = unlit.map((id) => t('house.rooms.' + id));
-      lines.push(unlit.length === total ? { text: t('house.moveIn.lightsAll') }
-        : { text: t('house.moveIn.lights', { rooms: rooms.join(separator) }), emphasis: rooms });
+      if (unlit.length === houseLayouts[activeHouse.kind as HouseKind].rooms.length) lines.push({ text: t('house.moveIn.lightsAll') });
+      else {
+        // The layout's room names say nothing about how the player uses a room: count them and light their floors.
+        const count = compact(unlit.length);
+        lines.push({ text: t('house.moveIn.lights', { count }), emphasis: [count] });
+        floorRoomIds = unlit;
+      }
     }
-    startMapChat({ role: 'robot', gender, houseChat: true }, lines);
+    startMapChat({ role: 'robot', gender, houseChat: true, floorRoomIds }, lines);
+  }
+
+  // The 「？」 of a house's furnishing notice: what furnished rooms give, then how many are still bare, with
+  // their floors lit.
+  function explainHouseFurnishing(gender: 'female' | 'male', bareRoomIds: readonly string[]) {
+    if (!activeHouse) return;
+    const count = compact(bareRoomIds.length);
+    const pieces = compact(furnishedRoomPieces);
+    startMapChat({ role: 'robot', gender, houseChat: true, floorRoomIds: bareRoomIds }, [
+      { text: t('house.furnishing.lead') },
+      { text: t('house.furnishing.rooms', { count, pieces }), emphasis: [count, pieces] },
+    ]);
   }
 
   // A manager tapped on the estate map (or the shift robot inside a house) rises like the
@@ -7307,7 +7424,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       : { text, emphasis: [] };
     const houseRobot = Boolean(manager.houseChat && activeHouse);
     if (!houseRobot) closeHouseRoofColor(false);
-    taskTalk = { page: homePage, mapChat: true, houseRobot, wish: wishText ? { role, items: wishes } : undefined,
+    taskTalk = { page: homePage, mapChat: true, houseRobot, floorRoomIds: manager.floorRoomIds, wish: wishText ? { role, items: wishes } : undefined,
       session: createOnboardingSpeech({ role, gender, lines: told ?? [line] }) };
     if (activeHouse && role === 'robot') {
       activeHouse.controller.setRobotTalking(true);
@@ -7512,6 +7629,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // An untapped gate step on screen keeps every deeper step dark. Returns { control, step, entry }.
   function findTaskGuideTarget(guide) {
     const { chain, gates } = guide;
+    // An open confirmation covers every other step.
+    if (guidedConfirm()) {
+      const step = chain.findIndex((entry) => entry?.mark && hasGuideMark(centerConfirm.guide, entry.mark));
+      const control = centerConfirm.guideTarget;
+      return control && { control, step, entry: chain[step] };
+    }
     const shown = chain.map((entry) => (entry?.mark ? findGuideMark(entry.mark) : undefined));
     for (let step = chain.length - 1; step >= 0; step -= 1) {
       if (chain[step].gate && shown[step] && !gates.has(chain[step].mark)) {
@@ -7603,7 +7726,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     // A tapped 「确认放置」 of a purchase task closes on whatever screen the placement ends on (§6.5).
     const placedTrip = Boolean(guide.done?.trip && guide.done.final);
     if ((guide.page !== current && !placingTrip && !placedTrip) || intro || !world || status?.busy || navigationMenu ||
-        centerModalActive()) {
+        (centerModalActive() && !guidedConfirm())) {
       taskGuide = undefined;
       return undefined;
     }
@@ -7626,6 +7749,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       taskGuide = undefined;
       if (record.ok) beginGuideClosing(record, guide.speaker);
       return undefined;
+    }
+    // The confirmation fades in or out: no ring yet, and the tap that opened it has done its part.
+    const inConfirm = guidedConfirm();
+    if (inConfirm && !centerConfirm.settled) {
+      guide.tapped = undefined;
+      return { hold: true };
     }
     const found = findTaskGuideTarget(guide);
     const rect = found && revealTaskGuideTarget(found.control);
@@ -7675,7 +7804,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
     taskGuideSpot = { rect, run: found.control.run, final: found.step === 0, step: found.step, entry, control: found.control, passed };
     // The passed slider keeps a ring without the arrow or the small bubble (§6.3).
-    return { rect, avoid: modal && modalCover ? modalCover : undefined, secondary: passed ? [passed.rect] : undefined };
+    const avoid = inConfirm ? taskGuideTargetRect(centerConfirm.guideTarget.card) : modal && modalCover ? modalCover : undefined;
+    return { rect, avoid, inConfirm, secondary: passed ? [passed.rect] : undefined };
   }
 
   // A tap during the deep-button guide: inside the spotlight it runs the lit control; the final
@@ -7856,6 +7986,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         return;
       }
       if (session.tap()) {
+        if (taskTalk?.floorRoomIds && session === taskTalk.session) {
+          activeHouse?.controller.setTalkRooms(session.phase === 'speak' && session.last ? taskTalk.floorRoomIds : null);
+        }
         // The question's bubble is larger than the greeting's.
         if (intro?.stage === 'inherit' && session === intro.session) requestRender();
         else markDirty();
@@ -7958,7 +8091,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       const guide = taskGuideSpotlight();
       if (guide) {
         const lit = guide.rect && taskGuide?.tip;
-        onboardingMount = mountOnboardingOverlay(root, {
+        onboardingMount = mountOnboardingOverlay(guide.inConfirm ? confirmGuideLayer : root, {
           width: frame.width, height: frame.height,
           insetTop: layout.inset.top + 50, insetLeft: layout.inset.left, insetRight: layout.inset.right,
           insetBottom: layout.inset.bottom,
@@ -8051,7 +8184,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function lessonScene() {
     if (!world || status?.busy || openingBlocked() || centerModalActive() || navigationMenu || modal || pendingModal ||
         activeHouse || houseRoutePending() || activeEntertainment() || entertainmentRoutePending() || navigation?.returning || mapActionAfterReturn) return undefined;
-    if (current === homePage) return estateMap && !estateMap.edit && !houseRoofColorDraft && !pendingPlacement && !pendingDecorationEdit ? homePage : undefined;
+    if (current === homePage) return estateMap && !estateMap.edit && !houseRoofColorDraft && !pendingPlacement && !pendingDecorationEdit &&
+      pendingBuildingView === undefined ? homePage : undefined;
     return current;
   }
 
@@ -8957,23 +9091,23 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     setDialog(() => t('production.overview.title'), renderLineOverview, { flow: 'line-overview', lineOverview: true, lineBanner: 'overview' });
   }
 
-  function isCommerceBuildEligible(kind) {
-    if (!kind || !isShopKind(kind) || !world) return false;
-    if (world.decorations?.some((d) => d.kind === kind)) return false;
+  // Shops, entertainment buildings and houses start placement straight from their management pages.
+  function isMapBuildEligible(kind) {
+    if (!kind || !world || !(isShopKind(kind) || isEntertainmentKind(kind) || isHouseKind(kind))) return false;
     const counts = countDecorations(world.decorations);
     return decorationUnlocked(kind, world.unlocked) && !decorationAtLimit(kind, counts);
   }
 
-  function commerceBuildShortfall(kind): bigint {
-    if (!isCommerceBuildEligible(kind)) return 0n;
+  function mapBuildShortfall(kind): bigint {
+    if (!isMapBuildEligible(kind)) return 0n;
     const counts = countDecorations(world.decorations);
     const { cost } = decorationQuote(world, kind, null, counts);
     const shells: bigint = world.decorationShells ?? 0n;
     return cost > shells ? cost - shells : 0n;
   }
 
-  function canLaunchCommerceBuild(kind) {
-    if (!isCommerceBuildEligible(kind)) return false;
+  function canLaunchMapBuild(kind) {
+    if (!isMapBuildEligible(kind)) return false;
     const counts = countDecorations(world.decorations);
     return (world.decorationShells ?? 0n) >= decorationQuote(world, kind, null, counts).cost;
   }
@@ -8987,15 +9121,17 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     else redraw();
   }
 
-  function openBuildCommerce(kind?) {
+  // 「前往建造」 and 「去摆放」: closes the page and starts placing `kind`, free while one is in storage. A kind
+  // that cannot be placed now opens the build menu on its tab.
+  function openBuildOnMap(kind?) {
     if (waiting || navigation?.returning) return;
-    if (!canLaunchCommerceBuild(kind)) {
-      const missing = commerceBuildShortfall(kind);
+    if (!canLaunchMapBuild(kind)) {
+      const missing = mapBuildShortfall(kind);
       if (missing > 0n) {
         float(t('commerce.reason.shellShort', { amount: compact(missing) }), { tone: 'danger' });
         return;
       }
-      void replaceWithMapAction(() => openBuildMenu(null, 'commerceTab'));
+      void replaceWithMapAction(() => openBuildMenu(null, kind ?? 'commerceTab'));
       return;
     }
     const guided = Boolean(taskGuide?.chain.some((step) => step?.mark === 'map.confirmPlace'));
@@ -9008,14 +9144,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       activeGuide.placingSince = performance.now();
     }
     void replaceWithMapAction(() => {
-      if (!canLaunchCommerceBuild(kind)) {
+      if (!canLaunchMapBuild(kind)) {
         if (activeGuide && taskGuide === activeGuide) endTaskGuide();
-        const missing = commerceBuildShortfall(kind);
+        const missing = mapBuildShortfall(kind);
         if (missing > 0n) {
           float(t('commerce.reason.shellShort', { amount: compact(missing) }), { tone: 'danger' });
           return;
         }
-        openBuildMenu(null, 'commerceTab');
+        openBuildMenu(null, kind ?? 'commerceTab');
         return;
       }
       const { cost } = decorationQuote(world, kind, null, countDecorations(world.decorations));
@@ -9023,6 +9159,44 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       pendingPlacement = { kind, cost, plot: null, index: -1 };
       consumePendingPlacement();
     });
+  }
+
+  // A placed house or entertainment building by its instance.
+  function placedBuilding(instanceId) {
+    return world?.decorations?.find((d) => d.instanceId === instanceId &&
+      (isHouseKind(d.kind) || isEntertainmentKind(d.kind)));
+  }
+
+  function openBuilding(ornament) {
+    if (isHouseKind(ornament.kind)) void openHouse(ornament);
+    else void entertainmentPages.find((page) => page.kind === ornament.kind)?.open(ornament);
+  }
+
+  // 「进入」 of a management page: closes the page like a map tap does, then goes inside. Leaving returns to the map.
+  function enterBuilding(instanceId) {
+    if (waiting || navigation?.returning || !placedBuilding(instanceId)) return;
+    void replaceWithMapAction(() => {
+      const target = placedBuilding(instanceId);
+      if (target) openBuilding(target);
+    });
+  }
+
+  // 「查看」: closes the page, slides the camera to the building and opens its action bubble there.
+  function showBuildingOnMap(instanceId) {
+    if (waiting || navigation?.returning || !placedBuilding(instanceId)) return;
+    void replaceWithMapAction(() => {
+      endTaskGuide();
+      pendingBuildingView = instanceId;
+      consumePendingBuildingView();
+    });
+  }
+
+  // Waits for the map when it is still loading; estateArea calls this again once it is mounted.
+  function consumePendingBuildingView() {
+    if (pendingBuildingView === undefined || !bareEstatePage() || intro || !estateMap) return;
+    const instanceId = pendingBuildingView;
+    pendingBuildingView = undefined;
+    if (placedBuilding(instanceId)) estateMap.openHouseActionsById?.(instanceId, true);
   }
 
   function consumePendingDecorationEdit() {
@@ -9099,10 +9273,6 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       tone: 'danger',
       async onConfirm() { await doRetrieve(); },
     });
-  }
-
-  function houseDisplayName(w, house) {
-    return getHouseInterior(w, house?.instanceId)?.name || t('harbor.' + house.kind);
   }
 
   function openHouseNameDialog(house, { cancellable }: { cancellable: boolean }) {
@@ -9673,6 +9843,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       onHouseCourseAction: (actionKind, stepId) => handleHouseCourseAction(actionKind, stepId),
       onRobotTap: (context) => startMapChat({ ...context, houseChat: true }),
       onExplainMoveIn: ({ gender, qualification }) => explainHouseMoveIn(gender, qualification),
+      onExplainFurnishing: ({ gender, bareRoomIds }) => explainHouseFurnishing(gender, bareRoomIds),
       getRobotWishes: () => managerWishes('robot'),
       getItemIcon: managerWish.getIcon,
       loadItemIcon: managerWish.loadIcon,
@@ -9857,7 +10028,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         resumeEdit, currentMap: () => estateMap, confirmGhost, confirmRetrieveHouse, openHouse,
         openEntertainment: (ornament) => {
           if (!ornament || !isEntertainmentKind(ornament.kind)) return;
-          void entertainmentPages.find((page) => page.kind === ornament.kind)?.open(ornament);
+          openBuilding(ornament);
         },
         openShop: (ornament) => {
           if (!ornament || !isShopKind(ornament.kind)) return;
@@ -9871,7 +10042,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
             float,
             toast,
             editShopOnMap,
-            openBuildCommerce,
+            openBuildOnMap,
             currentWorld: () => world,
           }, ornament.kind);
         },
@@ -9993,6 +10164,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       const target = world?.decorations?.find((d) => d.kind === targetKind);
       if (target) map.editDecoration?.(target);
     }
+    if (interactive) consumePendingBuildingView();
     // Configure time-dependent poses before the first composite after remounting.
     const now = performance.now();
     if (resuming) {
@@ -10184,9 +10356,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     layer.addChild(outside);
     controls = [control];
 
-    const width = Math.min(288, Math.max(1, right - layout.inset.left - 8));
+    const width = Math.min(357, Math.max(1, right - layout.inset.left - 8));
     const x = right - width;
-    const columns = 4;
+    const columns = 5;
     const padding = 6;
     const rowHeight = 64;
     const entries: any[] = [
@@ -10521,7 +10693,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const buildingOnMap = current === homePage && (dialog
       ? dialog.flow === 'build' || managerBannerDialog(dialog)?.buildMenu
       : estateMap?.edit && !estateMap.edit.ghostSelection);
-    return Boolean(buildingOnMap || current === '商业' || dialog?.shopKind || managerBannerDialog(dialog)?.shopKind);
+    return Boolean(buildingOnMap || current === '商业' || current === '娱乐' || current === '房屋' || dialog?.shopKind || managerBannerDialog(dialog)?.shopKind);
   }
 
   // The menu keeps its keyboard position before the map. Read balances after the map has
@@ -10628,13 +10800,15 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const fill = dialog ? palette.card : palette.paper;
     panel(layer, edge, top, x + width - edge, frame.height - top + 12, fill, palette.border, 12);
     const header = 58;
+    // The ×, also kept covered while the last drawer slides out (mountLeavingDrawers).
+    const close = new Rectangle(x + width - 54, top + (header - 48) / 2, 48, 48);
     const bodyTop = top + header;
     const bodyHeight = Math.max(1, frame.height - bottom - bodyTop - 6);
     const same = previous?.key === key;
     const returning = dialog && openedOver(previous?.key, key);
     // A page opened from, or returned to from, another page replaces the open drawer in place.
     const kept = same || (!dialog && Boolean(previous));
-    return { key, guard, layer, x, edge, top, width, distance, side, header, bodyTop, bodyHeight, dialog,
+    return { key, guard, layer, x, edge, top, width, distance, side, header, close, bodyTop, bodyHeight, dialog,
       started: kept ? previous.started : undefined, settled: kept ? previous.settled : returning,
       offset: kept ? previous.offset : returning ? 0 : distance };
   }
@@ -10658,7 +10832,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     // A closing dialog slides out over whatever it leaves behind; a closing page under a dialog
     // that opens at the same time stays below that dialog.
     leavingDrawers.push({ layer: drawer.layer, side: drawer.side, distance: drawer.distance,
-      from: drawer.settled ? 0 : drawer.offset ?? drawer.distance, started: undefined, above: drawer.dialog });
+      from: drawer.settled ? 0 : drawer.offset ?? drawer.distance, started: undefined, above: drawer.dialog,
+      close: drawer.close, closeGuard: undefined });
   }
 
   // A dialog opened over the shown one slides in above it: the shown one keeps its drawn layer,
@@ -10693,6 +10868,20 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       if (anchor) root.addChildAt(leaving.layer, root.getChildIndex(anchor));
       else root.addChild(leaving.layer);
     }
+    // Back on the bare map or room, the place of the × still takes taps until its drawer is off screen,
+    // so a repeated tap on it reaches neither the scene nor its buttons.
+    if (pageDrawer || dialogDrawer || activeEntertainment()) return;
+    for (const leaving of leavingDrawers) {
+      const guard = root.addChild(new Container({ label: 'drawer-close-guard' }));
+      guard.eventMode = 'static';
+      guard.hitArea = leaving.close;
+      leaving.closeGuard = guard;
+    }
+  }
+
+  function destroyLeavingDrawer({ layer, closeGuard }) {
+    if (!layer.destroyed) layer.destroy({ children: true });
+    if (closeGuard && !closeGuard.destroyed) closeGuard.destroy();
   }
 
   function positionLeavingDrawers(now, visible) {
@@ -10705,7 +10894,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       else leaving.layer.y = offset;
       if (progress < 1) continue;
       leavingDrawers.splice(leavingDrawers.indexOf(leaving), 1);
-      if (!leaving.layer.destroyed) leaving.layer.destroy({ children: true });
+      destroyLeavingDrawer(leaving);
     }
     markDirty();
   }
@@ -10720,9 +10909,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   function dropLeavingDrawers() {
-    for (const leaving of leavingDrawers.splice(0)) {
-      if (!leaving.layer.destroyed) leaving.layer.destroy({ children: true });
-    }
+    for (const leaving of leavingDrawers.splice(0)) destroyLeavingDrawer(leaving);
   }
 
   // All measurements, scroll bounds and guide targets use the final position. Only the outer
@@ -10754,7 +10941,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
   }
 
-  function topBar({ layer: parent, x, edge, top: y, width: w, header: height }, dialog?) {
+  function topBar({ layer: parent, x, edge, top: y, width: w, header: height, close }, dialog?) {
     // Pages and dialogs share one header: green band, white title.
     const fill = palette.green;
     // The header band starts at the panel's own left edge (off screen when docked on the left).
@@ -10772,23 +10959,21 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       color: palette.cream,
     });
     title.y = y + (height - title.height) / 2;
-    // A page or dialog opened from another one shows ‹, which returns one level; × always closes the
-    // whole stack back to the map.
-    // A production page entered from the map or 「全部产线」 has the house there instead: it returns to
+    // × closes this page or dialog onto what lies under it. ‹ shows only for earlier steps inside it
+    // (the catalog's item trail, a dialog's canStepBack) and goes back one step.
+    // A production page entered from the map or 「全部产线」 has the house at the left: it returns to
     // that dialog, or closes the page and opens the dialog over the map.
-    // A dialog's `closeGuide` (ui.dialog option) marks the button that closes it: ‹ back to the page
-    // or dialog under it when there is one (the guide stays there), otherwise ×.
-    const withParent = dialog ? dialogHasParent(dialog) : hasParentDrawer() || canStepBack();
+    // A dialog's `closeGuide` (ui.dialog option) marks its ×.
     const closeGuide = dialog?.closeGuide;
     if (!dialog && lineHomeShown()) {
       buttonAt(parent, x + 6, y + (height - 48) / 2, 48, 48, t('production.overview.title'),
-        withParent ? backToParentDrawer : () => { void replaceWithMapAction(openLineOverview); }, { iconOnly: 'line-home' });
-    } else if (withParent) {
+        hasParentDrawer() ? backToParentDrawer : () => { void replaceWithMapAction(openLineOverview); }, { iconOnly: 'line-home' });
+    } else if (dialog ? dialog.canStepBack?.() : canStepBack()) {
       buttonAt(parent, x + 6, y + (height - 48) / 2, 48, 48, t('common.back'),
-        dialog ? closeDialog : backToParentDrawer, { iconOnly: 'chevron-left', ...(closeGuide && { guide: closeGuide }) });
+        dialog ? closeDialog : backToParentDrawer, { iconOnly: 'chevron-left' });
     }
-    buttonAt(parent, x + w - 54, y + (height - 48) / 2, 48, 48, t('common.close'),
-      dialog ? closeAllDrawers : closePageDrawer, { iconOnly: 'close', ...(closeGuide && !withParent && { guide: closeGuide }) });
+    buttonAt(parent, close.x, close.y, close.width, close.height, t('common.close'),
+      dialog ? closeDialogDrawer : closePageDrawer, { iconOnly: 'close', ...(closeGuide && { guide: closeGuide }) });
     if (developmentToolsEnabled && current === '设置' && world && !waiting && !status?.busy && !modal && !pendingModal) {
       const titleHit = inkGraphics();
       parent.addChild(titleHit);
@@ -10965,6 +11150,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       return;
     }
     needsRender = false;
+    // An open confirmation reads prices, balances and vanished orders again with every rebuild.
+    centerConfirm.sync();
     building = true;
     markDirty();
     // A throwing page must not leave `building` set, or every later redraw would be skipped.
@@ -11116,8 +11303,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     frame.height = height / zoom;
     root.position.set(x, y);
     root.scale.set(zoom);
-    onboardingTopLayer.position.set(x, y);
-    onboardingTopLayer.scale.set(zoom);
+    for (const top of [onboardingTopLayer, confirmGuideLayer]) {
+      top.position.set(x, y);
+      top.scale.set(zoom);
+    }
     root.eventMode = offlineOpening || harborOpening || centerModalActive() ? 'none' : 'static';
     root.hitArea = new Rectangle(0, 0, frame.width, frame.height);
     // An open drop-down belongs to the page or dialog it opened on: a page change, a dialog, the
@@ -11464,6 +11653,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     for (const { icon } of rewardNotice.items) {
       if (!drawnIcons[icon]) touchImage(assetUrl(imageAssetPath(icon)), 'icon');
     }
+    const confirmIcon = centerConfirm.icon && imageAssetPath(centerConfirm.icon);
+    if (confirmIcon) touchImage(assetUrl(confirmIcon), 'icon');
     drawFeedback();
     if (navigationMenu && menu && !activeHouse && !activeEntertainment()) drawNavigationMenu(root, menu, hasClaimableReturn);
     root.addChild(rewardNotice.layer);
@@ -11681,10 +11872,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
   window.addEventListener('pointerup', releasePointer);
   window.addEventListener('pointercancel', releasePointer);
+  window.addEventListener('pointercancel', () => centerConfirm.releasePress());
   window.addEventListener('blur', () => {
     pressedPointer = null;
     treeGesture = false;
     coast = null;
+    centerConfirm.releasePress();
     endPointer(undefined, true);
     if (needsRender) requestRender();
   });
@@ -11735,7 +11928,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     manorProfileModal.dispose();
     activeGamesModal.dispose();
     clearOnboardingTopLayer();
-    if (!onboardingTopLayer.destroyed) onboardingTopLayer.destroy({ children: true });
+    for (const top of [onboardingTopLayer, confirmGuideLayer]) if (!top.destroyed) top.destroy({ children: true });
     clearManorAvatarCache();
     if (developmentToolsEnabled) {
       developmentPanelRequest = undefined;
@@ -11791,6 +11984,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       event.stopImmediatePropagation();
       if (event.altKey || event.ctrlKey || event.metaKey) return;
       if (['Escape', 'Tab', 'Enter', ' '].includes(event.key)) event.preventDefault();
+      // As on a page, a guide leaves its lit button to the pointer.
+      if (guidedConfirm() && event.key !== 'Escape') return;
       centerConfirm.key(event);
       return;
     }
@@ -12051,6 +12246,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     offlineOpening?.update(now, !needsRender && !pendingRender && !building);
     harborOpening?.update(now, Boolean(estateMap && estateMap.openingReady && !needsRender && !pendingRender && !building));
     centerConfirm.update(now);
+    runConfirmFollowUp();
     centerInput.update(now);
     activeGamesModal.update(now);
     const gameShown = openingScreen.complete && !offlineOpening && !harborOpening;
@@ -12316,6 +12512,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     closeHouseRoofColor(false);
     confirmEntry = undefined;
     centerConfirm.reset();
+    dropConfirmFollowUps();
     centerInput.reset();
     manorProfileModal.close();
     activeGamesModal.reset();
@@ -12326,6 +12523,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     clearEstateSurprise();
     pendingPlacement=undefined;
     pendingDecorationEdit = undefined;
+    pendingBuildingView = undefined;
     pendingHouseRoute = undefined;
     houseOpeningTarget = undefined;
     for (const page of entertainmentPages) page.cancelRoute();
@@ -12529,6 +12727,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       if (!world || status?.retry) {
         pendingHouseName = undefined;
         closeHouseRoofColor(false);
+        dropConfirmFollowUps();
       }
       if (centerModalActive() && (!world || status?.retry)) {
         releaseConfirmEntry();

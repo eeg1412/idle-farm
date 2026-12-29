@@ -1118,6 +1118,114 @@ export default {
         matchWin: 'Finalde birinci sıra. Kesin hesap asla yanıltmaz.',
       },
     },
+    entertainment: {
+      female: {
+        // 用途：罗莎麻将牌桌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        greet: 'Benimle oynuyorsun ha? Bu gece kimse kaçmaz.',
+        // 用途：罗莎麻将牌桌立直气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        riichi: 'Riichi! Artık her taşını yakından izlerim.',
+        // 用途：罗莎麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        call: 'Bu taşı bıraktın mı? Artık hep benim oldu.',
+        // 用途：罗莎麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Taşımı Chi yaptın… Ona iyi bak, tamam mı?',
+        // 用途：罗莎麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Taşımı Pon yaptın! Bu kader değil de ne?',
+        // 用途：罗莎麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Taşımı Kan aldın, birini bile vermez misin?',
+        // 用途：罗莎麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Dördünü de sakladın, ne kadar sadıksın.',
+        // 用途：罗莎麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Yine mi Kita? Tüm alışkanlıkların aklımda.',
+        // 用途：罗莎麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi mi? Hangi taşı bekliyorsun, fısılda!',
+        // 用途：罗莎麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        win: 'Kazandım! İyi taşlar da sen gibi bana gelir.',
+        // 用途：罗莎麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        dealIn: 'Bunu mu bekliyordun? Al, sadece senin için.',
+        // 用途：罗莎麻将牌桌终局夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        matchWin: 'Birinci oldum! Gitme, bir el daha oynayalım.',
+      },
+      male: {
+        // 用途：卢西麻将牌桌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        greet: 'Buyrun. Bugün de adil kazanırım, rahat olun.',
+        // 用途：卢西麻将牌桌立直气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        riichi: 'Riichi. Keyfinize bakın, yollar hep aynı.',
+        // 用途：卢西麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        call: 'Bunu aldım. Benim için sakladığına sağ ol.',
+        // 用途：卢西麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Afiyetle Chi yaptın. Zaten sana bırakmıştım.',
+        // 用途：卢西麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Güzel Pon. Elinde ne kaldığı az çok belli.',
+        // 用途：卢西麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Direkt Kan ha? Cesurca. Yeni Dora’ya sağ ol.',
+        // 用途：卢西麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Böyle açık Kan yapınca çözmeye bile utandım.',
+        // 用途：卢西麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Bir Kita daha. Gülüşün taşlardan daha net.',
+        // 用途：卢西麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi ha? Ne tesadüf, kaçacağım taşlar net.',
+        // 用途：卢西麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        win: 'Kazandım. Kusura bakma, üç turdur bekledim.',
+        // 用途：卢西麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        dealIn: 'Demek bu taştı… İyi oynadın, tebrikler.',
+        // 用途：卢西麻将牌桌终局夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        matchWin: 'Şans eseri birinciyim. İnanmak isterseniz.',
+      },
+    },
+    house: {
+      female: {
+        // 用途：琪珂麻将牌桌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        greet: 'Geldim! Kaybeden bir gün anahtarımı taşır!',
+        // 用途：琪珂麻将牌桌立直气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        riichi: 'Riichi! Neyi bekliyorum? Hayatta söylemem!',
+        // 用途：琪珂麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        call: 'Hihi, bu taş benim! Pişman olsan da geç!',
+        // 用途：琪珂麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Hey, taşımı Chi yaptın! Miden bozulmasın!',
+        // 用途：琪珂麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Pon mu yaptın? Bilerek attım… şaka şaka!',
+        // 用途：琪珂麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Taşıma direkt Kan ha! Bunu deftere yazdım!',
+        // 用途：琪珂麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Dördünü gizlice topladın! Benden betersin!',
+        // 用途：琪珂麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Yine Kita! Kuzey rüzgârını toptan mı aldın?',
+        // 用途：琪珂麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi ha? Gözünün önünden sıyrılırım bak!',
+        // 用途：琪珂麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        win: 'Kazandım! Kapı açıktı, puanlar bana kaçtı!',
+        // 用途：琪珂麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        dealIn: 'Aaa, ben mi kandım! Az önce rol mü yaptın?',
+        // 用途：琪珂麻将牌桌终局夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        matchWin: 'Birinciyim! Bu gece tüm anahtarlar bende!',
+      },
+      male: {
+        // 用途：诺恩麻将牌桌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        greet: 'Oynarım. Ama masada dekor konuşmak yok.',
+        // 用途：诺恩麻将牌桌立直气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        riichi: 'Riichi. Elim normal, bazı evler gibi değil.',
+        // 用途：诺恩麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        call: 'Bunu aldım. Nihayet işe yarar bir şey geldi.',
+        // 用途：诺恩麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Taşımı hiç duraksamadan Chi yaptın ha. Peki.',
+        // 用途：诺恩麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Ne rahat Pon yaptın, beni depo mu sandın?',
+        // 用途：诺恩麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Direkt Kan mı? Taşıyıcı duvarı yıktın valla.',
+        // 用途：诺恩麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Dördü bir arada, mobilya takımı gibi düzgün.',
+        // 用途：诺恩麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Yine Kita? Kuzeyde kimse kalmayacak yakında.',
+        // 用途：诺恩麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi ha. Peki, riskli taşları saklayayım.',
+        // 用途：诺恩麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        win: 'Kazandım. Sağlam yapı, net puan. Lafım yok.',
+        // 用途：诺恩麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        dealIn: 'El verdim… Az önceki taşı hiç atmadım say.',
+        // 用途：诺恩麻将牌桌终局夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        matchWin: 'Birinci mi? Güzel, bugün düzgün bir iş oldu.',
+      },
+    },
     robot: {
       female: {
         // 用途：穗序麻将牌桌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44

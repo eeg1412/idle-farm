@@ -6,9 +6,9 @@ const white = 0xfffaf0
 
 export function rabbit(line: Line, n: 7 | 27, sites: PenSites) {
   const angora = n===27
-  const coat = angora ? 0xfff6e7 : 0xad8268
-  const shade = angora ? 0xe9d8c9 : 0x845c50
-  const bib = angora ? white : 0xffe8cb
+  const coat = angora ? 0xfff6e7 : 0x8d7368
+  const shade = angora ? 0xe9d8c9 : 0x6f584d
+  const bib = angora ? white : 0xdcc6b2
   const body = new Kit(), face = new Kit()
 
   // Local +X points towards the nose. The belly sits between folded haunches.
@@ -64,15 +64,15 @@ export function rabbit(line: Line, n: 7 | 27, sites: PenSites) {
   for (const { x, y, z, yaw, scale, offset } of sites) {
     const actor = line.part(body,x,y,z)
     actor.rotation.y = yaw
+    actor.scale.setScalar(scale)
     const turn = yaw < -Math.PI/2 ? .19 : -.19
     const head = line.part(face,.61,1.07,0,actor)
     const nose = line.part(noseKit,.855,.34,0,head)
     // Both pivots are buried in the crown, so swivelling never opens a gap.
     const left = line.part(earKit,.05,.81,-.29,head)
     const right = line.part(earKit,.05,.81,.29,head)
-    line.actions.push((clock,p) => {
+    line.actions.push(clock => {
       const t = (angora ? clock*.83+.63 : clock)+offset
-      actor.scale.setScalar(scale*(.84+.16*p))
       const dip = Math.pow(.5+.5*Math.sin(2.1*t),5)
       head.rotation.set(0,turn+.09*Math.sin(1.61*t),.07-.43*dip,'YXZ')
       nose.position.y = .34+.034*Math.sin(23*t)*(.7+.3*Math.sin(4*t))

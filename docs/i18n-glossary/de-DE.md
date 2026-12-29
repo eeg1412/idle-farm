@@ -62,6 +62,10 @@
 | 赫曼 | Hermann | 角色名字 | 自拟 |
 | 赛琳 | Selin | 角色名字 | 自拟 |
 | 洛缇 | Loti | 角色名字 | 自拟 |
+| 罗莎 | Rosa | 角色名字 | 自拟 |
+| 卢西 | Lucian | 角色名字 | 自拟 |
+| 琪珂 | Kiko | 角色名字 | 自拟 |
+| 诺恩 | Noen | 角色名字 | 自拟 |
 | 桂花 | Osmanthusblüten | 作物 | 模型知识 |
 | 红小豆 | Adzukibohnen | 作物 | 模型知识 |
 | 砂梨 | Nashibirne | 作物 | 模型知识 |

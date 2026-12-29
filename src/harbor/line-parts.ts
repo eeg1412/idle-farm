@@ -176,3 +176,13 @@ export function ground(k: Kit, color: number, rim: number, occupied?: (x:number,
 export function wheel(k: Kit, x: number, y: number, z: number, r: number, d: number, c: number) {
   k.cyl(x, y - d / 2, z, r, d, c, r, 0, Math.PI / 2)
 }
+
+export type Point = [x: number, y: number, z: number]
+
+// A square bar between two points, long enough to overlap the next segment.
+export function limb(k: Kit, a: Point, b: Point, width: number, color: number) {
+  const [dx,dy,dz] = [b[0]-a[0],b[1]-a[1],b[2]-a[2]]
+  const length = Math.hypot(dx,dy,dz), height = length+Math.min(.1,width)
+  k.box((a[0]+b[0])/2,(a[1]+b[1]-height)/2,(a[2]+b[2])/2,width,height,width,color,
+    -Math.asin(dx/length),Math.atan2(dz,dy))
+}

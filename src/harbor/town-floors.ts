@@ -118,6 +118,27 @@ export function townFloor(k:Kit,id:string,halfWidth:number):void {
       sides(5,1,0x374359)
       middle(5,1,oak)
       break
+    case 'entertainment': // Red carpet between starry blue and gold border tiles.
+      for(let z=0;z<4;z++)sides(z,1,z%2?brass:0x46329b)
+      middle(0,4,0xe0356f)
+      row(4,brass)
+      sides(5,1,0x46329b)
+      middle(5,1,0xe0356f)
+      break
+    case 'house': // Herringbone parquet and a doormat on the porch step.
+      for(const z of [0,2])for(const x of [-2,0]){
+        if(x+z===0){
+          lay(x,z,2,1,oak)
+          lay(x,z+1,2,1,maple)
+        }else{
+          lay(x,z,1,2,maple)
+          lay(x+1,z,1,2,oak)
+        }
+      }
+      row(4,cream)
+      sides(5,1,0xd4573a)
+      middle(5,1,0xffcf6b)
+      break
     case 'merchant':
     default: // Same caravan as building()'s default shell.
       row(0,brass)

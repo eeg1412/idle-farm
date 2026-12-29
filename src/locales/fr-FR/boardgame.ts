@@ -670,6 +670,82 @@ export default {
         matchWin: 'Premier. Rajuste ses lunettes — le calcul finit par payer.',
       },
     },
+    entertainment: {
+      female: {
+        // 用途：罗莎飞行棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        greet: 'Jouons lentement, pour te garder plus près.',
+        // 用途：罗莎飞行棋掷出 6 点连掷惊喜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        rollSix: 'Un six ! Le dé veut rejouer… toi aussi ?',
+        // 用途：罗莎飞行棋飞机起飞出航气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        takeoff: 'Mon avion décolle… il va te suivre partout.',
+        // 用途：罗莎飞行棋触发同色跳格或航线飞跃气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        shortcut: 'Raccourci pris pour te rejoindre plus vite.',
+        // 用途：罗莎飞行棋撞落对手棋子返航气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        bumpAttack: 'Attends-moi au hangar, on repartira à deux.',
+        // 用途：罗莎飞行棋自己棋子被撞回机场气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        bumped: 'Renvoyée… tu as tant de mal à me lâcher ?',
+        // 用途：罗莎飞行棋己方飞机安全抵达终点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        arrive: 'Avion arrivé. Ta place est gardée à côté.',
+        // 用途：罗莎飞行棋终局夺冠感言气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        matchWin: 'Gagné ! Reste encore, une autre partie ?',
+      },
+      male: {
+        // 用途：卢西飞行棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        greet: 'Tout tient au hasard. Voyons qui il choisit.',
+        // 用途：卢西飞行棋掷出 6 点连掷惊喜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        rollSix: 'Six. Ne fixez pas ma manche, rien n’y est.',
+        // 用途：卢西飞行棋飞机起飞出航气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        takeoff: 'Mon avion décolle. Passez, rien ne presse.',
+        // 用途：卢西飞行棋触发同色跳格或航线飞跃气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        shortcut: 'Ce raccourci, je le guettais déjà avant.',
+        // 用途：卢西飞行棋撞落对手棋子返航气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        bumpAttack: 'Pardon. Votre case était trop tentante.',
+        // 用途：卢西飞行棋自己棋子被撞回机场气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        bumped: 'Beau coup. Je vous le rendrai poliment.',
+        // 用途：卢西飞行棋己方飞机安全抵达终点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        arrive: 'Encore un. Calme ne veut pas dire lent.',
+        // 用途：卢西飞行棋终局夺冠感言气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        matchWin: 'Merci. Deux chances ratées… devinez où ?',
+      },
+    },
+    house: {
+      female: {
+        // 用途：琪珂飞行棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        greet: 'À moi les avions ! Tes roues ? Pas touché !',
+        // 用途：琪珂飞行棋掷出 6 点连掷惊喜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        rollSix: 'Six ! Héhé, je relance, regardez bien !',
+        // 用途：琪珂飞行棋飞机起飞出航气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        takeoff: 'Un tour de clé, décollage ! Rattrapez-moi !',
+        // 用途：琪珂飞行棋触发同色跳格或航线飞跃气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        shortcut: 'Hop, au raccourci ! Restez dans la file !',
+        // 用途：琪珂飞行棋撞落对手棋子返航气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        bumpAttack: 'Bam ! Au hangar, je t’ouvre la porte !',
+        // 用途：琪珂飞行棋自己棋子被撞回机场气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        bumped: 'Tu m’as cognée ! Je surgis par derrière !',
+        // 用途：琪珂飞行棋己方飞机安全抵达终点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        arrive: 'Arrivée ! J’entre et je tourne la clé !',
+        // 用途：琪珂飞行棋终局夺冠感言气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        matchWin: 'Gagné ! Les perdants me disent adorable !',
+      },
+      male: {
+        // 用途：诺恩飞行棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        greet: 'Va pour un Ludo. Au moins ce plan est sensé.',
+        // 用途：诺恩飞行棋掷出 6 点连掷惊喜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        rollSix: 'Un six. Je n’ai rien fait, la chance vient.',
+        // 用途：诺恩飞行棋飞机起飞出航气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        takeoff: 'Décollage. Pas de tapis sur la piste, ouf.',
+        // 用途：诺恩飞行棋触发同色跳格或航线飞跃气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        shortcut: 'Je prends le raccourci. C’est fait pour ça.',
+        // 用途：诺恩飞行棋撞落对手棋子返航气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        bumpAttack: 'Pardon, tu gênes. Repasse par le hangar.',
+        // 用途：诺恩飞行棋自己棋子被撞回机场气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        bumped: 'Renvoyé… bon, je savais que ça durerait pas.',
+        // 用途：诺恩飞行棋己方飞机安全抵达终点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        arrive: 'Bien garé. Droit, aligné, pas de travers.',
+        // 用途：诺恩飞行棋终局夺冠感言气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        matchWin: 'Gagné. Pas d’applaudissements, rentrons.',
+      },
+    },
     robot: {
       female: {
         // 用途：穗序飞行棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -1467,6 +1543,82 @@ export default {
           rest: 'Un tour d’arrêt pour évaluer sereinement l’avance de chacun.',
           // 用途：克洛双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
           matchWin: 'Premier à la ligne. Rajuste ses lunettes — le calcul paie.',
+        },
+      },
+      entertainment: {
+        female: {
+          // 用途：罗莎双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Long trajet… accompagne-moi jusqu’au bout.',
+          // 用途：罗莎双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Le vent me pousse vers toi. Ne cours pas !',
+          // 用途：罗莎双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Encore un lancer ! Tu as prié pour moi ?',
+          // 用途：罗莎双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'J’ai glissé… regarde-moi et ça ira mieux.',
+          // 用途：罗莎双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Tout est mêlé… pas grave, je te retrouve.',
+          // 用途：罗莎双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'J’ai gardé cet objet juste pour ce jour.',
+          // 用途：罗莎双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Petite pause… j’en profite pour te regarder.',
+          // 用途：罗莎双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Arrivée première ! Je t’attends sans bouger.',
+        },
+        male: {
+          // 用途：卢西双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Nul calcul ici ? Je gagnerai au sourire.',
+          // 用途：卢西双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Vent favorable. Même la météo m’apprécie.',
+          // 用途：卢西双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Une relance ? J’accepte avec grand plaisir.',
+          // 用途：卢西双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'J’ai glissé. Qui a ri ? Je m’en souviendrai.',
+          // 用途：卢西双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Tout est brouillé. J’y vois d’autant mieux.',
+          // 用途：卢西双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'J’ai gardé cet objet pour l’instant parfait.',
+          // 用途：卢西双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Un thé. Passez, j’observe votre jeu.',
+          // 用途：卢西双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Premier. Tant d’heureux hasards, pardon.',
+        },
+      },
+      house: {
+        female: {
+          // 用途：琪珂双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'J’adore ce jeu ! Bananes prêtes, héhé !',
+          // 用途：琪珂双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Fonce ! Je file par la porte de derrière !',
+          // 用途：琪珂双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Je relance ! Même le dé est de mon côté !',
+          // 用途：琪珂双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Aïe, glissé ! C’est moi la pro de ce coup !',
+          // 用途：琪珂双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'On échange tout ! Promis, c’est pas moi !',
+          // 用途：琪珂双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Regarde ! Je le cachais dans mon ruban !',
+          // 用途：琪珂双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Pause thé. Qui a du piment dans sa tasse ?',
+          // 用途：琪珂双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Première à la maison ! Je garde la clé !',
+        },
+        male: {
+          // 用途：诺恩双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Du Sugoroku. Une banane ne m’étonnerait pas.',
+          // 用途：诺恩双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Vent favorable. Pour une fois, on m’aide.',
+          // 用途：诺恩双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Relance ? Soit, ce dé a l’air normal.',
+          // 用途：诺恩双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Glissade. Qui a conçu ce sol ? Qu’il vienne.',
+          // 用途：诺恩双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Tout tourne. Bien, je m’y attendais.',
+          // 用途：诺恩双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Je l’utilise. Ça gêne mes clés en poche.',
+          // 用途：诺恩双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Pause. Bonne chaise, pas face au mur.',
+          // 用途：诺恩双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Premier. Plan clair, aucun détour inutile.',
         },
       },
       robot: {

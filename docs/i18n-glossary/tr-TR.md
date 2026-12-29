@@ -125,6 +125,10 @@ Türkçe oyun metinlerinde kullanılan adlar ve özel terimler.
 | 奥林 | Orin | Karakter | 自拟 |
 | 赛琳 | Selin | Karakter | 自拟 |
 | 洛缇 | Loti | Karakter | 自拟 |
+| 罗莎 | Rosa | Karakter | 自拟 |
+| 卢西 | Lusi | Karakter | 自拟 |
+| 琪珂 | Kiko | Karakter | 自拟 |
+| 诺恩 | Noen | Karakter | 自拟 |
 | 老黄 | Sarıkız | Diyalog adı | 自拟 |
 | 老大 | Reis | Balık lakabı | 自拟 |
 | 云存档 | Bulut Kaydı | 界面 · 云存档 | 自拟 |

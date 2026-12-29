@@ -241,6 +241,38 @@ export default {
         bio: 'Quản sự thương mại đeo kính gọng vàng, luôn bấm đồng hồ quả quýt tính sổ. Bề ngoài điềm đạm nghiêm túc, nhưng thấy hàng đắt bán sạch là lén đẩy kính đắc ý.',
       },
     },
+    entertainment: {
+      // 用途：资料卡与角色管理卡中名字下方的称号（14px 字，文字区约 170px）｜上限：全角 12／半角 22
+      title: 'Quản lý giải trí',
+      female: {
+        // 用途：管理员名字，资料卡标题（19px 字，文字区约 170px）与全员送礼卡片标题｜上限：全角 8／半角 16
+        name: 'Rosa',
+        // 用途：管理员资料弹窗中的简介（14px 字，文字区约 170px）｜上限：每行全角 12／半角 22，建议 5 行以内
+        bio: 'Luôn ôm sổ hoa sao, trang nào cũng ghi tên bạn. Khách vui chẳng nỡ về, cô cười ngọt ngào và muốn giữ bạn lại.',
+      },
+      male: {
+        // 用途：管理员名字，资料卡标题（19px 字，文字区约 170px）与全员送礼卡片标题｜上限：全角 8／半角 16
+        name: 'Lucian',
+        // 用途：管理员资料弹窗中的简介（14px 字，文字区约 170px）｜上限：每行全角 12／半角 22，建议 5 行以内
+        bio: 'Đeo găng trắng, mặc lễ phục đuôi én. Rót trà mời ghế chu đáo, khách chưa ngồi yên anh đã cười đoán ra bài họ.',
+      },
+    },
+    house: {
+      // 用途：资料卡与角色管理卡中名字下方的称号（14px 字，文字区约 170px）｜上限：全角 12／半角 22
+      title: 'Quản lý nhà ở',
+      female: {
+        // 用途：管理员名字，资料卡标题（19px 字，文字区约 170px）与全员送礼卡片标题｜上限：全角 8／半角 16
+        name: 'Kiko',
+        // 用途：管理员资料弹窗中的简介（14px 字，文字区约 170px）｜上限：每行全角 12／半角 22，建议 5 行以内
+        bio: 'Tiểu ác ma hay lắc chìa khóa, cười lộ răng khểnh. Thích nấp cửa dọa, nhưng nhà cô chọn luôn sáng thoáng.',
+      },
+      male: {
+        // 用途：管理员名字，资料卡标题（19px 字，文字区约 170px）与全员送礼卡片标题｜上限：全角 8／半角 16
+        name: 'Noen',
+        // 用途：管理员资料弹窗中的简介（14px 字，文字区约 170px）｜上限：每行全角 12／半角 22，建议 5 行以内
+        bio: 'Cà vạt ngay ngắn, một tay đút túi. Thấy nội thất kỳ quặc là châm chọc, nhưng việc giao anh chưa từng sai sót.',
+      },
+    },
   },
   units: {
     // 用途：金额显示，{value} 为已缩写的数字，如「1.2K 金币」｜上限：半角 6 加数字
@@ -478,6 +510,26 @@ export default {
           label: 'Cộng giá thương mại',
           // 用途：管理员资料专长效果行右列的效果值，{value} 为已按语言格式化的两位小数｜上限：半角 8（含数字）
           value: '+{value}×',
+        },
+      },
+      entertainment: {
+        // 用途：管理员资料「岗位专长」首行右列的专长名（与标签同行，16px 字）｜上限：全角 8／半角 15（满级另加「已满」后缀）
+        name: 'Kín chỗ',
+        income: {
+          // 用途：管理员资料专长效果行左列标签（detailRows 单行，卡内宽约 266px，16px 字，右列留约 115px）｜上限：全角 9／半角 16
+          label: 'Thu giải trí',
+          // 用途：管理员资料专长效果行右列的效果值，{value} 为已按语言格式化的数字｜上限：半角 6（含数字）
+          value: '+{value}%',
+        },
+      },
+      house: {
+        // 用途：管理员资料「岗位专长」首行右列的专长名（与标签同行，16px 字）｜上限：全角 8／半角 15（满级另加「已满」后缀）
+        name: 'Khéo vun tổ ấm',
+        capsules: {
+          // 用途：管理员资料专长效果行左列标签（detailRows 单行，卡内宽约 266px，16px 字，右列留约 115px）｜上限：全角 9／半角 16
+          label: 'Hạn viên nang',
+          // 用途：管理员资料专长效果行右列的效果值，{value} 为已按语言格式化的数字｜上限：半角 6（含数字）
+          value: '+{value}%',
         },
       },
       robot: {

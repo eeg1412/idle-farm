@@ -66,6 +66,10 @@
 | 奥林 | Olin | 角色 | 自拟 |
 | 赛琳 | Céline | 角色 | 自拟 |
 | 洛缇 | Loti | 角色 | 自拟 |
+| 罗莎 | Rosa | 角色 | 自拟 |
+| 卢西 | Lucien | 角色 | 自拟 |
+| 琪珂 | Kiko | 角色 | 自拟 |
+| 诺恩 | Noen | 角色 | 自拟 |
 | 老黄 | Le vieux bœuf | 动物昵称（塔珀） | 自拟（沿用既有台词） |
 | 老大 | Chef | 动物昵称（缇澜） | 自拟 |
 | 乡村面包 | Pain de campagne en sachet | 商品 | 自拟 |

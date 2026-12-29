@@ -1118,6 +1118,114 @@ export default {
         matchWin: 'Premier au bilan. La précision ne déçoit jamais.',
       },
     },
+    entertainment: {
+      female: {
+        // 用途：罗莎麻将牌桌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        greet: 'Tu joues avec moi ? Personne ne part tôt !',
+        // 用途：罗莎麻将牌桌立直气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        riichi: 'Riichi. Je surveille chacune de tes tuiles.',
+        // 用途：罗莎麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        call: 'Tu n’en veux plus ? Elle est à moi, alors.',
+        // 用途：罗莎麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Tu prends ma tuile en Chi… prends-en soin.',
+        // 用途：罗莎麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Un Pon sur ma tuile… un signe du destin ?',
+        // 用途：罗莎麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Tu prends ma tuile en Kan, sans la rendre ?',
+        // 用途：罗莎麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Quatre gardées en secret… quelle fidélité.',
+        // 用途：罗莎麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Encore un Kita ? Je note tous tes gestes.',
+        // 用途：罗莎麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi ? Chuchote-moi la tuile attendue…',
+        // 用途：罗莎麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        win: 'Gagné ! Elles viennent à moi, comme toi.',
+        // 用途：罗莎麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        dealIn: 'C’était celle-là ? Tiens, rien que pour toi.',
+        // 用途：罗莎麻将牌桌终局夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        matchWin: 'Première ! Ne pars pas, encore une partie ?',
+      },
+      male: {
+        // 用途：卢西麻将牌桌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        greet: 'Prenez place. Je gagnerai loyalement.',
+        // 用途：卢西麻将牌桌立直气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        riichi: 'Riichi. Faites à votre guise, c’est égal.',
+        // 用途：卢西麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        call: 'Je la prends. Merci de me l’avoir gardée.',
+        // 用途：卢西麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Beau Chi. Je comptais bien vous l’offrir.',
+        // 用途：卢西麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Joli Pon. Je devine déjà le reste du jeu.',
+        // 用途：卢西麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Un Kan ? Quelle audace. Merci pour le Dora.',
+        // 用途：卢西麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Un Kan si franc… j’hésite presque à compter.',
+        // 用途：卢西麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Un autre Kita. Votre sourire en dit long.',
+        // 用途：卢西麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi ? Je sais justement quoi éviter.',
+        // 用途：卢西麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        win: 'Gagné. Je l’attendais depuis trois tours.',
+        // 用途：卢西麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        dealIn: 'Ma tuile… quel jeu d’acteur, je m’incline.',
+        // 用途：卢西麻将牌桌终局夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        matchWin: 'Premier par chance… si vous voulez y croire.',
+      },
+    },
+    house: {
+      female: {
+        // 用途：琪珂麻将牌桌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        greet: 'Me voilà ! Le perdant porte mes clés !',
+        // 用途：琪珂麻将牌桌立直气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        riichi: 'Riichi ! Devine laquelle ? Je dis rien !',
+        // 用途：琪珂麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        call: 'Héhé, à moi ! Trop tard pour regretter !',
+        // 用途：琪珂麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Hé, un Chi sur moi ! Gare à l’indigestion !',
+        // 用途：琪珂麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Un Pon ? C’était fait exprès… pas du tout !',
+        // 用途：琪珂麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Un Kan sur moi ?! Je note ça sur ma liste !',
+        // 用途：琪珂麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Quatre cachées en douce ? Tu me bats !',
+        // 用途：琪珂麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Encore un Kita ! Tu les achètes en gros ?',
+        // 用途：琪珂麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi ? Je vais filer sous ton nez !',
+        // 用途：琪珂麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        win: 'Gagné ! Porte mal close, tes points à moi !',
+        // 用途：琪珂麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        dealIn: 'Hein, piégée moi ?! Tu faisais semblant !',
+        // 用途：琪珂麻将牌桌终局夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        matchWin: 'Première ! Ce soir, je garde vos clés !',
+      },
+      male: {
+        // 用途：诺恩麻将牌桌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        greet: 'Je joue. Mais pas un mot de déco à table.',
+        // 用途：诺恩麻将牌桌立直气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        riichi: 'Riichi. Main normale, pas comme ce salon.',
+        // 用途：诺恩麻将牌桌鸣牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        call: 'Je prends. Enfin un truc utile qu’on passe.',
+        // 用途：诺恩麻将牌桌被吃牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledChi: 'Un Chi sans même hésiter ? Bon, soit.',
+        // 用途：诺恩麻将牌桌被碰牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledPon: 'Un Pon si facile… je sers d’entrepôt, là ?',
+        // 用途：诺恩麻将牌桌被大明杠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        calledKan: 'Un Kan ? C’est casser un mur porteur, ça.',
+        // 用途：诺恩麻将牌桌他家自杠反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactAnkan: 'Quatre pareilles… plus net qu’un vrai salon.',
+        // 用途：诺恩麻将牌桌他家拔北反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactKita: 'Encore un Kita ? Le Nord va finir désert.',
+        // 用途：诺恩麻将牌桌他家立直反馈气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        reactRiichi: 'Riichi. Bien, je range les tuiles risquées.',
+        // 用途：诺恩麻将牌桌和牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        win: 'Gagné. Solide, clair, rien à redire.',
+        // 用途：诺恩麻将牌桌放铳气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        dealIn: 'Perdu sur Ron… oublie cette tuile, merci.',
+        // 用途：诺恩麻将牌桌终局夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        matchWin: 'Premier ? Enfin un truc sensé aujourd’hui.',
+      },
+    },
     robot: {
       female: {
         // 用途：穗序麻将牌桌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44

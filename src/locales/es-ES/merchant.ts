@@ -53,13 +53,13 @@ export default {
     capsules: "Cápsulas del tiempo",
     // 用途：远征途中剩余时间行标题（约 192px，16px 字）｜上限：全角 12／半角 21
     remaining: "Tiempo restante",
-    // 用途：远征胶囊加速确认弹窗标题（标题区 192px，26px 字）｜上限：全角 7／半角 13
+    // 用途：远征胶囊加速居中确认窗标题（标题区 256px，20px 字，单行）｜上限：全角 12／半角 23
     rushTitle: "Acelerar",
-    // 用途：远征胶囊加速弹窗问句，填入 orders.rush.cost 的 question（284px，16px 字）｜上限：全角 14／半角 26
-    rushQuestion: "¿Volver ya y cobrar?",
+    // 用途：远征胶囊加速确认窗正文，上方消耗牌写明消耗时空胶囊及数量（内容 256px，16px 字）｜上限：每行全角 16／半角 29，最多 4 行
+    rushQuestion: "La caravana volverá al instante y cobrarás las recompensas. ¿Quieres acelerarla?",
     // 用途：商路徽标旁途中状态（约 238px，13px 字）｜上限：每行全角 18／半角 33，最多 2 行
     traveling: "En ruta",
-    // 用途：商路徽标旁已归来状态（约 238px，13px 字），兼作远征加速弹窗到点后的灰色提示（284px，16px 字）｜上限：每行全角 17／半角 33，最多 2 行
+    // 用途：商路徽标旁已归来状态（约 238px，13px 字），兼作远征加速确认窗到点后的灰色正文（内容 256px，16px 字）｜上限：每行全角 16／半角 30，最多 2 行
     arrived: "La caravana ha regresado",
     // 用途：选中商路详情卡的等级与门槛，rule 为货品规则、amount 为金币数（卡内约 288px，13px 字）｜上限：每行全角 22／半角 40，最多 2 行
     routeMinimum: "{rule} · Mínimo {amount}",
@@ -127,19 +127,19 @@ export default {
   restock: {
     // 用途：页内手动换货按钮，count 为剩余次数（按钮文字区约 272px，16px 字）｜上限：全角 17／半角 30
     button: 'Renovar · quedan {count}',
-    // 用途：手动换货弹窗标题（标题区 192px，26px 字）｜上限：全角 7／半角 13
+    // 用途：手动换货居中确认窗标题（标题区 256px，20px 字，单行）｜上限：全角 12／半角 23
     title: 'Renovar existencias',
-    // 用途：手动换货弹窗正文（284px，16px 字）｜上限：每行全角 17／半角 32，最多 2 行
-    body: 'Se sustituirán los artículos en venta y los que busca el mercader.',
-    // 用途：弹窗数据行标题（行标题区约 142px，16px 字）｜上限：全角 8／半角 16
-    remaining: 'Quedan hoy',
-    // 用途：弹窗数据行值，count 为次数｜上限：全角 8／半角 16
+    // 用途：手动换货确认窗正文（内容 256px，16px 字）｜上限：每行全角 16／半角 29，最多 4 行
+    body: 'El mercader cambiará todo lo que vende y lo que busca. ¿Quieres renovar las existencias?',
+    // 用途：手动换货确认窗数据行标题（数据行 256px，扣除内边距与右侧次数后约 160px，15px 字）｜上限：全角 10／半角 19
+    remaining: 'Puedes renovar hoy',
+    // 用途：手动换货确认窗数据行值，count 为次数（宽约 115px，16px 字）｜上限：全角 7／半角 13
     times: '{count} usos',
-    // 用途：弹窗确认按钮（两键并排，文字区约 122px，16px 字）｜上限：全角 7／半角 13
+    // 用途：手动换货确认窗确认按钮（两键并排，每键文字区 106px，16px 字）｜上限：每行全角 6／半角 12，最多 2 行
     confirm: 'Confirmar renovación',
-    // 用途：确认换货灰显时的红色原因浮字（宽约 284px，15px 字）｜上限：全角 18／半角 34
+    // 用途：手动换货确认窗灰色确认键的红色原因浮字（宽 296px，16px 字）｜上限：每行全角 18／半角 34，最多 2 行
     usedUp: 'Ya has renovado las existencias hoy',
-    // 用途：同上（买卖未开放）｜上限：全角 18／半角 34
+    // 用途：同上（买卖未开放）（宽 296px，16px 字）｜上限：每行全角 18／半角 34，最多 2 行
     notOpen: "El comercio aún no está disponible",
   },
   quantity: {

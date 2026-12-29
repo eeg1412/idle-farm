@@ -567,13 +567,13 @@ function checkPool(model, actors, variety, start) {
   }
   const rate = variety === 'F32' ? .59 : 1.09
   model.animate(Math.PI/(2*rate))
-  if (variety !== 'F18') {
+  if (!['F07','F18','F19','F22'].includes(variety)) {
     // The long and short axes of the garden lap are parallel to the banks.
     assert.ok(Math.abs(start.x)<1e-6 && start.z>0 && start.z<.7, variety)
     assert.ok(head.x>0 && Math.abs(head.z)<1e-6, variety)
   }
   model.animate(Math.PI/rate)
-  // A loach's leading link also flexes slightly relative to the swim path.
+  // The leading link of a loach or an eel also flexes slightly relative to the swim path.
   assert.ok(Math.hypot(start.x+head.x,start.z+head.z)<.01, variety)
   for (let i=9; i<=16; i++) {
     model.animate(i*Math.PI/(8*rate))

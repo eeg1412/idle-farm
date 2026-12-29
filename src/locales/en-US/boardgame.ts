@@ -670,6 +670,82 @@ export default {
         matchWin: 'First place. Quietly adjusting glasses—optimal.',
       },
     },
+    entertainment: {
+      female: {
+        // 用途：罗莎飞行棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        greet: 'Let’s play Ludo slowly, so you stay longer.',
+        // 用途：罗莎飞行棋掷出 6 点连掷惊喜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        rollSix: 'A six! Even the die wants me to play more.',
+        // 用途：罗莎飞行棋飞机起飞出航气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        takeoff: 'My little plane’s up—staying right by you.',
+        // 用途：罗莎飞行棋触发同色跳格或航线飞跃气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        shortcut: 'Taking a shortcut to reach your side faster.',
+        // 用途：罗莎飞行棋撞落对手棋子返航气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        bumpAttack: 'Go wait at home so we can start together!',
+        // 用途：罗莎飞行棋自己棋子被撞回机场气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        bumped: 'You bumped me home… couldn’t let me go?',
+        // 用途：罗莎飞行棋己方飞机安全抵达终点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        arrive: 'My plane’s home! Saving the spot beside it.',
+        // 用途：罗莎飞行棋终局夺冠感言气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        matchWin: 'I win! Still not ready to leave—one more?',
+      },
+      male: {
+        // 用途：卢西飞行棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        greet: 'Dice are luck. Watch whose side it takes.',
+        // 用途：卢西飞行棋掷出 6 点连掷惊喜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        rollSix: 'A six. Don’t stare—nothing up my sleeve.',
+        // 用途：卢西飞行棋飞机起飞出航气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        takeoff: 'My plane’s airborne. After you—no rush.',
+        // 用途：卢西飞行棋触发同色跳格或航线飞跃气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        shortcut: 'Been eyeing this shortcut since last turn.',
+        // 用途：卢西飞行棋撞落对手棋子返航气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        bumpAttack: 'Pardon me. That spot was too tempting.',
+        // 用途：卢西飞行棋自己棋子被撞回机场气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        bumped: 'Nice hit. I’ll return the favor politely.',
+        // 用途：卢西飞行棋己方飞机安全抵达终点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        arrive: 'Another home. I said no rush, not slow.',
+        // 用途：卢西飞行棋终局夺冠感言气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        matchWin: 'Much obliged. You missed two shots—guess?',
+      },
+    },
+    house: {
+      female: {
+        // 用途：琪珂飞行棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        greet: 'My pick! Didn’t mess with your wheels, nope!',
+        // 用途：琪珂飞行棋掷出 6 点连掷惊喜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        rollSix: 'Six! Hehe, rolling again—watch and weep!',
+        // 用途：琪珂飞行棋飞机起飞出航气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        takeoff: 'Turn the key, liftoff! Try catching me now!',
+        // 用途：琪珂飞行棋触发同色跳格或航线飞跃气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        shortcut: 'Sneaking the back lane while you queue up!',
+        // 用途：琪珂飞行棋撞落对手棋子返航气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        bumpAttack: 'Bonk! Back to hangar—I held the door open!',
+        // 用途：琪珂飞行棋自己棋子被撞回机场气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        bumped: 'Hey, bumping me?! Watch your back next turn!',
+        // 用途：琪珂飞行棋己方飞机安全抵达终点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        arrive: 'Home! Shoes off—and locking the door behind!',
+        // 用途：琪珂飞行棋终局夺冠感言气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        matchWin: 'I win! Losers gotta call me cute all day!',
+      },
+      male: {
+        // 用途：诺恩飞行棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        greet: 'Ludo, sure. At least this board makes sense.',
+        // 用途：诺恩飞行棋掷出 6 点连掷惊喜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        rollSix: 'A six. Didn’t do a thing—luck showed up.',
+        // 用途：诺恩飞行棋飞机起飞出航气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        takeoff: 'Airborne. Glad nobody put rugs on runways.',
+        // 用途：诺恩飞行棋触发同色跳格或航线飞跃气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        shortcut: 'Shortcut. Lanes are built to use. Fair.',
+        // 用途：诺恩飞行棋撞落对手棋子返航气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        bumpAttack: 'Sorry, you parked in my lane. Back to base.',
+        // 用途：诺恩飞行棋自己棋子被撞回机场气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        bumped: 'Bumped home. …Fine. Knew it went too smooth.',
+        // 用途：诺恩飞行棋己方飞机安全抵达终点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        arrive: 'Parked dead straight. Not an inch crooked.',
+        // 用途：诺恩飞行棋终局夺冠感言气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        matchWin: 'I win. Hold the applause—quiet exit works.',
+      },
+    },
     robot: {
       female: {
         // 用途：穗序飞行棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -1467,6 +1543,82 @@ export default {
           rest: 'Brief pause to audit everyone’s lead.',
           // 用途：克洛双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
           matchWin: 'First across. Adjusting glasses—optimal.',
+        },
+      },
+      entertainment: {
+        female: {
+          // 用途：罗莎双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Long road ahead—walk it all the way with me.',
+          // 用途：罗莎双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'The wind’s pushing me to you. Don’t run off!',
+          // 用途：罗莎双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Another roll! Did you wish on my turn?',
+          // 用途：罗莎双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'I slipped… Look back once and I’m fine.',
+          // 用途：罗莎双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'All scrambled? Fine, I’ll still find you.',
+          // 用途：罗莎双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Saved this card forever just for today.',
+          // 用途：罗莎双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'I’ll rest here and watch you roll the die.',
+          // 用途：罗莎双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Goal! I’ll wait right here—not going far.',
+        },
+        male: {
+          // 用途：卢西双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'No plotting here? I’ll win with a smile.',
+          // 用途：卢西双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'A tailwind. Even the weather likes me.',
+          // 用途：卢西双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Another roll? It’d be rude to decline.',
+          // 用途：卢西双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'I slipped. Whoever just laughed—duly noted.',
+          // 用途：卢西双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Total chaos. Good—I see best in murky water.',
+          // 用途：卢西双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Held this card awhile. Perfect timing now.',
+          // 用途：卢西双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Tea for me. Go ahead—I’ll study your routes.',
+          // 用途：卢西双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'First here. Pure coincidence—don’t mind it.',
+        },
+      },
+      house: {
+        female: {
+          // 用途：琪珂双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Love Sugoroku! Packed my banana peels, hehe!',
+          // 用途：琪珂双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Zoom! Slipped out the back door—didn’t see!',
+          // 用途：琪珂双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Bonus roll! Even the die’s on my side now!',
+          // 用途：琪珂双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Whoa, I slipped! Hey, that’s MY signature!',
+          // 用途：琪珂双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Everybody swapped! Swear it wasn’t me today!',
+          // 用途：琪珂双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Ta-da! Hid this card in my ribbon all day!',
+          // 用途：琪珂双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Tea time! Whose cup has chili? Guess!',
+          // 用途：琪珂双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'First one home! Front-door key’s mine too!',
+        },
+        male: {
+          // 用途：诺恩双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Sugoroku. Banana peels ahead? Not surprised.',
+          // 用途：诺恩双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'A tailwind. Rare to have something help me.',
+          // 用途：诺恩双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Roll again? Fine, let me inspect this die.',
+          // 用途：诺恩双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'I slipped. Who paved this? Let’s talk.',
+          // 用途：诺恩双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Full swap. Right. Knew this would happen.',
+          // 用途：诺恩双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Playing my card. Crowding my key pocket.',
+          // 用途：诺恩双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Resting. Nice chair—at least it faces out.',
+          // 用途：诺恩双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'First home. Clear route, zero wasted steps.',
         },
       },
       robot: {

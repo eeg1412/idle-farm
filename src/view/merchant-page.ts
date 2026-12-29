@@ -29,17 +29,26 @@ export function renderMerchantEntry(ui) {
 }
 
 function restockDialog(ui) {
-  ui.dialog(t('merchant.restock.title'), (panel) => {
-    const { day, run, version, unlocked, restocksRemaining } = merchantStatus(panel.w);
-    panel.text(t('merchant.restock.body'));
-    panel.row(t('merchant.restock.remaining'), t('merchant.restock.times', { count: compact(restocksRemaining) }), compactRow);
-    panel.buttons([
-      { label: t('common.cancel'), onClick: panel.close },
-      { label: t('merchant.restock.confirm'), tone: 'gold', disabled: !unlocked || restocksRemaining === 0n,
-        reason: unlocked ? t('merchant.restock.usedUp') : t('merchant.restock.notOpen'),
-        onClick: () => panel.action('restockMerchant', { day, run, version }) },
-    ]);
-  }, { center: true, maxHeight: 290 });
+  const status = () => merchantStatus(ui.currentWorld());
+  ui.centerConfirm({
+    icon: () => 'menu-merchant',
+    title: () => t('merchant.restock.title'),
+    body: () => t('merchant.restock.body'),
+    rows: () => [{ label: t('merchant.restock.remaining'),
+      value: t('merchant.restock.times', { count: compact(status().restocksRemaining) }) }],
+    cancel: () => t('common.cancel'),
+    confirm: () => t('merchant.restock.confirm'),
+    tone: 'gold',
+    disabledReason: () => {
+      const { unlocked, restocksRemaining } = status();
+      return !unlocked ? t('merchant.restock.notOpen') : restocksRemaining === 0n ? t('merchant.restock.usedUp') : '';
+    },
+    // The new shelf brings its own notice, which waits for this confirmation to leave (canvas-ui merchantBatchChanged).
+    async onConfirm() {
+      const { day, run, version } = status();
+      return await ui.action('restockMerchant', { day, run, version }) ? undefined : 'retry';
+    },
+  });
 }
 
 function updateSaleHold(ui, editor, offer) {

@@ -670,6 +670,82 @@ export default {
         matchWin: 'Finalde birinci. Gözlüğümü düzelttim; kesin hesap şaşmaz.',
       },
     },
+    entertainment: {
+      female: {
+        // 用途：罗莎飞行棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        greet: 'Ludo yavaş oynanmalı, yanımda daha çok kal.',
+        // 用途：罗莎飞行棋掷出 6 点连掷惊喜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        rollSix: 'Altı! Zar bile bir tur daha istiyor, sen de?',
+        // 用途：罗莎飞行棋飞机起飞出航气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        takeoff: 'Küçük uçağım kalktı, hep peşinden gelecek.',
+        // 用途：罗莎飞行棋触发同色跳格或航线飞跃气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        shortcut: 'Kısa yola saptım, yanına çabuk uçayım diye.',
+        // 用途：罗莎飞行棋撞落对手棋子返航气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        bumpAttack: 'Önce hangarda bekle, yine birlikte kalkarız.',
+        // 用途：罗莎飞行棋自己棋子被撞回机场气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        bumped: 'Beni geri yolladın… Gitmemi istemiyorsun ha?',
+        // 用途：罗莎飞行棋己方飞机安全抵达终点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        arrive: 'Uçağım eve vardı. Yan yeri sana ayırdım.',
+        // 用途：罗莎飞行棋终局夺冠感言气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        matchWin: 'Kazandım! Ama dağılmayalım, bir el daha?',
+      },
+      male: {
+        // 用途：卢西飞行棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        greet: 'Zar şans işi. Şans kimin yanında, izleyelim.',
+        // 用途：卢西飞行棋掷出 6 点连掷惊喜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        rollSix: 'Altı. Yenime bakma lütfen, gerçekten boş.',
+        // 用途：卢西飞行棋飞机起飞出航气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        takeoff: 'Uçağım çıktı. Siz önden buyrun, acelem yok.',
+        // 用途：卢西飞行棋触发同色跳格或航线飞跃气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        shortcut: 'Bu kısa yolu geçen turdan gözüme kestirdim.',
+        // 用途：卢西飞行棋撞落对手棋子返航气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        bumpAttack: 'Kusura bakma. Öyle güzel durmuşsun ki.',
+        // 用途：卢西飞行棋自己棋子被撞回机场气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        bumped: 'Güzel vuruş. Borcumu çok nazikçe öderim.',
+        // 用途：卢西飞行棋己方飞机安全抵达终点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        arrive: 'Bir uçağım indi. Acelem yok ama yavaş olmam.',
+        // 用途：卢西飞行棋终局夺冠感言气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        matchWin: 'Sağ olun. İki şansınız vardı, nerede dersin?',
+      },
+    },
+    house: {
+      female: {
+        // 用途：琪珂飞行棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        greet: 'Uçak seçtim! Seninkinin tekerine dokunmadım!',
+        // 用途：琪珂飞行棋掷出 6 点连掷惊喜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        rollSix: 'Altı! Hihi, bir daha atıyorum, seyredin!',
+        // 用途：琪珂飞行棋飞机起飞出航气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        takeoff: 'Anahtarı çevirdim, kalkış! Beni kim yakalar!',
+        // 用途：琪珂飞行棋触发同色跳格或航线飞跃气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        shortcut: 'Ara yola kaçtım! Siz ana yolda bekleyin!',
+        // 用途：琪珂飞行棋撞落对手棋子返航气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        bumpAttack: 'Pat! Hangara dön bakalım, kapıyı açtım sana!',
+        // 用途：琪珂飞行棋自己棋子被撞回机场气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        bumped: 'Bana mı çarptın! Bekle, arkandan çıkarım!',
+        // 用途：琪珂飞行棋己方飞机安全抵达终点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        arrive: 'Eve vardım! İçeri gir, kapıyı da kilitle!',
+        // 用途：琪珂飞行棋终局夺冠感言气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        matchWin: 'Kazandım! Kaybeden bugün bana tatlı diyecek!',
+      },
+      male: {
+        // 用途：诺恩飞行棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        greet: 'Ludo oynayalım. En azından bu plan mantıklı.',
+        // 用途：诺恩飞行棋掷出 6 点连掷惊喜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        rollSix: 'Altı. Bir şey yapmadım, şans kendi geldi.',
+        // 用途：诺恩飞行棋飞机起飞出航气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        takeoff: 'Kalktım. Pistte halı yok, içim rahatladı.',
+        // 用途：诺恩飞行棋触发同色跳格或航线飞跃气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        shortcut: 'Kısa yol. Yol yürümek için yapılır, normal.',
+        // 用途：诺恩飞行棋撞落对手棋子返航气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        bumpAttack: 'Pardon, yolumdasın. Hangarda tekrar kaydol.',
+        // 用途：诺恩飞行棋自己棋子被撞回机场气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        bumped: 'Geri döndüm. …Peki, fazla iyi gidiyordu.',
+        // 用途：诺恩飞行棋己方飞机安全抵达终点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        arrive: 'Uçak düzgün indi, milim bile yamuk değil.',
+        // 用途：诺恩飞行棋终局夺冠感言气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+        matchWin: 'Kazandım. Alkışa gerek yok, dağılsak yeter.',
+      },
+    },
     robot: {
       female: {
         // 用途：穗序飞行棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
@@ -1467,6 +1543,82 @@ export default {
           rest: 'Bir tur mola iyidir, bu arada rakiplerin farkını hesaplarım.',
           // 用途：克洛双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
           matchWin: 'İlk ben vardım. Gözlüğümü düzelttim; hesabım yine tuttu.',
+        },
+      },
+      entertainment: {
+        female: {
+          // 用途：罗莎双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Yol uzun, son kareye dek benimle gel nolur.',
+          // 用途：罗莎双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Rüzgâr beni sana itiyor. Fazla hızlı kaçma.',
+          // 用途：罗莎双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Bir daha atıyorum! Benim için mi diledin?',
+          // 用途：罗莎双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Kaydım… Bir kez dönüp baksan acım geçer.',
+          // 用途：罗莎双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Yerler karıştı. Olsun, seni yine bulurum.',
+          // 用途：罗莎双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Bu eşyayı uzun zamandır bugün için sakladım.',
+          // 用途：罗莎双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Bir tur dinleneyim, zar atışını seyredeyim.',
+          // 用途：罗莎双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'İlk ben vardım! Burada beklerim, hiç gitmem.',
+        },
+        male: {
+          // 用途：卢西双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Hesaplanmaz mı? Öyleyse gülüşümle kazanırım.',
+          // 用途：卢西双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Arka rüzgâr. Hava bile benimle iyi geçinir.',
+          // 用途：卢西双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Bir zar daha mı? Geri çevirmek ayıp olur.',
+          // 用途：卢西双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Kaydım. Az önce gizlice güleni not ettim.',
+          // 用途：卢西双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Her yer karıştı. Bulanık suda net görürüm.',
+          // 用途：卢西双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Bu eşyayı epey sakladım, tam sırası geldi.',
+          // 用途：卢西双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Çay içeyim. Siz gidin, tarzınızı izleyeyim.',
+          // 用途：卢西双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'İlk vardım. Yolda tesadüf çoktu, alınmayın.',
+        },
+      },
+      house: {
+        female: {
+          // 用途：琪珂双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Sugoroku’ya bayılırım! Muz kabukları hazır!',
+          // 用途：琪珂双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Hücum! Arka kapıdan sıvıştım, kimse görmedi!',
+          // 用途：琪珂双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Bir zar daha! Zarı bile kendime çektim!',
+          // 用途：琪珂双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Ay, kaydım! Bu numara benim uzmanlığımdı!',
+          // 用途：琪珂双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Herkesin yeri değişti! Vallahi ben yapmadım!',
+          // 用途：琪珂双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'İzle! Bu eşyayı fiyongumda saklıyordum!',
+          // 用途：琪珂双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Çay molası! Kimin çayına biber attım, bil!',
+          // 用途：琪珂双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Eve ilk ben geldim! Kapı anahtarı da benim!',
+        },
+        male: {
+          // 用途：诺恩双六开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Sugoroku. Yolda muz kabuğu çıksa şaşırmam.',
+          // 用途：诺恩双六顺风加速或冲刺气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          boost: 'Arka rüzgâr. Nihayet bir şey işime yaradı.',
+          // 用途：诺恩双六连掷惊喜或双骰高点气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bonusRoll: 'Ek zar mı? Önce zar normal mi bir bakayım.',
+          // 用途：诺恩双六踩香蕉滑退气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          slip: 'Kaydım. Bu yolu kim yaptı, çıkıp konuşsun.',
+          // 用途：诺恩双六触发惊喜事件气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          event: 'Herkes yer değişti. Tamam, böyle olacaktı.',
+          // 用途：诺恩双六亮出道具卡气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          useItem: 'Eşya kullanayım. Cepte anahtara yer kalmadı.',
+          // 用途：诺恩双六踩中茶歇停步气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          rest: 'Bir tur mola. Sandalye iyi, duvara bakmıyor.',
+          // 用途：诺恩双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'İlk vardım. Rota net olunca boşuna dönülmez.',
         },
       },
       robot: {

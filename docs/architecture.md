@@ -27,7 +27,7 @@
 | `src/view/manager-help.ts` | 按当前任务选择单条教学步骤，按既有报价提供六类产线升级指导 |
 | `src/view/production-pages.ts` | 田地、畜牧、鱼塘、矿洞、料坊与工房 |
 | `src/view/research-page.ts` | 品种与配方、品质、经营改良 |
-| `src/harbor/` | Three.js 三维海港：场景、建筑、角色、交通，以及大地图与产线管理页共用的六类产线模型（作物 `crops/`、畜牧 `line-ranch.ts`、鱼塘 `line-water.ts`、矿洞 `line-mine.ts`、料坊与工房 `line-machines.ts`／`conveyor.ts`）；按批次展示，缺三维登记时报错，不产生经营事件。见[海港地图交付记录](harbor-delivery.md) |
+| `src/harbor/` | Three.js 三维海港：场景、建筑、角色、交通，以及大地图与产线管理页共用的六类产线模型（作物 `crops/`、畜牧 `line-ranch.ts`／`livestock-traits.ts`、鱼塘 `line-water.ts`／`pond-fish.ts`／`pond-species.ts`、矿洞 `line-mine.ts`、料坊与工房 `line-machines.ts`／`conveyor.ts`）；按批次展示，缺三维登记时报错，不产生经营事件。见[海港地图交付记录](harbor-delivery.md) |
 | `src/content/harbor-crops.json`、`src/content/harbor-fish.json` | 按目录 ID 键入的作物采收方式与鱼的栖息地／体型登记 |
 | `scripts/export-mining-art.mjs` | 矿业物品图标与界面图标导出 |
 | `src/view/research-tree.ts` | 研究节点布局、可见范围和拖动缩放 |

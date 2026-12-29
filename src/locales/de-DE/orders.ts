@@ -81,18 +81,18 @@ export default {
     replaced: 'Ersetzt',
   },
   abandon: {
-    // 用途：放弃订单弹窗标题（标题区 192px，26px 字）｜上限：全角 7／半角 13
+    // 用途：放弃订单居中确认窗标题（标题区 256px，20px 字，单行）｜上限：全角 12／半角 23
     title: 'Auftrag aufgeben',
-    // 用途：放弃订单弹窗正文，item 为物品名、count 为件数（弹窗内容 284px，16px 字）｜上限：每行全角 17／半角 32，最多 3 行
-    question: 'Auftrag für 「{item}」 × {count} aufgeben?',
-    // 用途：放弃订单弹窗红色确认按钮（两键并排，文字区约 122px，16px 字）｜上限：全角 7／半角 13
+    // 用途：放弃订单确认窗正文，item 为物品名、count 为件数（内容 256px，16px 字）｜上限：每行全角 16／半角 29，最多 6 行
+    question: 'Möchtest du den Auftrag für 「{item}」 × {count} aufgeben?',
+    // 用途：放弃订单确认窗红色确认按钮（两键并排，每键文字区 106px，16px 字）｜上限：每行全角 6／半角 12，最多 2 行
     confirm: 'Aufgabe bestätigen',
     note: {
-      // 用途：放弃高额订单的灰色说明（弹窗内容 284px，14px 字）｜上限：每行全角 20／半角 36，最多 2 行
+      // 用途：放弃高额订单的灰色说明（内容 256px，14px 字）｜上限：每行全角 18／半角 33，最多 3 行
       high: 'Der Auftrag verfällt ohne Vergütung.',
-      // 用途：放弃普通订单的灰色说明｜上限：每行全角 20／半角 36，最多 2 行
+      // 用途：放弃普通订单与新配方挑战的灰色说明（内容 256px，14px 字）｜上限：每行全角 18／半角 33，最多 3 行
       normal: 'Der Auftrag verfällt ohne Vergütung.',
-      // 用途：放弃挑战订单的灰色说明｜上限：每行全角 20／半角 36，最多 2 行
+      // 用途：放弃挑战订单的灰色说明（内容 256px，14px 字）｜上限：每行全角 18／半角 33，最多 4 行
       challenge: 'Der Auftrag verfällt ohne Vergütung. Zwei Stunden lang gibt es keine weiteren Herausforderungen.',
     },
   },
@@ -217,34 +217,34 @@ export default {
     cooldown: 'Herausforderungen pausieren',
   },
   rush: {
-    // 用途：胶囊加速弹窗正文，count 为胶囊数、question 为下方问句（弹窗内容 284px，16px 字）｜上限：每行全角 17／半角 32，最多 3 行
-    cost: '{count} Zeitkapseln einsetzen. {question}',
-    // 用途：出单加速弹窗标题（标题区 192px，26px 字）｜上限：全角 7／半角 13
+    // 用途：出单加速居中确认窗标题（标题区 256px，20px 字，单行）｜上限：全角 12／半角 23
     orderTitle: 'Auftrag beschleunigen',
-    // 用途：出单加速弹窗问句，接在 cost 之后｜上限：全角 10／半角 18
-    orderQuestion: 'Sofort einen Auftrag erzeugen?',
-    // 用途：出单加速已不可用时的灰色提示（284px，16px 字）｜上限：全角 17／半角 32
-    orderEnded: 'Derzeit nicht beschleunigbar',
-    // 用途：挑战冷却加速弹窗标题（标题区 192px，26px 字）｜上限：全角 7／半角 13
+    // 用途：胶囊加速确认窗（出单、挑战冷却、订单与商队加速）消耗牌上行说明，下行为胶囊图标与数量（文字区 224px，14px 字，矮屏 13px，单行）｜上限：全角 16／半角 29
+    costLabel: 'Kostet Zeitkapseln',
+    // 用途：出单加速确认窗正文，上方消耗牌写明消耗时空胶囊及数量（内容 256px，16px 字）｜上限：每行全角 16／半角 29，最多 3 行
+    orderQuestion: 'Der nächste Auftrag kommt sofort. Möchtest du beschleunigen?',
+    // 用途：出单加速已不可用时确认窗的灰色正文（内容 256px，16px 字）｜上限：每行全角 16／半角 29，最多 2 行
+    orderEnded: 'Aufträge lassen sich derzeit nicht beschleunigen',
+    // 用途：挑战冷却加速居中确认窗标题（标题区 256px，20px 字，单行）｜上限：全角 12／半角 23
     challengeTitle: 'Herausforderung beschleunigen',
-    // 用途：挑战冷却加速弹窗问句，接在 cost 之后｜上限：全角 10／半角 18
-    challengeQuestion: 'Pause sofort beenden?',
-    // 用途：挑战冷却已结束时的灰色提示｜上限：全角 17／半角 32
-    challengeEnded: 'Pause beendet',
+    // 用途：挑战冷却加速确认窗正文，上方消耗牌写明消耗时空胶囊及数量（内容 256px，16px 字）｜上限：每行全角 16／半角 29，最多 3 行
+    challengeQuestion: 'Herausforderungen kommen sofort wieder. Möchtest du beschleunigen?',
+    // 用途：挑战冷却已结束时确认窗的灰色正文（内容 256px，16px 字）｜上限：每行全角 16／半角 29，最多 2 行
+    challengeEnded: 'Es gibt bereits wieder Herausforderungen',
     // 用途：占位卡加速按钮中胶囊图标前的文字（按钮约 160px，扣除图标与数字后约 80px，16px 字）｜上限：全角 5／半角 9
     buttonPrefix: 'Vorspulen (',
     // 用途：加速按钮中胶囊图标后的数量，count 为缩写数字｜上限：全角 3／半角 7（不含数字）
     buttonCount: '{count})',
-    // 用途：加速按钮灰显时点按的红色原因浮字（宽约 284px，15px 字）｜上限：全角 18／半角 34
+    // 用途：加速按钮灰显时点按的红色原因浮字（宽约 284px，15px 字），兼作加速确认窗灰色确认键的浮字｜上限：全角 18／半角 34
     short: 'Zu wenig Zeitkapseln',
   },
   accelerate: {
-    // 用途：订单时空胶囊加速确认弹窗标题（标题区 192px，26px 字）｜上限：全角 7／半角 13
+    // 用途：订单时空胶囊加速居中确认窗标题（标题区 256px，20px 字，单行）｜上限：全角 12／半角 23
     title: 'Auftrag vorspulen',
-    // 用途：订单时空胶囊加速确认弹窗正文，capsules 为所需胶囊数、item 为商品名、count 为件数（弹窗内容 284px，16px 字）｜上限：每行全角 17／半角 32，最多 3 行
-    question: '{capsules} Zeitkapseln einsetzen und 「{item}」 × {count} sofort fertig liefern?',
-    // 用途：订单加速确认窗打开期间库存已够时的正文，item 为商品名、count 为件数（弹窗内容 284px，16px 字）｜上限：每行全角 17／半角 32，最多 3 行
-    readyQuestion: 'Vorrat reicht aus – keine Zeitkapseln nötig. 「{item}」 × {count} sofort liefern?',
+    // 用途：订单加速确认窗正文，上方消耗牌写明消耗时空胶囊及数量，item 为商品名、count 为件数（内容 256px，16px 字）｜上限：每行全角 16／半角 29，最多 7 行
+    question: 'Der Auftrag für 「{item}」 × {count} wird sofort fertiggestellt und geliefert. Möchtest du vorspulen?',
+    // 用途：订单加速确认窗打开期间库存已够时的正文，item 为商品名、count 为件数（内容 256px，16px 字）｜上限：每行全角 16／半角 29，最多 8 行
+    readyQuestion: 'Der Vorrat reicht aus, du brauchst keine Zeitkapseln. Möchtest du den Auftrag für 「{item}」 × {count} sofort liefern?',
     // 用途：未接受高额订单额度不足时点击灰显加速按钮的红色原因浮字（宽约 284px，15px 字）｜上限：全角 18／半角 34
     noBudget: 'Tageskontingent reicht nicht aus',
   },

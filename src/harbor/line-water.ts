@@ -1,15 +1,18 @@
 import { Kit } from './bricks'
 import { boardWidth } from './plot-grid'
-import { Line, cream, ink, oak, wood, red, gold, leaf, wheel, tau } from './line-parts'
+import { Line, cream, ink, oak, wood, gold, leaf, wheel, tau } from './line-parts'
 import { lineSign } from './line-sign'
-import { loach, softshell } from './pond-species'
+import { pondFish } from './pond-fish'
+import { eel, loach, softshell } from './pond-species'
 import species from '../content/harbor-fish.json' with { type: 'json' }
 
+// Flank colours in catalog order, matched to the choice icons. The remaining
+// colours and shapes live in pond-fish.ts and pond-species.ts.
 const scales = [
-  0xc1d9d0,0xff9e29,0x5c9aa8,0xe18692,0x91a446,0x64829d,0x436460,0xf06c60,0xa57f4a,0x558094,
-  0x71a75d,0xabc5b6,0x325567,0x90c5cd,0xe7ad31,0x808ba8,0x445a4e,0xc58145,0xb6b441,0xf0ce66,
-  0xb8cfd7,0xb7daec,0xffbe1b,0x3795be,0x4e7dad,0x509fb0,0x96b5b4,0xcc6547,0x9b7071,0x245999,
-  0xd2ad9c,0x689848,0xe59065,
+  0xa3a382,0xd09a3c,0xc3c3c4,0xd9858a,0xb9a83f,0xb9c8d8,0x8a7646,0xf06c60,0x8d5f38,0x5f6b85,
+  0xa8935c,0xa9a9a6,0x4a5468,0xc9c7b4,0xe0bd36,0x4b5468,0x9a8558,0xa98550,0xc48f35,0xc4b04e,
+  0xcfd3dc,0xd6d6e2,0xf0b53a,0xdfe3e4,0xc9d3de,0xcfd6da,0xb39a6c,0xd6ab74,0x9c5f40,0xcfd6e2,
+  0x8f8591,0x689848,0xe6c39c,
 ]
 function registration(id: string) {
   if (!Object.hasOwn(species,id)) throw new Error(`Missing harbor fish registration ${id}`)
@@ -87,46 +90,30 @@ export function pondAnimal(line: Line, n: number, level: number, layout: 'produc
   const garden = layout === 'garden'
   if (n===18) return loach(line,level,size,c,garden)
   if (n===32) return softshell(line,level,size,garden)
+  if (n===7 || n===19 || n===22) return eel(line,n,level,size,c,garden)
   const body = new Kit(), tail = new Kit()
+  let joint = -.48
   if (n===31) {
     for (let i=0;i<5;i++) {
       const a = (i-2)*.36
-      body.box(Math.cos(a)*.65-.48,0,Math.sin(a)*.65,1.51,.35,.46,c,0,0,-a)
-      tail.box(Math.cos(a)*.65,0,Math.sin(a)*.65,1.51,.23,.46,cream,0,0,-a)
+      const x = Math.cos(a), z = Math.sin(a)
+      body.box(x*.65-.48,0,z*.65,1.51,.35,.46,c,0,0,-a)
+      // Layered growth ridges step up towards the hinge.
+      tail.box(x*.65,0,z*.65,1.51,.23,.46,0xcfc5ca,0,0,-a)
+      tail.box(x*.56,.2,z*.56,1.12,.09,.36,0xa99daa,0,0,-a)
+      tail.box(x*.44,.26,z*.44,.76,.09,.28,0xe9e2e4,0,0,-a)
     }
     body.cyl(.31,.34,0,.26,.36,0xffd8ed)
-  } else {
-    const eel = [7,19,22].includes(n)
-    const wide = [9,14,20,21].includes(n)
-    const d = wide ? 1.1 : eel ? .42 : .78
-    body.box(0,-.13,0,1.52,.62,d,c)
-    body.box(.02,-.14,0,1.49,.21,d+.04,cream)
-    body.box(-.14,.38,0,.65,.32,.18,n===30 ? gold : c,.29)
-    for (const s of [-1,1]) {
-      wheel(body,.48,.26,s*d/2,.126,.06,cream)
-      wheel(body,.51,.26,s*(d/2+.04),.078,.05,ink)
-      body.box(.01,.05,s*d*.63,.48,.17,.39,c,0,0,s*.51)
-      if (n===33) {
-        for (const f of [1,2,3]) tail.box(-.32,.06,s*f*.11,.78,.13,.09,c,0,0,s*f*.11)
-      } else {
-        tail.box(-.38,.02,s*.15,.7,.37,.25,n===2 ? red : c,0,0,s*.51)
-      }
-    }
-    if (n===29) {
-      body.box(.56,.38,0,.11,.63,.1,ink)
-      body.box(.79,.92,0,.51,.09,.09,ink)
-      body.box(1.03,.73,0,.23,.24,.21,gold)
-    }
-  }
+  } else joint = pondFish(body,tail,n,c)
   // Keep the belly immersed at the crest of the bob, even for small fry.
   const actor = line.part(body,0,level-.17,0)
-  const fin = line.part(tail,n===31 ? -.48 : -.62,n===31 ? .35 : 0,0,actor)
+  const fin = line.part(tail,joint,n===31 ? .35 : 0,0,actor)
   // The stone pool has no wharf. Centre the lap between the four planted
   // corners and start broadside on the short axis for a readable card.
   const rx = garden ? 1.15-.26*size : 1.25-.14*size
   const rz = garden ? .77-.17*size : .94-.2*size
-  line.actions.push((t,p) => {
-    actor.scale.setScalar(size*(.74+.26*p))
+  actor.scale.setScalar(size)
+  line.actions.push(t => {
     if (n===31) {
       fin.rotation.z = .49+.42*Math.sin(t*2)
       return
@@ -140,6 +127,10 @@ export function pondAnimal(line: Line, n: number, level: number, layout: 'produc
     } else {
       actor.position.set(rx*s-.12,y,.08+rz*c-.26*s)
       actor.rotation.y = Math.atan2(rz*s+.26*c,rx*c)
+    }
+    if (n===33) {
+      fin.rotation.y = .13*Math.sin(5*t)
+      return
     }
     // Keep the trailing tip inside the garden pool's ring of water studs.
     fin.rotation.y = (.54-.21*s*s)*Math.sin(7*t)-.58*s*s-(garden ? .24*c*c : 0)

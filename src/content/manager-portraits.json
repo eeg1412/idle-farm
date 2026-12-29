@@ -238,5 +238,37 @@
       "inkLeft": 0,
       "inkRight": 300
     }
+  },
+  "entertainment": {
+    "female": {
+      "width": 496,
+      "height": 289,
+      "faceX": 268,
+      "inkLeft": 102,
+      "inkRight": 363
+    },
+    "male": {
+      "width": 477,
+      "height": 289,
+      "faceX": 249,
+      "inkLeft": 97,
+      "inkRight": 328
+    }
+  },
+  "house": {
+    "female": {
+      "width": 474,
+      "height": 289,
+      "faceX": 228,
+      "inkLeft": 60,
+      "inkRight": 348
+    },
+    "male": {
+      "width": 486,
+      "height": 289,
+      "faceX": 242,
+      "inkLeft": 142,
+      "inkRight": 348
+    }
   }
 }

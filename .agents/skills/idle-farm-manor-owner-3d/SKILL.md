@@ -73,7 +73,7 @@ description: 根据《放置庄园》庄园主（Manor Owner）的 2D 模块化�
 
 ## 5. 共面核对
 
-适用于庄园主、30 位管理员（`src/harbor/figures/*.ts`）、游客（`visitor-model.ts`）和手持道具。两面深度相等时，显示哪一面随镜头和动作变化，画面就会闪烁。边界坐标的算法与常见接法见 [farm-furniture 的共面核对](../farm-furniture/references/modeling-and-lighting.md#共面核对)，小人另有以下要求：
+适用于庄园主、34 位管理员（`src/harbor/figures/*.ts`）、游客（`visitor-model.ts`）和手持道具。两面深度相等时，显示哪一面随镜头和动作变化，画面就会闪烁。边界坐标的算法与常见接法见 [farm-furniture 的共面核对](../farm-furniture/references/modeling-and-lighting.md#共面核对)，小人另有以下要求：
 
 - **间距**：单侧 `>= 0.005`。尺寸 `w`、`h`、`d` 改动会平分到两侧，宽度差 `0.01` 才得到单侧 `0.005`。飞行棋类棋盘把小人缩到约 `0.4` 倍，间距过小在远镜头下无法分辨。
 - **网格**：`bake()` 把最长边不超过 `0.57` 的方块改为直角方块、圆柱改为 7 边，其余保留圆角方块、圆柱改为 10 边。圆柱侧面是平面，会与方块侧面或同轴圆柱的侧面重合。

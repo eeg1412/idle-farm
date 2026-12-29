@@ -1001,6 +1001,10 @@ export default {
       settings: 'Ajustes cargados. Puedes ajustar el sonido y gestionar partidas.',
       // 用途：机器人·商业页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       commerce: 'Resumen comercial cargado. Usa 「Reponer ya」 o mejora 「Stock」 y 「Marketing」 de cada tienda.',
+      // 用途：机器人·娱乐页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      entertainment: 'Resumen de ocio cargado. Consulta los ingresos o pulsa 「Entrar」 para ir a un local.',
+      // 用途：机器人·房屋页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      house: 'Resumen de casas cargado. Consulta el tope de cápsulas diario o pulsa 「Entrar」.',
     },
     female: {
       // 用途：女管理员·成就页介绍（管理员气泡）｜上限：多行，单段全角 33／半角 60
@@ -1019,6 +1023,10 @@ export default {
       settings: 'Puedes ajustar el Sonido y gestionar tu Partida con calma.',
       // 用途：蜜可·商业页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       commerce: '¡Pulsa 「Reponer ya」 para llenar baldas y mejora 「Stock」 y 「Marketing」!',
+      // 用途：罗莎·娱乐页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      entertainment: 'Anoto los ingresos de cada local. Pulsa 「Entrar」 y ven a jugar conmigo.',
+      // 用途：琪珂·房屋页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      house: '¡Aquí están tus casas y el tope de cápsulas diario! Pulsa 「Entrar」 y te abro.',
     },
     male: {
       // 用途：男管理员·成就页介绍（管理员气泡）｜上限：多行，单段全角 33／半角 60
@@ -1037,6 +1045,10 @@ export default {
       settings: '¿Ajustas el Sonido o vienes a importar o exportar la Partida?',
       // 用途：克洛·商业页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       commerce: 'Cuentas listas. Pulsa 「Reponer ya」 para surtir y mejora 「Stock」 y 「Marketing」.',
+      // 用途：卢西·娱乐页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      entertainment: 'Todos los ingresos están aquí, al céntimo. Pulsa 「Entrar」 si quieres jugar.',
+      // 用途：诺恩·房屋页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      house: 'Aquí tienes tus casas y el tope de cápsulas diario. Pulsa 「Entrar」 para verlas.',
     },
   },
   // 用途：页面介绍中额外标红的关键词，须与对应介绍正文中的写法一致（未出现的词不显示）｜上限：每项全角 6／半角 12
@@ -1050,6 +1062,8 @@ export default {
     codex: ['Materiales', 'Procedencia', 'Usos', 'Requisitos'],
     farmSale: ['Puntos avanzados de investigación', 'Nueva finca'],
     commerce: ['Reponer ya', 'Stock', 'Marketing'],
+    entertainment: ['ingresos'],
+    house: ['tope de cápsulas'],
   },
   // 田地、畜牧、鱼塘、矿洞页存在空位时的页面情境提示，{slot} 为空位，{button} 为排产按钮。
   context: {
@@ -1172,6 +1186,22 @@ export default {
       noShop: 'No se detectan tiendas abiertas. Pulsa 「Ir a construir」 y levanta una en el mapa.',
       // 用途：机器人·商业页有空仓商店可补货｜上限：多行，单段建议全角 33 以内（管理员气泡）
       restock: 'Hay tiendas vacías y stock en Almacén. Pulsa 「Reponer todas」.',
+    },
+    entertainment: {
+      // 用途：机器人·娱乐页尚无已建娱乐建筑｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      noBuilding: 'No se detectan locales de ocio. Pulsa 「Ir a construir」, elige uno y colócalo.',
+      // 用途：机器人·娱乐页娱乐建筑营业中｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      running: 'Locales de ocio activos con cobro horario. Pulsa 「Entrar」 para jugar.',
+    },
+    house: {
+      // 用途：机器人·房屋页尚无已摆放房屋｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      noHouse: 'No se detectan casas. Pulsa 「Ir a construir」, elige una casa y colócala.',
+      // 用途：机器人·房屋页有房屋未合格｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      unqualified: 'Casa incompleta detectada. Pulsa 「Entrar」 para completar los requisitos.',
+      // 用途：机器人·房屋页房屋都已合格，仍有房间没布置好｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      unfurnished: 'Salas sin amueblar detectadas. Basta 2 muebles distintos por sala; lámparas no suman.',
+      // 用途：机器人·房屋页全部房屋都已布置好｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      ready: 'Todas las salas amuebladas. Sin tareas pendientes.',
     },
   },
   // 「全部产线」弹窗管理员横幅的情境提示（help）。none：六类合计没有产线；idle：有空闲产线且「智能排产」可用；
@@ -1423,6 +1453,42 @@ export default {
         noShop: 'No hay tiendas en la calle. Pulsa 「Ir a construir」 para monetizar las visitas.',
         // 用途：克洛·有空仓商店可补货｜上限：多行，单段建议全角 33 以内（管理员气泡）
         restock: 'Una tienda se ha quedado sin stock. Pulsa 「Reponer todas」 para no perder ventas.',
+      },
+    },
+    entertainment: {
+      female: {
+        // 用途：罗莎·尚无已建娱乐建筑｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        noBuilding: 'Aún no hay ningún local de ocio. Pulsa 「Ir a construir」 y retendré a los clientes.',
+        // 用途：罗莎·娱乐建筑营业中｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        running: 'Nadie quiere marcharse… Pulsa 「Entrar」 y juega una partida conmigo, anda.',
+      },
+      male: {
+        // 用途：卢西·尚无已建娱乐建筑｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        noBuilding: 'Sin local, no tengo dónde barajar. Pulsa 「Ir a construir」 y abramos el primero.',
+        // 用途：卢西·娱乐建筑营业中｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        running: 'Todas las mesas están llenas. Pulsa 「Entrar」; prometo no mirar tus cartas.',
+      },
+    },
+    house: {
+      female: {
+        // 用途：琪珂·尚无已摆放房屋｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        noHouse: '¿Aún sin casa? ¡Pulsa 「Ir a construir」, elige una y te doy las llaves!',
+        // 用途：琪珂·有房屋未合格｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        unqualified: '¡Hay una casa incompleta! Pulsa 「Entrar」 y añade lo que falta.',
+        // 用途：琪珂·房屋都已合格，仍有房间没布置好｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        unfurnished: '¡Quedan salas vacías! Pon 2 muebles distintos que te gusten; lámparas no suman.',
+        // 用途：琪珂·全部房屋都已布置好｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        ready: '¡Todas las salas amuebladas! ¡Je, je, me esconderé en el armario a esperarte!',
+      },
+      male: {
+        // 用途：诺恩·尚无已摆放房屋｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        noHouse: 'Aún no tienes casas y mis llaves sobran. Pulsa 「Ir a construir」 y elige una.',
+        // 用途：诺恩·有房屋未合格｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        unqualified: 'Hay una casa incompleta. Pulsa 「Entrar」 y añade lo que falta; espero fuera.',
+        // 用途：诺恩·房屋都已合格，仍有房间没布置好｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        unfurnished: 'Quedan salas sin amueblar. Bastan 2 muebles distintos por sala; lámparas no suman.',
+        // 用途：诺恩·全部房屋都已布置好｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        ready: 'Todas las salas amuebladas y sin nada que objetar. Disfruta de tu casa.',
       },
     },
   },

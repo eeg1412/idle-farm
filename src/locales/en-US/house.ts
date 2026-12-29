@@ -57,10 +57,18 @@ export default {
     lead: 'Move-in check failed. Add the missing essentials and the Owner can live here.',
     // 用途：机器人讲解缺少的家具，items 为装修抽屉小标题（house.subs.*）列表，至多 5 项；「」内与装修按钮（house.decorate）一致｜上限：每行全角 17／半角 32，最多 4 行（含列表）
     furniture: 'Missing furniture: {items}. Open 「Decorate」 and place one of each type.',
-    // 用途：机器人讲解部分房间缺灯，rooms 为房间名（house.rooms.*）列表，至多 8 项｜上限：每行全角 17／半角 32，最多 4 行（含列表），超出时整体缩字号
-    lights: 'No lamp in: {rooms}. Place at least one in each.',
+    // 用途：机器人讲解部分房间缺灯，count 为缺灯房间数，同时在画面中高亮这些房间的地板；不写房间名，玩家可自由决定房间用途｜上限：每行全角 17／半角 32，最多 4 行
+    lights: 'Rooms without a lamp: {count}, floors lit up. Place at least one in each.',
     // 用途：机器人讲解全部房间都缺灯｜上限：每行全角 17／半角 32，最多 4 行
     lightsAll: 'No room has a lamp yet. Place at least one in every room.',
+  },
+  furnishing: {
+    // 用途：房屋合格且仍有房间未布置时，室内左上房屋名下方的提示胶囊，右侧「？」；done、total 为房间数（320px 竖屏文字宽 151px，14px 字，放不下时缩小）｜上限：全角 10／半角 19
+    hint: 'Furnished {done}/{total}',
+    // 用途：点按布置提示「？」后机器人讲解的第一句，说明布置房间的好处（头顶气泡，男女机器人共用）｜上限：每行全角 17／半角 32，最多 4 行
+    lead: 'Once the house is livable, each furnished room raises the daily cap on manager gift capsules.',
+    // 用途：机器人讲解的第二句，count 为未布置房间数，pieces 为每间所需家具件数，同时高亮这些房间的地板｜上限：每行全角 17／半角 32，最多 4 行
+    rooms: 'Rooms still to furnish: {count}, floors lit up. Place {pieces} different pieces in each; lamps do not count.',
   },
   // 用途：房屋室内视角工具栏左转视角按钮辅助名称（宽 72px，14px 字）｜上限：全角 5／半角 9
   rotateLeft: 'Turn left',

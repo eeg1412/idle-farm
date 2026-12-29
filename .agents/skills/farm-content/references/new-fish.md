@@ -33,8 +33,8 @@
 ## 4. 三维产线登记（三维产线所有者）
 
 - `src/content/harbor-fish.json`：`"F34":{"habitat":"river","size":"small"}`。
-- `src/harbor/line-water.ts` 的 `scales`：按目录顺序追加体色。
-- `line-water.ts` 的形体分组：鳗形或宽体按形态加入对应编号列表；非鱼形水产另写专用造型（现有泥鳅、中华鳖在 `pond-species.ts`，牡蛎、乌贼在 `line-water.ts` 内单独分支）。
+- `src/harbor/line-water.ts` 的 `scales`：按目录顺序追加侧面色，取自该品种的选择图。
+- `src/harbor/pond-fish.ts` 的 `looks`：对照选择图登记背、腹、鳍颜色及宽高、尾形、背鳍、斑纹，专属造型写入 `features`。鳗形改为登记在 `pond-species.ts` 的 `eels`，并在 `line-water.ts` 按编号分流。非鱼形水产另写专用造型（现有泥鳅、中华鳖在 `pond-species.ts`，大菱鲆、乌贼在 `pond-fish.ts`，牡蛎在 `line-water.ts`）。
 
 ## 5. 审图（farm-art-review）
 
@@ -53,5 +53,5 @@
 - [ ] 05 周期与配方、06 前置；02／03／04／08 按品类同步；更新计数。
 - [ ] 生成器写出目录及动态任务上限，运行周期和基础批量符合 07，并通过[跨品类周期差校验](../../../../docs/expansion/07-balance-validation.md#新增品项周期差)。
 - [ ] 渔获图 overrides 与发布图、活鱼选择图原稿与发布图。
-- [ ] `harbor-fish.json`、`scales`、形体分组（或专用造型）。
+- [ ] `harbor-fish.json`、`scales`、`pond-fish.ts` 的 `looks`（或专用造型）。
 - [ ] 审图结论；差异说明。

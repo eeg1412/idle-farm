@@ -156,7 +156,7 @@ export function researchHelpCopy(speaker, type, details: any = {}) {
 
 // Estate pages with an introduction, by page key.
 const introductionKeys = { 角色管理: 'managers', 成就: 'achievements', 统计: 'statistics', 出售庄园历史: 'saleHistory',
-  图鉴: 'codex', 出售庄园: 'farmSale', 设置: 'settings', 商业: 'commerce' };
+  图鉴: 'codex', 出售庄园: 'farmSale', 设置: 'settings', 商业: 'commerce', 娱乐: 'entertainment', 房屋: 'house' };
 const contextRoles = new Set(['field', 'livestock', 'fish', 'mine']);
 
 export function introductionKey(page) {
@@ -190,6 +190,10 @@ export function contextHelpCopy(role, gender, type, details) {
   return t('help.context.' + role + '.' + speaker.gender, { slot: slot(details), button: details.button });
 }
 
+// Page states of the entertainment and house pages.
+const entertainmentHelpTypes = ['noBuilding', 'running'];
+const houseHelpTypes = ['noHouse', 'unqualified', 'unfurnished', 'ready'];
+
 const robotPurchase = (kind) => t('help.robotCharacter.purchase', { purchase: t('help.purchases.' + kind) });
 // 'locked': no facility yet and no unlocked variety of its kind, so research comes before the purchase.
 const robotFacilityHelp = (kind) => (entry) => entry === 'locked'
@@ -205,6 +209,8 @@ export const robotCharacterHelpCopy = {
   merchant: (entry) => t(entry === 'expedition' ? 'help.robotCharacter.merchantExpedition' : 'help.robotCharacter.merchant'),
   orders: (kind) => ['ready', 'pending', 'none'].includes(kind) ? t('help.robotCharacter.orders.' + kind) : undefined,
   commerce: (kind) => ['noShop', 'restock'].includes(kind) ? t('help.robotCharacter.commerce.' + kind) : undefined,
+  entertainment: (kind) => entertainmentHelpTypes.includes(kind) ? t('help.robotCharacter.entertainment.' + kind) : undefined,
+  house: (kind) => houseHelpTypes.includes(kind) ? t('help.robotCharacter.house.' + kind) : undefined,
 };
 
 const characterLine = (role, gender, entry, params?) => t('help.character.' + role + '.' + gender + '.' + entry, params);
@@ -230,4 +236,6 @@ export const characterHelpCopy = {
   merchant: byGender((gender, entry) => characterLine('merchant', gender, entry === 'expedition' ? 'expedition' : 'closed')),
   orders: byGender((gender, kind) => ['ready', 'pending', 'none'].includes(kind) ? characterLine('orders', gender, kind) : undefined),
   commerce: byGender((gender, kind) => ['noShop', 'restock'].includes(kind) ? characterLine('commerce', gender, kind) : undefined),
+  entertainment: byGender((gender, kind) => entertainmentHelpTypes.includes(kind) ? characterLine('entertainment', gender, kind) : undefined),
+  house: byGender((gender, kind) => houseHelpTypes.includes(kind) ? characterLine('house', gender, kind) : undefined),
 };

@@ -182,6 +182,61 @@
         "angry": "manor-owner/shared/eyes/masculine/eyes_m5_warm_brown_angry.webp"
       },
       "thumb": "manor-owner/thumbs/eyes/eyes_m5_warm_brown.webp"
+    },
+    {
+      "id": "eyes_a1_rabbit",
+      "style": "feminine",
+      "expressions": {
+        "smile": "manor-owner/shared/eyes/feminine/eyes_a1_rabbit.webp",
+        "happy": "manor-owner/shared/eyes/feminine/eyes_a1_rabbit_happy.webp",
+        "unhappy": "manor-owner/shared/eyes/feminine/eyes_a1_rabbit_unhappy.webp",
+        "angry": "manor-owner/shared/eyes/feminine/eyes_a1_rabbit_angry.webp"
+      },
+      "thumb": "manor-owner/thumbs/eyes/eyes_a1_rabbit.webp"
+    },
+    {
+      "id": "eyes_a2_sheep",
+      "style": "feminine",
+      "expressions": {
+        "smile": "manor-owner/shared/eyes/feminine/eyes_a2_sheep.webp",
+        "happy": "manor-owner/shared/eyes/feminine/eyes_a2_sheep_happy.webp",
+        "unhappy": "manor-owner/shared/eyes/feminine/eyes_a2_sheep_unhappy.webp",
+        "angry": "manor-owner/shared/eyes/feminine/eyes_a2_sheep_angry.webp"
+      },
+      "thumb": "manor-owner/thumbs/eyes/eyes_a2_sheep.webp"
+    },
+    {
+      "id": "eyes_a3_cat",
+      "style": "feminine",
+      "expressions": {
+        "smile": "manor-owner/shared/eyes/feminine/eyes_a3_cat.webp",
+        "happy": "manor-owner/shared/eyes/feminine/eyes_a3_cat_happy.webp",
+        "unhappy": "manor-owner/shared/eyes/feminine/eyes_a3_cat_unhappy.webp",
+        "angry": "manor-owner/shared/eyes/feminine/eyes_a3_cat_angry.webp"
+      },
+      "thumb": "manor-owner/thumbs/eyes/eyes_a3_cat.webp"
+    },
+    {
+      "id": "eyes_a4_dog",
+      "style": "masculine",
+      "expressions": {
+        "smile": "manor-owner/shared/eyes/masculine/eyes_a4_dog.webp",
+        "happy": "manor-owner/shared/eyes/masculine/eyes_a4_dog_happy.webp",
+        "unhappy": "manor-owner/shared/eyes/masculine/eyes_a4_dog_unhappy.webp",
+        "angry": "manor-owner/shared/eyes/masculine/eyes_a4_dog_angry.webp"
+      },
+      "thumb": "manor-owner/thumbs/eyes/eyes_a4_dog.webp"
+    },
+    {
+      "id": "eyes_a5_hamster",
+      "style": "feminine",
+      "expressions": {
+        "smile": "manor-owner/shared/eyes/feminine/eyes_a5_hamster.webp",
+        "happy": "manor-owner/shared/eyes/feminine/eyes_a5_hamster_happy.webp",
+        "unhappy": "manor-owner/shared/eyes/feminine/eyes_a5_hamster_unhappy.webp",
+        "angry": "manor-owner/shared/eyes/feminine/eyes_a5_hamster_angry.webp"
+      },
+      "thumb": "manor-owner/thumbs/eyes/eyes_a5_hamster.webp"
     }
   ],
   "hair": [
@@ -279,6 +334,37 @@
       "style": "feminine",
       "path": "manor-owner/shared/hair/feminine/hair_f10_rosewood_buns.webp",
       "thumb": "manor-owner/thumbs/hair/hair_f10_rosewood_buns.webp"
+    },
+    {
+      "id": "hair_a1_rabbit_twintails",
+      "style": "feminine",
+      "path": "manor-owner/shared/hair/feminine/hair_a1_rabbit_twintails.webp",
+      "back_path": "manor-owner/shared/hair/feminine/hair_a1_rabbit_twintails_back.webp",
+      "thumb": "manor-owner/thumbs/hair/hair_a1_rabbit_twintails.webp"
+    },
+    {
+      "id": "hair_a2_sheep_curls",
+      "style": "feminine",
+      "path": "manor-owner/shared/hair/feminine/hair_a2_sheep_curls.webp",
+      "thumb": "manor-owner/thumbs/hair/hair_a2_sheep_curls.webp"
+    },
+    {
+      "id": "hair_a3_cat_flick",
+      "style": "feminine",
+      "path": "manor-owner/shared/hair/feminine/hair_a3_cat_flick.webp",
+      "thumb": "manor-owner/thumbs/hair/hair_a3_cat_flick.webp"
+    },
+    {
+      "id": "hair_a4_dog_waves",
+      "style": "masculine",
+      "path": "manor-owner/shared/hair/masculine/hair_a4_dog_waves.webp",
+      "thumb": "manor-owner/thumbs/hair/hair_a4_dog_waves.webp"
+    },
+    {
+      "id": "hair_a5_hamster_bob",
+      "style": "feminine",
+      "path": "manor-owner/shared/hair/feminine/hair_a5_hamster_bob.webp",
+      "thumb": "manor-owner/thumbs/hair/hair_a5_hamster_bob.webp"
     }
   ],
   "headwear": [
@@ -385,6 +471,41 @@
       "closedCrown": true,
       "path": "manor-owner/shared/headwear/feminine/headwear_f10_matcha_beret.webp",
       "thumb": "manor-owner/thumbs/headwear/headwear_f10_matcha_beret.webp"
+    },
+    {
+      "id": "headwear_a1_rabbit_ears",
+      "style": "feminine",
+      "closedCrown": false,
+      "path": "manor-owner/shared/headwear/feminine/headwear_a1_rabbit_ears.webp",
+      "thumb": "manor-owner/thumbs/headwear/headwear_a1_rabbit_ears.webp"
+    },
+    {
+      "id": "headwear_a2_sheep_bonnet",
+      "style": "feminine",
+      "closedCrown": true,
+      "path": "manor-owner/shared/headwear/feminine/headwear_a2_sheep_bonnet.webp",
+      "thumb": "manor-owner/thumbs/headwear/headwear_a2_sheep_bonnet.webp"
+    },
+    {
+      "id": "headwear_a3_cat_ears",
+      "style": "feminine",
+      "closedCrown": false,
+      "path": "manor-owner/shared/headwear/feminine/headwear_a3_cat_ears.webp",
+      "thumb": "manor-owner/thumbs/headwear/headwear_a3_cat_ears.webp"
+    },
+    {
+      "id": "headwear_a4_puppy_beret",
+      "style": "masculine",
+      "closedCrown": true,
+      "path": "manor-owner/shared/headwear/masculine/headwear_a4_puppy_beret.webp",
+      "thumb": "manor-owner/thumbs/headwear/headwear_a4_puppy_beret.webp"
+    },
+    {
+      "id": "headwear_a5_hamster_hat",
+      "style": "feminine",
+      "closedCrown": true,
+      "path": "manor-owner/shared/headwear/feminine/headwear_a5_hamster_hat.webp",
+      "thumb": "manor-owner/thumbs/headwear/headwear_a5_hamster_hat.webp"
     }
   ],
   "outfits": [
@@ -510,6 +631,48 @@
       "body_a_back": "manor-owner/body_a/outfit/feminine/outfit_f10_matcha_tea_back.webp",
       "body_b_back": "manor-owner/body_b/outfit/feminine/outfit_f10_matcha_tea_back.webp",
       "thumb": "manor-owner/thumbs/outfit/outfit_f10_matcha_tea.webp"
+    },
+    {
+      "id": "outfit_a1_rabbit_dress",
+      "style": "feminine",
+      "body_a": "manor-owner/body_a/outfit/feminine/outfit_a1_rabbit_dress.webp",
+      "body_b": "manor-owner/body_b/outfit/feminine/outfit_a1_rabbit_dress.webp",
+      "body_a_back": "manor-owner/body_a/outfit/feminine/outfit_a1_rabbit_dress_back.webp",
+      "body_b_back": "manor-owner/body_b/outfit/feminine/outfit_a1_rabbit_dress_back.webp",
+      "thumb": "manor-owner/thumbs/outfit/outfit_a1_rabbit_dress.webp"
+    },
+    {
+      "id": "outfit_a2_sheep_cape",
+      "style": "feminine",
+      "body_a": "manor-owner/body_a/outfit/feminine/outfit_a2_sheep_cape.webp",
+      "body_b": "manor-owner/body_b/outfit/feminine/outfit_a2_sheep_cape.webp",
+      "body_a_back": "manor-owner/body_a/outfit/feminine/outfit_a2_sheep_cape_back.webp",
+      "body_b_back": "manor-owner/body_b/outfit/feminine/outfit_a2_sheep_cape_back.webp",
+      "thumb": "manor-owner/thumbs/outfit/outfit_a2_sheep_cape.webp"
+    },
+    {
+      "id": "outfit_a3_cat_sailor",
+      "style": "feminine",
+      "body_a": "manor-owner/body_a/outfit/feminine/outfit_a3_cat_sailor.webp",
+      "body_b": "manor-owner/body_b/outfit/feminine/outfit_a3_cat_sailor.webp",
+      "body_a_back": "manor-owner/body_a/outfit/feminine/outfit_a3_cat_sailor_back.webp",
+      "body_b_back": "manor-owner/body_b/outfit/feminine/outfit_a3_cat_sailor_back.webp",
+      "thumb": "manor-owner/thumbs/outfit/outfit_a3_cat_sailor.webp"
+    },
+    {
+      "id": "outfit_a4_dog_overalls",
+      "style": "masculine",
+      "body_a": "manor-owner/body_a/outfit/masculine/outfit_a4_dog_overalls.webp",
+      "body_b": "manor-owner/body_b/outfit/masculine/outfit_a4_dog_overalls.webp",
+      "thumb": "manor-owner/thumbs/outfit/outfit_a4_dog_overalls.webp"
+    },
+    {
+      "id": "outfit_a5_hamster_romper",
+      "style": "feminine",
+      "body_a": "manor-owner/body_a/outfit/feminine/outfit_a5_hamster_romper.webp",
+      "body_b": "manor-owner/body_b/outfit/feminine/outfit_a5_hamster_romper.webp",
+      "body_b_back": "manor-owner/body_b/outfit/feminine/outfit_a5_hamster_romper_back.webp",
+      "thumb": "manor-owner/thumbs/outfit/outfit_a5_hamster_romper.webp"
     }
   ],
   "shoes": [
@@ -592,6 +755,46 @@
       "body_a": "manor-owner/body_a/shoes/masculine/shoes_m5_loafers.webp",
       "body_b": "manor-owner/body_b/shoes/masculine/shoes_m5_loafers.webp",
       "thumb": "manor-owner/thumbs/shoes/shoes_m5_loafers.webp"
+    },
+    {
+      "id": "shoes_a1_rabbit_mary_janes",
+      "style": "feminine",
+      "overOutfit": false,
+      "body_a": "manor-owner/body_a/shoes/feminine/shoes_a1_rabbit_mary_janes.webp",
+      "body_b": "manor-owner/body_b/shoes/feminine/shoes_a1_rabbit_mary_janes.webp",
+      "thumb": "manor-owner/thumbs/shoes/shoes_a1_rabbit_mary_janes.webp"
+    },
+    {
+      "id": "shoes_a2_sheep_boots",
+      "style": "feminine",
+      "overOutfit": false,
+      "body_a": "manor-owner/body_a/shoes/feminine/shoes_a2_sheep_boots.webp",
+      "body_b": "manor-owner/body_b/shoes/feminine/shoes_a2_sheep_boots.webp",
+      "thumb": "manor-owner/thumbs/shoes/shoes_a2_sheep_boots.webp"
+    },
+    {
+      "id": "shoes_a3_cat_shoes",
+      "style": "feminine",
+      "overOutfit": false,
+      "body_a": "manor-owner/body_a/shoes/feminine/shoes_a3_cat_shoes.webp",
+      "body_b": "manor-owner/body_b/shoes/feminine/shoes_a3_cat_shoes.webp",
+      "thumb": "manor-owner/thumbs/shoes/shoes_a3_cat_shoes.webp"
+    },
+    {
+      "id": "shoes_a4_dog_sneakers",
+      "style": "masculine",
+      "overOutfit": false,
+      "body_a": "manor-owner/body_a/shoes/masculine/shoes_a4_dog_sneakers.webp",
+      "body_b": "manor-owner/body_b/shoes/masculine/shoes_a4_dog_sneakers.webp",
+      "thumb": "manor-owner/thumbs/shoes/shoes_a4_dog_sneakers.webp"
+    },
+    {
+      "id": "shoes_a5_hamster_slippers",
+      "style": "feminine",
+      "overOutfit": false,
+      "body_a": "manor-owner/body_a/shoes/feminine/shoes_a5_hamster_slippers.webp",
+      "body_b": "manor-owner/body_b/shoes/feminine/shoes_a5_hamster_slippers.webp",
+      "thumb": "manor-owner/thumbs/shoes/shoes_a5_hamster_slippers.webp"
     }
   ]
 }

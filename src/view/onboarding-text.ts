@@ -2,6 +2,8 @@
 // The lines live in the language pack (onboarding.ts, orders.ts, commerce.ts); each function reads them when called.
 import { hasText, t, tList } from '../i18n/index.ts';
 import { commerceTrafficBonus, shopMarkupBreakdown } from '../game/commerce.ts';
+import { entertainmentDailyBase } from '../game/entertainment-business.ts';
+import { managerCapsuleBase } from '../game/house-capsules.ts';
 import { facilityOffer } from '../game/world.ts';
 import { compact } from './numbers.ts';
 
@@ -88,9 +90,21 @@ const pageExplanationKeys = {
   fixedUnlock: 'research.quality.fixedUnlockHelp',
 };
 
+// 「？」 topics that also have the night robot's own wording, with the figure each one quotes.
+const pageExplanationsWithRobot = {
+  entertainmentIncome: { key: 'entertainmentBusiness.help.income', base: entertainmentDailyBase },
+  houseCapsules: { key: 'housing.help.capsules', base: managerCapsuleBase },
+};
+
 // The line a page manager says for a 「？」 topic, in that manager's voice; null without text.
+// `robot`: the night robot speaks, in the given voice unless the topic has robot wording.
 // Topics without their own key here are order-page topics (orders.help.<topic>).
-export function pageExplanation(topic, gender, world?) {
+export function pageExplanation(topic, gender, world?, robot = false) {
+  const robotTopic = pageExplanationsWithRobot[topic];
+  if (robotTopic) {
+    const key = `${robotTopic.key}.${robot ? 'robot' : voice(gender)}`;
+    return hasText(key) ? t(key, { base: compact(robotTopic.base) }) : null;
+  }
   if (topic === 'commerceMarkup') {
     const key = `commerce.help.markup.${voice(gender)}`;
     if (!hasText(key)) return null;

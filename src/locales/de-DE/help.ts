@@ -1007,6 +1007,10 @@ export default {
       settings: 'Einstellungen geladen. Ton und Spielstand können verwaltet werden.',
       // 用途：机器人·商业页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       commerce: 'Handelsübersicht geladen. Mit 「Auffüllen」 bestücken oder 「Lager」 und 「Marketing」 je Laden ausbauen.',
+      // 用途：机器人·娱乐页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      entertainment: 'Freizeitübersicht geladen. Einnahmen prüfen oder 「Betreten」 für Freizeitbauten drücken.',
+      // 用途：机器人·房屋页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      house: 'Hausübersicht geladen. Tägliches Kapsellimit prüfen oder 「Betreten」 für Innenräume drücken.',
     },
     female: {
       // 用途：女管理员·成就页介绍（管理员气泡）｜上限：多行，单段全角 33／半角 60
@@ -1025,6 +1029,10 @@ export default {
       settings: 'Hier kannst du den Ton einstellen und den Spielstand verwalten.',
       // 用途：蜜可·商业页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       commerce: 'Mit 「Auffüllen」 füllst du die Regale fix, und bei jedem Laden kannst du 「Lager」 und 「Marketing」 ausbauen!',
+      // 用途：罗莎·娱乐页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      entertainment: 'Ich notiere alle Einnahmen der Spielhallen für dich. Tipp auf 「Betreten」, dann spielst du mit mir.',
+      // 用途：琪珂·房屋页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      house: 'Deine Häuser und dein tägliches Kapsellimit sind hier! Tipp auf 「Betreten」, ich schließ dir auf!',
     },
     male: {
       // 用途：男管理员·成就页介绍（管理员气泡）｜上限：多行，单段全角 33／半角 60
@@ -1043,6 +1051,10 @@ export default {
       settings: 'Ton ändern oder Spielstand laden und sichern? Hier geht beides!',
       // 用途：克洛·商业页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       commerce: 'Die Zahlen stehen. Mit 「Auffüllen」 bestückst du die Regale und baust 「Lager」 sowie 「Marketing」 gezielt aus.',
+      // 用途：卢西·娱乐页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      entertainment: 'Alle Einnahmen stehen hier, auf die Münze genau. Lust auf eine Partie? Einfach auf 「Betreten」 tippen.',
+      // 用途：诺恩·房屋页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      house: 'Häuser und tägliches Kapsellimit stehen hier. Wenn du reinwillst, tipp einfach auf 「Betreten」.',
     },
   },
   // 用途：页面介绍中额外标红的关键词，须与对应介绍正文中的写法一致（未出现的词不显示）｜上限：每项全角 6／半角 12
@@ -1056,6 +1068,8 @@ export default {
     codex: ['Material', 'Quellen', 'Verwendung', 'Forschungsvoraussetzungen'],
     farmSale: ['Premium-Forschungspunkte', 'Einstellungen für die nächste Runde'],
     commerce: ['Auffüllen', 'Lager', 'Marketing'],
+    entertainment: ['Einnahmen'],
+    house: ['Kapsellimit'],
   },
   // 田地、畜牧、鱼塘、矿洞页存在空位时的页面情境提示，{slot} 为空位，{button} 为排产按钮。
   context: {
@@ -1178,6 +1192,22 @@ export default {
       noShop: 'Kein offener Laden erkannt. 「Zum Bau」 drücken und einen Laden auf der Karte bauen.',
       // 用途：机器人·商业页有空仓商店可补货｜上限：多行，单段建议全角 33 以内（管理员气泡）
       restock: 'Leerer Laden bei verfügbarem Lagerbestand erkannt. 「Alle Läden auffüllen」 drücken.',
+    },
+    entertainment: {
+      // 用途：机器人·娱乐页尚无已建娱乐建筑｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      noBuilding: 'Kein Freizeitbau erkannt. 「Zum Bau」 drücken, Bau wählen und platzieren.',
+      // 用途：机器人·娱乐页娱乐建筑营业中｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      running: 'Freizeitbauten geöffnet, Einnahmen stündlich. 「Betreten」 startet ein Spiel.',
+    },
+    house: {
+      // 用途：机器人·房屋页尚无已摆放房屋｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      noHouse: 'Kein Haus erkannt. 「Zum Bau」 drücken, Haus wählen und platzieren.',
+      // 用途：机器人·房屋页有房屋未合格｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      unqualified: 'Unfertiges Haus erkannt. 「Betreten」 drücken und fehlende Dinge ergänzen.',
+      // 用途：机器人·房屋页房屋都已合格，仍有房间没布置好｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      unfurnished: 'Uneingerichtete Räume erkannt. 2 versch. Möbel je Raum genügen, ohne Lampen.',
+      // 用途：机器人·房屋页全部房屋都已布置好｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      ready: 'Alle Räume eingerichtet. Derzeit keine offenen Aufgaben.',
     },
   },
   // 「全部产线」弹窗管理员横幅的情境提示（help）。none：六类合计没有产线；idle：有空闲产线且「智能排产」可用；
@@ -1429,6 +1459,42 @@ export default {
         noShop: 'Noch kein Laden im Viertel. Über 「Zum Bau」 errichtest du den ersten, damit die Laufkundschaft Umsatz bringt.',
         // 用途：克洛·有空仓商店可补货｜上限：多行，单段建议全角 33 以内（管理员气泡）
         restock: 'Ein Laden ist ausverkauft. Tipp auf 「Alle Läden auffüllen」, damit keine Kundschaft leer ausgeht.',
+      },
+    },
+    entertainment: {
+      female: {
+        // 用途：罗莎·尚无已建娱乐建筑｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        noBuilding: 'Hier steht noch keine Spielhalle. Tipp auf 「Zum Bau」 für eine – ich halte die Gäste gern für dich da.',
+        // 用途：罗莎·娱乐建筑营业中｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        running: 'Die Gäste wollen gar nicht mehr gehen. Tipp doch auch auf 「Betreten」 und spiel eine Runde mit mir.',
+      },
+      male: {
+        // 用途：卢西·尚无已建娱乐建筑｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        noBuilding: 'Ohne Haus kann ich keine Karten mischen. Tipp auf 「Zum Bau」 und lass uns die erste Spielhalle eröffnen.',
+        // 用途：卢西·娱乐建筑营业中｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        running: 'Alle Plätze sind voll. Tipp auf 「Betreten」 für eine Partie – ich schau auch nicht in deine Karten.',
+      },
+    },
+    house: {
+      female: {
+        // 用途：琪珂·尚无已摆放房屋｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        noHouse: 'Nanu, noch kein Haus? Tipp auf 「Zum Bau」 und such dir eins aus – den Schlüssel geb ich dir!',
+        // 用途：琪珂·有房屋未合格｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        unqualified: 'Ein Haus ist noch unfertig! Tipp auf 「Betreten」 und ergänz rasch, was noch fehlt.',
+        // 用途：琪珂·房屋都已合格，仍有房间没布置好｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        unfurnished: 'Noch sind Räume kahl! Zwei verschiedene Möbel je Raum reichen schon – Lampen zählen nicht!',
+        // 用途：琪珂·全部房屋都已布置好｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        ready: 'Jeder Raum ist eingerichtet! Hehe, ich versteck mich im Schrank und warte, bis du heimkommst.',
+      },
+      male: {
+        // 用途：诺恩·尚无已摆放房屋｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        noHouse: 'Noch kein Haus auf deinem Namen – meine Schlüssel langweilen sich. Tipp auf 「Zum Bau」.',
+        // 用途：诺恩·有房屋未合格｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        unqualified: 'Ein Haus ist noch unfertig. Tipp auf 「Betreten」 und ergänz, was fehlt – ich warte an der Tür.',
+        // 用途：诺恩·房屋都已合格，仍有房间没布置好｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        unfurnished: 'Manche Räume sind noch leer. Zwei verschiedene Möbel je Raum genügen, ohne Lampen – ganz nach Geschmack.',
+        // 用途：诺恩·全部房屋都已布置好｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        ready: 'Jeder Raum ist eingerichtet – da hab ich sogar nichts zu meckern. Mach’s dir gemütlich.',
       },
     },
   },

@@ -784,6 +784,118 @@
         },
         "faceBoundsStatus": "estimated"
       }
+    },
+    {
+      "id": "entertainment-female",
+      "role": "entertainment",
+      "gender": "female",
+      "path": "art/loading/scenes/entertainment-female.webp",
+      "source": "assets/source/art/loading/solo/entertainment/female.png",
+      "width": 1024,
+      "height": 1536,
+      "faceBounds": {
+        "x": 456,
+        "y": 340,
+        "width": 270,
+        "height": 228
+      },
+      "faceBoundsStatus": "reviewed-source",
+      "landscape": {
+        "path": "art/loading/scenes-landscape/entertainment-female.webp",
+        "width": 2048,
+        "height": 1152,
+        "faceBounds": {
+          "x": 986,
+          "y": 260,
+          "width": 234,
+          "height": 186
+        },
+        "faceBoundsStatus": "reviewed-source"
+      }
+    },
+    {
+      "id": "entertainment-male",
+      "role": "entertainment",
+      "gender": "male",
+      "path": "art/loading/scenes/entertainment-male.webp",
+      "source": "assets/source/art/loading/solo/entertainment/male.png",
+      "width": 1024,
+      "height": 1536,
+      "faceBounds": {
+        "x": 368,
+        "y": 360,
+        "width": 174,
+        "height": 192
+      },
+      "faceBoundsStatus": "reviewed-source",
+      "landscape": {
+        "path": "art/loading/scenes-landscape/entertainment-male.webp",
+        "width": 2048,
+        "height": 1152,
+        "faceBounds": {
+          "x": 918,
+          "y": 264,
+          "width": 132,
+          "height": 150
+        },
+        "faceBoundsStatus": "reviewed-source"
+      }
+    },
+    {
+      "id": "house-female",
+      "role": "house",
+      "gender": "female",
+      "path": "art/loading/scenes/house-female.webp",
+      "source": "assets/source/art/loading/solo/house/female.png",
+      "width": 1024,
+      "height": 1536,
+      "faceBounds": {
+        "x": 390,
+        "y": 432,
+        "width": 268,
+        "height": 212
+      },
+      "faceBoundsStatus": "reviewed-source",
+      "landscape": {
+        "path": "art/loading/scenes-landscape/house-female.webp",
+        "width": 2048,
+        "height": 1152,
+        "faceBounds": {
+          "x": 1040,
+          "y": 326,
+          "width": 220,
+          "height": 164
+        },
+        "faceBoundsStatus": "reviewed-source"
+      }
+    },
+    {
+      "id": "house-male",
+      "role": "house",
+      "gender": "male",
+      "path": "art/loading/scenes/house-male.webp",
+      "source": "assets/source/art/loading/solo/house/male.png",
+      "width": 1024,
+      "height": 1536,
+      "faceBounds": {
+        "x": 402,
+        "y": 320,
+        "width": 210,
+        "height": 175
+      },
+      "faceBoundsStatus": "reviewed-source",
+      "landscape": {
+        "path": "art/loading/scenes-landscape/house-male.webp",
+        "width": 2048,
+        "height": 1152,
+        "faceBounds": {
+          "x": 922,
+          "y": 220,
+          "width": 164,
+          "height": 138
+        },
+        "faceBoundsStatus": "reviewed-source"
+      }
     }
   ]
 }

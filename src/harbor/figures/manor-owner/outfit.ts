@@ -915,6 +915,287 @@ function outfitF10MatchaTea(fig: OutfitFigure, skin: SkinPalette, fit: Fit): Leg
   return 'skirt'
 }
 
+// Helper for cuffed knee-length shorts with bare calves underneath (standing + seated).
+// Uses exact leg gauge (0.465 × 0.57) for thigh shorts and places cuffs strictly above sock top (y = 0.508)
+// and narrower than riding boots (0.491 × 0.615) so all 15 shoes clear every face by >= 0.006.
+function buildShortsLegs(
+  figure: OutfitFigure,
+  skin: number,
+  shortsColor: number,
+  cuffColor?: number,
+) {
+  if (figure.shin) {
+    buildSeatedLegs(figure, figure.shin, skin)
+    for (const s of sides) {
+      const p = s * 0.254
+      figure.leg(s).box(p, 0.535, 0, 0.524, 0.385, 0.642, shortsColor)
+      if (cuffColor !== undefined) {
+        figure.leg(s).box(p, 0.535, 0, 0.562, 0.055, 0.656, cuffColor)
+      }
+    }
+    figure.body.box(0, 0.607, -0.11, 0.94, 0.267, 0.42, shortsColor)
+    return
+  }
+  for (const s of sides) {
+    const l = figure.leg(s)
+    const p = s * 0.25
+    l.box(p, 0.23, 0, 0.465, 0.305, 0.57, skin)
+    l.box(p, 0.535, 0, 0.465, 0.385, 0.57, shortsColor)
+    if (cuffColor !== undefined) {
+      l.box(p, 0.535, 0, 0.474, 0.055, 0.586, cuffColor)
+    }
+  }
+}
+
+// 16. Rabbit creamy-pink apron jumper dress with dropped bunny-ear hood, pink bow & carrot pocket
+function outfitA1RabbitDress(fig: OutfitFigure, skin: SkinPalette, fit: Fit): LegCoverage {
+  const blouse = 0xfff6ea
+  const pink = 0xf4a8b4
+  const pinkLight = 0xffc6cf
+  const pinkDark = 0xdc8496
+  const lace = 0xfffaf2
+  const carrot = 0xf28d35
+  const leaf = 0x599c4a
+
+  fig.body.box(0, 0.854, 0, 1.0, 1.026, 0.66, blouse)
+  // Pink jumper bib & shoulder straps
+  fig.body.box(0, 1.04, 0.342, 0.58, 0.62, 0.044, pink)
+  fig.body.flat(0, 1.655, 0.368, 0.56, 0.028, 0.020, lace)
+  for (const s of sides) {
+    fig.body.box(s * 0.285, 1.66, 0.01, 0.125, 0.23, 0.695, pinkDark)
+    // Dropped cream bunny-ear hood resting on shoulders/upper back
+    fig.body.box(s * 0.28, 1.72, -0.355, 0.44, 0.19, 0.11, blouse, s * 0.16)
+    fig.body.box(s * 0.46, 1.38, -0.39, 0.16, 0.38, 0.085, blouse, s * 0.36)
+    fig.body.flat(s * 0.47, 1.38, -0.440, 0.085, 0.26, 0.020, pinkLight, s * 0.36)
+  }
+  // Collar & waist sash + front pink bow
+  fig.body.box(0, 1.76, 0.346, 0.42, 0.11, 0.056, lace)
+  fig.body.box(0, 0.995, 0, 1.055, 0.105, 0.750, pinkDark)
+  fig.body.box(0, 1.00, 0.408, 0.115, 0.105, 0.064, pinkDark)
+  for (const s of sides) {
+    fig.body.box(s * 0.175, 0.995, 0.402, 0.20, 0.115, 0.060, pinkLight, s * 0.24)
+    fig.skirt.flat(s * 0.10, 0.81, 0.408, 0.085, 0.20, 0.030, pinkLight, s * 0.18)
+  }
+
+  // Flared pink apron skirt with lace hem, bunny pom-poms & carrot pocket
+  fig.skirt.box(0, 0.68, 0, 1.20, 0.078, 0.825, lace)
+  fig.skirt.box(0, 0.738, 0, 1.15, 0.262, 0.785, pink)
+  fig.skirt.flat(0, 0.755, 0.402, 1.13, 0.032, 0.024, lace)
+  fig.skirt.box(-0.24, 0.78, 0.408, 0.24, 0.19, 0.036, pinkLight)
+  fig.skirt.flat(-0.24, 0.955, 0.428, 0.23, 0.026, 0.020, lace)
+  fig.skirt.box(-0.24, 0.81, 0.432, 0.075, 0.11, 0.022, carrot, 0.24)
+  fig.skirt.box(-0.22, 0.91, 0.440, 0.065, 0.04, 0.020, leaf)
+  for (const s of sides) {
+    disc(fig.skirt, s * 0.44, 0.75, 0.414, 0.048, lace, 0.045)
+  }
+
+  for (const s of sides) {
+    const a = fig.arm(s), x = s * 0.665
+    a.box(x, 1.47, 0, fit.armW + 0.055, 0.40, fit.armD + 0.045, blouse)
+    a.box(x, 1.42, 0, fit.armW + 0.065, 0.062, fit.armD + 0.055, lace)
+    a.box(x, 1.185, 0, 0.258, 0.245, 0.324, skin.skin)
+    hand(a, s, skin.skin)
+  }
+
+  buildSkirtBaseLegs(fig, skin.skin, { main: pink, hem: lace, band: pinkLight })
+  return 'skirt'
+}
+
+// 17. Sheep fluffy cream lamb-wool capelet, warm apricot knit & layered cloud-pleated skirt
+function outfitA2SheepCape(fig: OutfitFigure, skin: SkinPalette, fit: Fit): LegCoverage {
+  const knit = 0xf2ad82
+  const knitDark = 0xd98e62
+  const wool = 0xfbf4e4
+  const woolLight = 0xfffaf0
+  const woolShade = 0xe6d7ba
+  const oat = 0xe8d4b8
+  const toggle = 0x9e693b
+  const ribbon = 0xf5dfbe
+  const gold = 0xf2c249
+
+  fig.body.box(0, 0.854, 0, 1.0, 1.026, 0.66, knit)
+  // Fluffy lamb-wool capelet draped across upper torso & shoulders (high above waist)
+  fig.body.box(0, 1.38, 0, 1.14, 0.46, 0.78, wool)
+  fig.body.box(0, 1.76, 0, 0.78, 0.14, 0.74, woolLight)
+  fig.body.box(0, 1.34, 0, 1.17, 0.075, 0.805, woolShade)
+  // Twin caramel toggle buttons + golden bell bow at capelet front
+  for (const ty of [1.66, 1.52]) {
+    fig.body.box(0, ty, 0.408, 0.24, 0.056, 0.046, toggle)
+    for (const s of sides) {
+      fig.body.flat(s * 0.16, ty, 0.414, 0.065, 0.036, 0.028, woolShade)
+    }
+  }
+  fig.body.box(0, 1.39, 0.415, 0.26, 0.088, 0.048, ribbon)
+  disc(fig.body, 0, 1.36, 0.448, 0.046, gold, 0.046)
+
+  // Cream waistband + tiered cloud-pleated cream & oat skirt
+  fig.body.box(0, 0.99, 0, 1.045, 0.095, 0.71, woolShade)
+  fig.skirt.box(0, 0.68, 0, 1.20, 0.085, 0.825, woolLight)
+  fig.skirt.box(0, 0.74, 0, 1.17, 0.095, 0.805, oat)
+  fig.skirt.box(0, 0.80, 0, 1.13, 0.20, 0.775, wool)
+
+  for (const s of sides) {
+    const a = fig.arm(s), x = s * 0.665
+    a.box(x, 1.54, 0, fit.armW + 0.065, 0.34, fit.armD + 0.055, wool)
+    a.box(x, 1.40, 0, fit.armW + 0.035, 0.16, fit.armD + 0.025, knit)
+    a.box(x, 1.36, 0, fit.armW + 0.045, 0.055, fit.armD + 0.035, knitDark)
+    a.box(x, 1.185, 0, 0.258, 0.195, 0.324, skin.skin)
+    hand(a, s, skin.skin)
+  }
+
+  buildSkirtBaseLegs(fig, skin.skin, { main: wool, hem: woolLight, band: oat })
+  return 'skirt'
+}
+
+// 18. Cat cream & charcoal sailor hoodie sweatshirt + caramel plaid pleated skirt
+function outfitA3CatSailor(fig: OutfitFigure, skin: SkinPalette, fit: Fit): LegCoverage {
+  const cream = 0xfbf4ea
+  const charcoal = 0x3b3536
+  const trim = 0xf5ece0
+  const bow = 0xd9a16c
+  const bowDark = 0x9c6638
+  const gold = 0xf2c249
+  const plaid = 0xb88558
+  const plaidDark = 0x4a3931
+  const plaidLight = 0xe3be92
+  const innerPink = 0xf2b3b8
+
+  fig.body.box(0, 0.854, 0, 1.0, 1.026, 0.66, cream)
+  // Dark charcoal sailor collar + dropped cat-ear hood on upper back
+  fig.body.box(0, 1.54, -0.355, 0.90, 0.33, 0.075, charcoal)
+  fig.body.flat(0, 1.57, -0.398, 0.84, 0.032, 0.022, trim)
+  for (const s of sides) {
+    fig.body.box(s * 0.26, 1.66, 0.352, 0.42, 0.21, 0.060, charcoal, -s * 0.32)
+    fig.body.flat(s * 0.27, 1.635, 0.388, 0.40, 0.028, 0.022, trim, -s * 0.32)
+    // Cute small cat ears on dropped collar hood at shoulder backs
+    fig.body.cyl(s * 0.42, 1.80, -0.34, 0.095, 0.17, charcoal, 0.028, -s * 0.24)
+    fig.body.cyl(s * 0.42, 1.81, -0.30, 0.055, 0.11, innerPink, 0.018, -s * 0.24)
+  }
+  // Caramel cat-paw bow + tiny golden bell on chest
+  for (const s of sides) {
+    fig.body.box(s * 0.16, 1.50, 0.365, 0.21, 0.13, 0.056, bow, s * 0.26)
+    fig.body.flat(s * 0.12, 1.38, 0.368, 0.09, 0.16, 0.030, bowDark, s * 0.22)
+  }
+  fig.body.box(0, 1.50, 0.38, 0.10, 0.10, 0.062, bowDark)
+  disc(fig.body, 0, 1.46, 0.422, 0.044, gold, 0.044)
+
+  // Cream sweatshirt hem + caramel-charcoal plaid pleated skirt + black side ribbon
+  fig.body.box(0, 0.99, 0, 1.035, 0.088, 0.70, trim)
+  fig.skirt.box(0, 0.69, 0, 1.16, 0.30, 0.78, plaid)
+  for (const s of sides) {
+    fig.skirt.flat(0, 0.78, s * 0.398, 1.14, 0.036, 0.022, plaidDark)
+    fig.skirt.flat(0, 0.87, s * 0.398, 1.14, 0.028, 0.022, plaidLight)
+    fig.skirt.flat(s * 0.588, 0.78, 0, 0.022, 0.036, 0.76, plaidDark)
+  }
+  for (const px of [-0.36, -0.12, 0.12, 0.36]) {
+    fig.skirt.flat(px, 0.70, 0.405, 0.042, 0.28, 0.022, plaidDark)
+  }
+  fig.skirt.box(-0.42, 0.92, 0.402, 0.15, 0.10, 0.046, charcoal)
+  fig.skirt.flat(-0.44, 0.68, 0.408, 0.058, 0.26, 0.026, charcoal, 0.10)
+
+  for (const s of sides) {
+    const a = fig.arm(s), x = s * 0.665
+    a.box(x, 1.45, 0, fit.armW + 0.04, 0.42, fit.armD + 0.03, cream)
+    a.box(x, 1.40, 0, fit.armW + 0.05, 0.072, fit.armD + 0.04, charcoal)
+    a.flat(x, 1.425, 0, fit.armW + 0.064, 0.022, fit.armD + 0.054, trim)
+    a.box(x, 1.185, 0, 0.258, 0.235, 0.324, skin.skin)
+    hand(a, s, skin.skin)
+  }
+
+  buildSkirtBaseLegs(fig, skin.skin, { main: plaid, hem: plaidDark, band: plaidLight })
+  return 'skirt'
+}
+
+// 19. Dog cream shirt, green bow tie & warm caramel plaid cuffed overall shorts
+function outfitA4DogOveralls(fig: OutfitFigure, skin: SkinPalette, fit: Fit): LegCoverage {
+  const shirt = 0xfbf4ea
+  const green = 0x629648
+  const greenDark = 0x477332
+  const plaid = 0xb87e4b
+  const plaidDark = 0x8c5930
+  const cuff = 0xd4a472
+  const brass = 0xd9a648
+  const bone = 0xf8ebd4
+
+  fig.body.box(0, 0.854, 0, 1.0, 1.026, 0.66, shirt)
+  // Shirt collar + grass-green bow tie
+  fig.body.box(0, 1.78, 0.344, 0.44, 0.10, 0.052, shirt)
+  for (const s of sides) {
+    fig.body.box(s * 0.12, 1.72, 0.368, 0.15, 0.095, 0.052, green, s * 0.18)
+  }
+  fig.body.box(0, 1.72, 0.382, 0.075, 0.075, 0.056, greenDark)
+
+  // Warm caramel plaid overall bib, straps, waist band & pocket with bone emblem
+  fig.body.box(0, 0.854, 0, 1.035, 0.38, 0.695, plaid)
+  fig.body.box(0, 1.18, 0.348, 0.64, 0.44, 0.048, plaid)
+  fig.body.box(0, 1.24, 0.376, 0.38, 0.24, 0.034, plaidDark)
+  // Mini cream bone & paw accent on chest pocket
+  fig.body.box(0.06, 1.30, 0.398, 0.14, 0.046, 0.022, bone, -0.22)
+  disc(fig.body, -0.09, 1.36, 0.398, 0.044, bone, 0.022)
+  fig.body.box(0, 1.06, 0, 1.055, 0.095, 0.72, plaidDark)
+  for (const s of sides) {
+    fig.body.box(s * 0.29, 1.56, 0.01, 0.13, 0.34, 0.70, plaidDark)
+    disc(fig.body, s * 0.29, 1.58, 0.386, 0.038, brass, 0.032)
+    disc(fig.body, s * 0.44, 1.08, 0.368, 0.032, brass, 0.028)
+  }
+
+  for (const s of sides) {
+    const a = fig.arm(s), x = s * 0.665
+    a.box(x, 1.46, 0, fit.armW + 0.035, 0.41, fit.armD + 0.025, shirt)
+    a.box(x, 1.185, 0, 0.258, 0.285, 0.324, skin.skin)
+    hand(a, s, skin.skin)
+  }
+
+  buildShortsLegs(fig, skin.skin, plaid, cuff)
+  return 'skirt'
+}
+
+// 20. Hamster cream-striped tee & honey-brown plush sunflower-pocket bloomer overalls
+function outfitA5HamsterRomper(fig: OutfitFigure, skin: SkinPalette, fit: Fit): LegCoverage {
+  const tee = 0xfcf2d6
+  const stripe = 0xe6c88a
+  const honey = 0xc48a52
+  const honeyDark = 0x9e6836
+  const honeyLight = 0xdfa76f
+  const tail = 0xfff8eb
+  const sunflower = 0xf5c63d
+  const sunCenter = 0x6b4423
+  const leaf = 0x599646
+
+  fig.body.box(0, 0.854, 0, 1.0, 1.026, 0.66, tee)
+  for (const sy of [1.72, 1.54, 1.36]) {
+    fig.body.flat(0, sy, 0.338, 0.96, 0.036, 0.020, stripe)
+  }
+
+  // Plush honey-brown romper bib, straps & rounded bloomer waist
+  fig.body.box(0, 0.854, 0, 1.055, 0.40, 0.715, honey)
+  fig.body.box(0, 1.20, 0.352, 0.66, 0.44, 0.052, honey)
+  fig.body.box(0, 1.24, 0.382, 0.44, 0.26, 0.036, honeyLight)
+  // Cute sunflower emblem on chest pocket
+  fig.body.flat(-0.08, 1.34, 0.406, 0.10, 0.044, 0.020, leaf, 0.42)
+  fig.body.box(0.02, 1.34, 0.408, 0.13, 0.13, 0.028, sunflower, 0.785)
+  fig.body.box(0.02, 1.34, 0.416, 0.115, 0.115, 0.022, sunflower)
+  disc(fig.body, 0.02, 1.34, 0.432, 0.042, sunCenter, 0.024)
+
+  for (const s of sides) {
+    fig.body.box(s * 0.295, 1.58, 0.01, 0.135, 0.32, 0.70, honeyDark)
+    disc(fig.body, s * 0.295, 1.60, 0.388, 0.038, sunflower, 0.030)
+  }
+  // Fluffy cream hamster pom-pom tail charm on back/hip
+  disc(fig.body, 0, 0.96, -0.39, 0.115, tail, 0.115)
+
+  for (const s of sides) {
+    const a = fig.arm(s), x = s * 0.665
+    a.box(x, 1.46, 0, fit.armW + 0.035, 0.41, fit.armD + 0.025, tee)
+    a.flat(x, 1.56, 0, fit.armW + 0.048, 0.034, fit.armD + 0.038, stripe)
+    a.box(x, 1.185, 0, 0.258, 0.285, 0.324, skin.skin)
+    hand(a, s, skin.skin)
+  }
+
+  buildShortsLegs(fig, skin.skin, honey, honeyDark)
+  return 'skirt'
+}
+
 const OUTFIT_BUILDERS: Record<string, (fig: OutfitFigure, skin: SkinPalette, fit: Fit) => LegCoverage> = {
   outfit_f1_olive_apron:       outfitF1OliveApron,
   outfit_f2_harbor_sailor:     outfitF2HarborSailor,
@@ -931,6 +1212,11 @@ const OUTFIT_BUILDERS: Record<string, (fig: OutfitFigure, skin: SkinPalette, fit
   outfit_m3_harbor_stripe:     outfitM3HarborStripe,
   outfit_m4_oatmeal_vest:      outfitM4OatmealVest,
   outfit_m5_denim_chore:       outfitM5DenimChore,
+  outfit_a1_rabbit_dress:      outfitA1RabbitDress,
+  outfit_a2_sheep_cape:        outfitA2SheepCape,
+  outfit_a3_cat_sailor:        outfitA3CatSailor,
+  outfit_a4_dog_overalls:      outfitA4DogOveralls,
+  outfit_a5_hamster_romper:    outfitA5HamsterRomper,
 }
 
 export function buildManorOwnerOutfit(

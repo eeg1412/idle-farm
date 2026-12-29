@@ -2891,4 +2891,356 @@ export default {
       ],
     },
   },
+  entertainment: {
+    female: {
+      // 用途：罗莎有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
+      returnPrompts: [
+        'Karşılığını hazırladım, üstünde yalnız senin adın yazıyor.',
+        'Bu karşılığı bütün gün elimde tuttum, gel de benden al.',
+        'Karşılığın bende. Kim sorduysa kimselere göstermedim.',
+        'Karşılığını seçerken aklımda hep sen vardın. Gelip al.',
+        'Gelip almanı bekleyip duruyorum. Beni unutmadın, değil mi?',
+      ],
+      // 用途：罗莎问候气泡，随机抽取，点头像依次轮换｜上限：每行全角 11／半角 21，最多 3 行
+      hello: [
+        'Sonunda geldin. Kapıdaki ayak seslerini sayıp seni bekledim.',
+        'Bugün ilk bana geldin, değil mi? Bunu defterime yazacağım.',
+        'En güzel yeri sana ayırdım. Sorana hep dolu dedim.',
+        'Bu etkinlik defterinin her sayfasında senin adın var.',
+        'Benimle bir el daha oyna nolur. Tek el, söz, son el.',
+        'Konuklar gitmek istemiyor. Ne mutlu… Sen de gitme nolur.',
+        'Az önce başka yere mi gittin? Olsun, dönüp geldin ya.',
+        'Hangi sandalyeyi sevdiğini de dün kaç kez güldüğünü de bilirim.',
+        'Lambaları yaktım, çayı ılık tuttum; bir tek sen eksiksin.',
+        'Dışarıda ne var ki? Burada her şey var, benimle kal.',
+      ],
+      // 用途：罗莎收到普通礼物后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      thanks: [
+        'Bana mı? Bunu yalnız benim bildiğim çekmeceye saklayacağım.',
+        'Teşekkürler. Bunu seçerken beni düşünüyordun, değil mi?',
+        'Çok sevdim. Bu gece ona bakıp seni yüz kez öveceğim.',
+        'Senin verdiğin hiçbir şeye kimsenin dokunmasına izin vermedim.',
+        'Defterde bugünü daireye aldım, yanına kocaman yıldız çizdim.',
+        'Bana böyle iyi davranırsan seni hiç bırakmak istemem ki.',
+        'Teşekkürler. Ambalajı da saklarım, düğümünü sen bağladın.',
+        'Hediye verince yanaklarım yanıyor. Bana gülme nolur.',
+        'Aldım! Bundan sonra hediyelerini ilk bana getir, olur mu?',
+        'Yine beni düşünmüşsün, ne güzel. Bu inceliği hep saklarım.',
+      ],
+      // 用途：罗莎收到今日心愿物品后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      wantedThanks: [
+        'Bunu istediğimi nasıl bildin? Demek hep beni izliyormuşsun.',
+        'Dilek tutarken içimden senin adını andım. Gerçekten tuttu!',
+        'İçimden geçiriverdim, hemen getirdin. Ne uyum içindeyiz.',
+        'O kadar sevindim ki… Buna sarılıp iki tur döneyim mi?',
+        'Bütün gün bunu bekledim, üstelik kendi elinle getirdin.',
+        'Çiftlikte beni tek sen anlarsın. Başkası tahmin etse söylemem.',
+        'Bunu tezgâha koyacağım, her baktığımda sen aklıma gel.',
+        'Dileğimi aklında mı tuttun? Öyleyse kalbinde yerim var.',
+        'Teşekkürler! Bugün her etkinliği gelişini kutlamaya çevirdim.',
+        'Kalbim küt küt atıyor. Biraz daha kalıp benimle ona baksana.',
+      ],
+      // 用途：罗莎回礼备好时的台词（保留词条）｜上限：每行全角 11／半角 21，最多 3 行
+      return: 'Karşılığına kurdele bağladım, kendi elinle gelir alır mısın?',
+      // 用途：罗莎资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
+      received: 'Aldın! Bundan sonra ona her baktığında beni hatırla, tamam mı?',
+      // 用途：大地图点击罗莎时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Biraz hava almaya çıktım, bugün nerelere uğradığına da bir bakayım.',
+        'O konuklar oyundan yemeği unuttu. Çay ekledim, iyice gitmez oldular.',
+        'Bak, turistler salonuma gidiyor. İçeri giren bir daha çıkmak istemez.',
+        'Etkinlikleri gelecek aya dek yazdım, her gün sana bir yer ayırdım.',
+        'Rüzgâr kurdelemi sana doğru savurdu. Bak, o bile peşinden geliyor.',
+        'Bir konuk yarın döneceğim dedi, hemen yeni davetiye verdim.',
+        'Sanki tesadüfen karşılaşmışız gibi olsun diye yolda epey bekledim.',
+        'Biraz yavaş yürü nolur, seninle yan yana birkaç adım daha atayım.',
+        'Yeni bir kart karma numarası öğrendim, ilk sana göstermek istedim.',
+        'Defterde tek boş kare kaldı. Bu akşam benimle oyna, orayı doldurayım.',
+      ],
+      // 用途：大地图点击罗莎时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Yağmur ne güzel, konuklar içeride kalıyor, kimsenin acelesi yok.',
+        'Şemsiyen yok mu? Biraz yaklaş, yağmurluğumun yarısını paylaşalım.',
+        'Defteri üç kat muşambaya sardım; adın yazılı, sakın ıslanmasın.',
+        'Yağmur çok şiddetli, salonuma buyur; yağmur dinse de kalabilirsin.',
+        'Az önce buğulu cama bir yıldız çizdim, yanına da seni çizdim.',
+        'Ayakkabın mı ıslandı? Bende kuru havlu var, çoktan hazırladım.',
+        'Yağmur sesini severim. Yanımda sen de dinlersen daha çok severim.',
+        'Az önce yağmurda üç konuğu içeri aldım, akşama dek oynayacaklarmış.',
+        'Yol kaygan, kolumdan tutarak yürü. Elimi hiç bırakmam, söz.',
+        'Yağmur dinene dek yanındayım. Böyle düşününce biraz daha yağsa olur.',
+      ],
+      // 用途：大地图点按有心愿的罗莎时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Canım çok {item} istiyor. En iyisi kendi elinle vermen.',
+        'Bana {item} hediye eder misin? Yalnız senden kabul ederim.',
+        'Defterime koca bir sayfa {item} yazdım, fark ettin mi?',
+        'Yanında {item} getirirsen yanımdaki yer yalnız senin olur.',
+        'Gözümü kapatınca aklımda hep {item}, bir de sen varsın.',
+      ],
+    },
+    male: {
+      // 用途：卢西有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
+      returnPrompts: [
+        'Karşılığını paketledim. İçinde ne olduğunu tahmin et bakalım.',
+        'Sana bir karşılık ayırdım, müsait olduğunda buyur al.',
+        'Karşılığın bende. Biraz daha gecikirsen saklama ücreti alırım.',
+        'Bu saatte geleceğini tahmin etmiştim. Buyur, karşılığın.',
+        'Karşılığın çoktan hazır, yalnız elini uzatman yeter. Buyur.',
+      ],
+      // 用途：卢西问候气泡，随机抽取，点头像依次轮换｜上限：每行全角 11／半角 21，最多 3 行
+      hello: [
+        'Hoş geldin. Bugün soldaki yoldan geldin, bildim değil mi?',
+        'Buyur otur. Çay tam sevdiğin ısıda, nasıl bildiğimi sorma.',
+        'Hiç hile yapmam. Sadece herkesin taş çekerkenki tikini bilirim.',
+        'O konuk bir el daha dedi. Bunu yedinci kez söylüyor.',
+        'Kaşlarını çattığında elin hep iyidir. Baştan uyarayım.',
+        'Benden dürüstü yoktur. Bak, yenlerimde hiçbir şey yok.',
+        'Kurnaz gülümsediğimi söylerler. Haksızlık, yüzüm böyle.',
+        'Desteyi üç kez kardım, gayet adil. Bir de sen karar mısın?',
+        'Konuklarla oyunda yarı yarıya kazanırım. Ölçüyü iyi bilirim.',
+        'Eldivenlerim beyaz, ya kalbim… Sence hangi renktir?',
+      ],
+      // 用途：卢西收到普通礼物后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      thanks: [
+        'Sağ ol. Üç kibar cümle hazırlamıştım, hiçbiri gerekmedi.',
+        'Hediye veriyorsun, rüşvet sanmaz mıyım? …Memnuniyetle kanarım.',
+        'Teşekkürler. Bu iyiliği yazdım, faizini ben öderim.',
+        'Bu hamleyi hesaplayamamıştım. Kazandın, hediyeyi alıyorum.',
+        'Zahmet etmişsin. Saygımdan eldivenimi çıkarıp açacağım.',
+        'Çok beğendim. Konuklara söyleme, bana rüşvet vermeye kalkarlar.',
+        'Teşekkürler. Nadiren dolandırmadan konuşurum: çok sevindim.',
+        'Zevkin harika; hediye seçmekte de beni yönetici seçmekte de.',
+        'Aldım. Bir dahaki oyunda sana bir hamle avans, yalnız bir.',
+        'Tam bana göre. Demek beni düşündüğümden dikkatli izliyorsun.',
+      ],
+      // 用途：卢西收到今日心愿物品后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      wantedThanks: [
+        'Aklımı o kadar iyi gizledim, yine de çözdün. Teşekkürler.',
+        'Tam da bu. Görünüşe göre bu elde kozumu baştan görmüşsün.',
+        'Dün ona bir saniye fazla baktım, hemen yakaladın mı? Pes.',
+        'Teşekkürler. Şu anki gülüşüm sahici, yakından bakabilirsin.',
+        'Bunu bulmak için plan kurmuştum, üç adımı bana kazandırdın.',
+        'Bunun karşılığını iyi ödemeliyim. Korkma, içten bir karşılık.',
+        'İstediğimi yüzümden belli etmem. Nasıl tahmin ettin?',
+        'Bu kartı açtıysan yenilgiyi kabul ederim. Hem de keyifle.',
+        'Bunu çoktandır istiyordum. Bu gece oyuna zor odaklanırım.',
+        'Teşekkürler. Beni lafsız bırakan ilk kişi sen oldun.',
+      ],
+      // 用途：卢西回礼备好时的台词（保留词条）｜上限：每行全角 11／半角 21，最多 3 行
+      return: 'Karşılığın hazır, kozumu kendi elinle açmaya buyur.',
+      // 用途：卢西资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
+      received: 'Karşılık artık senin. Açarkenki yüz ifadeni merakla bekliyorum.',
+      // 用途：大地图点击卢西时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Geziniyorum, bugün hangi konuk yine son el diyecek ona bakayım.',
+        'Şu ikisi kimin başlayacağını tartışıyor. Birazdan bana sorarlar.',
+        'Yoldaki turistle üç cümle havadan konuştum, hemen içeri girdi.',
+        'Otopark arttıkça konuklar sıklaşıyor. Kimin başarısı? Elbette senin.',
+        'Beni bu yoldan üçüncü arayışın. Özellikle saymadım, hafızam iyidir.',
+        'Bir konuk bilerek yenilişimi çok doğal buldu. Eyvah, fark etmiş.',
+        'Cebimde bir madeni para var. Yazı tura tutturursan çay benden.',
+        'Bugünün rüzgârı uçurtma için de konukları içeri çekmek için de iyi.',
+        'Biri el okuma becerimi öğrenmek istedi. Yarısını öğrettim, yarısı bende.',
+        'Çiftlikte herkesin ufak açığı vardır. Seninkini sır olarak saklarım.',
+      ],
+      // 用途：大地图点击卢西时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Yağmurda konukların dönecek bahanesi kalmaz. Ben sadece çay uzatırım.',
+        'Islanmışsın. Önce bir kurulan, seni birazdan yenerim.',
+        'Bu yağmuru önceden sezdim. Bak, yedek yağmurluk bile getirdim.',
+        'Eldivenimi iç cebe koydum. Çamur olsa temizliğime kim inanır?',
+        'Yağmur sesi iç çekişleri bastırır. Kaybeden konuklar buna pek sevinir.',
+        'Yolda su birikmiş, solumdan yürü lütfen. Sağdaki taş oynuyor.',
+        'Biri yağmur hemen diner dedi, ben uzun sürer dedim. Kazandım.',
+        'Yağmurlu günde oyunda daha çok avans veririm; konuk kalsın yeter.',
+        'Yağmurluk frakımı örtünce bugün daha masum görünüyorum herhâlde.',
+        'Yağmur dinince konuklar biraz daha oturalım diyecek. İnanır mısın?',
+      ],
+      // 用途：大地图点按有心愿的卢西时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Söylemesi ayıp, bugün canım {item} istiyor.',
+        'Bana {item} getirirsen sana kazanmanın bir sırrını veririm.',
+        'Dileğimi pek dışa vurmam. Ama bugün istediğim: {item}.',
+        'Bahse girelim mi? Bana {item} getireceğine bahse girerim.',
+        'Bugünkü gizli kozum: {item}. Yalnız sana gösteriyorum.',
+      ],
+    },
+  },
+  house: {
+    female: {
+      // 用途：琪珂有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
+      returnPrompts: [
+        'Hihi, karşılığını sakladım! Gel, yerini kulağına söyleyeyim.',
+        'Karşılığın bende! Sağ elimi mi seçersin, sol elimi mi?',
+        'Kutuyu kilitledim, anahtar mı… Adımı söylersen veririm!',
+        'Karşılığını gizlice açmadım ki! Vallahi sadece salladım.',
+        'Daha fazla gecikirsen kutuya kâğıttan kurbağa koyarım bak!',
+      ],
+      // 用途：琪珂问候气泡，随机抽取，点头像依次轮换｜上限：每行全角 11／半角 21，最多 3 行
+      hello: [
+        'Geldin! Bu anahtarlardan biri sahte, bil bakalım hangisi?',
+        'Hihi, az önce kapının arkasındaydım, hiç fark etmedin!',
+        'Evde önce ışığa, sonra rüzgâra bakılır. Al, bu bilgi bedava.',
+        'Kaybettiğin anahtar mı? Ben almadım. Sol cebine bir bak.',
+        'Seçtiğim evlerde hiç yanılmam! Şakalarım bazen şaşar ama.',
+        'Duvara vurup dinle. Tok ses çıkaran sağlamdır, şaka değil.',
+        'Sivri dişim hoş değil mi? Tatlı güldükçe daha dikkatli ol!',
+        'Nasıl bir ev istersin? Söyle, söz azıcık yaramazlık yaparım.',
+        'Az önceki miyavı ben yaptım! Gerçekten eğilip aradın ya!',
+        'Her anahtara ad taktım, bunun adı da Küçük İnatçı!',
+      ],
+      // 用途：琪珂收到普通礼物后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      thanks: [
+        'Bana mı? İçinden yaylı kukla fırlamasın sakın?',
+        'Vay, gerçek hediye! Az kalsın beni korkutacaksın sandım.',
+        'Teşekkürler! Karşılığında bugün sana yalnız bir şaka yaparım.',
+        'Çok sevdim! Hey, öyle bakma, yüzüm kızarmadı bir kere!',
+        'Bana böyle iyi olursan ayakkabını saklamaya utanırım ki.',
+        'Hihi, bunu dolaba kilitleyip anahtarını boynuma asacağım!',
+        'Sağ ol! Sana bir borcum olsun, beni çalıştır… birazcık.',
+        'Verdiğin hiçbir şeyi şaka düzeneğinde kullanmadım, söz.',
+        'Aldım! Az önceki o ciddi hâlin çok sevimliydi ya.',
+        'Hıhı, sen de pusu kurmayı öğrenmişsin! Bu numarayı sevdim!',
+      ],
+      // 用途：琪珂收到今日心愿物品后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      wantedThanks: [
+        'Aa, nasıl bildin? Gizlice küçük defterime mi baktın yoksa!',
+        'İşte bu! Çoktandır istiyordum, bugün şakadan muafsın!',
+        'Vaaay, bu kez şaşıran ben oldum. Ama sevinçten!',
+        'Fark etmez diye kandıracaktım. Aslında tam bunu istiyordum.',
+        'Bildin ha! Gel, şanslı anahtarımı bir günlüğüne sana vereyim.',
+        'Teşekkürler! Ciddiyim, bu cümlede hiç şaka yok.',
+        'Buna sarılıp uyuyacağım! Bu gece kapıyı kim çalsa açmam.',
+        'Kazandın, küçük şeytan bugün teslim! Yalnızca bugün ama.',
+        'Kuyruğum olsaydı şu an kesin sallanıp dururdu!',
+        'Süper! Sakladığım tüm eşyalarını hemen geri veriyorum.',
+      ],
+      // 用途：琪珂回礼备好时的台词（保留词条）｜上限：每行全角 11／半角 21，最多 3 行
+      return: 'Karşılığını hazırladım. Korkma, kutuda düzenek yok!',
+      // 用途：琪珂资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
+      received: 'Karşılığın sende! Yavaşça aç, ben az uzaktan seyredeyim.',
+      // 用途：大地图点击琪珂时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Yeni güzel bir arsa arıyorum. Buraya bas, düz, sağlam ve güneşli.',
+        'Şşt, şu direğin arkasına şeker sakladım, kim önce bulacak bakalım.',
+        'Şu pencereye bak, akşam ışığı tam sandalyeye düşer. Onu ben seçtim!',
+        'Az önce kapıyı çalıp kaçtım… Şaka şaka, sadece düşündüm.',
+        'Kapıda biraz durunca anlarsın. İçinden çıkmak istemediğin ev iyidir.',
+        'Sessiz yürüyorsun, beni mi korkutacaktın? O benim numaram!',
+        'Her anahtarı sesinden tanırım. İnanmazsan sına bakalım!',
+        'Başında yaprak var. …Gerçekten elledin mi? Hihi!',
+        'Şu saçak tam kararında uzanmış, yağmurda kapıdaki çiçek ıslanmaz.',
+        'Yarım cadde bir kediyi izledim, yuva seçmede herkesten titizdi.',
+      ],
+      // 用途：大地图点击琪珂时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Yağmurda ev bakmaya bayılırım! Neresi akıtıyor tek bakışta bilirim.',
+        'O su birikintisine basma! …Ay, meğer hiç derin değilmiş.',
+        'Yağmurluğumun cebinde kurbağa var. Kandırdım, anahtarlarım!',
+        'Şıpırtıyı duydun mu? Oluklar tertemiz akıyor, bu evi beğendim.',
+        'Pencerene komik surat çizdim, yağmur silmiş, tüh ya.',
+        'Hadi saçak altına gel! Üstüne su silkelemeyeceğim, söz.',
+        'Anahtarlar ıslanırsa paslanır, hepsini koynuma sakladım.',
+        'Yağmurda sıcak bir lamba yakınca oda hemen ısınır. Bir dene!',
+        'İki ayak izin kaymış. Yerler kaygan, biraz yavaş yürü.',
+        'Yağmur dinince kimin kapısında gökkuşağı çıkacak bakalım!',
+      ],
+      // 用途：大地图点按有心愿的琪珂时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Canım {item} istiyor! Vermezsen bütün gün peşinden gelirim.',
+        'Ne istiyorum tahmin et? Neyse, istediğim {item}!',
+        'Elinde {item} var mı? Küçük bir sırrımla takas ederim!',
+        'Bugün bana {item} veren şakalarımdan kurtulur!',
+        'Bu sefer şaka yapmıyorum, gerçekten {item} istiyorum.',
+      ],
+    },
+    male: {
+      // 用途：诺恩有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
+      returnPrompts: [
+        'Karşılığın hazır. Merak etme, tuhaf paketletmedim.',
+        'Karşılığın bende, kayıt işini atladım, gelip alman yeter.',
+        'Karşılığın epeydir bekliyor. Gelmezsen tozlanacak.',
+        'Sana gayet normal bir karşılık ayırdım. Bu çiftlikte nadir.',
+        'Vaktin olunca karşılığını al. Masada, hemen göze çarpar.',
+      ],
+      // 用途：诺恩问候气泡，随机抽取，点头像依次轮换｜上限：每行全角 11／半角 21，最多 3 行
+      hello: [
+        'Geldin. Baştan anlaşalım, salona küvet olur mu diye sorma.',
+        'Biri yatağı kapıya dönük koymuş. Üç saniye bakıp su içtim.',
+        'Anahtarlar kapı sırasına göre dizili. En azından bu normal.',
+        'Bir odaya altı lambader koymuş, içeride sebze mi yetiştirecek?',
+        'Kravatım mı yamuk? Az önceki dekoru görünce duvara yaslandım.',
+        'Hangi eve bakacaksan doğrudan götüreyim, lafı uzatmam.',
+        'Biri sandalyeyi duvara çevirmiş, sakinmiş. Peki, kendi bilir.',
+        'Evle ilgili ne varsa bana sor. Tuhaf şeyler de olur, alıştım.',
+        'Laf sokmayı sevdiğimden değil, hep konuşmaya mecbur kalıyorum.',
+        'Bir anahtar verdim. Neyse ki koyun beslenir mi diye sormadı.',
+      ],
+      // 用途：诺恩收到普通礼物后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      thanks: [
+        'Bana mı? Fiyonk bile takılmamış… Yok, yani teşekkürler.',
+        'Teşekkürler. Kullanışlı, kusur bulamadım; bu epey nadir.',
+        'Aldım. Bugün nihayet mantıklı bir şey oldu.',
+        'Özenip seçmişsin, belli oluyor. Çok sağ ol.',
+        'Teşekkürler. Göz önünde tutarım, sinirlenince bakarım.',
+        'Zahmet etmeseydin. …Ama sahiden hoşuma gitti.',
+        'Aldım. Süslü konuşamam ama hakkını vererek kullanırım.',
+        'Yine dekor planıyla beni sınayacaksın sandım. Sağ ol.',
+        'Teşekkürler. Zevkin tutarlı, en azından içim rahat.',
+        'Bunu unutmam. Zor bir iş çıkarsa doğrudan bana gel.',
+      ],
+      // 用途：诺恩收到今日心愿物品后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      wantedThanks: [
+        'Tam da bu. …Dur bir dakika, yüzümde mi yazıyordu?',
+        'Aklında tutmuşsun. İtiraf edeyim, bu kez laf edemiyorum.',
+        'Teşekkürler, bunu çok aradım. Bugün söylenmeyeceğim.',
+        'Laf arasında söyledim, ciddiye mi aldın? …İlahi sen.',
+        'Tam istediğim şey. Fazla sorunsuz gitti, biraz yadırgadım.',
+        'Sağ ol. Bugün biri salona küvet koysa bile sabrederim.',
+        'Çok sevindim. Yüzüm hep böyle, sözüme inan yeter.',
+        'Bunu uzun süredir istiyordum. Gerçekten teşekkürler.',
+        'Ev sahiplerinden çok daha tutarlısın. Hediyeni sevdim.',
+        'Kendim alacaktım. Beni zahmetten kurtardın, günüm güzelleşti.',
+      ],
+      // 用途：诺恩回礼备好时的台词（保留词条）｜上限：每行全角 11／半角 21，最多 3 行
+      return: 'Karşılığın hazır. Gelip al, burada bekliyorum.',
+      // 用途：诺恩资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
+      received: 'Karşılık sende. Kullanışı rahat değilse gel söyle.',
+      // 用途：大地图点击诺恩时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Kapı numaralarına bakıyorum. Biri ters asmış, sanat diyor.',
+        'O ev saksıları dizip kendi kapısını kapatmış. Söylesem mi?',
+        'Tek anahtar eksik olsa uyuyamam. Neyse ki bugün hepsi tam.',
+        'Şu eve bak, yönü düzgün, yolu rahat. Nadiren diyecek lafım yok.',
+        'Bir turist çatı satılık mı dedi. Kendisini çadırlara yönlendirdim.',
+        'Hava almaya çıktım. O çiçekli duvara bir daha baksam gözlük takarım.',
+        'Şu kedi on dakikadır ayağımda oturuyor, çoğu konuktan sessiz.',
+        'Ev rahat olsun yeter, saray gerekmez. Tabii sarayın varsa başka.',
+        'Elim cebimde diye havalı mı oluyormuşum? Hayır, cebim sıcak.',
+        'Hangi eve bakacaksın? Yolum düşerse kapıyı senin için açarım.',
+      ],
+      // 用途：大地图点击诺恩时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Yağmur yağıyor. Biri kapı önüne halı sermiş, gidip bakmak istemiyorum.',
+        'Saçakları yeni kontrol ettim, su akışı iyi. Bugün nihayet iyi haber.',
+        'Penceren kapalı mı? Değilse anahtar bende, koşup kapatabilirim.',
+        'Bu yağmurluğu ben seçmedim, görünüşüne yorum yapma lütfen.',
+        'Zemin kaygan, önüne bak. Deftere düştü diye yazmak istemiyorum.',
+        'Biri yağmurda yıkansın diye koltuğu dışarı çıkarmış. Uyardım, vallahi.',
+        'Kravat ıslanırsa buruşur, cebime tıktım. Görmemiş gibi yap.',
+        'Yağmurda evde oturulur. Tuhaf olan, ikimiz de dışarıdayız.',
+        'Tüm kilitleri yağladım, yağmurda bile sıkışmaz, için rahat olsun.',
+        'Yağmur dinince şu ev halkını halıyı içeri almaya ikna edeceğim.',
+      ],
+      // 用途：大地图点按有心愿的诺恩时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Bugün {item} istiyorum. Gayet normal bir dilek, değil mi?',
+        'Elinde fazladan {item} varsa memnuniyetle kabul ederim.',
+        'İşin doğrusu, bugün bana {item} lazım.',
+        'Tuhaf süsler getirme yeter, {item} gayet iyi.',
+        'Düşündüm taşındım, yine de {item} istiyorum.',
+      ],
+    },
+  },
 };

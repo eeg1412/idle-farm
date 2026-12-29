@@ -1,0 +1,172 @@
+{
+  "generator": "imagegen",
+  "export": {
+    "fit": "cover",
+    "kernel": "nearest",
+    "quality": 92,
+    "effort": 6
+  },
+  "review": {
+    "localOnly": true,
+    "path": "assets/source/art/loading/review-house-entertainment/pairs.png",
+    "sha256": "E0C48CF1C8F540F0165A15E7DC9B7559A9506A6AA0C7E2BFA01803D6E14AB25B"
+  },
+  "images": [
+    {
+      "role": "entertainment",
+      "gender": "female",
+      "source": "assets/source/art/loading/solo/entertainment/female.png",
+      "output": "public/art/loading/scenes/entertainment-female.webp",
+      "width": 1024,
+      "height": 1536,
+      "reference": "public/art/loading/scenes/tasks-female.webp",
+      "character": "docs/Pixel-Characters-Complete-Pack/立绘/16_娱乐业管理/娱乐业管理_女_微笑.png",
+      "prompt": "Paint one new official vertical 2:3 1024x1536 full bleed opaque game loading illustration. Image 1 is the EXACT character model to depict: match identity, face, hair, eye color, clothing and accessories faithfully, redesign pose completely for action. Image 2 is the STYLE AND CAMERA reference only, not the person or scene. Match that gorgeous high-resolution anime pixel-art look: tiny precise stepped dark outlines, textured pixel clusters, warm luminous shadows, tactile gold and wood, lovingly detailed environment, vibrant natural light, densely hand-crafted storybook composition. The adult entertainment club hostess from image 1: deep wine long rippling hair with braided side bun, cabernet ribbons and gold four-point star pins, ruby eyes, ivory long sleeves and gold-trimmed dark teal dress. In a rich sunlit conservatory game salon, she leans close over an elegant inlaid tabletop garden-path board game, her cheek resting lightly in one hand. With the other she delicately sets one carved red rose pawn onto the winding path right in front of us. Small ivory and red tokens, closed wine star book, strawberry tea at side. Her soft blush, tilted chin, sweet slightly possessive smile and intent red-eyed gaze suggest she's reserved this seat just for you. Framing wisteria, leaded glass, arched windows opening onto a luminous rose garden, dappled morning light. Frame like image 2: intimate close waist-up single figure very prominent, face centered horizontally at 33% canvas height, face width around 23%, eyes meeting viewer; clear expressive work gesture in middle lower area. Leave top 16% as gorgeous natural setting, bottom 12% incidental detail. Correct hands. No other people. Absolutely no UI, lettering, logo, text, bars, borders or watermark.",
+      "from": "exec-f9f2205b-7420-45f9-a729-33a2b718822e.png",
+      "original": [
+        1024,
+        1536
+      ],
+      "sourceSha256": "6611cf010636834ddcf78dd567d9754b6a8d57da24e9dfedde0996fd63bb3e9b",
+      "webpSha256": "fb9f6315917e1b2a015c98aff46f762adb22e9fbce470e7c50a2a21258f1decd",
+      "bytes": 762192
+    },
+    {
+      "role": "entertainment",
+      "gender": "female",
+      "source": "assets/source/art/loading/solo/entertainment/female-landscape.png",
+      "output": "public/art/loading/scenes-landscape/entertainment-female.webp",
+      "width": 2048,
+      "height": 1152,
+      "reference": "public/art/loading/scenes-landscape/tasks-female.webp",
+      "character": "docs/Pixel-Characters-Complete-Pack/立绘/16_娱乐业管理/娱乐业管理_女_微笑.png",
+      "prompt": "OUTPAINT IMAGE 1 into a wide horizontal 16:9 game splash illustration, 2048x1152. WIDEN LEFT AND RIGHT. Preserve its exact central composition, person, facial expression, hands, clothing, props, action, original camera, and lighting at the exact same moment. Match image 1's fine anime pixel art texture perfectly across the whole width. Image 2 only shows how much environment to include and how to frame the center character in landscape. DO NOT copy any subject, clothing, scenery or objects from image 2. Place the figure from image 1 prominently in the middle with their face near x=50%, y=32%, keep all hair, both hands and focal objects well inside frame. Extend the world naturally to both sides, no duplicated elements or symmetry. Continue wisteria glasshouse salon left and right, velvet chairs, tea and luxuriously flowering gardens beyond, complete the tabletop garden board game with its rose pawns. Leave upper left and bottom center as natural scenery with no crucial details. Single person, no writing, logo, UI, frame, black bars, no panels. Full bleed opaque ultrawide horizontal canvas.",
+      "from": "exec-dbc7e5c3-41a7-40df-8dc1-727c8054de68.png",
+      "original": [
+        1672,
+        941
+      ],
+      "sourceSha256": "fd73fdf7e235902ae561ff5fa157828d42e28069491f9bfd1f7b51ea6c99fa31",
+      "webpSha256": "0ff055221eb2e40f25abc1029c01fee237c635e413b286e989251ed1f787ac1a",
+      "bytes": 1105308,
+      "base": "assets/source/art/loading/solo/entertainment/female.png"
+    },
+    {
+      "role": "entertainment",
+      "gender": "male",
+      "source": "assets/source/art/loading/solo/entertainment/male.png",
+      "output": "public/art/loading/scenes/entertainment-male.webp",
+      "width": 1024,
+      "height": 1536,
+      "reference": "public/art/loading/scenes/estate-male.webp",
+      "character": "docs/Pixel-Characters-Complete-Pack/立绘/16_娱乐业管理/娱乐业管理_男_微笑.png",
+      "prompt": "Paint one new official vertical 2:3 1024x1536 full bleed opaque game loading illustration. Image 1 is the EXACT character model to depict: match identity, face, hair, eye color, clothing and accessories faithfully, redesign pose completely for action. Image 2 is the STYLE AND CAMERA reference only, not the person or scene. Match that gorgeous high-resolution anime pixel-art look: tiny precise stepped dark outlines, textured pixel clusters, warm luminous shadows, tactile gold and wood, lovingly detailed environment, vibrant natural light, densely hand-crafted storybook composition. The adult entertainment host from image 1 with wavy raven hair tied into a low ponytail, golden eyes, gold drop earring, deep teal gold-lined tailcoat, white cravat and white gloves. In his walnut panelled club games room at golden hour he has just revealed the secret mechanism of a tabletop puzzle box: one gloved hand holds open the hinged lid, the other turns a brass crank on the side. From inside rises a very beautiful intricate little brass mechanical orrery with a golden sun, blue enamel planets and delicate concentric rings. His knowing, calculating half-smile angled at us says he already knew the answer. Luxurious shelves of colorful boxed games, green billiard felt, blue velvet drapes, high arched windows overlooking glowing manor rooftops, shafts of sunlight and dust motes. Frame like image 2: intimate close waist-up single figure very prominent, face centered horizontally at 33% canvas height, face width around 23%, eyes meeting viewer; clear expressive work gesture in middle lower area. Leave top 16% as gorgeous natural setting, bottom 12% incidental detail. Correct hands. No other people. Absolutely no UI, lettering, logo, text, bars, borders or watermark.",
+      "from": "exec-be545a89-bbad-4914-a510-e4fe43bedd26.png",
+      "original": [
+        1024,
+        1536
+      ],
+      "sourceSha256": "40142133a1fca25507631fb0cade78e2bf6de6de2382903e66a612a28c45fede",
+      "webpSha256": "bd0aa93d6e0f0c404a591bd6300e227f486ad3160feb2632cba80aa0e2a29614",
+      "bytes": 772032
+    },
+    {
+      "role": "entertainment",
+      "gender": "male",
+      "source": "assets/source/art/loading/solo/entertainment/male-landscape.png",
+      "output": "public/art/loading/scenes-landscape/entertainment-male.webp",
+      "width": 2048,
+      "height": 1152,
+      "reference": "public/art/loading/scenes-landscape/estate-male.webp",
+      "character": "docs/Pixel-Characters-Complete-Pack/立绘/16_娱乐业管理/娱乐业管理_男_微笑.png",
+      "prompt": "OUTPAINT IMAGE 1 into a wide horizontal 16:9 game splash illustration, 2048x1152. WIDEN LEFT AND RIGHT. Preserve its exact central composition, person, facial expression, hands, clothing, props, action, original camera, and lighting at the exact same moment. Match image 1's fine anime pixel art texture perfectly across the whole width. Image 2 only shows how much environment to include and how to frame the center character in landscape. DO NOT copy any subject, clothing, scenery or objects from image 2. Place the figure from image 1 prominently in the middle with their face near x=50%, y=32%, keep all hair, both hands and focal objects well inside frame. Extend the world naturally to both sides, no duplicated elements or symmetry. Extend this private games salon with walnut shelves, draped windows, billiards table, sunlit skyline beyond, a quiet upper left. Keep his brass mechanical planets puzzle box and white gloves. Leave upper left and bottom center as natural scenery with no crucial details. Single person, no writing, logo, UI, frame, black bars, no panels. Full bleed opaque ultrawide horizontal canvas.",
+      "from": "exec-3a1c0524-6485-483a-806d-9c4ba32bc1ce.png",
+      "original": [
+        1672,
+        941
+      ],
+      "sourceSha256": "5e694ac7ebf29c56e868533bc7c5c306bae6c96838a12f49c6cc2551621b8f8a",
+      "webpSha256": "94aceec53ff6b0d8ec0a666dc38adf50b237952ca25dbc28be23b551cba85b16",
+      "bytes": 1021548,
+      "base": "assets/source/art/loading/solo/entertainment/male.png"
+    },
+    {
+      "role": "house",
+      "gender": "female",
+      "source": "assets/source/art/loading/solo/house/female.png",
+      "output": "public/art/loading/scenes/house-female.webp",
+      "width": 1024,
+      "height": 1536,
+      "reference": "public/art/loading/scenes/tasks-female.webp",
+      "character": "docs/Pixel-Characters-Complete-Pack/立绘/17_房屋管理/房屋管理_女_微笑.png",
+      "prompt": "Paint one new official vertical 2:3 1024x1536 full bleed opaque game loading illustration. Image 1 is the EXACT character model to depict: match identity, face, hair, eye color, clothing and accessories faithfully, redesign pose completely for action. Image 2 is the STYLE AND CAMERA reference only, not the person or scene. Match that gorgeous high-resolution anime pixel-art look: tiny precise stepped dark outlines, textured pixel clusters, warm luminous shadows, tactile gold and wood, lovingly detailed environment, vibrant natural light, densely hand-crafted storybook composition. The adult house manager from image 1, bright raspberry high curled ponytail, black and gold ribbon bow, golden sprig clip, lime green eyes, burgundy concierge dress with short puff sleeves and keyhole brooch. At the open carved oak front door of a charming new cottage looking out toward us with a sunlit furnished interior behind her. With one hand on the door handle she leans around the half-open door and playfully offers us a single delicate brass house key dangling from her other hand by its ring, visible against the darker wood at chest height. Bright clever eyes, one tiny fang in an impish soft smile. Roses climb the stone door frame, warm spring sunshine, brass lantern, cozy oak stairs, sage armchair and an inviting hearth further inside. Frame like image 2: intimate close waist-up single figure very prominent, face centered horizontally at 33% canvas height, face width around 23%, eyes meeting viewer; clear expressive work gesture in middle lower area. Leave top 16% as gorgeous natural setting, bottom 12% incidental detail. Correct hands. No other people. Absolutely no UI, lettering, logo, text, bars, borders or watermark.",
+      "from": "exec-bd28b79e-c788-4e60-ae62-b97023a4da7c.png",
+      "original": [
+        1024,
+        1536
+      ],
+      "sourceSha256": "6241c0e538c3a003491746d72066e8751c6778f1af8778e4486534ec0d999098",
+      "webpSha256": "aa3e12aff235a37979e853e2e4a56d522f2f36ca3a817e7fe8fa943509f4c321",
+      "bytes": 599952
+    },
+    {
+      "role": "house",
+      "gender": "female",
+      "source": "assets/source/art/loading/solo/house/female-landscape.png",
+      "output": "public/art/loading/scenes-landscape/house-female.webp",
+      "width": 2048,
+      "height": 1152,
+      "reference": "public/art/loading/scenes-landscape/tasks-female.webp",
+      "character": "docs/Pixel-Characters-Complete-Pack/立绘/17_房屋管理/房屋管理_女_微笑.png",
+      "prompt": "OUTPAINT IMAGE 1 into a wide horizontal 16:9 game splash illustration, 2048x1152. WIDEN LEFT AND RIGHT. Preserve its exact central composition, person, facial expression, hands, clothing, props, action, original camera, and lighting at the exact same moment. Match image 1's fine anime pixel art texture perfectly across the whole width. Image 2 only shows how much environment to include and how to frame the center character in landscape. DO NOT copy any subject, clothing, scenery or objects from image 2. Place the figure from image 1 prominently in the middle with their face near x=50%, y=32%, keep all hair, both hands and focal objects well inside frame. Extend the world naturally to both sides, no duplicated elements or symmetry. Extend left to a sunlit climbing rose covered stone cottage wall and garden, right to the carved oak door and wall, keep entrance and view into warm sitting room in the middle, the hand holding the key clearly visible. Leave upper left and bottom center as natural scenery with no crucial details. Single person, no writing, logo, UI, frame, black bars, no panels. Full bleed opaque ultrawide horizontal canvas.",
+      "from": "exec-5547f86d-c99d-4140-8001-659fb155b757.png",
+      "original": [
+        1672,
+        941
+      ],
+      "sourceSha256": "942ce1140fd271c8d77a9d47b5e7e1860406ce07edbda81dd2f10a2cf46ca191",
+      "webpSha256": "75b4edaba9cde8619cc2d7bd97a48784ac23c387b1993c335e444a55226bbe82",
+      "bytes": 991300,
+      "base": "assets/source/art/loading/solo/house/female.png"
+    },
+    {
+      "role": "house",
+      "gender": "male",
+      "source": "assets/source/art/loading/solo/house/male.png",
+      "output": "public/art/loading/scenes/house-male.webp",
+      "width": 1024,
+      "height": 1536,
+      "reference": "public/art/loading/scenes/estate-male.webp",
+      "character": "docs/Pixel-Characters-Complete-Pack/立绘/17_房屋管理/房屋管理_男_微笑.png",
+      "prompt": "New 2:3 portrait full bleed loading illustration 1024x1536. Exact adult male housing manager from image one, short side-parted indigo hair jade eyes navy gold embroidered waistcoat russet tie ivory rolled sleeves. Image two is style only: richly detailed warm fine pixel-art anime illustration, textured small stepped outlines, vibrant sunlight and shadow. Fresh scene. The housing manager leans forward across a broad oak table on a flower-filled sunny porch, explaining a new home's large beautiful ink-and-watercolor floor plan spread flat on the table to us. An actual picturesque cream timber house with red tiled gables, flower boxes, garden and green door stands behind him matching the architectural elevation drawn beside plan. Brass keyring lying on paper, not held. Hands anatomically exact and relaxed, separated, easy to read from above: his RIGHT hand on viewer LEFT with index finger pointing down at one room, other fingers naturally curled. His LEFT hand on viewer RIGHT rests palm down flat on far right side of paper, five natural fingers, thumb toward center. Both arms fully connected, clear wrists, natural human joint proportions. Handsome close waist up view, face near center at 32 percent height looking at us with a dry wry smile, clear work action. Ivy canopy across top. No text, UI, letters, model houses or measuring instruments.",
+      "from": "exec-cf4da43b-e901-434e-b625-92d4d38d8b20.png",
+      "original": [
+        1024,
+        1536
+      ],
+      "sourceSha256": "1bb2bd9622132662dc6ab0cd3def159c3f8bcd67ec67cdc924019569d3fc2b20",
+      "webpSha256": "7151335e312510bb30b6f849a5dfcd6e61cfe9e91d11b5b188201f0224d9c58f",
+      "bytes": 746930
+    },
+    {
+      "role": "house",
+      "gender": "male",
+      "source": "assets/source/art/loading/solo/house/male-landscape.png",
+      "output": "public/art/loading/scenes-landscape/house-male.webp",
+      "width": 2048,
+      "height": 1152,
+      "reference": "public/art/loading/scenes-landscape/estate-male.webp",
+      "character": "docs/Pixel-Characters-Complete-Pack/立绘/17_房屋管理/房屋管理_男_微笑.png",
+      "prompt": "Outpaint the first image into a wide 16:9 landscape full bleed game loading CG. Extend both sides to show the same sunlit cottage garden, porch with roses, garden path and table. Preserve exactly the central character with same expression, body, natural hands, property floorplan with painted elevation and the keys lying on the tabletop. Right index pointing to room, opposite hand flat with five fingers thumb toward center. Keep his entire hair and both hands within the frame. Second reference for landscape framing and fine pixel art texture only. No other people, no UI or lettering. 2048x1152.",
+      "from": "exec-f0fc03ac-9382-4977-ae93-3fdc50aceb47.png",
+      "original": [
+        1672,
+        941
+      ],
+      "sourceSha256": "d963989ee4e150fc0206e8236c4aa9d49723f683d4e1018db80b11e530469f87",
+      "webpSha256": "9f23599ae1a1f996d5671b5ba4579f08b63c1bdead8bc32df512230ac50f674e",
+      "bytes": 1075270,
+      "base": "assets/source/art/loading/solo/house/male.png"
+    }
+  ]
+}

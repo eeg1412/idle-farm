@@ -2,7 +2,7 @@
 //
 //   node .agents/skills/idle-farm-manor-owner-3d/scripts/check-figures-coplanar.mjs [范围 ...] [--only <文字>] [--near]
 //
-// 范围：managers（30 位管理员，站姿、坐姿、雨衣）、owner（庄园主服装、鞋、发型、头饰、表情）、
+// 范围：managers（34 位管理员，站姿、坐姿、雨衣）、owner（庄园主服装、鞋、发型、头饰、表情）、
 //       visitors（随机游客）、props（巡检工具、机器人工具、互动道具、餐食）。省略时检查全部。
 //   --only 只检查名称含该文字的组合，例如 --only commerce-female、--only outfit_f9
 //   --near 列出间距小于 0.005 的面，用于核对新零件；不影响退出码

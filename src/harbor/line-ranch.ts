@@ -2,20 +2,22 @@ import { Kit } from './bricks'
 import { Line, ground, cream, ink, oak, wood, red, gold, leaf, wheel, tau } from './line-parts'
 import { lineSign } from './line-sign'
 import { livestockLayout } from './livestock-layout'
+import { livestockFeatures, livestockHorns, livestockLook, livestockMarkings } from './livestock-traits'
 import tiny from '../content/tiny-livestock.json' with { type: 'json' }
 import { rabbit } from './line-rabbits'
 import { silkworms } from './line-silkworms'
 
-// Body, patch/wing and muzzle colours in livestock catalog order.
+// Body, patch/wing and muzzle colours in livestock catalog order, matched to
+// the choice icons. Breed markings and horns live in livestock-traits.ts.
 const coats = [
-  [cream,0xffe1ab,gold],[cream,ink,0xffa4a1],[0xc99859,0x166446,0xff9422],[0xffe8be,0xb97647,0x795548],
-  [cream,0xe7d8ca,0xff9822],[0xffad9d,0xe67d78,0xf36f70],[0xe2c3a0,cream,0xff9c99],[0xfff6e3,0x6f5246,0xac7660],
-  [cream,0xddd0bf,0xff9a23],[0xb46136,0xf0c681,0xffb394],[0xa0764f,0x673b2b,0xe18e36],[cream,0xa58268,0x664638],
-  [gold,ink,ink],[0x865231,0x63412a,0xffb026],[0x9da1b9,0x317781,0xd86c57],[0x978675,0x503f34,cream],
-  [0x604233,0x35222a,0xbd8a76],[0xb96e3b,0xffe5b4,0x664231],[0xe39c61,0x753918,0xffd9b0],[0x333446,cream,0xfba584],
-  [0x465163,0x8593a3,0xe29d36],[0xe8a557,0x995529,0x9f6240],[0xfbe0b5,0xd79953,0xe09470],[0xdfd2c4,0x918884,0xff8d20],
-  [0x353039,0x655147,0xa2846d],[0x433d52,0x262e36,0x807071],[cream,0xccc6c0,0xffb8b5],[ink,0xffc6b2,0xff9697],
-  [cream,leaf,ink],[0x513328,0x302327,0xbb735e],[0xce8347,cream,0x664231],[0x413742,0x292430,0xb99e84],
+  [0x9c5232,0xc98f5c,gold],[0x5b4e55,0x3d3339,0x483c42],[0x946b4d,0x714c32,0xff9422],[0xf2d9b9,0xe0bd97,0xf0cba8],
+  [cream,0xe7d8ca,0xff9822],[0x44373a,0x372c2e,0xe88f8a],[0x8d7368,0x6f584d,0xdcc6b2],[0xf3d9bf,0xeecdb1,0xe6bb98],
+  [0xeee0d3,0x342b2b,0xd9847c],[0xe8a04a,0xca782b,0xf7d7ac],[0xd6b08d,0x7d5234,0x7b757b],[0xf7e6cf,0xd9a08c,0xd9b391],
+  [gold,ink,ink],[0x352c2b,0x6c4731,0xe0a040],[0x918a91,0xb1aab1,0x4a474d],[0x5a3d30,0x271d1c,0xf0dcbc],
+  [0x4e362d,0x2f211c,0x87695e],[0xb95c2e,0xc9743f,0xf3cfa4],[0xe0a052,0x2d2325,0xe6bd8c],[0x353036,0x3f3a40,0xc67d80],
+  [0x443c42,0x50484c,0xc9a07a],[0xefaa57,0xca8035,0xf7cd90],[0xf0cfa8,0xe0b88e,0xf5dab6],[0xe7cdb9,0x71554a,0x3a3335],
+  [0x36343a,0x2a282d,0x47434a],[0xfbe7cd,0xebd3b5,0x3d3438],[0xfff6e7,0xe9d8c9,0xfffaf0],[0x463a3e,0xf3d2b5,0xf0958f],
+  [cream,leaf,ink],[0x3c3334,0x2b2426,0x4e4647],[0xa9562b,0xc98a55,0xd9965a],[0x443d40,0x2a2527,0xaaa2a2],
 ]
 
 type RanchLayout = 'production' | 'garden'
@@ -107,62 +109,65 @@ export function ranchAnimals(line: Line, n: number, layout: RanchLayout = 'produ
   const coat = coats[n-1]
   if (!coat) throw new Error(`Missing livestock coat ${line.id}`)
   const [body,patch,snout] = coat
+  const look = livestockLook(n)
   const bird = [1,3,5,9,11,14,15,20,21,24,26].includes(n)
-  const deer = n===18 || n===31
   const wool = [8,12,17,23].includes(n)
   const tall = [5,20,22,23,24].includes(n)
-  const pig = n===6 || n===28
-  const cattle = [2,4,10,17,25,30].includes(n)
+  const long = n===16 || n===32
   const size = bird ? 1.5 : 2.14
+  const ear = look.ear ?? patch, leg = look.leg ?? snout
   const bodyKit = new Kit(), headKit = new Kit()
   for (const s of [-1,1]) {
     if (bird) {
-      bodyKit.box(0,.08,s*.31,.2,.78,.23,snout)
-      bodyKit.box(.13,0,s*.31,.58,.16,.28,snout)
+      bodyKit.box(0,.08,s*.31,.2,.78,.23,leg)
+      bodyKit.box(.13,0,s*.31,.58,.16,.28,leg)
       bodyKit.box(-.09,.8,s*.62,1,.67,.29,patch,-.18)
     } else {
       for (const f of [-1,1]) {
         bodyKit.box(f*.73,.11,s*.43,.37,.77,.38,body)
-        bodyKit.box(f*.73,0,s*.43,.4,.24,.41,pig ? patch : ink)
+        bodyKit.box(f*.73,0,s*.43,.4,.24,.41,look.hoof ?? ink)
+        if (look.sock) bodyKit.box(f*.73,.245,s*.43,.415,.3,.425,look.sock)
       }
-      if (n===2 || deer || n===28) {
-        bodyKit.box(-.39,.99,s*.64,.61,.66,.11,patch,-.18)
-        bodyKit.box(.36,1.21,s*.64,.34,.4,.11,patch)
+      if (look.sideEar) {
+        const [y,turn] = look.sideEar
+        headKit.box(-.08,y-.23,s*.66,.2,.46,.17,ear,0,s*turn)
+      } else if (n===18) {
+        headKit.box(-.06,.8,s*.5,.2,.56,.3,ear,.12,s*.6)
+        headKit.box(-.03,.86,s*.5,.2,.42,.18,look.earInner,.12,s*.6)
+      } else {
+        headKit.box(-.02,.76,s*.36,.26,long ? .95 : .37,.22,ear,.21,-s*.24)
+        if (look.earInner) headKit.box(.01,.82,s*.36,.26,long ? .78 : .24,.12,look.earInner,.21,-s*.24)
       }
     }
-    if (!bird) {
-      const long = n===16 || n===32
-      headKit.box(-.02,.76,s*.36,.26,long ? .95 : .37,.22,patch, .21,-s*.24)
-      if (cattle || deer) headKit.box(.1,.79,s*.47,.19,deer ? .73 : .43,.2,deer ? wood : cream,0,s*.47)
-      if (deer) headKit.box(.13,1.15,s*.57,.18,.59,.18,wood,0,-s*.36)
-    }
-    wheel(headKit,.45,.51,s*.495,.136,.065,cream)
-    wheel(headKit,.47,.51,s*.53,.091,.055,ink)
+    // Seat the eyes on the coloured plate instead of inside it.
+    const lift = look.face ? .03 : 0
+    wheel(headKit,.45,.51,s*(.495+lift),look.eyeRing ?? .136,.065,cream)
+    wheel(headKit,.47,.51,s*(.53+lift),.091,.055,ink)
   }
   bodyKit.box(0,.58,0,size,1.14,1.27,body)
-  bodyKit.box(-size*.5,1.16,0,.35,bird ? .87 : .51,.46,patch,bird ? .69 : -.41)
+  // The turkey has its own fan.
+  if (n!==14) bodyKit.box(-size*.5,1.16,0,.35,bird ? .87 : .51,.46,look.tail ?? patch,bird ? .69 : -.41)
   if (wool) {
     for (const x of [-.72,.01,.74]) bodyKit.box(x,.76,0,.77,1.07,1.44,body)
   }
-  if (n===22) bodyKit.box(-.31,1.51,0,.88,.68,1,patch)
-  if ([16,19,32].includes(n)) bodyKit.box(.74,1.24,0,.5,.81,.48,patch,.23)
+  if (long || n===19) bodyKit.box(.74,1.24,0,.5,.81,.48,patch,.23)
   const neck = tall ? 2.04 : 1.26
-  bodyKit.box(size*.37,1,0,.52,neck-.62,.59,body)
-  headKit.box(.18,0,0,.96,.95,.98,[3,8,12].includes(n) ? patch : body)
+  bodyKit.box(size*.37,1,0,.52,neck-.62,.59,look.neck ?? body)
+  headKit.box(.18,0,0,.96,.95,.98,look.head ?? body)
   headKit.box(.76,.06,0,.55,bird ? .22 : .44,bird ? .65 : .88,snout)
   if (!bird) {
     for (const s of [-1,1]) headKit.box(1.04,.27,s*.2,.04,.1,.09,ink)
-  } else if ([1,14,21,26].includes(n)) {
-    headKit.box(.26,.9,0,.59,.34,.26,red)
-    headKit.box(.65,-.15,0,.23,.37,.26,red)
   }
+  livestockMarkings(bodyKit,headKit,look)
+  livestockHorns(headKit,n)
+  livestockFeatures(bodyKit,headKit,n)
   for (const { x, y, z, yaw, scale, offset } of sites) {
     const actor = line.part(bodyKit,x,y,z)
     const head = line.part(headKit,size*.4,neck,0,actor)
     actor.rotation.y = yaw
-    line.actions.push((clock,p) => {
+    actor.scale.setScalar(scale)
+    line.actions.push(clock => {
       const t = clock+offset
-      actor.scale.setScalar(scale*(.84+.16*p))
       head.rotation.y = .09*Math.sin(t*1.7)
       head.rotation.z = .07*Math.sin(3*t)-.68*Math.pow(.5+.5*Math.sin(2.7*t),5)
     })

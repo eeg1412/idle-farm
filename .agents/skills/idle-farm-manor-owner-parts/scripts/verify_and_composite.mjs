@@ -334,18 +334,30 @@ export function tuckHairUnderClosedHat(hairRgba, hatRgba, width = EXPECTED_WIDTH
   );
 
   // 2) Clear hair strictly above hat's top contour per column (+4px) AND inside any
-  //    concave crown-to-visor/bow pocket above pocketMaxY within the hat's own columns.
-  //    Never apply a horizontal guillotine cut outside the hat's left/right silhouette.
+  //    concave crown-to-visor/bow pocket above pocketMaxY within the hat's own columns,
+  //    without bridging across open face windows (> 9px gap) to cheek straps or hanging ears.
   const rimPadPx = Math.max(1, Math.round(4 * scale));
   const pocketMaxY = cropTop + Math.round(127 * scale);
   const islandMaxY = cropTop + Math.round(155 * scale);
+  const maxPocketGapPx = Math.max(1, Math.round(9 * scale));
 
   for (let x = xMin; x <= xMax; x++) {
     const yTop = colMinY[x];
-    const yBot = colMaxY[x];
     if (yTop !== -1) {
+      let crownBot = yTop;
+      let gap = 0;
+      const scanEnd = Math.min(height - 1, pocketMaxY);
+      for (let y = yTop + 1; y <= scanEnd; y++) {
+        if (hatRgba[(y * width + x) * 4 + 3] > OUTER_BRIM_ALPHA_THRESHOLD) {
+          crownBot = y;
+          gap = 0;
+        } else {
+          gap += 1;
+          if (gap > maxPocketGapPx) break;
+        }
+      }
       const topLimit = Math.min(yTop + rimPadPx, height);
-      const pocketLimit = Math.min(pocketMaxY, yBot, height);
+      const pocketLimit = Math.min(pocketMaxY, crownBot, height);
       const yEnd = Math.max(topLimit, pocketLimit);
       for (let y = 0; y < yEnd; y++) {
         out[(y * width + x) * 4 + 3] = 0;

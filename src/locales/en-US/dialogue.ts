@@ -2891,4 +2891,356 @@ export default {
       ],
     },
   },
+  entertainment: {
+    female: {
+      // 用途：罗莎有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
+      returnPrompts: [
+        'I made your return gift—only your name’s written on it.',
+        'I hugged your return gift all day. Come get it from me.',
+        'I’m holding your gift. Anyone asked, I didn’t show them.',
+        'All I thought of while picking this was you. Come take it.',
+        'I’ve waited for you to claim your gift. You didn’t forget?',
+      ],
+      // 用途：罗莎问候气泡，随机抽取，点头像依次轮换｜上限：每行全角 11／半角 21，最多 3 行
+      hello: [
+        'You’re finally here. I counted footsteps just for yours.',
+        'You came to see me first today, right? Logging it down.',
+        'I saved the best seat for you. Told everyone it’s taken.',
+        'Every page of my event book has your name scheduled in.',
+        'Play one more round with me? Just one—last one, promise.',
+        'Guests never want to leave. Makes me happy—you stay too.',
+        'Were you somewhere else just now? It’s fine—you’re back.',
+        'I remember your favorite chair… and how often you smiled.',
+        'Lamps are lit and the tea’s warm. Only missing you here.',
+        'What’s fun out there? I have it all right here—stay.',
+      ],
+      // 用途：罗莎收到普通礼物后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      thanks: [
+        'For me? I’ll keep it in a drawer only I know about.',
+        'Thank you. You were thinking of me while picking, right?',
+        'I love it. Tonight I’ll look at it and praise you 100 times.',
+        'I’ve never let anyone else touch a single gift from you.',
+        'I circled today in my book with the biggest star beside it.',
+        'You’re so sweet to me… now I really can’t let you leave.',
+        'Thanks! I’m keeping the paper too—you tied that knot.',
+        'My face gets so warm when you give me gifts. Don’t laugh!',
+        'I’ll take it! Show me every gift you pick from now on?',
+        'You thought of me again. I’ll hold this close forever.',
+      ],
+      // 用途：罗莎收到今日心愿物品后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      wantedThanks: [
+        'How did you know I wanted this? You’ve been watching me.',
+        'I wished on your name when I hoped for it—it came true!',
+        'I barely thought of it and you brought it. We’re in sync.',
+        'I’m so happy… Let me hug it and spin around twice, okay?',
+        'I hoped for this all day—and you handed it to me yourself.',
+        'Only you get me here. If others guess, I won’t tell them.',
+        'Setting it on the counter so I think of you every day.',
+        'You kept my wish in your heart? Then I’ll live there too.',
+        'Thank you! Today’s whole schedule is celebrating your visit.',
+        'My heart’s racing. Stay a bit and admire it with me?',
+      ],
+      // 用途：罗莎回礼备好时的台词（保留词条）｜上限：每行全角 11／半角 21，最多 3 行
+      return: 'I tied a ribbon on your return gift—come take it yourself?',
+      // 用途：罗莎资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
+      received: 'You took it! Whenever you see it, you have to think of me.',
+      // 用途：大地图点击罗莎时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Stepped out for some air—and to see where you’ve been walking today.',
+        'Those guests played right past dinner. I refilled their tea, so they stayed.',
+        'Look, tourists heading to my lounge. Once they walk in, nobody wants out.',
+        'I booked events through next month—saved you a seat on every single day.',
+        'The breeze blew my ribbon toward you. See? Even it wants to follow you.',
+        'A guest said he’s leaving tomorrow, so I gave him an invite for next time.',
+        'I stood by the road forever just to pretend we bumped into each other.',
+        'Walk a little slower, okay? I want a few more steps beside you.',
+        'I learned a new card shuffle and wanted to show you first.',
+        'One slot’s left in my event book. Play with me tonight and I’ll fill it.',
+      ],
+      // 用途：大地图点击罗莎时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'I love rain—guests stay indoors with me and nobody rushes off.',
+        'No umbrella? Come closer—you can share half of my raincoat.',
+        'Wrapped my event book in triple oilcloth. Your name’s inside—can’t smudge.',
+        'Heavy rain out here. Sit in my lounge—you can stay even after it clears.',
+        'I drew a star in the window mist just now… and you right beside it.',
+        'Shoes soaked? I already kept a dry towel ready for you at my place.',
+        'I like the sound of rain. I like it even more with you listening beside me.',
+        'Guided three guests inside through the rain—they plan to play till dark.',
+        'Paths are slick—hold onto my sleeve. I won’t ever let go.',
+        'I’ll stay with you till the rain stops. Makes me hope it rains longer.',
+      ],
+      // 用途：大地图点按有心愿的罗莎时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'I really want {item}. Best of all, straight from your hands.',
+        'Could you gift me {item}? I only want it from you.',
+        'I wrote {item} across a whole page in my book. Did you see?',
+        'Bring {item} over and the seat beside me is yours alone.',
+        'When I close my eyes, all I picture is {item}—and you.',
+      ],
+    },
+    male: {
+      // 用途：卢西有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
+      returnPrompts: [
+        'Your return gift is wrapped. Care to guess what’s inside?',
+        'I set a return gift aside for you. Stop by at your leisure.',
+        'I have your gift. Wait much longer and I’ll charge storage.',
+        'Timed your arrival right on cue. Please take your gift.',
+        'My return gift’s been ready. Just waiting on you—please.',
+      ],
+      // 用途：卢西问候气泡，随机抽取，点头像依次轮换｜上限：每行全角 11／半角 21，最多 3 行
+      hello: [
+        'Welcome. You took the left path here today—am I right?',
+        'Sit. Tea’s at your exact preferred heat—don’t ask how.',
+        'I never cheat. I merely remember everyone’s little tells.',
+        'That guest swore “one last round.” That makes seven times.',
+        'You frown when holding a strong hand. Friendly warning.',
+        'I’m as honest as they come. Look—nothing up my sleeves.',
+        'They say my smile looks sly. Unfair—I was born this way.',
+        'Shuffled three times, fair and square. Care to cut it?',
+        'I win half and lose half with guests. All about balance.',
+        'My gloves are spotless white. My heart? Care to guess?',
+      ],
+      // 用途：卢西收到普通礼物后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      thanks: [
+        'Much obliged. My three rehearsed lines just went to waste.',
+        'Gifting me—aren’t you afraid I’ll call it a bribe? Gladly.',
+        'Thank you. Favor noted—and I’ll gladly pay the interest.',
+        'Didn’t see that move coming. Your round—I’ll accept.',
+        'Most kind. I’ll slip off my gloves before unwrapping it.',
+        'Delightful. Don’t tell the guests or they’ll try bribing me.',
+        'Thanks. Rare plain talk from me: I’m genuinely pleased.',
+        'Impeccable taste—in gifts, and in hiring me as manager.',
+        'Accepted. Next match I’ll spot you one move. Just one.',
+        'Suits me well. You observe me closer than I thought.',
+      ],
+      // 用途：卢西收到今日心愿物品后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      wantedThanks: [
+        'I hid my wishes so well, yet you read me anyway. Thanks.',
+        'The exact one. Seems you peeked at my hole card early.',
+        'I glanced at it once yesterday and you remembered? Bravo.',
+        'Thank you. Look closely—this smile is the genuine article.',
+        'I had a scheme to get this; you just saved me three steps.',
+        'I’ll repay this properly—with full sincerity, I assure you.',
+        'I never wear my wants on my face. How did you guess?',
+        'Play that card and I must fold. A most pleasant defeat.',
+        'Wanted this for ages. I’ll be distracted at cards tonight.',
+        'Thanks. You’re the first to leave me without a quip.',
+      ],
+      // 用途：卢西回礼备好时的台词（保留词条）｜上限：每行全角 11／半角 21，最多 3 行
+      return: 'Your return gift is ready. Come flip the final card yourself.',
+      // 用途：卢西资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
+      received: 'All yours. I’m quite eager to see your face when it opens.',
+      // 用途：大地图点击卢西时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Out for a stroll—and spotting which guest vows “one last round” today.',
+        'Those two are arguing who goes first. Give it a minute—they’ll ask me.',
+        'Three remarks about the weather and that tourist walked right inside.',
+        'More Parking means steadier crowds. Whose credit is that? Yours.',
+        'Third time you took this road to find me. Not counting—just good memory.',
+        'A guest praised how smoothly I threw our chess match. Ah, caught.',
+        'Coin in my pocket—call heads or tails. Guess right, tea’s on me.',
+        'Fine breeze for flying kites—and for inviting guests indoors.',
+        'Someone asked how I read hands. I taught half and kept half.',
+        'Everyone in the manor has a tell. Yours? Safe with me.',
+      ],
+      // 用途：大地图点击卢西时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Rain gives guests no excuse to leave. I simply pour the hot tea.',
+        'You’re soaked. Dry off first—I’ll beat you at cards after.',
+        'Saw this rain coming. Look—I even brought a spare raincoat.',
+        'Tucked my gloves inside. If they get muddy, who’ll believe I’m spotless?',
+        'Rain drowns out sighs nicely. Losing guests are grateful for it.',
+        'Puddles ahead—walk on my left. That flagstone on the right is loose.',
+        'Someone bet the rain would clear fast; I bet it’d linger. I won.',
+        'I throw a few extra games on rainy days—keeping guests happy comes first.',
+        'This raincoat hides my tailcoat. I probably look quite innocent today.',
+        'Once the rain stops, guests will say “five more minutes.” Care to bet?',
+      ],
+      // 用途：大地图点按有心愿的卢西时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Embarrassing to admit, yet today I’d love {item}.',
+        'Bring me {item} and I’ll share one winning card tip.',
+        'I rarely voice my wishes. Still… it’s {item}.',
+        'Let’s make a wager—I bet you’ll gift me {item}.',
+        'My hidden card today is {item}—shown only to you.',
+      ],
+    },
+  },
+  house: {
+    female: {
+      // 用途：琪珂有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
+      returnPrompts: [
+        'Hehe, I hid your return gift! Come over and I’ll tell!',
+        'Got your return gift right here! Left hand or right?',
+        'Locked your gift box! Want the key? Say my name nicely.',
+        'I didn’t peek at your gift! Honest—I only shook it!',
+        'Claim your gift soon or I’m stuffing paper frogs inside!',
+      ],
+      // 用途：琪珂问候气泡，随机抽取，点头像依次轮换｜上限：每行全角 11／半角 21，最多 3 行
+      hello: [
+        'Hey! One key on this ring is a fake—guess which one?',
+        'Hehe, I hid right behind the door and you walked past!',
+        'Check light first, then airflow. Free housing tip for you!',
+        'Lost your key? Wasn’t me! Check your left pocket.',
+        'My house picks never miss! My pranks? Well, sometimes.',
+        'Knock on the wall—dull thud means solid. No prank there!',
+        'Cute fang, right? The sweeter I grin, the more you watch!',
+        'What house do you want? Tell me—I’ll only tease a little.',
+        'That meow just now was me! You actually crouched to look!',
+        'I named every key on my ring. This one’s Little Grump.',
+      ],
+      // 用途：琪珂收到普通礼物后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      thanks: [
+        'For me? Wait—there’s no spring-loaded jack-in-the-box?',
+        'Whoa, a real gift! I was braced for a jump scare!',
+        'Thanks! In return, I’ll only prank you once today.',
+        'I love it! Hey, stop staring—I’m totally NOT blushing!',
+        'Be this nice and I’ll feel too guilty to hide your shoes!',
+        'Hehe, locking it in my cabinet—key stays around my neck!',
+        'Thanks! I owe you one—boss me around… for five minutes.',
+        'I haven’t turned a single gift from you into a trap!',
+        'Mine now! That serious look you had was kinda cute.',
+        'Heh, learning sneak attacks too? I like that move!',
+      ],
+      // 用途：琪珂收到今日心愿物品后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      wantedThanks: [
+        'Wait—how’d you know?! Did you peek in my notebook?!',
+        'That’s it! Wanted this forever—prank-free pass today!',
+        'Whoa, you startled ME this time! The happy kind!',
+        'I was gonna lie and say “whatever.” Really wanted this!',
+        'You guessed right! Here—borrow my lucky key for a day!',
+        'Thank you! For real this time—zero pranks attached!',
+        'Hugging this to sleep! Not answering the door tonight!',
+        'You win—this little imp surrenders! Just for today!',
+        'If I had a tail, it’d be wagging like crazy right now!',
+        'Awesome! I’ll give back everything I hid from you!',
+      ],
+      // 用途：琪珂回礼备好时的台词（保留词条）｜上限：每行全角 11／半角 21，最多 3 行
+      return: 'Made your return gift! Relax, zero booby traps inside!',
+      // 用途：琪珂资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
+      received: 'All yours! Open it slow—I’ll stand way back and watch.',
+      // 用途：大地图点击琪珂时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Scouting the next good lot! Stomp here—flat, firm, and sunny.',
+        'Psst, I hid a candy behind that post. Bet on who finds it first!',
+        'See that window? Sunset hits the chair just right. My pick!',
+        'Just knocked on a door and ran… Just kidding, only thought about it!',
+        'Stand in the doorway a beat. If you wanna stay, it’s a good house.',
+        'Walking quiet to sneak up on me? Hey, that’s MY signature move!',
+        'I can tell every key apart by its jingle. Go on, quiz me!',
+        'Got a leaf on your head. …You actually patted it? Hehe!',
+        'Those eaves jut out just right—rain won’t touch the porch flowers.',
+        'Followed a cat half a block—it picks the coziest spots better than anyone.',
+      ],
+      // 用途：大地图点击琪珂时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Rainy days are best for house hunting! I spot leaks in one glance.',
+        'Watch that puddle! …Oops, guess it’s barely ankle-deep. Hehe!',
+        'Got a frog in my raincoat pocket! Just kidding—only my keys.',
+        'Hear that steady drip? Clean gutter drainage—that house passes!',
+        'Drew a funny face on your window, and the rain washed it off. Aw!',
+        'Get under the eaves! Promise I won’t shake rainwater onto you.',
+        'Rain rusts keys, so I tucked the whole ring inside my coat.',
+        'Flip on one warm lamp in the rain and a room feels cozy fast. Try it!',
+        'Two of your footprints are crooked! Slick ground—slow down.',
+        'Once the rain clears, let’s see whose porch catches a rainbow!',
+      ],
+      // 用途：大地图点按有心愿的琪珂时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'I want {item}! Don’t bring it and I’ll tail you all day!',
+        'Guess what I want? Fine—it’s {item}!',
+        'Got {item}? I’ll trade you one little secret for it!',
+        'Whoever brings me {item} today gets zero pranks!',
+        'No joke this time—I genuinely want {item}.',
+      ],
+    },
+    male: {
+      // 用途：诺恩有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
+      returnPrompts: [
+        'Your return gift’s ready. Relax—I wrapped it myself.',
+        'Got your gift here. Skipped the logbook—just grab it.',
+        'Your gift’s been sitting awhile. About to gather dust.',
+        'I picked a normal return gift. Rare around this manor.',
+        'Stop by for your gift when free. Right out on my desk.',
+      ],
+      // 用途：诺恩问候气泡，随机抽取，点头像依次轮换｜上限：每行全角 11／半角 21，最多 3 行
+      hello: [
+        'You’re here. Please don’t ask about bathtubs in lounges.',
+        'Someone aimed a bed at the front door. I needed water.',
+        'All keys sorted by house number. At least this is sane.',
+        'Six floor lamps in one room—are they growing crops in there?',
+        'Tie crooked? That last decor job had me leaning on a wall.',
+        'Which house are we viewing? I’ll lead—straight there.',
+        'Chair facing the wall “for peace.” Fine. Their call.',
+        'Ask me anything housing. Weird stuff too—I’m used to it.',
+        'I don’t love roasting things. Stuff just begs for it.',
+        'Handed off a key. Nice—didn’t ask if sheep live indoors.',
+      ],
+      // 用途：诺恩收到普通礼物后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      thanks: [
+        'For me? No giant bow on it… I mean, thank you.',
+        'Thanks. Practical, zero flaws. Refreshingly rare.',
+        'Accepted. Something actually makes sense today.',
+        'You chose this carefully—I can tell. Much obliged.',
+        'Thanks. Keeping it in sight for when decor stresses me.',
+        'No need to be polite. …Though I do really like it.',
+        'Got it. Not great at sweet talk, but I’ll use it well.',
+        'Thought you’d test me with another floor plan. Thanks.',
+        'Thanks. Solid taste—one less headache for me.',
+        'Noted. Next time trouble pops up, hand it straight to me.',
+      ],
+      // 用途：诺恩收到今日心愿物品后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      wantedThanks: [
+        'That’s it. …Wait, is it written across my forehead?',
+        'You remembered. Admit it—nothing left for me to roast.',
+        'Thanks—hunted for this ages. No complaints today.',
+        'Mentioned it once and you took notes? …Really now.',
+        'Just what I wanted. Gone so smoothly, feels suspicious.',
+        'Thanks. Even a living-room tub won’t faze me today.',
+        'I’m happy. My face just looks like this—trust me.',
+        'Wanted this a long while. Thank you—seriously.',
+        'Way more reliable than those owners. I like this a lot.',
+        'Was gonna buy it myself. Saved a trip and made my day.',
+      ],
+      // 用途：诺恩回礼备好时的台词（保留词条）｜上限：每行全角 11／半角 21，最多 3 行
+      return: 'Your return gift’s ready. Come grab it—I’ll wait here.',
+      // 用途：诺恩资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
+      received: 'Handed over. If it doesn’t suit you, tell me anytime.',
+      // 用途：大地图点击诺恩时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Checking house numbers. One place hung theirs upside down—“art.”',
+        'That house lined pots right across its own door. Should I tell them?',
+        'Lose one key and I can’t sleep. Good—all accounted for today.',
+        'Good facing, clean path on that house. Rare—I have zero notes.',
+        'A tourist asked if I sell roofs separately. I pointed him to Tents.',
+        'Out for air. One more second staring at that loud wallpaper needed shades.',
+        'That cat sat by my shoes ten minutes. Quieter than most guests.',
+        'A house just needs to feel livable, not palatial. Unless you own a palace.',
+        'Asked if the pocketed hand is to look cool. No—my pocket’s warm.',
+        'Heading to check a house? If it’s on my way, I’ll unlock it.',
+      ],
+      // 用途：大地图点击诺恩时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Rain’s here. Someone laid a rug outdoors—I’d rather not go look.',
+        'Checked the eaves—clean drainage. One piece of good news today.',
+        'Windows shut? If not, I’ve got keys and can run over.',
+        'Didn’t pick this raincoat myself. No comments on the look, please.',
+        'Slick paths—watch your step. Don’t want “slipped” in my logbook.',
+        'Someone hauled a sofa into the rain to wash it. I tried stopping them.',
+        'Wet ties wrinkle, so it’s in my pocket. Pretend you didn’t see.',
+        'Rainy weather’s for staying indoors. Funny—we’re both standing outside.',
+        'Oiled every door lock already—won’t jam in the rain. Rest easy.',
+        'Once this rain stops, I’ll talk that house into bringing the rug inside.',
+      ],
+      // 用途：大地图点按有心愿的诺恩时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'I’d like {item} today. Pretty normal wish, right?',
+        'If you’ve got spare {item}, I’ll gladly take some.',
+        'Straight up, I could use {item} today.',
+        'No weird trinkets, please—{item} works great.',
+        'Thought it over—still going with {item}.',
+      ],
+    },
+  },
 };

@@ -98,14 +98,14 @@ async function exportMask(relPngPath) {
   return pubRel;
 }
 
-async function exportThumb(id, category, frontRelPng, backRelPng = null, bodyOverlayRelPng = null) {
+async function exportThumb(id, category, frontRelPng, backRelPng = null, bodyOverlayAbsPath = null) {
   const box = THUMB_CROPS[category];
   const layers = [];
   if (backRelPng) {
     layers.push(path.join(PIXELIZED_DIR, backRelPng.replace(/^assets\//, '')));
   }
-  if (bodyOverlayRelPng) {
-    layers.push(path.join(PIXELIZED_DIR, bodyOverlayRelPng.replace(/^assets\//, '')));
+  if (bodyOverlayAbsPath) {
+    layers.push(bodyOverlayAbsPath);
   }
   layers.push(path.join(PIXELIZED_DIR, frontRelPng.replace(/^assets\//, '')));
 
@@ -193,7 +193,21 @@ async function main() {
   }
   await mkdir(PUBLIC_OUT, { recursive: true });
 
-  const baseBodyThumbOverlay = manifest.assets?.body_b?.body?.[0]?.path ?? null;
+  let baseBodyThumbOverlayAbs = manifest.assets?.body_b?.body?.[0]?.path
+    ? path.join(PIXELIZED_DIR, manifest.assets.body_b.body[0].path.replace(/^assets\//, ''))
+    : null;
+  if (!baseBodyThumbOverlayAbs && (manifest.assets?.shared?.eyes?.length ?? 0) > 0) {
+    const anchorBody = path.join(root, '.agents/skills/idle-farm-manor-owner-parts/assets/anchors/body_b_porcelain.png');
+    const anchorOutDir = path.join(PIXELIZED_DIR, '_anchor_body');
+    await execFileAsync(process.execPath, [
+      PIXELIZE_SCRIPT,
+      '--in', path.dirname(anchorBody),
+      '--out', anchorOutDir,
+      '--skin', 'body',
+      '--eyes', 'eyes',
+    ]);
+    baseBodyThumbOverlayAbs = path.join(anchorOutDir, 'body_b_porcelain.png');
+  }
 
   // 2a. 体型与肤色（按 skinKey 合并，便于切换 bodyType 时保持肤色）
   const skins = [];
@@ -238,7 +252,7 @@ async function main() {
     for (const [expr, p] of Object.entries(item.expressions)) {
       expressions[expr] = await exportLayer(p);
     }
-    const thumb = await exportThumb(item.id, 'eyes', item.expressions.smile, null, baseBodyThumbOverlay);
+    const thumb = await exportThumb(item.id, 'eyes', item.expressions.smile, null, baseBodyThumbOverlayAbs);
     eyes.push({
       id: item.id,
       style: item.style,
@@ -448,9 +462,9 @@ async function main() {
     .toBuffer();
 
   const sampleThumbList = appendMode
-    ? [...outfits.map((x) => x.thumb), ...headwear.map((x) => x.thumb), ...hair.map((x) => x.thumb)].slice(0, 15)
+    ? [...eyes.map((x) => x.thumb), ...hair.map((x) => x.thumb), ...headwear.map((x) => x.thumb), ...outfits.map((x) => x.thumb), ...shoes.map((x) => x.thumb)].slice(0, 25)
     : [previewSkin.thumb, previewEyes.thumb, previewHair.thumb, previewHw.thumb, previewOutfit.thumb, previewShoe.thumb];
-  const thumbCols = appendMode ? 3 : 2;
+  const thumbCols = appendMode ? Math.min(5, Math.max(3, Math.ceil(sampleThumbList.length / 5))) : 2;
   const sampleThumbs = sampleThumbList.map((rel, idx) => ({
     input: path.join(root, 'public', rel),
     left: OUT_W + 24 + (idx % thumbCols) * (THUMB_SIZE + 12),

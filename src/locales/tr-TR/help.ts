@@ -1006,6 +1006,10 @@ export default {
       settings: 'Ayarlar hazır. Ses ve Kayıt yönetilebilir.',
       // 用途：机器人·商业页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       commerce: 'Ticaret özeti yüklendi. 「Hızlı İkmal」 kullanın veya her dükkanda 「Stok」 ve 「Pazarlama」 yükseltin.',
+      // 用途：机器人·娱乐页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      entertainment: 'Eğlence özeti yüklendi. İşletme Geliri burada; 「Gir」 ile salona geçin.',
+      // 用途：机器人·房屋页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      house: 'Ev özeti yüklendi. Günlük kapsül sınırı burada; 「Gir」 ile içeri geçin.',
     },
     female: {
       // 用途：女管理员·成就页介绍（管理员气泡）｜上限：多行，单段全角 33／半角 60
@@ -1024,6 +1028,10 @@ export default {
       settings: 'Ses ve Kayıt ayarlarını burada dilediğin gibi düzenle.',
       // 用途：蜜可·商业页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       commerce: '「Hızlı İkmal」 ile rafları hemen doldur, dükkanlarda 「Stok」 ve 「Pazarlama」 yükselt!',
+      // 用途：罗莎·娱乐页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      entertainment: 'Her salonun İşletme Geliri defterimde. 「Gir」 de, gelip benimle oyna.',
+      // 用途：琪珂·房屋页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      house: 'Evlerin ve günlük kapsül sınırı burada! 「Gir」 de, kapıyı ben açayım.',
     },
     male: {
       // 用途：男管理员·成就页介绍（管理员气泡）｜上限：多行，单段全角 33／半角 60
@@ -1042,6 +1050,10 @@ export default {
       settings: 'Ses mi ayarlıyoruz, Kayıt mı aktarıyoruz? İkisi de burada!',
       // 用途：克洛·商业页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       commerce: 'Hesaplar hazır. 「Hızlı İkmal」 ile ürün koy, dükkanlarda 「Stok」 ve 「Pazarlama」 yükselt.',
+      // 用途：卢西·娱乐页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      entertainment: 'İşletme Geliri burada, tek sikke şaşmaz. Bir el için 「Gir」 demen yeter.',
+      // 用途：诺恩·房屋页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      house: 'Evlerin ve günlük kapsül sınırı burada. İçeri bakmak için 「Gir」 de.',
     },
   },
   // 用途：页面介绍中额外标红的关键词，须与对应介绍正文中的写法一致（未出现的词不显示）｜上限：每项全角 6／半角 12
@@ -1055,6 +1067,8 @@ export default {
     codex: ['Malzemeler', 'Kaynak', 'Kullanım', 'Araştırma Koşulları'],
     farmSale: ['İleri Araştırma Puanı', 'Yeni Tur Ayarları'],
     commerce: ['Hızlı İkmal', 'Stok', 'Pazarlama'],
+    entertainment: ['İşletme Geliri'],
+    house: ['kapsül sınırı'],
   },
   // 田地、畜牧、鱼塘、矿洞页存在空位时的页面情境提示，{slot} 为空位，{button} 为排产按钮。
   context: {
@@ -1177,6 +1191,22 @@ export default {
       noShop: 'Açık dükkan bulunamadı. 「İnşa Et」 ile haritada bir dükkan kurun.',
       // 用途：机器人·商业页有空仓商店可补货｜上限：多行，单段建议全角 33 以内（管理员气泡）
       restock: 'Boş dükkan ve depoda stok tespit edildi. 「Tüm Dükkanları Doldur」 kullanın.',
+    },
+    entertainment: {
+      // 用途：机器人·娱乐页尚无已建娱乐建筑｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      noBuilding: 'Eğlence yapısı bulunamadı. 「İnşa Et」 ile seçip yerleştirin.',
+      // 用途：机器人·娱乐页娱乐建筑营业中｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      running: 'Eğlence yapıları açık, gelir saatlik yatar. Oyun için 「Gir」 kullanın.',
+    },
+    house: {
+      // 用途：机器人·房屋页尚无已摆放房屋｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      noHouse: 'Ev bulunamadı. 「İnşa Et」 ile bir ev seçip yerleştirin.',
+      // 用途：机器人·房屋页有房屋未合格｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      unqualified: 'Oturulmaz ev tespit edildi. 「Gir」 ile eksik koşulları tamamlayın.',
+      // 用途：机器人·房屋页房屋都已合格，仍有房间没布置好｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      unfurnished: 'Döşenmemiş oda var. Oda başı 2 farklı mobilya yeter; lambalar sayılmaz.',
+      // 用途：机器人·房屋页全部房屋都已布置好｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      ready: 'Tüm odalar döşendi. Şu an bekleyen işlem yok.',
     },
   },
   // 「全部产线」弹窗管理员横幅的情境提示（help）。none：六类合计没有产线；idle：有空闲产线且「智能排产」可用；
@@ -1428,6 +1458,42 @@ export default {
         noShop: 'Caddede henüz dükkan yok. 「İnşa Et」 ile ilkini kur ki ziyaretçi gelire dönsün.',
         // 用途：克洛·有空仓商店可补货｜上限：多行，单段建议全角 33 以内（管理员气泡）
         restock: 'Stoku biten dükkan var. Ziyaretçileri kaçırmamak için 「Tüm Dükkanları Doldur」 de.',
+      },
+    },
+    entertainment: {
+      female: {
+        // 用途：罗莎·尚无已建娱乐建筑｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        noBuilding: 'Henüz eğlence salonumuz yok. 「İnşa Et」 ile bir tane kur, konukları tutayım.',
+        // 用途：罗莎·娱乐建筑营业中｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        running: 'Konuklar gitmek istemiyor. Sen de 「Gir」 de, benimle bir el oyna nolur.',
+      },
+      male: {
+        // 用途：卢西·尚无已建娱乐建筑｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        noBuilding: 'Salon olmayınca kart karacak yer yok. 「İnşa Et」 ile ilkini açalım.',
+        // 用途：卢西·娱乐建筑营业中｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        running: 'Konuklar masaları doldurdu. 「Gir」 de bir el oynayalım; eline bakmam, söz.',
+      },
+    },
+    house: {
+      female: {
+        // 用途：琪珂·尚无已摆放房屋｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        noHouse: 'Aa, hâlâ evin yok mu? 「İnşa Et」 ile bir tane seç, anahtarı vereyim!',
+        // 用途：琪珂·有房屋未合格｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        unqualified: 'Oturulmaz bir ev var! 「Gir」 de, eksikleri hemen tamamlayalım.',
+        // 用途：琪珂·房屋都已合格，仍有房间没布置好｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        unfurnished: 'Hâlâ boş oda var! Oda başı iki farklı mobilya yeter, lambalar sayılmaz!',
+        // 用途：琪珂·全部房屋都已布置好｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        ready: 'Her oda döşendi! Hihi, dolaba saklanıp eve dönmeni bekleyeceğim.',
+      },
+      male: {
+        // 用途：诺恩·尚无已摆放房屋｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        noHouse: 'Henüz evin yok, anahtarlarım boşa duruyor. 「İnşa Et」 ile bir tane seç.',
+        // 用途：诺恩·有房屋未合格｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        unqualified: 'Oturulmaz bir ev var. 「Gir」 de eksikleri tamamla, kapıda bekliyorum.',
+        // 用途：诺恩·房屋都已合格，仍有房间没布置好｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        unfurnished: 'Döşenmemiş oda var. Oda başı iki farklı mobilya yeter, lamba sayılmaz.',
+        // 用途：诺恩·全部房屋都已布置好｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        ready: 'Her oda döşenmiş, laf edecek bir şey bulamadım. Rahatça otur.',
       },
     },
   },

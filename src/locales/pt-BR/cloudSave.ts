@@ -100,8 +100,8 @@ export default {
     unlinked: 'Nuvem desconectada neste aparelho',
     // 用途：同步码弹窗底部红色按钮，也作为删除确认窗标题（两个并排按钮，文字区约 122px，最大 18px 字）｜上限：全角 6／半角 12
     remove: 'Apagar nuvem',
-    // 用途：删除确认窗正文（宽约 256px，16px 字，可换行）｜上限：每行全角 16／半角 29，最多 3 行
-    removeBody: 'O save da nuvem e o histórico serão apagados para sempre. O save deste aparelho fica.',
+    // 用途：删除确认窗正文（宽约 256px，16px 字，可换行）｜上限：每行全角 16／半角 29，最多 6 行
+    removeBody: 'O save da nuvem e o histórico serão apagados para sempre, mas o save deste aparelho fica. Quer mesmo apagá-los?',
     // 用途：删除确认窗的红色确认按钮（宽约 106px，最大 17px 字）｜上限：全角 6／半角 11
     removeConfirm: 'Apagar',
     // 用途：删除确认窗正在执行时的提示（宽约 256px，16px 字）｜上限：全角 16／半角 29
@@ -130,8 +130,8 @@ export default {
     restore: 'Restaurar',
     // 用途：恢复确认窗标题（标题栏宽约 220px，20px 字）｜上限：全角 11／半角 20
     restoreTitle: 'Restaurar save',
-    // 用途：恢复确认窗正文（宽约 256px，16px 字，可换行）｜上限：每行全角 16／半角 29，最多 3 行
-    restoreBody: 'O save atual irá para o histórico e este ficará no lugar.',
+    // 用途：恢复确认窗正文（宽约 256px，16px 字，可换行）｜上限：每行全角 16／半角 29，最多 4 行
+    restoreBody: 'O save atual irá primeiro para o histórico e este ficará no lugar. Quer restaurar este save?',
     // 用途：恢复确认窗正在执行时的提示（宽约 256px，16px 字）｜上限：全角 16／半角 29
     restoring: 'Restaurando',
     // 用途：恢复成功的提示条（文字区宽 226px，15px 字，可换行）｜上限：每行全角 15／半角 27，最多 2 行

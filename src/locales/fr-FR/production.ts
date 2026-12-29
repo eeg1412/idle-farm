@@ -135,27 +135,29 @@ export default {
   },
   // 用途：手动改动订单排产线（换种／换配方、清空、批量更换与停止）前的确认弹窗
   planChange: {
-    // 用途：确认弹窗标题（标题区 192px，26px 字）｜上限：全角 7／半角 13
+    // 用途：改动订单排产线居中确认窗标题（标题区 256px，20px 字，单行）｜上限：全角 12／半角 23
     title: 'Modifier le plan commande',
-    // 用途：单条改动订单排产线的确认正文（弹窗内容 284px，16px 字）｜上限：每行全角 17／半角 32，最多 3 行
-    single: "Cette ligne n'approvisionnera plus les commandes et ne sera plus retirée automatiquement avec elles.",
-    // 用途：批量改动的确认正文，count 为将被实际改动的订单排产线条数（弹窗内容 284px，16px 字）｜上限：每行全角 17／半角 32，最多 4 行
-    batch: "Parmi les lignes choisies, {count} suivent un plan commande. Ensuite, elles n'approvisionneront plus les commandes et ne seront plus retirées automatiquement avec elles.",
-    // 用途：确认弹窗取消按钮，关闭确认回到原弹窗或页面（两键并排，每键文字区约 122px，16px 字）｜上限：全角 7／半角 13
+    // 用途：单条改动订单排产线的确认正文，末行接 planChange.ask（内容 256px，16px 字）｜上限：每行全角 16／半角 29，最多 5 行
+    single: "Après la modification, cette ligne n'approvisionnera plus les commandes et ne sera plus retirée automatiquement avec elles.",
+    // 用途：批量改动的确认正文，count 为将被实际改动的订单排产线条数，末行接 planChange.ask（内容 256px，16px 字）｜上限：每行全角 16／半角 29，最多 7 行
+    batch: "Parmi les lignes choisies, {count} suivent un plan commande. Après la modification, elles n'approvisionneront plus les commandes et ne seront plus retirées automatiquement avec elles.",
+    // 用途：改动订单排产线、智能排产线及两者合并的确认窗正文最后一行（内容 256px，16px 字）｜上限：每行全角 16／半角 29，最多 2 行
+    ask: "Voulez-vous vraiment faire ce changement ?",
+    // 用途：确认窗取消按钮，关闭确认回到原弹窗或页面（两键并排，每键文字区 106px，16px 字）｜上限：每行全角 6／半角 12，最多 2 行
     keep: "Réfléchir",
-    // 用途：确认弹窗确认按钮，提交原操作（两键并排，每键文字区约 122px，16px 字）｜上限：全角 7／半角 13
+    // 用途：确认窗确认按钮，提交原操作（两键并排，每键文字区 106px，16px 字）｜上限：每行全角 6／半角 12，最多 2 行
     confirm: "Modifier",
   },
   // 用途：手动改动智能排产线（换种／换配方、清空、批量更换与停止）前的确认弹窗；与订单排产线确认合并为一个弹窗时标题用 mixedTitle，正文依次显示两段；按钮沿用 planChange.keep／confirm
   autoChange: {
-    // 用途：确认弹窗标题（标题区 192px，26px 字）｜上限：全角 7／半角 13
+    // 用途：改动智能排产线居中确认窗标题（标题区 256px，20px 字，单行）｜上限：全角 12／半角 23
     title: 'Modifier le plan auto',
-    // 用途：订单排产线与智能排产线两种确认合并时的弹窗标题（标题区 192px，26px 字）｜上限：全角 7／半角 13
+    // 用途：订单排产线与智能排产线两种确认合并时的居中确认窗标题（标题区 256px，20px 字，单行）｜上限：全角 12／半角 23
     mixedTitle: 'Modifier les lignes',
-    // 用途：单条改动智能排产线的确认正文（弹窗内容 284px，16px 字）｜上限：每行全角 17／半角 32，最多 3 行
-    single: "Le plan auto n'ajustera plus cette ligne.",
-    // 用途：批量改动的确认正文，count 为将被实际改动的智能排产线条数（弹窗内容 284px，16px 字）｜上限：每行全角 17／半角 32，最多 4 行
-    batch: 'Parmi les lignes choisies, {count} suivent le plan auto. Ensuite, le plan auto ne les ajustera plus.',
+    // 用途：单条改动智能排产线的确认正文，末行接 planChange.ask（内容 256px，16px 字）｜上限：每行全角 16／半角 29，最多 3 行
+    single: "Après la modification, le plan auto n'ajustera plus cette ligne.",
+    // 用途：批量改动的确认正文，count 为将被实际改动的智能排产线条数，末行接 planChange.ask（内容 256px，16px 字）｜上限：每行全角 16／半角 29，最多 5 行
+    batch: 'Parmi les lignes choisies, {count} suivent le plan auto. Après la modification, le plan auto ne les ajustera plus.',
   },
   reason: {
     // 用途：金币不足的禁用原因提示（浮动提示 17px，宽约 260px）｜上限：全角 15／半角 27
@@ -245,15 +247,15 @@ export default {
     noneRecipes: "Aucune recette étudiée ne correspond.",
     // 用途：批量选择无品种空状态｜上限：每行全角 18／半角 32，最多 2 行
     noneVarieties: "Aucune variété étudiée ne correspond.",
-    // 用途：批量清空弹窗标题｜上限：全角 12／半角 22
+    // 用途：批量清空居中确认窗标题（标题区 256px，20px 字，单行）｜上限：全角 12／半角 23
     clearTitle: "Vider en lot",
-    // 用途：批量清空弹窗行标签（15px，宽约 130px）｜上限：全角 8／半角 15
-    clearCount: "Lignes à vider",
-    // 用途：批量清空确认按钮（两列约 125px）｜上限：全角 8／半角 15
+    // 用途：批量清空确认窗正文，count 为将停止生产并清空的条数（内容 256px，16px 字）｜上限：每行全角 16／半角 29，最多 5 行
+    clearQuestion: "Parmi les lignes choisies, {count} cesseront de produire et seront vidées. Voulez-vous vraiment les vider ?",
+    // 用途：批量清空确认窗确认按钮（两键并排，每键文字区 106px，16px 字）｜上限：每行全角 6／半角 12，最多 2 行
     confirmClear: "Confirmer",
     // 用途：批量清空成功浮动提示｜上限：全角 15／半角 27
     cleared: "Lignes vidées",
-    // 用途：清空按钮禁用原因，place 为设施或工位名（17px 浮动提示）｜上限：全角 15／半角 27
+    // 用途：批量清空确认窗灰色确认键与管理弹窗清空按钮的禁用原因，place 为设施或工位名（宽 296px，16px 字）｜上限：每行全角 18／半角 34，最多 2 行
     allEmpty: "Sélection vide · {place}",
     // 用途：批量升级弹窗标题｜上限：全角 12／半角 22
     upgradeTitle: "Améliorer en lot",

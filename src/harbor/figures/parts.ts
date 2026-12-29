@@ -13,6 +13,7 @@ export interface Figure {
 }
 
 export type FaceExpression = 'smile' | 'happy' | 'unhappy' | 'angry'
+export type AnimalFaceStyle = 'rabbit' | 'sheep' | 'cat' | 'dog' | 'hamster'
 export interface FaceOptions {
   expression?: FaceExpression
   iris?: number
@@ -20,6 +21,7 @@ export interface FaceOptions {
   blush?: number
   lip?: number
   tongue?: number
+  animalStyle?: AnimalFaceStyle
 }
 
 // Put the replaceable outfit last in the index buffer. The raincoat and
@@ -77,12 +79,14 @@ export function printFace(k:Kit,female:boolean,brow?:number,options?:FaceOptions
   const eyeY=expr==='happy'?2.418:expr==='unhappy'?2.404:expr==='angry'?2.408:2.414
   const browY=expr==='happy'?2.548:expr==='unhappy'?2.532:expr==='angry'?2.514:2.533
   const glintZ=iris!==undefined?.552:.548
+  const animal=options.animalStyle
+  const glintR=animal==='hamster'?.024:.020
 
   for(const s of sides){
     const x=s*.191
     disc(k,x,eyeY,.517,.068,ink,.056)
     if(iris!==undefined)disc(k,x,eyeY-.016,.538,.040,iris,.024)
-    disc(k,x-.017,eyeY+.023,glintZ,.020,0xfff6d9,.016)
+    disc(k,x-.017,eyeY+.023,glintZ,glintR,0xfff6d9,.016)
     if(expr==='happy'){
       disc(k,x+.020,eyeY-.019,glintZ,.011,0xfff6d9,.016)
       if(options.skin!==undefined){
@@ -91,20 +95,33 @@ export function printFace(k:Kit,female:boolean,brow?:number,options?:FaceOptions
     }else if(expr==='angry'&&options.skin!==undefined){
       k.flat(x,eyeY+.050,.542,.144,.030,.024,options.skin,s*.24)
     }
-    if(expr==='happy'){
+    if(animal==='hamster'){
+      const blushR=expr==='happy'?.060:.052
+      disc(k,s*.315,2.302,.462,blushR,0xf28fa0,.028)
+    }else if(expr==='happy'){
       k.flat(s*.308,2.313,.455,.126,.054,.029,blush,0,0,s*.61)
-    }else if(expr==='smile'&&female){
+    }else if(expr==='smile'&&(female||animal==='rabbit'||animal==='sheep'||animal==='cat')){
       k.flat(s*.308,2.313,.455,.116,.050,.029,blush,0,0,s*.61)
     }
     if(brow!==undefined){
-      const browRz=expr==='happy'?s*.08:expr==='unhappy'?-s*.20:expr==='angry'?s*.30:s*.18
+      const baseTilt=animal==='sheep'?-s*.06:s*.18
+      const browRz=expr==='happy'?s*.08:expr==='unhappy'?-s*.20:expr==='angry'?s*.30:baseTilt
       k.flat(x,browY,.521,.151,.041,.035,brow,browRz)
     }
   }
 
   if(expr==='smile'){
-    k.flat(0,2.183,.544,.129,.030,.030,ink)
-    for(const s of sides)k.flat(s*.102,2.202,.536,.115,.034,.030,ink,s*.53)
+    if(animal==='cat'){
+      // Cute minimalist ":3" cat smile (center notch + twin upturned curves)
+      k.flat(0,2.200,.545,.040,.026,.028,ink)
+      for(const s of sides){
+        k.flat(s*.054,2.184,.542,.072,.028,.028,ink,-s*.34)
+        k.flat(s*.114,2.200,.534,.078,.028,.028,ink,s*.56)
+      }
+    }else{
+      k.flat(0,2.183,.544,.129,.030,.030,ink)
+      for(const s of sides)k.flat(s*.102,2.202,.536,.115,.034,.030,ink,s*.53)
+    }
   }else if(expr==='happy'){
     disc(k,0,2.180,.532,.062,options.lip??0xc25457,.036)
     disc(k,0,2.154,.544,.035,options.tongue??0xec8e89,.020)

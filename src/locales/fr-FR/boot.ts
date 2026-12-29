@@ -52,6 +52,8 @@ export default {
     shopSales: "Ventes en boutique",
     // 用途：离线收获弹窗中商店收入金币行名｜上限：全角 8／半角 15
     shopRevenue: "Gains boutique",
+    // 用途：离线收获弹窗中娱乐建筑营业收入（铂金币）行名｜上限：全角 8／半角 15
+    entertainmentShells: "Gains loisirs",
     // 用途：关闭收获汇总失败的顶部提示（提示文字区宽 226px，15px 字，可换行）｜上限：每行全角 15／半角 27，最多 2 行
     closeFailed: "Impossible de fermer le bilan. Réessayez.",
   },

@@ -61,6 +61,35 @@ function destination(view:View,model:T.Group,peak:number,top:number,bottom:numbe
  return {cx:x+forward*sn,cz:z+forward*cs,zoom}
 }
 
+// Slides the camera across the map to a building picked on a management page. Zoom and heading stay.
+export class CameraGlide{
+ arrived:boolean
+ private start:{cx:number,cz:number}
+ private target:{cx:number,cz:number}
+ private duration:number
+ private previous?:number
+ private elapsed=0
+ constructor(start:{cx:number,cz:number},target:{cx:number,cz:number}){
+  this.start={cx:start.cx,cz:start.cz}
+  this.target={cx:target.cx,cz:target.cz}
+  const distance=Math.hypot(target.cx-start.cx,target.cz-start.cz)
+  this.arrived=distance<.01
+  // The closing drawer covers the first 200 ms. The far end of the map is about 450 away.
+  this.duration=Math.min(1300,600+2*distance)
+ }
+ finish(view:Pose){Object.assign(view,this.target);this.arrived=true}
+ advance(view:Pose,now:number){
+  if(this.arrived)return true
+  this.elapsed+=T.MathUtils.clamp(now-(this.previous??now),0,120)
+  this.previous=now
+  const t=T.MathUtils.smoothstep(this.elapsed,0,this.duration)
+  if(t===1){this.finish(view);return true}
+  view.cx=T.MathUtils.lerp(this.start.cx,this.target.cx,t)
+  view.cz=T.MathUtils.lerp(this.start.cz,this.target.cz,t)
+  return false
+ }
+}
+
 export class PlacementFocus{
  private start:Pose
  private target:Pose

@@ -525,6 +525,191 @@ function headwearF10MatchaBeret(head: Kit) {
   disc(head, -0.49, 2.78, 0.498, 0.034, gold, 0.028)
 }
 
+// 15. Open-crown cream lace headband with floppy plush rabbit ears, pink bow & tiny carrot charm
+function headwearA1RabbitEars(head: Kit) {
+  const cream = 0xfcf4e8
+  const creamShade = 0xe8d9c5
+  const lace = 0xfffaf2
+  const innerPink = 0xf6b8c4
+  const bow = 0xe8738c
+  const bowDark = 0xc95570
+  const carrot = 0xf28d35
+  const leaf = 0x599c4a
+
+  // Headband arch hugging hair crown
+  const segs = 11
+  for (let i = 0; i < segs; i++) {
+    const t = (i / (segs - 1)) * 2 - 1
+    const a = t * 1.48
+    const x = Math.sin(a) * 0.665
+    const y = 2.66 + Math.cos(a) * 0.595
+    head.box(x, y, 0.08, 0.145, 0.088, 0.115, i % 2 === 0 ? cream : lace, -a)
+  }
+
+  // Bent/floppy plush bunny ears arcing outward from both sides of the headband
+  for (const s of sides) {
+    head.box(s * 0.34, 3.24, 0.07, 0.19, 0.32, 0.125, cream, -s * 0.42)
+    head.flat(s * 0.34, 3.25, 0.140, 0.105, 0.22, 0.028, innerPink, -s * 0.42)
+    head.box(s * 0.58, 3.31, 0.05, 0.30, 0.18, 0.118, cream, s * 0.34)
+    head.flat(s * 0.58, 3.31, 0.118, 0.20, 0.095, 0.026, innerPink, s * 0.34)
+    head.box(s * 0.78, 3.19, 0.04, 0.18, 0.14, 0.105, creamShade, s * 0.58)
+  }
+
+  // Left-side strawberry-pink bow + tiny carrot charm
+  head.box(-0.52, 2.94, 0.26, 0.16, 0.11, 0.068, bow, 0.38, 0, -0.58)
+  head.box(-0.40, 3.01, 0.34, 0.16, 0.11, 0.068, bow, -0.26, 0, -0.48)
+  head.box(-0.46, 2.97, 0.31, 0.085, 0.085, 0.072, bowDark, 0, 0, -0.52)
+  head.cyl(-0.48, 2.79, 0.35, 0.026, 0.14, carrot, 0.056, 0.16, 0.10)
+  head.box(-0.46, 2.92, 0.355, 0.068, 0.048, 0.044, leaf, 0.14, 0, -0.52)
+}
+
+// 16. Closed-crown fluffy cream lamb-wool bonnet with spiral caramel horns, sheep ears & cream bow
+function headwearA2SheepBonnet(head: Kit) {
+  const wool = 0xfbf4e4
+  const woolLight = 0xfffaf0
+  const woolShade = 0xe3d3b6
+  const horn = 0xd4a46a
+  const hornDark = 0xae7c44
+  const innerPink = 0xf4b9c0
+  const ribbon = 0xf5dfbe
+  const ribbonDark = 0xd9bc91
+
+  // Snug plush wool dome enclosing 10-sided head top (y = 2.846) & flat hair cap
+  head.cyl(0, 2.61, -0.015, 0.655, 0.20, woolShade, 0.680)
+  head.cyl(0, 2.78, -0.015, 0.688, 0.24, wool, 0.620)
+  head.cyl(0, 2.99, -0.015, 0.624, 0.15, woolLight, 0.440)
+  head.cyl(0, 3.12, -0.015, 0.445, 0.08, wool, 0.240)
+
+  // Fluffy sculpted wool cloud puffs lining front/side hood rim
+  const puffs = 11
+  for (let i = 0; i < puffs; i++) {
+    const t = (i / (puffs - 1)) * 2 - 1
+    const a = t * 1.44
+    const x = Math.sin(a) * 0.665
+    const y = 2.58 + Math.cos(a) * 0.56
+    const z = 0.04 + Math.cos(a) * 0.14
+    head.box(x, y, z, 0.165, 0.155, 0.165, i % 2 === 0 ? woolLight : wool, -a)
+  }
+
+  // Spiral caramel ram horns + soft floppy sheep ears on both sides
+  for (const s of sides) {
+    head.box(s * 0.64, 2.92, 0.06, 0.17, 0.20, 0.17, horn, -s * 0.35)
+    head.box(s * 0.74, 2.82, 0.14, 0.14, 0.18, 0.15, hornDark, s * 0.24)
+    head.box(s * 0.67, 2.72, 0.20, 0.12, 0.12, 0.13, horn, s * 0.65)
+    // Soft sheep ear protruding just under the horn
+    head.box(s * 0.76, 2.60, 0.02, 0.24, 0.125, 0.115, woolLight, s * 0.32)
+    head.flat(s * 0.77, 2.59, 0.086, 0.15, 0.068, 0.024, innerPink, s * 0.32)
+  }
+
+  // Front-right cream ribbon bow
+  head.box(0.32, 3.04, 0.44, 0.15, 0.10, 0.062, ribbon, -0.26, 0, 0.42)
+  head.box(0.44, 2.97, 0.37, 0.15, 0.10, 0.062, ribbon, 0.30, 0, 0.52)
+  head.box(0.38, 3.00, 0.415, 0.08, 0.08, 0.068, ribbonDark, 0, 0, 0.46)
+}
+
+// 17. Open-crown slim brown headband with perky fluffy calico cat ears, burgundy bow & gold bell
+function headwearA3CatEars(head: Kit) {
+  const band = 0x5c3c2e
+  const caramel = 0xd9a273
+  const cream = 0xfef5eb
+  const innerPink = 0xf2b3b8
+  const bow = 0x9e2d3b
+  const bowDark = 0x7a1e2a
+  const gold = 0xf2c249
+
+  // Slim dark-brown headband hugging the hair crown
+  const segs = 11
+  for (let i = 0; i < segs; i++) {
+    const t = (i / (segs - 1)) * 2 - 1
+    const a = t * 1.46
+    const x = Math.sin(a) * 0.665
+    const y = 2.66 + Math.cos(a) * 0.595
+    head.box(x, y, 0.07, 0.135, 0.062, 0.088, band, -a)
+  }
+
+  // Perky fluffy pointed cat ears
+  for (const s of sides) {
+    head.cyl(s * 0.38, 3.12, 0.07, 0.165, 0.29, caramel, 0.038, -s * 0.34)
+    head.cyl(s * 0.38, 3.14, 0.135, 0.105, 0.21, innerPink, 0.025, -s * 0.34)
+    head.box(s * 0.34, 3.16, 0.165, 0.085, 0.075, 0.036, cream, -s * 0.24)
+  }
+
+  // Left-ear-base burgundy bow + hanging shiny gold bell
+  head.box(-0.52, 2.94, 0.26, 0.16, 0.11, 0.065, bow, 0.36, 0, -0.58)
+  head.box(-0.40, 3.01, 0.34, 0.16, 0.11, 0.065, bow, -0.24, 0, -0.48)
+  head.box(-0.46, 2.97, 0.31, 0.085, 0.085, 0.072, bowDark, 0, 0, -0.52)
+  disc(head, -0.47, 2.83, 0.365, 0.056, gold, 0.076)
+}
+
+// 18. Closed-crown warm caramel puppy beret with floppy chocolate dog ears & cream bone pin
+function headwearA4PuppyBeret(head: Kit) {
+  const caramel = 0xc98c55
+  const caramelLight = 0xdfa672
+  const caramelDark = 0x9e6638
+  const ear = 0x7a492b
+  const earDark = 0x5e341c
+  const bone = 0xfcf2dc
+
+  // Snug beret band & generously flared crown enclosing 10-sided head top (y = 2.846) & flat hair cap
+  head.cyl(0, 2.615, -0.012, 0.648, 0.155, caramelDark, 0.664, -0.04, -0.03)
+  head.cyl(0.01, 2.705, -0.012, 0.670, 0.235, caramel, 0.780, -0.08, -0.04)
+  head.cyl(0.04, 2.90, -0.02, 0.788, 0.150, caramelLight, 0.715, -0.10, -0.05)
+  head.cyl(0.06, 3.025, -0.026, 0.720, 0.105, caramel, 0.430, -0.10, -0.05)
+  head.cyl(0.085, 3.12, -0.032, 0.048, 0.090, caramelDark, 0.040, -0.18, -0.06)
+
+  // Soft floppy chocolate-brown puppy ears hanging naturally along both sides
+  for (const s of sides) {
+    head.box(s * 0.70, 2.54, 0.01, 0.16, 0.36, 0.22, ear, s * 0.22)
+    head.box(s * 0.74, 2.34, 0.04, 0.15, 0.24, 0.20, earDark, s * 0.12)
+  }
+
+  // Cute cream bone emblem pinned on the front-left crown
+  head.box(-0.26, 2.84, 0.64, 0.22, 0.072, 0.052, bone, 0.16, 0, -0.34)
+  disc(head, -0.35, 2.86, 0.635, 0.048, bone, 0.058)
+  disc(head, -0.34, 2.80, 0.642, 0.048, bone, 0.058)
+  disc(head, -0.17, 2.89, 0.675, 0.048, bone, 0.058)
+  disc(head, -0.16, 2.83, 0.680, 0.048, bone, 0.058)
+}
+
+// 19. Closed-crown rounded honey-tan & cream hamster plush hat with round ears & sunflower pin
+function headwearA5HamsterHat(head: Kit) {
+  const honey = 0xdca05f
+  const honeyLight = 0xebb77c
+  const honeyShade = 0xb87a3d
+  const cream = 0xfdf3df
+  const innerPink = 0xf2aeb8
+  const ink = 0x3b2618
+  const sunflower = 0xf5c83d
+  const sunCenter = 0x6b4423
+  const leaf = 0x5c9646
+
+  // Rounded plush hamster cap enclosing 10-sided head top (y = 2.846) & flat hair cap
+  head.cyl(0, 2.61, -0.015, 0.652, 0.145, cream, 0.668)
+  head.cyl(0, 2.735, -0.015, 0.674, 0.23, honey, 0.640)
+  head.cyl(0, 2.945, -0.015, 0.644, 0.16, honeyLight, 0.490)
+  head.cyl(0, 3.085, -0.015, 0.494, 0.09, honey, 0.280)
+  // Soft forehead hamster stripe
+  head.box(0, 2.95, 0.56, 0.14, 0.20, 0.08, honeyShade, 0, -0.36)
+
+  // Cute round plush hamster ears on top
+  for (const s of sides) {
+    disc(head, s * 0.40, 3.16, 0.04, 0.145, honey, 0.115)
+    disc(head, s * 0.40, 3.16, 0.112, 0.090, innerPink, 0.036)
+  }
+
+  // Tiny cute hamster face print on front of the cap (beady eyes + nose)
+  for (const s of sides) {
+    disc(head, s * 0.16, 2.80, 0.642, 0.036, ink, 0.032)
+  }
+  disc(head, 0, 2.755, 0.660, 0.024, innerPink, 0.028)
+
+  // Mini sunflower pin on front-left rim
+  head.flat(-0.46, 2.67, 0.49, 0.12, 0.056, 0.032, leaf, 0.44, 0, -0.68)
+  head.box(-0.42, 2.70, 0.515, 0.14, 0.14, 0.048, sunflower, 0.785, 0, -0.64)
+  head.box(-0.42, 2.70, 0.525, 0.125, 0.125, 0.036, sunflower, 0, 0, -0.64)
+  disc(head, -0.42, 2.70, 0.554, 0.046, sunCenter, 0.030)
+}
+
 const HEADWEAR_BUILDERS: Record<string, (head: Kit) => void> = {
   headwear_f1_straw_hat:        headwearF1StrawHat,
   headwear_f2_floral_wreath:    headwearF2FloralWreath,
@@ -540,6 +725,11 @@ const HEADWEAR_BUILDERS: Record<string, (head: Kit) => void> = {
   headwear_m3_bucket_hat:       headwearM3BucketHat,
   headwear_m4_goggles:          headwearM4Goggles,
   headwear_m5_deerstalker:      headwearM5Deerstalker,
+  headwear_a1_rabbit_ears:      headwearA1RabbitEars,
+  headwear_a2_sheep_bonnet:     headwearA2SheepBonnet,
+  headwear_a3_cat_ears:         headwearA3CatEars,
+  headwear_a4_puppy_beret:      headwearA4PuppyBeret,
+  headwear_a5_hamster_hat:      headwearA5HamsterHat,
 }
 
 export function buildManorOwnerHeadwear(head: Kit, headwearId: string | null) {

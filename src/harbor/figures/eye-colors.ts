@@ -29,6 +29,10 @@ export const FIGURE_IRIS_COLORS = {
   'commerce-male': 0xdc992c,
   'construction-female': 0x2ec4b6,
   'construction-male': 0x4ca0c8,
+  'entertainment-female': 0xe03a4e,
+  'entertainment-male': 0xe8ac2c,
+  'house-female': 0xa4cc38,
+  'house-male': 0x6cb860,
   'robot-female': 0x38b878,
   'robot-male': 0x2cd4b4,
 } as const

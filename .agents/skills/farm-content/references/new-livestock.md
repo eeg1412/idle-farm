@@ -31,8 +31,9 @@
 ## 4. 三维产线登记（三维产线所有者）
 
 - `src/harbor/livestock-layout.ts` 的牲畜体型登记 `livestockSizeById`：`L33: 'small' | 'medium' | 'large'`。
-- `src/harbor/line-ranch.ts` 的 `coats`：按目录顺序追加 `[躯体, 斑纹或翅, 口鼻]`。
-- `line-ranch.ts` 的形体分组：按形态加入禽类、鹿、毛用、长颈、猪、牛等编号列表；不属于任何分组时使用通用四足造型。
+- `src/harbor/line-ranch.ts` 的 `coats`：按目录顺序追加 `[躯体, 斑纹或翅, 口鼻]`，取色自该品种的选择图。
+- `src/harbor/livestock-traits.ts`：对照选择图登记局部颜色 `looks`、角 `horns` 与其他专属造型 `features`。
+- `line-ranch.ts` 的形体分组：按形态加入禽类、毛用、长颈编号列表；不属于任何分组时使用通用四足造型。
 - 形态不适合通用棚舍造型时（现有兔、蜜蜂、家蚕），另写专用模块并在 `ranch` 中按编号分流；极小牲畜在 `src/content/tiny-livestock.json` 登记飞行路线或站位。
 
 ## 5. 审图（farm-art-review）
@@ -52,5 +53,5 @@
 - [ ] 05 周期与配方、06 前置；02／03／04／08 按品类同步；更新计数。
 - [ ] 生成器写出目录及动态任务上限，运行周期和基础批量符合 07，并通过[跨品类周期差校验](../../../../docs/expansion/07-balance-validation.md#新增品项周期差)。
 - [ ] 产物图 overrides 与发布图、活体选择图原稿与发布图。
-- [ ] 体型、`coats`、形体分组（或专用模块）。
+- [ ] 体型、`coats`、`livestock-traits.ts` 品种特征、形体分组（或专用模块）。
 - [ ] 审图结论；差异说明。

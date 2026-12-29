@@ -33,6 +33,7 @@ import { merchantItemTier, merchantProductionGate, merchantPurchaseMultipliers, 
 import { achievementIds, legacyGuideCompleted, taskCapsuleRewardTotal, taskCoinRewards } from '../game/objectives.ts';
 import { restoreOrders } from '../game/orders.ts';
 import { emptyPlayGuides, isPlayGuideLesson } from '../game/play-guides.ts';
+import { entertainmentSettleMs, newEntertainmentBusiness } from '../game/entertainment-business.ts';
 import { newCommerce, newShopState, shopRestockStrategies } from '../game/commerce.ts';
 import { decorationChoice, decorationKinds, layoutOf, lineBounds, lineTechKeys, needsDecorationInstanceId,
   plots, returnCoveredDecorations, validDecorationPlacement, validPlacement } from '../game/production-lines.ts';
@@ -55,7 +56,7 @@ const seedPattern = /^[0-9a-f]{32}$/;
 // Add 1 in every release that writes anything the previous release cannot read or would lose: a new field, a new
 // meaning, a new catalog ID. This holds even when schemaVersion stays the same. A client with a lower number neither
 // downloads nor overwrites the newer save. Never lower it. Rules: docs/development.md#存档兼容.
-export const saveBuild = 1;
+export const saveBuild = 2;
 
 // Records of cloud saving, kept outside the world record and never exported.
 const cloudKey = 'cloud';
@@ -489,12 +490,16 @@ function offlineAmounts(summary, convert, convertSigned) {
   const shopRevenue = Object.hasOwn(summary, 'shopRevenue') && summary.shopRevenue !== undefined
     ? convert(summary.shopRevenue, 'pendingOffline.shopRevenue', 1n)
     : null;
+  const entertainmentShells = Object.hasOwn(summary, 'entertainmentShells') && summary.entertainmentShells !== undefined
+    ? convert(summary.entertainmentShells, 'pendingOffline.entertainmentShells', 1n)
+    : null;
   return {
     id, elapsedMs,
     produced: quantityMap(summary.produced, 'pendingOffline.produced', (value, field) => convert(value, field, 1n)),
     inventoryDelta: quantityMap(summary.inventoryDelta, 'pendingOffline.inventoryDelta', convertSigned),
     ...(shopSold && Object.keys(shopSold).length > 0 && { shopSold }),
     ...(shopRevenue !== null && { shopRevenue }),
+    ...(entertainmentShells !== null && { entertainmentShells }),
   };
 }
 
@@ -633,6 +638,8 @@ function managerRecord(world, merchant, seed, revenue, dailyCap, convert) {
     ...(!Object.hasOwn(world, 'orders') && !Object.hasOwn(roles, 'orders') ? ['orders'] : []),
     ...(!Object.hasOwn(roles, 'construction') ? ['construction'] : []),
     ...(!Object.hasOwn(roles, 'commerce') ? ['commerce'] : []),
+    ...(!Object.hasOwn(roles, 'entertainment') ? ['entertainment'] : []),
+    ...(!Object.hasOwn(roles, 'house') ? ['house'] : []),
     ...(!Object.hasOwn(roles, 'robot') ? ['robot'] : []),
   ];
   const existingIds = managerIds.filter((id) => !addedIds.includes(id));
@@ -666,7 +673,8 @@ function managerRecord(world, merchant, seed, revenue, dailyCap, convert) {
   const hasWishes = Object.values(savedRoles).some(({ wants }) => wants.length > 0);
   // An imported save can carry today's wishes for the original roles before the added roles draw theirs.
   const allOriginalWishes = managerIds.every((id) =>
-    id === 'orders' || id === 'construction' || id === 'commerce' || id === 'robot' || savedRoles[id].wants.length > 0);
+    id === 'orders' || id === 'construction' || id === 'commerce' || id === 'entertainment' || id === 'house' ||
+    id === 'robot' || savedRoles[id].wants.length > 0);
   valid(!hasWishes || allOriginalWishes && day !== null && seed !== null &&
     Object.keys(merchant.produced).length > managerWishUnlockCount, 'managers.wants');
   return { day, spent: savedSpent, affinitySpent, roles: savedRoles };
@@ -963,6 +971,7 @@ function amounts(world, convert, convertSigned, use?: EncodingUse) {
     ? 0n : convert(world.decorationShells, 'decorationShells');
   result.decorationOwned = decorationOwnershipRecord(world, result.decorations, convert, addedDecorations);
   result.commerce = commerceRecord(world, result.decorations, convert);
+  result.entertainmentBusiness = entertainmentBusinessRecord(world, convert);
   const mahjong = mahjongRecord(world, convert);
   if (mahjong !== undefined) result.mahjong = mahjong;
   const boardGame = boardGameRecord(world);
@@ -1179,6 +1188,22 @@ function commerceRecord(world, decorations, convert) {
     return [kind, { storageLevel, marketingLevel, restockStrategy, salesFractionBp, stock }];
   }));
   return { clockRemainderMs, shops };
+}
+
+// Entertainment buildings started earning without a schema bump; older records start a new clock.
+function entertainmentBusinessRecord(world, convert) {
+  const field = 'entertainmentBusiness';
+  if (!Object.hasOwn(world, field)) {
+    const fresh = newEntertainmentBusiness();
+    return { ...fresh, lifetimeShells: convert(String(fresh.lifetimeShells), `${field}.lifetimeShells`) };
+  }
+  const source = object(world[field], field);
+  const clockRemainderMs = integer(source.clockRemainderMs, `${field}.clockRemainderMs`);
+  valid(clockRemainderMs < entertainmentSettleMs, `${field}.clockRemainderMs`);
+  const shellFractionBp = integer(source.shellFractionBp, `${field}.shellFractionBp`);
+  valid(shellFractionBp < 10_000, `${field}.shellFractionBp`);
+  return { clockRemainderMs, shellFractionBp,
+    lifetimeShells: convert(source.lifetimeShells, `${field}.lifetimeShells`) };
 }
 
 function mahjongRecord(world, convert) {
@@ -1677,11 +1702,14 @@ export function settleOfflineWorld(before, draft, now) {
   }
   const rawShopRevenue = (draft.stats.shopRevenue ?? 0n) - (before.stats.shopRevenue ?? 0n);
   const shopRevenue = rawShopRevenue > 0n ? rawShopRevenue : 0n;
+  const entertainmentShells = (draft.entertainmentBusiness?.lifetimeShells ?? 0n) -
+    (before.entertainmentBusiness?.lifetimeShells ?? 0n);
   if (!Object.keys(produced).length && !Object.keys(inventoryDelta).length &&
-      !Object.keys(shopSold).length && shopRevenue <= 0n) return;
+      !Object.keys(shopSold).length && shopRevenue <= 0n && entertainmentShells <= 0n) return;
   const pending = before.pendingOffline;
   const mergedShopSold = addChanges(pending?.shopSold, shopSold);
   const mergedShopRevenue = (pending?.shopRevenue ?? 0n) + shopRevenue;
+  const mergedEntertainmentShells = (pending?.entertainmentShells ?? 0n) + entertainmentShells;
   draft.pendingOffline = {
     id: draft.revision + 1,
     elapsedMs: Math.min(Number.MAX_SAFE_INTEGER, (pending?.elapsedMs ?? 0) + elapsedMs),
@@ -1689,6 +1717,7 @@ export function settleOfflineWorld(before, draft, now) {
     inventoryDelta: addChanges(pending?.inventoryDelta, inventoryDelta),
     ...(Object.keys(mergedShopSold).length > 0 && { shopSold: mergedShopSold }),
     ...(mergedShopRevenue > 0n && { shopRevenue: mergedShopRevenue }),
+    ...(mergedEntertainmentShells > 0n && { entertainmentShells: mergedEntertainmentShells }),
   };
 }
 

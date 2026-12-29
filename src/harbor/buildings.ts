@@ -4,6 +4,8 @@ import type { Color } from './bricks'
 import { beam, disk, storefront } from './plaques'
 import { townFloor } from './town-floors'
 import { daylightHighlights } from './sun-response'
+import { entertainmentOffice } from './entertainment-office'
+import { houseOffice } from './house-office'
 
 // The threshold of every storefront is on the same line in local space.
 const front = 4.5, pi = Math.PI, half = pi / 2
@@ -52,7 +54,7 @@ function barrel(k:Kit,x:number,y:number,z:number,c=oak) {
   k.stud(x,y+1.81,z,honey)
 }
 
-type Style = {
+export type Style = {
   w:number; d:number; h:number; wall:Color; trim:Color; frame:Color; door:Color
   footing?:Color; plain?:boolean; garden?:'both'|'left'; opening?:number; siding?:boolean
 }
@@ -216,6 +218,14 @@ function entrance(id:string,k:Kit,spec:Style,animated:T.Group[],updates:Update[]
 }
 
 export type RoofHatch={lid:T.Group,origin:T.Vector3,pitch:number}
+
+// What a building in its own file needs from building().
+export type OfficeTools={
+  k:Kit, panes:Kit
+  shell:(spec:Style)=>void
+  pivot:(x:number,y:number,z:number,draw:(part:Kit)=>void,move:(group:T.Group,t:number)=>void)=>void
+  roofHatch:typeof roofHatch
+}
 
 // The lid's local origin is the centre of its closed top face. Only the
 // recessed seat goes in the static kit. The signal owns the loose piece.
@@ -1210,6 +1220,12 @@ export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tic
         p.box(0,-2.23,2.9,.82,.32,.62,0xc95436)
         for(const s of both) p.box(s*.25,-2.38,2.9,.07,.49,.68,ink)
       },(g,t)=>g.rotation.y=.22+.34*Math.sin(t*.42))
+      break
+    }
+    case 'entertainment':
+    case 'house': {
+      const office=id==='house'?houseOffice:entertainmentOffice
+      hatch=office({k,panes,pivot,roofHatch,shell:spec=>house(k,panes,spec)})
       break
     }
     case 'merchant':

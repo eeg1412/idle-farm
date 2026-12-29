@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
 import * as T from 'three'
-import {PlacementFocus,cameraLimits,lineLift,lineBob} from '../src/harbor/placement-camera.ts'
+import {CameraGlide,PlacementFocus,cameraLimits,lineLift,lineBob} from '../src/harbor/placement-camera.ts'
 import {boardOffset,boardWidth} from '../src/harbor/plot-grid.ts'
 
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,`${a} != ${b}`)
@@ -95,4 +95,21 @@ test('lamp glows cannot pull the camera back or start a second trip on the same 
  const repeat=new PlacementFocus(view,model,peak,top,bottom)
  assert.equal(repeat.advance(view,4200),true)
  assert.equal(glow.visible,true)
+})
+
+test('viewing a building slides there without changing the zoom',()=>{
+ const view={cx:-8,cz:-3,zoom:2},target={cx:92,cz:-203}
+ const glide=new CameraGlide(view,target)
+ let now=9000,last=view.cx
+ assert.equal(glide.advance(view,now),false)
+ close(view.cx,-8)
+ while(!glide.advance(view,now+=16)){
+  assert.ok(view.cx>=last&&view.cx<target.cx)
+  assert.equal(glide.arrived,false)
+  last=view.cx
+ }
+ assert.ok(now-9000>=600&&now-9000<=1300+16)
+ assert.equal(glide.arrived,true)
+ assert.deepEqual(view,{...target,zoom:2})
+ assert.equal(new CameraGlide(view,target).arrived,true)
 })

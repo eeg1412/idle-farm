@@ -1,6 +1,7 @@
 import {Container,Graphics,Rectangle} from '../gl-ui/index.ts'
 import {Harbor,slot} from './scene'
 import {runStartup} from './startup'
+import type {CameraGlide} from './placement-camera'
 import type {SharedThreeHost} from './shared-renderer'
 import {inspectionDemo} from './inspection-demo'
 import {boardOffset} from './plot-grid'
@@ -50,6 +51,8 @@ export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProg
  let preview:ReturnType<typeof decorationCards>
  let committing:object|null=null
  let inInterior=false
+ // 「查看」: the camera is on its way to this building, whose bubble opens on arrival. Kept across remounts.
+ let trip:{instanceId:number,glide:CameraGlide}|undefined
  function mount(parent:Container,opts:any){
   const {width:W,height:H,markDirty,getWorld,blocked}=opts
   preview??=decorationCards(()=>host.renderer)
@@ -203,11 +206,15 @@ export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProg
    if(!target||!hasRoofActionBubble(target.kind)||!world?.decorations)return undefined
    return world.decorations.find(d=>sameHouse(d,target))
   }
+  // Set while a bubble opened by id waits for its building's model: the camera has just reached it.
+  let awaitingModel=false
   function dismissHouseActions(){
    if(houseActions.dismiss()){markDirty();syncCursor()}
   }
+  const houseActionsBlocked=(allowWhileBlocked:boolean)=>
+   (allowWhileBlocked?!active||parent.destroyed||!parent.parent:gate())||edit||covered()||opts.inIntro()||(development&&demo)
   function showHouseActions(ornament,allowWhileBlocked=false){
-   if((allowWhileBlocked?!active||parent.destroyed||!parent.parent:gate())||edit||covered()||opts.inIntro()||(development&&demo)){dismissHouseActions();return false}
+   if(houseActionsBlocked(allowWhileBlocked)){dismissHouseActions();return false}
    const live=liveHouse(ornament)
    if(!live){dismissHouseActions();return false}
    opts.cancelHouseRoofColor?.()
@@ -228,9 +235,35 @@ export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProg
     roof=houseRoofFor(live,allowWhileBlocked)
     if(!roof){dismissHouseActions();return false}
    }
+   awaitingModel=allowWhileBlocked&&!scene.ornamentRoofPoint(live.x,live.z)
    const changed=houseActions.open(live,roof,scene.zoom)
    if(changed||moved){markDirty();syncCursor()}
    return houseActions.visible
+  }
+  const buildingById=(instanceId:number)=>
+   getWorld()?.decorations?.find(d=>d.instanceId===instanceId&&hasRoofActionBubble(d.kind))
+  // Slides to the building with room for its bubble under the top bar, then opens the bubble.
+  function travelTo(instanceId:number):boolean{
+   trip=undefined
+   const live=buildingById(instanceId)
+   if(!live||houseActionsBlocked(true))return false
+   dismissHouseActions()
+   const start={cx:scene.cx,cz:scene.cz}
+   scene.focus(live.x+boardOffset,live.z+boardOffset)
+   const roof=houseRoofFor(live,true)
+   const top=roof?houseActions.topAt(roof.y,scene.zoom):Infinity
+   if(top<hudBottom+4)scene.pan(0,hudBottom+8-top)
+   const glide=scene.glideFrom(start)
+   if(glide.arrived)return showHouseActions(live,true)
+   trip={instanceId,glide}
+   markDirty()
+   return true
+  }
+  function continueTrip(){
+   if(!trip)return
+   // A model that loaded on the way can stand higher than estimated: slide on to the corrected spot.
+   if(trip.glide.arrived)travelTo(trip.instanceId)
+   else if(!scene.following(trip.glide))trip=undefined
   }
   function syncHouseActions(world){
    if(!houseActions.visible)return false
@@ -238,7 +271,16 @@ export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProg
    if(edit||covered()||opts.inIntro()||(development&&demo))changed=houseActions.dismiss()
    else{
     const live=liveHouse(houseActions.selected,world)
-    changed=live?houseActions.update(scene.ornamentRoofPoint(live.x,live.z),scene.zoom):houseActions.dismiss()
+    let roof=live?scene.ornamentRoofPoint(live.x,live.z):null
+    if(live&&awaitingModel){
+     if(roof){
+      // The real roof can stand higher than the estimate the bubble opened with.
+      awaitingModel=false
+      const top=houseActions.topAt(roof.y,scene.zoom)
+      if(top<hudBottom+4){scene.pan(0,hudBottom+8-top);roof=scene.ornamentRoofPoint(live.x,live.z)}
+     }else roof=projectedHouseRoof(live)
+    }
+    changed=live?houseActions.update(roof,scene.zoom):houseActions.dismiss()
    }
    if(changed)syncCursor()
    return changed
@@ -708,6 +750,7 @@ export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProg
     const houseAction=syncHouseActions(world)
     return balloon||produced||houseAction
    }
+   continueTrip()
    const previews=cards.update(world,clock)
    const moved=!lastFrame||projection!==scene.projection||signalLayout!==scene.signalLayout||lastEdit!==edit
    lastFrame=now
@@ -816,10 +859,12 @@ export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProg
     const house=findHouseById(instanceId)
     return house&&reveal(()=>houseFrame(house))
    },
-   openHouseActionsById(instanceId:number):boolean{
-    const house=findHouseById(instanceId)
-    if(!house)return false
-    return showHouseActions(house,true)
+   // The action bubble of one placed house or entertainment building. `moveCamera` slides the camera to
+   // it first and opens the bubble there; otherwise the camera jumps, only when the roof is off screen.
+   openHouseActionsById(instanceId:number,moveCamera=false):boolean{
+    if(moveCamera)return travelTo(instanceId)
+    const building=buildingById(instanceId)
+    return !!building&&showHouseActions(building,true)
    },
    houseActionBounds(instanceId:number,actionId:HouseActionId):{left:number;top:number;right:number;bottom:number}|null{
     if(houseActions.selected?.instanceId!==instanceId)return null

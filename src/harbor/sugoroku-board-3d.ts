@@ -115,6 +115,9 @@ const PEDESTAL_OUTER_H = 0.070;
 const PEDESTAL_INNER_R = 0.305;
 const PEDESTAL_INNER_H = 0.022;
 const PEDESTAL_TOP_Y = PEDESTAL_OUTER_H + PEDESTAL_INNER_H; // 0.092
+// Invisible pick volume around a pawn: pedestal plus minifigure, with a touch margin
+const PAWN_HIT_R = 0.44;
+const PAWN_HIT_H = 1.4;
 
 // Effect pools
 const MAX_SEATS = 4;
@@ -286,6 +289,7 @@ type SeatPawnSlot = {
   readonly activeRingMat: T.MeshBasicMaterial;
   readonly pedestalGroup: T.Group;
   readonly pedestalTeamMesh: T.Mesh;
+  readonly hitMesh: T.Mesh;
   readonly figureHolder: T.Group;
   readonly shieldGroup: T.Group;
   readonly shieldRingA: T.Mesh;
@@ -1731,6 +1735,9 @@ export class SugorokuBoard3DScene {
   private snapshot: SugorokuMatchSnapshot | null = null;
   private playerCount: LudoPlayerCount = 4;
   private activeSeat = 0;
+  /** Seats the player may tap as an item target; empty unless a target is being chosen. */
+  private targetSeats: readonly number[] = [];
+  private targetRingColor = ACTIVE_GOLD_COLOR;
   private playerAppearance: ManorOwner3DAppearance = defaultManorAppearance();
   private displayTiles: number[] = [0, 0, 0, 0];
 
@@ -2041,6 +2048,7 @@ export class SugorokuBoard3DScene {
     this.activeSeat = activeSeat;
 
     if (!snapshot) {
+      this.targetSeats = [];
       this.diceAnim.active = false;
       this.stepAnim.active = false;
       this.stepAnim.steps = [];
@@ -2095,8 +2103,8 @@ export class SugorokuBoard3DScene {
       slot.shielded = seat.shielded;
       slot.skipTurns = seat.skipTurns;
       slot.isActiveTurn = seat.seat === activeSeat && snapshot.phase === 'awaiting_roll';
-      slot.shieldGroup.visible = seat.shielded;
-      slot.restGroup.visible = seat.skipTurns > 0;
+      slot.shieldGroup.visible = this.showsShield(slot);
+      slot.restGroup.visible = this.showsRest(slot);
       this.ensureSeatFigure(slot, seat);
     }
 
@@ -2695,6 +2703,42 @@ export class SugorokuBoard3DScene {
     this.setRayFromCssPixel(clientX, clientY);
     const hits = this.raycaster.intersectObject(this.diceHitMesh, false);
     return hits.length > 0;
+  }
+
+  /** Seats that can be tapped as an item target, ringed in `ringColor`. Pass an empty list to end picking. */
+  setTargetSeats(seats: readonly number[], ringColor: number): void {
+    if (this.disposed) return;
+    const prev = this.targetSeats;
+    if (
+      prev.length === seats.length &&
+      seats.every((seat, i) => seat === prev[i]) &&
+      (seats.length === 0 || ringColor === this.targetRingColor)
+    ) {
+      return;
+    }
+    this.targetSeats = seats.slice();
+    this.targetRingColor = ringColor;
+    this.needsRender = true;
+  }
+
+  pickTargetSeat(clientX: number, clientY: number): number | null {
+    if (this.disposed || !this.visible || this.targetSeats.length === 0) return null;
+    if (this.viewport.width <= 0 || this.viewport.height <= 0) return null;
+
+    this.setRayFromCssPixel(clientX, clientY);
+    let nearestSeat: number | null = null;
+    let nearestDistance = Infinity;
+    for (const seat of this.targetSeats) {
+      const slot = this.pawnSlots[seat];
+      if (!slot || !slot.visible) continue;
+      slot.hitMesh.updateWorldMatrix(true, false);
+      const hit = this.raycaster.intersectObject(slot.hitMesh, false)[0];
+      if (hit && hit.distance < nearestDistance) {
+        nearestDistance = hit.distance;
+        nearestSeat = seat;
+      }
+    }
+    return nearestSeat;
   }
 
   getSeatAnchors(): LudoBoard3DAnchors {
@@ -3565,6 +3609,10 @@ export class SugorokuBoard3DScene {
       new T.MeshStandardMaterial({ color: 0xe6b94c, roughness: 0.28, metalness: 0.68 }),
     );
 
+    const hitGeo = this.trackGeo(new T.CylinderGeometry(PAWN_HIT_R, PAWN_HIT_R, PAWN_HIT_H, 12));
+    hitGeo.translate(0, PAWN_HIT_H * 0.5, 0);
+    const hitMat = this.trackMat(new T.MeshBasicMaterial({ visible: false }));
+
     const shieldTorusGeo = this.trackGeo(new T.TorusGeometry(0.44, 0.026, 10, 32));
     // Build shared brick-style voxel 'Z' geometry (matches indoor sleeping owner style: top/diag/bottom bars)
     const sleepZParts: T.BufferGeometry[] = [];
@@ -3627,6 +3675,9 @@ export class SugorokuBoard3DScene {
       const teamMesh = new T.Mesh(pedestalInnerGeo, this.teamPrimaryMats[s as LudoColorIndex]);
       pedestalGroup.add(outerMesh, teamMesh);
       root.add(pedestalGroup);
+
+      const hitMesh = new T.Mesh(hitGeo, hitMat);
+      root.add(hitMesh);
 
       // Articulated 3D character figure holder mounted cleanly atop pedestal
       const figureHolder = new T.Group();
@@ -3723,6 +3774,7 @@ export class SugorokuBoard3DScene {
         activeRingMat,
         pedestalGroup,
         pedestalTeamMesh: teamMesh,
+        hitMesh,
         figureHolder,
         shieldGroup,
         shieldRingA,
@@ -4623,6 +4675,44 @@ export class SugorokuBoard3DScene {
     slot.activeRing.visible = visible;
   }
 
+  /** Pedestal ring color at rest: a tappable item target, else the active turn, else none. */
+  private idleRingColorFor(slot: SeatPawnSlot): number | null {
+    if (this.stepAnim.active || this.diceAnim.active || this.showcaseAnim.active) return null;
+    if (this.targetSeats.includes(slot.seatIndex)) return this.targetRingColor;
+    return slot.isActiveTurn ? ACTIVE_GOLD_COLOR : null;
+  }
+
+  /**
+   * True until the seat's queued step of this kind erupts. The snapshot already holds the settled
+   * result while the pawn is still on its way, so status effects follow the step, not the snapshot.
+   */
+  private awaitsReaction(seat: number, kind: 'restSet' | 'shieldBlock'): boolean {
+    if (!this.stepAnim.active) return false;
+    const steps = this.stepAnim.steps;
+    for (let i = 0; i < steps.length; i++) {
+      const st = steps[i];
+      if (
+        (st.kind === 'restSet' || st.kind === 'shieldBlock') &&
+        st.kind === kind &&
+        st.seat === seat &&
+        !st.started
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** ZZZ and dozing: a rest earned by the running steps starts with its own step. */
+  private showsRest(slot: SeatPawnSlot): boolean {
+    return slot.skipTurns > 0 && !this.awaitsReaction(slot.seatIndex, 'restSet');
+  }
+
+  /** Shield aura: a shield spent by the running steps stays up until it blocks. */
+  private showsShield(slot: SeatPawnSlot): boolean {
+    return slot.shielded || this.awaitsReaction(slot.seatIndex, 'shieldBlock');
+  }
+
   private setTrayHaloVisible(visible: boolean): void {
     this.trayHaloOutline.visible = visible;
     this.trayHalo.visible = visible;
@@ -5043,20 +5133,16 @@ export class SugorokuBoard3DScene {
         slot.root.position.set(slot.restX, slot.restY, slot.restZ);
         slot.pedestalGroup.position.y = 0;
         slot.pedestalGroup.scale.setScalar(slot.pedestalScale);
+        slot.hitMesh.scale.setScalar(slot.pedestalScale);
         slot.shadow.scale.setScalar(slot.pedestalScale);
         slot.figureHolder.position.set(0, PEDESTAL_TOP_Y * slot.pedestalScale, 0);
         slot.figureHolder.rotation.set(0, slot.restYaw, 0);
-        slot.shieldGroup.visible = slot.shielded;
+        slot.shieldGroup.visible = this.showsShield(slot);
         this.syncShieldToFigure(slot, slot.pedestalScale);
         if (slot.rigged) {
           slot.rigged.group.scale.setScalar(slot.figureScale);
         }
-        const showActive =
-          slot.isActiveTurn &&
-          !this.stepAnim.active &&
-          !this.diceAnim.active &&
-          !this.showcaseAnim.active;
-        this.setActiveRingVisible(slot, showActive);
+        this.setActiveRingVisible(slot, this.idleRingColorFor(slot) !== null);
       }
     }
   }
@@ -6660,8 +6746,6 @@ export class SugorokuBoard3DScene {
 
       // Check if currently controlled by showcaseAnim or stepAnim using realNow (never popup-frozen idleNow!)
       let controlledByStep = this.showcaseAnim.active && this.showcaseAnim.seat === slot.seatIndex;
-      let isRestSetCue = false;
-      let isRestSetAction = false;
       if (!controlledByStep && this.stepAnim.active && this.stepAnim.steps.length > 0) {
         const elapsed = this.stepAnim.startTime >= 0 ? Math.max(0, realNow - this.stepAnim.startTime) : 0;
         for (let k = 0; k < this.stepAnim.steps.length; k++) {
@@ -6671,14 +6755,6 @@ export class SugorokuBoard3DScene {
               controlledByStep = st.moves.some((m) => m.seat === slot.seatIndex);
             } else {
               controlledByStep = st.seat === slot.seatIndex;
-              if (controlledByStep && st.kind === 'restSet') {
-                const localElapsed = Math.max(0, elapsed - st.startMs);
-                if (localElapsed < st.cueMs) {
-                  isRestSetCue = true;
-                } else {
-                  isRestSetAction = true;
-                }
-              }
             }
             break;
           }
@@ -6686,7 +6762,7 @@ export class SugorokuBoard3DScene {
       }
 
       // Shield aura slow luminous orbit (only write Y/scale when not driven by active animation!)
-      if (slot.shielded) {
+      if (this.showsShield(slot)) {
         slot.shieldGroup.visible = true;
         if (!controlledByStep) {
           this.syncShieldToFigure(slot, slot.pedestalScale);
@@ -6702,9 +6778,8 @@ export class SugorokuBoard3DScene {
       }
 
       // Staggered brick-style voxel 'ZZZ' sleep effect (unified across resting idle, airborne resting pawns, and restSet Beat 3!)
-      if (isRestSetCue) {
-        slot.restGroup.visible = false;
-      } else if (isRestSetAction || slot.skipTurns > 0) {
+      const resting = this.showsRest(slot);
+      if (resting) {
         const curFigScale = slot.rigged ? slot.rigged.group.scale.x : slot.figureScale;
         this.updateRestSleepZ(slot, tSec, animated, curFigScale);
       } else {
@@ -6713,26 +6788,22 @@ export class SugorokuBoard3DScene {
 
       if (controlledByStep) continue;
 
-      // Active-turn golden breathing pedestal halo
-      const showActive =
-        slot.isActiveTurn &&
-        !this.stepAnim.active &&
-        !this.diceAnim.active &&
-        !this.showcaseAnim.active;
-      this.setActiveRingVisible(slot, showActive);
-      if (showActive) {
+      // Breathing pedestal halo: golden for the active turn, item-colored for a tappable target
+      const ringColor = this.idleRingColorFor(slot);
+      this.setActiveRingVisible(slot, ringColor !== null);
+      if (ringColor !== null) {
         const rs = slot.pedestalScale * (0.96 + 0.10 * pulse);
         slot.activeOutlineRing.scale.setScalar(rs);
         slot.activeOutlineMat.opacity = 0.76 + 0.18 * pulse;
         slot.activeRing.scale.setScalar(rs);
-        slot.activeRingMat.color.setHex(ACTIVE_GOLD_COLOR);
+        slot.activeRingMat.color.setHex(ringColor);
         slot.activeRingMat.opacity = 0.84 + 0.14 * pulse;
       }
 
       // Idle minifigure breathing or sleepy dozing head-nod
       if (slot.rigged) {
         slot.rigged.pose(animated ? tSec : 0, 0, 0);
-        if (slot.skipTurns > 0) {
+        if (resting) {
           const nod = animated ? Math.sin(tSec * 1.9 + i * 1.3) : 0.4;
           slot.rigged.bones.head.rotation.x += 0.24 + 0.10 * nod;
           slot.rigged.bones.head.rotation.z += 0.12 * nod;

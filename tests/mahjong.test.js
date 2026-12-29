@@ -864,12 +864,12 @@ test('WaitHint exposes han/limitTier/yakumanCount, honors assumeRiichi preview, 
 });
 
 // ---------------------------------------------------------------------------
-// 4. Character Pool (15 Manager Roles & Gender Response)
+// 4. Character Pool (17 Manager Roles & Gender Response)
 // ---------------------------------------------------------------------------
 
-test('getActiveManorCharacters covers all 15 manager roles and tracks world gender settings', () => {
+test('getActiveManorCharacters covers all 17 manager roles and tracks world gender settings', () => {
   const defaultPool = getActiveManorCharacters(null);
-  assert.equal(defaultPool.length, 15);
+  assert.equal(defaultPool.length, 17);
   assert.deepEqual(defaultPool.map((p) => p.role), [...managerIds]);
   for (const profile of defaultPool) {
     assert.equal(profile.gender, managerDefaultGenders[profile.role]);
@@ -884,7 +884,7 @@ test('getActiveManorCharacters covers all 15 manager roles and tracks world gend
     flippedExpected[role] = nextGender;
   }
   const active = getActiveManorCharacters(world);
-  assert.equal(active.length, 15);
+  assert.equal(active.length, 17);
   for (const profile of active) {
     assert.equal(profile.gender, flippedExpected[profile.role]);
     assert.deepEqual(profile, MAHJONG_CHARACTER_PROFILES[profile.role][profile.gender]);
@@ -1245,10 +1245,10 @@ test('world-save decoding handles legacy records without mahjong and rejects tam
 });
 
 // ---------------------------------------------------------------------------
-// 7. Static Consistency: zh-CN Locale vs 15 Roles x 2 Genders & YAKU_CATALOG
+// 7. Static Consistency: zh-CN Locale vs 17 Roles x 2 Genders & YAKU_CATALOG
 // ---------------------------------------------------------------------------
 
-test('zh-CN mahjong locale covers all 15 manager roles x 2 genders and every YAKU_CATALOG entry', () => {
+test('zh-CN mahjong locale covers all 17 manager roles x 2 genders and every YAKU_CATALOG entry', () => {
   const speechEvents = ['greet', 'riichi', 'call', 'calledChi', 'calledPon', 'calledKan', 'reactAnkan', 'reactKita', 'reactRiichi', 'win', 'dealIn', 'matchWin'];
   assert.deepEqual(Object.keys(mahjongZh.lines).sort(), [...managerIds].sort());
   for (const role of managerIds) {

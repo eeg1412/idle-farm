@@ -256,6 +256,51 @@ test('offline report persists signed net inventory change, replays once and supp
   assert.deepEqual(dismissed.stats, next.stats);
 });
 
+test('entertainment income persists exactly and older records read with defaults', async (t) => {
+  const db = await freshDatabase(t);
+  const world = newWorld(new Date(2026, 10, 17, 12).getTime(), '0123456789abcdef0123456789abcdef');
+  world.entertainmentBusiness = { clockRemainderMs: 3_599_999, shellFractionBp: 9_999, lifetimeShells: 10n ** 20n };
+  world.revision = await writeWorldSave(db, world);
+  const loaded = await readWorldSave(db);
+  assert.deepEqual(loaded.entertainmentBusiness, world.entertainmentBusiness);
+
+  const transfer = createSaveTransfer({ browser: {} });
+  const text = transfer.exportWorld(loaded).text;
+  const older = JSON.parse(text);
+  delete older.record.entertainmentBusiness;
+  delete older.record.managers.roles.entertainment;
+  delete older.record.managers.roles.house;
+  const restored = transfer.inspectSave(JSON.stringify(older)).world;
+  assert.deepEqual(restored.entertainmentBusiness, { clockRemainderMs: 0, shellFractionBp: 0, lifetimeShells: 0n });
+  for (const id of ['entertainment', 'house']) {
+    assert.deepEqual([restored.managers.roles[id].gender, restored.managers.roles[id].affinity], ['female', 0n]);
+  }
+  for (const [key, value] of [['clockRemainderMs', 3_600_000], ['shellFractionBp', 10_000], ['lifetimeShells', '-1']]) {
+    const invalid = JSON.parse(text);
+    invalid.record.entertainmentBusiness[key] = value;
+    assert.throws(() => transfer.inspectSave(JSON.stringify(invalid)), { code: 'import-corrupt-record' });
+  }
+});
+
+test('entertainment income alone opens the offline report and adds up until it is dismissed', () => {
+  const world = newWorld(0);
+  world.decorations = [{ kind: 'mahjongParlor', x: 0, z: 0, turn: 0 }];
+  const hour = 3_600_000;
+  const draft = structuredClone(world);
+  settleOfflineWorld(world, draft, 2 * hour);
+  assert.deepEqual(draft.pendingOffline, {
+    id: 1, elapsedMs: 2 * hour, produced: {}, inventoryDelta: {}, entertainmentShells: 6n,
+  });
+  const next = structuredClone(draft);
+  settleOfflineWorld(draft, next, 3 * hour);
+  assert.equal(next.pendingOffline.entertainmentShells, 9n);
+  assert.equal(next.decorationShells, 9n);
+
+  const short = structuredClone(world);
+  settleOfflineWorld(world, short, hour / 2);
+  assert.equal(short.pendingOffline, undefined);
+});
+
 test('v7 encodes paid inputs and preserves exact run and lifetime accounting', async (t) => {
   const db = await freshDatabase(t);
   const world = newWorld(0);

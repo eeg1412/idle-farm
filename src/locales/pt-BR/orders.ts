@@ -81,19 +81,19 @@ export default {
     replaced: 'Substituído',
   },
   abandon: {
-    // 用途：放弃订单弹窗标题（标题区 192px，26px 字）｜上限：全角 7／半角 13
+    // 用途：放弃订单居中确认窗标题（标题区 256px，20px 字，单行）｜上限：全角 12／半角 23
     title: 'Abandonar pedido',
-    // 用途：放弃订单弹窗正文，item 为物品名、count 为件数（弹窗内容 284px，16px 字）｜上限：每行全角 17／半角 32，最多 3 行
-    question: 'Abandonar o pedido de 「{item}」 ×{count}?',
-    // 用途：放弃订单弹窗红色确认按钮（两键并排，文字区约 122px，16px 字）｜上限：全角 7／半角 13
+    // 用途：放弃订单确认窗正文，item 为物品名、count 为件数（内容 256px，16px 字）｜上限：每行全角 16／半角 29，最多 6 行
+    question: 'Quer abandonar o pedido de 「{item}」 ×{count}?',
+    // 用途：放弃订单确认窗红色确认按钮（两键并排，每键文字区 106px，16px 字）｜上限：每行全角 6／半角 12，最多 2 行
     confirm: 'Confirmar abandono',
     note: {
-      // 用途：放弃高额订单的灰色说明（弹窗内容 284px，14px 字）｜上限：每行全角 20／半角 36，最多 2 行
+      // 用途：放弃高额订单的灰色说明（内容 256px，14px 字）｜上限：每行全角 18／半角 33，最多 3 行
       high: 'O pedido será cancelado sem pagamento.',
-      // 用途：放弃普通订单的灰色说明｜上限：每行全角 20／半角 36，最多 2 行
+      // 用途：放弃普通订单与新配方挑战的灰色说明（内容 256px，14px 字）｜上限：每行全角 18／半角 33，最多 3 行
       normal: 'O pedido será cancelado sem pagamento.',
-      // 用途：放弃挑战订单的灰色说明｜上限：每行全角 20／半角 36，最多 2 行
-      challenge: 'O pedido será cancelado sem pagamento. Novos desafios só em 2 h.',
+      // 用途：放弃挑战订单的灰色说明（内容 256px，14px 字）｜上限：每行全角 18／半角 33，最多 4 行
+      challenge: 'O pedido será cancelado sem pagamento, e nenhum pedido desafio chegará por 2 horas.',
     },
   },
   place: {
@@ -217,34 +217,34 @@ export default {
     cooldown: 'Pedidos desafio em pausa',
   },
   rush: {
-    // 用途：胶囊加速弹窗正文，count 为胶囊数、question 为下方问句（弹窗内容 284px，16px 字）｜上限：每行全角 17／半角 32，最多 3 行
-    cost: 'Usar {count} cápsulas do tempo. {question}',
-    // 用途：出单加速弹窗标题（标题区 192px，26px 字）｜上限：全角 7／半角 13
+    // 用途：出单加速居中确认窗标题（标题区 256px，20px 字，单行）｜上限：全角 12／半角 23
     orderTitle: 'Acelerar pedido',
-    // 用途：出单加速弹窗问句，接在 cost 之后｜上限：全角 10／半角 18
-    orderQuestion: 'Gerar um pedido agora?',
-    // 用途：出单加速已不可用时的灰色提示（284px，16px 字）｜上限：全角 17／半角 32
-    orderEnded: 'Aceleração indisponível agora',
-    // 用途：挑战冷却加速弹窗标题（标题区 192px，26px 字）｜上限：全角 7／半角 13
+    // 用途：胶囊加速确认窗（出单、挑战冷却、订单与商队加速）消耗牌上行说明，下行为胶囊图标与数量（文字区 224px，14px 字，矮屏 13px，单行）｜上限：全角 16／半角 29
+    costLabel: 'Gasta cápsulas do tempo',
+    // 用途：出单加速确认窗正文，上方消耗牌写明消耗时空胶囊及数量（内容 256px，16px 字）｜上限：每行全角 16／半角 29，最多 3 行
+    orderQuestion: 'O próximo pedido chegará na hora. Quer acelerar?',
+    // 用途：出单加速已不可用时确认窗的灰色正文（内容 256px，16px 字）｜上限：每行全角 16／半角 29，最多 2 行
+    orderEnded: 'Agora não dá para acelerar os pedidos',
+    // 用途：挑战冷却加速居中确认窗标题（标题区 256px，20px 字，单行）｜上限：全角 12／半角 23
     challengeTitle: 'Acelerar pedido desafio',
-    // 用途：挑战冷却加速弹窗问句，接在 cost 之后｜上限：全角 10／半角 18
-    challengeQuestion: 'Encerrar a pausa dos desafios agora?',
-    // 用途：挑战冷却已结束时的灰色提示｜上限：全角 17／半角 32
-    challengeEnded: 'A pausa dos desafios acabou',
+    // 用途：挑战冷却加速确认窗正文，上方消耗牌写明消耗时空胶囊及数量（内容 256px，16px 字）｜上限：每行全角 16／半角 29，最多 3 行
+    challengeQuestion: 'Os pedidos desafio voltarão na hora. Quer acelerar?',
+    // 用途：挑战冷却已结束时确认窗的灰色正文（内容 256px，16px 字）｜上限：每行全角 16／半角 29，最多 2 行
+    challengeEnded: 'Os pedidos desafio já voltaram',
     // 用途：占位卡加速按钮中胶囊图标前的文字（按钮约 160px，扣除图标与数字后约 80px，16px 字）｜上限：全角 5／半角 9
     buttonPrefix: 'Acelerar (',
     // 用途：加速按钮中胶囊图标后的数量，count 为缩写数字｜上限：全角 3／半角 7（不含数字）
     buttonCount: '{count})',
-    // 用途：加速按钮灰显时点按的红色原因浮字（宽约 284px，15px 字）｜上限：全角 18／半角 34
+    // 用途：加速按钮灰显时点按的红色原因浮字（宽约 284px，15px 字），兼作加速确认窗灰色确认键的浮字｜上限：全角 18／半角 34
     short: 'Cápsulas do tempo insuficientes',
   },
   accelerate: {
-    // 用途：订单时空胶囊加速确认弹窗标题（标题区 192px，26px 字）｜上限：全角 7／半角 13
+    // 用途：订单时空胶囊加速居中确认窗标题（标题区 256px，20px 字，单行）｜上限：全角 12／半角 23
     title: 'Acelerar entrega',
-    // 用途：订单时空胶囊加速确认弹窗正文，capsules 为所需胶囊数、item 为商品名、count 为件数（弹窗内容 284px，16px 字）｜上限：每行全角 17／半角 32，最多 3 行
-    question: 'Usar {capsules} cápsulas do tempo para concluir e entregar 「{item}」 ×{count} agora?',
-    // 用途：订单加速确认窗打开期间库存已够时的正文，item 为商品名、count 为件数（弹窗内容 284px，16px 字）｜上限：每行全角 17／半角 32，最多 3 行
-    readyQuestion: 'Estoque suficiente, sem usar cápsulas do tempo. Entregar 「{item}」 ×{count} agora?',
+    // 用途：订单加速确认窗正文，上方消耗牌写明消耗时空胶囊及数量，item 为商品名、count 为件数（内容 256px，16px 字）｜上限：每行全角 16／半角 29，最多 7 行
+    question: 'O pedido de 「{item}」 ×{count} será concluído e entregue na hora. Quer acelerar?',
+    // 用途：订单加速确认窗打开期间库存已够时的正文，item 为商品名、count 为件数（内容 256px，16px 字）｜上限：每行全角 16／半角 29，最多 8 行
+    readyQuestion: 'Já há estoque suficiente, e nenhuma cápsula do tempo será gasta. Quer entregar o pedido de 「{item}」 ×{count} agora?',
     // 用途：未接受高额订单额度不足时点击灰显加速按钮的红色原因浮字（宽约 284px，15px 字）｜上限：全角 18／半角 34
     noBudget: 'Cota diária insuficiente',
   },

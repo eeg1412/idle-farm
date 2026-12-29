@@ -387,5 +387,11 @@
     ],
     "clearAt": 6,
     "reachAt": 2
+  },
+  "entertainment": {
+    "kind": "door"
+  },
+  "house": {
+    "kind": "door"
   }
 }

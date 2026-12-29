@@ -10,6 +10,7 @@ const milk=0xfff5dc, white=0xfffef3, butter=0xffdc86, sun=0xffb114
 const red=0xe63327, cherry=0xb72027, orange=0xff691a, plum=0x732eac
 const navy=0x18385a, ink=0x1c2b3d, steel=0xb2c8d6, slate=0x47576b
 const teal=0x00686b, jade=0x009878, blue=0x1269ce, sky=0x40c8fa
+const indigo=0x46329b, rose=0xe0356f, mist=0x5f93c4, terracotta=0xd4573a
 
 export function beam(k:Kit,x1:number,y1:number,x2:number,y2:number,z:number,
                      width:number,depth:number,c:Color){
@@ -32,7 +33,13 @@ const printRows:Record<string,[number,number]>={
   field:[12,91], livestock:[12,89], fish:[22,84], mine:[15,89],
   processing:[9,94], refining:[9,93], research:[6,92], operations:[9,87],
   warehouse:[5,92], merchant:[7,92], tasks:[4,91], orders:[8,92],
-  commerce:[7,89], construction:[16,87],
+  commerce:[7,89], construction:[16,87], entertainment:[11,84],
+  house:[7,92],
+}
+
+// Plaques that share a picture with another entry of the interface.
+const sharedPictures:Record<string,string>={
+  construction:'harbor-build', entertainment:'entertainment-hub',
 }
 
 // The same painted WebP appears in the navigation menu and on the shop.
@@ -68,8 +75,7 @@ export function storefront(id:string,invalidate:()=>void){
     picture.position.set(0,y,depth)
     picture.scale.set(size,size,1)
     picture.raycast=()=>{}
-    const iconPath=id==='construction'?'ui-icons/harbor-build.webp':'ui-icons/menu-'+id+'.webp'
-    loadTexture(iconPath,texture=>{
+    loadTexture('ui-icons/'+(sharedPictures[id]??'menu-'+id)+'.webp',texture=>{
       texture.colorSpace=T.SRGBColorSpace
       texture.anisotropy=4
       material.map=material.emissiveMap=texture
@@ -252,5 +258,34 @@ export function storefront(id:string,invalidate:()=>void){
       k.box(0,4.44,.08,2.4,.2,.72,brass)
       sconces(1.56,4.38,.48,navy,brass)
       return print(...north)
+    case 'entertainment':
+      // A theatre board: stepped gold crest with a star and marquee beads.
+      feet(indigo,brass,true)
+      panel(brass,indigo,rose)
+      for(const s of both)for(let i=0;i<5;i++)disk(k,s*1.63,1.5+i*.55,.33,.085,i%2?rose:milk,.09)
+      k.tile(0,3.9,0,4,1,rose,.28)
+      k.tile(0,4.18,0,2,1,brass,.24)
+      for(let i=0;i<5;i++){
+        // Each bar joins two tips. The lower tips stand on the crest.
+        const a=i*Math.PI*.4,b=a+Math.PI*.8,r=.44,y=4.75
+        beam(k,r*Math.sin(a),y+r*Math.cos(a),r*Math.sin(b),y+r*Math.cos(b),.1,.1,.2,sun)
+      }
+      disk(k,0,4.75,.1,.2,sun,.19)
+      sconces(1.56,4.34,.48,indigo,brass)
+      return print(...north)
+    case 'house':
+      // The board is a small house front with a gable and a chimney.
+      feet(slate,white)
+      panel(white,mist,terracotta)
+      k.tile(0,3.9,0,4,1,white,.2)
+      k.box(1.05,4.3,-.05,.42,.86,.42,cedar)
+      k.box(1.05,5.12,-.05,.54,.14,.54,white)
+      for(let i=0;i<3;i++)k.box(0,4.08+i*.24,.05,2.7-i*.9,.26,.6,white)
+      for(const s of both){
+        beam(k,0,5.06,s*1.9,4.24,.06,.22,.98,terracotta)
+        hood(s*1.62,4.13,.36,.18,terracotta,brass)
+      }
+      // Two studs nearer the door than its row: the inspectors turn at (20,-69).
+      return print(5,6.5)
   }
 }

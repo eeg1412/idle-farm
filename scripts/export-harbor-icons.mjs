@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import sharp from 'sharp';
 
 // The hand-painted sheets have transparent gutters. Slice at those gutters,
@@ -24,6 +25,10 @@ const sheets = [
     'menu-processing', 'menu-refining',
     'menu-orders', null,
   ], 'town'],
+  ['menu-house', 1, ['menu-house'], 'town', 'menu-house.png'],
+  // One picture each (assets/source/ui-icons/entertainment-house-icons-prompts.md).
+  ...['house-type-studio-cabin', 'house-type-villa', 'house-type-villa-luxury', 'house-type-villa-palace']
+    .map(id => [id, 1, [id], 'entertainment-house', id + '.png']),
   ['house-1', 2, [
     'house-exit', 'house-decorate',
     'house-rotate-left', 'house-rotate-right',
@@ -47,7 +52,12 @@ const sheets = [
 const target = process.argv[2];
 for (const [name, count, ids, group, file] of sheets) {
   if (target && target !== name && target !== group) continue;
-  const sheet = sharp('assets/source/ui-icons/raw/' + (file ?? 'harbor-' + name + '.png'));
+  const source = 'assets/source/ui-icons/raw/' + (file ?? 'harbor-' + name + '.png');
+  if (group === 'entertainment-house' && !existsSync(source)) {
+    console.log('missing: ' + source);
+    continue;
+  }
+  const sheet = sharp(source);
   const {width, height} = await sheet.metadata();
   const x = i => Math.round(i * width / count);
   const y = i => Math.round(i * height / count);

@@ -5,6 +5,7 @@ import { capsuleRushCostAt } from '../game/orders.ts';
 import { itemName } from '../i18n/game-text.ts';
 import { t } from '../i18n/index.ts';
 import { compact } from './numbers.ts';
+import { confirmCapsuleRush } from './order-page.ts';
 
 const routeIcon = (id) => `expedition-${id}`;
 const routeName = (id) => t(`merchant.expedition.routes.${id}.name`);
@@ -301,30 +302,11 @@ function renderWaitingExpedition(ui, status, draft) {
   });
 }
 
-// The price is recalculated from the world each time the dialog draws and sent along as the confirmed price.
 // Once the caravan has arrived (or is gone), only a note and the close button remain.
 function confirmExpeditionRush(ui) {
-  ui.dialog(() => label('rushTitle'), (panel) => {
-    const cost = expeditionRushCost(panel.w);
-    if (cost === null) {
-      panel.text(label('arrived'), { muted: true });
-      panel.buttons([{ label: t('common.close'), onClick: panel.close }]);
-      return;
-    }
-    panel.text(t('orders.rush.cost', { count: compact(cost), question: label('rushQuestion') }));
-    const short = (panel.w.capsules ?? 0n) < cost;
-    const reason = t('production.capsule.notEnough');
-    if (short) panel.text(reason, note);
-    panel.buttons([
-      { label: t('orders.keep'), onClick: panel.close },
-      { label: t('common.confirm'), tone: 'gold', disabled: short, reason, onClick: async () => {
-        if (!panel.isActive()) return;
-        if (expeditionRushCost(panel.currentWorld()) !== cost) return panel.refresh();
-        if (!await panel.action('rushExpedition', cost) || !panel.isActive()) return;
-        await panel.close();
-      } },
-    ]);
-  }, { center: true, maxHeight: 260 });
+  confirmCapsuleRush(ui, {
+    title: () => label('rushTitle'), question: () => label('rushQuestion'), ended: () => label('arrived'),
+  }, expeditionRushCost, (cost) => ui.action('rushExpedition', cost));
 }
 
 // Same face as the order page's rush button: label, capsule icon, then the price, which follows the clock frame

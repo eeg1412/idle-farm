@@ -8,6 +8,10 @@ import {
   managerPassiveSummary, managerRewardLevelCap, managerStatus, planGiftAll, quoteGiftAll,
   quoteManagerGift,
 } from '../game/managers.ts';
+import { decorationQuote } from '../game/decoration-economy.ts';
+import { entertainmentKinds, isEntertainmentKind } from '../game/entertainment-catalog.ts';
+import { managerCapsuleLimit } from '../game/house-capsules.ts';
+import { houseKinds } from '../game/house-catalog.ts';
 import type { CloudSaveView } from '../platform/cloud-save-types.ts';
 import { saveManagerHint } from './cloud-save-page.ts';
 import { managerCharacters } from './manager-dialogue.ts';
@@ -23,11 +27,11 @@ import { pageLabel } from '../i18n/nav-text.ts';
 export const managerPages = {
   任务: 'tasks', 经营: 'estate', 畜牧: 'livestock', 田地: 'field', 矿洞: 'mine', 鱼塘: 'fish',
   料坊: 'processing', 工房: 'refining', 仓库: 'warehouse', 研究: 'research', 行脚商: 'merchant', 订单中心: 'orders',
-  商业: 'commerce',
+  商业: 'commerce', 娱乐: 'entertainment', 房屋: 'house',
   角色管理: 'estate', 成就: 'estate', 统计: 'estate', 出售庄园历史: 'estate', 图鉴: 'estate', 出售庄园: 'estate', 设置: 'estate',
 };
 
-const estateIntroductionPages = new Set(['角色管理', '成就', '统计', '出售庄园历史', '图鉴', '出售庄园', '设置', '商业']);
+const estateIntroductionPages = new Set(['角色管理', '成就', '统计', '出售庄园历史', '图鉴', '出售庄园', '设置', '商业', '娱乐', '房屋']);
 
 const facilities = { field: 'C', livestock: 'L', fish: 'F', mine: 'M' };
 const workshops = { processing: 'I', refining: 'P' };
@@ -43,6 +47,7 @@ const amount = (value) => t('managers.units.coins', { value: compact(value) });
 const pieces = (value) => t('managers.units.pieces', { value: compact(value) });
 const points = (value) => t('managers.units.points', { value });
 const levelText = (level) => t('managers.units.level', { level });
+export const managerBackground = (id) => 'manager-art:backgrounds/' + id;
 const portrait = (id, gender, expression) => 'manager-art:portraits/' + id + '/' + gender + '-' + expression;
 const actionIcon = (name) => 'manager-art:icons/' + name;
 const nameOrder = (a, b) => a.localeCompare(b, getLocale());
@@ -135,6 +140,8 @@ function characterHelpMessage(text, emphasis = []) {
   return { text, emphasis: [...new Set([...emphasis, ...Array.from(text.matchAll(/「([^」]+)」/g), (match) => match[1])])] };
 }
 
+const anyStored = (world, kinds: readonly string[]) => kinds.some((kind) => decorationQuote(world, kind).stock > 0n);
+
 // `lineIndex` (a line detail) keeps only the lines about that production line, which name no slot number.
 function managerContextMessages(ui, id, help, researchReady, { role, gender }, lineIndex?: number) {
   const world = ui.w;
@@ -207,6 +214,17 @@ function managerContextMessages(ui, id, help, researchReady, { role, gender }, l
     if (!hasPlacedShop(world)) return [characterHelpMessage(help('noShop'))];
     if (hasCommerceRestockAlert(world)) return [characterHelpMessage(help('restock'))];
   }
+  if (id === 'entertainment') {
+    if (world.decorations?.some((item) => isEntertainmentKind(item.kind))) return [characterHelpMessage(help('running'))];
+    // A stored building only has to be placed, so the page introduction speaks instead of the build line.
+    return anyStored(world, entertainmentKinds) ? [] : [characterHelpMessage(help('noBuilding'))];
+  }
+  if (id === 'house') {
+    const { houses } = managerCapsuleLimit(world);
+    if (!houses.length) return anyStored(world, houseKinds) ? [] : [characterHelpMessage(help('noHouse'))];
+    return [characterHelpMessage(help(houses.some((house) => !house.qualification.qualified) ? 'unqualified'
+      : houses.some((house) => house.furnishedRooms < house.rooms.length) ? 'unfurnished' : 'ready'))];
+  }
   return [];
 }
 
@@ -260,12 +278,15 @@ const passiveRows = {
   tasks: [['step', 'stepMs', 1000]],
   construction: [['line', 'lineDiscountPercent'], ['decor', 'decorDiscountPercent']],
   commerce: [['markup', 'markupBp', 10000, 2]],
+  entertainment: [['income', 'incomeBp', 100]],
+  house: [['capsules', 'capsuleLimitPercent']],
   robot: [['rate', 'rateBp', 100]],
 };
 
 function managerSpecialty(panel, id) {
   const summary = managerPassiveSummary(panel.w, id);
-  if (!summary) return;
+  // A post without an effect of its own shows no specialty.
+  if (!summary || !passiveRows[id]) return;
   const { current, next } = summary;
   const formatter = new Intl.NumberFormat(getLocale());
   const base = 'managers.passive.roles.' + id;
@@ -509,7 +530,7 @@ export function renderManager(ui, id, researchReady = false, page = Object.keys(
   ui.managerBanner({
     role, gender: status.gender, message, messages,
     greeting: () => randomLine(character.hello), nextGreeting: nextGreetingFor(character),
-    background: 'manager-art:backgrounds/' + id,
+    background: managerBackground(id),
     receive: status.claim ? () => receiveGift(ui, ui, status) : undefined,
     receiveIcon: actionIcon('receive'),
     actions: [
@@ -547,7 +568,8 @@ export function renderSaveManager(ui, cloud: CloudSaveView | undefined) {
 
 
 export const managerDirectoryOrder = ['tasks', 'estate', 'field', 'livestock', 'fish', 'mine',
-  'processing', 'refining', 'warehouse', 'research', 'merchant', 'orders', 'construction', 'commerce', 'robot'];
+  'processing', 'refining', 'warehouse', 'research', 'merchant', 'orders', 'construction', 'commerce',
+  'entertainment', 'house', 'robot'];
 
 export function renderManagerDirectory(ui) {
   ui.scrollList(managerDirectoryOrder, (cell, id) => {

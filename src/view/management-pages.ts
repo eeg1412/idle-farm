@@ -634,6 +634,22 @@ function catalogViewSnapshot(local) {
   };
 }
 
+// The title bar is drawn before the page, and restoring a view state drops its functions, so ‹ and ×
+// read the saved fields through these two.
+export function catalogCanStepBack(local) {
+  return Boolean(local.catalogId && local.catalogTrail?.length);
+}
+
+// × on an item opened from the list: back to the list as it was left, past every linked item.
+export function closeCatalogDetail(local) {
+  const list = local.catalogId && local.catalogListParent;
+  if (!list) return false;
+  delete local.catalogListParent;
+  local.catalogTrail = [];
+  Object.assign(local, list);
+  return true;
+}
+
 function renderCatalogDetail(ui, id) {
   const item = catalog.items[id];
   if (!item) return;
@@ -709,8 +725,6 @@ function renderCatalogDetail(ui, id) {
 }
 
 export function renderCatalog(ui) {
-  // The drawer's back button steps back through the item trail before it leaves the catalog.
-  ui.local.canStepBack = () => Boolean(ui.local.catalogId && (ui.local.catalogTrail?.length || ui.local.catalogListParent));
   if (ui.local.id && catalog.items[ui.local.id]) {
     ui.local.catalogId = ui.local.id;
     ui.local.catalogTrail = [];

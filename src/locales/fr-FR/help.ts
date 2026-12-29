@@ -1008,6 +1008,10 @@ export default {
       settings: "Paramètres chargés. Régler le son ou gérer les sauvegardes.",
       // 用途：机器人·商业页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       commerce: "Vue commerciale chargée. Utiliser 「Remplir」, ou améliorer 「Stockage」 et 「Marketing」 de chaque boutique.",
+      // 用途：机器人·娱乐页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      entertainment: "Vue loisirs chargée. Consulter les recettes ou appuyer sur 「Entrer」 pour accéder aux lieux de loisirs.",
+      // 用途：机器人·房屋页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      house: "Vue maisons chargée. Consulter le plafond de capsules quotidien ou appuyer sur 「Entrer」 pour l’intérieur.",
     },
     female: {
       // 用途：女管理员·成就页介绍（管理员气泡）｜上限：多行，单段全角 33／半角 60
@@ -1026,6 +1030,10 @@ export default {
       settings: "Réglez le son ou gérez vos sauvegardes ici.",
       // 用途：蜜可·商业页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       commerce: "Touche 「Remplir」 pour garnir les rayons d’un coup, et améliore 「Stockage」 et 「Marketing」 de chaque boutique !",
+      // 用途：罗莎·娱乐页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      entertainment: "Je note toutes les recettes des lieux de loisirs. Touche 「Entrer」 pour venir jouer avec moi.",
+      // 用途：琪珂·房屋页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      house: "Tes maisons et ton plafond de capsules du jour sont ici ! Touche 「Entrer」, je t’ouvre la porte.",
     },
     male: {
       // 用途：男管理员·成就页介绍（管理员气泡）｜上限：多行，单段全角 33／半角 60
@@ -1044,6 +1052,10 @@ export default {
       settings: "Ici, tu règles le son et tu gères tes sauvegardes !",
       // 用途：克洛·商业页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       commerce: "Mes comptes sont prêts. Utilise 「Remplir」 pour garnir les rayons, puis améliore 「Stockage」 et 「Marketing」.",
+      // 用途：卢西·娱乐页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      entertainment: "Les recettes sont listées ici au sou près. Pour une partie, touchez simplement 「Entrer」.",
+      // 用途：诺恩·房屋页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      house: "Tes maisons et le plafond de capsules du jour sont listés ici. Pour l’intérieur, touche 「Entrer」.",
     },
   },
   // 用途：页面介绍中额外标红的关键词，须与对应介绍正文中的写法一致（未出现的词不显示）｜上限：每项全角 6／半角 12
@@ -1057,6 +1069,8 @@ export default {
     codex: ["matières", "source", "usages", "prérequis"],
     farmSale: ["points de recherche avancés", "conditions de départ"],
     commerce: ["Remplir", "Stockage", "Marketing"],
+    entertainment: ["recettes"],
+    house: ["plafond de capsules"],
   },
   // 田地、畜牧、鱼塘、矿洞页存在空位时的页面情境提示，{slot} 为空位，{button} 为排产按钮。
   context: {
@@ -1179,6 +1193,22 @@ export default {
       noShop: "Aucune boutique ouverte détectée. Appuyer sur 「Construire」 pour en placer une sur la carte.",
       // 用途：机器人·商业页有空仓商店可补货｜上限：多行，单段建议全角 33 以内（管理员气泡）
       restock: "Boutique vide détectée et stock disponible. Appuyer sur 「Remplir les boutiques」.",
+    },
+    entertainment: {
+      // 用途：机器人·娱乐页尚无已建娱乐建筑｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      noBuilding: "Aucun lieu de loisirs détecté. Appuyer sur 「Construire」 pour en choisir et placer un.",
+      // 用途：机器人·娱乐页娱乐建筑营业中｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      running: "Lieux de loisirs ouverts, recettes versées chaque heure. Appuyer sur 「Entrer」 pour jouer.",
+    },
+    house: {
+      // 用途：机器人·房屋页尚无已摆放房屋｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      noHouse: "Aucune maison détectée. Appuyer sur 「Construire」 pour en choisir et placer une.",
+      // 用途：机器人·房屋页有房屋未合格｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      unqualified: "Maison incomplète détectée. Appuyer sur 「Entrer」 pour compléter les conditions.",
+      // 用途：机器人·房屋页房屋都已合格，仍有房间没布置好｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      unfurnished: "Pièce non aménagée détectée. Placer 2 meubles différents par pièce suffit, lampes exclues.",
+      // 用途：机器人·房屋页全部房屋都已布置好｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      ready: "Toutes les pièces sont aménagées. Aucune action requise.",
     },
   },
   // 「全部产线」弹窗管理员横幅的情境提示（help）。none：六类合计没有产线；idle：有空闲产线且「智能排产」可用；
@@ -1430,6 +1460,42 @@ export default {
         noShop: "Aucune boutique dans le quartier. Touche 「Construire」 pour ouvrir la première et valoriser le passage.",
         // 用途：克洛·有空仓商店可补货｜上限：多行，单段建议全角 33 以内（管理员气泡）
         restock: "Une boutique est en rupture. Touche 「Remplir les boutiques」 pour ne pas perdre ce flux de clients.",
+      },
+    },
+    entertainment: {
+      female: {
+        // 用途：罗莎·尚无已建娱乐建筑｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        noBuilding: "Il n’y a pas encore de salle ici. Touche 「Construire」 pour en bâtir une, je retiendrai les invités.",
+        // 用途：罗莎·娱乐建筑营业中｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        running: "Les invités ne veulent plus partir. Touche 「Entrer」 toi aussi, viens faire une partie avec moi.",
+      },
+      male: {
+        // 用途：卢西·尚无已建娱乐建筑｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        noBuilding: "Sans salle, je n’ai nulle part où battre mes cartes. Touchez 「Construire」 pour en ouvrir une.",
+        // 用途：卢西·娱乐建筑营业中｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        running: "La salle est comble. Touchez 「Entrer」 pour une partie ; je promets de ne pas regarder votre jeu.",
+      },
+    },
+    house: {
+      female: {
+        // 用途：琪珂·尚无已摆放房屋｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        noHouse: "Tiens, pas encore de maison ? Touche 「Construire」 pour en choisir une, je te donne la clé !",
+        // 用途：琪珂·有房屋未合格｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        unqualified: "Une maison est encore incomplète ! Touche 「Entrer」 pour ajouter ce qu’il manque.",
+        // 用途：琪珂·房屋都已合格，仍有房间没布置好｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        unfurnished: "Il reste des pièces vides ! 2 meubles différents de ton choix par pièce suffisent, sans les lampes.",
+        // 用途：琪珂·全部房屋都已布置好｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        ready: "Toutes les pièces sont aménagées ! Héhé, je vais me cacher dans l’armoire en t’attendant.",
+      },
+      male: {
+        // 用途：诺恩·尚无已摆放房屋｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        noHouse: "Pas encore de maison à ton nom, mes clés chôment. Touche 「Construire」 pour en choisir une.",
+        // 用途：诺恩·有房屋未合格｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        unqualified: "Une maison reste incomplète. Touche 「Entrer」 pour combler ce qui manque, je t’attends devant.",
+        // 用途：诺恩·房屋都已合格，仍有房间没布置好｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        unfurnished: "Des pièces attendent encore. 2 meubles différents par pièce suffisent, hors lampes. Choisis à ton goût.",
+        // 用途：诺恩·全部房屋都已布置好｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        ready: "Toutes les pièces sont aménagées, rien à redire pour une fois. Installe-toi bien.",
       },
     },
   },

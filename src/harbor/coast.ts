@@ -2,7 +2,7 @@ import * as T from 'three'
 import { brickPlastic,Kit,release,studLighting,studTint } from './bricks'
 import { daylightHighlights } from './sun-response'
 import { boardOffset,boardWidth,grassBounds,plotColumns,plotRows,plotWidth,vergeWidth } from './plot-grid'
-import { roadPlan } from './production-roads'
+import { roadPlan,townStreets } from './production-roads'
 import { apron,type Apron,type ParkingLot } from './parking-apron'
 import { walkerRadius } from './inspection-traffic'
 import { roadStudMask } from './road-studs.ts'
@@ -156,17 +156,16 @@ export function* buildCoast(lamp:StreetLight) {
   // The east-west lane centred at -66 already covers the first two rows.
   lawn.flat(0,-.14,-57,96,.14,14,0x8bc451)
   // Flat commercial expansion lot between the -66 and -106 east-west roads.
-  // Central bays (-26..26) and both northern rear yards (-104..-86) host the four north parks.
-  lawn.flat(0,-.14,-86,52,.14,36,0x8bc451)
+  // The rear yards (-104..-86) of all four halls host the north gardens.
+  lawn.flat(0,-.14,-95,52,.14,18,0x8bc451)
   lawn.flat(-37,-.14,-95,22,.14,18,0x8bc451)
   lawn.flat(37,-.14,-95,22,.14,18,0x8bc451)
-  // Compact stone forecourt and walkway for the western Commerce Hall (-36, -76)
-  // and eastern Construction Management Hall (36, -76).
+  // Grass bed under the three streets between the halls.
+  for(const x of townStreets)lawn.flat(x,-.14,-77,4,.14,18,0x8bc451)
+  // Compact stone forecourts and walkways for the commerce, entertainment,
+  // house and construction halls at z=-76, from west to east.
   const commercePearl=[0xe2d7c6,0xeadfcc,0xe6d9c2,0xede2ce]
-  for(const side of [-1,1]){
-    const hallX=36*side
-    const xStart=side<0?-47:27
-    const xEnd=side<0?-26:48
+  for(const [hallX,xStart,xEnd] of [[-36,-47,-26],[-12,-21,-2],[12,3,22],[36,27,48]]){
     for(let z=-85;z<-68;z+=2)for(let x=xStart;x<xEnd;x+=2){
       const dx=Math.abs(x-hallX)
       const forecourt=z>=-72&&dx<8
@@ -191,6 +190,19 @@ export function* buildCoast(lamp:StreetLight) {
   promenade.fence(36,0,-85.5,5,false,0xfff3d9)
   woods.plant(45.5,-80.5,1,.92,17)
   woods.plant(29.5,-80.5,4,.9,19)
+  // The two inner lots end at the inspectors' verge (21.625). Keep their
+  // furniture within 20.2, and plant one tree each so the gardens stay in view.
+  for(const s of [-1,1]){
+    lamp(promenade,18.5*s,-71.5,2)
+    lamp(promenade,5.5*s,-71.5,2)
+    flower(promenade,19*s,-76,3,.9)
+    flower(promenade,5*s,-76,4,.9)
+    bush(promenade,4.5*s,-80.5,4,.9)
+    woods.plant(18.5*s,-81.5,s<0?0:4,.86,s<0?23:29)
+  }
+  promenade.fence(-12,0,-85.5,5,false,0xfff3d9)
+  // The house office's rear door opens through a gate onto the garden path.
+  for(const x of [7.5,16.5])promenade.fence(x,0,-85.5,2,false,0xfff3d9)
   for(const s of [-1,1]){
     for(let i=0;i<8;i++){
       const x=s*(4.5+Math.round(i*5.6))

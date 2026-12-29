@@ -56,7 +56,7 @@ export default {
   // 用途：覆盖产线虚影确认弹窗标题（宽 256px，20px 字）｜上限：全角 12／半角 23
   ghostTitle: 'Siluetin üzerine yaz',
   // 用途：覆盖产线虚影确认弹窗正文（宽 256px，16px 字）｜上限：每行全角 16／半角 29，多行随可用高度缩放
-  ghostQuestion: 'Mevcut {place} siluetinin üzerine yazılsın mı?',
+  ghostQuestion: 'Mevcut {place} siluetinin üzerine yazılacak. Devam edilsin mi?',
   // 用途：覆盖产线虚影确认弹窗主按钮（文字宽 106px，16px 字）｜上限：全角 6／半角 12
   ghostConfirm: 'Üzerine yaz',
   // 用途：港口建造弹窗产线选择标题（沿用原标题限制）｜上限：全角 10／半角 20

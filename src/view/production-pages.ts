@@ -128,27 +128,31 @@ function changedPlanLines(world, kind, indices, id?) {
 }
 
 // A manual change to order-plan or smart-plan lines asks first; `single` picks the one-line texts,
-// otherwise the counts are shown. Both kinds in one change share one dialog, the order-plan sentence
-// first. 「再想想」 only closes the confirmation (back to `origin` or the page); 「改吧」 closes it and
-// runs `commit`, the unchanged original submission. Without such lines `commit` runs directly.
-function confirmPlanChange(ui, { plan, auto }, single, commit, origin) {
+// otherwise the counts are shown. Both kinds in one change share one confirmation, the order-plan sentence
+// first and one closing question last. 「再想想」 only closes the confirmation (back to `origin` or the page);
+// 「改吧」 closes it and then runs `commit`, the unchanged original submission. Without such lines `commit`
+// runs directly.
+function confirmPlanChange(ui, kind, { plan, auto }, single, commit, origin?) {
   if (!plan && !auto) return commit();
   const title = plan && auto ? 'production.autoChange.mixedTitle'
     : plan ? 'production.planChange.title' : 'production.autoChange.title';
-  ui.dialog(t(title), (panel) => {
-    if (plan) panel.text(single ? t('production.planChange.single') : t('production.planChange.batch', { count: plan }));
-    if (auto) panel.text(single ? t('production.autoChange.single') : t('production.autoChange.batch', { count: auto }));
-    panel.buttons([
-      { label: t('production.planChange.keep'), onClick: panel.close },
-      { label: t('production.planChange.confirm'), tone: 'gold', guide: 'confirm.planChange', onClick: async () => {
-        if (!panel.isActive()) return;
-        await panel.close();
-        if (panel.isActive() || (origin && !origin.isActive())) return;
-        commit();
-      } },
-    ]);
-    // The combined dialog carries two sentences.
-  }, { center: true, maxHeight: plan && auto ? 340 : 260 });
+  ui.centerConfirm({
+    icon: () => lineKindIcons[kind],
+    title: () => t(title),
+    body: () => [
+      plan && (single ? t('production.planChange.single') : t('production.planChange.batch', { count: plan })),
+      auto && (single ? t('production.autoChange.single') : t('production.autoChange.batch', { count: auto })),
+      t('production.planChange.ask'),
+    ].filter(Boolean).join('\n'),
+    cancel: () => t('production.planChange.keep'),
+    confirm: () => t('production.planChange.confirm'),
+    tone: 'gold',
+    guide: 'confirm.planChange',
+    // `commit` closes the dialog it came from, which waits for the confirmation's Back step.
+    async onConfirm() {
+      ui.afterConfirm(() => { if (!origin || origin.isActive()) commit(); });
+    },
+  });
 }
 
 function orderLine(world, id) {
@@ -208,7 +212,7 @@ function currentUpgradeQuote(ui, offer, kind, index, steps, quote) {
 }
 
 function clearProduction(ui, action, kind, index, label, panel?) {
-  return confirmPlanChange(ui, changedPlanLines(ui.currentWorld(), kind, [index]), true, async () => {
+  return confirmPlanChange(ui, kind, changedPlanLines(ui.currentWorld(), kind, [index]), true, async () => {
     if (!await ui.action(action, kind, index)) return;
     ui.local.id = null;
     delete ui.local.positionedSourceId;
@@ -389,7 +393,7 @@ function batchReplace(ui, kind, targets, source, action) {
     if (chosen) {
       const { icon, label, marketRate: rate } = productionChoice(dlg.w, kind, chosen);
       dlg.item(icon, label, t('production.batch.applyTo', { count: targets.length }), { marketRate: rate });
-      dialogButtons(dlg, t('production.batch.confirmAction', { action }), () => confirmPlanChange(dlg,
+      dialogButtons(dlg, t('production.batch.confirmAction', { action }), () => confirmPlanChange(dlg, kind,
         changedPlanLines(dlg.currentWorld(), kind, targets, chosen), false,
         () => submit(dlg, 'assignProductionBatch', [kind, targets, chosen], null,
           t('production.batch.applied', { count: targets.length })), dlg));
@@ -418,17 +422,41 @@ function batchReplace(ui, kind, targets, source, action) {
   });
 }
 
+// Asked over the batch management dialog `ui`, which stays open with its selection afterwards.
 function batchClear(ui, kind, targets) {
-  const workshop = isWorkshop(kind);
-  ui.dialog(t('production.batch.clearTitle'), (dlg) => {
-    const slots = workshop ? dlg.w.stations[kind] : dlg.w.facilities[kind];
-    const occupied = targets.map((index) => slots[index]).filter((slot) => slot?.recipe || slot?.batch || slot?.planting);
-    dlg.row(t('production.batch.clearCount'), String(occupied.length));
-    dialogButtons(dlg, t('production.batch.confirmClear'), () => confirmPlanChange(dlg,
-      changedPlanLines(dlg.currentWorld(), kind, targets), false,
-      () => submit(dlg, 'clearProductionBatch', [kind, targets], null, t('production.batch.cleared')), dlg),
-    !occupied.length, undefined,
-    t('production.batch.allEmpty', { place: placeName(kind) }));
+  const occupied = () => targets.filter((index) => {
+    const slot = slotAt(ui.currentWorld(), kind, index);
+    return slot?.recipe || slot?.batch || slot?.planting;
+  }).length;
+  const cleared = () => ui.float?.(t('production.batch.cleared'));
+  ui.centerConfirm({
+    icon: () => lineKindIcons[kind],
+    title: () => t('production.batch.clearTitle'),
+    body: () => {
+      const count = occupied();
+      return count ? t('production.batch.clearQuestion', { count })
+        : t('production.batch.allEmpty', { place: placeName(kind) });
+    },
+    cancel: () => t('common.cancel'),
+    confirm: () => t('production.batch.confirmClear'),
+    tone: 'gold',
+    disabledReason: () => occupied() ? '' : t('production.batch.allEmpty', { place: placeName(kind) }),
+    async onConfirm() {
+      const planned = changedPlanLines(ui.currentWorld(), kind, targets);
+      if (!planned.plan && !planned.auto) {
+        if (!await ui.action('clearProductionBatch', kind, targets)) return 'retry';
+        cleared();
+        return undefined;
+      }
+      // Order-plan or smart-plan lines ask once more, after this confirmation has left.
+      ui.afterConfirm(() => {
+        if (!ui.isActive()) return;
+        confirmPlanChange(ui, kind, planned, false, async () => {
+          if (await ui.action('clearProductionBatch', kind, targets)) cleared();
+        }, ui);
+      });
+      return undefined;
+    },
   });
 }
 
@@ -1053,7 +1081,7 @@ function chooseFacility(ui, kind, index) {
       dlg.button(t('production.common.goResearch'), () => dlg.go('研究', { tab: '品质' }), confirm);
     } else {
       replacementChoices(dlg, kind, choices, (id) => id === facility.recipe && (!facility.batch || facility.batch.id === id),
-        ({ id }) => confirmPlanChange(dlg, changedPlanLines(dlg.currentWorld(), kind, [index], id), true,
+        ({ id }) => confirmPlanChange(dlg, kind, changedPlanLines(dlg.currentWorld(), kind, [index], id), true,
           () => submit(dlg, 'assignFacility', [kind, index, id], null, t('production.assign.done', { action: label })), dlg));
     }
   });
@@ -1564,7 +1592,7 @@ function chooseRecipe(ui, kind, index, source) {
       dlg.button(t('production.common.goResearch'), () => dlg.go('研究', { tab: '品质' }), confirm);
     } else {
       replacementChoices(dlg, kind, choices, (id) => id === station.recipe && (!station.batch || station.batch.id === id),
-        ({ id }) => confirmPlanChange(dlg, changedPlanLines(dlg.currentWorld(), kind, [index], id), true,
+        ({ id }) => confirmPlanChange(dlg, kind, changedPlanLines(dlg.currentWorld(), kind, [index], id), true,
           () => submit(dlg, 'arrangeStation', [kind, index, id], null,
             t(station.batch ? 'production.assign.recipeSwitched' : 'production.assign.recipeArranged')), dlg));
     }

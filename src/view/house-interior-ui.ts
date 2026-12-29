@@ -41,6 +41,7 @@ import {
   type HouseInterior,
   type HouseQualification,
 } from '../game/house-interior.ts';
+import { houseRoomProgress } from '../game/house-capsules.ts';
 import type { HouseCourseStep } from '../game/house-course.ts';
 import { managerIds } from '../game/manager-roster.ts';
 import { defaultManorAppearance, type ManorOwnerAppearance } from '../game/manor-profile.ts';
@@ -101,6 +102,7 @@ export type HouseInteriorMountOptions = {
   onFirstFrameReady?: () => void;
   onRobotTap?: (context: HouseRobotChatContext) => void;
   onExplainMoveIn?: (context: { gender: 'female' | 'male'; qualification: HouseQualification }) => void;
+  onExplainFurnishing?: (context: { gender: 'female' | 'male'; bareRoomIds: readonly string[] }) => void;
   getRobotWishes?: () => readonly string[] | undefined;
   getItemIcon?: (itemId: string) => Texture | undefined;
   loadItemIcon?: (itemId: string) => Promise<Texture | undefined>;
@@ -124,6 +126,8 @@ export type HouseInteriorController = {
   onDialogStateChange(): void;
   onIconsLoaded?: () => void;
   setRobotTalking(active: boolean): void;
+  /** Lights the floors of the rooms the robot is talking about; null, or the end of its talk, clears them. */
+  setTalkRooms(roomIds: readonly string[] | null): void;
   getCourseSpot(
     key: string,
   ): { rect: { left: number; top: number; right: number; bottom: number }; run: () => void } | null;
@@ -1096,6 +1100,7 @@ export function mountHouseInterior(
   const loadingLayer = root.addChild(new Container({ label: 'house-interior-loading' }));
 
   let robotTalking = false;
+  let talkRoomsShown = false;
 
   function resolveWelcomeText(
     welcome: { readonly active: boolean; readonly gender: 'female' | 'male'; readonly lineIndex: number } | null,
@@ -2080,23 +2085,33 @@ export function mountHouseInterior(
     opts.onExplainMoveIn?.({ gender: readRobotGender(world), qualification });
   }
 
-  // The whole pill answers the tap, so the 「？」 needs no tap area of its own.
-  function drawMoveInNotice(x: number, y: number, maxWidth: number): void {
+  function explainFurnishing(): void {
+    if (disposed || committing || !isInteractive() || opts.isDialogOpen()) return;
+    const world = opts.getWorld();
+    if (!world) return;
+    const bareRoomIds = houseRoomProgress(houseLayout, readInterior(world)).filter((room) => !room.furnished).map((room) => room.roomId);
+    if (bareRoomIds.length) opts.onExplainFurnishing?.({ gender: readRobotGender(world), bareRoomIds });
+  }
+
+  // A pill under the house name. The whole pill answers the tap, so the 「？」 needs no tap area of its own.
+  function drawHouseNotice(x: number, y: number, maxWidth: number, { name, text, color, fill, border, onTap }: {
+    name: string; text: string; color: number; fill: number; border: number; onTap: () => void;
+  }): void {
     const noticeH = 34;
     const helpSize = 21;
     const padLeft = 12;
     const padRight = 7;
     const textGap = 7;
-    const notice = hudLayer.addChild(new Container({ label: 'house-move-in-notice' }));
+    const notice = hudLayer.addChild(new Container({ label: name }));
     notice.position.set(x, y);
     const label = new Text({
-      text: t('house.moveIn.hint'),
-      style: makeTextStyle(14, palette.red, '800', 'left'),
+      text,
+      style: makeTextStyle(14, color, '800', 'left'),
     });
     label.eventMode = 'none';
     fitSingleLine(label, 14, Math.max(24, maxWidth - padLeft - textGap - helpSize - padRight));
     const noticeW = Math.ceil(padLeft + label.width + textGap + helpSize + padRight);
-    addPanel(notice, 0, 0, noticeW, noticeH, palette.dangerBg, palette.dangerBorder, noticeH / 2, 1.3);
+    addPanel(notice, 0, 0, noticeW, noticeH, fill, border, noticeH / 2, 1.3);
     label.position.set(padLeft, (noticeH - label.height) / 2);
     notice.addChild(label);
     const { holder } = mountHelpMark(notice, helpSize, {
@@ -2110,7 +2125,7 @@ export function mountHouseInterior(
     stopPointerPropagation(notice);
     notice.on('pointertap', (e: any) => {
       if (e.isPrimary === false || (typeof e.button === 'number' && e.button !== 0)) return;
-      explainMoveIn();
+      onTap();
     });
   }
 
@@ -2179,15 +2194,27 @@ export function mountHouseInterior(
     const btnH = shortViewport ? 34 : 36;
     const halfW = (toolW - 6) / 2;
 
-    // Under the house name: why the manor owner has not moved in, with the shared 「？」.
-    if (
-      world &&
-      !editState &&
-      !paintState &&
-      !opts.isHouseCourseLocked?.() &&
-      !evaluateHouseQualification(houseLayout, readInterior(world)).qualified
-    ) {
-      drawMoveInNotice(leftEdge, topY + barH + 8, toolX - gap - leftEdge);
+    // Under the house name, with the shared 「？」: why the manor owner has not moved in, then how many rooms
+    // are furnished. Furnishing raises the capsule limit only once the house is livable.
+    if (world && !editState && !paintState && !opts.isHouseCourseLocked?.()) {
+      const interior = readInterior(world);
+      const noticeWidth = toolX - gap - leftEdge;
+      const noticeY = topY + barH + 8;
+      if (!evaluateHouseQualification(houseLayout, interior).qualified) {
+        drawHouseNotice(leftEdge, noticeY, noticeWidth, {
+          name: 'house-move-in-notice', text: t('house.moveIn.hint'),
+          color: palette.red, fill: palette.dangerBg, border: palette.dangerBorder, onTap: explainMoveIn,
+        });
+      } else {
+        const rooms = houseRoomProgress(houseLayout, interior);
+        const done = rooms.filter((room) => room.furnished).length;
+        if (done < rooms.length) {
+          drawHouseNotice(leftEdge, noticeY, noticeWidth, {
+            name: 'house-furnishing-notice', text: t('house.furnishing.hint', { done: compact(done), total: compact(rooms.length) }),
+            color: palette.ink, fill: palette.card, border: palette.border, onTap: explainFurnishing,
+          });
+        }
+      }
     }
 
     createButton(hudLayer, toolX, toolY, halfW, rotH, {
@@ -3607,8 +3634,18 @@ export function mountHouseInterior(
       if (robotTalking) hideRobotBubbles();
       opts.markDirty();
     }
+    if (!next) setTalkRooms(null);
     scene.setRobotTalking(next);
     forceSceneFrame = true;
+  }
+
+  function setTalkRooms(roomIds: readonly string[] | null): void {
+    // Furnishing and painting own the highlight while they are open.
+    if (disposed || (roomIds ? talkRoomsShown || editState || paintState : !talkRoomsShown)) return;
+    talkRoomsShown = roomIds !== null;
+    scene.setSurfaceHighlight(roomIds);
+    forceSceneFrame = true;
+    opts.markDirty();
   }
 
   function dispose(): void {
@@ -3670,6 +3707,7 @@ export function mountHouseInterior(
     onDialogStateChange,
     onIconsLoaded,
     setRobotTalking,
+    setTalkRooms,
     getCourseSpot,
     getEditPreviewBounds,
     isInEditOrPaint,

@@ -101,8 +101,8 @@ export default {
     unlinked: 'Cloud auf diesem Gerät getrennt',
     // 用途：同步码弹窗底部红色按钮，也作为删除确认窗标题（两个并排按钮，文字区约 122px，最大 18px 字）｜上限：全角 6／半角 12
     remove: 'Cloud löschen',
-    // 用途：删除确认窗正文（宽约 256px，16px 字，可换行）｜上限：每行全角 16／半角 29，最多 3 行
-    removeBody: 'Cloud-Spielstand und Verlauf werden endgültig gelöscht. Der lokale Spielstand bleibt.',
+    // 用途：删除确认窗正文（宽约 256px，16px 字，可换行）｜上限：每行全角 16／半角 29，最多 6 行
+    removeBody: 'Cloud-Spielstand und Verlauf werden endgültig gelöscht, der lokale Spielstand bleibt erhalten. Möchtest du sie wirklich löschen?',
     // 用途：删除确认窗的红色确认按钮（宽约 106px，最大 17px 字）｜上限：全角 6／半角 11
     removeConfirm: 'Löschen',
     // 用途：删除确认窗正在执行时的提示（宽约 256px，16px 字）｜上限：全角 16／半角 29
@@ -131,8 +131,8 @@ export default {
     restore: 'Laden',
     // 用途：恢复确认窗标题（标题栏宽约 220px，20px 字）｜上限：全角 11／半角 20
     restoreTitle: 'Spielstand laden',
-    // 用途：恢复确认窗正文（宽约 256px，16px 字，可换行）｜上限：每行全角 16／半角 29，最多 3 行
-    restoreBody: 'Dein aktueller Spielstand kommt in den Verlauf, dann wird dieser geladen.',
+    // 用途：恢复确认窗正文（宽约 256px，16px 字，可换行）｜上限：每行全角 16／半角 29，最多 4 行
+    restoreBody: 'Dein aktueller Spielstand kommt zuerst in den Verlauf, dann ersetzt ihn dieser hier. Möchtest du ihn laden?',
     // 用途：恢复确认窗正在执行时的提示（宽约 256px，16px 字）｜上限：全角 16／半角 29
     restoring: 'Wird geladen',
     // 用途：恢复成功的提示条（文字区宽 226px，15px 字，可换行）｜上限：每行全角 15／半角 27，最多 2 行

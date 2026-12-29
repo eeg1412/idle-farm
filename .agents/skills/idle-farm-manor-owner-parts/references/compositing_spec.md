@@ -57,9 +57,15 @@ src/content/manor-owner.json              # 运行时清单与渲染规则配置
   * **合成遮挡**：因角色为微向右 3/4 正面朝向，当服装存在对应后层且 `hideBaseArms` 未开启时，渲染器仅在水平区域 `x ∈ [0, frontMaxX)` 内以 `armMasks[bodyType]` 对 `body` 执行 `destination-in`，提取**近景侧角色右臂（画面左侧）**组成 `body_front_arm` 图层，并在 `outfit_back` 之后、`outfit_front` 之前平铺直接叠合（不绘制接触阴影），自动兼容全部 5 档肤色；**远景侧角色左臂（画面右侧，`x >= frontMaxX`）**保留在 `body` 层（即 `outfit_back` 后方），体现 3/4 视角纵深。
   * **先整图生成、再像素级无损拆层**：禁止让生图模型分别生成独立的上衣与裙摆两张图（会导致腰线、布纹、褶皱与色温错位）。标准流程为先用 Nano Banana 生成完整单张服装图，再使用 `scripts/split_outfit_layers.mjs`（Node.js + `sharp`）做像素级无损拆层，并在 `outfit_back` 紧邻 `outfit_front` 100% 不透明区域（`alpha >= 250`）的接缝处向上／向内保留 `2–3 px` 防缝重叠（取相邻后层像素填充，避免 `1 px` 透缝与浅色袖口渗色）。
   * **分级作业策略（仅画面左侧 `x < frontMaxX` 影响近景手臂）**：
-    * 裤装、背带裤及不遮挡近景侧手臂的窄裙：保持单层（不拆层、无 `_back`）。
-    * 短袖、无袖、泡泡袖连衣裙（袖口高于腰线）：使用 `scripts/split_outfit_layers.mjs` 按 `--waist-y` / `--waist-poly` 或 `--config` 批量半自动拆层。
-    * 五分袖、七分喇叭袖、长袖大蓬裙：重点精修画面左侧（`x < frontMaxX`）袖口曲线（`--left-cuff-poly`）及 `body_b` 手臂轴线贴合度（核查 `body_b` 是否沿用 `body_a` 偏外张袖筒导致袖口偏左）；画面右侧（`x >= frontMaxX`）不前置手臂，无需精细拆袖。喇叭袖含前后双层荷叶边内壁时，将背面阴影内衬归入 `outfit_back`（`--back-poly` / `backPolys`）、正面亮面荷叶边保留在 `outfit_front`。
+    * 裤装、背带裤及不遮挡近景侧手臂的窄裙：看不到袖口内衬时保持单层（不拆层、无 `_back`）；看得到时，仅将近景侧袖口内衬拆入 `outfit_back`。
+    * 短袖、无袖、泡泡袖连衣裙（袖口高于腰线）：使用 `scripts/split_outfit_layers.mjs` 按 `--waist-y` / `--waist-poly` 或 `--config` 批量半自动拆层；看得到的近景侧袖口内衬用 `--back-poly` / `backPolys` 归入 `outfit_back`。
+    * 五分袖、七分喇叭袖、长袖大蓬裙：重点精修画面左侧（`x < frontMaxX`）袖口曲线（`--left-cuff-poly`）；画面右侧（`x >= frontMaxX`）不前置手臂，无需精细拆袖。喇叭袖含前后双层荷叶边内壁时，将背面阴影内衬归入 `outfit_back`（`--back-poly` / `backPolys`）、正面亮面荷叶边保留在 `outfit_front`。
+  * **袖口与领口对齐（所有袖长，含背带裤）**：
+    * **体型 B 袖子位置**：`body_b` 近景侧手臂在袖口高度（原图 `y = 510..545`）比 `body_a` 偏右约 `6–9 px`。`body_b` 的肩、袖、袖口与领口位置以 `body_b` 素体为准，`body_a` 成品图只提供款式、配色与花纹。
+    * **近景侧袖口内衬**：按完整椭圆绘制并放入 `outfit_back`，由手臂自然遮挡；不得留在 `outfit_front` 压住手臂轮廓，也不得沿手臂切断。
+    * **远景侧袖口内衬**：远景侧手臂位于 `outfit_back` 下方，内衬须按各体型手臂外缘分别裁齐，与手臂轮廓相接，不留空隙、不盖住手臂。
+    * **领口**：领口开口内保持透明，清除会遮挡脖子的后领内壁时，只清除开口内部，领边与两侧领尖的深色描边必须完整保留。
+    * **检查**：新增或修改服装后运行 `scripts/check-outfit-fit.mjs --src <目录> --closeups <证据目录>`，处理全部错误，并逐张查看两种体型、深浅两种肤色的近侧袖口、领口、远侧袖口 8 倍特写。`verify_and_composite.mjs` 的 `AUDIT PASS` 只表示图片格式、尺寸与透明度合格，不表示已对齐。
 * **隐藏素体双臂预留（`hideBaseArms`）**：任意服装条目支持可选布尔字段 `hideBaseArms`（默认省略，等效 `false`）。当 `hideBaseArms === true` 时，渲染器使用完整的 `armMasks[bodyType]`（全画布宽度）对 `body` 执行 `destination-out` 擦除**双臂**，并跳过 `body_front_arm` 叠加，由服装自身绘制手臂（单层或双层服装均适用）。
 
 1. **默认图层顺序（`!shoes.overOutfit`，由底到顶）**：

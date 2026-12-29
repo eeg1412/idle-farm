@@ -123,308 +123,232 @@ function stoneLantern(k: Kit, x: number, z: number, y = 0) {
   k.cyl(x, y + 1.8, z, 0.14, 0.15, stone, 0.05)
 }
 
-// ============================================================================
-// PLOT A (x ∈ [-22, -2], z ∈ [-104, -68], safe [-21, -3] × [-103, -69])
-// 「阶梯花海与睡莲溪流公园」Stepped Flower Fields & Water-Lily Stream Park
-// ============================================================================
-function buildFlowerStreamPark(k: Kit, plant: PlantTree, lamp: ParkLamp) {
-  const cx = -12
-  const gravel = [0xd9ccb4, 0xcfbe9f, 0xe2d7c2]
-  const curb = 0xb9b09f
-
-  // --- Cross Stone Footpaths (y = 0, h = 0.16, 1×1 tiles on half-integer studs) ---
-  // North-South central walkway: x ∈ [-13, -11], z ∈ [-103, -87]
-  for (let z = -102.5; z <= -87.5; z += 1) {
-    for (const x of [-12.5, -11.5]) {
-      const i = Math.abs(Math.round(x * 3 + z * 5)) % 3
-      k.tile(x, 0, z, 1, 1, gravel[i], 0.16)
-    }
-  }
-  // East-West cross-walkway bisecting the 4 flower beds: z ∈ [-96, -94], x ∈ [-21, -3]
-  for (const z of [-95.5, -94.5]) {
-    for (let x = -20.5; x <= -3.5; x += 1) {
-      if (x === -12.5 || x === -11.5) continue
-      const i = Math.abs(Math.round(x * 7 + z * 3)) % 3
-      k.tile(x, 0, z, 1, 1, gravel[i], 0.16)
-    }
-  }
-  // Main East-West promenade dividing flower beds & water-lily stream: z ∈ [-87, -85], x ∈ [-21, -3]
-  for (const z of [-86.5, -85.5]) {
-    for (let x = -20.5; x <= -3.5; x += 1) {
-      const i = Math.abs(Math.round(x * 5 + z * 3)) % 3
-      k.tile(x, 0, z, 1, 1, gravel[i], 0.16)
-    }
-  }
-  // South entrance path below stream: z ∈ [-70, -69], x ∈ [-14, -10]
-  for (let x = -13.5; x <= -10.5; x += 1) {
-    const i = Math.abs(Math.round(x * 5)) % 3
-    k.tile(x, 0, -69.5, 1, 1, gravel[i], 0.16)
-  }
-  // Short stone spurs connecting bridge at z ∈ [-78, -76] to flanking lawns
-  for (const side of sides) {
-    for (let dx = 0; dx < 2; dx++) {
-      const x = cx + side * (4.5 + dx)
-      for (const z of [-77.5, -76.5]) {
-        k.tile(x, 0, z, 1, 1, gravel[dx % 2], 0.16)
+// 1×1 stone tiles over whole cells between integer bounds. Paths that meet
+// share their cells, so no tile is laid twice.
+function pathLayer(k: Kit, tones: readonly number[]) {
+  const laid = new Set<string>()
+  return (left: number, right: number, top: number, bottom: number) => {
+    for (let x = left + 0.5; x < right; x += 1) {
+      for (let z = top + 0.5; z < bottom; z += 1) {
+        const key = `${x},${z}`
+        if (laid.has(key)) continue
+        laid.add(key)
+        k.tile(x, 0, z, 1, 1, tones[Math.abs(Math.round(x * 5 + z * 3)) % tones.length], 0.16)
       }
     }
   }
+}
 
-  // --- North Half: Open-Air Stepped Color-Block Flower Fields (4×4 on integer centers) ---
-  const timber = 0x9b6238
-  const timberTop = 0xb87b4b
-  const soil = 0x673e25
-  const steppedFlowerBed = (bx: number, bz: number, blooms: readonly number[]) => {
-    // Lower wooden-framed 4×4 flower bed aligned to integer seams (y = 0..0.26)
-    k.box(bx, 0, bz - 1.9, 4.0, 0.26, 0.2, timber)
-    k.box(bx, 0, bz + 1.9, 4.0, 0.26, 0.2, timber)
-    k.box(bx - 1.9, 0, bz, 0.2, 0.26, 3.6, timber)
-    k.box(bx + 1.9, 0, bz, 0.2, 0.26, 3.6, timber)
-    k.tile(bx, 0, bz, 3.6, 3.6, soil, 0.22)
-    // Inner stepped 2×2 terrace aligned to inner integer seams (y = 0.22..0.48)
-    k.box(bx, 0.22, bz, 2.0, 0.22, 2.0, timberTop)
-    k.tile(bx, 0.44, bz, 1.8, 1.8, soil, 0.06)
-    // Foliage & blooms centered on each of the 16 half-integer studs
-    let idx = 0
-    for (let ix = -1.5; ix <= 1.5; ix += 1) {
-      for (let iz = -1.5; iz <= 1.5; iz += 1) {
-        const inner = Math.abs(ix) < 1 && Math.abs(iz) < 1
-        const by = inner ? 0.5 : 0.22
-        const leaf = (Math.round(ix + 2) + Math.round(iz + 2)) % 2 === 0 ? 0x2b8e46 : 0x4ca93c
-        k.cyl(bx + ix, by, bz + iz, 0.36, 0.2, leaf)
-        k.cyl(bx + ix, by + 0.2, bz + iz, 0.24, 0.16, blooms[idx++ % blooms.length])
-      }
-    }
-  }
+// The promenade meets the outer street across the inspectors' route at
+// x = ±21.625, which runs at ground level. Keep this last course flush.
+function threshold(k: Kit, x: number, tones: readonly number[]) {
+  for (const z of [-88.5, -87.5]) k.flat(x, 0, z, 0.974, 0.03, 0.974, tones[Math.abs(Math.floor(z)) % tones.length])
+}
 
-  // 4 distinct color-block beds: Tulip Red, Lavender Purple, Marigold Yellow, Rose Pink
-  steppedFlowerBed(-16, -99, [0xe63946, 0xff5964, 0xd62839, 0xff7582])
-  steppedFlowerBed(-8, -99, [0x7b4bbf, 0x9b6be8, 0xb88df7, 0x8c56d9])
-  steppedFlowerBed(-16, -91, [0xffb703, 0xffd633, 0xfb8500, 0xffe066])
-  steppedFlowerBed(-8, -91, [0xff5d8f, 0xff8fab, 0xe03c75, 0xffb3c6])
-
-  // Low circular stone-rimmed flower medallion centered in the 2×2 intersection (-12, -95)
-  k.cyl(cx, 0.16, -95, 0.88, 0.2, 0xd8cfc0)
-  k.cyl(cx, 0.36, -95, 0.7, 0.06, soil)
-  k.cyl(cx, 0.42, -95, 0.54, 0.18, 0x2e9147)
-  k.cyl(cx, 0.6, -95, 0.24, 0.16, 0xffd128)
-  for (let i = 0; i < 6; i++) {
-    const a = i * (PI / 3)
-    k.cyl(cx + sin(a) * 0.44, 0.56, -95 + cos(a) * 0.44, 0.14, 0.14, [0xff5d8f, 0x9b6be8, 0xffb703][i % 3])
-  }
-
-  // --- South Half: Sunken Water-Lily Stream (x ∈ [-14, -10], z ∈ [-83, -71]) ---
+// Timber-framed 4×4 flower bed on an integer centre with a raised 2×2 middle.
+function steppedFlowerBed(k: Kit, bx: number, bz: number, blooms: readonly number[]) {
+  const timber = 0x9b6238, soil = 0x673e25
   for (const s of sides) {
-    k.tile(cx + s * 2.5, 0, -77, 1, 14, curb, 0.34)
+    k.box(bx, 0, bz + s * 1.9, 4, 0.26, 0.2, timber)
+    k.box(bx + s * 1.9, 0, bz, 0.2, 0.26, 3.6, timber)
   }
-  k.tile(cx, 0, -83.5, 4, 1, curb, 0.34)
-  k.tile(cx, 0, -70.5, 4, 1, curb, 0.34)
-  for (let z = -82.5; z <= -71.5; z += 1) {
-    k.tile(cx, 0, z, 4, 1, 0x355c68, 0.08)
-    for (let dx = -1.5; dx <= 1.5; dx += 1) {
-      const waterTone = (Math.round(dx + 2) + Math.round(z)) % 2 === 0 ? 0x2bb8d4 : 0x3ecae0
-      k.water.tile(cx + dx, 0.08, z, 1, 1, waterTone, 0.22)
+  k.tile(bx, 0, bz, 3.6, 3.6, soil, 0.22)
+  k.box(bx, 0.22, bz, 2, 0.22, 2, 0xb87b4b)
+  k.tile(bx, 0.44, bz, 1.8, 1.8, soil, 0.06)
+  let idx = 0
+  for (let ix = -1.5; ix <= 1.5; ix += 1) {
+    for (let iz = -1.5; iz <= 1.5; iz += 1) {
+      const by = Math.abs(ix) < 1 && Math.abs(iz) < 1 ? 0.5 : 0.22
+      k.cyl(bx + ix, by, bz + iz, 0.36, 0.2, Math.round(ix + iz) % 2 ? 0x4ca93c : 0x2b8e46)
+      k.cyl(bx + ix, by + 0.2, bz + iz, 0.24, 0.16, blooms[idx++ % blooms.length])
     }
   }
-  // Water lilies aligned to grid studs in the stream
-  flower(k, -12, -80, 5, 0.72, 0.295)
-  flower(k, -12, -74, 5, 0.72, 0.295)
-  for (const [lx, lz, bloom] of [
-    [-11.5, -81.5, 0xff82b2],
-    [-12.5, -79.5, 0xfff5dc],
-    [-12.5, -74.5, 0xff82b2],
-    [-11.5, -72.5, 0xffd24a],
-  ] as const) {
-    k.cyl(lx, 0.295, lz, 0.42, 0.06, 0x2f9446)
-    k.cyl(lx, 0.355, lz, 0.16, 0.14, bloom)
-  }
-
-  // --- Low Stone Arch Footbridge crossing E-W over stream at z ∈ [-78, -76] ---
-  const bz = -77
-  const bridgeStone = 0xddd4c2, bridgeTrim = 0xb8af9f
-  for (const s of sides) {
-    k.tile(cx + s * 3.5, 0, bz, 1, 2, bridgeStone, 0.34)
-    k.tile(cx + s * 2.5, 0.34, bz, 1, 2, bridgeStone, 0.22)
-    k.tile(cx + s * 1.5, 0.52, bz, 1, 2, bridgeStone, 0.2)
-  }
-  k.tile(cx, 0.64, bz, 2, 2, 0xe8e0cf, 0.2)
-  for (const sz of sides) {
-    const pz = bz + sz * 0.92
-    for (const sx of sides) {
-      k.box(cx + sx * 3.4, 0.34, pz, 0.34, 0.54, 0.24, bridgeTrim)
-      k.box(cx + sx * 1.6, 0.68, pz, 0.34, 0.52, 0.24, bridgeTrim)
-      k.box(cx + sx * 2.5, 0.76, pz, 1.7, 0.18, 0.22, bridgeStone, -sx * 0.16)
-    }
-    k.box(cx, 0.84, pz, 3.2, 0.38, 0.2, bridgeTrim)
-    k.box(cx, 1.22, pz, 3.3, 0.12, 0.26, 0xefe8d8)
-  }
-
-  // --- Corner Ornamental Trees (half-integer stud centers) ---
-  plant(-19.5, -101.5, 4, 0.82, 31)
-  plant(-4.5, -101.5, 2, 0.84, 37)
-  plant(-19.5, -71.5, 0, 0.84, 41)
-  plant(-4.5, -71.5, 4, 0.82, 43)
-
-  // --- Orthogonal Wooden Benches (1×3 on half-integer centers, clear of paths & lamps) ---
-  parkBench(k, -19.5, -91.5, PI / 2)
-  parkBench(k, -4.5, -91.5, -PI / 2)
-  parkBench(k, -17.5, -80.5, PI / 2)
-  parkBench(k, -17.5, -73.5, PI / 2)
-  parkBench(k, -6.5, -80.5, -PI / 2)
-  parkBench(k, -6.5, -73.5, -PI / 2)
-
-  // --- Vintage Cast-Iron Park Lamps (half-integer studs, >= 1 full cell from benches/trees) ---
-  lamp(k, -16.5, -87.5, 5)
-  lamp(k, -7.5, -87.5, 5)
-  lamp(k, -16.5, -70.5, 1)
-  lamp(k, -7.5, -70.5, 1)
-
-  // --- Accent Flower Clusters (style 1: 3×2 -> half-int x, int z; style 3: 2×2 -> int x, int z) ---
-  flower(k, -19.5, -98, 1, 0.88)
-  flower(k, -4.5, -98, 1, 0.88)
-  flower(k, -20, -82, 3, 0.9)
-  flower(k, -4, -82, 3, 0.9)
 }
 
 // ============================================================================
-// PLOT B (x ∈ [2, 22], z ∈ [-104, -68], safe [3, 21] × [-103, -69])
-// 「黄铜日晷与露天花坛市民广场」Brass Sundial & Open-Air Flowerbed Civic Plaza
+// PLOT A (x ∈ [-22, -2], z ∈ [-104, -86], solid parts within [-20.2, -3] × [-103, -86])
+// 「石泉睡莲园」Spring Cascade & Water-Lily Pond Garden, behind the entertainment office
 // ============================================================================
-function buildSundialFlowerPlaza(k: Kit, plant: PlantTree, lamp: ParkLamp) {
-  const cx = 12
-  const pz = -94
-  const sz = -77
+// The office hides the ground in front of z = -90 at the default view, so the
+// spring, the stream and the pond all lie north of that line.
+function buildLilyStreamGarden(k: Kit, plant: PlantTree, lamp: ParkLamp) {
+  const cx = -12, cz = -93
+  const gravel = [0xd9ccb4, 0xcfbe9f, 0xe2d7c2]
+  const path = pathLayer(k, gravel)
+
+  // --- Paths: street to street along the pond, north to the -106 road, west over the stream ---
+  path(-21, -2, -89, -87)
+  path(-7, -5, -104, -89)
+  path(-13, -7, -99, -97)
+  threshold(k, -21.5, gravel)
+
+  // --- Water: a two-stud stream from the spring runs into a closed 8×6 lily pond ---
+  const water = new Set<string>()
+  const wet = (x: number, z: number) => {
+    water.add(`${x},${z}`)
+    k.tile(x, 0, z, 1, 1, 0x355c68, 0.08)
+    k.water.tile(x, 0.08, z, 1, 1, Math.abs(Math.floor(x) + Math.floor(z)) % 2 ? 0x3ecae0 : 0x2bb8d4, 0.22)
+  }
+  const stream: [number, number][] = [
+    [-16.5, -100.5], [-15.5, -100.5], [-16.5, -99.5], [-15.5, -99.5],
+    [-16.5, -98.5], [-15.5, -98.5], [-16.5, -97.5], [-15.5, -97.5],
+    [-15.5, -96.5], [-14.5, -96.5], [-14.5, -95.5],
+  ]
+  for (const [x, z] of stream) wet(x, z)
+  for (let x = -15.5; x <= -8.5; x += 1) {
+    for (let z = -95.5; z <= -90.5; z += 1) {
+      if (((x - cx) / 4) ** 2 + ((z - cz) / 3) ** 2 <= 1) wet(x, z)
+    }
+  }
+  // One course of curb stones closes the bank. The spring and the bridge close the rest.
+  const curbs = [0xb9b09f, 0xc6bda9, 0xaaa293]
+  for (let x = -17.5; x <= -7.5; x += 1) {
+    for (let z = -100.5; z <= -89.5; z += 1) {
+      if (water.has(`${x},${z}`) || z === -98.5 || z === -97.5) continue
+      let bank = false
+      for (const dx of [-1, 0, 1]) for (const dz of [-1, 0, 1]) bank ||= water.has(`${x + dx},${z + dz}`)
+      if (bank) k.tile(x, 0, z, 1, 1, curbs[Math.abs(Math.round(x * 5 + z * 3)) % 3], 0.34)
+    }
+  }
+
+  // --- Spring: water wells up between two rocks and falls over two steps into the stream ---
+  k.tile(-16, 0, -102.5, 4, 1, 0x6f7c85, 1.2)
+  k.tile(-17.5, 1.2, -102.5, 1, 1, 0x8a969e, 0.9)
+  k.tile(-14.5, 1.2, -102.5, 1, 1, 0x99a4ac, 0.55)
+  k.tile(-17.5, 0, -101.5, 1, 1, 0x7e8a92, 0.8)
+  k.tile(-14.5, 0, -101.5, 1, 1, 0x87939b, 0.62)
+  k.tile(-16, 0, -101.5, 2, 1, 0x5f6c75, 0.6)
+  k.water.tile(-16, 1.2, -102.5, 2, 1, 0x3ecae0, 0.16)
+  k.water.tile(-16, 0.6, -101.5, 2, 1, 0x2bb8d4, 0.14)
+  // The falling sheets stand clear of the stone faces behind them.
+  k.water.box(-16, 0.72, -101.93, 1.9, 0.6, 0.12, 0xd5ffff)
+  k.water.box(-16, 0.28, -100.93, 1.9, 0.44, 0.12, 0xd5ffff)
+  k.cyl(-17.5, 2.09, -102.5, 0.34, 0.14, 0x529b44)
+  k.cyl(-14.5, 1.74, -102.5, 0.3, 0.13, 0x3b8842)
+  k.cyl(-17.5, 0.79, -101.5, 0.3, 0.13, 0x3b8842)
+
+  // --- Flat slab bridge at z ∈ [-99, -97]: a step and an abutment on either bank ---
+  const slab = 0xe8e0cf, pier = 0xb8af9f
+  for (const s of sides) {
+    k.tile(-16 + s * 2.5, 0, -98, 1, 2, 0xddd4c2, 0.34)
+    k.tile(-16 + s * 1.5, 0, -98, 1, 2, pier, 0.34)
+    k.box(-16, 0.53, -98 + s * 0.86, 3.9, 0.2, 0.16, pier)
+  }
+  k.tile(-16, 0.34, -98, 4, 2, slab, 0.2)
+  // Stepping stones lead from the bridge back to the promenade.
+  for (let z = -96.5, i = 0; z <= -89.5; z += 1, i++) {
+    k.cyl(-18.5, 0, z, i % 2 ? 0.38 : 0.42, 0.14, i % 2 ? 0xc4bfb4 : 0xbab6ac)
+  }
+
+  // --- Water lilies on stud centres, denser toward the still end of the pond ---
+  flower(k, -12, -93, 5, 0.72, 0.295)
+  flower(k, -10, -92, 5, 0.72, 0.295)
+  for (const [x, z, r, bloom] of [
+    [-14.5, -93.5, 0.42, 0xff82b2], [-13.5, -94.5, 0.34, 0], [-11.5, -95.5, 0.4, 0xfff5dc],
+    [-9.5, -94.5, 0.42, 0xffd24a], [-12.5, -90.5, 0.4, 0xff82b2], [-14.5, -91.5, 0.34, 0],
+  ] as const) {
+    k.cyl(x, 0.295, z, r, 0.06, bloom ? 0x2f9446 : 0x3ca34c)
+    if (bloom) k.cyl(x, 0.355, z, 0.16, 0.14, bloom)
+  }
+
+  // --- Stepped 4×4 iris bed between the willow and the north path ---
+  steppedFlowerBed(k, -9, -101, [0x7b4bbf, 0x9b6be8, 0xfff6e8, 0x6e8df5])
+
+  // --- Planting: a willow by the spring, a birch at the street corner ---
+  plant(-12.5, -101.5, 3, 0.86, 31)
+  plant(-4.5, -102.5, 4, 0.8, 37)
+  flower(k, -4, -100, 4, 0.86)
+  bush(k, -4, -95.5, 1, 0.82)
+  bush(k, -19.5, -95.5, 2, 0.6)
+  bush(k, -16, -86.5, 1, 0.8)
+  bush(k, -8, -86.5, 1, 0.8)
+
+  // --- Both benches face the pond ---
+  parkBench(k, -19.5, -93.5, PI / 2)
+  parkBench(k, -4.5, -92.5, -PI / 2)
+
+  // --- Lamps ---
+  lamp(k, -4.5, -97.5, 5)
+  lamp(k, -4.5, -90.5, 5)
+  lamp(k, -19.5, -90.5, 1)
+  lamp(k, -12.5, -86.5, 2)
+}
+
+// ============================================================================
+// PLOT B (x ∈ [2, 22], z ∈ [-104, -80], solid parts within [3, 20.2] × [-103, -86])
+// 「日晷花钟园」Sundial & Flower-Clock Garden, behind the house office
+// ============================================================================
+// Eight raised beds ring the sundial like the hours of a clock. They rise
+// from south to north, so each row stays visible over the one in front.
+function buildSundialGarden(k: Kit, plant: PlantTree, lamp: ParkLamp) {
+  const cx = 12, cz = -95
   const gold = 0xedb839
-  const stonePath = [0xd8d3c8, 0xcfcac0, 0xe0dbd0]
+  const stone = [0xd8d3c8, 0xcfcac0, 0xe0dbd0]
+  const path = pathLayer(k, stone)
 
-  // --- Soft Grass Base + Understated Warm-Grey Stone Cross Paths & Subtle Courts ---
-  const paved = new Set<string>()
-  const layTile = (x: number, z: number) => {
-    const key = `${x},${z}`
-    if (paved.has(key)) return
-    paved.add(key)
-    const i = Math.abs(Math.round(x * 5 + z * 3)) % 3
-    k.tile(x, 0, z, 1, 1, stonePath[i], 0.16)
-  }
-
-  // Central N-S stone walkway: x ∈ [11, 13], z ∈ [-103, -69]
-  for (let z = -102.5; z <= -69.5; z += 1) {
-    layTile(11.5, z)
-    layTile(12.5, z)
-  }
-  // North E-W cross-walkway: z ∈ [-95, -93], x ∈ [3, 21]
-  for (let x = 3.5; x <= 20.5; x += 1) {
-    layTile(x, -94.5)
-    layTile(x, -93.5)
-  }
-  // Middle E-W promenade (aligned with Plot A): z ∈ [-87, -85], x ∈ [3, 21]
-  for (let x = 3.5; x <= 20.5; x += 1) {
-    layTile(x, -86.5)
-    layTile(x, -85.5)
-  }
-  // South E-W cross-walkway (through sundial): z ∈ [-78, -76], x ∈ [3, 21]
-  for (let x = 3.5; x <= 20.5; x += 1) {
-    layTile(x, -77.5)
-    layTile(x, -76.5)
-  }
-  // Subtle octagonal stone border court around north flowerbed (10×10 chamfered)
-  for (let x = 7.5; x <= 16.5; x += 1) {
-    for (let z = -98.5; z <= -89.5; z += 1) {
-      if (Math.abs(x - cx) + Math.abs(z - pz) <= 7.5) {
-        layTile(x, z)
-      }
-    }
-  }
-  // Subtle octagonal stone border court around south sundial (8×8 chamfered)
-  for (let x = 8.5; x <= 15.5; x += 1) {
-    for (let z = -80.5; z <= -73.5; z += 1) {
-      if (Math.abs(x - cx) + Math.abs(z - sz) <= 6.0) {
-        layTile(x, z)
-      }
+  // --- Paths: street to street, and from the office's rear door past the dial to the -106 road ---
+  path(2, 21, -89, -87)
+  path(11, 13, -104, -80)
+  threshold(k, 21.5, stone)
+  // Chamfered 8×8 court around the dial
+  for (let x = 8; x < 16; x += 1) {
+    for (let z = -99; z < -91; z += 1) {
+      if ((x + 0.5 - cx) ** 2 + (z + 0.5 - cz) ** 2 <= 18) path(x, x + 1, z, z + 1)
     }
   }
 
-  // --- North Half: Open-Air Circular Double-Tiered Flowerbed & Cherry Tree at (12, -94) ---
-  // Outer low stone flowerbed ring (fits cleanly inside 8×8 even grid)
-  k.cyl(cx, 0.16, pz, 3.85, 0.32, 0xd8cdb8)
-  k.cyl(cx, 0.48, pz, 3.96, 0.08, 0xf2ead9)
-  k.cyl(cx, 0.56, pz, 3.58, 0.04, 0x6b4129)
-  // Outer ring of seasonal blooms (16 clusters)
-  const outerBlooms = [0xff5d8f, 0xffd128, 0xfff6e8, 0x9b6be8]
-  for (let i = 0; i < 16; i++) {
-    const a = i * (PI / 8)
-    const fx = cx + sin(a) * 2.92
-    const fz = pz + cos(a) * 2.92
-    k.cyl(fx, 0.6, fz, 0.38, 0.22, i % 2 ? 0x2d8e47 : 0x4ca93c)
-    k.cyl(fx, 0.82, fz, 0.22, 0.18, outerBlooms[i % outerBlooms.length])
-  }
-  // Inner raised stone flowerbed ring
-  k.cyl(cx, 0.6, pz, 2.1, 0.3, 0xc9bfb0)
-  k.cyl(cx, 0.9, pz, 2.2, 0.08, 0xf2ead9)
-  k.cyl(cx, 0.98, pz, 1.85, 0.04, 0x623b24)
-  // Inner ring of bright blooms (8 clusters)
-  const innerBlooms = [0xff85a2, 0xffe066, 0xff5964, 0xffb3c6]
-  for (let i = 0; i < 8; i++) {
-    const a = i * (PI / 4) + PI / 8
-    const fx = cx + sin(a) * 1.3
-    const fz = pz + cos(a) * 1.3
-    k.cyl(fx, 1.02, fz, 0.32, 0.2, i % 2 ? 0x2b8b44 : 0x52b13d)
-    k.cyl(fx, 1.22, fz, 0.19, 0.16, innerBlooms[i % innerBlooms.length])
-  }
-  // Central signature cherry-blossom ornamental tree
-  plant(cx, pz, 2, 0.95, 61)
-
-  // 4 orthogonal backless stone benches (1×2) flanking the north flowerbed on grass
-  stoneBench(k, 6.5, -97, PI / 2, 0)
-  stoneBench(k, 17.5, -97, -PI / 2, 0)
-  stoneBench(k, 6.5, -91, PI / 2, 0)
-  stoneBench(k, 17.5, -91, -PI / 2, 0)
-
-  // --- South Half: Low-Profile Open-Air Brass Sundial Round Dais at (12, -77) ---
-  k.cyl(cx, 0.16, sz, 2.55, 0.22, 0x8f9aa4)
-  k.cyl(cx, 0.38, sz, 2.05, 0.22, 0xe8dfd0)
-  // 12 brass hour-marker studs around the circular platform
+  // --- Brass sundial on a two-step round dais ---
+  k.cyl(cx, 0.16, cz, 2.55, 0.22, 0x8f9aa4)
+  k.cyl(cx, 0.38, cz, 2.05, 0.22, 0xe8dfd0)
   for (let i = 0; i < 12; i++) {
     const a = i * (PI / 6)
-    k.cyl(cx + sin(a) * 1.74, 0.6, sz + cos(a) * 1.74, 0.1, 0.08, gold)
+    k.cyl(cx + sin(a) * 1.74, 0.6, cz + cos(a) * 1.74, 0.1, 0.08, gold)
   }
-  // Low stone pedestal + brass dial plate + slender angled gnomon
-  k.cyl(cx, 0.6, sz, 0.78, 0.2, 0xd8ccb4, 0.62)
-  k.cyl(cx, 0.8, sz, 0.46, 0.56, 0xf2ead9, 0.42)
-  k.cyl(cx, 1.36, sz, 0.68, 0.12, 0xd8ccb4)
-  k.cyl(cx, 1.48, sz, 0.86, 0.1, gold)
-  k.cyl(cx, 1.58, sz, 0.72, 0.05, 0x404c57)
-  k.box(cx, 1.63, sz - 0.05, 0.08, 0.68, 0.56, 0xffd24c, 0, -0.48, 0)
+  k.cyl(cx, 0.6, cz, 0.78, 0.2, 0xd8ccb4, 0.62)
+  k.cyl(cx, 0.8, cz, 0.46, 0.56, 0xf2ead9, 0.42)
+  k.cyl(cx, 1.36, cz, 0.68, 0.12, 0xd8ccb4)
+  k.cyl(cx, 1.48, cz, 0.86, 0.1, gold)
+  k.cyl(cx, 1.58, cz, 0.72, 0.05, 0x404c57)
+  k.box(cx, 1.63, cz - 0.05, 0.08, 0.68, 0.56, 0xffd24c, 0, -0.48, 0)
 
-  // --- 4 Strictly Orthogonal Wooden Benches (3×1) facing the Sundial ---
-  parkBench(k, 8.5, -82.5, 0, 0xb87039, 0x2c3642, 0)
-  parkBench(k, 15.5, -82.5, 0, 0xb87039, 0x2c3642, 0)
-  parkBench(k, 8.5, -71.5, PI, 0xb87039, 0x2c3642, 0)
-  parkBench(k, 15.5, -71.5, PI, 0xb87039, 0x2c3642, 0)
-
-  // --- Flanking 2×2 Stone Planter Boxes (integer centers) & 1×1 Clipped Bushes (half-integer) ---
-  const plazaBlooms = [0xff5d8f, 0xffcf33, 0xfff6e8, 0x6ec3ff]
-  const southBlooms = [0xff8c2b, 0xffd128, 0xff546a]
-  for (const bx of [5, 19]) {
-    planterBox(k, bx, -88, 2, 2, 0xd8cdb8, 0xf2ead9, plazaBlooms, 0)
-    planterBox(k, bx, -80, 2, 2, 0xd8cdb8, 0xf2ead9, southBlooms, 0)
+  // --- Flower clock: 2×2 beds from dawn pink in the southwest to evening violet in the southeast ---
+  const wall = 0xd8cdb8, rim = 0xf2ead9
+  const hours: [number, number, number, readonly number[]][] = [
+    [7, -92, 0, [0xff8fab, 0xffb3c6, 0xfff6e8]],
+    [6, -95, 0.2, [0xffb3c6, 0xfff6e8, 0xffe066]],
+    [7, -98, 0.4, [0xffe066, 0xfff6e8, 0xffcf33]],
+    [9, -101, 0.6, [0xffcf33, 0xffd633, 0xfff6e8]],
+    [15, -101, 0.6, [0xffb703, 0xffcf33, 0xff8c2b]],
+    [17, -98, 0.4, [0xff8c2b, 0xffb703, 0xff546a]],
+    [18, -95, 0.2, [0xff546a, 0xe63946, 0xff8c2b]],
+    [17, -92, 0, [0x9b6be8, 0x7b4bbf, 0xff8fab]],
+  ]
+  for (const [x, z, base, blooms] of hours) {
+    if (base) k.tile(x, 0, z, 2, 2, wall, base)
+    planterBox(k, x, z, 2, 2, wall, rim, blooms, base)
   }
-  bush(k, 5.5, -83.5, 4, 0.88, 0)
-  bush(k, 18.5, -83.5, 4, 0.88, 0)
 
-  // --- Park Lamps (half-integer studs, >= 1 full cell clear of all benches & paths) ---
-  lamp(k, 9.5, -100.5, 2)
-  lamp(k, 14.5, -100.5, 2)
-  lamp(k, 9.5, -87.5, 2)
-  lamp(k, 14.5, -87.5, 2)
-  lamp(k, 5.5, -73.5, 1)
-  lamp(k, 18.5, -73.5, 1)
+  // --- Seats: stone at the dial, timber along the promenade ---
+  stoneBench(k, 7.5, -95, PI / 2)
+  stoneBench(k, 16.5, -95, -PI / 2)
+  parkBench(k, 7.5, -89.5, 0, 0xb87039, 0x2c3642)
+  parkBench(k, 16.5, -89.5, 0, 0xb87039, 0x2c3642)
 
-  // --- 4 Corner Ornamental Trees (half-integer stud centers) ---
-  plant(4.5, -101.5, 7, 0.76, 51)
-  plant(19.5, -101.5, 7, 0.76, 53)
-  plant(4.5, -70.5, 0, 0.78, 57)
-  plant(19.5, -70.5, 0, 0.78, 59)
+  // --- Planting: a cherry in each northern corner, clipped cones and low hedges ---
+  plant(6.5, -101.5, 2, 0.78, 51)
+  plant(17.5, -101.5, 2, 0.78, 53)
+  for (const x of [4.5, 19.5]) {
+    bush(k, x, -98.5, 4, 0.86)
+    bush(k, x, -91.5, 4, 0.86)
+  }
+  bush(k, 7, -86.5, 1, 0.8)
+  bush(k, 17, -86.5, 1, 0.8)
+
+  // --- Lamps in pairs beside the north entrance and the promenade ---
+  lamp(k, 10.5, -102.5, 2)
+  lamp(k, 13.5, -102.5, 2)
+  lamp(k, 9.5, -89.5, 2)
+  lamp(k, 14.5, -89.5, 2)
 }
 
 // ============================================================================
@@ -753,8 +677,8 @@ function buildCompassParterreGarden(k: Kit, lamp: ParkLamp) {
 export function buildNorthParks(plant: PlantTree, lamp: ParkLamp): T.Group {
   const parks = new Kit()
 
-  buildFlowerStreamPark(parks, plant, lamp)
-  buildSundialFlowerPlaza(parks, plant, lamp)
+  buildLilyStreamGarden(parks, plant, lamp)
+  buildSundialGarden(parks, plant, lamp)
   buildZenKoiGarden(parks, plant, lamp)
   buildCompassParterreGarden(parks, lamp)
 

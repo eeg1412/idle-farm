@@ -145,6 +145,7 @@ function removeFloatingHairIslands(
 type HatColumnBounds = {
   yTopByCol: Int32Array;
   yBotByCol: Int32Array;
+  yCrownBotByCol: Int32Array;
   minX: number;
   maxX: number;
   leftBrimBotY: number;
@@ -152,6 +153,7 @@ type HatColumnBounds = {
 };
 
 const OUTER_BRIM_ALPHA_THRESHOLD = 16;
+const MAX_CROWN_POCKET_GAP_PX = 9;
 const OUTER_BRIM_EDGE_SPAN_PX = 4;
 const OUTER_BRIM_SCAN_PAD_Y = 4;
 const OUTER_BRIM_TUCK_INSET_PX = 2;
@@ -295,6 +297,7 @@ function measureHatColumnBounds(hatImg: HTMLImageElement): HatColumnBounds {
 
   const yTopByCol = new Int32Array(CANVAS_WIDTH).fill(-1);
   const yBotByCol = new Int32Array(CANVAS_WIDTH).fill(-1);
+  const yCrownBotByCol = new Int32Array(CANVAS_WIDTH).fill(-1);
   let minX = CANVAS_WIDTH;
   let maxX = -1;
 
@@ -310,6 +313,26 @@ function measureHatColumnBounds(hatImg: HTMLImageElement): HatColumnBounds {
     }
   }
 
+  // Track the bottom of the upper crown/visor run per column without bridging across large
+  // open face windows (> MAX_CROWN_POCKET_GAP_PX) down to cheek straps or hanging ears.
+  const pocketScanMaxY = Math.min(CANVAS_HEIGHT - 1, HAT_TUCK.pocketMaxY);
+  for (let x = minX; x <= maxX; x += 1) {
+    const yt = yTopByCol[x];
+    if (yt === -1) continue;
+    let crownBot = yt;
+    let gap = 0;
+    for (let y = yt + 1; y <= pocketScanMaxY; y += 1) {
+      if (hatData[(y * CANVAS_WIDTH + x) * 4 + 3] > OUTER_BRIM_ALPHA_THRESHOLD) {
+        crownBot = y;
+        gap = 0;
+      } else {
+        gap += 1;
+        if (gap > MAX_CROWN_POCKET_GAP_PX) break;
+      }
+    }
+    yCrownBotByCol[x] = crownBot;
+  }
+
   let leftBrimBotY = -1;
   let rightBrimBotY = -1;
   if (maxX >= minX) {
@@ -323,7 +346,7 @@ function measureHatColumnBounds(hatImg: HTMLImageElement): HatColumnBounds {
     }
   }
 
-  return { yTopByCol, yBotByCol, minX, maxX, leftBrimBotY, rightBrimBotY };
+  return { yTopByCol, yBotByCol, yCrownBotByCol, minX, maxX, leftBrimBotY, rightBrimBotY };
 }
 
 function tuckHairUnderClosedHat(
@@ -334,17 +357,17 @@ function tuckHairUnderClosedHat(
   ctx.drawImage(hairImg, 0, 0);
   const imageData = ctx.getImageData(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
   const { data } = imageData;
-  const { yTopByCol, yBotByCol } = bounds;
+  const { yTopByCol, yCrownBotByCol } = bounds;
   const { pocketMaxY, islandMaxY, rimPadPx, maxIslandPx } = HAT_TUCK;
 
   compressOuterBrimHair(data, CANVAS_WIDTH, CANVAS_HEIGHT, bounds);
 
   for (let x = 0; x < CANVAS_WIDTH; x += 1) {
     const yt = yTopByCol[x];
-    const yb = yBotByCol[x];
+    const yc = yCrownBotByCol[x];
     if (yt !== -1) {
       const topLimit = Math.min(yt + rimPadPx, CANVAS_HEIGHT);
-      const pocketLimit = Math.min(pocketMaxY, yb, CANVAS_HEIGHT);
+      const pocketLimit = Math.min(pocketMaxY, yc, CANVAS_HEIGHT);
       const limit = Math.max(topLimit, pocketLimit);
       for (let y = 0; y < limit; y += 1) {
         data[(y * CANVAS_WIDTH + x) * 4 + 3] = 0;
