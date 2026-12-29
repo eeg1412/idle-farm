@@ -39,6 +39,12 @@ const tierTones: Readonly<Record<ShopStockTier, string>> = {
   4: 'green',
 };
 
+// Stored shop levels start at 0 (no upgrades yet); players see them starting at 1.
+// Special case: new level systems start at 1 everywhere, see docs/development.md「等级初始值」.
+function displayedShopLevel(level: number): number {
+  return level + 1;
+}
+
 function formatBpMultiplier(bp: number): string {
   return (bp / 10_000).toFixed(2);
 }
@@ -260,7 +266,7 @@ function renderUpgradeCards(ui, shopKind: ShopKind) {
         {
           label: storageOffer.atMax
             ? t('commerce.upgrade.maxed')
-            : t('commerce.upgrade.level', { level: compact(storageOffer.level) }),
+            : t('commerce.upgrade.level', { level: compact(displayedShopLevel(storageOffer.level)) }),
           tone: storageOffer.atMax ? 'green' : 'blue',
         },
       ];
@@ -316,7 +322,7 @@ function renderUpgradeCards(ui, shopKind: ShopKind) {
         {
           label: marketingOffer.atMax
             ? t('commerce.upgrade.maxed')
-            : t('commerce.upgrade.level', { level: compact(marketingOffer.level) }),
+            : t('commerce.upgrade.level', { level: compact(displayedShopLevel(marketingOffer.level)) }),
           tone: marketingOffer.atMax ? 'green' : 'blue',
         },
       ];

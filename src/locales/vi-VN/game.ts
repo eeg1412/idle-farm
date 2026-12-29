@@ -913,19 +913,19 @@ export default {
       // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
       title: 'Nâng tiệm 10 cấp',
       // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
-      condition: 'Tổng cấp nâng tồn kho và tiếp thị đạt {target} cấp',
+      condition: 'Nâng tồn kho và tiếp thị cửa hàng tổng cộng {target} lần',
     },
     shopUpgrade50: {
       // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
       title: 'Nâng tiệm 50 cấp',
       // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
-      condition: 'Tổng cấp nâng tồn kho và tiếp thị đạt {target} cấp',
+      condition: 'Nâng tồn kho và tiếp thị cửa hàng tổng cộng {target} lần',
     },
     shopUpgrade200: {
       // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
       title: 'Nâng tiệm 200 cấp',
       // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
-      condition: 'Tổng cấp nâng tồn kho và tiếp thị đạt {target} cấp',
+      condition: 'Nâng tồn kho và tiếp thị cửa hàng tổng cộng {target} lần',
     },
     shopTraffic50: {
       // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行

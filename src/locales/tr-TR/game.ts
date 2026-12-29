@@ -920,19 +920,19 @@ export default {
       // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
       title: '10 dükkan seviyesi',
       // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
-      condition: 'Dükkan stok ve pazarlama toplamı {target} seviye olsun',
+      condition: 'Dükkan stok ve pazarlamasını toplam {target} kez yükselt',
     },
     shopUpgrade50: {
       // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
       title: '50 dükkan seviyesi',
       // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
-      condition: 'Dükkan stok ve pazarlama toplamı {target} seviye olsun',
+      condition: 'Dükkan stok ve pazarlamasını toplam {target} kez yükselt',
     },
     shopUpgrade200: {
       // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
       title: '200 dükkan seviyesi',
       // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
-      condition: 'Dükkan stok ve pazarlama toplamı {target} seviye olsun',
+      condition: 'Dükkan stok ve pazarlamasını toplam {target} kez yükselt',
     },
     shopTraffic50: {
       // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行

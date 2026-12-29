@@ -151,7 +151,7 @@ export default {
       // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
       title: "Subir tienda",
       // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
-      condition: "Alcanza el nivel {target} en Ampliar stock o Marketing en cualquier tienda",
+      condition: "Mejora {target} vez Ampliar stock o Marketing en cualquier tienda",
     },
     firstHouseBuild: {
       // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
@@ -469,19 +469,19 @@ export default {
       // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
       title: "10 niveles de tienda",
       // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
-      condition: "Suma {target} niveles de Ampliar stock y Marketing entre todas las tiendas",
+      condition: "Mejora Ampliar stock y Marketing {target} veces en total entre todas las tiendas",
     },
     shopUpgrade50: {
       // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
       title: "50 niveles de tienda",
       // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
-      condition: "Suma {target} niveles de Ampliar stock y Marketing entre todas las tiendas",
+      condition: "Mejora Ampliar stock y Marketing {target} veces en total entre todas las tiendas",
     },
     shopUpgrade200: {
       // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
       title: "200 niveles de tienda",
       // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
-      condition: "Suma {target} niveles de Ampliar stock y Marketing entre todas las tiendas",
+      condition: "Mejora Ampliar stock y Marketing {target} veces en total entre todas las tiendas",
     },
     shopTraffic50: {
       // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行

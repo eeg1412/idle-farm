@@ -159,7 +159,7 @@ export default {
       // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
       title: "Niv. boutique",
       // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
-      condition: "Atteindre le niveau {target} en Stockage ou Marketing dans une boutique",
+      condition: "Améliorer {target} fois Stockage ou Marketing dans une boutique",
     },
     firstHouseBuild: {
       // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
@@ -477,19 +477,19 @@ export default {
       // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
       title: "10 niveaux boutique",
       // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
-      condition: "Cumuler {target} niveaux en Stockage et Marketing dans les boutiques",
+      condition: "Améliorer Stockage et Marketing {target} fois au total dans les boutiques",
     },
     shopUpgrade50: {
       // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
       title: "50 niveaux boutique",
       // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
-      condition: "Cumuler {target} niveaux en Stockage et Marketing dans les boutiques",
+      condition: "Améliorer Stockage et Marketing {target} fois au total dans les boutiques",
     },
     shopUpgrade200: {
       // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
       title: "200 niveaux boutique",
       // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
-      condition: "Cumuler {target} niveaux en Stockage et Marketing dans les boutiques",
+      condition: "Améliorer Stockage et Marketing {target} fois au total dans les boutiques",
     },
     shopTraffic50: {
       // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行

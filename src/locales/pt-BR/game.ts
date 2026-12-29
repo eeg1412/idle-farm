@@ -920,19 +920,19 @@ export default {
       // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
       title: '10 níveis de loja',
       // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
-      condition: 'Alcance {target} níveis somados de estoque e marketing',
+      condition: 'Melhore estoque e marketing das lojas {target} vezes no total',
     },
     shopUpgrade50: {
       // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
       title: '50 níveis de loja',
       // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
-      condition: 'Alcance {target} níveis somados de estoque e marketing',
+      condition: 'Melhore estoque e marketing das lojas {target} vezes no total',
     },
     shopUpgrade200: {
       // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
       title: '200 níveis de loja',
       // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
-      condition: 'Alcance {target} níveis somados de estoque e marketing',
+      condition: 'Melhore estoque e marketing das lojas {target} vezes no total',
     },
     shopTraffic50: {
       // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行

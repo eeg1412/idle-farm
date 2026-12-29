@@ -92,7 +92,7 @@ export default {
     storageTitle: 'Ampliar stock',
     // 用途：营销升级卡标题（同上）｜上限：全角 7／半角 14
     marketingTitle: 'Marketing',
-    // 用途：升级等级徽章，{level} 为当前等级｜上限：全角 8／半角 14
+    // 用途：升级等级徽章，{level} 为显示等级（内部等级 + 1，从 1 开始）｜上限：全角 8／半角 14
     level: 'Nv.{level}',
     // 用途：满级徽章｜上限：全角 4／半角 8
     maxed: 'Máx.',
