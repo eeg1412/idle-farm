@@ -214,6 +214,8 @@ export class ParkingVisits {
   readonly flashes:LocalEmitter[] = []
   private speed = 0
   get shadowSpeed() { return this.speed }
+  // Past arrivals are still waiting to be booked, one per tick.
+  get restoring() { return this.history!==undefined }
   private stops = new Map<string,Stop>()
   private active:Visit[] = []
   // Keep the committed owners available for cleanup even if a malformed

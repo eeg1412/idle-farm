@@ -224,8 +224,18 @@ export class Backdrop {
  // The first use of a program outside draw(). If the driver rejects one that
  // the cache needs, switch to the full scene path just as a failed bake does.
  link(program:GpuProgram){
-  const before=this.disabled
-  program.getUniforms()
+  const {r}=this,{debug}=r,gl=r.getContext(),before=this.disabled
+  // Three reads three info logs on the first use of every program, and each
+  // read waits for the GPU process. A linked program only needs its status.
+  // A rejected one takes Three's full path, which reports it to watchShaders().
+  const linked=!!program.program&&gl.getProgramParameter(program.program,gl.LINK_STATUS)===true
+  const check=debug.checkShaderErrors
+  if(linked)debug.checkShaderErrors=false
+  try{
+   program.getUniforms()
+  }finally{
+   debug.checkShaderErrors=check
+  }
   if(this.disabled&&!before)this.disableCache()
  }
  // Nothing was drawn since prepare(). Do not take the next view for a zoom.

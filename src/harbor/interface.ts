@@ -676,8 +676,9 @@ export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProg
    const warning=warnings.update(edit||opts.inIntro()||(development&&demo)?undefined:scene.tavernWarnings(),scene.zoom)
    const bubble=wishes.update(now,roaming)
    const houseAction=syncHouseActions(world)
-   // A lost context can precede its canvas event. Only query GL on the first drawn frame.
-   if(!openingReady)openingReady=!scene.needsRendererRestore&&!host.renderer.getContext().isContextLost()
+   // A lost context can precede its canvas event. Only query GL until the map is ready.
+   // The loading screen also covers the one-off work that follows the first frame.
+   if(!openingReady)openingReady=scene.settled&&!scene.needsRendererRestore&&!host.renderer.getContext().isContextLost()
    return moved||warning||bubble||balloon||produced||previews||houseAction
   }
   // The final action redraw can already show the purchased line on this plot. Keep the

@@ -44,6 +44,7 @@ import {boardOffset,onPlot} from './plot-grid'
 import {decorationFootprint,isProtectedDecoration,layoutOf,plots,validDecorationPlacement} from '../game/harbor.ts'
 import {estateDayAt,estateSunAt} from './day-cycle'
 import {graphicsProfile,onGraphicsChange} from '../platform/graphics'
+import {frameWork,mark} from '../platform/diagnostics.ts'
 // Imported for its side effect as well: it settles the initial automatic tier before any Harbor exists.
 import {harborFrameProbe,invalidateMapTimer,mapPerformanceSession} from '../platform/graphics-detect'
 import {getSharedThreeHost,type SharedThreeHost} from './shared-renderer'
@@ -73,6 +74,15 @@ const parkedLimit=96
 // Terrain is prepared only after the map has rested for a while, one step at
 // a time, and only in frames that still have most of their time left.
 const prewarmRest=30,prewarmSpacing=8,prewarmSpare=8
+// Frame time so far plus the expected cost of the step must stay below this.
+const prewarmLimit=12
+// Between the first frame and the reveal the loading screen still covers the
+// map. Programs and terrain share one slice per frame, past guests get another.
+// It ends after calm frames in a row once both queues are empty, or at the limit.
+const settlingSlice=10,settlingLimit=1500,settlingGap=1000
+const calmFrames=3,calmGap=40
+// Share of the opening progress that ends with the first frame.
+const firstFrameShare=.9
 // Everything layoutOf() reads. Game actions either replace these arrays or
 // append to them, so the references and lengths identify one layout.
 function layoutInputs(world:any):unknown[]{
@@ -139,11 +149,16 @@ export class Harbor {
  private opening?:OpeningPrograms
  // Programs the first frame did not need, compiled while the map runs.
  private deferred?:DeferredPrograms
- // 0-1, how much of the first frame is ready. 1 once it has been drawn.
+ // Set from the first frame until the one-off work behind it is done.
+ private settling?:{elapsed:number,calm:number,fresh:boolean}
+ // 0-1. The first frame's programs come first, then the settling. 1 once the
+ // map has been drawn and has settled. Never decreases.
  openingProgress=0
  layoutDirty=true
  private planned?:unknown[]
  private prewarming=true
+ // Expected cost of the next terrain step in milliseconds.
+ private prewarmCost=0
  private restingFrames=0
  projection=0
  bakedProjection=-1
@@ -500,6 +515,8 @@ export class Harbor {
   if(house)return {type:'house',id:house.id}
   return {type:'ground'}
  }
+ // The map has been drawn and the loading screen may reveal it.
+ get settled(){return this.openingProgress===1}
  get needsRendererRestore(){
   return this.contextLost||this.host.contextLost||this.pendingRendererSync||this.pendingContextRestore
  }
@@ -507,6 +524,7 @@ export class Harbor {
   this.suspendedForInterior=true
   // The return from a house has no loading screen of its own. Draw at once.
   this.opening=undefined
+  this.settling=undefined
   this.stopPlacementFocus()
   this.releaseViewTargets()
   this.flag=false
@@ -1100,7 +1118,14 @@ export class Harbor {
   const {night,camera,scale,casters}=this
   const driving=this.cars.tick(time,night,camera,scale,casters,initial)
   // The daylight palette is cached. Use the current sample for dispatch and arrival times.
-  const visiting=this.visits.tick(this.cars.elapsed,clock.second,night,camera,scale,rate,casters,this.daylight)
+  let visiting=this.visits.tick(this.cars.elapsed,clock.second,night,camera,scale,rate,casters,this.daylight)
+  if(this.settling){
+   // Each tick books one past arrival. Repeat it at the same instant: retries
+   // and dispatches wait for a later time, and the poses come out the same.
+   const until=performance.now()+settlingSlice
+   while(this.visits.restoring&&performance.now()<until)
+    visiting=this.visits.tick(this.cars.elapsed,clock.second,night,camera,scale,rate,casters,this.daylight)
+  }
   return driving||visiting
  }
  frame(now:number,clock:number,sample:any,rain:number,force=false){
@@ -1148,14 +1173,14 @@ export class Harbor {
   const opening=this.opening!,direct=this.backdrop.direct
   const ready=opening.advance(this.backdrop.cache,this.linkProgram)
   if(this.backdrop.direct!==direct)opening.restart()
-  this.openingProgress=Math.max(this.openingProgress,opening.progress)
+  this.openingProgress=Math.max(this.openingProgress,firstFrameShare*opening.progress)
   if(!ready)this.flag=true
   return ready
  }
  // False if the frame was only prepared, while its programs still compile.
  private drawFrame(now:number,clock:number,sample:any,rain:number,force:boolean):boolean{
   // Compiling would count as frame cost. Measure the map once that is over.
-  const probing=!this.prepareOutputs&&!this.deferred
+  const probing=!this.prepareOutputs&&!this.deferred&&!this.settling
   if(probing)this.frameProbe.begin(now)
   const {lastFrame,needed,averageFrame}=this
   const elapsed=now-this.lastFrame
@@ -1253,7 +1278,7 @@ export class Harbor {
    if(ray[1]>0&&ray.every(Number.isFinite))liveSun=ray
   }
   const gullShadow=this.land.tick(time,n,r,c,strength>0?direction:undefined,liveSun)
-  const trafficMotion=this.tickTraffic(time,clockSample)
+  const trafficMotion=frameWork('traffic',()=>this.tickTraffic(time,clockSample))
   const walking=this.crew.tick(clockSample,time,r,this.visibleBuildings,this.cars.elapsed,c,this.casters)
   this.roofLights.begin()
   for(const b of this.visibleBuildings){
@@ -1304,7 +1329,7 @@ export class Harbor {
    const jobs=this.backdrop.drawJobs(c,lantern,flashes,lamps)
    if(this.atmosphere.draws(day.twilight,r))jobs.push(...this.atmosphere.programJobs())
    const ready=this.opening.cover(jobs,this.backdrop.cache)
-   this.openingProgress=Math.max(this.openingProgress,this.opening.progress)
+   this.openingProgress=Math.max(this.openingProgress,firstFrameShare*this.opening.progress)
    if(!ready){
     // The map has not been shown. Leave the pacing, the view and the roof
     // signals as they are before a first frame.
@@ -1315,37 +1340,82 @@ export class Harbor {
     return false
    }
   }
-  this.backdrop.draw(c,now,this.cx,this.cz,this.bg,shadowMotion,this.averageFrame,
-    lantern,flashes,lamps,shadowSpeed)
+  frameWork(snapshot?'map-bake':'map-draw',()=>this.backdrop.draw(c,now,this.cx,this.cz,this.bg,shadowMotion,
+   this.averageFrame,lantern,flashes,lamps,shadowSpeed))
   this.atmosphere.draw(this.renderer,day.twilight,n,r)
   // A context lost during this draw is replaced before anything was shown.
-  if(this.opening&&!this.renderer.getContext().isContextLost())this.opening=undefined
-  if(!this.opening)this.openingProgress=1
+  if(this.opening&&!this.renderer.getContext().isContextLost()){
+   this.opening=undefined
+   this.settling={elapsed:0,calm:0,fresh:true}
+   mark('map-first-frame',{ms:Math.round(performance.now()-now)})
+  }
+  const settling=!!this.settling
   if(this.prepareOutputs){
-   this.deferred=new DeferredPrograms(this.renderer,[...this.backdrop.prepareOutputs(c),...this.atmosphere.programJobs()])
+   // Also after a restored context, where the settling goes on next frame.
+   this.deferred=frameWork('programs',()=>new DeferredPrograms(this.renderer,
+    [...this.backdrop.prepareOutputs(c),...this.atmosphere.programJobs()]))
    this.prepareOutputs=false
-  }else if(this.deferred){
+  }else if(settling)this.settle(elapsed)
+  else if(this.deferred){
+   const {deferred}=this
    // The full scene path has no bake: it returns the camera itself.
    const busy=moved||!!snapshot&&snapshot!==c
-   if(this.deferred.step(busy,this.backdrop.cache,this.linkProgram))this.deferred=undefined
+   if(frameWork('programs',()=>deferred.step(busy,this.backdrop.cache,this.linkProgram)))this.deferred=undefined
   }
+  if(!this.opening&&!this.settling)this.openingProgress=1
   // Invalidate after draw so the next prepare can rebuild the affected street blocks.
   this.releaseDriveways()
   const finished=performance.now()
   if(probing)this.frameProbe.end(finished)
-  if(this.prewarming)this.prewarm(moved,!snapshot&&!force&&finished-now<=prewarmSpare)
+  if(this.prewarming&&!settling)this.prewarm(moved,!snapshot&&!force&&finished-now<=prewarmSpare,finished-now)
   return true
+ }
+ // One frame of the one-off work behind the loading screen. gap is the time
+ // since the frame before. Whatever is left at the end goes on frame by frame.
+ private settle(gap:number){
+  const state=this.settling!,until=performance.now()+settlingSlice
+  // The first gap holds the first frame itself, which is not part of the limit.
+  // A hidden page draws nothing: cap the gap, so that time does not count.
+  if(state.fresh)state.fresh=false
+  else{
+   state.elapsed+=Math.min(gap,settlingGap)
+   state.calm=gap<=calmGap?state.calm+1:0
+  }
+  const {deferred}=this
+  if(deferred&&frameWork('programs',()=>deferred.rush(this.backdrop.cache,this.linkProgram,until)))this.deferred=undefined
+  while(this.prewarming&&!this.current&&!this.layoutDirty&&performance.now()+this.prewarmCost<until)this.buildTerrain()
+  const programsDone=!this.deferred,visitorsDone=!this.visits.restoring
+  if(state.elapsed>=settlingLimit||programsDone&&visitorsDone&&state.calm>=calmFrames){
+   this.settling=undefined
+   mark('map-settled',{ms:Math.round(state.elapsed),programsDone,visitorsDone,terrainDone:!this.prewarming})
+   return
+  }
+  const share=Math.max(state.elapsed/settlingLimit,.9*(this.deferred?.share??1))
+  this.openingProgress=Math.max(this.openingProgress,firstFrameShare+(1-firstFrameShare)*Math.min(.99,share))
+ }
+ private prewarmLand=()=>this.land.prewarm()
+ // Remember the cost: a cheap step only halves the estimate, since street
+ // blocks and tree models take turns with very different sizes.
+ private buildTerrain(){
+  const start=performance.now()
+  this.prewarming=frameWork('terrain',this.prewarmLand)
+  this.prewarmCost=Math.max(performance.now()-start,this.prewarmCost*.5)
  }
  // Panning into new land otherwise builds several street blocks and tree
  // models in one frame. Build them one by one while nothing else moves the
  // view. They stay hidden until land.view(), which also prepares materials.
- private prewarm(moved:boolean,spare:boolean){
+ private prewarm(moved:boolean,spare:boolean,spent:number){
   if(moved||this.current||this.placementFocus||this.layoutDirty){
    this.restingFrames=0
    return
   }
   // A frame that baked, or ran long, waits for the next turn.
   if(++this.restingFrames<prewarmRest||this.restingFrames%prewarmSpacing||!spare)return
-  this.prewarming=this.land.prewarm()
+  // Lower the estimate with every delay, so an expensive step still gets built.
+  if(spent+this.prewarmCost>prewarmLimit){
+   this.prewarmCost*=.9
+   return
+  }
+  this.buildTerrain()
  }
 }

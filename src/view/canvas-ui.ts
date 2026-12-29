@@ -32,7 +32,7 @@ import { canSpawnEstateSurprise } from '../game/estate-surprise.ts';
 import managerPortraits from '../content/manager-portraits.json' with { type: 'json' };
 import { compact } from './numbers.ts';
 import { performanceMonitorEnabled } from '../platform/graphics.ts';
-import { mark, setDiagnosticSampler, traceFrame } from '../platform/diagnostics.ts';
+import { endFrameWatch, frameTick, frameWork, mark, setDiagnosticSampler, traceFrame, watchFrames } from '../platform/diagnostics.ts';
 import { coverArt, onCanvasReveal } from '../platform/canvas-cover.ts';
 import type { createPerformanceHud } from './performance-hud.ts';
 import { getLocale, localeTypography, locales, onLocaleChange, setLocale, t } from '../i18n/index.ts';
@@ -1748,6 +1748,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     waitingArt: true,
     retryStartup: () => saveManagement.retryInitialization?.(),
     onComplete: () => {
+      watchFrames(15000);
       harborReturn = undefined;
       const now = performance.now();
       estateClock.start?.(now);
@@ -2014,6 +2015,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // download together with the map's. A direct house, mahjong or boardGame link loads no map. Repeated calls do nothing.
   function prepareOpening(nextWorld) {
     if (openingScreen.complete || !nextWorld) return;
+    estateWeatherSession.prepare();
     const house = routedHouse(nextWorld);
     const directEntertainment = !house && entertainmentPages.some((page) => page.routed(nextWorld));
     openingScreen.setWorld(nextWorld, house);
@@ -10933,7 +10935,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     markDirty();
     // A throwing page must not leave `building` set, or every later redraw would be skipped.
     try {
-      build();
+      frameWork('ui-redraw', build);
       syncLinePreviews();
       for (const [key, view] of liveLinePreviews) {
         if (view.slot) continue;
@@ -11870,6 +11872,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     estateMap?.pauseAnimations();
     estateWeatherSession.pause();
     if (document.hidden) {
+      // The background gap is no slow frame, and the page may not come back to write the log.
+      endFrameWatch();
       pauseHouseReturn();
       app.stop?.();
       // A locked phone may freeze or kill the page within seconds, so nothing waits for 'freeze'.
@@ -11928,6 +11932,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   document.addEventListener?.('pointermove', markDirty, { passive: true, capture: true });
   app.ticker.add(() => {
     if (document.hidden) return;
+    frameTick(performance.now());
     if (releaseHarborBuild && openingArtSettled()) releaseHarborBuild();
     if (notices || floating) drawFeedback();
     const now = performance.now();
@@ -12128,7 +12133,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       frameDirty = false;
       lastRenderAt = now;
       const started = hud ? performance.now() : 0;
-      traceFrame('ui-frame', () => app.render());
+      frameWork('ui-render', () => traceFrame('ui-frame', () => app.render()));
       if (hud) hud.uiRendered(performance.now() - started);
       const startupPresented = openingScreen.afterRender();
       const offlinePresented = offlineOpening?.afterRender();
@@ -12460,6 +12465,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         }
       }
       progressTiming = nextProgressTiming;
+      // A cleared or replaced save can bring in the first world without prepareOpening().
+      // Decide before the map is mounted, and before the introduction may lock the clear sky.
+      if (world && !status?.busy) estateWeatherSession.prepare();
       if (!introChecked && world && !status?.busy) {
         syncSceneTime(performance.now());
         syncIntro();

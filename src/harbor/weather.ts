@@ -13,6 +13,7 @@ export const needsRainwear = (rain: number, wearing: boolean) => rain >= (wearin
 // involved. The application clock continues on other pages.
 export function createEstateWeatherSession() {
   let started = false;
+  let decided = false;
   let lastNow: number | undefined;
   let elapsed = 0;
   let rain = 0;
@@ -21,12 +22,23 @@ export function createEstateWeatherSession() {
   let changeAt = 0;
   let nextChange = Infinity;
   let sunnyLock = false;
+  function decide() {
+    if (decided) return;
+    decided = true;
+    rain = targetRain = fromRain = sunnyLock || Math.random() < 0.8 ? 0 : 1;
+  }
   return {
+    // Settles the first weather while the opening screen still covers the map, so the map's first
+    // frame already shows it. Fading the rain in after the reveal would redraw the cached terrain
+    // in every frame of the fade. The clock stays stopped until start().
+    prepare() {
+      if (!started) decide();
+    },
     start(now: number) {
       if (started) return;
       started = true;
       lastNow = now;
-      rain = targetRain = fromRain = sunnyLock || Math.random() < 0.8 ? 0 : 1;
+      decide();
       nextChange = sunnyLock ? Infinity : interval();
     },
     // The new-estate introduction keeps the sky clear without sampling. The
@@ -40,6 +52,9 @@ export function createEstateWeatherSession() {
         nextChange = Infinity;
       } else if (started) {
         nextChange = elapsed + interval();
+      } else {
+        // The lock forced a clear sky. The session has not begun, so it still draws its own.
+        decided = false;
       }
     },
     pause() { lastNow = undefined; },

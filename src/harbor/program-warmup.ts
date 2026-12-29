@@ -4,8 +4,9 @@ import * as T from 'three'
 // program by output colour space: the default framebuffer differs from every
 // offscreen target, while all offscreen targets share the same programs.
 export type ProgramJob={scene:T.Scene,camera:T.Camera,object:T.Object3D,offscreen:boolean}
-// isReady() is missing from the Three type declarations.
-export type GpuProgram={isReady():boolean,getUniforms():unknown}
+// isReady() is missing from the Three type declarations. program is the GL
+// object, undefined once Three has released it.
+export type GpuProgram={isReady():boolean,getUniforms():unknown,program?:WebGLProgram}
 type Link=(program:GpuProgram)=>void
 type Target=T.WebGLRenderTarget|undefined
 
@@ -102,15 +103,15 @@ class Compiler {
   return next
  }
  // Drop the programs that have finished. link() makes their first use happen
- // here; without the extension that wait is limited to one program per call.
- settle(link:Link|undefined,until:number){
+ // here, until the given time; a finished program left over stays for the next
+ // call. Without the extension that wait is limited to one program per call.
+ settle(link:Link,until:number){
   const programs=this.r.info.programs as unknown as GpuProgram[]
   let linked=0
   this.pending=this.pending.filter(program=>{
    // Released with its last material. Its GL object no longer exists.
    if(!programs.includes(program))return false
    if(!program.isReady())return true
-   if(!link)return false
    if(this.parallel?performance.now()>=until:linked>0)return true
    linked++
    link(program)
@@ -180,7 +181,8 @@ export class OpeningPrograms {
  }
 }
 
-// After the first frame: everything else the map can draw, one new program at a
+// After the first frame: everything else the map can draw. rush() works behind
+// the loading screen. step() runs in the visible game, one new program at a
 // time, each submitted only after the one before it has finished.
 export class DeferredPrograms {
  private readonly compiler:Compiler
@@ -192,14 +194,28 @@ export class DeferredPrograms {
   this.compiler=new Compiler(r)
   this.jobs=jobs
  }
+ // Share of the list submitted so far.
+ get share():number{return this.jobs.length?this.next/this.jobs.length:1}
+ // Submit and link as much as fits before the given time, without waiting for
+ // earlier programs to finish. True once the whole list is done.
+ rush(target:Target,link:Link,until:number):boolean{
+  const {compiler}=this
+  if(compiler.lost)return false
+  compiler.settle(link,until)
+  // step() measures a stuck driver from here if it takes over the rest.
+  this.submitted=performance.now()
+  this.next=compiler.submit(this.jobs,this.next,target,()=>performance.now()<until)
+  return this.next>=this.jobs.length&&!compiler.waiting
+ }
  // True once the whole list is done. A busy frame is left alone, up to a limit.
  step(busy:boolean,target:Target,link:Link):boolean{
   const {compiler}=this
   if(compiler.lost||busy&&++this.skipped<=busyFrames)return false
   this.skipped=0
-  // With the extension a program is ready without blocking and its first use
-  // stays with its first draw. Otherwise finish one program here.
-  compiler.settle(compiler.parallel?undefined:link,0)
+  // The first use reads the program back from the driver. Do it here, a slice
+  // at a time, instead of in the frame that first draws it. Without the
+  // extension it also waits for the compilation: one program per call.
+  compiler.settle(link,performance.now()+lookupSlice)
   const now=performance.now()
   if(compiler.waiting){
    if(now-this.submitted<stuckAfter)return false
