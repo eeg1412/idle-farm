@@ -6,6 +6,7 @@ import {lightLines,lampCenter} from './line-light'
 import {lightProgress} from './line-progress'
 import {Assembly, Buffers} from './batches'
 import {cropPhase} from './crops/cycle'
+import {blow,plotLean,plotSway} from './crops/sway'
 import {boardOffset} from './plot-grid'
 import type {SunView} from './sun-view'
 
@@ -17,7 +18,11 @@ export function tickLine(model:ReturnType<typeof lineModel>,time:number,clock:nu
  model.tick(time,progress,!!batch,clock,facility)
 }
 const product=s=>s?.batch?.id??s?.recipe
-type Model=ReturnType<typeof lineModel>&{key:string,recipe:string|null,p:any}
+// The map leans its fields in the shader. A model on a line card is posed here
+// instead: a card notices a new pose, and redraws, by its instance matrices.
+// posed tells which of the two applies to the matrices as they are now.
+type Model=ReturnType<typeof lineModel>&{key:string,recipe:string|null,p:any,posed:boolean}
+const mapSway=new T.Vector4()
 const cell=(x:number,z:number)=>Math.floor(x/32)+','+Math.floor(z/32)
 // Allow for the mine hoist, raised orchard crowns and rotating parts.
 const casterHeight=7
@@ -28,17 +33,21 @@ function locate(m:Model,p:any){
  m.root.rotation.y=p.turn*Math.PI/2
 }
 
+// Lean in proportion to height above the soil, keeping every root fixed.
+function lean(m:Model,time:number,detail:boolean,dirty:boolean){
+ const {bed}=m.crop!
+ const wind=m.posed&&detail ? plotLean(time,m.p) : 0
+ if(dirty||bed.matrix.elements[4]!==wind){
+  bed.matrix.elements[4]=wind
+  bed.updateMatrixWorld(true)
+ }
+}
+
 function advance(m:Model,facility:any,time:number,clock:number,detail:boolean,dirty=false){
  tickLine(m,time,clock,facility)
  if(!m.crop)return false
  const changed=m.crop.show(cropPhase(facility,clock),detail)
- const bed=m.crop.bed
- // Lean in proportion to height above the soil, keeping every root fixed.
- const wind=detail ? .012*Math.sin(time*1.9+m.p.x+.3*m.p.z) : 0
- if(changed||dirty||bed.matrix.elements[4]!==wind){
-  bed.matrix.elements[4]=wind
-  bed.updateMatrixWorld(true)
- }
+ lean(m,time,detail,changed||dirty)
  return changed
 }
 
@@ -55,21 +64,34 @@ function rehearsal(){
    buffers.add(mesh,0,lamp)
   }
  }
- const crop=new Kit(),cart=new Kit(),line=new Kit()
+ const crop=new Kit(),cart=new Kit(),line=new Kit(),work=new T.Vector4()
  crop.box(0,0,0,1,1,1,0xffffff);crop.stud(0,1,0,0xffffff)
  cart.box(0,0,0,1,1,1,0xffffff)
  line.box(0,0,0,1,1,1,0xffffff);line.stud(0,1,0,0xffffff)
  line.water.box(0,0,0,1,1,1,0xffffff);line.water.stud(0,1,0,0xffffff)
  buffers.begin()
- for(const lamp of [undefined,new T.Vector4()]){
-  sample(crop,lamp,{cropIncoming:false,cropFade:1})
-  sample(crop,lamp,{cropIncoming:true,cropFade:1})
+ for(const lamp of [undefined,work]){
+  sample(crop,lamp,{cropSway:true,cropIncoming:false,cropFade:1})
+  sample(crop,lamp,{cropSway:true,cropIncoming:true,cropFade:1})
   sample(cart,lamp,{motionFade:1})
  }
+ // Every field has a work lamp.
+ sample(crop,work,{cropSway:true})
  // Without a lamp these are the shared kit materials, already in use.
- sample(line,new T.Vector4(),{})
+ sample(line,work,{})
  // finish() adds the instance attributes that are part of the program key.
  buffers.finish()
+ // Compiling a mesh leaves out its shadow material. List each one as a surface
+ // of its own, in the state WebGLShadowMap gives it for a front-sided caster.
+ for(const {mesh} of buffers.runs.values()){
+  const depth=mesh.customDepthMaterial
+  if(!depth)continue
+  depth.side=T.BackSide
+  depth.alphaTest=(mesh.material as T.Material).alphaTest
+  const caster=new T.InstancedMesh(mesh.geometry,depth,0)
+  caster.instanceColor=mesh.instanceColor
+  buffers.root.add(caster)
+ }
  buffers.root.visible=false
  return buffers.root
 }
@@ -134,7 +156,7 @@ export class Production {
  private obtain(kind:string,recipe:string|null):Model{
   const key=kind+'-'+recipe
   const i=this.reserve.findIndex(m=>m.key===key)
-  if(i<0)return {...lineModel(kind,recipe),key,recipe,p:null}
+  if(i<0)return {...lineModel(kind,recipe),key,recipe,p:null,posed:false}
   return this.reserve.splice(i,1)[0]
  }
  private acquire(id:string,kind:string,recipe:string|null){
@@ -160,7 +182,14 @@ export class Production {
    locate(m,plot??{kind,index,x:-boardOffset,z:-boardOffset,turn:0,unplaced:true})
    m.root.updateMatrixWorld(true)
   }
-  if(!mapped||!mapped.root.visible)advance(m,facility,time,clock,this.level>=2)
+  if(!mapped||!mapped.root.visible){
+   m.posed=true
+   advance(m,facility,time,clock,this.level>=2)
+  }else if(m.crop&&!m.posed){
+   // tick() repacks the map's copy before the map is drawn again.
+   m.posed=this.cropsDirty=true
+   lean(m,time,this.level>=2,false)
+  }
   return m
  }
  releaseCard(id:string){
@@ -240,25 +269,30 @@ export class Production {
   }
   if(this.planted.length!==crops){this.planted.length=crops;same=false}
   // Same fields, order and detail: every entry and bed transform still holds.
-  // A new stage, the wind and a fade are found by tick() on their own.
+  // A new stage and a fade are found by tick() on their own, and the wind
+  // blows in the shader.
   if(!same)this.cropsDirty=true
  }
  tick(world:any,time:number,clock:number,night:number,castShadow=true):boolean{
   lightLines(night)
   lightProgress(night,time)
+  blow(time,this.level>=2)
   for(const m of this.scheduled){
    const offscreenId=this.casterOnly.get(m)
    if(offscreenId!==undefined&&!castShadow&&this.seededCasters.has(m)&&!this.cards.has(offscreenId))continue
    if(offscreenId!==undefined)this.seededCasters.add(m)
    const facility=slot(world,m.p.kind,m.p.index)
+   const posed=this.cards.size>0&&this.cards.get(m.p.kind+m.p.index)===m
+   if(m.posed!==posed){m.posed=posed;if(m.crop)this.cropsDirty=true}
    if(advance(m,facility,time,clock,this.level>=2,this.cropsDirty))this.cropsDirty=true
   }
   if(this.cropsDirty){
    this.crops.begin()
    for(const m of this.scheduled)if(m.crop){
     const lamp=lampCenter(m.root)
+    const sway=m.posed?undefined:plotSway(m.root,m.crop.bed,m.p,mapSway)
     for(const mesh of m.crop.bed.children[0].children){
-     this.crops.add(mesh as T.InstancedMesh,this.level,lamp)
+     this.crops.add(mesh as T.InstancedMesh,this.level,lamp,undefined,sway)
     }
    }
    this.crops.finish()

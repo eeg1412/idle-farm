@@ -27,7 +27,8 @@ import { isRoadside } from '../game/parking.ts';
 import { managerDailyAffinityCap, managerIds, managerStatus } from '../game/managers.ts';
 import { stagedCargo } from '../game/expedition.ts';
 import { hasDeliverableOrder } from '../game/orders.ts';
-import { capsulesPerMinute, capsuleStepDurationMs } from '../game/capsules.ts';
+import { capsulesPerMinute, capsuleStep, capsuleStepDurationMs, capsuleUseOffer } from '../game/capsules.ts';
+import { planOrderLines } from '../game/order-plan.ts';
 import { canSpawnEstateSurprise } from '../game/estate-surprise.ts';
 import managerPortraits from '../content/manager-portraits.json' with { type: 'json' };
 import { compact } from './numbers.ts';
@@ -75,7 +76,7 @@ import { houseCoursePraiseLines, playGuideAskButtons, playGuideDeclineText, play
 import { merchantEntryIndicator, renderMerchant } from './merchant-page.ts';
 import { expeditionRewardReady, expeditionRushAffordability } from './merchant-expedition.ts';
 import { orderRushAffordability, renderOrders } from './order-page.ts';
-import { hasCommerceRestockAlert, openShopDetail, renderCommerce } from './commerce-page.ts';
+import { hasCommerceRestockAlert, openShopDetail, renderCommerce, shopRemainingTexts } from './commerce-page.ts';
 import { managerPages, openManagerGift, renderManager, renderManagerDirectory, renderSaveManager, renderShopManager } from './manager-page.ts';
 import { renderStatistics, renderFarmSaleHistory } from './management-records.ts';
 import { createManagerSpeechQueue, fitManagerSpeech, managerSpeechReadMs, managerSpeechTypingMs } from './manager-speech.ts';
@@ -94,10 +95,10 @@ import {
   taskExplanation,
   taskPageLines,
 } from './onboarding-text.ts';
-import { managerTaskGuide } from './manager-help.ts';
+import { managerTaskGuide, managerTutorial } from './manager-help.ts';
 import { roboticLine, robotTaskPageLines } from './manager-dialogue.ts';
 import {
-  objectiveIconKeys,
+  achievementsViewKey, objectiveIconKeys,
   renderWarehouse, renderCatalog, renderTasks, renderAchievements, renderSettings, renderSaveActions, renderFarmSale, renderManagement,
 } from './management-pages.ts';
 import type { HouseInteriorController } from './house-interior-ui.ts';
@@ -370,6 +371,26 @@ const challengeCooldownActive = (world) => {
   const until = world?.orders?.challengeHoldUntilMs ?? null;
   return until !== null && world.clockMs < until;
 };
+// Started minutes until `dueMs`: the step in which rush prices and waiting texts change.
+const minutesUntil = (world, dueMs) => dueMs == null ? null : Math.max(0, Math.ceil((dueMs - world.clockMs) / 60_000));
+// Button states simulated from the running batches; worlds are read-only snapshots, so the next comparison reuses them.
+const clockStates = new WeakMap<object, Map<string, any>>();
+function clockState(world, key, read) {
+  let states = clockStates.get(world);
+  if (!states) clockStates.set(world, states = new Map());
+  if (!states.has(key)) states.set(key, read());
+  return states.get(key);
+}
+// Whether the workshop footer's 「加速」 has anything to speed up (production-pages.ts capsuleUsable).
+const workshopCapsuleUsable = (world, kind) => clockState(world, 'capsule:' + kind, () =>
+  (world.capsules ?? 0n) >= capsuleStep && world.stations[kind].some((slot) => slot.recipe && slot.batch) &&
+  capsuleUseOffer({ ...world, capsules: capsuleStep }, kind).maximum > 0n);
+// Why each accepted order's 「安排生产」 is disabled, null while it is usable (order-page.ts planButton).
+const orderPlanBlocks = (world) => world.orders.active.filter((order) => order.status === 'locked')
+  .map((order) => clockState(world, 'plan:' + order.id, () => {
+    const { status, reason, item, kind, short, rootRange } = planOrderLines(world, order.id, { completion: false });
+    return status === 'ok' || rootRange?.max > rootRange?.min ? null : { reason, item, kind, short };
+  }));
 // Texture LRU limits for page icons and facility scenes. Animation textures are never evicted.
 const iconCacheLimit = 200;
 const sceneCacheLimit = 40;
@@ -398,6 +419,14 @@ function sameState(a, b, skip?) {
     if (!Object.hasOwn(b, key) || !sameState(a[key], b[key])) return false;
   }
   return true;
+}
+// Whether two worlds differ only in what the clock moves. `commerce.clockRemainderMs` is such a field one
+// level down; the texts it drives are compared as drawn (clockDrawnKey).
+const worldClockFields = new Set([...clockOnlyFields, 'commerce']);
+const commerceClockFields = new Set(['clockRemainderMs']);
+function sameWorld(a, b) {
+  if (a === b) return true;
+  return Boolean(a && b) && sameState(a, b, worldClockFields) && sameState(a.commerce, b.commerce, commerceClockFields);
 }
 
 function paintPanel(g, x, y, width, height, fill, outline, radius) {
@@ -849,6 +878,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let houseCourseControls: any[] | undefined;
   let lastBannerFadeAt;
   let lastResearchReady;
+  // The shown dialog has the time capsule stepper: its offer is simulated from the running batches, so
+  // every clock change draws it again.
+  let capsuleOfferDrawn = false;
   // Any change to the stage sets this; the stage is rendered only on dirty frames (plus a slow
   // safety refresh), never skipped when something may have changed.
   let frameDirty = true;
@@ -6142,7 +6174,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         if (onClick && !waiting) hitAt(hit, parent, x, top, width, height, onClick);
         cursor += height + rowGap;
       },
+      // Time capsule amounts only (capsuleOfferDrawn).
       stepper(value, decrease, increase) {
+        capsuleOfferDrawn = true;
         const top = cursor;
         const keyWidth = Math.min(62, Math.floor(width * 0.24));
         const height = Math.max(48, Math.ceil(35 * scale()));
@@ -10950,7 +10984,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     catch (error) { destroyEstateArea(); throw error; }
     finally { building = false; }
     drawn = { layout, world, status, epoch: progressTiming?.epoch,
-      homeKey: current === homePage && world && !status?.busy ? homeViewKey(world) : undefined };
+      viewKey: world && !status?.busy ? drawnViewKey(world) : undefined };
     if (pendingModal) {
       const next = pendingModal;
       pendingModal = undefined;
@@ -11000,6 +11034,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       ordersReady: hasDeliverableOrder(world),
       merchantReady: merchantEntryIndicator(world),
       merchantCart: merchantCartWaiting(world),
+      commerceAlert: hasCommerceRestockAlert(world),
       locale: getLocale(),
       managerGenders: estateManagerGenders(world),
       roofColorOpen: Boolean(houseRoofColorDraft),
@@ -11007,6 +11042,54 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       houseCourseLock: isHouseCourseLockedNow(),
       houseCourseStep: activeHouseCourseStep(world)?.id ?? null,
       manorProfileKey: `${world.manorProfile?.completed ? 1 : 0}:${world.manorProfile?.ownerName ?? ''}:${world.manorProfile?.estateName ?? ''}:${world.manorProfile?.appearance ? manorAppearanceKey(world.manorProfile.appearance) : ''}`,
+    };
+  }
+
+  // Pages whose body reads few world values: all of them, by page.
+  const pageBodyReads = {
+    图鉴: (world) => world.unlocked,
+    成就: (world) => achievementsViewKey(world, locals['成就']),
+    设置: (world) => world.settings,
+  };
+
+  // Every value the shown page reads from `world`, for the bare map and the pages of `pageBodyReads`: the
+  // map and HUD behind the drawer, the manager banner (manager-page.ts renderManager) and the page body.
+  function drawnViewKey(world) {
+    if (current === homePage) return homeViewKey(world);
+    if (!Object.hasOwn(pageBodyReads, current)) return undefined;
+    const role = onDutyRole(managerPages[current]);
+    const { gender, claim } = managerStatus(world, role);
+    return {
+      map: homeViewKey(world), role, gender, claim,
+      tutorial: managerTutorial(world, current, { role, gender }),
+      body: pageBodyReads[current](world),
+    };
+  }
+
+  // Whether nothing shown reads more of `world` than drawnViewKey: dialogs and the menu do, and on a page
+  // so do guides, tellings and a running action.
+  function onlyViewKeyRead() {
+    if (modal || pendingModal || navigationMenu) return false;
+    return current === homePage || !(waiting || intro || taskTalk || taskGuide || lesson || guideClosing ||
+      pendingHelp || pendingPageGuide || houseCoursePraisePending || isHouseCourseLockedNow() || onboardingShown());
+  }
+
+  // What the shown page and dialog draw once from the clock instead of following it frame by frame: they
+  // are built again when it changes. A new text or button state of this kind is added here in the same change.
+  function clockDrawnKey(world) {
+    const { orders } = world;
+    const showsRush = Boolean(modal) || current === '订单中心' || current === '行脚商';
+    const workshop = current === '料坊' ? 'I' : current === '工房' ? 'P' : undefined;
+    return {
+      // Rush prices, and the task line telling the minutes until the next order (manager-help.ts orderWaiting).
+      nextOrder: showsRush || !orders.active.length ? minutesUntil(world, orders.nextAttemptMs) : null,
+      challengeHold: showsRush ? minutesUntil(world, orders.challengeHoldUntilMs) : null,
+      caravan: showsRush ? minutesUntil(world, world.expedition?.active?.endMs) : null,
+      shops: current === '商业' ? shopRemainingTexts(world, shopKinds) : null,
+      dialogShop: modal?.shopKind ? shopRemainingTexts(world, [modal.shopKind]) : null,
+      capsuleUsable: workshop ? workshopCapsuleUsable(world, workshop) : null,
+      // Compact order cards have no buttons; an order's detail dialog does.
+      orderPlans: current === '订单中心' && (modal || world.settings?.cardZoom?.orders !== 1) ? orderPlanBlocks(world) : null,
     };
   }
 
@@ -11042,6 +11125,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (selectPopup && (selectPopup.owner !== (modal ?? locals[current]) || pendingModal || navigationMenu ||
         taskTalk || intro || !world || status?.busy)) selectPopup = undefined;
     clip.clear().rect(x, y, width, height).fill(0xffffff);
+    capsuleOfferDrawn = false;
     progressBars.clear();
     countdowns.clear();
     yieldWatch.clear();
@@ -12384,22 +12468,24 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       // Rebuild only when something a page draws statically may differ. When just the clock
       // moved, countdowns, progress bars and animations follow `world` frame by frame. A new
       // commit (such as the 5-second autosave) whose data equal the drawn world, apart from
-      // the clock fields and save revision, needs no rebuild either (S1).
+      // the clock fields and save revision, needs no rebuild either (S1). Texts and button states
+      // drawn once from the clock are compared as drawn (clockDrawnKey).
       let structural = !drawn || nextLayout !== layout || drawn.layout !== nextLayout ||
         nextStatus !== drawn.status ||
-        nextProgressTiming?.epoch !== drawn.epoch || !sameState(nextWorld, drawn.world, clockOnlyFields) ||
+        nextProgressTiming?.epoch !== drawn.epoch ||
+        !(capsuleOfferDrawn ? sameState(nextWorld, drawn.world, clockOnlyFields) : sameWorld(nextWorld, drawn.world)) ||
         challengeCooldownActive(nextWorld) !== challengeCooldownActive(drawn.world) ||
-        ((current === homePage || current === '行脚商' || current === '出售庄园' || navigationMenu) &&
-          expeditionRewardReady(nextWorld) !== expeditionRewardReady(drawn.world)) ||
+        expeditionRewardReady(nextWorld) !== expeditionRewardReady(drawn.world) ||
         // On the order page a falling rush price may make a disabled rush button affordable: rebuild once then.
         (current === '订单中心' && orderRushAffordability(nextWorld) !== orderRushAffordability(drawn.world)) ||
         // A falling caravan rush price may make its disabled button affordable: rebuild once then.
-        (current === '行脚商' && expeditionRushAffordability(nextWorld) !== expeditionRushAffordability(drawn.world));
-      // The bare estate map draws only `homeViewKey`; dialogs and the menu read more of `world`.
-      if (structural && drawn?.homeKey && current === homePage && nextWorld && !nextStatus?.busy &&
-          !modal && !pendingModal && !navigationMenu && nextLayout === layout && drawn.layout === nextLayout &&
+        (current === '行脚商' && expeditionRushAffordability(nextWorld) !== expeditionRushAffordability(drawn.world)) ||
+        (nextWorld && !sameState(clockDrawnKey(nextWorld), clockDrawnKey(drawn.world)));
+      // The bare estate map and the pages of `pageBodyReads` draw only `drawnViewKey`.
+      if (structural && drawn?.viewKey && nextWorld && !nextStatus?.busy &&
+          onlyViewKeyRead() && nextLayout === layout && drawn.layout === nextLayout &&
           nextStatus === drawn.status && nextProgressTiming?.epoch === drawn.epoch &&
-          sameState(homeViewKey(nextWorld), drawn.homeKey)) {
+          sameState(drawnViewKey(nextWorld), drawn.viewKey)) {
         structural = false;
         drawn.world = nextWorld;
       }
@@ -12425,14 +12511,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       // Guided play checks its scene again whenever the drawn world changes (§4.2 checkpoint 2): a
       // new save revision (a committed save), or projected data that differ outside the clock fields
       // (a completion, a new order, a new day) before any save. It compares against the world it
-      // checked last, independent of the rebuild test above (the bare map's homeKey skips that),
+      // checked last, independent of the rebuild test above (drawnViewKey may skip that),
       // and only while a checkpoint can follow; projections share their unchanged parts by reference.
       if (world && !status?.busy) {
         if (world.revision !== checkedRevision) {
           if (checkedRevision !== undefined) worldCheckpoint = true;
           checkedRevision = world.revision;
         } else if (checkedWorld && checkedWorld !== world && lessonWatching() &&
-            !sameState(world, checkedWorld, clockOnlyFields)) {
+            !sameWorld(world, checkedWorld)) {
           worldCheckpoint = true;
         }
         checkedWorld = world;

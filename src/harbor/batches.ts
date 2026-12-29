@@ -3,13 +3,23 @@ import {IconPages,isSignIcon,type ProductIcon} from './icons'
 import {variant} from './bricks'
 import {illuminate,lampCenter,receivesLamp} from './line-light'
 import {prepareInstanceFade} from './crops/fade'
+import {prepareSway,swayLean} from './crops/sway'
 
-type Part={source:T.InstancedMesh,slot:number,last?:T.Matrix4,fade?:number,lamp?:T.Vector4,placement?:T.Matrix4}
+// slot is where the arrays hold this entry, size instances long, or -1 if they
+// hold nothing of it. to is its place in the update under way, -1 if hidden.
+type Part={
+ source:T.InstancedMesh,slot:number,size:number,to:number,pass:number
+ last?:T.Matrix4,fade?:number,lamp?:T.Vector4,sway?:T.Vector4,placement?:T.Matrix4
+}
 type Run={
  mesh:T.InstancedMesh,parts:Part[],used:number,length:number
- base?:T.BufferGeometry,fade:boolean,lit:boolean
- opacity?:T.InstancedBufferAttribute,lights?:T.InstancedBufferAttribute
+ // The entries by source, from the last finish(). Outdated while regrouped.
+ known:Map<T.InstancedMesh,Part>,regrouped:boolean
+ base?:T.BufferGeometry,fade:boolean,lit:boolean,swaying:boolean
+ opacity?:T.InstancedBufferAttribute,lights?:T.InstancedBufferAttribute,sways?:T.InstancedBufferAttribute
 }
+const still=new T.Vector4()
+const rising:Part[]=[]
 const placed=new T.Matrix4()
 const sphereWorld=new T.Matrix4(),sphereCenter=new T.Vector3()
 function shown(node:T.Object3D){
@@ -44,11 +54,23 @@ function place(world:T.Matrix4,from:ArrayLike<number>,count:number,to:Float32Arr
  }
 }
 
+// Move a finished entry within the arrays. The bytes are those a fresh write
+// of the same source, lamp and world matrix would produce.
+function shift({mesh,opacity,lights,sways}:Run,part:Part){
+ const {slot:from,to,size}=part,end=from+size
+ ;(mesh.instanceMatrix.array as Float32Array).copyWithin(to*16,from*16,end*16)
+ ;(mesh.instanceColor!.array as Float32Array).copyWithin(to*3,from*3,end*3)
+ if(lights)(lights.array as Float32Array).copyWithin(to*4,from*4,end*4)
+ if(sways)(sways.array as Float32Array).copyWithin(to*4,from*4,end*4)
+ if(opacity)(opacity.array as Float32Array).copyWithin(to,from,end)
+ part.slot=to
+}
+
 // The run a source belongs to. A gather asks again for every visible part,
 // so keep the answer until one of the values it was built from changes.
 type Label={
  shape:T.BufferGeometry,level:number,material:T.Material|T.Material[],cast:boolean,order:number
- lit:boolean,fading:boolean,movingFade:boolean,incoming:boolean
+ lit:boolean,fading:boolean,movingFade:boolean,incoming:boolean,swaying:boolean
  geometry:T.BufferGeometry,key:string
 }
 const labels=new WeakMap<T.InstancedMesh,Label>()
@@ -57,14 +79,16 @@ function label(source:T.InstancedMesh,level:number,lamp?:T.Vector4):Label{
  const movingFade=typeof userData.motionFade==='number'
  const fading=movingFade||typeof userData.cropFade==='number'
  const incoming=!movingFade&&userData.cropIncoming===true
+ const swaying=userData.cropSway===true
  const lit=!!lamp&&receivesLamp(material as T.Material)
  const last=labels.get(source)
  if(last&&last.shape===shape&&last.level===level&&last.material===material&&last.cast===cast&&last.order===order&&
-   last.lit===lit&&last.fading===fading&&last.movingFade===movingFade&&last.incoming===incoming)return last
+   last.lit===lit&&last.fading===fading&&last.movingFade===movingFade&&last.incoming===incoming&&
+   last.swaying===swaying)return last
  const geometry=variant(shape,level)
- const key=(lit?'lit-':'')+geometry.id+'-'+(material as any).id+'-'+Number(cast)
+ const key=(lit?'lit-':'')+(swaying?'sway-':'')+geometry.id+'-'+(material as any).id+'-'+Number(cast)
    +':'+order+(movingFade?'-cart':incoming?'-grow':fading?'-fade':'')
- const next={shape,level,material,cast,order,lit,fading,movingFade,incoming,geometry,key}
+ const next={shape,level,material,cast,order,lit,fading,movingFade,incoming,swaying,geometry,key}
  labels.set(source,next)
  return next
 }
@@ -76,16 +100,20 @@ export class Buffers{
  root=new T.Group()
  runs=new Map<string,Run>()
  private animated:boolean
+ private pass=0
  constructor(animated:boolean){
   this.animated=animated
   this.root.userData.harborBuffers=this
  }
  begin(){
-  // Entries wait for finish(): the same source in the same place keeps its slot.
+  // Entries wait for finish(): a source that is added again keeps its slot,
+  // and update() moves what the arrays already hold to its new place.
+  this.pass++
   for(const run of this.runs.values()){run.length=0;run.used=0}
  }
- add(source:T.InstancedMesh,level:number,lamp?:T.Vector4,placement?:T.Matrix4){
-  const {geometry,key,lit,fading,movingFade,incoming}=label(source,level,lamp)
+ // sway only applies to sources tagged cropSway. Without it they stand still.
+ add(source:T.InstancedMesh,level:number,lamp?:T.Vector4,placement?:T.Matrix4,sway=still){
+  const {geometry,key,lit,fading,movingFade,incoming,swaying}=label(source,level,lamp)
   let run=this.runs.get(key)
   if(!run){
     const mesh=new T.InstancedMesh(geometry,source.material,Math.max(16,source.count))
@@ -97,28 +125,38 @@ export class Buffers{
     this.root.add(mesh)
     if(fading)prepareInstanceFade(mesh,movingFade,incoming)
     if(incoming)mesh.renderOrder++
-    if(lit){
-     if(!fading){
-      const shared=source.material as T.Material
-      mesh.material=shared.clone()
-      mesh.material.onBeforeCompile=shared.onBeforeCompile
-     }
-     // Fades already own a material. Chain both shader hooks so that
-     // changing opacity never drops the work light on a cart or a plant.
-     illuminate(mesh.material as T.Material)
+    if((lit||swaying)&&!fading){
+     const shared=source.material as T.Material
+     mesh.material=shared.clone()
+     mesh.material.onBeforeCompile=shared.onBeforeCompile
     }
-    run={mesh,parts:[],used:0,length:0,base:fading||lit?geometry:undefined,lit,fade:fading}
+    // Fades already own a material. Chain the shader hooks so that
+    // changing opacity never drops the work light on a cart or a plant.
+    if(lit)illuminate(mesh.material as T.Material)
+    if(swaying)prepareSway(mesh)
+    run={mesh,parts:[],used:0,length:0,known:new Map(),regrouped:false,
+     base:fading||lit||swaying?geometry:undefined,lit,fade:fading,swaying}
     this.runs.set(key,run)
   }
-  let part=run.parts[run.used]
-  if(!part)run.parts.push(part={source,slot:-1})
-  else if(part.source!==source){part.source=source;part.slot=-1}
+  let part:Part|undefined=run.parts[run.used]
+  if(!part||part.source!==source||part.pass===this.pass){
+   // Something before it came, went or changed places. A placed template
+   // appears many times, so its entries are only matched by position.
+   const known=placement?undefined:run.known.get(source)
+   part=known&&known.pass!==this.pass?known:{source,slot:-1,size:0,to:-1,pass:0}
+   run.parts[run.used]=part
+   run.regrouped=true
+  }
+  part.pass=this.pass
   part.placement=placement
   // The rig reuses one lamp vector. Compare against a private copy, or a
   // recycled rig would move its lamp without this entry noticing.
   if(!lit)part.lamp=undefined
   else if(!part.lamp){part.lamp=lamp!.clone();part.slot=-1}
   else if(!part.lamp.equals(lamp!)){part.lamp.copy(lamp!);part.slot=-1}
+  if(!swaying)part.sway=undefined
+  else if(!part.sway){part.sway=sway.clone();part.slot=-1}
+  else if(!part.sway.equals(sway)){part.sway.copy(sway);part.slot=-1}
   run.used++
   run.length+=source.count
  }
@@ -127,7 +165,7 @@ export class Buffers{
  release(){
   for(const run of this.runs.values()){
    if(run.base){
-    if(run.opacity||run.lights)run.mesh.geometry.dispose()
+    if(run.opacity||run.lights||run.sways)run.mesh.geometry.dispose()
     const material=run.mesh.material as T.Material
     material.dispose()
     run.mesh.customDepthMaterial?.dispose()
@@ -139,7 +177,12 @@ export class Buffers{
  finish(){
   for(const run of this.runs.values()){
    // Drop the leftovers here, so retired models can be collected.
-   run.parts.length=run.used
+   if(run.parts.length!==run.used){run.parts.length=run.used;run.regrouped=true}
+   if(run.regrouped){
+    run.known.clear()
+    for(const part of run.parts)if(!part.placement)run.known.set(part.source,part)
+    run.regrouped=false
+   }
    if(!run.length){
     // Disposing a private material deletes its program, and zooming back
     // would compile it again. Keep the run idle under its key instead.
@@ -161,7 +204,7 @@ export class Buffers{
     for(const part of run.parts)part.slot=-1
     if(run.base){
      // Private attributes belong to the run, never to shared brick geometry.
-     if(run.opacity||run.lights)m.geometry.dispose()
+     if(run.opacity||run.lights||run.sways)m.geometry.dispose()
      m.geometry=new T.BufferGeometry().copy(run.base)
      if(run.fade){
       run.opacity=new T.InstancedBufferAttribute(new Float32Array(m.instanceMatrix.count),1)
@@ -172,6 +215,11 @@ export class Buffers{
       run.lights=new T.InstancedBufferAttribute(new Float32Array(m.instanceMatrix.count*4),4)
       if(this.animated)run.lights.setUsage(T.DynamicDrawUsage)
       m.geometry.setAttribute('workPosition',run.lights)
+     }
+     if(run.swaying){
+      run.sways=new T.InstancedBufferAttribute(new Float32Array(m.instanceMatrix.count*4),4)
+      if(this.animated)run.sways.setUsage(T.DynamicDrawUsage)
+      m.geometry.setAttribute('cropSway',run.sways)
      }
     }
     m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(m.instanceMatrix.count*3),3)
@@ -184,49 +232,73 @@ export class Buffers{
   if(!this.animated)this.update()
  }
  update(){
-  for(const {mesh,parts,opacity,lights} of this.runs.values()){
+  for(const run of this.runs.values()){
+   const {mesh,parts,opacity,lights,sways}=run
    const colors=mesh.instanceColor!
-   let count=0,first=Infinity,end=0,repacked=false,fadeChanged=false
+   let count=0,held=0,packed=Infinity,packedEnd=0,fadeChanged=false
+   // Entries that keep their relative order can move in place without
+   // overwriting one another: those moving down first to last, those moving
+   // up last to first. Only then may a new entry use the space they left.
+   // An entry that fell behind another one is written like a new one.
    for(const part of parts){
     const {source}=part
-    if(this.animated&&!shown(source)){part.slot=-1;continue}
-    // A static template may appear on many plots without cloning its meshes.
-    const world=part.placement?placed.multiplyMatrices(part.placement,source.matrixWorld):source.matrixWorld,slot=count
+    if(this.animated&&!shown(source)){part.slot=part.to=-1;continue}
+    const to=part.to=count
     count+=source.count
+    if(part.slot>=0){
+     if(part.slot<held||part.size!==source.count)part.slot=-1
+     else held=part.slot+part.size
+    }
+    if(part.slot===to)continue
+    packed=Math.min(packed,to);packedEnd=count
+    if(part.slot>to)shift(run,part)
+    else if(part.slot>=0)rising.push(part)
+   }
+   for(let i=rising.length;i--;)shift(run,rising[i])
+   rising.length=0
+   let first=packed,end=packedEnd
+   for(const part of parts){
+    const {source,to}=part
+    if(to<0)continue
+    const fresh=part.slot<0,next=to+source.count
     // Fades advance even when the geometry and camera are still.
     const fade=opacity&&(source.userData.motionFade??source.userData.cropFade)
-    if(opacity&&(part.slot!==slot||part.fade!==fade)){
-     opacity.array.fill(fade,slot,count)
+    if(opacity&&(fresh||part.fade!==fade)){
+     opacity.array.fill(fade,to,next)
      part.fade=fade
      fadeChanged=true
     }
+    // A static template may appear on many plots without cloning its meshes.
+    const world=part.placement?placed.multiplyMatrices(part.placement,source.matrixWorld):source.matrixWorld
     // Pack color and transform from the SAME visible sequence, including
     // the first frame after culling, resizing or recycling a machine.
-    if(part.slot!==slot){
-     colors.array.set(source.instanceColor!.array,slot*3)
+    if(fresh){
+     colors.array.set(source.instanceColor!.array,to*3)
      // The bulb is fixed to the plot, even when this part turns or moves.
-     if(lights)for(let i=slot;i<count;i++)part.lamp!.toArray(lights.array,i*4)
-     part.slot=slot
-     repacked=true
+     if(lights)for(let i=to;i<next;i++)part.lamp!.toArray(lights.array,i*4)
+     if(sways)for(let i=to;i<next;i++)part.sway!.toArray(sways.array,i*4)
+     part.slot=to
+     part.size=source.count
     }else if(part.last?.equals(world))continue
     ;(part.last??=new T.Matrix4()).copy(world)
-    first=Math.min(first,slot);end=count
-    place(world,source.instanceMatrix.array,source.count,mesh.instanceMatrix.array as Float32Array,slot*16)
+    first=Math.min(first,to);end=Math.max(end,next)
+    place(world,source.instanceMatrix.array,source.count,mesh.instanceMatrix.array as Float32Array,to*16)
    }
    mesh.count=count
    mesh.visible=count>0
-   if(opacity&&fadeChanged)opacity.needsUpdate=true
+   if(opacity&&(fadeChanged||packedEnd))opacity.needsUpdate=true
    if(!end)continue
-   // A repack publishes one matching pair of active prefixes. In between,
-   // update just the moving span. Three merges and clears queued ranges
-   // AFTER upload, so even a deferred draw cannot lose an earlier move.
-   if(repacked){
-    first=0;end=count
-    colors.addUpdateRange(0,count*3)
+   // A repack publishes the same span of every array: all entries that are
+   // new or have moved. In between, update just the moving span. Three merges
+   // and clears queued ranges AFTER upload, so even a deferred draw cannot
+   // lose an earlier move.
+   if(packedEnd){
+    const span=packedEnd-packed
+    colors.addUpdateRange(packed*3,span*3)
     colors.needsUpdate=true
-    if(lights){
-     lights.addUpdateRange(0,count*4)
-     lights.needsUpdate=true
+    for(const plot of [lights,sways])if(plot){
+     plot.addUpdateRange(packed*4,span*4)
+     plot.needsUpdate=true
     }
    }
    mesh.instanceMatrix.addUpdateRange(first*16,(end-first)*16)
@@ -252,7 +324,10 @@ export class Buffers{
     const world=this.animated&&part.last?part.last:
       (part.placement?sphereWorld.multiplyMatrices(part.placement,source.matrixWorld):source.matrixWorld)
     sphereCenter.copy(bs.center).applyMatrix4(world)
-    if(testSphere(sphereCenter,bs.radius*world.getMaxScaleOnAxis()))return true
+    let radius=bs.radius*world.getMaxScaleOnAxis()
+    // The shader leans the plants. Cover the whole swing around this pose.
+    if(part.sway)radius+=swayLean*(Math.abs(sphereCenter.y-part.sway.w)+radius)
+    if(testSphere(sphereCenter,radius))return true
    }
   }
   return false

@@ -1274,6 +1274,8 @@ export class HouseInteriorScene {
   // Shadow maps to redraw. Assign shadowDirty instead when the casters change.
   private sunShadowDirty = true
   private lampShadowDirty = true
+  // Bake the lamps before the next render. A drag can change them many times in between.
+  private lampsDirty = false
   private lastFrameNow = 0
   private nextFrameAt = 0
   private lastDaySampleAt = -Infinity
@@ -1500,7 +1502,7 @@ export class HouseInteriorScene {
     this.refreshEnvironment()
 
     // Step 1: Build house architectural shell (0.06 -> 0.35)
-    this.rebuildShell()
+    this.applySurfaces()
     onProgress?.(0.35)
     await yieldFrame()
     if (this.disposed) return
@@ -1875,7 +1877,7 @@ export class HouseInteriorScene {
     let furnitureChanged = false
 
     if (stylesChanged) {
-      this.rebuildShell()
+      this.applySurfaces()
       changed = true
     }
 
@@ -1961,7 +1963,7 @@ export class HouseInteriorScene {
 
     if (changed) {
       this.applyCutaway()
-      this.updateLampLights()
+      this.lampsDirty = true
       this.dirty = true
       this.shadowDirty = true
     }
@@ -2063,7 +2065,7 @@ export class HouseInteriorScene {
     const next = Boolean(on)
     if (this._lightsOn === next) return
     this._lightsOn = next
-    this.updateLampLights()
+    this.lampsDirty = true
     this.dirty = true
     this.shadowDirty = true
   }
@@ -2095,7 +2097,7 @@ export class HouseInteriorScene {
     if (this.prepared) {
       this.applyEditPreview()
       this.applyCutaway()
-      this.updateLampLights()
+      this.lampsDirty = true
       this.updateGridVisibility()
       this.robot?.syncInterior(this.interior, this.editPreview)
       this.owner?.syncInterior(this.interior, this.editPreview)
@@ -2104,7 +2106,7 @@ export class HouseInteriorScene {
     }
     this.dirty = true
     // The ghost, its pad and the ceiling lamps cast no shadow. Only hiding or restoring the moved
-    // piece changes the casters. updateLampLights() marks the lamp shadows when a main lamp changes.
+    // piece changes the casters. updateLampLights() later marks the lamp shadows when a main lamp changes.
     if ((this.editPreview?.moveUid ?? null) !== hiddenUid) this.shadowDirty = true
   }
 
@@ -2139,7 +2141,7 @@ export class HouseInteriorScene {
     if (nextSig !== this.styleSignature) {
       this.styleSignature = nextSig
       if (this.prepared) {
-        this.rebuildShell()
+        this.applySurfaces()
         this.dirty = true
         this.shadowDirty = true
       }
@@ -2607,6 +2609,7 @@ export class HouseInteriorScene {
     const dt = this.lastFrameNow > 0 ? clamp((now - this.lastFrameNow) / 1000, 0, 0.12) : 0.016
     this.lastFrameNow = now
     this.dirty = false
+    if (this.lampsDirty) this.updateLampLights()
 
     // Smooth 4-way camera rotation (~0.25s settle)
     if (angleAnimating) {
@@ -3069,7 +3072,7 @@ export class HouseInteriorScene {
       changed = true
     }
     if (next.interiorLampShadows !== before.interiorLampShadows) {
-      this.updateLampLights()
+      this.lampsDirty = true
       changed = true
     }
     if (next.interiorLowDetail !== before.interiorLowDetail) {
@@ -3142,25 +3145,20 @@ export class HouseInteriorScene {
     return this.raycaster.ray.intersectPlane(FLOOR_PLANE, new T.Vector3())
   }
 
-  private rebuildShell(): void {
-    if (this.shell) {
-      this.shell.root.removeFromParent()
-      this.shell.dispose()
-      this.shell = null
-    }
+  // Builds the shell once. Afterwards only the bricks of changed styles are replaced.
+  private applySurfaces(): void {
     // The courtyard does not depend on the decoration. Build it once.
     if (!this.grounds) {
       this.grounds = buildHouseGrounds(this.layout, this.houseMaterials)
       this.grounds.setGardenNight(this.night)
       this.scene.add(this.grounds.root)
     }
-    const shell = buildHouseShell(this.layout, this.effectiveInterior(), this.houseMaterials)
-    this.shell = shell
-    this.scene.add(shell.root)
-    for (const [doorKey, angle] of this.doorAngles) {
-      if (Math.abs(angle) > 0.0005) {
-        shell.setDoorOpen(doorKey, angle)
-      }
+    const interior = this.effectiveInterior()
+    if (this.shell) {
+      this.shell.setInterior(interior)
+    } else {
+      this.shell = buildHouseShell(this.layout, interior, this.houseMaterials)
+      this.scene.add(this.shell.root)
     }
     this.applyDetailLevel()
     this.applyCutaway()
@@ -3527,8 +3525,9 @@ export class HouseInteriorScene {
     }
   }
 
-  // Call after any change to the placed furniture, preview, light switch or lamp shadow setting.
+  // Set lampsDirty after any change to the placed furniture, preview, light switch or lamp shadow setting.
   private updateLampLights(): void {
+    this.lampsDirty = false
     const candidates: LampCandidate[] = []
     const movingUid = this.editPreview?.moveUid ?? null
 

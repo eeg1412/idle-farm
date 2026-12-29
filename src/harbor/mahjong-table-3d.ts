@@ -96,6 +96,7 @@ const TILE_FACE_INSET = 0.025;
 const LAST_DISCARD_HALO_PAD = 0.20;
 const ATLAS_CELL_COUNT = 38;
 const INDEX_BACK = 37;
+const MAX_TILES = 136; // a full four-player set, all of it on the table at once
 
 // Discard river layout in seat-local coordinates (seat sits at +Z looking toward -Z)
 const RIVER_COLS = 6;
@@ -275,11 +276,11 @@ function mergeColoredBoxes(parts: readonly ColoredBoxPart[]): T.BufferGeometry {
 }
 
 /**
- * Remaps a PlaneGeometry's UVs onto the clean interior face (or jade back) of a tile atlas cell.
+ * UV origin and size (u, v, width, height) of the clean interior face (or jade back) of a tile atlas cell.
  * Cropping out the 2D fake thickness lip and outer stroke lets the real 3D jade/ivory tile body
  * carry the depth while keeping the tile symbol centered, sharp, and bright.
  */
-function remapPlaneUvToAtlasCell(geo: T.PlaneGeometry, cellIndex: number): void {
+function atlasCellRect(cellIndex: number): readonly [number, number, number, number] {
   const col = cellIndex % MAHJONG_ATLAS_COLS;
   const row = Math.floor(cellIndex / MAHJONG_ATLAS_COLS);
   const isBack = cellIndex === INDEX_BACK;
@@ -295,14 +296,57 @@ function remapPlaneUvToAtlasCell(geo: T.PlaneGeometry, cellIndex: number): void 
   // CanvasTexture uses flipY = true: v = 1 is canvas top, v = 0 is canvas bottom
   const vTop = 1 - (row + fy0) / MAHJONG_ATLAS_ROWS;
   const vBot = 1 - (row + fy1) / MAHJONG_ATLAS_ROWS;
+  return [u0, vBot, u1 - u0, vTop - vBot];
+}
 
-  const uv = geo.getAttribute('uv');
-  for (let i = 0; i < uv.count; i++) {
-    const u = uv.getX(i);
-    const v = uv.getY(i);
-    uv.setXY(i, u0 + u * (u1 - u0), vBot + v * (vTop - vBot));
+const ATLAS_CELL_RECTS = Array.from({ length: ATLAS_CELL_COUNT }, (_, cell) => atlasCellRect(cell));
+
+/** Maps a face plate's 0..1 UVs into the atlas cell of its instance. */
+function sampleAtlasCell(shader: { vertexShader: string }): void {
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', '#include <common>\nattribute vec4 atlasCell;')
+    .replace(
+      '#include <uv_vertex>',
+      '#include <uv_vertex>\n  vMapUv = atlasCell.xy + uv * atlasCell.zw;',
+    );
+}
+
+/** Adds the per-instance atlas cells that `sampleAtlasCell` reads to a face plate geometry. */
+function addAtlasCells(geo: T.BufferGeometry, count: number): T.InstancedBufferAttribute {
+  const cells = new T.InstancedBufferAttribute(new Float32Array(count * 4), 4);
+  geo.setAttribute('atlasCell', cells);
+  return cells;
+}
+
+/** All resting copies of one tile part, drawn in a single call. */
+class TileBatch {
+  readonly mesh: T.InstancedMesh;
+  private readonly cells: T.InstancedBufferAttribute | null;
+
+  constructor(geometry: T.BufferGeometry, material: T.Material, hasFace = false) {
+    this.cells = hasFace ? addAtlasCells(geometry, MAX_TILES) : null;
+    this.mesh = new T.InstancedMesh(geometry, material, MAX_TILES);
+    // The culling sphere is computed once and would go stale with the next rebuild
+    this.mesh.frustumCulled = false;
+    this.mesh.count = 0;
+    this.mesh.visible = false;
   }
-  uv.needsUpdate = true;
+
+  clear(): void {
+    this.mesh.count = 0;
+  }
+
+  add(matrix: T.Matrix4, atlasCell = 0): void {
+    const index = this.mesh.count++;
+    this.mesh.setMatrixAt(index, matrix);
+    this.cells?.set(ATLAS_CELL_RECTS[atlasCell], index * 4);
+  }
+
+  commit(): void {
+    this.mesh.visible = this.mesh.count > 0;
+    this.mesh.instanceMatrix.needsUpdate = true;
+    if (this.cells) this.cells.needsUpdate = true;
+  }
 }
 
 /**
@@ -544,7 +588,7 @@ export class MahjongTable3DScene {
   private readonly geoFlatFaceDownBody: T.BufferGeometry;
   private readonly geoStandingBody: T.BufferGeometry;
   private readonly geoStandingBackPlate: T.BufferGeometry;
-  private readonly facePlateGeos: readonly T.BufferGeometry[];
+  private readonly geoFacePlate: T.BufferGeometry;
   private readonly geoFlatShadow: T.BufferGeometry;
   private readonly geoStandingShadow: T.BufferGeometry;
   private readonly geoFlatHighlight: T.BufferGeometry;
@@ -565,6 +609,22 @@ export class MahjongTable3DScene {
   // Dynamic scene graph nodes
   private readonly landscapeFrameGroup = new T.Group();
   private readonly tilesGroup = new T.Group();
+  private readonly tileBatches: {
+    readonly flatShadow: TileBatch;
+    readonly standingShadow: TileBatch;
+    readonly faceUpBody: TileBatch;
+    readonly faceDownBody: TileBatch;
+    readonly standingBody: TileBatch;
+    readonly face: TileBatch;
+    readonly standingBack: TileBatch;
+    readonly highlight: TileBatch;
+  };
+  // The latest discard moves and glows on its own, so it stays out of the batches
+  private readonly lastDiscardSeat = new T.Group();
+  private readonly lastDiscardTile = new T.Group();
+  private readonly lastDiscardCell: T.InstancedBufferAttribute;
+  private readonly lastDiscardHighlight: T.InstancedMesh;
+  private readonly instancedMeshes: T.InstancedMesh[] = [];
   private readonly riichiSticks = new Map<TableSide, T.Group>();
   private readonly turnBars = new Map<TableSide, TurnBarEntry>();
 
@@ -596,6 +656,8 @@ export class MahjongTable3DScene {
 
   // Scratch vectors to avoid per-frame allocations
   private readonly tmpProj = new T.Vector3();
+  private readonly tmpSeatMatrix = new T.Matrix4();
+  private readonly tmpTileMatrix = new T.Matrix4();
 
   constructor(host: SharedThreeHost, uiCanvas: HTMLCanvasElement) {
     this.host = host;
@@ -624,7 +686,8 @@ export class MahjongTable3DScene {
     this.atlasTexture.anisotropy = this.maxAnisotropy();
     this.atlasTexture.needsUpdate = true;
 
-    // 3. Shared tile materials
+    // 3. Shared tile materials. Drawn only by InstancedMesh, the single latest discard included:
+    // a material shared with plain meshes would need a second program and switch between them every frame.
     this.matTileBody = this.trackMat(
       new T.MeshStandardMaterial({
         vertexColors: true,
@@ -640,6 +703,7 @@ export class MahjongTable3DScene {
         metalness: 0.02,
       }),
     );
+    this.matTileFace.onBeforeCompile = sampleAtlasCell;
     this.matTileShadow = this.trackMat(
       new T.MeshBasicMaterial({
         color: 0x04120b,
@@ -777,20 +841,14 @@ export class MahjongTable3DScene {
     );
 
     const standingBackGeo = new T.PlaneGeometry(TILE_W - TILE_FACE_INSET, TILE_L - TILE_FACE_INSET);
-    remapPlaneUvToAtlasCell(standingBackGeo, INDEX_BACK);
     standingBackGeo.rotateY(Math.PI); // faces -Z (toward table center)
     standingBackGeo.translate(0, TILE_L * 0.5, -TILE_H * 0.5 - 0.004);
     this.geoStandingBackPlate = this.trackGeo(standingBackGeo);
 
-    const plates: T.BufferGeometry[] = new Array(ATLAS_CELL_COUNT);
-    for (let cell = 0; cell < ATLAS_CELL_COUNT; cell++) {
-      const plane = new T.PlaneGeometry(TILE_W - TILE_FACE_INSET, TILE_L - TILE_FACE_INSET);
-      remapPlaneUvToAtlasCell(plane, cell);
-      plane.rotateX(-Math.PI * 0.5);
-      plane.translate(0, TILE_H + 0.004, 0);
-      plates[cell] = this.trackGeo(plane);
-    }
-    this.facePlateGeos = plates;
+    const facePlateGeo = new T.PlaneGeometry(TILE_W - TILE_FACE_INSET, TILE_L - TILE_FACE_INSET);
+    facePlateGeo.rotateX(-Math.PI * 0.5);
+    facePlateGeo.translate(0, TILE_H + 0.004, 0);
+    this.geoFacePlate = this.trackGeo(facePlateGeo);
 
     const flatShadowGeo = new T.PlaneGeometry(TILE_W + 0.075, TILE_L + 0.075);
     flatShadowGeo.rotateX(-Math.PI * 0.5);
@@ -886,6 +944,21 @@ export class MahjongTable3DScene {
 
     this.tilesGroup.name = 'mahjong-dynamic-tiles';
     this.scene.add(this.tilesGroup);
+
+    const lastDiscardFaceGeo = this.trackGeo(this.geoFacePlate.clone());
+    this.lastDiscardCell = addAtlasCells(lastDiscardFaceGeo, 1);
+    this.tileBatches = {
+      flatShadow: this.createTileBatch(this.geoFlatShadow, this.matTileShadow),
+      standingShadow: this.createTileBatch(this.geoStandingShadow, this.matTileShadow),
+      faceUpBody: this.createTileBatch(this.geoFlatFaceUpBody, this.matTileBody),
+      faceDownBody: this.createTileBatch(this.geoFlatFaceDownBody, this.matTileBody),
+      standingBody: this.createTileBatch(this.geoStandingBody, this.matTileBody),
+      face: this.createTileBatch(this.geoFacePlate, this.matTileFace, true),
+      standingBack: this.createTileBatch(this.geoStandingBackPlate, this.matTileFace, true),
+      highlight: this.createTileBatch(this.geoFlatHighlight, this.matTileHighlight),
+    };
+    this.tileBatches.highlight.mesh.renderOrder = 5;
+    this.lastDiscardHighlight = this.buildLastDiscardTile(lastDiscardFaceGeo);
 
     // 7. Async load high-res felt texture
     this.loadFeltTexture();
@@ -1179,6 +1252,10 @@ export class MahjongTable3DScene {
 
     this.tilesGroup.clear();
     this.lastDiscardGroup = null;
+    for (const mesh of this.instancedMeshes) {
+      mesh.dispose();
+    }
+    this.instancedMeshes.length = 0;
 
     for (const geo of this.ownedGeometries) {
       geo.dispose();
@@ -1580,6 +1657,8 @@ export class MahjongTable3DScene {
     const dotGeo = this.trackGeo(new T.CylinderGeometry(0.052, 0.052, 0.014, 16));
     const shadowGeo = this.trackGeo(new T.PlaneGeometry(RIICHI_STICK_W + 0.12, RIICHI_STICK_D + 0.12));
     shadowGeo.rotateX(-Math.PI * 0.5);
+    // Same look as the tile shadows, but these plain meshes need the program without instancing
+    const shadowMat = this.trackMat(this.matTileShadow.clone());
 
     const rodMat = this.trackMat(
       new T.MeshStandardMaterial({
@@ -1601,7 +1680,7 @@ export class MahjongTable3DScene {
       group.rotation.y = sideRotationY(side);
       group.visible = false;
 
-      const shadow = new T.Mesh(shadowGeo, this.matTileShadow);
+      const shadow = new T.Mesh(shadowGeo, shadowMat);
       shadow.position.set(0.02, 0.004, RIICHI_STICK_Z + 0.02);
 
       const rod = new T.Mesh(rodGeo, rodMat);
@@ -1815,34 +1894,26 @@ export class MahjongTable3DScene {
 
   // ── Dynamic 3D tile construction ───────────────────────────────────────────
 
-  private createFlatTileGroup(
-    type: TileType | -1,
-    red: boolean | undefined,
-    faceDown: boolean,
-    highlighted: boolean,
-  ): T.Group {
-    const group = new T.Group();
-
-    const shadow = new T.Mesh(this.geoFlatShadow, this.matTileShadow);
-    const body = new T.Mesh(
-      faceDown ? this.geoFlatFaceDownBody : this.geoFlatFaceUpBody,
-      this.matTileBody,
-    );
-    const cellIdx = faceDown ? INDEX_BACK : mahjongAtlasCellIndex(type, red);
-    const face = new T.Mesh(this.facePlateGeos[cellIdx], this.matTileFace);
-
-    group.add(shadow, body, face);
-
-    if (highlighted && !faceDown) {
-      const glow = new T.Mesh(this.geoFlatHighlight, this.matTileHighlight);
-      glow.renderOrder = 5;
-      group.add(glow);
-    }
-
-    return group;
+  private createTileBatch(
+    geometry: T.BufferGeometry,
+    material: T.Material,
+    hasFace = false,
+  ): TileBatch {
+    const batch = new TileBatch(geometry, material, hasFace);
+    this.instancedMeshes.push(batch.mesh);
+    this.tilesGroup.add(batch.mesh);
+    return batch;
   }
 
-  private attachLastDiscardGlow(tileGroup: T.Group): void {
+  /** Builds the reusable latest-discard tile with its glow and returns its same-tile highlight. */
+  private buildLastDiscardTile(faceGeo: T.BufferGeometry): T.InstancedMesh {
+    const single = (geometry: T.BufferGeometry, material: T.Material): T.InstancedMesh => {
+      const mesh = new T.InstancedMesh(geometry, material, 1);
+      this.instancedMeshes.push(mesh);
+      return mesh;
+    };
+    const highlight = single(this.geoFlatHighlight, this.matTileHighlight);
+    highlight.renderOrder = 5;
     const baseHalo = new T.Mesh(this.geoLastDiscardBaseHalo, this.matLastDiscardBase);
     const outerRim = new T.Mesh(this.geoLastDiscardOuterRim, this.matLastDiscardOuter);
     const innerRim = new T.Mesh(this.geoLastDiscardInnerRim, this.matLastDiscardInner);
@@ -1851,21 +1922,76 @@ export class MahjongTable3DScene {
     outerRim.renderOrder = 3;
     innerRim.renderOrder = 4;
     faceGlow.renderOrder = 4;
-    tileGroup.add(baseHalo, outerRim, innerRim, faceGlow);
+    this.lastDiscardTile.add(
+      single(this.geoFlatShadow, this.matTileShadow),
+      single(this.geoFlatFaceUpBody, this.matTileBody),
+      single(faceGeo, this.matTileFace),
+      highlight,
+      baseHalo,
+      outerRim,
+      innerRim,
+      faceGlow,
+    );
+    this.lastDiscardSeat.visible = false;
+    this.lastDiscardSeat.add(this.lastDiscardTile);
+    this.tilesGroup.add(this.lastDiscardSeat);
+    return highlight;
   }
 
-  private createStandingTileGroup(): T.Group {
-    const group = new T.Group();
-    const shadow = new T.Mesh(this.geoStandingShadow, this.matTileShadow);
-    const body = new T.Mesh(this.geoStandingBody, this.matTileBody);
-    const backPlate = new T.Mesh(this.geoStandingBackPlate, this.matTileFace);
-    group.add(shadow, body, backPlate);
-    return group;
+  /** Places a tile of the seat in `tmpSeatMatrix`; `sideways` turns it 90° clockwise seen from above. */
+  private tileMatrix(x: number, z: number, sideways: boolean): T.Matrix4 {
+    return this.tmpTileMatrix
+      .makeRotationY(sideways ? -Math.PI * 0.5 : 0)
+      .setPosition(x, 0, z)
+      .premultiply(this.tmpSeatMatrix);
+  }
+
+  private placeFlatTile(
+    tile: TileInstance,
+    faceDown: boolean,
+    highlighted: boolean,
+    x: number,
+    z: number,
+    sideways: boolean,
+  ): void {
+    const matrix = this.tileMatrix(x, z, sideways);
+    const batches = this.tileBatches;
+    batches.flatShadow.add(matrix);
+    (faceDown ? batches.faceDownBody : batches.faceUpBody).add(matrix);
+    batches.face.add(matrix, faceDown ? INDEX_BACK : mahjongAtlasCellIndex(tile.type, tile.red));
+    if (highlighted && !faceDown) batches.highlight.add(matrix);
+  }
+
+  private placeStandingTile(x: number): void {
+    const matrix = this.tileMatrix(x, STANDING_HAND_Z, false);
+    this.tileBatches.standingShadow.add(matrix);
+    this.tileBatches.standingBody.add(matrix);
+    this.tileBatches.standingBack.add(matrix, INDEX_BACK);
+  }
+
+  private placeLastDiscard(
+    tile: TileInstance,
+    highlighted: boolean,
+    x: number,
+    z: number,
+    sideways: boolean,
+    side: TableSide,
+  ): void {
+    this.lastDiscardSeat.rotation.y = sideRotationY(side);
+    this.lastDiscardSeat.visible = true;
+    this.lastDiscardTile.rotation.y = sideways ? -Math.PI * 0.5 : 0;
+    this.lastDiscardTile.position.set(x, 0, z);
+    this.lastDiscardHighlight.visible = highlighted;
+    this.lastDiscardCell.set(ATLAS_CELL_RECTS[mahjongAtlasCellIndex(tile.type, tile.red)]);
+    this.lastDiscardCell.needsUpdate = true;
+    this.lastDiscardGroup = this.lastDiscardTile;
+    this.lastDiscardWorldPos = new T.Vector3(x, TILE_H * 0.5, z).applyMatrix4(this.tmpSeatMatrix);
   }
 
   private rebuildDynamicTiles(state: MahjongTable3DState): void {
-    // Only remove Mesh/Group references; shared geometries & materials stay alive until dispose()
-    this.tilesGroup.clear();
+    const batches = Object.values(this.tileBatches);
+    for (const batch of batches) batch.clear();
+    this.lastDiscardSeat.visible = false;
     this.lastDiscardGroup = null;
     this.lastDiscardWorldPos = null;
 
@@ -1874,26 +2000,23 @@ export class MahjongTable3DScene {
       const side = seatToSide(seat.seat, state.playerCount);
       if (!side) continue;
 
-      const rotY = sideRotationY(side);
-      const seatGroup = new T.Group();
-      seatGroup.rotation.y = rotY;
-
-      this.buildSeatDiscards(seatGroup, seat, state.lastDiscard, state.highlightType);
+      this.tmpSeatMatrix.makeRotationY(sideRotationY(side));
+      this.buildSeatDiscards(side, seat, state.lastDiscard, state.highlightType);
 
       if (seat.seat !== 0) {
-        const meldLeftEdge = this.buildSeatMelds(seatGroup, seat.melds, state.highlightType);
-        this.buildSeatStandingHand(seatGroup, seat.concealedCount, seat.hasDrawnTile, meldLeftEdge);
+        const meldLeftEdge = this.buildSeatMelds(seat.melds, state.highlightType);
+        this.buildSeatStandingHand(seat.concealedCount, seat.hasDrawnTile, meldLeftEdge);
         if (seat.kita.length > 0) {
-          this.buildSeatKita(seatGroup, seat.kita, state.highlightType, seat.melds.length > 0);
+          this.buildSeatKita(seat.kita, state.highlightType, seat.melds.length > 0);
         }
       }
-
-      this.tilesGroup.add(seatGroup);
     }
+
+    for (const batch of batches) batch.commit();
   }
 
   private buildSeatDiscards(
-    seatGroup: T.Group,
+    side: TableSide,
     seat: MahjongTable3DSeatSnapshot,
     lastDiscard: { seat: number; discardIndex: number } | null,
     highlightType: TileType | null,
@@ -1940,13 +2063,10 @@ export class MahjongTable3DScene {
         const item = items[i];
         const tile = item.entry.tile;
         const highlighted = highlightType !== null && tile.type === highlightType;
-        const tileGroup = this.createFlatTileGroup(tile.type, tile.red, false, highlighted);
 
         let cx: number;
         let cz: number;
         if (item.rotated) {
-          // 90° clockwise around +Y when viewed from above
-          tileGroup.rotation.y = -Math.PI * 0.5;
           cx = cursorX + TILE_L * 0.5;
           cz = rowTopZ + TILE_L - TILE_W * 0.5;
           cursorX += TILE_L + RIVER_COL_GAP;
@@ -1956,31 +2076,20 @@ export class MahjongTable3DScene {
           cursorX += TILE_W + RIVER_COL_GAP;
         }
 
-        tileGroup.position.set(cx, 0, cz);
-
         const isLast =
           lastDiscard !== null &&
           lastDiscard.seat === seat.seat &&
           lastDiscard.discardIndex === item.origIndex;
         if (isLast) {
-          this.attachLastDiscardGlow(tileGroup);
-          this.lastDiscardGroup = tileGroup;
-          seatGroup.updateMatrixWorld(true);
-          this.lastDiscardWorldPos = seatGroup.localToWorld(
-            new T.Vector3(cx, TILE_H * 0.5, cz),
-          );
+          this.placeLastDiscard(tile, highlighted, cx, cz, item.rotated, side);
+        } else {
+          this.placeFlatTile(tile, false, highlighted, cx, cz, item.rotated);
         }
-
-        seatGroup.add(tileGroup);
       }
     }
   }
 
-  private buildSeatMelds(
-    seatGroup: T.Group,
-    melds: readonly Meld[],
-    highlightType: TileType | null,
-  ): number {
+  private buildSeatMelds(melds: readonly Meld[], highlightType: TileType | null): number {
     if (melds.length === 0) return Infinity;
 
     let cursorRightX = MELD_START_RIGHT_X;
@@ -2023,24 +2132,9 @@ export class MahjongTable3DScene {
         const item = tileLayouts[i];
         const highlighted =
           !item.isFaceDown && highlightType !== null && item.tile.type === highlightType;
-        const tileGroup = this.createFlatTileGroup(
-          item.tile.type,
-          item.tile.red,
-          item.isFaceDown,
-          highlighted,
-        );
-
         const cx = curX + item.spanW * 0.5;
-        let cz: number;
-        if (item.isCalled) {
-          tileGroup.rotation.y = -Math.PI * 0.5;
-          cz = rowBottomZ - TILE_W * 0.5;
-        } else {
-          cz = rowBottomZ - TILE_L * 0.5;
-        }
-
-        tileGroup.position.set(cx, 0, cz);
-        seatGroup.add(tileGroup);
+        const cz = rowBottomZ - (item.isCalled ? TILE_W : TILE_L) * 0.5;
+        this.placeFlatTile(item.tile, item.isFaceDown, highlighted, cx, cz, item.isCalled);
         curX += item.spanW + MELD_TILE_GAP;
       }
 
@@ -2054,7 +2148,6 @@ export class MahjongTable3DScene {
   }
 
   private buildSeatStandingHand(
-    seatGroup: T.Group,
     concealedCount: number,
     hasDrawnTile: boolean,
     meldLeftEdge: number,
@@ -2077,14 +2170,11 @@ export class MahjongTable3DScene {
     for (let i = 0; i < count; i++) {
       const isDrawnSlot = showGap && i === count - 1;
       const cx = startX + TILE_W * 0.5 + i * STANDING_HAND_STEP + (isDrawnSlot ? DRAWN_TILE_GAP : 0);
-      const tileGroup = this.createStandingTileGroup();
-      tileGroup.position.set(cx, 0, STANDING_HAND_Z);
-      seatGroup.add(tileGroup);
+      this.placeStandingTile(cx);
     }
   }
 
   private buildSeatKita(
-    seatGroup: T.Group,
     kita: readonly TileInstance[],
     highlightType: TileType | null,
     hasMelds: boolean,
@@ -2094,10 +2184,8 @@ export class MahjongTable3DScene {
     for (let i = 0; i < kita.length; i++) {
       const tile = kita[i];
       const highlighted = highlightType !== null && tile.type === highlightType;
-      const tileGroup = this.createFlatTileGroup(tile.type, tile.red, false, highlighted);
       const cx = cursorRightX - TILE_W * 0.5;
-      tileGroup.position.set(cx, 0, kitaZ);
-      seatGroup.add(tileGroup);
+      this.placeFlatTile(tile, false, highlighted, cx, kitaZ, false);
       cursorRightX -= TILE_W + MELD_TILE_GAP;
     }
   }

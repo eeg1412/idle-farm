@@ -5,7 +5,7 @@ import { preparePreviewFade } from './fade'
 import type { CropFrame } from './cycle'
 
 // Share immutable local poses between fields of the same variety. Render
-// meshes remain per plot, so their fade, wind and picking are independent.
+// meshes remain per plot, so their fade, growth and picking are independent.
 //
 // Memory, estimated from the source and not measured: a part costs about
 // 230 bytes as a Matrix4 with its colour, and 76 bytes baked (16 + 3 floats).
@@ -98,6 +98,8 @@ export function attachCrop(root: T.Group, id: number, surfaceY = .89) {
     for (const obj of parts.children.slice()) {
       const mesh = obj as T.InstancedMesh
       group.add(mesh)
+      // Read by Buffers, whose shader leans the plants in the wind.
+      mesh.userData.cropSway = true
       if (incoming === undefined) continue
       mesh.userData.cropIncoming = incoming
       // The placement ghost renders directly, outside Production's buffers.
@@ -137,7 +139,7 @@ export function attachCrop(root: T.Group, id: number, surfaceY = .89) {
       mesh.visible = alpha > 0
       if (incoming && growth && !mesh.userData.submerged) {
         // Scale around the bed, not individual brick centres. Updating the
-        // world transform also wakes Buffers.update at windless zoom levels.
+        // world transform also wakes Buffers.update: the wind does not.
         const scale = 1 - growth*(1-alpha)
         if (mesh.scale.y !== scale) {
           mesh.scale.y = scale

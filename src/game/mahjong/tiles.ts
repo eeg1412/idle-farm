@@ -118,10 +118,16 @@ export function sortTiles(tiles: readonly TileInstance[]): TileInstance[] {
 export type SeededRng = {
   next(): number;
   getState(): number;
+  /** An independent generator that continues from the current state. */
+  fork(): SeededRng;
 };
 
 export function createStatefulRng(seedOrState: number): SeededRng {
-  let s = (seedOrState >>> 0) || 1;
+  return rngFrom((seedOrState >>> 0) || 1);
+}
+
+function rngFrom(state: number): SeededRng {
+  let s = state;
   return {
     next(): number {
       s = (s + 0x6d2b79f5) >>> 0;
@@ -131,6 +137,9 @@ export function createStatefulRng(seedOrState: number): SeededRng {
     },
     getState(): number {
       return s;
+    },
+    fork(): SeededRng {
+      return rngFrom(s);
     },
   };
 }

@@ -16,6 +16,18 @@ export type RoomShadowView = {
   maxZ: number
 }
 
+// Tags a mesh that stands clear of the house. No ray from a lamp to a lit pixel,
+// filter samples included, leaves the exterior walls.
+export const outsideRooms = 'outsideRooms'
+
+// Three asks the frustum of each light before it draws a caster, so the sun
+// still draws the courtyard.
+class RoomFrustum extends T.Frustum {
+  override intersectsObject(object: T.Object3D): boolean {
+    return object.userData[outsideRooms] !== true && super.intersectsObject(object)
+  }
+}
+
 function downwardCamera(): T.PerspectiveCamera {
   const camera = new T.PerspectiveCamera(90, 1, shadowNear, shadowFar)
   // Image right is +X and image up is -Z.
@@ -40,6 +52,7 @@ export class RoomShadows extends LightShadow<T.PerspectiveCamera> {
   private tileSize: number
   private readonly tile = new T.Vector4(0, 0, 1, 1)
   private readonly viewProjection = new T.Matrix4()
+  private readonly frustum = new RoomFrustum()
 
   constructor(roomCount: number) {
     const cameras = Array.from({ length: roomCount }, downwardCamera)
@@ -97,6 +110,10 @@ export class RoomShadows extends LightShadow<T.PerspectiveCamera> {
     return Math.floor(roomIndex / this.columns)
   }
 
+  override getFrustum(): T.Frustum {
+    return this.frustum
+  }
+
   override getFrameExtents(): T.Vector2 {
     return this.frameExtents
   }
@@ -131,7 +148,7 @@ export class RoomShadows extends LightShadow<T.PerspectiveCamera> {
     )
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
     this.viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
-    this.getFrustum().setFromProjectionMatrix(this.viewProjection)
+    this.frustum.setFromProjectionMatrix(this.viewProjection)
   }
 }
 

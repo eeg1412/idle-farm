@@ -614,6 +614,8 @@ export function chooseAiTurnAction(
   }> = [];
 
   const seenKey = new Set<string>();
+  // A red five and a plain five leave the same tile counts behind
+  const shapeByType = new Map<TileType, { shanten: number; ukeire: ReturnType<typeof computeUkeire> }>();
   // Sort so non-red copies are considered before red copies of the same type
   const orderedCandidates = candidates.slice().sort((a, b) => {
     if (a.type !== b.type) return a.type - b.type;
@@ -628,10 +630,18 @@ export function chooseAiTurnAction(
 
     const remainingHand = fullHand.filter((x) => x.id !== tile.id);
     const counts = toCounts(remainingHand);
-    const shanten = calcShanten(counts, seatView.melds.length);
+    let shape = shapeByType.get(tile.type);
+    if (!shape) {
+      const s = calcShanten(counts, seatView.melds.length);
+      shape = {
+        shanten: s,
+        ukeire: computeUkeire(counts, seatView.melds.length, s, visibleCounts, engineState.mode),
+      };
+      shapeByType.set(tile.type, shape);
+    }
+    const { shanten, ukeire: uke } = shape;
     if (shanten < minShanten) minShanten = shanten;
 
-    const uke = computeUkeire(counts, seatView.melds.length, shanten, visibleCounts, engineState.mode);
     const danger = computeTileDanger(
       tile,
       engineState,

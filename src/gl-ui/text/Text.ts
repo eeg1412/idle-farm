@@ -50,6 +50,11 @@ export class Text extends ViewContainer {
   autoGenerateMipmaps: boolean
   /** Renderer data (pixi.js `_gpuData[renderer.uid]`), created on the first collect. */
   _gpuText: GpuText | null
+  _textureKey: string
+  /** The values `_textureKey` was built from. */
+  _keyText: string | null
+  _keyStyle: number | null
+  _keyResolution: number | null
 
   constructor(options?: TextOptions | string, style?: TextStyle | TextStyleOptions)
   constructor(...args: any[]) {
@@ -57,6 +62,9 @@ export class Text extends ViewContainer {
     const { text, resolution, style, anchor, width, height, roundPixels, autoGenerateMipmaps, textureStyle: _textureStyle, ...rest } = options
     super({ ...rest })
     this._gpuText = null
+    this._keyText = null
+    this._keyStyle = null
+    this._keyResolution = null
     this.batched = true
     this._resolution = null
     this._autoResolution = true
@@ -149,9 +157,18 @@ export class Text extends ViewContainer {
     super.onViewUpdate()
   }
 
-  /** `${text}:${style.styleKey}:${resolution}`, the texture cache key. */
+  /** `${text}:${style.styleKey}:${resolution}`, the texture cache key. Read for every text in every frame. */
   get styleKey(): string {
-    return `${this._text}:${this._style.styleKey}:${this._resolution}`
+    const text = this._text
+    const style = this._style.styleKey
+    const resolution = this._resolution
+    if (this._keyText !== text || this._keyStyle !== style || this._keyResolution !== resolution) {
+      this._keyText = text
+      this._keyStyle = style
+      this._keyResolution = resolution
+      this._textureKey = `${text}:${style}:${resolution}`
+    }
+    return this._textureKey
   }
 
   updateBounds() {

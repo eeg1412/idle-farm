@@ -2,15 +2,18 @@
  * Ported from pixi.js 8.23.0: lib/scene/text/TextStyle.mjs
  * Copyright (c) 2013-2023 Mathew Groves, Chad Engler — MIT License
  *
- * Every setter bumps `_tick` (so `styleKey` changes) and emits 'update'; Text listens and re-measures
- * synchronously the next time width / height / bounds are read.
+ * Every setter bumps `_tick`, drops the cached `styleKey` and emits 'update'; Text listens and
+ * re-measures synchronously the next time width / height / bounds are read.
+ * Unlike pixi.js (`uid-tick`), `styleKey` identifies the style's contents, so styles built anew with the
+ * same values share measurements and textures. Every field that measuring or drawing reads must be part
+ * of _contentKey().
  * Differences (no live style uses them): fills and strokes are solid colors only (see fillStyle.ts);
  * `dropShadow` is stored and counted in measurements like pixi.js but not drawn; `tagStyles` is stored
  * but tagged markup is not parsed; `filters` are stored but not applied; `trim` is stored but ignored;
  * the v7 option conversion (strokeThickness, dropShadow booleans, fillGradientStops) is not ported.
  */
 import { EventEmitter } from '../core/EventEmitter.ts'
-import { uid } from '../core/Texture.ts'
+import { Texture, uid } from '../core/Texture.ts'
 import { Color } from '../color/Color.ts'
 import { defaultFillStyle, defaultStrokeStyle, toFillStyle, toStrokeStyle } from './fillStyle.ts'
 import type { TextFillStyle, TextStrokeStyle } from './fillStyle.ts'
@@ -57,6 +60,33 @@ export interface TextStyleOptions {
   [key: string]: any
 }
 
+/** Content key -> styleKey. Numbers are never reused, so clearing the map only costs cache misses. */
+const styleKeys = new Map<string, number>()
+const MAX_STYLE_KEYS = 4000
+let nextStyleKey = 1
+
+/** Styles created or changed from now on get new keys, even with contents seen before. */
+export function renewStyleKeys() {
+  styleKeys.clear()
+}
+
+const objectIds = new WeakMap<object, number>()
+
+/** Objects are told apart by identity. */
+function valueKey(value: any): string {
+  if (typeof value !== 'object' || value === null) return String(value)
+  let id = objectIds.get(value)
+  if (id === undefined) objectIds.set(value, id = uid('textStyleObject'))
+  return `#${id}`
+}
+
+function paintKey(paint: TextFillStyle | null, original: any): string {
+  if (!paint) return String(paint)
+  const color = `${paint.color},${paint.alpha}`
+  if (paint.texture === Texture.WHITE && !paint.fill && !isGradientOrPattern(original)) return color
+  return `${color},${paint.textureSpace},${valueKey(paint.texture)},${valueKey(paint.fill)},${valueKey(paint.matrix)},${valueKey(original)}`
+}
+
 export class TextStyle extends EventEmitter {
   static defaultDropShadow: TextDropShadow = {
     alpha: 1,
@@ -91,6 +121,7 @@ export class TextStyle extends EventEmitter {
   uid: number
   _tick: number
   _cachedFontString: string | null
+  _cachedStyleKey: number | null
   _align: TextStyleAlign
   _breakWords: boolean
   _dropShadow: TextDropShadow | null
@@ -123,6 +154,7 @@ export class TextStyle extends EventEmitter {
     this.uid = uid('textStyle')
     this._tick = 0
     this._cachedFontString = null
+    this._cachedStyleKey = null
     const isTextStyle = style instanceof TextStyle
     const existingStyle = style as TextStyle
     if (isTextStyle) style = existingStyle._toObject()
@@ -308,6 +340,7 @@ export class TextStyle extends EventEmitter {
   update() {
     this._tick++
     this._cachedFontString = null
+    this._cachedStyleKey = null
     this.emit('update', this)
   }
 
@@ -323,9 +356,35 @@ export class TextStyle extends EventEmitter {
     return this
   }
 
-  /** `${uid}-${tick}`: changes whenever any property changes. */
-  get styleKey(): string {
-    return `${this.uid}-${this._tick}`
+  /** Equal for styles with equal contents. */
+  get styleKey(): number {
+    if (this._cachedStyleKey === null) {
+      const content = this._contentKey()
+      let key = styleKeys.get(content)
+      if (key === undefined) {
+        if (styleKeys.size >= MAX_STYLE_KEYS) styleKeys.clear()
+        key = nextStyleKey++
+        styleKeys.set(content, key)
+      }
+      this._cachedStyleKey = key
+    }
+    return this._cachedStyleKey
+  }
+
+  /** The font string (style, variant, weight, size, family) is the only free-form part, hence last. */
+  _contentKey(): string {
+    const stroke = this._stroke
+    const shadow = this._dropShadow
+    return [
+      this._align, this._breakWords, this._leading, this._letterSpacing, this._lineHeight, this._getFinalPadding(),
+      this._textBaseline, this._trim, this._whiteSpace, this._wordWrap, this._wordWrapWidth,
+      paintKey(this._fill, this._originalFill),
+      paintKey(stroke, this._originalStroke),
+      stroke && `${stroke.width},${stroke.alignment},${stroke.miterLimit},${stroke.cap},${stroke.join},${stroke.pixelLine}`,
+      shadow && `${shadow.alpha},${shadow.angle},${shadow.blur},${valueKey(shadow.color)},${shadow.distance}`,
+      valueKey(this._filters), valueKey(this._tagStyles), valueKey(this._gradientBounds), valueKey(this._gradientOffset),
+      this._fontString,
+    ].join('|')
   }
 
   get _fontString(): string {

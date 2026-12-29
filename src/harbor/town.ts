@@ -372,6 +372,29 @@ function floats() {
   return k.build()
 }
 
+// The flock's own materials, also used for the samples below. Both the
+// surface and the depth material carry shader hooks that enter the program key.
+function plumage(k:Kit,seaY:number) {
+  const root=k.build(),mesh=root.children[0] as T.InstancedMesh
+  const material=preparePreviewFade(mesh,true)
+  const shadow=gullShadow(mesh,seaY)
+  return {root,mesh,material,shadow}
+}
+
+// One brick for each state of the flock, solid and fading. They are only
+// compiled, never drawn. See program-rehearsal.ts.
+export function gullPrograms() {
+  const root=new T.Group()
+  for(const fading of [false,true]){
+    const brick=new Kit()
+    brick.box(0,0,0,1,1,1,white)
+    const {mesh,material}=plumage(brick,0)
+    material.transparent=fading
+    root.add(mesh)
+  }
+  return root
+}
+
 function gulls() {
   const k=new Kit()
   const radius=2.5,seaY=-1.4,fadeSeconds=1
@@ -428,9 +451,7 @@ function gulls() {
       return body
     }
   })
-  const root=k.build(),mesh=root.children[0] as T.InstancedMesh
-  const material=preparePreviewFade(mesh,true)
-  const shadow=gullShadow(mesh,seaY)
+  const {root,mesh,material,shadow}=plumage(k,seaY)
   mesh.renderOrder=0
   material.transparent=false
   const local=frames.map((_,i)=>{

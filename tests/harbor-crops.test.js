@@ -66,7 +66,7 @@ for (const level of [0, 3]) {
     const y = transforms[13]
     assert.equal(incoming.opacity.array[first.slot], .25)
     assert.equal(outgoing.opacity.array[0], .75)
-    // At a distance there is no wind to update the bed's world matrix.
+    // The wind blows in the shader. Nothing updates the bed's world matrix.
     assert.equal(fields[0].show({ from: 1, to: 2, mix: .75 }, detail), false)
     buffers.update()
     assert.equal(incoming.opacity.array[first.slot], .75)

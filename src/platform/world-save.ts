@@ -158,11 +158,20 @@ function sameMarker(record, marker) {
     markerFields.every((field, index) => record[field] === marker[index]);
 }
 
+// The record each world was last stored as, for the upload of the same save. Committed worlds are never mutated.
+const storedRecords = new WeakMap<object, any>();
+
+// Read-only for the caller: it shares objects with the world.
+export function storedWorldRecord(world) {
+  const record = storedRecords.get(world);
+  return record?.revision === world.revision ? record : encodeWorld(world);
+}
+
 export async function writeWorldSave(db, world, { replaceCorrupt = false, corruptRevision, cloud }: any = {}) {
   integer(world.revision, 'revision');
   const known = lastWritten.get(db);
   lastWritten.delete(db);
-  let written;
+  let next;
   let checked;
   const revision = await transact(db, (store, current, previous, putCloud) => {
     let saved;
@@ -194,15 +203,15 @@ export async function writeWorldSave(db, world, { replaceCorrupt = false, corrup
       throw new WorldSaveError('revision-conflict');
     }
     const revision = nextRevision(world.revision, current, previous);
-    const next = encodeWorld({ ...world, revision });
+    next = encodeWorld({ ...world, revision }, checked ? 'renew' : 'reuse');
     if (saved) store.put(checked ? amounts(saved, decimalText, signedDecimalText) : current, 'previous');
     store.put(next, 'current');
     putCloud(revision);
-    written = recordMarker(next);
     return revision;
   }, 'readwrite', cloud);
   // Reached only after the transaction committed; a rejection leaves no marker, forcing a full check next time.
-  lastWritten.set(db, { marker: written, sinceFull: checked ? 0 : known.sinceFull + 1 });
+  lastWritten.set(db, { marker: recordMarker(next), sinceFull: checked ? 0 : known.sinceFull + 1 });
+  if (cloud) storedRecords.set(world, next);
   return revision;
 }
 
@@ -805,7 +814,28 @@ function restoreStationSpeeds(source) {
   return tech;
 }
 
-function amounts(world, convert, convertSigned) {
+// Autosave drafts share the map and house parts with the committed world (projectWorld in src/main.ts), and
+// actions replace them on a cloned draft, so routine saves reuse the last encoding while every input is the
+// same object or value. Nothing may write a committed world's bricks, pendingLines, lineGhosts, decorations,
+// unlocked or houseInteriors in place, nor an encoded record. Full checks encode again and renew the entry.
+type EncodingUse = 'renew' | 'reuse';
+type Encoding = { inputs: unknown[], value: any };
+const placementEncodings = new WeakMap<object, Encoding>();
+const interiorEncodings = new WeakMap<object, Encoding>();
+
+// The first input is the key.
+function encodeOnce(encodings: WeakMap<object, Encoding>, inputs: unknown[], use: EncodingUse | undefined, encode) {
+  // An absent field takes a default that depends on more than its value.
+  if (!use || inputs.includes(undefined)) return encode();
+  const key = inputs[0] as object;
+  const known = use === 'reuse' ? encodings.get(key) : undefined;
+  if (known && inputs.every((input, index) => input === known.inputs[index])) return known.value;
+  const value = encode();
+  encodings.set(key, { inputs, value });
+  return value;
+}
+
+function amounts(world, convert, convertSigned, use?: EncodingUse) {
   const source = object(world.tech, 'tech');
   const levels = convert === decimal ? restoreStationSpeeds(source) : source;
   // The research manual merge receipt: absent only in records from before the five manuals merged into
@@ -919,14 +949,14 @@ function amounts(world, convert, convertSigned) {
     : currentHarborLayout;
   valid(typeof gridVersion === 'number' && [1, 2, 3, 4].includes(gridVersion), 'harborLayout');
   result.harborLayout = currentHarborLayout;
-  const owners = new Set();
-  const occupied = new Set();
-  result.bricks = Object.hasOwn(world, 'bricks')
-    ? brickRecords(migratePlots(world.bricks, gridVersion), result, owners, occupied) : [];
-  result.pendingLines = Object.hasOwn(world, 'pendingLines') ? pendingLineRecords(world.pendingLines, result, owners) : [];
-  result.lineGhosts = Object.hasOwn(world, 'lineGhosts')
-    ? lineGhostRecords(migrateNorthPlots(world.lineGhosts, gridVersion), occupied) : [];
-  const { decorations, decorationSequence, addedDecorations } = decorationRecords(world, gridVersion, occupied);
+  const { bricks, pendingLines, lineGhosts, decorations, decorationSequence, addedDecorations } = encodeOnce(
+    placementEncodings, [world.decorations, world.bricks, world.pendingLines, world.lineGhosts, world.decorationSequence,
+      world.unlocked, world.completedRuns, ...facilityKinds.map((kind) => result.facilities[kind]?.length),
+      ...stationKinds.map((kind) => result.stations[kind]?.length)], use,
+    () => placementRecords(world, result, gridVersion));
+  result.bricks = bricks;
+  result.pendingLines = pendingLines;
+  result.lineGhosts = lineGhosts;
   result.decorations = decorations;
   result.decorationSequence = decorationSequence;
   result.decorationShells = convert === decimal && !Object.hasOwn(world, 'decorationShells')
@@ -947,7 +977,8 @@ function amounts(world, convert, convertSigned) {
   const furnitureSequence = Object.hasOwn(world, 'furnitureSequence')
     ? integer(world.furnitureSequence, 'furnitureSequence') : 0;
   result.furnitureSequence = furnitureSequence;
-  result.houseInteriors = houseInteriorRecords(world, result.decorations, furnitureSequence);
+  result.houseInteriors = encodeOnce(interiorEncodings, [world.houseInteriors, decorations, furnitureSequence], use,
+    () => houseInteriorRecords(world, decorations, furnitureSequence));
   result.furnitureOwned = furnitureOwnershipRecord(world, result.houseInteriors, convert);
   // Freeze the old guide's stage once, while its original receipt and progress evidence is available.
   const oldGuide = Object.hasOwn(world, 'legacyGuideCompleted') ? world.legacyGuideCompleted
@@ -992,6 +1023,18 @@ function manorProfileRecord(world): ManorProfile {
     ...(estateName !== undefined && { estateName }),
     appearance,
   };
+}
+
+// Reads only the inputs that amounts() passes to encodeOnce, besides fixed catalogs.
+function placementRecords(world, result, gridVersion) {
+  const owners = new Set();
+  const occupied = new Set();
+  const bricks = Object.hasOwn(world, 'bricks')
+    ? brickRecords(migratePlots(world.bricks, gridVersion), result, owners, occupied) : [];
+  const pendingLines = Object.hasOwn(world, 'pendingLines') ? pendingLineRecords(world.pendingLines, result, owners) : [];
+  const lineGhosts = Object.hasOwn(world, 'lineGhosts')
+    ? lineGhostRecords(migrateNorthPlots(world.lineGhosts, gridVersion), occupied) : [];
+  return { bricks, pendingLines, lineGhosts, ...decorationRecords(world, gridVersion, occupied) };
 }
 
 // A line may be missing from legacy records, but cannot be both on the map
@@ -1566,9 +1609,9 @@ function validateWorld(world) {
   return placedLines;
 }
 
-function encodeWorld(world) {
+function encodeWorld(world, use?: EncodingUse) {
   validateWorld(world);
-  return amounts(world, decimalText, signedDecimalText);
+  return amounts(world, decimalText, signedDecimalText, use);
 }
 
 function readRecord(record, slot) {

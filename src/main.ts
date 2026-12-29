@@ -251,6 +251,7 @@ function copyCommerce(commerce) {
 // entries, and replace top-level fields, including merchant and ledger. The calendar, estate surprise and
 // reward settlement of a save only replace top-level fields. Everything else is shared with `source`:
 // code that writes any other nested field needs its own copy here, or a failed save would leave that write behind.
+// Routine saves also reuse the last encoding of the shared map and house parts (encodeOnce in world-save.ts).
 function projectWorld(source) {
   return {
     ...source,

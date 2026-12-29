@@ -18,6 +18,8 @@
  * Between collecting and drawing, every collected SceneSource that is dirty or has no GL texture (first use,
  * context restored) is rendered by three.js into its own render targets; three.resetState() then restores
  * the state GlBatchRenderer.draw() expects. Frames without such a source skip this step.
+ * After drawing, canvasText.releaseUnused() recycles the text textures of destroyed nodes that no node of
+ * this frame took up again.
  * While the context is lost only the CPU scene update runs (hit testing stays current); nothing is
  * collected or drawn. On 'webglcontextrestored' (after three.js' own handler re-created its state) it
  * calls canvasText.contextChange(), BufferImageSource.prepareContextRestore() and rebuilds the batch
@@ -309,6 +311,7 @@ export class Renderer extends EventEmitter {
       worldColorAlpha: group.worldColorAlpha,
       clearColor,
     })
+    canvasText.releaseUnused()
     canvasPresented('ui', this.gl)
     this._gcLastDraw = now
     if (this._gcActive && now >= this._gcNextRun) {

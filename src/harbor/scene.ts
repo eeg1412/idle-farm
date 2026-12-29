@@ -19,6 +19,7 @@ import {Atmosphere} from './atmosphere'
 import {mark,traceFrame} from '../platform/diagnostics.ts'
 import {canvasPresented} from '../platform/canvas-cover.ts'
 import {DeferredPrograms,OpeningPrograms,type GpuProgram} from './program-warmup.ts'
+import {rehearsalJobs,rehearsalRoot} from './program-rehearsal.ts'
 import {shopTotalStock} from '../game/commerce.ts'
 import {isEnterableDecoration,validPlacement} from '../game/production-lines.ts'
 import {isHouseKind,type HouseRoofColorId} from '../game/house-catalog.ts'
@@ -44,7 +45,7 @@ import {boardOffset,onPlot} from './plot-grid'
 import {decorationFootprint,isProtectedDecoration,layoutOf,plots,validDecorationPlacement} from '../game/harbor.ts'
 import {estateDayAt,estateSunAt} from './day-cycle'
 import {graphicsProfile,onGraphicsChange} from '../platform/graphics'
-import {frameWork,mark} from '../platform/diagnostics.ts'
+import {frameWork} from '../platform/diagnostics.ts'
 // Imported for its side effect as well: it settles the initial automatic tier before any Harbor exists.
 import {harborFrameProbe,invalidateMapTimer,mapPerformanceSession} from '../platform/graphics-detect'
 import {getSharedThreeHost,type SharedThreeHost} from './shared-renderer'
@@ -69,10 +70,12 @@ function ornamentPlotIndex(items:readonly Ornament[]){
 }
 const drivewayKey=({x,z,turn}:Ornament)=>x+','+z+','+turn
 const sameChoice=(a:DecorationChoice,b:DecorationChoice)=>a.variety===b.variety&&a.stage===b.stage&&a.roofColor===b.roofColor
-// Models kept for decorations that left the view. The oldest go first.
+// Models kept for decorations that left the view. The oldest go first. The
+// limit rises to the most ever in view at once, so zooming back out finds them.
 const parkedLimit=96
-// Terrain is prepared only after the map has rested for a while, one step at
-// a time, and only in frames that still have most of their time left.
+// Terrain and coming cars and guests are prepared only after the map has
+// rested for a while, one step at a time, and only in frames that still have
+// most of their time left.
 const prewarmRest=30,prewarmSpacing=8,prewarmSpare=8
 // Frame time so far plus the expected cost of the step must stay below this.
 const prewarmLimit=12
@@ -157,7 +160,7 @@ export class Harbor {
  layoutDirty=true
  private planned?:unknown[]
  private prewarming=true
- // Expected cost of the next terrain step in milliseconds.
+ // Expected cost of the next step in milliseconds.
  private prewarmCost=0
  private restingFrames=0
  projection=0
@@ -182,6 +185,9 @@ export class Harbor {
  private ornamentIndex=ornamentPlotIndex(this.ornaments)
  private visibleOrnaments=new Map<string,OrnamentModel>()
  private parkedOrnaments=new Map<string,OrnamentModel>()
+ // Most decorations in view at once, and how many the layout had back then.
+ private ornamentPeak=0
+ private ornamentCount=0
  private activeOrnaments:OrnamentModel[]=[]
  private roofColorPreview:{instanceId:number,roofColor?:HouseRoofColorId}|null=null
  private houseRoofColors=new Map<number,HouseRoofColorId|undefined>()
@@ -275,7 +281,7 @@ export class Harbor {
   // Blend memories over the opaque actors and plot marks. Their depth
   // prepass never writes into the cached terrain or its lighting data.
   this.backdrop.live(this.land.moving,this.cars.root,this.visits.root,this.fx.root,this.crew.root,this.flight.root,this.marks,this.lineGhosts.root,
-   this.houses.moving.root,this.roofLights.root,this.production.rigs.moving.root)
+   this.houses.moving.root,this.roofLights.root,this.production.rigs.moving.root,rehearsalRoot())
   this.host.subscribe({
    onBeforeRendererReplace:()=>{
     this.frameProbe.dispose()
@@ -842,8 +848,13 @@ export class Harbor {
    if(item&&m.kind===item.kind&&sameChoice(m,this.ornamentChoice(item)))parked.set(key,m)
    else m.dispose()
   }
+  // A layout that lost decorations starts over from what is in view now.
+  const shrunk=this.ornaments.length<this.ornamentCount
+  this.ornamentCount=this.ornaments.length
+  this.ornamentPeak=Math.max(shrunk?0:this.ornamentPeak??0,next.size)
+  const limit=Math.max(parkedLimit,this.ornamentPeak)
   for(const [key,m] of parked){
-   if(parked.size<=parkedLimit)break
+   if(parked.size<=limit)break
    parked.delete(key)
    m.dispose()
   }
@@ -951,9 +962,8 @@ export class Harbor {
   const changedGhosts=this.lineGhosts.index(world.lineGhosts)
   const ornaments=world.decorations??emptyOrnaments
   const changedStock=this.syncShopStockRatios(world,ornaments)
-  if(changedStock){
-   this.backdrop.invalidate();this.flag=true
-  }
+  // The stock rails belong to the moving batch. The cached terrain is unaffected.
+  if(changedStock)this.flag=true
   const missingOrnamentIndex=ornaments.length>0&&this.ornamentIndex.size===0
   if(this.worldRef===world&&this.ornaments===ornaments&&!missingOrnamentIndex&&!changedGhosts&&!this.houseRoofColorChanged(world)&&!this.production.changed(world))return
   // Most world updates only advance production. The current parcels already
@@ -1224,7 +1234,8 @@ export class Harbor {
   const sunlight=day.strength*(1-n)
   const evening=day.twilight.sunset+day.twilight.dusk
   const c=this.camera
-  const snapshot=this.backdrop.prepare(c,this.angle,n,r,(1-day.strength)*(1-n),evening,this.renderedSun,sunlight,filter==='off'?0:r)
+  const snapshot=this.backdrop.prepare(c,this.angle,n,r,(1-day.strength)*(1-n),evening,this.renderedSun,sunlight,filter==='off'?0:r,
+   !force&&elapsed<90)
   // Use the direction and strength committed for the shadow map, so live
   // objects and cards follow the cached terrain between solar updates.
   const direction=this.sunDirection.subVectors(this.light.position,this.light.target.position).normalize()
@@ -1353,13 +1364,13 @@ export class Harbor {
   if(this.prepareOutputs){
    // Also after a restored context, where the settling goes on next frame.
    this.deferred=frameWork('programs',()=>new DeferredPrograms(this.renderer,
-    [...this.backdrop.prepareOutputs(c),...this.atmosphere.programJobs()]))
+    [...this.backdrop.prepareOutputs(c),...this.atmosphere.programJobs(),...rehearsalJobs()]))
    this.prepareOutputs=false
   }else if(settling)this.settle(elapsed)
   else if(this.deferred){
    const {deferred}=this
    // The full scene path has no bake: it returns the camera itself.
-   const busy=moved||!!snapshot&&snapshot!==c
+   const busy=moved||!!snapshot&&snapshot!==c||this.backdrop.staging
    if(frameWork('programs',()=>deferred.step(busy,this.backdrop.cache,this.linkProgram)))this.deferred=undefined
   }
   if(!this.opening&&!this.settling)this.openingProgress=1
@@ -1367,7 +1378,7 @@ export class Harbor {
   this.releaseDriveways()
   const finished=performance.now()
   if(probing)this.frameProbe.end(finished)
-  if(this.prewarming&&!settling)this.prewarm(moved,!snapshot&&!force&&finished-now<=prewarmSpare,finished-now)
+  if(!settling)this.prewarm(moved,!snapshot&&!this.backdrop.staging&&!force&&finished-now<=prewarmSpare,finished-now)
   return true
  }
  // One frame of the one-off work behind the loading screen. gap is the time
@@ -1394,16 +1405,23 @@ export class Harbor {
   this.openingProgress=Math.max(this.openingProgress,firstFrameShare+(1-firstFrameShare)*Math.min(.99,share))
  }
  private prewarmLand=()=>this.land.prewarm()
+ // Cars and guests about to enter the view. Both look ahead from the positions
+ // of this frame's ticks.
+ private prewarmTraffic=()=>this.visits.prepareNext()||this.cars.prepareNext()
  // Remember the cost: a cheap step only halves the estimate, since street
- // blocks and tree models take turns with very different sizes.
+ // blocks, tree models and cars take turns with very different sizes.
+ private prewarmed(start:number){
+  this.prewarmCost=Math.max(performance.now()-start,this.prewarmCost*.5)
+ }
  private buildTerrain(){
   const start=performance.now()
   this.prewarming=frameWork('terrain',this.prewarmLand)
-  this.prewarmCost=Math.max(performance.now()-start,this.prewarmCost*.5)
+  this.prewarmed(start)
  }
  // Panning into new land otherwise builds several street blocks and tree
  // models in one frame. Build them one by one while nothing else moves the
  // view. They stay hidden until land.view(), which also prepares materials.
+ // Cars and guests take their turn first: they are due within seconds.
  private prewarm(moved:boolean,spare:boolean,spent:number){
   if(moved||this.current||this.placementFocus||this.layoutDirty){
    this.restingFrames=0
@@ -1416,6 +1434,8 @@ export class Harbor {
    this.prewarmCost*=.9
    return
   }
-  this.buildTerrain()
+  const start=performance.now()
+  if(frameWork('traffic-models',this.prewarmTraffic))this.prewarmed(start)
+  else if(this.prewarming)this.buildTerrain()
  }
 }

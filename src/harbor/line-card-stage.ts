@@ -191,7 +191,9 @@ export function cardStage(map:Harbor){
  const clear=new T.Color(),direction=new T.Vector3()
  let lighting=0,night=-1,particlesVisible=false
  stage.add(sun,sun.target,sky,rim,rim.target)
- function render(target:T.WebGLRenderTarget,tiles:(CardRig|undefined)[]){
+ // drawn[row] is set to serial for every row whose pixels this call replaced, including the rows
+ // finished before a later one throws.
+ function render(target:T.WebGLRenderTarget,tiles:(CardRig|undefined)[],drawn:number[],serial:number){
   // The map may have replaced its renderer since this stage was built.
   const r=map.renderer
   const previous=r.getRenderTarget(),auto=r.autoClear,alpha=r.getClearAlpha()
@@ -244,6 +246,7 @@ export function cardStage(map:Harbor){
       // Same shadow-caster upload stamp correction as Backdrop.renderPass.
       if(r.shadowMap.enabled&&(r.shadowMap.autoUpdate||pose.recast)&&T.REVISION==='180')r.info.render.frame++
       rig.invalid=false
+      drawn[i]=serial
       drew=true
      } finally {
       stage.remove(rig.root)

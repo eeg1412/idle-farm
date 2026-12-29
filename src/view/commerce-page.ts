@@ -99,6 +99,15 @@ function shopCanRestock(world, kind: ShopKind): boolean {
   return itemsForShop(kind).some((id) => availableToStockShop(world, id) > 0n);
 }
 
+// The 「预计售完」 times as drawn. They follow the commerce clock without any other change of the world, so
+// the view rebuilds the page or shop dialog showing them when one of these texts changes.
+export function shopRemainingTexts(world, kinds: readonly ShopKind[]): (string | null)[] {
+  return kinds.map((kind) => {
+    const remainingMs = shopRemainingSellMs(world, kind);
+    return remainingMs === null ? null : remainingTime(remainingMs);
+  });
+}
+
 // 商业管理楼屋顶感叹号提醒：存在已建商店、该店库存为 0 且总仓有该店可安全补货商品时点亮。
 export function hasCommerceRestockAlert(world): boolean {
   if (!world?.decorations?.length) return false;

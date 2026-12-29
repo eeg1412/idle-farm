@@ -1490,6 +1490,7 @@ export class LudoBoard3DScene {
   private visible = false;
   private disposed = false;
   private needsRender = true;
+  private effectShadersCompiled = false;
   private readonly idlePulse = new IdlePulse();
   // Idle glow clock = real time minus every paused span
   private idlePauseStartMs = -1;
@@ -1712,6 +1713,7 @@ export class LudoBoard3DScene {
         if (this.disposed) return;
         this.renderer = newRenderer;
         this.contextLost = false;
+        this.effectShadersCompiled = false;
         this.refreshTexturesForRenderer();
         if (this.visible) {
           this.fitBuffer();
@@ -1726,6 +1728,7 @@ export class LudoBoard3DScene {
         if (this.disposed) return;
         this.renderer = restoredRenderer;
         this.contextLost = false;
+        this.effectShadersCompiled = false;
         this.refreshTexturesForRenderer();
         if (this.visible) {
           this.fitBuffer();
@@ -2363,6 +2366,13 @@ export class LudoBoard3DScene {
     r.setClearColor(this.clearColor, 1);
 
     r.render(this.scene, this.camera);
+    if (!this.effectShadersCompiled) {
+      // Hidden hint and effect materials would otherwise compile mid-animation. Runs after the
+      // first draw and before the state below is restored: tone mapping and output color space
+      // are part of the program key.
+      r.compile(this.scene, this.camera);
+      this.effectShadersCompiled = true;
+    }
 
     r.toneMapping = prevToneMapping;
     r.toneMappingExposure = prevExposure;

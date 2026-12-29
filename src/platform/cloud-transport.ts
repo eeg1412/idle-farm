@@ -2,7 +2,7 @@
 // The sync code travels only in the Authorization header: never add it to an error, a log or a mark.
 import { worldSchemaVersion } from '../game/world.ts';
 import type { CloudFailureCode, CloudSaveSide } from './cloud-save-types.ts';
-import { decodeWorldRecord, encodeWorldRecord } from './world-save.ts';
+import { decodeWorldRecord, storedWorldRecord } from './world-save.ts';
 
 type Bytes = Uint8Array<ArrayBuffer>;
 export type CloudSummary = { coins: string; runs: number; unlocked: number; at?: number };
@@ -117,7 +117,7 @@ const convertBytes = async (data: Bytes | string, stream: CompressionStream | De
 // answered finds out from it whether the upload arrived, even after another device continued from there.
 export async function packWorld(world, environment: string, seen: Record<string, string>): Promise<Bytes> {
   const text = JSON.stringify({ format: packetFormat, formatVersion: packetFormatVersion,
-    schemaVersion: worldSchemaVersion, environment, record: encodeWorldRecord(world), seen });
+    schemaVersion: worldSchemaVersion, environment, record: storedWorldRecord(world), seen });
   return new Uint8Array(await (await convertBytes(text, new CompressionStream('gzip'))).arrayBuffer());
 }
 

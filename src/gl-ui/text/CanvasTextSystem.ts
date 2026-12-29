@@ -11,12 +11,16 @@
  *   - sets `canvasText.resolution = renderer.resolution` at init and whenever it changes (texts with
  *     automatic resolution then redraw at the new resolution, like pixi.js' resolutionChange runner);
  *   - calls `canvasText.contextChange()` from its 'webglcontextrestored' handler BEFORE the next render
- *     (every text drops its texture and redraws on its next collect, like pixi.js' contextChange runner).
+ *     (every text drops its texture and redraws on its next collect, like pixi.js' contextChange runner);
+ *   - calls `canvasText.releaseUnused()` after every completed draw.
  *
  * Textures, like pixi.js' GL path:
- *   - key = text.styleKey = `${text}:${style.uid}-${style tick}:${resolution}`; texts with the same key
- *     share one texture (reference counted); the count drops when a text's key changes, when it is
- *     unloaded (destroy, contextChange) and the texture returns to the pool at zero;
+ *   - key = text.styleKey = `${text}:${style contents}:${resolution}`; texts with the same key share one
+ *     texture (reference counted). When a text's key changes the count drops and at zero the texture
+ *     returns to the pool at once, ready for the new contents;
+ *   - a page rebuild destroys the old nodes before the new ones are drawn. A texture whose last text was
+ *     unloaded therefore stays findable by its key until the next draw is complete, at most
+ *     UNUSED_TIMEOUT ms (the UI draws on demand) and MAX_UNUSED_PIXELS in total;
  *   - the text is drawn into a pooled power-of-two canvas (CanvasPool) at the frame's top-left; the
  *     texture source has the canvas's pixel size, `resolution` = text resolution, linear filtering,
  *     no mipmaps, 'premultiply-alpha-on-upload'; the frame is the drawn W × H pixels / resolution, so
@@ -36,6 +40,14 @@ import type { CanvasAndContext } from './CanvasPool.ts'
 import { CanvasTextGenerator } from './CanvasTextGenerator.ts'
 import type { Text } from './Text.ts'
 import { TextStyle } from './TextStyle.ts'
+
+/** 32 MB of RGBA8 texels. */
+const MAX_UNUSED_PIXELS = 8 * 1024 * 1024
+const UNUSED_TIMEOUT = 2000
+
+function pixelsOf(texture: Texture): number {
+  return texture.source.pixelWidth * texture.source.pixelHeight
+}
 
 /** TextureSource of a text texture: returns its canvas to the pool once three.js has uploaded it. */
 export class TextTextureSource extends TextureSource {
@@ -137,6 +149,10 @@ export interface GpuText extends BatchableQuadElement {
 
 export class CanvasTextSystem {
   _activeTextures: Record<string, { texture: Texture, usageCount: number }> = {}
+  /** Keys of _activeTextures with usageCount 0, held for the next draw. */
+  _unusedKeys = new Set<string>()
+  _unusedPixels = 0
+  _unusedTimer: ReturnType<typeof setTimeout> | undefined
   _managedTexts = new Map<number, Text>()
   _resolution = 1
   _roundPixels: 0 | 1 = 0
@@ -159,6 +175,8 @@ export class CanvasTextSystem {
   /** WebGL context restored: every text drops its texture and redraws on its next collect. */
   contextChange() {
     for (const text of [...this._managedTexts.values()]) text.unload()
+    // Their GPU copies are gone and their canvases may already hold other texts.
+    this.releaseUnused()
   }
 
   // ---------------------------------------------------------------- textures (AbstractTextSystem)
@@ -203,31 +221,49 @@ export class CanvasTextSystem {
   getManagedTexture(text: Text): Texture {
     text._resolution = text._autoResolution ? this._resolution : text.resolution
     const textKey = text.styleKey
-    if (this._activeTextures[textKey]) {
-      this._increaseReferenceCount(textKey)
-      return this._activeTextures[textKey].texture
+    const activeTexture = this._activeTextures[textKey]
+    if (activeTexture) {
+      if (this._unusedKeys.delete(textKey)) this._unusedPixels -= pixelsOf(activeTexture.texture)
+      activeTexture.usageCount++
+      return activeTexture.texture
     }
     const texture = this.getTexture({ text: text.text, style: text.style, resolution: text._resolution })
     this._activeTextures[textKey] = { texture, usageCount: 1 }
     return texture
   }
 
-  decreaseReferenceCount(textKey: string) {
+  /** `hold`: at zero, keep the texture findable until releaseUnused() instead of pooling it now. */
+  decreaseReferenceCount(textKey: string, hold: boolean) {
     const activeTexture = this._activeTextures[textKey]
-    if (!activeTexture) return
     activeTexture.usageCount--
-    if (activeTexture.usageCount === 0) {
-      this.returnTexture(activeTexture.texture)
-      delete this._activeTextures[textKey]
+    if (activeTexture.usageCount > 0) return
+    const pixels = pixelsOf(activeTexture.texture)
+    if (hold && this._unusedPixels + pixels <= MAX_UNUSED_PIXELS) {
+      this._unusedKeys.add(textKey)
+      this._unusedPixels += pixels
+      this._unusedTimer ??= setTimeout(() => this.releaseUnused(), UNUSED_TIMEOUT)
+    } else {
+      this._recycle(textKey)
     }
+  }
+
+  _recycle(textKey: string) {
+    this.returnTexture(this._activeTextures[textKey].texture)
+    delete this._activeTextures[textKey]
+  }
+
+  /** Returns the held textures no text took up again. Never call it between collecting and drawing. */
+  releaseUnused() {
+    if (this._unusedTimer === undefined) return
+    clearTimeout(this._unusedTimer)
+    this._unusedTimer = undefined
+    for (const textKey of this._unusedKeys) this._recycle(textKey)
+    this._unusedKeys.clear()
+    this._unusedPixels = 0
   }
 
   getReferenceCount(textKey: string): number {
     return this._activeTextures[textKey]?.usageCount ?? 0
-  }
-
-  _increaseReferenceCount(textKey: string) {
-    this._activeTextures[textKey].usageCount++
   }
 
   // ---------------------------------------------------------------- per-text data (CanvasTextPipe)
@@ -247,10 +283,19 @@ export class CanvasTextSystem {
 
   _updateGpuText(text: Text) {
     const gpuText = this._getGpuText(text)
-    if (gpuText.texture) this.decreaseReferenceCount(gpuText.currentKey)
+    this._dropTexture(gpuText, false)
     text._resolution = text._autoResolution ? this._resolution : text.resolution
     gpuText.texture = this.getManagedTexture(text)
     gpuText.currentKey = text.styleKey
+  }
+
+  /** A GpuText holds exactly one reference on `currentKey` while `texture` is set. */
+  _dropTexture(gpuText: GpuText, hold: boolean) {
+    if (!gpuText.texture) return
+    const textKey = gpuText.currentKey
+    gpuText.texture = null
+    gpuText.currentKey = '--'
+    this.decreaseReferenceCount(textKey, hold)
   }
 
   _getGpuText(text: Text): GpuText {
@@ -280,12 +325,9 @@ export class CanvasTextSystem {
     if (this._managedTexts.get(text.uid) !== text) return
     const gpuText = text._gpuText
     if (!gpuText) return
-    const refCount = this.getReferenceCount(gpuText.currentKey)
-    if (refCount > 0) this.decreaseReferenceCount(gpuText.currentKey)
-    else if (gpuText.texture) this.returnTexture(gpuText.texture)
+    this._dropTexture(gpuText, true)
     text.off('unload', this._onTextUnloadEvent, this)
     gpuText.renderable = null
-    gpuText.texture = null
     gpuText.bounds = null
     text._gpuText = null
     this._managedTexts.delete(text.uid)
@@ -294,8 +336,7 @@ export class CanvasTextSystem {
   /** Returns every texture and forgets every text (renderer destroyed). */
   destroy() {
     for (const text of [...this._managedTexts.values()]) this._onTextUnloadEvent(text)
-    for (const key in this._activeTextures) this.returnTexture(this._activeTextures[key].texture)
-    this._activeTextures = {}
+    this.releaseUnused()
     this.texturePool.clear()
   }
 }

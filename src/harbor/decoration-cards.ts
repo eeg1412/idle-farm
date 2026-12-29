@@ -3,21 +3,19 @@ import { CanvasSource, Texture } from '../gl-ui/index.ts'
 import { isShopKind } from '../game/shop-catalog.ts'
 import { decorationModel, type DecorationChoice } from './decorations'
 import { waitForBoardGameSign } from './boardgame-sign'
+import { Kit } from './bricks'
 import { waitForInnSign } from './inn-sign'
+import { ornamentGlass, signLamp } from './line-light'
 import { waitForMahjongSign } from './mahjong-sign'
+import { everyJob, type ProgramJob } from './program-warmup.ts'
 import { waitForShopSign } from './shop-sign'
 import { waterUniforms } from './water'
 
 type Receive = (texture:Texture)=>void
 type Card = {kind:string,choice:DecorationChoice,users:number,waiting:Receive[],texture?:Texture,releaseSign?:()=>void}
 
-// Render only cards that the scrolling chooser mounts. Reuse the map renderer
-// and one small render target. The retained texture is independent of game time.
-// The map may replace its renderer, so read the current one for every card.
-export function decorationCards(currentRenderer:()=>T.WebGLRenderer) {
-  const width=192,height=160
-  let previewTarget:T.WebGLRenderTarget|undefined
-  const pixels=new Uint8Array(width*height*4)
+// Lights and view of a card. The number of lights is part of every program key.
+function studio() {
   const stage=new T.Scene()
   const key=new T.DirectionalLight(0xfff2d7,2.5)
   key.position.set(-5,9,6)
@@ -28,6 +26,51 @@ export function decorationCards(currentRenderer:()=>T.WebGLRenderer) {
   camera.position.set(10,15,26)
   camera.lookAt(0,0,0)
   camera.updateMatrixWorld()
+  return {stage,camera}
+}
+
+// One hidden sample of every material a card draws. The bricks and lamps keep
+// the shared materials themselves: their keys also hold the sun hooks that the
+// map has added to them. A sign has a private material, so copy its settings.
+function samples() {
+  const {stage,camera}=studio()
+  const root=new T.Group()
+  const bricks=new Kit(),glass=new Kit(),face=new Kit(),bulb=new Kit()
+  for(const kit of [bricks,bricks.water,glass]){
+    kit.box(0,0,0,1,1,1,0xffffff)
+    kit.stud(0,1,0,0xffffff)
+  }
+  bricks.stud(0,1,0,0xffffff,true)
+  face.box(0,0,0,1,1,1,0xffffff)
+  bulb.box(0,0,0,1,1,1,0xffffff)
+  root.add(bricks.build())
+  ornamentGlass(root,glass,'card',[])
+  signLamp(root,face,bulb,'card')
+  root.add(new T.Mesh(new T.BufferGeometry(),new T.MeshBasicMaterial({
+    map:new T.Texture(),transparent:true,alphaTest:.08,depthWrite:false,toneMapped:false
+  })))
+  root.visible=false
+  stage.add(root)
+  return {stage,camera}
+}
+
+// Programs of the first cards. Cards only draw to an offscreen target. They
+// turn shadows off, but no light on their stage casts any, so the programs are
+// the same with the map's renderer state.
+let sampled:ReturnType<typeof samples>|undefined
+export function cardPrograms():ProgramJob[] {
+  const {stage,camera}=sampled??=samples()
+  return everyJob(stage,camera,[true])
+}
+
+// Render only cards that the scrolling chooser mounts. Reuse the map renderer
+// and one small render target. The retained texture is independent of game time.
+// The map may replace its renderer, so read the current one for every card.
+export function decorationCards(currentRenderer:()=>T.WebGLRenderer) {
+  const width=192,height=160
+  let previewTarget:T.WebGLRenderTarget|undefined
+  const pixels=new Uint8Array(width*height*4)
+  const {stage,camera}=studio()
   const cache=new Map<string,Card>()
   const pending=new Set<string>()
   let scheduled=false

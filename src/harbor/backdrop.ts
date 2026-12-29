@@ -3,7 +3,7 @@ import {materialWritesDepth,type Buffers} from './batches'
 import {haloBackdrop} from './lamp-halo'
 import {LocalLightPass,type LocalEmitter} from './local-light-pass'
 import {captureSunResponse,prepareSunReceivers,prepareDirectSunReceivers,releaseSunReceivers,watchLiveSunReceivers} from './sun-response'
-import {SunShadow,pixelShift,type ShadowMotion} from './sun-shadow'
+import {SunShadow,pixelShift,type ShadowMotion,type StaticShadow} from './sun-shadow'
 import {composite,seedShadow,vertexShader} from './backdrop-shaders'
 import {everyJob,visibleJobs,type GpuProgram,type ProgramJob} from './program-warmup.ts'
 
@@ -91,6 +91,13 @@ export class Backdrop {
  private goldenHour=-1
  private evening=-1
  private clean=false
+ // How the next colour pass gets its static shadow. Only prepare() asks for
+ // less than a redraw, and any invalidation up to draw() takes that back.
+ private shadow:StaticShadow='redraw'
+ // Set while draw() shows the old cache and casts the next static shadow.
+ staging=false
+ // Camera position that the cache was prepared for.
+ private viewed=new T.Vector3()
  private disabled=false
  private cropped=false
  private lastZoom=0
@@ -148,7 +155,7 @@ export class Backdrop {
  // size when the cache is next drawn; Three only allocates a missing map.
  resetShadows(){
   this.sun.reset()
-  this.clean=false
+  this.invalidate()
  }
  // Free only the cache target. The next prepare() allocates it with the current
  // sample count and redraws the static pass; shadows and programs stay.
@@ -157,7 +164,7 @@ export class Backdrop {
   this.localLights.resample()
   this.target?.dispose();this.target=undefined
   this.uniforms.colorMap.value=this.uniforms.shadeMap.value=this.uniforms.depthMap.value=null
-  this.clean=false
+  this.invalidate()
  }
  setLocalLightSteps(steps:number):void{
   this.localLights.setMaxSteps(steps)
@@ -172,7 +179,7 @@ export class Backdrop {
   if(this.sun.strength<=0){
    return this.disabled?!this.light.shadow.map:(!this.clean&&!this.sun.baked.map)||!this.light.shadow.map
   }
-  return !this.clean||this.disabled||this.sun.peekDue(now,motion,frameTime,shadowSpeed)
+  return !this.clean&&this.shadow!=='keep'||this.disabled||this.sun.peekDue(now,motion,frameTime,shadowSpeed)
  }
  fixed(...objects:T.Object3D[]){
   this.staticRoot.add(...objects)
@@ -251,7 +258,11 @@ export class Backdrop {
   const seed=this.layer.customDepthMaterial as T.ShaderMaterial
   if(seed?.uniforms?.sunMap)seed.uniforms.sunMap.value=null
  }
- invalidate(){this.clean=false}
+ invalidate(){
+  this.clean=this.staging=false
+  this.shadow='redraw'
+  this.sun.unstage()
+ }
  restore(){
   this.localLights.dispose()
   this.resample()
@@ -291,8 +302,11 @@ export class Backdrop {
   this.uniforms.depthMap.value=this.target.depthTexture
  }
  // null means the previous color, depth and static-shadow buffers remain valid.
+ // steady allows a new sun direction to take two frames: the static shadow is
+ // cast behind the old picture, then the colours are drawn and both appear.
  prepare(c:T.OrthographicCamera,angle:number,n:number,rain:number,goldenHour:number,evening:number,
-         direction:readonly number[],strength:number,shadowRain=rain){
+         direction:readonly number[],strength:number,shadowRain=rain,steady=false){
+  const {sun}=this
   // The composite follows the weather even while reusing the colour cache.
   this.uniforms.sunRain.value=shadowRain
   if(!this.disabled)this.allocate()
@@ -301,23 +315,39 @@ export class Backdrop {
   // border, shadow extent and composite when zooming and when stationary.
   const changing=this.lastZoom!==0&&(this.lastZoom!==c.right||angle!==this.lastAngle)
   this.lastZoom=c.right;this.lastAngle=angle
-  if(changing)this.clean=false
-  if(this.sun.sample(direction,strength))this.clean=false
+  if(changing||(strength>0)!==(sun.strength>0))this.invalidate()
+  const dimmed=sun.sample(direction,strength)
   if(this.disabled){
-   this.clean=false
-   this.sun.orient(c,strength)
+   this.invalidate()
+   sun.orient(c,strength)
    return c
   }
   // Always commit the last sample of a fade, even within reuse tolerances.
-  if(lightChanged(n,this.night,.007)||lightChanged(rain,this.rain,.022)||
-     lightChanged(goldenHour,this.goldenHour,.01)||lightChanged(evening,this.evening,.01))this.clean=false
+  const faded=lightChanged(n,this.night,.007)||lightChanged(rain,this.rain,.022)||
+     lightChanged(goldenHour,this.goldenHour,.01)||lightChanged(evening,this.evening,.01)
   const w=this.textureW,h=this.textureH,tw=this.target!.width,th=this.target!.height
   // The color cache is filtered, depth is nearest. A fractional cache
   // offset blends adjacent colors while testing just one of their depths.
   // Snap BOTH layers to physical pixels, leaving input and zoom continuous.
   const live=this.aligned.copy(c)
   const pitchX=2*c.right/w,pitchY=2*c.top/h
-  if(this.clean&&strength>0&&this.sun.moved(c,pitchX,pitchY))this.clean=false
+  this.staging=false
+  this.shadow='redraw'
+  if(this.clean){
+   const moved=strength>0&&sun.moved(c,pitchX,pitchY)
+   if(moved||faded||dimmed){
+    // Off the prepared view the scene also gathers its models again.
+    if(!this.viewed.equals(c.position)||moved&&(faded||!steady))this.invalidate()
+    else if(!moved){
+     this.clean=false
+     this.shadow='keep'
+    }else if(sun.staged){
+     this.clean=false
+     this.shadow='staged'
+    }else this.staging=true
+   }
+  }
+  if(this.shadow!=='staged')sun.unstage()
   const axis=this.axis.setFromMatrixColumn(c.matrixWorld,0)
   live.position.addScaledVector(axis,pixelShift(c.position,axis,pitchX))
   axis.setFromMatrixColumn(c.matrixWorld,1)
@@ -326,10 +356,10 @@ export class Backdrop {
   this.delta.subVectors(live.position,this.camera.position)
   const shift=this.delta.applyQuaternion(this.rotation.copy(this.camera.quaternion).invert())
   let x=Math.round(shift.x/pitchX),y=Math.round(shift.y/pitchY)
-  if(Math.abs(x)>this.padX-1||Math.abs(y)>this.padY-1)this.clean=false
+  if(Math.abs(x)>this.padX-1||Math.abs(y)>this.padY-1)this.invalidate()
   // Zoom frames only shade the visible rectangle. Its border is undefined,
   // so fill the padded cache before the first subsequent pan.
-  if(this.cropped&&(x!==0||y!==0))this.clean=false
+  if(this.cropped&&(x!==0||y!==0))this.invalidate()
   if(!this.clean){
    this.cropped=changing
    const target=this.target!
@@ -339,7 +369,10 @@ export class Backdrop {
    v.left=c.left*tw/w;v.right=c.right*tw/w
    v.top=c.top*th/h;v.bottom=c.bottom*th/h
    v.updateProjectionMatrix();v.updateMatrixWorld(true)
-   this.sun.orient(v,strength)
+   this.viewed.copy(c.position)
+   if(this.shadow==='keep')sun.strength=strength
+   else if(this.shadow==='staged')sun.commitStaged(v,strength)
+   else sun.orient(v,strength)
    this.night=n;this.rain=rain;this.goldenHour=goldenHour;this.evening=evening
    x=y=shift.z=0
   }
@@ -418,8 +451,38 @@ export class Backdrop {
   this.resample()
   this.sun.reset()
  }
+ // Cast the static shadow of the sampled sun without painting anything. Three
+ // lists the meshes to paint before it asks for the shadow matrices: a root
+ // that only shows from then on is cast but not painted.
+ private castStatic(cx:number,cz:number){
+  const {r,scene,layer,camera,staticRoot,dynamicRoot}=this,{autoClear}=r
+  scene.background=null
+  scene.add(staticRoot)
+  layer.visible=dynamicRoot.visible=staticRoot.visible=false
+  // Nothing is painted, so leave the current target alone as well.
+  r.autoClear=false
+  r.shadowMap.needsUpdate=true
+  try{
+   this.sun.stage(camera,cx,cz,shadow=>{
+    const update=shadow.updateMatrices
+    shadow.updateMatrices=light=>{
+     staticRoot.visible=true
+     update.call(shadow,light)
+    }
+    try{
+     this.renderPass(camera)
+    }finally{
+     shadow.updateMatrices=update
+    }
+   })
+  }finally{
+   r.autoClear=autoClear
+   staticRoot.removeFromParent()
+   staticRoot.visible=dynamicRoot.visible=true
+  }
+ }
  private bake(bg:T.Color){
-  const {r,scene,light,layer,camera:v,sun}=this
+  const {r,scene,light,layer,camera:v,sun,shadow}=this
   this.localLights.invalidate()
   scene.background=bg
   layer.visible=false
@@ -429,8 +492,8 @@ export class Backdrop {
   // Only captureSunResponse and the composite's sunlit flag switch at dawn.
   this.prepareReceivers()
   this.dynamicRoot.visible=false
-  const dynamic=sun.beginBake()
-  r.shadowMap.needsUpdate=day||!sun.baked.map
+  const dynamic=sun.beginBake(shadow)
+  r.shadowMap.needsUpdate=day&&shadow==='redraw'||!sun.baked.map
   try{
    r.setRenderTarget(this.target!)
    const gl=r.getContext() as WebGL2RenderingContext|null
@@ -458,7 +521,7 @@ export class Backdrop {
       lantern?:LocalEmitter,flashes?:readonly LocalEmitter[],collect?:(pass:LocalLightPass)=>void,shadowSpeed=0){
   const {r,scene,layer}=this
   if(!this.clean){
-   this.sun.aim(cx,cz)
+   if(this.shadow!=='keep')this.sun.aim(cx,cz)
    if(this.disabled)return this.drawDirect(c,bg,collect,lantern,flashes)
    this.bake(bg)
    if(this.disabled){
@@ -466,6 +529,7 @@ export class Backdrop {
     return this.drawDirect(c,bg,collect,lantern,flashes)
    }
   }
+  if(this.staging)this.castStatic(cx,cz)
   layer.visible=true
   scene.background=null
   this.uniforms.sunlit.value=this.sun.strength>0

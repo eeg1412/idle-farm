@@ -104,6 +104,19 @@ const delay = (ms: number) => new Promise<void>((resolve) => { setTimeout(resolv
 const within = <T>(promise: Promise<T>, deadline: number): Promise<T | typeof late> =>
   Promise.race([promise, delay(Math.max(0, deadline - performance.now())).then((): typeof late => late)]);
 
+// Resolves in a task after the next drawn frame. Hiding the page ends the wait: the upload must start before
+// the page may be frozen. The time limit covers a visible page whose frames are held back by the browser.
+const afterFrame = () => new Promise<void>((resolve) => {
+  const done = () => {
+    clearTimeout(limit);
+    document.removeEventListener('visibilitychange', done);
+    resolve();
+  };
+  const limit = setTimeout(done, 100);
+  document.addEventListener('visibilitychange', done);
+  requestAnimationFrame(() => setTimeout(done));
+});
+
 const isRecord = (value): value is CloudRecord => Boolean(value) && typeof value === 'object' &&
   typeof value.device === 'string' && Number.isSafeInteger(value.ops);
 
@@ -571,6 +584,8 @@ export function createCloudSave(host: CloudHost) {
     const { world, ops, at, keep, force } = taken;
     const uploadId = randomId();
     const seen = { ...record.seen, [record.device]: uploadId };
+    // The save this upload follows was stored and is drawn in the current task; packing takes a task of its own.
+    if (host.visible()) await afterFrame();
     const data = await packWorld(world, env, seen);
     const frame = encodeFrame({
       env, device: record.device, base: record.baseVersion, ops, uploadId, build: saveBuild, summary: summarize(world, at),

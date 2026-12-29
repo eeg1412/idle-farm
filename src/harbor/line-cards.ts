@@ -15,18 +15,27 @@ type Card=Line&{
 }
 type Held={sheet:Sheet,row:number}
 // Occupies a held row: no card renders into it, no other card takes it, and its sheet stays alive.
-// Its pixels stay in the render target (scissored passes clear only their own row) and are read back unchanged.
+// Its pixels stay in the render target (scissored passes clear only their own row).
 const reserved={reserved:true} as const
 const cardAt=(entry:Card|typeof reserved|undefined)=>entry===reserved?undefined:entry
 
-// One contiguous PBO read and one UI texture upload per strip. Frame coordinates
-// start at the bottom of the render target, so flip the sprite, not the bytes.
+// One readback in flight. Pixels start at the first row read; the other fields are per strip row,
+// as they were when the read was issued.
+type Capture={pixels:Uint8Array,cards:(Card|undefined)[],revisions:number[],drawn:number[]}
+
+// One contiguous PBO read and one UI texture upload per publish, over the rows redrawn since they
+// were last published. Frame coordinates start at the bottom of the render target, so flip the
+// sprite, not the bytes. source.resource always holds the newest published pixels of every row:
+// the UI uploads the whole buffer after a context restore.
 class Sheet {
  readonly target:T.WebGLRenderTarget
  readonly source:BufferImageSource
  readonly frames:Texture[]
  readonly rows:(Card|typeof reserved|undefined)[]
- readonly spare:Uint8Array[]=[]
+ readonly spare:Capture[]=[]
+ // Per row: serial of the last render, and the render serial of the pixels in source.resource.
+ readonly drawn:number[]
+ readonly shown:number[]
  pending=0
  sequence=0
  published=0
@@ -39,11 +48,18 @@ class Sheet {
   const count=Math.max(1,Math.min(8,Math.floor(limit/size),Math.floor(512*1024/(size*size))))
   const height=size*count
   this.rows=new Array(count).fill(undefined)
+  this.drawn=new Array(count).fill(0)
+  this.shown=new Array(count).fill(0)
   this.target=new T.WebGLRenderTarget(size,height,{colorSpace:T.SRGBColorSpace,generateMipmaps:false})
   this.target.scissorTest=true
   this.source=new BufferImageSource({resource:new Uint8Array(size*height*4),width:size,height,format:'rgba8unorm',
    alphaMode:'premultiplied-alpha',scaleMode:'linear'})
   this.frames=this.rows.map((_,i)=>new Texture({source:this.source,frame:new Rectangle(0,i*size,size,size)}))
+ }
+ capture():Capture{
+  const count=this.rows.length
+  return this.spare.pop()??{pixels:new Uint8Array(this.size*this.size*count*4),
+   cards:new Array(count).fill(undefined),revisions:new Array(count).fill(0),drawn:new Array(count).fill(0)}
  }
  dispose(){
   this.disposed=true
@@ -151,32 +167,48 @@ export function lineCards(map:Harbor,markDirty:()=>void){
  }
 
  async function publish(sheet:Sheet){
-  const {target}=sheet
+  const {target,size,rows,drawn,shown}=sheet
   const serial=++sheet.sequence,probe=environment
-  const pixels=sheet.spare.pop()??new Uint8Array(target.width*target.height*4)
-  const captured=sheet.rows.map(entry=>{const card=cardAt(entry);return {card,revision:card?.revision}})
-  const height=(sheet.rows.findLastIndex(Boolean)+1)*sheet.size
-  const count=target.width*height
+  const capture=sheet.capture()
+  const {pixels}=capture
+  // Read one span from the first to the last row not yet published. Rows of an earlier read still
+  // in flight belong to it, so the newest result never lacks a row that only an older one has.
+  let first=rows.length,last=0
+  for(let i=0;i<rows.length;i++){
+   const card=cardAt(rows[i])
+   capture.cards[i]=card
+   capture.revisions[i]=card?card.revision:0
+   capture.drawn[i]=drawn[i]
+   if(rows[i]&&drawn[i]>shown[i]){first=Math.min(first,i);last=i}
+  }
+  const texels=size*size
   const renderer=map.renderer
   const gl=renderer.getContext() as WebGL2RenderingContext
   pending++;sheet.pending++
   try {
-   const result=renderer.readRenderTargetPixelsAsync(target,0,0,target.width,height,pixels.subarray(0,count*4))
+   const result=renderer.readRenderTargetPixelsAsync(target,0,first*size,size,(last-first+1)*size,
+    pixels.subarray(0,(last-first+1)*texels*4))
    // r180 keeps the PBO bound while waiting for its fence. Leave the shared
    // context ready for the map and the decoration chooser's readback.
    gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null)
    await result
    if(sheet.disposed||map.contextLost||map.scene.environment!==probe)return
-   // Fence polling can resolve out of order. The entire occupied strip
-   // travels together, so a newer result subsumes all older rows.
-   if(serial<=sheet.published){sheet.spare.push(pixels);return}
+   // Fence polling can resolve out of order. A newer read covers every row
+   // unpublished when it was issued, so it subsumes all older results.
+   if(serial<=sheet.published)return
    sheet.published=serial
-   sheet.spare.push(sheet.source.resource as Uint8Array)
-   sheet.source.resource=pixels
-   sheet.source.update(0,count)
-   sheet.rows.forEach((entry,i)=>{
-    const card=cardAt(entry)
-    if(!card||card!==captured[i].card||card.revision!==captured[i].revision)return
+   // An older read may have published the outer rows meanwhile. The rows
+   // rendered for this read are still unpublished, so both loops stop.
+   let from=first,to=last
+   while(capture.drawn[from]<=shown[from])from++
+   while(capture.drawn[to]<=shown[to])to--
+   for(let i=from;i<=to;i++)shown[i]=capture.drawn[i]
+   ;(sheet.source.resource as Uint8Array).set(
+    pixels.subarray((from-first)*texels*4,(to-first+1)*texels*4),from*texels*4)
+   sheet.source.update(from*texels,(to+1)*texels)
+   for(let i=0;i<rows.length;i++){
+    const card=cardAt(rows[i])
+    if(!card||card!==capture.cards[i]||card.revision!==capture.revisions[i])continue
     if(!card.ready){
      // The new size replaces the held frame in the same step.
      const held=card.held
@@ -185,7 +217,7 @@ export function lineCards(map:Harbor,markDirty:()=>void){
      freeHeld(held)
     }
     reportFill(card)
-   })
+   }
    dirty=true
    markDirty()
   } catch(error){
@@ -195,6 +227,8 @@ export function lineCards(map:Harbor,markDirty:()=>void){
    }
   } finally {
    pending--;sheet.pending--
+   capture.cards.fill(undefined)
+   sheet.spare.push(capture)
   }
  }
 
@@ -250,7 +284,7 @@ export function lineCards(map:Harbor,markDirty:()=>void){
    // A strip holding only held frames has nothing to render or read back.
    if(sheet.pending>=2||!sheet.rows.some(cardAt))continue
    stage??=cardStage(map)
-   if(stage.render(sheet.target,sheet.rows.map(entry=>cardAt(entry)?.rig)))void publish(sheet)
+   if(stage.render(sheet.target,sheet.rows.map(entry=>cardAt(entry)?.rig),sheet.drawn,sheet.sequence+1))void publish(sheet)
   }
   const changed=dirty
   dirty=false

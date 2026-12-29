@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { Kit } from './bricks'
+import { Kit, release } from './bricks'
 import { type CarBody, cream, chrome, rubber, trim, sides, pins } from './traffic-body'
 import { city } from './traffic-city'
 import { sedans } from './traffic-sedans'
@@ -243,5 +243,10 @@ export function trafficCar(style:number,beamGeometry:T.BufferGeometry=roadQuad){
     beam.material.uniforms.strength.value=light*.53
     beam.visible=light>0
   }
-  return {root,update,setSkin}
+  // The shell plastics and the default road quad belong to every car.
+  function dispose(){
+    release(root)
+    for(const {material} of [head,tail,beam])material.dispose()
+  }
+  return {root,update,setSkin,dispose}
 }

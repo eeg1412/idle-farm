@@ -75,6 +75,14 @@ const besideSleepers = (v:Visit) => !!v.stop.bays[v.bay===0 ? 1 : 0]?.passengers
   p.stay && p.stay.phase!=='checkout')
 // Keep the previous four spare places as the catalogue grows.
 const spareCapacity = 4
+// Prepare the models due in the next few seconds. A coach lets five guests
+// off within a few seconds: leave room for them and two more small parties.
+const leadTime = 12, unseenCars = 4, unseenGuests = 8
+// Highest speeds in parkingDrive and visitorWalk. Whoever is further from
+// the view than this allows cannot enter it within the lead time.
+const drivingSpeed = 11, walkingSpeed = 2
+type Appearance = { at:number, visit:Visit, guest?:Passenger }
+const soonest = (a:Appearance,b:Appearance) => a.at-b.at
 
 function allowsCoach(lot:Lot,targets:Iterable<Decoration>) {
   const kinds = new Set<string>()
@@ -229,6 +237,7 @@ export class ParkingVisits {
   private lastTick = -Infinity
   private nextCheckout = 0
   private lastDawn = 0
+  private sinceDawn = 0
   private clockRate = 1
   private spare = new Map<number,ReturnType<typeof guestCar>>()
   private paths = new Map<string,[Drive,Drive]>()
@@ -242,6 +251,9 @@ export class ParkingVisits {
   private readonly book:PassageBook
   private readonly canVisit = (visit:LineVisit) => this.book.lineAvailable(visit)
   private far = false
+  private camera!:T.OrthographicCamera
+  private solar?:SunView
+  private nextPrepare = 0
   private programs?:T.Group
 
   constructor(random:()=>number=Math.random,book=new PassageBook()) {
@@ -393,19 +405,116 @@ export class ParkingVisits {
     for (const p of this.parties.get(v) ?? v.passengers) this.hidePassenger(p)
     this.parties.delete(v)
     if (v.car) {
-      const {style,root} = v.car
-      root.removeFromParent()
+      v.car.root.removeFromParent()
       // A faded car's materials and shadow flags are no longer reusable.
-      if (v.fade || this.spare.has(style)) v.car.dispose()
-      else {
-        if (this.spare.size>=spareCapacity) {
-          const oldest = this.spare.values().next().value!
-          this.spare.delete(oldest.style)
-          oldest.dispose()
-        }
-        this.spare.set(style,v.car)
+      if (v.fade) v.car.dispose()
+      else this.keepSpare(v.car)
+    }
+  }
+
+  private keepSpare(car:ReturnType<typeof guestCar>) {
+    if (this.spare.has(car.style)) {
+      car.dispose()
+      return
+    }
+    if (this.spare.size>=spareCapacity) {
+      const oldest = this.spare.values().next().value!
+      this.spare.delete(oldest.style)
+      oldest.dispose()
+    }
+    this.spare.set(car.style,car)
+  }
+
+  private assignCar(v:Visit) {
+    const car = this.spare.get(v.style) ?? guestCar(v.style)
+    this.spare.delete(v.style)
+    car.setSkin(v.seed)
+    const {x,z,turn} = v.stop.lot
+    parkingLamp(x,z,turn,car.lamp)
+    detailLevel(car.root,this.far)
+    return v.car = car
+  }
+
+  // The next moment within the lead time at which show() needs the car.
+  private carDue(v:Visit,now:number) {
+    const until = Math.min(now+leadTime,v.exit.start+v.exit.drive.duration)
+    for (let t=Math.max(now,v.entry.start);t<until;t++) {
+      const {drive,start} = t>=v.exit.start ? v.exit : v.entry
+      const pose = drive.sample(t-start)
+      if (inTrafficView(this.camera,pose,8,this.solar)) return t
+      if (!inTrafficView(this.camera,pose,8+drivingSpeed*(until-t),this.solar)) break
+    }
+    return Infinity
+  }
+
+  private guestDue(p:Passenger,now:number) {
+    const {stay,walk,visit} = p
+    if (stay?.phase==='inside') {
+      // The walk out is booked at checkout, often for that same moment.
+      const wait = ((stay.checkoutDawn-this.lastDawn)*86400+stay.checkoutOffset-this.sinceDawn)/this.clockRate
+      const at = stay.departing ? Math.max(now,visit.checkoutRetry ?? now) : now+Math.max(0,wait)
+      return at<now+leadTime && inTrafficView(this.camera,stay.tavern,5,this.solar) ? at : Infinity
+    }
+    const until = Math.min(now+leadTime,walkEnd(walk))
+    for (let t=Math.max(now,walk.start);t<until;t++) {
+      const pose = walk.route.sample(t-walk.start)
+      if (!inTrafficView(this.camera,pose,5+walkingSpeed*(until-t),this.solar)) break
+      if (pose.opacity>0 && inTrafficView(this.camera,pose,5,this.solar)) return t
+    }
+    return Infinity
+  }
+
+  // Build at most one car or guest about to enter the last view. The visit
+  // owns the model, detached until show() first needs it, so every way a
+  // visit ends also releases it. A model that comes too late is built there.
+  prepareNext() {
+    const now = this.lastTick
+    if (!this.active.length || now<this.nextPrepare) return false
+    const cars:Appearance[] = [], guests:Appearance[] = []
+    for (const visit of this.active) {
+      if (visit.fade) continue
+      if (!visit.car?.root.parent) {
+        cars.push({at:visit.stop.hidden ? Infinity : this.carDue(visit,now),visit})
+      }
+      for (const guest of visit.passengers) {
+        if (guest.returned || guest.person?.root.parent) continue
+        guests.push({at:this.guestDue(guest,now),visit,guest})
       }
     }
+    const next = [...this.dueFirst(cars,unseenCars),...this.dueFirst(guests,unseenGuests)].sort(soonest)
+    for (const {visit,guest} of next) {
+      if (guest) {
+        if (guest.person) continue
+        guest.person = visitorModel(guest.seed)
+        // index() reads this as whether the guest has been on display.
+        guest.person.root.visible = false
+        return true
+      }
+      if (visit.car) continue
+      const pooled = this.spare.has(visit.style)
+      this.assignCar(visit)
+      if (!pooled) return true
+    }
+    this.nextPrepare = now+1
+    return false
+  }
+
+  // Keep the nearest few. Rerouting or moving the view can postpone others
+  // indefinitely: give up their models, if they already have one.
+  private dueFirst(list:Appearance[],limit:number) {
+    const due = list.filter(a => a.at<Infinity).sort(soonest).slice(0,limit)
+    for (const a of list) {
+      const {visit,guest} = a
+      if (!(guest ? guest.person : visit.car) || due.includes(a)) continue
+      if (guest) {
+        guest.person!.dispose()
+        guest.person = undefined
+      } else {
+        this.keepSpare(visit.car!)
+        visit.car = undefined
+      }
+    }
+    return due
   }
 
   private trim() {
@@ -1142,7 +1251,7 @@ export class ParkingVisits {
   }
 
   private show(v:Visit,now:number,night:number,camera:T.OrthographicCamera,solar?:SunView) {
-    const {entry,exit,stop,style,fade} = v
+    const {entry,exit,stop,fade} = v
     const opacity = fade?.opacity ?? 1
     // Continue the current drive or walk without starting the next one.
     if (!fade) v.leaving = now>=exit.start
@@ -1152,19 +1261,12 @@ export class ParkingVisits {
     const carVisible = (fade ? fade.car : !stop.hidden) && inTrafficView(camera,pose,8,solar)
     if (carVisible) {
       if (age<leg.drive.duration && opacity===1) this.speed = Math.max(this.speed,pose.speed)
-      if (!v.car) {
-        v.car = this.spare.get(style) ?? guestCar(style)
-        this.spare.delete(style)
-        v.car.setSkin(v.seed)
-        const {x,z,turn} = stop.lot
-        parkingLamp(x,z,turn,v.car.lamp)
-        detailLevel(v.car.root,this.far)
-        this.root.add(v.car.root)
-      }
-      v.car.root.visible = true
-      v.car.root.position.set(pose.x,pose.y,pose.z)
-      v.car.root.rotation.y = pose.yaw
-      v.car.update(pose.distance+(v.leaving?v.parkedDistance:0),age<leg.drive.duration ? night : 0,stop.lot,opacity)
+      const car = v.car ?? this.assignCar(v)
+      if (!car.root.parent) this.root.add(car.root)
+      car.root.visible = true
+      car.root.position.set(pose.x,pose.y,pose.z)
+      car.root.rotation.y = pose.yaw
+      car.update(pose.distance+(v.leaving?v.parkedDistance:0),age<leg.drive.duration ? night : 0,stop.lot,opacity)
     } else if (v.car) v.car.root.visible = false
 
     let visible = carVisible
@@ -1195,10 +1297,8 @@ export class ParkingVisits {
       }
       const p = walk.route.sample(walking)
       if (p.opacity>0 && inTrafficView(camera,p,5,solar)) {
-        if (!guest.person) {
-          guest.person = visitorModel(seed)
-          this.root.add(guest.person.root)
-        }
+        guest.person ??= visitorModel(seed)
+        if (!guest.person.root.parent) this.root.add(guest.person.root)
         guest.person.root.visible = true
         guest.person.root.position.set(p.x,p.y,p.z)
         guest.person.root.rotation.y = p.yaw
@@ -1261,6 +1361,8 @@ export class ParkingVisits {
 
   tick(now:number,second:number,night:number,camera:T.OrthographicCamera,scale:number,rate=1,solar?:SunView,day?:EstateDay) {
     this.lastTick = now
+    this.camera = camera
+    this.solar = solar
     this.flashes.length = 0
     this.doors.clear()
     this.speed = 0
@@ -1293,6 +1395,7 @@ export class ParkingVisits {
       this.clockRate = rate
     }
     this.lastDawn = dawn
+    this.sinceDawn = sinceDawn
     // Prepare one static index per closed tick. Timed paths and bookings
     // still use the actual departure time, even if we open on the first tick.
     if (!open && this.stops.size && !prepareParkingTraffic()) prepareInspectionPaths()

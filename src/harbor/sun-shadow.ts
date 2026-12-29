@@ -1,6 +1,9 @@
 import * as T from 'three'
 
 export type ShadowMotion='idle'|'adaptive'|'traffic'|'gulls'
+// Where the colour pass gets its static shadow: drawn along with it, left
+// from the pass before, or staged one frame ahead.
+export type StaticShadow='redraw'|'keep'|'staged'
 
 // Snap a camera in its own image plane, preserving depth and direction.
 export function pixelShift(position:T.Vector3,axis:T.Vector3,pitch:number){
@@ -18,6 +21,9 @@ export class SunShadow {
  baked:T.DirectionalLightShadow=new T.DirectionalLight().shadow
  readonly uniforms={shadowDepthScale:{value:1},shadowPlaneScale:{value:1}}
  private light:T.DirectionalLight
+ // The map that stage() draws into. It trades places with the baked one.
+ private spare?:T.DirectionalLightShadow
+ private stagedSun?:T.Vector3
  private sunDirection=worldUp.clone()
  private sampledSun=new T.Vector3()
  private sunX=new T.Vector3(1,0,0)
@@ -72,13 +78,13 @@ export class SunShadow {
   return x*x+y*y>=pixelLimit*pixelLimit
  }
 
- orient(v:T.OrthographicCamera,strength:number){
+ orient(v:T.OrthographicCamera,strength:number,direction=this.sampledSun){
   const light=this.light,s=light.shadow
   this.strength=strength
   // The direct light already includes the daylight fade.
   s.intensity=strength>0?1:0
   if(strength>0){
-   this.sunDirection.copy(this.sampledSun)
+   this.sunDirection.copy(direction)
    // Rotate the whole image plane from overhead to avoid a flip at zenith.
    this.rotation.setFromUnitVectors(worldUp,this.sunDirection)
    this.sunX.set(1,0,0).applyQuaternion(this.rotation)
@@ -114,23 +120,67 @@ export class SunShadow {
   light.position.copy(center).addScaledVector(this.sunDirection,this.sunDistance)
  }
 
+ get staged(){return !!this.stagedSun}
+ unstage(){this.stagedSun=undefined}
+
+ // Draw the static casters under the sampled sun into the spare map. The
+ // light, its live shadow and the uniforms are the committed ones again
+ // afterwards. commitStaged() with the same view repeats the same matrices.
+ stage(v:T.OrthographicCamera,cx:number,cz:number,render:(shadow:T.DirectionalLightShadow)=>void){
+  const {light}=this,dynamic=light.shadow
+  const committed=this.sunDirection.clone(),next=this.sampledSun.clone()
+  const position=light.position.clone(),target=light.target.position.clone()
+  const spare=this.spare??=new T.DirectionalLight().shadow
+  this.orient(v,this.strength,next)
+  this.aim(cx,cz)
+  this.match(spare)
+  light.shadow=spare
+  try{
+   render(spare)
+  }finally{
+   light.shadow=dynamic
+   this.orient(v,this.strength,committed)
+   light.target.position.copy(target)
+   light.position.copy(position)
+  }
+  this.stagedSun=next
+ }
+
+ commitStaged(v:T.OrthographicCamera,strength:number){
+  this.orient(v,strength,this.stagedSun)
+ }
+
+ private match(shadow:T.DirectionalLightShadow){
+  const dynamic=this.light.shadow
+  shadow.camera.copy(dynamic.camera)
+  shadow.mapSize.copy(dynamic.mapSize)
+  shadow.intensity=dynamic.intensity
+  shadow.bias=dynamic.bias
+  shadow.normalBias=dynamic.normalBias
+  shadow.radius=dynamic.radius
+ }
+
  // The caller restores the returned live shadow in its render-pass finally.
- beginBake():T.DirectionalLightShadow{
-  const dynamic=this.light.shadow,baked=this.baked
-  baked.camera.copy(dynamic.camera)
-  baked.mapSize.copy(dynamic.mapSize)
-  baked.intensity=dynamic.intensity
-  baked.bias=dynamic.bias
-  baked.normalBias=dynamic.normalBias
-  baked.radius=dynamic.radius
-  this.light.shadow=baked
-  this.restart()
+ beginBake(source:StaticShadow):T.DirectionalLightShadow{
+  const dynamic=this.light.shadow
+  if(source==='staged'){
+   const ready=this.spare!
+   this.spare=this.baked
+   this.baked=ready
+   this.unstage()
+  }else if(source==='redraw')this.match(this.baked)
+  this.light.shadow=this.baked
+  // The live map starts from a copy of the static one.
+  if(source!=='keep')this.restart()
   return dynamic
  }
 
  reset(){
   this.baked.dispose()
   this.baked=new T.DirectionalLight().shadow
+  this.spare?.dispose()
+  this.spare=undefined
+  this.unstage()
   this.restart()
  }
 

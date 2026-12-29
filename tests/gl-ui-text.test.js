@@ -211,8 +211,9 @@ test('wordWrap, breakWords, measureFont and grapheme splitting match pixi.js', (
 })
 
 test('measurement calls on the canvas context match pixi.js', (t) => {
-  // Fresh styles so nothing is cached; compare the measuring context's call log.
+  // gl-ui caches by style contents (pixi.js by style instance), so forget what earlier tests measured.
   const [pixi, gl] = both(t, (lib) => {
+    lib.CanvasTextMetrics._measurementCache.clear()
     const log = lib.adapter.log
     log.length = 0
     for (const options of styleOptions.slice(-10)) {
@@ -264,7 +265,7 @@ test('TextStyle setters, ticks, keys, fill/stroke conversion and events match pi
     out.push(clone._fontString, clone._tick, clone.fill === style.fill, clone.wordWrapWidth)
     style.reset(); snap()
     out.push(new lib.TextStyle(style)._fontString)
-    out.push(new lib.TextStyle()._fontString, new lib.TextStyle().styleKey.split('-')[1])
+    out.push(new lib.TextStyle()._fontString, String(new lib.TextStyle()._tick))
     return out
   })
   assert.deepEqual(gl, pixi)
@@ -438,4 +439,81 @@ test('gl-ui keeps the drawn canvas until three.js uploads it, then returns it to
   assert.equal(next.source.resource, canvas)
   assert.equal(next.source.getThreeTexture().image, canvas)
   label.destroy()
+})
+
+test('styleKey is equal for equal contents only', () => {
+  const options = { fontSize: 16, fill: 0x172f1b, fontWeight: '600', wordWrap: true, wordWrapWidth: 120, stroke: { color: 0xffffff, width: 3 } }
+  const keyOf = (extra) => new GLText.TextStyle({ ...options, ...extra }).styleKey
+  assert.equal(keyOf(), keyOf())
+  assert.equal(new GLText.TextStyle(options).clone().styleKey, keyOf())
+  const gradient = () => new GL.FillGradient({ colorStops: [{ offset: 0, color: 0xffffff }, { offset: 1, color: 0 }] })
+  const shared = gradient()
+  const variants = [
+    {}, { align: 'center' }, { breakWords: true }, { leading: 1 }, { letterSpacing: 1 }, { lineHeight: 20 }, { padding: 2 },
+    { textBaseline: 'top' }, { whiteSpace: 'normal' }, { wordWrap: false }, { wordWrapWidth: 121 }, { fontSize: 16.5 },
+    { fontFamily: 'serif' }, { fontStyle: 'italic' }, { fontVariant: 'small-caps' }, { fontWeight: '700' },
+    { fill: 0x172f1c }, { fill: { color: 0x172f1b, alpha: 0.5 } }, { fill: shared }, { fill: gradient() },
+    { stroke: null }, { stroke: { color: 0xffffff, width: 4 } }, { stroke: { color: 0xfffffe, width: 3 } },
+    { stroke: { color: 0xffffff, width: 3, join: 'round' } },
+  ]
+  assert.equal(new Set(variants.map(keyOf)).size, variants.length)
+  assert.equal(keyOf({ fill: shared }), keyOf({ fill: shared }))
+  const style = new GLText.TextStyle(options)
+  const before = style.styleKey
+  style.stroke.width = 5
+  assert.notEqual(style.styleKey, before)
+  style.stroke.width = 3
+  assert.equal(style.styleKey, before)
+  GLText.CanvasTextMetrics.clearMetrics()
+  assert.equal(style.styleKey, before)
+  assert.notEqual(keyOf(), before)
+})
+
+test('a rebuilt text takes up the texture of the destroyed one; unused textures are released after the draw', () => {
+  const renderer = glTextRenderer(2)
+  const system = GLText.canvasText
+  system.releaseUnused()
+  const make = () => new GLText.Text({ text: 'rebuilt', style: { fontSize: 14, fill: 0x112233 } })
+  const drawn = (label) => { renderer.add(label); return renderer.added[renderer.added.length - 1].texture }
+  const old = [make(), make()]
+  const texture = drawn(old[0])
+  assert.equal(drawn(old[1]), texture)
+  const key = old[0].styleKey
+  assert.equal(renderer.refCount(key), 2)
+  for (const label of old) label.destroy()
+  assert.equal(renderer.refCount(key), 0)
+  assert.deepEqual([...system._unusedKeys], [key])
+
+  glAdapter.log.length = 0
+  const next = [make(), make()]
+  for (const label of next) assert.equal(drawn(label), texture)
+  assert.equal(glAdapter.log.length, 0, 'neither measured nor drawn again')
+  assert.equal(renderer.refCount(key), 2)
+  assert.equal(system._unusedKeys.size, 0)
+  assert.equal(system._unusedPixels, 0)
+  system.releaseUnused()
+  assert.equal(renderer.refCount(key), 2)
+
+  // Editing one text leaves the texture of the other alone.
+  next[0].style.fontSize = 15
+  assert.notEqual(drawn(next[0]), texture)
+  assert.equal(drawn(next[1]), texture)
+  assert.equal(renderer.refCount(key), 1)
+
+  for (const label of next) label.destroy()
+  assert.equal(system._unusedKeys.size, 2)
+  system.releaseUnused()
+  assert.equal(system._unusedKeys.size, 0)
+  assert.equal(system._activeTextures[key], undefined)
+  assert.ok([...system.texturePool._buckets.values()].some((bucket) => bucket.includes(texture)))
+
+  // A restored context keeps nothing: held textures lost their GPU copy as well.
+  const [a, b] = [make(), make()]
+  drawn(a); drawn(b)
+  a.destroy()
+  renderer.contextChange()
+  assert.equal(system._activeTextures[key], undefined)
+  assert.equal(system._unusedKeys.size, 0)
+  b.destroy()
+  system.releaseUnused()
 })

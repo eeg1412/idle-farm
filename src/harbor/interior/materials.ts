@@ -6,6 +6,7 @@ import { parkTree } from '../park-trees'
 import { courtyardLayout } from './courtyard'
 import { GardenKit } from './garden-light'
 import { cellSize, roomLampChunk, type RoomLighting } from './room-lamps'
+import { outsideRooms } from './room-shadows'
 import { getSurfacePattern } from './surface-patterns'
 import {
   defaultDoorId,
@@ -45,19 +46,24 @@ export type HouseShell = {
   doorMeshes: T.Object3D[]
   wallGroups: Record<ExteriorWallSide, { full: T.Group; low: T.Group }>
   innerWalls: { full: T.Group; half: T.Group; low: T.Group }
-  windowPanes: T.Mesh[]
+  // Rebuilds only what the changed styles touch. Doors keep their angle, walls their visibility.
+  setInterior: (interior: HouseInterior) => void
   setCutaway: (hiddenSides: readonly ExteriorWallSide[], innerMode: WallMode) => void
   setDoorOpen: (doorKey: string, angleRad: number) => void
   getDoorOpen: (doorKey: string) => number
   dispose: () => void
 }
 
-// Owned by the scene and shared by every shell it rebuilds, so changing a
-// floor, wall or door style never recompiles a program.
+// The two sides of a pane. Three draws a transparent DoubleSide material in the same
+// two passes, but looks its program up again for each of them in every frame.
+export type HouseGlass = { back: T.MeshStandardMaterial; front: T.MeshStandardMaterial }
+
+// Owned by the scene and independent of the decoration, so changing a floor,
+// wall or door style never recompiles a program.
 export type HouseMaterials = {
   surface: T.MeshStandardMaterial
-  window: T.MeshStandardMaterial
-  frosted: T.MeshStandardMaterial
+  window: HouseGlass
+  frosted: HouseGlass
   shadowOnly: T.MeshBasicMaterial
   setWindowTint(color: number, emissive: number, intensity: number): void
   dispose(): void
@@ -87,9 +93,12 @@ const RELIEF_STEP = 0.021
 const WIN_BOTTOM = 1.45
 const WIN_TOP = 3.55
 const WIN_MARGIN = 0.18
+const WIN_FRAME_T = 0.11
 
 const EXT_DOOR_TOP = 3.6
 const IN_DOOR_TOP = 3.55
+const IN_DOOR_JAMB_W = 0.14
+const IN_DOOR_LEAF_W = cellSize - IN_DOOR_JAMB_W * 2 - 0.02
 
 // Architectural exterior & trim palette (aligned with high-saturation harbor ABS colors).
 const EXT_STUCCO = 0xfff6e3
@@ -483,6 +492,52 @@ function hash(a: number, b: number, c = 0): number {
   return (h ^ (h >>> 16)) >>> 0
 }
 
+// Bricks drawn together. The parts come in the order a single kit would have received
+// them. A part keeps its identity until its style changes, and the draws are rebuilt
+// only when a part is replaced.
+class BrickBatch {
+  readonly group = new T.Group()
+  private readonly material: T.Material
+  private readonly cast: boolean
+  private parts: readonly Kit[] = []
+  private drawn: T.Group | null = null
+
+  constructor(name: string, material: T.Material, cast = true) {
+    this.group.name = name
+    this.material = material
+    this.cast = cast
+  }
+
+  set(parts: readonly Kit[]): void {
+    if (parts.length === this.parts.length && parts.every((kit, i) => kit === this.parts[i])) return
+    this.parts = parts
+    const bricks: Kit['parts'] = new Map()
+    for (const kit of parts) {
+      for (const [shape, list] of kit.parts) {
+        const merged = bricks.get(shape)
+        if (merged) for (const brick of list) merged.push(brick)
+        else bricks.set(shape, list.slice())
+      }
+    }
+    if (this.drawn) release(this.drawn)
+    this.drawn = new Kit(bricks).build(this.cast)
+    applyInstancedMaterial(this.drawn, this.material)
+    this.group.add(this.drawn)
+  }
+}
+
+// Remembers the latest value of every slot until its key changes.
+function createSlots<V>() {
+  const slots = new Map<string, { key: string; value: V }>()
+  return (slot: string, key: string, make: () => V): V => {
+    const kept = slots.get(slot)
+    if (kept?.key === key) return kept.value
+    const value = make()
+    slots.set(slot, { key, value })
+    return value
+  }
+}
+
 function buildRoomGrid(layout: HouseLayoutDef): (RoomDef | null)[][] {
   const grid: (RoomDef | null)[][] = Array.from({ length: layout.depth }, () =>
     Array.from({ length: layout.width }, () => null),
@@ -584,6 +639,15 @@ function doorBox(
   }
 }
 
+// Three draws equally distant transparent meshes in creation order, so the back comes first.
+function glassSides(geometry: T.BufferGeometry, { back, front }: HouseGlass, name: string): T.Mesh[] {
+  return [back, front].map((material) => {
+    const mesh = new T.Mesh(geometry, material)
+    mesh.name = name
+    return mesh
+  })
+}
+
 function addDoorGlassPane(
   axis: 'x' | 'z',
   u: number,
@@ -592,11 +656,10 @@ function addDoorGlassPane(
   y1: number,
   uLen: number,
   thickness: number,
-  mat: T.MeshStandardMaterial,
+  glass: HouseGlass,
   paneGeos: T.BufferGeometry[],
   targetPanes: T.Mesh[],
   name: string,
-  trackAsWindow?: T.Mesh[],
 ) {
   const h = y1 - y0
   if (h <= 0.02 || uLen <= 0.02) return
@@ -605,15 +668,14 @@ function addDoorGlassPane(
       ? new T.BoxGeometry(uLen, h, thickness)
       : new T.BoxGeometry(thickness, h, uLen)
   paneGeos.push(geo)
-  const mesh = new T.Mesh(geo, mat)
-  mesh.position.set(
-    axis === 'x' ? u : wallCenter,
-    (y0 + y1) / 2,
-    axis === 'x' ? wallCenter : u,
-  )
-  mesh.name = name
-  targetPanes.push(mesh)
-  if (trackAsWindow) trackAsWindow.push(mesh)
+  for (const mesh of glassSides(geo, glass, name)) {
+    mesh.position.set(
+      axis === 'x' ? u : wallCenter,
+      (y0 + y1) / 2,
+      axis === 'x' ? wallCenter : u,
+    )
+    targetPanes.push(mesh)
+  }
 }
 
 function addGildedReliefFrame(
@@ -931,11 +993,17 @@ function addSegmentedCap(
 
 function buildFloorsAndPlinth(
   layout: HouseLayoutDef,
-  interior: HouseInterior,
   grid: (RoomDef | null)[][],
-): { floorGroup: T.Group; floorMeshes: T.Object3D[]; hitGeos: T.BufferGeometry[]; hitMat: T.Material } {
-  const plinthKit = new Kit()
-  const floorSurfaceKit = new Kit()
+  material: T.Material,
+): {
+  floorGroup: T.Group
+  floorMeshes: T.Object3D[]
+  hitGeos: T.BufferGeometry[]
+  hitMat: T.Material
+  restyle: (interior: HouseInterior) => void
+} {
+  const footingKit = new Kit()
+  const porchKit = new Kit()
   const W = layout.width
   const D = layout.depth
 
@@ -946,33 +1014,28 @@ function buildFloorsAndPlinth(
   const midD = D * 2 + EXT_WALL_T * 2 + 0.14
 
   // Embedded espresso walnut base footing (y = -0.44..-0.31, seated firmly into the -0.34 grass)
-  plinthKit.box(0, -0.44, 0, outerW, 0.13, outerD, PLINTH_DARK)
+  footingKit.box(0, -0.44, 0, outerW, 0.13, outerD, PLINTH_DARK)
   // Middle warm architectural stone foundation course (y = -0.31..-0.12)
-  plinthKit.box(0, -0.31, 0, midW, 0.19, midD, PLINTH_STONE)
+  footingKit.box(0, -0.31, 0, midW, 0.19, midD, PLINTH_STONE)
   // Corner plinth quoins
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
-      plinthKit.box(sx * (midW / 2 - 0.55), -0.31, sz * (midD / 2 - 0.55), 1.18, 0.2, 1.18, PLINTH_QUOIN)
+      footingKit.box(sx * (midW / 2 - 0.55), -0.31, sz * (midD / 2 - 0.55), 1.18, 0.2, 1.18, PLINTH_QUOIN)
     }
   }
   // The original lip ends at -0.01, above recessed inlays. Keep it intact
   // for legacy floors, or cut out only the bays needing a deeper backing.
-  const floorDepths = new Map<string, number>()
-  for (const room of layout.rooms) {
-    const { floor } = roomStyle(interior, room.id)
-    const pattern = getSurfacePattern('floor', floor)
-    if (!pattern || floorDepths.has(floor)) continue
-    let peak = 0
-    for (const part of pattern.parts) peak = Math.max(peak, part[5])
-    floorDepths.set(floor, peak * RELIEF_STEP)
-  }
   const outerSpan = W * 2 + EXT_WALL_T * 2
-  if (floorDepths.size === 0) {
-    plinthKit.box(0, -0.14, 0, outerSpan, 0.13, D * 2 + EXT_WALL_T * 2, PLINTH_LIP)
-  } else {
-    for (const side of [-1, 1]) {
-      plinthKit.flat(0, -0.14, side * (D + EXT_WALL_T / 2), outerSpan, 0.13, EXT_WALL_T, PLINTH_LIP)
+  const buildLipBase = (recessed: boolean): Kit => {
+    const kit = new Kit()
+    if (recessed) {
+      for (const side of [-1, 1]) {
+        kit.flat(0, -0.14, side * (D + EXT_WALL_T / 2), outerSpan, 0.13, EXT_WALL_T, PLINTH_LIP)
+      }
+    } else {
+      kit.box(0, -0.14, 0, outerSpan, 0.13, D * 2 + EXT_WALL_T * 2, PLINTH_LIP)
     }
+    return kit
   }
 
   // South entrance porch landing steps descending smoothly from -0.02 to GROUND_Y (-0.34) & walkway (z = D + 2).
@@ -982,158 +1045,178 @@ function buildFloorsAndPlinth(
   const wallOuterZ = D + EXT_WALL_T
   // Lower stone tread seated into grass/walkway (y = -0.36..-0.24, outer edge aligns at z = D + 2)
   const step3D = D + 2 - wallOuterZ
-  plinthKit.box(entCenterX, -0.36, wallOuterZ + step3D / 2, entWidth + 0.24, 0.12, step3D, PORCH_STONE)
+  porchKit.box(entCenterX, -0.36, wallOuterZ + step3D / 2, entWidth + 0.24, 0.12, step3D, PORCH_STONE)
   // Middle stone tread (y = -0.24..-0.13)
   const step2D = step3D * 0.68
-  plinthKit.box(entCenterX, -0.24, wallOuterZ + step2D / 2, entWidth, 0.11, step2D, PORCH_STONE)
+  porchKit.box(entCenterX, -0.24, wallOuterZ + step2D / 2, entWidth, 0.11, step2D, PORCH_STONE)
   // Top threshold step (y = -0.13..-0.02)
   const step1D = step3D * 0.36
-  plinthKit.box(entCenterX, -0.13, wallOuterZ + step1D / 2, entWidth - 0.18, 0.11, step1D, PORCH_EDGE)
-
-  const sameOakRoom = (room: RoomDef | null, nx: number, nz: number) => {
-    if (nx < 0 || nx >= W || nz < 0 || nz >= D) return false
-    const other = grid[nz][nx]
-    if (other?.id !== room?.id) return false
-    return roomStyle(interior, other?.id).floor === 'oakPlank'
-  }
+  porchKit.box(entCenterX, -0.13, wallOuterZ + step1D / 2, entWidth - 0.18, 0.11, step1D, PORCH_EDGE)
 
   // 2. Per-cell smooth interior floors aligned to the 2×2 cell grid (top surface flush at y = 0).
   // Thick beveled brick-style tile/plank blocks with crisp 0.03 seams revealing recessed grout/backing below.
-  for (let z = 0; z < D; z++) {
-    let lipStart = -W - EXT_WALL_T
-    for (let x = 0; x < W; x++) {
-      const room = grid[z][x]
-      const { floor } = roomStyle(interior, room?.id)
-      const { wx, wz } = cellToWorld(layout, x, z)
+  // Seams and borders look only at neighbours of the same room, whose floor is the same.
+  const buildCell = (x: number, z: number, floor: string): { plinthKit: Kit; floorSurfaceKit: Kit } => {
+    const plinthKit = new Kit()
+    const floorSurfaceKit = new Kit()
+    const room = grid[z][x]
+    const { wx, wz } = cellToWorld(layout, x, z)
+    const sameOakRoom = (nx: number, nz: number) =>
+      floor === 'oakPlank' && nx >= 0 && nx < W && nz >= 0 && nz < D && grid[nz][nx]?.id === room?.id
 
-      const pattern = getSurfacePattern('floor', floor)
-      if (pattern) {
-        const lipEnd = wx - cellSize / 2
-        if (lipEnd > lipStart) {
-          plinthKit.flat((lipStart + lipEnd) / 2, -0.14, wz, lipEnd - lipStart, 0.13, cellSize, PLINTH_LIP)
-        }
-        lipStart = wx + cellSize / 2
-        const depth = floorDepths.get(floor)!
-        plinthKit.flat(wx, -0.14, wz, cellSize, 0.14 - depth, cellSize, pattern.base)
-        for (const [u, v, w, h, color, level, angle = 0] of pattern.parts) {
-          const inset = Math.min(level * 0.004, Math.min(w, h) * cellSize * 0.2)
-          floorSurfaceKit.flat(wx + (u - 0.5) * cellSize, -depth, wz + (v - 0.5) * cellSize,
-            w * cellSize - inset, level * RELIEF_STEP, h * cellSize - inset, color, 0, 0, -angle)
-        }
-      } else if (floor === 'ceramicTile') {
-        plinthKit.flat(wx, -0.14, wz, cellSize, 0.105, cellSize, CERAMIC_GROUT)
-        for (let sx = 0; sx < 2; sx++) {
-          for (let sz = 0; sz < 2; sz++) {
-            const tx = wx - 0.5 + sx
-            const tz = wz - 0.5 + sz
-            const col = CERAMIC_TONES[hash(x * 2 + sx, z * 2 + sz, 11) % CERAMIC_TONES.length]
-            floorSurfaceKit.box(tx, -0.058, tz, 0.97, 0.058, 0.97, col)
-          }
-        }
-        if ((x + z) % 2 === 0) {
-          floorSurfaceKit.box(wx, -0.022, wz, 0.21, 0.024, 0.21, CERAMIC_INLAY, 0, 0, Math.PI / 4)
-        }
-      } else if (floor === 'herringbone') {
-        plinthKit.flat(wx, -0.14, wz, cellSize, 0.108, cellSize, HERRING_BACK)
-        // French chevron / herringbone parquet in two opposing diagonal bands strictly within cell bounds
-        for (let band = 0; band < 2; band++) {
-          const dir = band === 0 ? 1 : -1
-          const bx = wx + (band === 0 ? -0.5 : 0.5)
-          for (let strip = 0; strip < 3; strip++) {
-            const bz = wz - 0.52 + strip * 0.52
-            const col = HERRING_TONES[hash(x * 2 + band, z * 3 + strip, 23) % HERRING_TONES.length]
-            floorSurfaceKit.box(bx, -0.054, bz, 0.89, 0.054, 0.34, col, 0, 0, dir * (Math.PI / 4))
-          }
-        }
-        // Chunky dark walnut border along room boundaries
-        if (room) {
-          const sameRoom = (nx: number, nz: number) =>
-            nx >= 0 && nx < W && nz >= 0 && nz < D && grid[nz][nx]?.id === room.id
-          if (!sameRoom(x, z - 1)) floorSurfaceKit.box(wx, -0.048, wz - 0.95, cellSize - 0.03, 0.05, 0.1, HERRING_BORDER)
-          if (!sameRoom(x, z + 1)) floorSurfaceKit.box(wx, -0.048, wz + 0.95, cellSize - 0.03, 0.05, 0.1, HERRING_BORDER)
-          if (!sameRoom(x - 1, z)) floorSurfaceKit.box(wx - 0.95, -0.048, wz, 0.1, 0.05, cellSize - 0.03, HERRING_BORDER)
-          if (!sameRoom(x + 1, z)) floorSurfaceKit.box(wx + 0.95, -0.048, wz, 0.1, 0.05, cellSize - 0.03, HERRING_BORDER)
-        }
-      } else if (floor === 'marbleCheck') {
-        plinthKit.flat(wx, -0.14, wz, cellSize, 0.105, cellSize, MARBLE_GROUT)
-        for (let sx = 0; sx < 2; sx++) {
-          for (let sz = 0; sz < 2; sz++) {
-            const tx = wx - 0.5 + sx
-            const tz = wz - 0.5 + sz
-            const dark = (x * 2 + sx + z * 2 + sz) % 2 === 1
-            const h = hash(x * 2 + sx, z * 2 + sz, 31)
-            const col = dark ? MARBLE_DARK[h % MARBLE_DARK.length] : MARBLE_WHITE[h % MARBLE_WHITE.length]
-            floorSurfaceKit.box(tx, -0.058, tz, 0.97, 0.058, 0.97, col)
-            // Delicate diagonal marble vein
-            const veinCol = dark ? MARBLE_DARK_VEIN : MARBLE_WHITE_VEIN
-            const angle = (h % 2 === 0 ? 1 : -1) * 0.58
-            floorSurfaceKit.flat(tx + ((h % 3) - 1) * 0.1, -0.006, tz, 0.64, 0.008, 0.06, veinCol, 0, 0, angle)
-          }
-        }
-        // Bright gold border inlay along room edges
-        if (room) {
-          const sameRoom = (nx: number, nz: number) =>
-            nx >= 0 && nx < W && nz >= 0 && nz < D && grid[nz][nx]?.id === room.id
-          if (!sameRoom(x, z - 1)) floorSurfaceKit.box(wx, -0.048, wz - 0.955, cellSize - 0.03, 0.05, 0.09, MARBLE_GOLD_TRIM)
-          if (!sameRoom(x, z + 1)) floorSurfaceKit.box(wx, -0.048, wz + 0.955, cellSize - 0.03, 0.05, 0.09, MARBLE_GOLD_TRIM)
-          if (!sameRoom(x - 1, z)) floorSurfaceKit.box(wx - 0.955, -0.048, wz, 0.09, 0.05, cellSize - 0.03, MARBLE_GOLD_TRIM)
-          if (!sameRoom(x + 1, z)) floorSurfaceKit.box(wx + 0.955, -0.048, wz, 0.09, 0.05, cellSize - 0.03, MARBLE_GOLD_TRIM)
-        }
-      } else if (floor === 'terrazzo') {
-        plinthKit.flat(wx, -0.14, wz, cellSize, 0.105, cellSize, TERRAZZO_GROUT)
-        for (let sx = 0; sx < 2; sx++) {
-          for (let sz = 0; sz < 2; sz++) {
-            const tx = wx - 0.5 + sx
-            const tz = wz - 0.5 + sz
-            const baseCol = TERRAZZO_BASE[hash(x * 2 + sx, z * 2 + sz, 41) % TERRAZZO_BASE.length]
-            floorSurfaceKit.box(tx, -0.056, tz, 0.97, 0.056, 0.97, baseCol)
-          }
-        }
-        // Embedded high-saturation ABS aggregate chips flush with floor surface
-        for (let c = 0; c < 6; c++) {
-          const h1 = hash(x, z, 100 + c * 3)
-          const h2 = hash(x, z, 200 + c * 5)
-          const ox = ((h1 % 160) / 100 - 0.8)
-          const oz = ((h2 % 160) / 100 - 0.8)
-          const cw = 0.09 + (h1 % 8) * 0.012
-          const cd = 0.08 + (h2 % 7) * 0.012
-          const rot = ((h1 + h2) % 628) / 100
-          const chipCol = TERRAZZO_CHIPS[(h1 + c) % TERRAZZO_CHIPS.length]
-          floorSurfaceKit.box(wx + ox, -0.012, wz + oz, cw, 0.014, cd, chipCol, 0, 0, rot)
-        }
-      } else {
-        // Default: 'oakPlank' — thick staggered 1×2 stud-width honey oak planks with crisp 0.03 seams.
-        plinthKit.flat(wx, -0.14, wz, cellSize, 0.105, cellSize, OAK_BACK)
-        // Row 0 (z = wz - 0.5): 1×2 oak plank aligned to cell X span
-        const row0Col = OAK_TONES[hash(x, z * 2, 5) % OAK_TONES.length]
-        floorSurfaceKit.box(wx, -0.056, wz - 0.5, 1.97, 0.056, 0.97, row0Col)
-        // Row 1 (z = wz + 0.5): staggered by 1 stud across adjacent oak cells in the same room
-        const rz1 = wz + 0.5
-        if (!sameOakRoom(room, x - 1, z)) {
-          const leftCol = OAK_TONES[hash(x, z * 2 + 1, 9) % OAK_TONES.length]
-          floorSurfaceKit.box(wx - 0.5, -0.056, rz1, 0.97, 0.056, 0.97, leftCol)
-        }
-        const rightCol = OAK_TONES[hash(x + 1, z * 2 + 1, 9) % OAK_TONES.length]
-        if (sameOakRoom(room, x + 1, z)) {
-          floorSurfaceKit.box(wx + 1, -0.056, rz1, 1.97, 0.056, 0.97, rightCol)
-        } else {
-          floorSurfaceKit.box(wx + 0.5, -0.056, rz1, 0.97, 0.056, 0.97, rightCol)
+    const pattern = getSurfacePattern('floor', floor)
+    if (pattern) {
+      const depth = Math.max(0, ...pattern.parts.map((part) => part[5])) * RELIEF_STEP
+      plinthKit.flat(wx, -0.14, wz, cellSize, 0.14 - depth, cellSize, pattern.base)
+      for (const [u, v, w, h, color, level, angle = 0] of pattern.parts) {
+        const inset = Math.min(level * 0.004, Math.min(w, h) * cellSize * 0.2)
+        floorSurfaceKit.flat(wx + (u - 0.5) * cellSize, -depth, wz + (v - 0.5) * cellSize,
+          w * cellSize - inset, level * RELIEF_STEP, h * cellSize - inset, color, 0, 0, -angle)
+      }
+    } else if (floor === 'ceramicTile') {
+      plinthKit.flat(wx, -0.14, wz, cellSize, 0.105, cellSize, CERAMIC_GROUT)
+      for (let sx = 0; sx < 2; sx++) {
+        for (let sz = 0; sz < 2; sz++) {
+          const tx = wx - 0.5 + sx
+          const tz = wz - 0.5 + sz
+          const col = CERAMIC_TONES[hash(x * 2 + sx, z * 2 + sz, 11) % CERAMIC_TONES.length]
+          floorSurfaceKit.box(tx, -0.058, tz, 0.97, 0.058, 0.97, col)
         }
       }
+      if ((x + z) % 2 === 0) {
+        floorSurfaceKit.box(wx, -0.022, wz, 0.21, 0.024, 0.21, CERAMIC_INLAY, 0, 0, Math.PI / 4)
+      }
+    } else if (floor === 'herringbone') {
+      plinthKit.flat(wx, -0.14, wz, cellSize, 0.108, cellSize, HERRING_BACK)
+      // French chevron / herringbone parquet in two opposing diagonal bands strictly within cell bounds
+      for (let band = 0; band < 2; band++) {
+        const dir = band === 0 ? 1 : -1
+        const bx = wx + (band === 0 ? -0.5 : 0.5)
+        for (let strip = 0; strip < 3; strip++) {
+          const bz = wz - 0.52 + strip * 0.52
+          const col = HERRING_TONES[hash(x * 2 + band, z * 3 + strip, 23) % HERRING_TONES.length]
+          floorSurfaceKit.box(bx, -0.054, bz, 0.89, 0.054, 0.34, col, 0, 0, dir * (Math.PI / 4))
+        }
+      }
+      // Chunky dark walnut border along room boundaries
+      if (room) {
+        const sameRoom = (nx: number, nz: number) =>
+          nx >= 0 && nx < W && nz >= 0 && nz < D && grid[nz][nx]?.id === room.id
+        if (!sameRoom(x, z - 1)) floorSurfaceKit.box(wx, -0.048, wz - 0.95, cellSize - 0.03, 0.05, 0.1, HERRING_BORDER)
+        if (!sameRoom(x, z + 1)) floorSurfaceKit.box(wx, -0.048, wz + 0.95, cellSize - 0.03, 0.05, 0.1, HERRING_BORDER)
+        if (!sameRoom(x - 1, z)) floorSurfaceKit.box(wx - 0.95, -0.048, wz, 0.1, 0.05, cellSize - 0.03, HERRING_BORDER)
+        if (!sameRoom(x + 1, z)) floorSurfaceKit.box(wx + 0.95, -0.048, wz, 0.1, 0.05, cellSize - 0.03, HERRING_BORDER)
+      }
+    } else if (floor === 'marbleCheck') {
+      plinthKit.flat(wx, -0.14, wz, cellSize, 0.105, cellSize, MARBLE_GROUT)
+      for (let sx = 0; sx < 2; sx++) {
+        for (let sz = 0; sz < 2; sz++) {
+          const tx = wx - 0.5 + sx
+          const tz = wz - 0.5 + sz
+          const dark = (x * 2 + sx + z * 2 + sz) % 2 === 1
+          const h = hash(x * 2 + sx, z * 2 + sz, 31)
+          const col = dark ? MARBLE_DARK[h % MARBLE_DARK.length] : MARBLE_WHITE[h % MARBLE_WHITE.length]
+          floorSurfaceKit.box(tx, -0.058, tz, 0.97, 0.058, 0.97, col)
+          // Delicate diagonal marble vein
+          const veinCol = dark ? MARBLE_DARK_VEIN : MARBLE_WHITE_VEIN
+          const angle = (h % 2 === 0 ? 1 : -1) * 0.58
+          floorSurfaceKit.flat(tx + ((h % 3) - 1) * 0.1, -0.006, tz, 0.64, 0.008, 0.06, veinCol, 0, 0, angle)
+        }
+      }
+      // Bright gold border inlay along room edges
+      if (room) {
+        const sameRoom = (nx: number, nz: number) =>
+          nx >= 0 && nx < W && nz >= 0 && nz < D && grid[nz][nx]?.id === room.id
+        if (!sameRoom(x, z - 1)) floorSurfaceKit.box(wx, -0.048, wz - 0.955, cellSize - 0.03, 0.05, 0.09, MARBLE_GOLD_TRIM)
+        if (!sameRoom(x, z + 1)) floorSurfaceKit.box(wx, -0.048, wz + 0.955, cellSize - 0.03, 0.05, 0.09, MARBLE_GOLD_TRIM)
+        if (!sameRoom(x - 1, z)) floorSurfaceKit.box(wx - 0.955, -0.048, wz, 0.09, 0.05, cellSize - 0.03, MARBLE_GOLD_TRIM)
+        if (!sameRoom(x + 1, z)) floorSurfaceKit.box(wx + 0.955, -0.048, wz, 0.09, 0.05, cellSize - 0.03, MARBLE_GOLD_TRIM)
+      }
+    } else if (floor === 'terrazzo') {
+      plinthKit.flat(wx, -0.14, wz, cellSize, 0.105, cellSize, TERRAZZO_GROUT)
+      for (let sx = 0; sx < 2; sx++) {
+        for (let sz = 0; sz < 2; sz++) {
+          const tx = wx - 0.5 + sx
+          const tz = wz - 0.5 + sz
+          const baseCol = TERRAZZO_BASE[hash(x * 2 + sx, z * 2 + sz, 41) % TERRAZZO_BASE.length]
+          floorSurfaceKit.box(tx, -0.056, tz, 0.97, 0.056, 0.97, baseCol)
+        }
+      }
+      // Embedded high-saturation ABS aggregate chips flush with floor surface
+      for (let c = 0; c < 6; c++) {
+        const h1 = hash(x, z, 100 + c * 3)
+        const h2 = hash(x, z, 200 + c * 5)
+        const ox = ((h1 % 160) / 100 - 0.8)
+        const oz = ((h2 % 160) / 100 - 0.8)
+        const cw = 0.09 + (h1 % 8) * 0.012
+        const cd = 0.08 + (h2 % 7) * 0.012
+        const rot = ((h1 + h2) % 628) / 100
+        const chipCol = TERRAZZO_CHIPS[(h1 + c) % TERRAZZO_CHIPS.length]
+        floorSurfaceKit.box(wx + ox, -0.012, wz + oz, cw, 0.014, cd, chipCol, 0, 0, rot)
+      }
+    } else {
+      // Default: 'oakPlank' — thick staggered 1×2 stud-width honey oak planks with crisp 0.03 seams.
+      plinthKit.flat(wx, -0.14, wz, cellSize, 0.105, cellSize, OAK_BACK)
+      // Row 0 (z = wz - 0.5): 1×2 oak plank aligned to cell X span
+      const row0Col = OAK_TONES[hash(x, z * 2, 5) % OAK_TONES.length]
+      floorSurfaceKit.box(wx, -0.056, wz - 0.5, 1.97, 0.056, 0.97, row0Col)
+      // Row 1 (z = wz + 0.5): staggered by 1 stud across adjacent oak cells in the same room
+      const rz1 = wz + 0.5
+      if (!sameOakRoom(x - 1, z)) {
+        const leftCol = OAK_TONES[hash(x, z * 2 + 1, 9) % OAK_TONES.length]
+        floorSurfaceKit.box(wx - 0.5, -0.056, rz1, 0.97, 0.056, 0.97, leftCol)
+      }
+      const rightCol = OAK_TONES[hash(x + 1, z * 2 + 1, 9) % OAK_TONES.length]
+      if (sameOakRoom(x + 1, z)) {
+        floorSurfaceKit.box(wx + 1, -0.056, rz1, 1.97, 0.056, 0.97, rightCol)
+      } else {
+        floorSurfaceKit.box(wx + 0.5, -0.056, rz1, 0.97, 0.056, 0.97, rightCol)
+      }
     }
-    if (floorDepths.size) {
-      const lipEnd = W + EXT_WALL_T
-      plinthKit.flat((lipStart + lipEnd) / 2, -0.14, (z + 0.5) * cellSize - D, lipEnd - lipStart, 0.13, cellSize, PLINTH_LIP)
-    }
+    return { plinthKit, floorSurfaceKit }
   }
 
+  const plinth = new BrickBatch('house-plinth', material)
+  const surface = new BrickBatch('house-floor-surface', material, false)
   const floorGroup = new T.Group()
   floorGroup.name = 'house-floor'
-  const plinthGroup = plinthKit.build(true)
-  plinthGroup.name = 'house-plinth'
-  const surfaceGroup = floorSurfaceKit.build(false)
-  surfaceGroup.name = 'house-floor-surface'
-  floorGroup.add(plinthGroup, surfaceGroup)
+  floorGroup.add(plinth.group, surface.group)
+
+  const cells = createSlots<ReturnType<typeof buildCell>>()
+  const lips = createSlots<Kit>()
+  function restyle(interior: HouseInterior) {
+    const recessed = layout.rooms.some((room) =>
+      getSurfacePattern('floor', roomStyle(interior, room.id).floor) !== undefined)
+    const plinthParts = [footingKit, lips('base', String(recessed), () => buildLipBase(recessed)), porchKit]
+    const surfaceParts: Kit[] = []
+    for (let z = 0; z < D; z++) {
+      const wz = (z + 0.5) * cellSize - D
+      let lipStart = -W - EXT_WALL_T
+      // The lip runs beside the recessed cells of a row, up to cell x or the far wall.
+      const addLip = (x: number, lipEnd: number) => {
+        plinthParts.push(lips(`${x},${z}`, String(lipStart), () => {
+          const kit = new Kit()
+          kit.flat((lipStart + lipEnd) / 2, -0.14, wz, lipEnd - lipStart, 0.13, cellSize, PLINTH_LIP)
+          return kit
+        }))
+      }
+      for (let x = 0; x < W; x++) {
+        const { floor } = roomStyle(interior, grid[z][x]?.id)
+        if (getSurfacePattern('floor', floor)) {
+          const { wx } = cellToWorld(layout, x, z)
+          const lipEnd = wx - cellSize / 2
+          if (lipEnd > lipStart) addLip(x, lipEnd)
+          lipStart = wx + cellSize / 2
+        }
+        const { plinthKit, floorSurfaceKit } = cells(`${x},${z}`, floor, () => buildCell(x, z, floor))
+        plinthParts.push(plinthKit)
+        surfaceParts.push(floorSurfaceKit)
+      }
+      if (recessed) addLip(W, W + EXT_WALL_T)
+    }
+    plinth.set(plinthParts)
+    surface.set(surfaceParts)
+  }
 
   // Invisible per-room raycast planes at y = 0.004 (material.visible = false skips draw, keeps Raycaster hits).
   const hitMat = new T.MeshBasicMaterial({ visible: false, side: T.DoubleSide })
@@ -1157,7 +1240,7 @@ function buildFloorsAndPlinth(
     }
   }
 
-  return { floorGroup, floorMeshes, hitGeos, hitMat }
+  return { floorGroup, floorMeshes, hitGeos, hitMat, restyle }
 }
 
 // Low wooden-bordered brick-style flowerbed (height ~0.95 <= 1.5) for mid-ring garden accents.
@@ -2012,6 +2095,7 @@ function buildSurroundings(
   greeneryGroup.name = 'house-outdoor-greenery'
   applyInstancedMaterial(greeneryGroup, outdoorPropMaterial)
   garden.attach()
+  for (const mesh of greeneryGroup.children) mesh.userData[outsideRooms] = true
   surroundingsGroup.add(greeneryGroup)
 
   return { surroundingsGroup, garden }
@@ -2043,15 +2127,11 @@ function addExteriorWindow(
   inwardNormal: number,
   span: number,
   useGoldFrame: boolean,
-  windowMat: T.MeshStandardMaterial,
-  paneGeos: T.BufferGeometry[],
-  paneMeshes: T.Mesh[],
 ) {
-  const spanLen = span * cellSize
-  const openW = spanLen - WIN_MARGIN * 2
+  const openW = span * cellSize - WIN_MARGIN * 2
   const openH = WIN_TOP - WIN_BOTTOM
   const frameCol = useGoldFrame ? WIN_GOLD : WIN_WOOD
-  const frameT = 0.11
+  const frameT = WIN_FRAME_T
   const frameD = EXT_WALL_T + 0.08
 
   // Sill & head lintel spanning slightly past the window jambs
@@ -2085,21 +2165,33 @@ function addExteriorWindow(
     k.flat(wallCenter, WIN_BOTTOM + openH * 0.56, uCenter, 0.12, 0.065, openW - 0.12, frameCol)
     k.flat(wallCenter + inwardNormal * 0.04, WIN_TOP - 0.55, uCenter - openW * 0.24, 0.012, 0.42, 0.07, WIN_GLINT, 0, -0.52)
   }
+}
 
-  // Translucent glass pane mesh (controlled via HouseMaterials.setWindowTint)
+// Translucent glass (tinted via HouseMaterials.setWindowTint)
+function addWindowGlass(
+  parent: T.Group,
+  axis: 'x' | 'z',
+  uCenter: number,
+  wallCenter: number,
+  span: number,
+  glass: HouseGlass,
+  paneGeos: T.BufferGeometry[],
+) {
+  const paneW = span * cellSize - WIN_MARGIN * 2 - WIN_FRAME_T * 1.4
+  const paneH = WIN_TOP - WIN_BOTTOM - 0.16
   const paneGeo =
     axis === 'x'
-      ? new T.BoxGeometry(openW - frameT * 1.4, openH - 0.16, 0.045)
-      : new T.BoxGeometry(0.045, openH - 0.16, openW - frameT * 1.4)
+      ? new T.BoxGeometry(paneW, paneH, 0.045)
+      : new T.BoxGeometry(0.045, paneH, paneW)
   paneGeos.push(paneGeo)
-  const pane = new T.Mesh(paneGeo, windowMat)
-  pane.position.set(
-    axis === 'x' ? uCenter : wallCenter,
-    (WIN_BOTTOM + WIN_TOP) / 2,
-    axis === 'x' ? wallCenter : uCenter,
-  )
-  pane.name = 'house-window-pane'
-  paneMeshes.push(pane)
+  for (const pane of glassSides(paneGeo, glass, 'house-window-pane')) {
+    pane.position.set(
+      axis === 'x' ? uCenter : wallCenter,
+      (WIN_BOTTOM + WIN_TOP) / 2,
+      axis === 'x' ? wallCenter : uCenter,
+    )
+    parent.add(pane)
+  }
 }
 
 type DoorPivotEntry =
@@ -2117,9 +2209,8 @@ function addSouthEntranceDoor(
   uCenter: number,
   wallCenter: number,
   span: number,
-  windowMat: T.MeshStandardMaterial,
+  windowGlass: HouseGlass,
   paneGeos: T.BufferGeometry[],
-  allWindowPanes: T.Mesh[],
 ): { leftPivot: T.Group; rightPivot: T.Group } {
   const spanLen = span * cellSize
   const openW = Math.min(spanLen - WIN_MARGIN * 2, 3.32)
@@ -2237,11 +2328,10 @@ function addSouthEntranceDoor(
           glassY1 - 0.08,
           frameW - 0.16,
           0.04,
-          windowMat,
+          windowGlass,
           paneGeos,
           leafPanes,
           'house-door-pane',
-          allWindowPanes,
         )
       })
 
@@ -2315,11 +2405,10 @@ function addSouthEntranceDoor(
           glassY1 - 0.06,
           frameW - 0.1,
           0.04,
-          windowMat,
+          windowGlass,
           paneGeos,
           leafPanes,
           'house-door-pane',
-          allWindowPanes,
         )
       })
 
@@ -2409,11 +2498,10 @@ function addSouthEntranceDoor(
           glassY1 - 0.09,
           frameW - 0.16,
           0.04,
-          windowMat,
+          windowGlass,
           paneGeos,
           leafPanes,
           'house-door-pane',
-          allWindowPanes,
         )
       })
 
@@ -2510,11 +2598,10 @@ function addSouthEntranceDoor(
           glassY1 - 0.09,
           frameW - 0.16,
           0.04,
-          windowMat,
+          windowGlass,
           paneGeos,
           leafPanes,
           'house-door-pane',
-          allWindowPanes,
         )
       })
 
@@ -2525,22 +2612,22 @@ function addSouthEntranceDoor(
   throw new Error(`Unhandled entrance door kind: ${String(_exhaustive)}`)
 }
 
+// The static frame goes to `fullKit`, the hinged leaf to `leafKit` and `leafPanes`.
 function addInteriorDoor(
   fullKit: Kit,
-  doorKey: string,
+  leafKit: Kit,
+  leafPanes: T.Mesh[],
+  paneGeos: T.BufferGeometry[],
   style: string,
   axis: 'x' | 'z',
   uCenter: number,
   wallCenter: number,
-  windowMat: T.MeshStandardMaterial,
-  frostedGlassMat: T.MeshStandardMaterial,
-  paneGeos: T.BufferGeometry[],
-  allWindowPanes: T.Mesh[],
-): T.Group {
-  const jambW = 0.14
+  { window, frosted }: HouseMaterials,
+) {
+  const jambW = IN_DOOR_JAMB_W
   const jambT = IN_WALL_T + 0.14
   const thresholdT = IN_WALL_T + 0.18
-  const leafW = cellSize - jambW * 2 - 0.02
+  const leafW = IN_DOOR_LEAF_W
   const leafT = 0.13
   const pattern = getSurfacePattern('door', style)
   const pal = pattern ? { casing: pattern.trim, threshold: pattern.trim } : doorPalette(style)
@@ -2563,26 +2650,8 @@ function addInteriorDoor(
   // Full-mode lintel
   doorBox(fullKit, axis, uCenter, wallCenter, 0, fullTopY, cellSize, 0.14, jambT + 0.04, pal.casing)
 
-  // Hinge pivot at the -u leaf edge so the latch sits on the +u free edge.
-  const hingeU = uCenter - leafW / 2
-  const pivot = new T.Group()
-  pivot.name = `interior-door-leaf-${doorKey}`
-  if (axis === 'x') {
-    pivot.position.set(hingeU, 0, wallCenter)
-  } else {
-    pivot.position.set(wallCenter, 0, hingeU)
-  }
-
-  const leafKit = new Kit()
-  const leafPanes: T.Mesh[] = []
   const uLocal = leafW / 2
   const latchULocal = uLocal + leafW * 0.35
-
-  const finalizeLeaf = (): T.Group => {
-    pivot.add(leafKit.build())
-    for (const pane of leafPanes) pivot.add(pane)
-    return pivot
-  }
 
   if (pattern) {
     const leafH = fullTopY - 0.03
@@ -2599,7 +2668,7 @@ function addInteriorDoor(
       if (axis === 'x') leafKit.box(u, bottom, 0, width, height, thickness, color, -angle)
       else leafKit.box(0, bottom, u, thickness, height, width, color, 0, angle)
     }
-    return finalizeLeaf()
+    return
   }
 
   if (style === 'whiteFrenchDoor') {
@@ -2619,8 +2688,8 @@ function addInteriorDoor(
       doorBox(leafKit, axis, uLocal, 0, 0, glassY0 + (glassH * row) / 4, leafW - stileW * 1.8, 0.046, 0.08, DOOR_FRENCH_MUNTIN, true)
     }
     doorBox(leafKit, axis, uLocal + leafW * 0.41, 0, 0, 1.04, 0.055, 0.28, 0.22, DOOR_FRENCH_HANDLE)
-    addDoorGlassPane(axis, uLocal, 0, glassY0 + 0.02, glassY1 - 0.02, leafW - stileW * 2, 0.038, windowMat, paneGeos, leafPanes, 'interior-door-french-full', allWindowPanes)
-    return finalizeLeaf()
+    addDoorGlassPane(axis, uLocal, 0, glassY0 + 0.02, glassY1 - 0.02, leafW - stileW * 2, 0.038, window, paneGeos, leafPanes, 'interior-door-french-full')
+    return
   }
 
   if (style === 'frostedBathDoor') {
@@ -2637,8 +2706,8 @@ function addInteriorDoor(
     doorBox(leafKit, axis, latchULocal, 0, 0, 1.02, 0.055, 0.34, 0.22, DOOR_FROST_HANDLE)
     doorBox(leafKit, axis, latchULocal, 0, 0, 1.08, 0.07, 0.045, 0.18, DOOR_FROST_DARK)
     doorBox(leafKit, axis, latchULocal, 0, 0, 1.28, 0.07, 0.045, 0.18, DOOR_FROST_DARK)
-    addDoorGlassPane(axis, uLocal, 0, 0.23, fullTopY - 0.14, leafW - stileW * 2, 0.048, frostedGlassMat, paneGeos, leafPanes, 'interior-door-frosted-full')
-    return finalizeLeaf()
+    addDoorGlassPane(axis, uLocal, 0, 0.23, fullTopY - 0.14, leafW - stileW * 2, 0.048, frosted, paneGeos, leafPanes, 'interior-door-frosted-full')
+    return
   }
 
   if (style === 'archWoodDoor') {
@@ -2675,7 +2744,7 @@ function addInteriorDoor(
     doorBox(leafKit, axis, latchULocal, 0, 0, 1.02, 0.065, 0.34, 0.22, DOOR_ARCH_IRON)
     doorBox(leafKit, axis, latchULocal, 0, 0, 0.98, 0.095, 0.07, 0.17, DOOR_ARCH_RIVET)
     doorBox(leafKit, axis, latchULocal, 0, 0, 1.32, 0.095, 0.07, 0.17, DOOR_ARCH_RIVET)
-    return finalizeLeaf()
+    return
   }
 
   if (style === 'gildedPalaceDoor') {
@@ -2692,7 +2761,7 @@ function addInteriorDoor(
       doorBox(leafKit, axis, hu, 0, 0, 1.02, 0.10, 0.34, leafT + 0.045, DOOR_PALACE_GOLD)
       doorBox(leafKit, axis, hu, 0, 0, 1.06, 0.06, 0.26, 0.22, DOOR_PALACE_GOLD_BRIGHT)
     }
-    return finalizeLeaf()
+    return
   }
 
   // Default: 'oakDoor' — Warm solid oak door with double-layer beveled panels & brass lever handles
@@ -2704,19 +2773,63 @@ function addInteriorDoor(
   doorBox(leafKit, axis, uLocal, 0, 0, 1.76, leafW - 0.42, 1.36, leafT + 0.056, DOOR_WOOD)
   doorBox(leafKit, axis, latchULocal, 0, 0, 1.04, 0.085, 0.24, leafT + 0.045, DOOR_WOOD_DARK)
   doorBox(leafKit, axis, latchULocal - 0.05, 0, 0, 1.13, 0.17, 0.06, 0.22, BRASS)
-  return finalizeLeaf()
+}
+
+function createInteriorDoor(
+  doorKey: string,
+  axis: 'x' | 'z',
+  uCenter: number,
+  wallCenter: number,
+  materials: HouseMaterials,
+) {
+  // Hinge pivot at the -u leaf edge so the latch sits on the +u free edge.
+  const hingeU = uCenter - IN_DOOR_LEAF_W / 2
+  const pivot = new T.Group()
+  pivot.name = `interior-door-leaf-${doorKey}`
+  if (axis === 'x') {
+    pivot.position.set(hingeU, 0, wallCenter)
+  } else {
+    pivot.position.set(wallCenter, 0, hingeU)
+  }
+  const leaf = new BrickBatch('interior-door-bricks', materials.surface)
+  pivot.add(leaf.group)
+
+  let current: string | null = null
+  let frame = new Kit()
+  let panes: T.Mesh[] = []
+  let paneGeos: T.BufferGeometry[] = []
+
+  function disposeGlass() {
+    for (const pane of panes) pane.removeFromParent()
+    for (const geo of paneGeos) geo.dispose()
+    panes = []
+    paneGeos = []
+  }
+
+  // Returns the frame, which is drawn with the full-height walls.
+  function restyle(style: string): Kit {
+    if (style === current) return frame
+    current = style
+    frame = new Kit()
+    const leafKit = new Kit()
+    disposeGlass()
+    addInteriorDoor(frame, leafKit, panes, paneGeos, style, axis, uCenter, wallCenter, materials)
+    leaf.set([leafKit])
+    for (const pane of panes) pivot.add(pane)
+    return frame
+  }
+
+  return { pivot, restyle, disposeGlass }
 }
 
 function buildExteriorWall(
   side: ExteriorWallSide,
   layout: HouseLayoutDef,
-  interior: HouseInterior,
   grid: (RoomDef | null)[][],
-  windowMat: T.MeshStandardMaterial,
+  materials: HouseMaterials,
   paneGeos: T.BufferGeometry[],
-  allWindowPanes: T.Mesh[],
   doorPivots: Map<string, DoorPivotEntry>,
-): { full: T.Group; low: T.Group } {
+): { full: T.Group; low: T.Group; restyle: (interior: HouseInterior) => void } {
   const W = layout.width
   const D = layout.depth
   const isNS = side === 'north' || side === 'south'
@@ -2733,9 +2846,8 @@ function buildExteriorWall(
           ? -(W + EXT_WALL_T / 2)
           : W + EXT_WALL_T / 2
 
-  const fullKit = new Kit()
-  const lowKit = new Kit()
-  const sidePanes: T.Mesh[] = []
+  const full = new BrickBatch(`exterior-wall-${side}-full`, materials.surface)
+  const low = new BrickBatch(`exterior-wall-${side}-low`, materials.surface)
 
   const getAdjacentRoom = (i: number): RoomDef | null => {
     if (side === 'north') return grid[0]?.[i] ?? null
@@ -2764,28 +2876,52 @@ function buildExteriorWall(
   // Corner piers owned by North & South walls so all 16 cutaway states have zero gaps & zero Z-fighting.
   const extCapY = EXT_WALL_H - 0.1
   const extLowCapY = EXT_LOW_H - 0.07
+  const cornerFullKit = new Kit()
+  const cornerLowKit = new Kit()
   if (isNS) {
     for (const cornerSign of [-1, 1]) {
       const cu = cornerSign * (W + EXT_WALL_T / 2)
-      addWallCore(fullKit, cu, 0, extCapY, EXT_WALL_T, EXT_CORNER_STONE)
-      fullKit.tile(cu, extCapY, wallCenter, EXT_WALL_T + 0.066, EXT_WALL_T + 0.066, EXT_CAP, 0.107)
-      addWallCore(lowKit, cu, 0, extLowCapY, EXT_WALL_T, EXT_CORNER_STONE)
-      lowKit.tile(cu, extLowCapY, wallCenter, EXT_WALL_T + 0.046, EXT_WALL_T + 0.046, EXT_CAP, 0.077)
+      addWallCore(cornerFullKit, cu, 0, extCapY, EXT_WALL_T, EXT_CORNER_STONE)
+      cornerFullKit.tile(cu, extCapY, wallCenter, EXT_WALL_T + 0.066, EXT_WALL_T + 0.066, EXT_CAP, 0.107)
+      addWallCore(cornerLowKit, cu, 0, extLowCapY, EXT_WALL_T, EXT_CORNER_STONE)
+      cornerLowKit.tile(cu, extLowCapY, wallCenter, EXT_WALL_T + 0.046, EXT_WALL_T + 0.046, EXT_CAP, 0.077)
     }
   }
 
-  // Build each cell column along the exterior wall
-  const builtWindows = new Set<ExteriorWindowDef>()
-  let builtEntrance = false
-  let entrancePivots: { leftPivot: T.Group; rightPivot: T.Group } | null = null
+  for (const win of windowsOnSide) {
+    const winCenter = (win.offset + win.span / 2) * cellSize - halfLen
+    addWindowGlass(full.group, axis, winCenter, wallCenter, win.span, materials.window, paneGeos)
+  }
 
-  for (let i = 0; i < cellCount; i++) {
+  // The entrance door is fixed per house kind.
+  const entranceKit = new Kit()
+  if (side === 'south') {
+    const ent = layout.entrance
+    const entCenter = (ent.x + ent.span / 2) * cellSize - halfLen
+    const { leftPivot, rightPivot } = addSouthEntranceDoor(
+      entranceKit,
+      layout.kind,
+      entCenter,
+      wallCenter,
+      ent.span,
+      materials.window,
+      paneGeos,
+    )
+    applyInstancedMaterial(leftPivot, materials.surface)
+    applyInstancedMaterial(rightPivot, materials.surface)
+    full.group.add(leftPivot, rightPivot)
+    doorPivots.set('entrance', { kind: 'entrance', leftPivot, rightPivot, angle: 0 })
+  }
+
+  const coreFaceOffset = EXT_WALL_T / 2 - 0.01
+
+  // One cell column along the exterior wall. Its style is the wall of the room behind it.
+  const buildCell = (i: number, style: string): { fullKit: Kit; lowKit: Kit } => {
+    const fullKit = new Kit()
+    const lowKit = new Kit()
     const uStart = i * cellSize - halfLen
     const uCenter = uStart + cellSize / 2
-    const room = getAdjacentRoom(i)
-    const { wall: style } = roomStyle(interior, room?.id)
     const extCol = i % 2 === 0 ? EXT_STUCCO : EXT_STUCCO_ALT
-    const coreFaceOffset = EXT_WALL_T / 2 - 0.01
 
     // Low cutaway wall (continuous crisp 0.34-high cross-section plinth with segmented brick-style tile caps)
     if (isEntranceCell(i)) {
@@ -2830,20 +2966,6 @@ function buildExteriorWall(
         addWallCore(fullKit, pu, 0, EXT_DOOR_TOP, pierW, extCol)
         decorateWallFace(fullKit, style, axis, pu, wallCenter, inwardNormal, coreFaceOffset, 0, EXT_DOOR_TOP, EXT_WALL_H, i, pierW, uCenter)
       }
-      if (!builtEntrance) {
-        builtEntrance = true
-        const entCenter = (ent.x + ent.span / 2) * cellSize - halfLen
-        entrancePivots = addSouthEntranceDoor(
-          fullKit,
-          layout.kind,
-          entCenter,
-          wallCenter,
-          ent.span,
-          windowMat,
-          paneGeos,
-          allWindowPanes,
-        )
-      }
     } else {
       const win = cellWindow.get(i)
       if (win) {
@@ -2864,10 +2986,9 @@ function buildExteriorWall(
           addWallCore(fullKit, pu, WIN_BOTTOM, WIN_TOP, WIN_MARGIN, extCol)
           decorateWallFace(fullKit, style, axis, pu, wallCenter, inwardNormal, coreFaceOffset, WIN_BOTTOM, WIN_TOP, EXT_WALL_H, i, WIN_MARGIN, uCenter)
         }
-        if (!builtWindows.has(win)) {
-          builtWindows.add(win)
+        if (i === win.offset) {
           const winCenter = (win.offset + win.span / 2) * cellSize - halfLen
-          addExteriorWindow(fullKit, axis, winCenter, wallCenter, inwardNormal, win.span, style === 'goldPanel', windowMat, paneGeos, sidePanes)
+          addExteriorWindow(fullKit, axis, winCenter, wallCenter, inwardNormal, win.span, style === 'goldPanel')
         }
       } else {
         // Full solid wall column
@@ -2875,36 +2996,39 @@ function buildExteriorWall(
         decorateWallFace(fullKit, style, axis, uCenter, wallCenter, inwardNormal, coreFaceOffset, 0, extCapY, EXT_WALL_H, i)
       }
     }
+    return { fullKit, lowKit }
+  }
 
-    // Chunky architectural exterior plinth band, segmented brick-style tile coping & cornice lip
+  // Chunky architectural exterior plinth band, segmented brick-style tile coping & cornice lip
+  const trimKits = Array.from({ length: cellCount }, (_, i) => {
+    const kit = new Kit()
+    const uStart = i * cellSize - halfLen
+    const uCenter = uStart + cellSize / 2
     if (!isEntranceCell(i)) {
-      faceBox(fullKit, axis, uCenter, wallCenter, -inwardNormal, coreFaceOffset, 0, cellSize, 0.38, 0.062, EXT_CORNER_STONE)
+      faceBox(kit, axis, uCenter, wallCenter, -inwardNormal, coreFaceOffset, 0, cellSize, 0.38, 0.062, EXT_CORNER_STONE)
     }
-    addSegmentedCap(fullKit, axis, uStart, cellSize, wallCenter, extCapY, EXT_WALL_T + 0.04, 0.107, 1.0, i * 2)
-    faceBox(fullKit, axis, uCenter, wallCenter, -inwardNormal, coreFaceOffset, extCapY - 0.16, cellSize, 0.16, 0.088, EXT_TRIM)
+    addSegmentedCap(kit, axis, uStart, cellSize, wallCenter, extCapY, EXT_WALL_T + 0.04, 0.107, 1.0, i * 2)
+    faceBox(kit, axis, uCenter, wallCenter, -inwardNormal, coreFaceOffset, extCapY - 0.16, cellSize, 0.16, 0.088, EXT_TRIM)
+    return kit
+  })
+
+  const cells = createSlots<ReturnType<typeof buildCell>>()
+  function restyle(interior: HouseInterior) {
+    const fullParts = [cornerFullKit]
+    const lowParts = [cornerLowKit]
+    for (let i = 0; i < cellCount; i++) {
+      const { wall } = roomStyle(interior, getAdjacentRoom(i)?.id)
+      const { fullKit, lowKit } = cells(String(i), wall, () => buildCell(i, wall))
+      fullParts.push(fullKit)
+      if (isEntranceCell(i) && i === layout.entrance.x) fullParts.push(entranceKit)
+      fullParts.push(trimKits[i])
+      lowParts.push(lowKit)
+    }
+    full.set(fullParts)
+    low.set(lowParts)
   }
 
-  const full = fullKit.build()
-  full.name = `exterior-wall-${side}-full`
-  for (const pane of sidePanes) {
-    full.add(pane)
-    if (pane.material === windowMat && !allWindowPanes.includes(pane)) {
-      allWindowPanes.push(pane)
-    }
-  }
-  if (entrancePivots) {
-    full.add(entrancePivots.leftPivot, entrancePivots.rightPivot)
-    doorPivots.set('entrance', {
-      kind: 'entrance',
-      leftPivot: entrancePivots.leftPivot,
-      rightPivot: entrancePivots.rightPivot,
-      angle: 0,
-    })
-  }
-
-  const low = lowKit.build()
-  low.name = `exterior-wall-${side}-low`
-  return { full, low }
+  return { full: full.group, low: low.group, restyle }
 }
 
 type InnerSegment = {
@@ -2918,14 +3042,16 @@ type InnerSegment = {
 
 function buildInnerWalls(
   layout: HouseLayoutDef,
-  interior: HouseInterior,
   grid: (RoomDef | null)[][],
-  windowMat: T.MeshStandardMaterial,
-  frostedGlassMat: T.MeshStandardMaterial,
-  paneGeos: T.BufferGeometry[],
-  allWindowPanes: T.Mesh[],
+  materials: HouseMaterials,
   doorPivots: Map<string, DoorPivotEntry>,
-): { full: T.Group; half: T.Group; low: T.Group } {
+): {
+  full: T.Group
+  half: T.Group
+  low: T.Group
+  restyle: (interior: HouseInterior) => void
+  disposeGlass: () => void
+} {
   const W = layout.width
   const D = layout.depth
 
@@ -2985,10 +3111,9 @@ function buildInnerWalls(
     }
   }
 
-  const fullKit = new Kit()
-  const halfKit = new Kit()
-  const lowKit = new Kit()
-  const innerDoorPivots: T.Group[] = []
+  const full = new BrickBatch('interior-walls-full', materials.surface)
+  const half = new BrickBatch('interior-walls-half', materials.surface)
+  const low = new BrickBatch('interior-walls-low', materials.surface)
 
   const halfT = IN_WALL_T / 2
   const coreFaceOffset = halfT - 0.01
@@ -3000,36 +3125,42 @@ function buildInnerWalls(
     else k.box(wallCenter, y0, uCenter, IN_WALL_T, h, uLen, col)
   }
 
+  const inFullCapY = IN_WALL_FULL_H - 0.08
+  const inHalfCapY = IN_WALL_HALF_H - 0.08
+  const inLowCapY = IN_WALL_LOW_H - 0.06
+
+  const place = ({ axis, x, z }: InnerSegment) => ({
+    uStart: axis === 'x' ? x * cellSize - W : z * cellSize - D,
+    uCenter: (axis === 'x' ? x * cellSize - W : z * cellSize - D) + cellSize / 2,
+    wallCenter: axis === 'x' ? z * cellSize - D : x * cellSize - W,
+  })
+
+  const doors = new Map<string, ReturnType<typeof createInteriorDoor>>()
   for (const seg of segments) {
-    const { axis, x, z, negRoom, posRoom, isDoor } = seg
-    const negStyle = roomStyle(interior, negRoom.id).wall
-    const posStyle = roomStyle(interior, posRoom.id).wall
+    if (!seg.isDoor) continue
+    const dKey = doorKeyOf(seg)
+    const { uCenter, wallCenter } = place(seg)
+    const door = createInteriorDoor(dKey, seg.axis, uCenter, wallCenter, materials)
+    doors.set(dKey, door)
+    full.group.add(door.pivot)
+    doorPivots.set(dKey, { kind: 'interior', pivot: door.pivot, angle: 0 })
+  }
+
+  // One bay between two rooms. Each face shows its own room, the core the negative one.
+  const buildSegment = (
+    seg: InnerSegment,
+    negStyle: string,
+    posStyle: string,
+  ): { fullKit: Kit; halfKit: Kit; lowKit: Kit } => {
+    const fullKit = new Kit()
+    const halfKit = new Kit()
+    const lowKit = new Kit()
+    const { axis, x, z, isDoor } = seg
+    const { uStart, uCenter, wallCenter } = place(seg)
     const coreCol = wallCoreColor(negStyle)
-    const uStart = axis === 'x' ? x * cellSize - W : z * cellSize - D
-    const uCenter = uStart + cellSize / 2
-    const wallCenter = axis === 'x' ? z * cellSize - D : x * cellSize - W
     const cellIdx = axis === 'x' ? x : z
-    const inFullCapY = IN_WALL_FULL_H - 0.08
-    const inHalfCapY = IN_WALL_HALF_H - 0.08
-    const inLowCapY = IN_WALL_LOW_H - 0.06
 
     if (isDoor) {
-      const dKey = doorKeyOf({ axis, x, z })
-      const dStyle = doorStyle(interior, dKey)
-      const pivot = addInteriorDoor(
-        fullKit,
-        dKey,
-        dStyle,
-        axis,
-        uCenter,
-        wallCenter,
-        windowMat,
-        frostedGlassMat,
-        paneGeos,
-        allWindowPanes,
-      )
-      innerDoorPivots.push(pivot)
-      doorPivots.set(dKey, { kind: 'interior', pivot, angle: 0 })
       // Transom header wall & segmented brick-style tile top cap in full mode (y = IN_DOOR_TOP..IN_WALL_FULL_H)
       addSegmentedCap(fullKit, axis, uStart, cellSize, wallCenter, inFullCapY, IN_WALL_T + 0.04, 0.087, 1.0, cellIdx * 2)
       addCore(fullKit, axis, uCenter, wallCenter, IN_DOOR_TOP + 0.04, inFullCapY, cellSize, coreCol)
@@ -3054,33 +3185,53 @@ function buildInnerWalls(
       faceBox(lowKit, axis, uCenter, wallCenter, 1, coreFaceOffset, 0, cellSize, inLowCapY, 0.048, wallLowTint(posStyle))
       addSegmentedCap(lowKit, axis, uStart, cellSize, wallCenter, inLowCapY, IN_WALL_T + 0.04, 0.067, 1.0, cellIdx * 2)
     }
+    return { fullKit, halfKit, lowKit }
   }
 
   // Seal corner & T-junction posts where orthogonal interior walls meet
-  const inFullCapY = IN_WALL_FULL_H - 0.08
-  const inHalfCapY = IN_WALL_HALF_H - 0.08
-  const inLowCapY = IN_WALL_LOW_H - 0.06
+  const postFullKit = new Kit()
+  const postHalfKit = new Kit()
+  const postLowKit = new Kit()
   for (const { hasX, hasZ, vx, vz } of vertexCounts.values()) {
     if (!hasX || !hasZ) continue
     if (vx <= 0 || vx >= W || vz <= 0 || vz >= D) continue
     const wx = vx * cellSize - W
     const wz = vz * cellSize - D
-    fullKit.box(wx, 0, wz, IN_WALL_T + 0.04, inFullCapY, IN_WALL_T + 0.04, EXT_CAP_ALT)
-    fullKit.tile(wx, inFullCapY, wz, IN_WALL_T + 0.066, IN_WALL_T + 0.066, EXT_CAP, 0.087)
-    halfKit.box(wx, 0, wz, IN_WALL_T + 0.06, inHalfCapY, IN_WALL_T + 0.06, EXT_CAP_ALT)
-    halfKit.tile(wx, inHalfCapY, wz, IN_WALL_T + 0.086, IN_WALL_T + 0.086, EXT_CAP, 0.087)
-    lowKit.box(wx, 0, wz, IN_WALL_T + 0.04, inLowCapY, IN_WALL_T + 0.04, EXT_CAP_DARK)
-    lowKit.tile(wx, inLowCapY, wz, IN_WALL_T + 0.066, IN_WALL_T + 0.066, EXT_CAP, 0.067)
+    postFullKit.box(wx, 0, wz, IN_WALL_T + 0.04, inFullCapY, IN_WALL_T + 0.04, EXT_CAP_ALT)
+    postFullKit.tile(wx, inFullCapY, wz, IN_WALL_T + 0.066, IN_WALL_T + 0.066, EXT_CAP, 0.087)
+    postHalfKit.box(wx, 0, wz, IN_WALL_T + 0.06, inHalfCapY, IN_WALL_T + 0.06, EXT_CAP_ALT)
+    postHalfKit.tile(wx, inHalfCapY, wz, IN_WALL_T + 0.086, IN_WALL_T + 0.086, EXT_CAP, 0.087)
+    postLowKit.box(wx, 0, wz, IN_WALL_T + 0.04, inLowCapY, IN_WALL_T + 0.04, EXT_CAP_DARK)
+    postLowKit.tile(wx, inLowCapY, wz, IN_WALL_T + 0.066, IN_WALL_T + 0.066, EXT_CAP, 0.067)
   }
 
-  const full = fullKit.build()
-  full.name = 'interior-walls-full'
-  for (const pivot of innerDoorPivots) full.add(pivot)
-  const half = halfKit.build()
-  half.name = 'interior-walls-half'
-  const low = lowKit.build()
-  low.name = 'interior-walls-low'
-  return { full, half, low }
+  const bays = createSlots<ReturnType<typeof buildSegment>>()
+  function restyle(interior: HouseInterior) {
+    const fullParts: Kit[] = []
+    const halfParts: Kit[] = []
+    const lowParts: Kit[] = []
+    for (const seg of segments) {
+      const segKey = doorKeyOf(seg)
+      const negStyle = roomStyle(interior, seg.negRoom.id).wall
+      const posStyle = roomStyle(interior, seg.posRoom.id).wall
+      const { fullKit, halfKit, lowKit } = bays(segKey, `${negStyle}|${posStyle}`, () =>
+        buildSegment(seg, negStyle, posStyle))
+      const door = doors.get(segKey)
+      if (door) fullParts.push(door.restyle(doorStyle(interior, segKey)))
+      fullParts.push(fullKit)
+      halfParts.push(halfKit)
+      lowParts.push(lowKit)
+    }
+    full.set([...fullParts, postFullKit])
+    half.set([...halfParts, postHalfKit])
+    low.set([...lowParts, postLowKit])
+  }
+
+  function disposeGlass() {
+    for (const door of doors.values()) door.disposeGlass()
+  }
+
+  return { full: full.group, half: half.group, low: low.group, restyle, disposeGlass }
 }
 
 function buildDoorHitboxes(layout: HouseLayoutDef): {
@@ -3469,32 +3620,35 @@ export function createHouseMaterials(
   lighting?: RoomLighting,
 ): HouseMaterials {
   const surface = createInteriorBrickMaterial(layout.width, layout.depth, 0.24, lighting)
-  const window = new T.MeshStandardMaterial({
+  const glass = (parameters: T.MeshStandardMaterialParameters): HouseGlass => {
+    const side = (which: T.Side) => {
+      const material = new T.MeshStandardMaterial({
+        ...parameters,
+        transparent: true,
+        depthWrite: false,
+        side: which,
+      })
+      if (lighting) attachRoomLamps(material, lighting)
+      return material
+    }
+    return { back: side(T.BackSide), front: side(T.FrontSide) }
+  }
+  const window = glass({
     color: 0xaad8f5,
     emissive: 0x8bc8f0,
     emissiveIntensity: 0.25,
     roughness: 0.14,
     metalness: 0.08,
-    transparent: true,
     opacity: 0.36,
-    depthWrite: false,
-    side: T.DoubleSide,
   })
-  const frosted = new T.MeshStandardMaterial({
+  const frosted = glass({
     color: 0xd9ecf6,
     emissive: 0xbdd8e8,
     emissiveIntensity: 0.14,
     roughness: 0.78,
     metalness: 0.04,
-    transparent: true,
     opacity: 0.68,
-    depthWrite: false,
-    side: T.DoubleSide,
   })
-  if (lighting) {
-    attachRoomLamps(window, lighting)
-    attachRoomLamps(frosted, lighting)
-  }
   const shadowOnly = new T.MeshBasicMaterial({
     colorWrite: false,
     depthWrite: false,
@@ -3507,14 +3661,18 @@ export function createHouseMaterials(
     frosted,
     shadowOnly,
     setWindowTint(color, emissive, intensity) {
-      window.color.setHex(color)
-      window.emissive.setHex(emissive)
-      window.emissiveIntensity = intensity
+      for (const side of [window.back, window.front]) {
+        side.color.setHex(color)
+        side.emissive.setHex(emissive)
+        side.emissiveIntensity = intensity
+      }
     },
     dispose() {
       surface.dispose()
-      window.dispose()
-      frosted.dispose()
+      for (const { back, front } of [window, frosted]) {
+        back.dispose()
+        front.dispose()
+      }
       shadowOnly.dispose()
     },
   }
@@ -3529,32 +3687,22 @@ export function buildHouseShell(
   root.name = `house-shell-${layout.kind}`
 
   const grid = buildRoomGrid(layout)
-  const { floorGroup, floorMeshes, hitGeos, hitMat } = buildFloorsAndPlinth(
-    layout,
-    interior,
-    grid,
-  )
-  applyInstancedMaterial(floorGroup, materials.surface)
-  root.add(floorGroup)
+  const floors = buildFloorsAndPlinth(layout, grid, materials.surface)
+  const { floorMeshes, hitGeos, hitMat } = floors
+  root.add(floors.floorGroup)
 
   const paneGeos: T.BufferGeometry[] = []
-  const windowPanes: T.Mesh[] = []
   const doorPivots = new Map<string, DoorPivotEntry>()
 
   const sides: ExteriorWallSide[] = ['north', 'south', 'east', 'west']
-  const wallGroups = {} as Record<ExteriorWallSide, { full: T.Group; low: T.Group }>
+  const wallGroups = {} as Record<ExteriorWallSide, ReturnType<typeof buildExteriorWall>>
   for (const side of sides) {
-    const pair = buildExteriorWall(side, layout, interior, grid, materials.window, paneGeos, windowPanes, doorPivots)
-    applyInstancedMaterial(pair.full, materials.surface)
-    applyInstancedMaterial(pair.low, materials.surface)
-    wallGroups[side] = pair
-    root.add(pair.full, pair.low)
+    const wall = buildExteriorWall(side, layout, grid, materials, paneGeos, doorPivots)
+    wallGroups[side] = wall
+    root.add(wall.full, wall.low)
   }
 
-  const innerWalls = buildInnerWalls(layout, interior, grid, materials.window, materials.frosted, paneGeos, windowPanes, doorPivots)
-  applyInstancedMaterial(innerWalls.full, materials.surface)
-  applyInstancedMaterial(innerWalls.half, materials.surface)
-  applyInstancedMaterial(innerWalls.low, materials.surface)
+  const innerWalls = buildInnerWalls(layout, grid, materials, doorPivots)
   root.add(innerWalls.full, innerWalls.half, innerWalls.low)
 
   const { shadowGroup, shadowGeos } = buildShadowEnclosure(layout, materials.shadowOnly)
@@ -3562,6 +3710,12 @@ export function buildHouseShell(
 
   const { doorHitGroup, doorMeshes, doorHitGeos, doorHitMat } = buildDoorHitboxes(layout)
   root.add(doorHitGroup)
+
+  function setInterior(next: HouseInterior) {
+    floors.restyle(next)
+    for (const side of sides) wallGroups[side].restyle(next)
+    innerWalls.restyle(next)
+  }
 
   function setCutaway(hiddenSides: readonly ExteriorWallSide[], innerMode: WallMode) {
     const hidden = new Set(hiddenSides)
@@ -3598,6 +3752,7 @@ export function buildHouseShell(
 
   // Initialize to classic south-east isometric cutaway with half interior walls
   setCutaway(['south', 'east'], 'half')
+  setInterior(interior)
 
   function dispose() {
     release(root)
@@ -3606,6 +3761,7 @@ export function buildHouseShell(
     for (const geo of doorHitGeos) geo.dispose()
     doorHitMat.dispose()
     for (const geo of paneGeos) geo.dispose()
+    innerWalls.disposeGlass()
     for (const geo of shadowGeos) geo.dispose()
   }
 
@@ -3615,7 +3771,7 @@ export function buildHouseShell(
     doorMeshes,
     wallGroups,
     innerWalls,
-    windowPanes,
+    setInterior,
     setCutaway,
     setDoorOpen,
     getDoorOpen,

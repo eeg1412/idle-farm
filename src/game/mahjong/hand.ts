@@ -107,11 +107,42 @@ function calcSuitMaxTaatsu(
   return best;
 }
 
+// One turn analyses hundreds of hands that differ in one or two tiles, so most suits repeat.
+const SUIT_TABLE_LIMIT = 16384;
+const suitTables = new Map<number, readonly number[]>();
+
 /**
  * For a single 9-tile suit, computes `maxT[m]` = maximum taatsu count achievable
  * alongside `m` extracted melds (`m = 0..4`), or `-1` if `m` melds cannot be formed.
  */
 function solveSuit(
+  counts: readonly number[],
+  origCounts: readonly number[],
+  offset: number,
+  maxNeeded: number,
+): readonly number[] {
+  // `origCounts` only matters where all four copies are held. That is visible in `counts` except
+  // for the rank the head was taken from, of which there is at most one.
+  let code = 0;
+  let headRank = 0;
+  for (let i = 0; i < 9; i++) {
+    const c = counts[offset + i];
+    // Five copies do not fit the base-5 code
+    if (c > 4) return computeSuitTable(counts, origCounts, offset, maxNeeded);
+    if (c < 4 && origCounts[offset + i] >= 4) headRank = i + 1;
+    code = code * 5 + c;
+  }
+  const key = (code * 10 + headRank) * 5 + maxNeeded;
+  let table = suitTables.get(key);
+  if (table === undefined) {
+    table = computeSuitTable(counts, origCounts, offset, maxNeeded);
+    if (suitTables.size >= SUIT_TABLE_LIMIT) suitTables.clear();
+    suitTables.set(key, table);
+  }
+  return table;
+}
+
+function computeSuitTable(
   counts: readonly number[],
   origCounts: readonly number[],
   offset: number,
@@ -402,6 +433,9 @@ export function getWaitingTiles(
 ): TileType[] {
   const work = counts.slice(0, TILE_TYPE_COUNT);
   while (work.length < TILE_TYPE_COUNT) work.push(0);
+
+  // Taking any tile out of a complete hand leaves shanten 0 or less, so no draw completes a hand above 0.
+  if (calcShanten(work, openMeldCount) > 0) return [];
 
   const waits: TileType[] = [];
   for (let t = 0; t < TILE_TYPE_COUNT; t++) {

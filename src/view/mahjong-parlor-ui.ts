@@ -555,6 +555,10 @@ export function mountMahjongParlor(
   // Table interaction state
   let selectedTileId: number | null = null;
   let hoveredTileId: number | null = null;
+  // The hovered tile the current screen was built with; update() rebuilds once per frame when it differs.
+  let builtHoveredTileId: number | null = null;
+  // Set by rebuildScreen() until the update() that precedes the next render ends.
+  let screenRebuilt = false;
   let riichiSelectMode = false;
   let comboPicker: ComboPickerState = null;
   let winnerTabIndex = 0;
@@ -6274,6 +6278,19 @@ export function mountMahjongParlor(
     return bubble;
   }
 
+  function flushHoverRebuild(): void {
+    if (hoveredTileId === builtHoveredTileId) return;
+    rebuildScreen();
+    opts.markDirty();
+  }
+
+  // A rebuild replaces the hovered tile's node, which then never receives its own pointerout.
+  function clearHoverOffTile(ev: FederatedPointerEvent): void {
+    // New nodes cannot be hit before their first render.
+    if (ev.pointerType !== 'mouse' || hoveredTileId === null || screenRebuilt) return;
+    if (ev.target !== handTileNodes.get(hoveredTileId)?.container) hoveredTileId = null;
+  }
+
   function executePlayerDiscard(tileId: number): void {
     if (!match || match.phase !== 'awaiting_player_turn' || match.turnSeat !== 0) return;
     const now = performance.now();
@@ -6572,6 +6589,7 @@ export function mountMahjongParlor(
           hideTenpaiHoldPopup();
         }
       });
+      hitBackdrop.on('globalpointermove', clearHoverOffTile);
       screenLayer.addChild(hitBackdrop);
     } else {
       const feltBase = new Graphics();
@@ -6589,6 +6607,7 @@ export function mountMahjongParlor(
           hideTenpaiHoldPopup();
         }
       });
+      feltBase.on('globalpointermove', clearHoverOffTile);
       screenLayer.addChild(feltBase);
 
       if (tableFeltTex && !tableFeltTex.destroyed) {
@@ -7689,20 +7708,10 @@ export function mountMahjongParlor(
         // Generous hitArea extending downward when lifted so pointer stays inside cleanly
         holder.hitArea = new Rectangle(-1, -4, handTileW + 2, handTileH + liftPx + 6);
         holder.on('pointerover', (ev: FederatedPointerEvent) => {
-          if (ev.pointerType !== 'mouse') return;
-          if (hoveredTileId !== tile.id) {
-            hoveredTileId = tile.id;
-            rebuildScreen();
-            opts.markDirty();
-          }
+          if (ev.pointerType === 'mouse') hoveredTileId = tile.id;
         });
         holder.on('pointerout', (ev: FederatedPointerEvent) => {
-          if (ev.pointerType !== 'mouse') return;
-          if (hoveredTileId === tile.id) {
-            hoveredTileId = null;
-            rebuildScreen();
-            opts.markDirty();
-          }
+          if (ev.pointerType === 'mouse' && hoveredTileId === tile.id) hoveredTileId = null;
         });
         holder.on('pointertap', (ev: FederatedPointerEvent) => {
           ev.stopPropagation();
@@ -8685,6 +8694,8 @@ export function mountMahjongParlor(
   }
 
   function rebuildScreen(): void {
+    builtHoveredTileId = hoveredTileId;
+    screenRebuilt = true;
     if (screen === 'lobby') {
       tenpaiHoldContext = null;
       hideTenpaiHoldButton();
@@ -8851,6 +8862,8 @@ export function mountMahjongParlor(
     update(now: number, active: boolean): boolean {
       if (disposed) return false;
       if (!active) {
+        flushHoverRebuild();
+        screenRebuilt = false;
         if (screen === 'table') table3d?.update(now, false, overlay !== null);
         return false;
       }
@@ -8966,6 +8979,9 @@ export function mountMahjongParlor(
           dirty = true;
         }
 
+        // The rebuilds above already show the current hover.
+        flushHoverRebuild();
+
         if (!stepped) {
           // 4. Animate & expire Round Start Banner, Deal-In Strike & Dynamic Cut-In VFX
           if (roundBanner) {
@@ -9035,7 +9051,11 @@ export function mountMahjongParlor(
 
         // Render 3D scene independently without forcing 2D gl-ui full-screen markDirty()
         table3d?.update(now, active, overlay !== null);
+
+        // Work the next AI turn out ahead of its beat, in a frame that did not rebuild the table.
+        if (!screenRebuilt && match.phase === 'playing') match.prepareAiTurn();
       }
+      screenRebuilt = false;
 
       // 6. Animate active overlay (opponent picker / yaku / round_end / match_end) in both lobby & table
       if (activeOverlayHandle?.update?.(now)) {

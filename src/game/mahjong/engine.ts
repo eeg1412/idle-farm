@@ -28,6 +28,7 @@ import type {
   AiEngineView,
   AiReactionDecision,
   AiReactionOptions,
+  AiTurnDecision,
   AiTurnOptions,
 } from './ai.ts';
 
@@ -461,6 +462,17 @@ type PendingReactionWindow = {
   readonly waitingTileSeats: Set<number>;
 };
 
+/** An AI turn worked out ahead of its beat, with the match state it was worked out for. */
+type PreparedTurn = {
+  readonly seat: number;
+  readonly eventSeq: number;
+  readonly liveWallRemaining: number;
+  readonly rngState: number;
+  readonly decision: AiTurnDecision;
+  /** The random sequence after the decision; becomes the match's own when the turn is taken. */
+  readonly rngAfter: SeededRng;
+};
+
 export class MahjongMatch implements AiEngineView {
   public readonly mode: MahjongMode;
   public readonly length: MahjongLength;
@@ -482,7 +494,7 @@ export class MahjongMatch implements AiEngineView {
   public roundResult: RoundResult | null = null;
   public matchResult: MatchResult | null = null;
 
-  private readonly rng: SeededRng;
+  private rng: SeededRng;
   private eventSeq = 0;
   private wall: TileInstance[] = [];
   private wallFrontIdx = 0;
@@ -500,6 +512,10 @@ export class MahjongMatch implements AiEngineView {
   private pendingWindow: PendingReactionWindow | null = null;
   private nextRoundPlan: MahjongNextRoundPlan | null = null;
   private tally: MahjongTally | undefined = emptyMahjongTally();
+
+  // Derived from the fields above; never part of a snapshot.
+  private preparedTurn: PreparedTurn | null = null;
+  private readonly derivedBySeat = new Map<number, { key: string; values: Map<string, unknown> }>();
 
   constructor(config: MahjongMatchConfig);
   constructor(config: MahjongMatchConfig | DeserializeArg) {
@@ -970,7 +986,61 @@ export class MahjongMatch implements AiEngineView {
     return true;
   }
 
+  /** Every input of a seat's legal turn actions and wait hints. */
+  private seatInputsKey(seatIdx: number): string {
+    const seat = this.seats[seatIdx];
+    const tileKey = (t: TileInstance): string => `${t.id}.${t.type}${t.red ? 'r' : ''}`;
+    const parts: unknown[] = [
+      this.mode,
+      this.roundWind,
+      this.honba,
+      this.riichiSticks,
+      this.liveWallRemaining,
+      this.totalKans,
+      this.doraIndicators,
+      this.uraDoraIndicators,
+      this.isFirstGoAround[seatIdx],
+      this.anyCallMade,
+      this.isRinshanTurn,
+      seat.score,
+      seat.seatWind,
+      seat.isRiichi,
+      seat.isDoubleRiichi,
+      seat.ippatsuEligible,
+      seat.tempFuriten,
+      seat.riichiFuriten,
+      seat.kuikaeDisallowed,
+      seat.hand.map(tileKey),
+      seat.drawnTile ? tileKey(seat.drawnTile) : '',
+    ];
+    // The open tiles of every seat decide how many copies of a wait remain
+    for (const s of this.seats) {
+      parts.push(
+        s.discards.map((d) => `${d.tile.type}${d.called ? 'c' : ''}`),
+        s.melds.map((m) => `${m.kind}:${m.tiles.map(tileKey).join('+')}`),
+        s.kita.map((t) => t.type),
+      );
+    }
+    return parts.join('|');
+  }
+
+  /** The result of `compute` for the seat's current inputs. Results are shared: callers must not modify them. */
+  private derived<V>(seatIdx: number, name: string, compute: () => V): V {
+    const key = this.seatInputsKey(seatIdx);
+    let entry = this.derivedBySeat.get(seatIdx);
+    if (!entry || entry.key !== key) {
+      entry = { key, values: new Map() };
+      this.derivedBySeat.set(seatIdx, entry);
+    }
+    if (!entry.values.has(name)) entry.values.set(name, compute());
+    return entry.values.get(name) as V;
+  }
+
   public getLegalTurnActionsForSeat(seatIdx: number): AiTurnOptions & { tsumoScore?: ScoreResult } {
+    return this.derived(seatIdx, 'legal', () => this.computeLegalTurnActions(seatIdx));
+  }
+
+  private computeLegalTurnActions(seatIdx: number): AiTurnOptions & { tsumoScore?: ScoreResult } {
     const seat = this.seats[seatIdx];
     const fullHand: TileInstance[] = seat.drawnTile
       ? seat.hand.concat(seat.drawnTile)
@@ -1144,19 +1214,30 @@ export class MahjongMatch implements AiEngineView {
     discardTileId: number,
     assumeRiichi = false,
   ): WaitHint[] {
-    const seat = this.seats[seatIdx];
-    const fullHand: TileInstance[] = seat.drawnTile
-      ? seat.hand.concat(seat.drawnTile)
-      : seat.hand.slice();
-    const discardTile = fullHand.find((t) => t.id === discardTileId);
-    if (!discardTile) return [];
-    const remaining = fullHand.filter((t) => t.id !== discardTileId);
-    return this.computeWaitHints(seatIdx, remaining, discardTile, assumeRiichi);
+    return this.derived(seatIdx, `discard:${discardTileId}:${assumeRiichi}`, () => {
+      const seat = this.seats[seatIdx];
+      const fullHand: TileInstance[] = seat.drawnTile
+        ? seat.hand.concat(seat.drawnTile)
+        : seat.hand.slice();
+      const discardTile = fullHand.find((t) => t.id === discardTileId);
+      if (!discardTile) return [];
+      const remaining = fullHand.filter((t) => t.id !== discardTileId);
+      return this.computeWaitHints(seatIdx, remaining, discardTile, assumeRiichi);
+    });
   }
 
   public getDiscardTenpaiHints(
     seatIdx: number,
     assumeRiichi = false,
+  ): Map<TileType, WaitHint[]> {
+    return this.derived(seatIdx, `tenpai:${assumeRiichi}`, () =>
+      this.computeDiscardTenpaiHints(seatIdx, assumeRiichi),
+    );
+  }
+
+  private computeDiscardTenpaiHints(
+    seatIdx: number,
+    assumeRiichi: boolean,
   ): Map<TileType, WaitHint[]> {
     const seat = this.seats[seatIdx];
     const fullHand: TileInstance[] = seat.drawnTile
@@ -1179,8 +1260,9 @@ export class MahjongMatch implements AiEngineView {
   }
 
   public getCurrentWaitHints(seatIdx: number): WaitHint[] {
-    const seat = this.seats[seatIdx];
-    return this.computeWaitHints(seatIdx, seat.hand);
+    return this.derived(seatIdx, 'current', () =>
+      this.computeWaitHints(seatIdx, this.seats[seatIdx].hand),
+    );
   }
 
   private computePonCombos(seat: SeatState, targetTile: TileInstance): TileInstance[][] {
@@ -2382,6 +2464,60 @@ export class MahjongMatch implements AiEngineView {
     });
   }
 
+  private hasPreparedTurn(): boolean {
+    const p = this.preparedTurn;
+    return (
+      p !== null &&
+      p.seat === this.turnSeat &&
+      p.eventSeq === this.eventSeq &&
+      p.liveWallRemaining === this.liveWallRemaining &&
+      p.rngState === this.rng.getState()
+    );
+  }
+
+  private decideAiTurn(): PreparedTurn {
+    const seat = this.turnSeat;
+    const live = this.rng;
+    const rngAfter = live.fork();
+    // chooseAiTurnAction changes nothing but the random sequence, so it draws from the copy
+    this.rng = rngAfter;
+    try {
+      return {
+        seat,
+        eventSeq: this.eventSeq,
+        liveWallRemaining: this.liveWallRemaining,
+        rngState: live.getState(),
+        decision: chooseAiTurnAction(this, seat, this.seats[seat].profile!),
+        rngAfter,
+      };
+    } finally {
+      this.rng = live;
+    }
+  }
+
+  /**
+   * Works out the coming AI turn without taking it, so that stepAi() only has to carry it out.
+   * The match, its random state and its snapshot are unchanged, and stepAi() acts the same without it.
+   */
+  public prepareAiTurn(): void {
+    if (this.phase !== 'playing' || this.pendingWindow || this.turnSeat === 0) return;
+    if (this.hasPreparedTurn()) return;
+    const turn = this.decideAiTurn();
+    this.preparedTurn = turn;
+    if (turn.decision.kind !== 'discard' && turn.decision.kind !== 'riichi') return;
+
+    // The other seats judge the discard inside stepAi(). Judging it once now fills the suit tables they need.
+    const { tileId } = turn.decision;
+    const actor = this.seats[turn.seat];
+    const tile =
+      actor.drawnTile?.id === tileId ? actor.drawnTile : actor.hand.find((t) => t.id === tileId)!;
+    for (let offset = 1; offset < this.playerCount; offset++) {
+      const s = (turn.seat + offset) % this.playerCount;
+      const { options } = this.buildReactionOptionsForSeat(s, turn.seat, tile, 'discard');
+      if (options && s !== 0) chooseAiReaction(this, s, this.seats[s].profile!, options);
+    }
+  }
+
   public stepAi(): MahjongEvent | null {
     if (this.phase !== 'playing') return null;
 
@@ -2396,8 +2532,9 @@ export class MahjongMatch implements AiEngineView {
       this.phase = 'awaiting_player_turn';
       return null;
     }
-    const profile = this.seats[seatIdx].profile!;
-    const decision = chooseAiTurnAction(this, seatIdx, profile);
+    const { decision, rngAfter } = this.hasPreparedTurn() ? this.preparedTurn! : this.decideAiTurn();
+    this.preparedTurn = null;
+    this.rng = rngAfter;
 
     switch (decision.kind) {
       case 'tsumo':

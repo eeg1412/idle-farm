@@ -4,12 +4,15 @@
  *
  * The measurement cache reproduces the has/get/set behavior of tiny-lru 11.4.7 (the cache pixi.js uses)
  * with an independent Map-based implementation; no tiny-lru code is copied. See ../THIRD_PARTY_LICENSES.md.
+ * It is keyed by style contents (TextStyle.styleKey) and holds 4000 entries instead of pixi.js' 1000: a
+ * least-recently-used cache smaller than one page of texts and shrink steps never hits on a rebuild.
  *
  * Not ported: tagged text (TextStyle.tagStyles), which no live text uses; measureText always takes the
  * plain path.
  */
 import { TextDOMAdapter } from './adapter.ts'
 import { NEWLINE_MATCH_REGEX, isBreakingSpace } from './textTokenization.ts'
+import { renewStyleKeys } from './TextStyle.ts'
 import { wordWrap } from './wordWrap.ts'
 
 const contextSettings = {
@@ -84,7 +87,7 @@ export class CanvasTextMetrics {
   /** Cache of FontMetrics objects. */
   static _fonts: Record<string, FontMetrics> = {}
   /** Cache for measured text metrics. */
-  static _measurementCache = new LRUCache<CanvasTextMetrics>(1e3)
+  static _measurementCache = new LRUCache<CanvasTextMetrics>(4e3)
   static __canvas: any
   static __context: any
 
@@ -255,8 +258,9 @@ export class CanvasTextMetrics {
     return properties
   }
 
-  /** Clears cached font metrics (one font, or all). */
+  /** Clears cached font metrics (one font, or all); styles created or changed afterwards are measured and drawn anew. */
   static clearMetrics(font = '') {
+    renewStyleKeys()
     if (font) delete CanvasTextMetrics._fonts[font]
     else CanvasTextMetrics._fonts = {}
   }

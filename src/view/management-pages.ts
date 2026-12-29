@@ -731,8 +731,9 @@ export function renderCatalog(ui) {
     ui.empty(t('management.catalog.empty'), { icon: 'menu-catalog' });
     return;
   }
+  const unlocked = new Set(ui.w.unlocked);
   ui.scrollList(filtered, (cell, [id]) => {
-    const open = ui.w.unlocked.includes(id);
+    const open = unlocked.has(id);
     cell.tile(id, itemName(id), () => {
       ui.local.catalogListParent = catalogViewSnapshot(ui.local);
       ui.local.catalogTrail = [];
@@ -740,7 +741,11 @@ export function renderCatalog(ui) {
       ui.local.scroll = 0;
       ui.refresh();
     }, { description: open ? undefined : t('management.catalog.locked'), silhouette: !open });
-  }, { columns: 'auto' });
+  }, { columns: 'auto', virtual: {
+    // A tile draws the name, and while locked the 「未解锁」 line and the icon's silhouette; it has one
+    // control and no guide mark.
+    key: ([id]) => ['catalog', id, itemName(id), unlocked.has(id) ? 1 : 0].join('\u0004'),
+  } });
 }
 
 const dailyDestinations = {
@@ -844,8 +849,10 @@ function taskDestination(world, goal) {
   };
 }
 
+const selectedGoalTab = (local, tabs) => tabs.includes(local.tab) ? local.tab : tabs[0];
+
 function goalTabs(ui, tabs, label) {
-  const selected = tabs.includes(ui.local.tab) ? ui.local.tab : tabs[0];
+  const selected = selectedGoalTab(ui.local, tabs);
   ui.local.tab = selected;
   ui.tabs(tabs.map((key) => ({ key, label: label(key) })), selected, (next) => {
     if (next === selected) return;
@@ -957,17 +964,32 @@ export function renderTasks(ui) {
   })), 'daily');
 }
 
-export function renderAchievements(ui) {
-  const { achievements } = objectives(ui.w);
+// The achievements the page lists on its tab: every achieved one, or the first open one of each series.
+function achievementList(world, local) {
+  const { achievements } = objectives(world);
   const done = achievements.filter((goal) => goal.done);
-  ui.heading(t('management.achievements.summary', { count: compact(done.length), total: compact(achievements.length) }));
-  const finished = goalTabs(ui, achievementTabs, pageLabel) === '已达成';
+  const finished = selectedGoalTab(local, achievementTabs) === '已达成';
   const shown = new Set();
   const goals = finished ? done : achievements.filter((goal) => {
     if (goal.done || shown.has(goal.series)) return false;
     shown.add(goal.series);
     return true;
   });
+  return { finished, goals, done: done.length, total: achievements.length };
+}
+
+// Every value renderAchievements draws from `world` (the view keeps the drawn page while it is equal).
+// Targets, gates and rewards are fixed per ID; progress counts as the text shown.
+export function achievementsViewKey(world, local) {
+  const { finished, goals, done, total } = achievementList(world, local);
+  return [finished, done, total, ...goals.map((goal) => [goal.id, goal.done ? null : compact(goal.current),
+    goal.gateMet, goal.rewarded, world.achievementTimes[goal.id]])];
+}
+
+export function renderAchievements(ui) {
+  const { finished, goals, done, total } = achievementList(ui.w, ui.local);
+  ui.heading(t('management.achievements.summary', { count: compact(done), total: compact(total) }));
+  goalTabs(ui, achievementTabs, pageLabel);
   if (goals.length) renderGoalCards(ui, goals, 'achievement');
   else ui.empty(t(finished ? 'management.achievements.emptyDone' : 'management.achievements.emptyOpen'),
     { icon: 'menu-achievements' });

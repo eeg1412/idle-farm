@@ -161,7 +161,13 @@ export function roomAtCell(layout: HouseLayoutDef, x: number, z: number): RoomDe
   return layout.rooms.find((room) => roomContainsCell(room, x, z));
 }
 
-export function doorClearanceCells(layout: HouseLayoutDef): Array<{ x: number, z: number }> {
+type Cell = { readonly x: number, readonly z: number };
+// Layouts are frozen catalog definitions, so the cells of each are found once and shared by all callers.
+const doorClearance = new WeakMap<HouseLayoutDef, readonly Cell[]>();
+
+export function doorClearanceCells(layout: HouseLayoutDef): readonly Cell[] {
+  const known = doorClearance.get(layout);
+  if (known) return known;
   const cells: Array<{ x: number, z: number }> = [];
   const seen = new Set<string>();
   const add = (x: number, z: number) => {
@@ -184,6 +190,7 @@ export function doorClearanceCells(layout: HouseLayoutDef): Array<{ x: number, z
       add(door.x, door.z);
     }
   }
+  doorClearance.set(layout, cells);
   return cells;
 }
 

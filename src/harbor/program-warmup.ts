@@ -18,10 +18,13 @@ function drawable(node:any):boolean{
 }
 
 // Every object of a scene, hidden ones included, for each output in turn.
+// Depth materials only draw into shadow maps, which are always offscreen.
 export function everyJob(scene:T.Scene,camera:T.Camera,outputs:readonly boolean[]):ProgramJob[]{
  const jobs:ProgramJob[]=[]
  scene.traverse(object=>{
-  if(drawable(object))for(const offscreen of outputs)jobs.push({scene,camera,object,offscreen})
+  if(!drawable(object))return
+  const depth=(object as T.Mesh).material instanceof T.MeshDepthMaterial
+  for(const offscreen of outputs)if(offscreen||!depth)jobs.push({scene,camera,object,offscreen})
  })
  return jobs
 }
