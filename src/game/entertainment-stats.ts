@@ -4,6 +4,12 @@ import type {
   LudoEvent,
   LudoMatchSnapshot,
   LudoTakeoffRule,
+  OldMaidEvent,
+  OldMaidMatchSnapshot,
+  ReversiDifficultyVariant,
+  ReversiEvent,
+  ReversiFirstMove,
+  ReversiMatchSnapshot,
   SugorokuCourseLength,
   SugorokuEvent,
   SugorokuFinishRule,
@@ -121,20 +127,52 @@ export type SugorokuTally = {
   hitsTaken: number[];
 };
 
+export type ReversiTally = {
+  /** Discs the player turned over, and the most in one placement. */
+  flips: number;
+  bestFlip: number;
+  corners: number;
+  passes: number;
+  /** By seat: discs the player turned over, and discs each opponent turned over. */
+  hits: number[];
+  hitsTaken: number[];
+};
+
+export type OldMaidTally = {
+  /** Times the player drew the ghost, and times it was drawn from the player. */
+  ghostsDrawn: number;
+  ghostsGiven: number;
+  /** Pairs laid down, including those from the deal. */
+  pairs: number;
+  /** Offers made with a raised card, and how many of those raised cards were drawn. */
+  raises: number;
+  raisesTaken: number;
+  /** By seat: the ghosts each opponent took from the player, and the player took from each opponent. */
+  hits: number[];
+  hitsTaken: number[];
+};
+
 /**
  * Completed matches shared with one opponent, and how many the player ranked above them. `hits` and
- * `hitsTaken` add up the tallies: wins off their discards and deal-ins to them, bumps, or bananas.
+ * `hitsTaken` add up the tallies: wins off their discards and deal-ins to them, bumps, bananas, discs turned
+ * over, or ghosts handed on.
  */
 export type OpponentRecord = { matches: number; ahead: number; hits: number; hitsTaken: number };
 
-/** One completed match; the newest is last and at most `recentMatchLimit` are kept. */
-export type RecentMatch = { rank: number; players: number };
+/**
+ * One completed match; the newest is last and at most `recentMatchLimit` are kept. `draw` is only present in a
+ * drawn match, where both seats rank first.
+ */
+export type RecentMatch = { rank: number; players: number; draw?: true };
 
 /** Keyed by `${role}:${gender}`. */
 export type OpponentRecords = Record<string, OpponentRecord>;
 
 /** Completed matches under one rule choice. */
 export type VariantRecord = { matches: number; firsts: number; rankTotal: number };
+
+/** The matches that are neither `firsts` nor `draws` were lost. */
+export type ReversiVariantRecord = VariantRecord & { draws: number };
 
 /** Keyed by the lobby choices: match length, takeoff rule, course length or finish rule. */
 export type VariantRecords<Key extends string> = Partial<Record<Key, VariantRecord>>;
@@ -180,17 +218,28 @@ export type LudoStats = BoardGameStats<LudoTally, LudoTakeoffRule> & {
 export type SugorokuStats = BoardGameStats<SugorokuTally, SugorokuCourseLength | SugorokuFinishRule> & {
   fastestWin: Record<SugorokuCourseLength, number | null>;
 };
+/** `ranks2` holds wins and losses and leaves out the draws. `bestMargin` is the most discs the player won by. */
+export type ReversiStats = Omit<BoardGameStats<ReversiTally>, 'variants'> & {
+  variants: Partial<Record<ReversiFirstMove | ReversiDifficultyVariant, ReversiVariantRecord>>;
+  draws: number;
+  bestMargin: number | null;
+};
+/** No rule choice is told apart, so `variants` stays empty. */
+export type OldMaidStats = BoardGameStats<OldMaidTally, never>;
 
 export type EntertainmentStats = {
   mahjong?: Partial<Record<MahjongMode, MahjongStats>>;
   ludo?: LudoStats;
   sugoroku?: SugorokuStats;
+  reversi?: ReversiStats;
+  oldMaid?: OldMaidStats;
 };
 
 export const recentMatchLimit = 20;
 
 const playerSeat = 0;
 const rocketTiles = 4;
+const reversiCorners: ReadonlySet<number> = new Set([0, 7, 56, 63]);
 // The catalog leaves out the dora bonuses, which are not yaku, and nagashi mangan, which is not a win.
 const catalogYaku: ReadonlySet<string> = new Set(YAKU_CATALOG.map((entry) => entry.id));
 const doraIds: ReadonlySet<string> = new Set<YakuId>(['dora', 'akaDora', 'uraDora', 'kitaDora']);
@@ -232,6 +281,14 @@ export function emptySugorokuTally(): SugorokuTally {
   };
 }
 
+export function emptyReversiTally(): ReversiTally {
+  return { flips: 0, bestFlip: 0, corners: 0, passes: 0, hits: [], hitsTaken: [] };
+}
+
+export function emptyOldMaidTally(): OldMaidTally {
+  return { ghostsDrawn: 0, ghostsGiven: 0, pairs: 0, raises: 0, raisesTaken: 0, hits: [], hitsTaken: [] };
+}
+
 function emptyMahjongStats(mode: MahjongMode): MahjongStats {
   return {
     completed: 0, abandoned: 0, ranks: new Array(mode === '4p' ? 4 : 3).fill(0), variants: {}, streak: 0,
@@ -255,6 +312,14 @@ function emptySugorokuStats(): SugorokuStats {
   return { ...emptyBoardGameStats(emptySugorokuTally()), fastestWin: { short: null, standard: null } };
 }
 
+function emptyReversiStats(): ReversiStats {
+  return { ...emptyBoardGameStats(emptyReversiTally()), variants: {}, draws: 0, bestMargin: null };
+}
+
+function emptyOldMaidStats(): OldMaidStats {
+  return emptyBoardGameStats(emptyOldMaidTally());
+}
+
 // ── Reading ──────────────────────────────────────────────────────────────────
 
 export function mahjongStats(world: any, mode: MahjongMode): MahjongStats {
@@ -267,6 +332,14 @@ export function ludoStats(world: any): LudoStats {
 
 export function sugorokuStats(world: any): SugorokuStats {
   return world?.entertainmentStats?.sugoroku ?? emptySugorokuStats();
+}
+
+export function reversiStats(world: any): ReversiStats {
+  return world?.entertainmentStats?.reversi ?? emptyReversiStats();
+}
+
+export function oldMaidStats(world: any): OldMaidStats {
+  return world?.entertainmentStats?.oldMaid ?? emptyOldMaidStats();
 }
 
 // ── Counting inside a match ──────────────────────────────────────────────────
@@ -285,9 +358,9 @@ function countId(counts: Record<string, number>, id: string): void {
   counts[id] = (counts[id] ?? 0) + 1;
 }
 
-function countSeat(counts: number[], seat: number): void {
+function countSeat(counts: number[], seat: number, amount = 1): void {
   while (counts.length <= seat) counts.push(0);
-  counts[seat] += 1;
+  counts[seat] += amount;
 }
 
 /** Counts one finished hand for the player, before the seats are dealt again. */
@@ -471,6 +544,51 @@ export function countSugorokuEvent(tally: SugorokuTally, event: Omit<SugorokuEve
   }
 }
 
+/** Every placement and every pass emits one event, so counting events counts each of them once. */
+export function countReversiEvent(tally: ReversiTally, event: Omit<ReversiEvent, 'seq'>): void {
+  const { seat, cell, flipped } = event;
+  if (event.kind === 'pass') {
+    if (seat === playerSeat) tally.passes += 1;
+    return;
+  }
+  if (cell === undefined || flipped === undefined) return;
+  if (seat !== playerSeat) {
+    countSeat(tally.hitsTaken, seat, flipped.length);
+    return;
+  }
+  tally.flips += flipped.length;
+  tally.bestFlip = Math.max(tally.bestFlip, flipped.length);
+  if (reversiCorners.has(cell)) tally.corners += 1;
+  countSeat(tally.hits, 1 - playerSeat, flipped.length);
+}
+
+/** The deal, every offer and every draw emit one event, so counting events counts each of them once. */
+export function countOldMaidEvent(tally: OldMaidTally, event: Omit<OldMaidEvent, 'seq'>): void {
+  const { kind, seat, targetSeat, card } = event;
+  if (kind === 'match_start') {
+    tally.pairs += event.initialPairs?.[playerSeat]?.length ?? 0;
+    return;
+  }
+  if (kind === 'offer') {
+    if (seat === playerSeat && card !== undefined) tally.raises += 1;
+    return;
+  }
+  const ghost = card?.kind === 'ghost';
+  if (seat === playerSeat) {
+    if (event.pairedWith !== undefined) tally.pairs += 1;
+    if (ghost) {
+      tally.ghostsDrawn += 1;
+      countSeat(tally.hitsTaken, targetSeat);
+    }
+  } else if (targetSeat === playerSeat) {
+    if (event.wasRaised) tally.raisesTaken += 1;
+    if (ghost) {
+      tally.ghostsGiven += 1;
+      countSeat(tally.hits, seat);
+    }
+  }
+}
+
 // ── Adding an ended match ────────────────────────────────────────────────────
 
 type EndedRanking = {
@@ -489,25 +607,30 @@ function addTally(total: any, added: object): void {
   }
 }
 
-/** Adds what every completed match keeps: rank by rule choice, streak, recent matches and opponents. */
+/**
+ * Adds what every completed match keeps: rank by rule choice, streak, recent matches and opponents. A draw is
+ * neither a win nor a loss and leaves the streak as it was.
+ */
 function addResult(
-  stats: MahjongStats | LudoStats | SugorokuStats,
+  stats: MahjongStats | LudoStats | SugorokuStats | ReversiStats | OldMaidStats,
   rankings: readonly EndedRanking[],
   playerRank: number,
   variants: readonly string[],
   tally: { hits: number[]; hitsTaken: number[] } | undefined,
+  draw = false,
 ): void {
   stats.completed += 1;
-  stats.streak = playerRank === 1 ? stats.streak + 1 : 0;
+  if (!draw) stats.streak = playerRank === 1 ? stats.streak + 1 : 0;
   stats.bestStreak = Math.max(stats.bestStreak, stats.streak);
   const byVariant = stats.variants as Record<string, VariantRecord>;
   for (const key of variants) {
     const record = (byVariant[key] ??= { matches: 0, firsts: 0, rankTotal: 0 });
     record.matches += 1;
-    if (playerRank === 1) record.firsts += 1;
+    if (playerRank === 1 && !draw) record.firsts += 1;
     record.rankTotal += playerRank;
   }
-  stats.recent = [...stats.recent, { rank: playerRank, players: rankings.length }].slice(-recentMatchLimit);
+  const match: RecentMatch = { rank: playerRank, players: rankings.length, ...(draw && { draw: true as const }) };
+  stats.recent = [...stats.recent, match].slice(-recentMatchLimit);
   for (const { rank, seat, isHuman, profile } of rankings) {
     if (isHuman || !profile) continue;
     const record = (stats.opponents[`${profile.role}:${profile.gender}`] ??=
@@ -557,9 +680,17 @@ export function recordMahjongMatch(
 /** Adds a board game match that was played to the end or given up. Giving up ends the winning streak. */
 export function recordBoardGameMatch(
   world: any,
-  snapshot: LudoMatchSnapshot | SugorokuMatchSnapshot,
+  snapshot: LudoMatchSnapshot | SugorokuMatchSnapshot | ReversiMatchSnapshot | OldMaidMatchSnapshot,
   outcome: 'completed' | 'abandoned',
 ): void {
+  if (snapshot.gameId === 'reversi') {
+    recordReversiMatch(world, snapshot, outcome);
+    return;
+  }
+  if (snapshot.gameId === 'oldMaid') {
+    recordOldMaidMatch(world, snapshot, outcome);
+    return;
+  }
   const all: EntertainmentStats = (world.entertainmentStats ??= {});
   const stats: LudoStats | SugorokuStats = snapshot.gameId === 'ludo'
     ? (all.ludo ??= emptyLudoStats()) : (all.sugoroku ??= emptySugorokuStats());
@@ -587,6 +718,50 @@ export function recordBoardGameMatch(
     const { fastestWin } = all.sugoroku;
     fastestWin[snapshot.courseLength] = Math.min(fastestWin[snapshot.courseLength] ?? rolls, rolls);
   }
+}
+
+function recordReversiMatch(world: any, snapshot: ReversiMatchSnapshot, outcome: 'completed' | 'abandoned'): void {
+  const stats: ReversiStats = ((world.entertainmentStats ??= {}).reversi ??= emptyReversiStats());
+  const { tally } = snapshot;
+  if (tally) {
+    const bestFlip = Math.max(stats.tally.bestFlip, tally.bestFlip);
+    addTally(stats.tally, tally);
+    stats.tally.bestFlip = bestFlip;
+  }
+
+  const rankings = snapshot.rankings ?? [];
+  const player = rankings.find((entry) => entry.isHuman);
+  const opponent = rankings.find((entry) => !entry.isHuman);
+  if (outcome === 'abandoned' || !player || !opponent) {
+    stats.abandoned += 1;
+    stats.streak = 0;
+    return;
+  }
+  const { isDraw, firstMove, difficulty } = snapshot;
+  const diffKey: ReversiDifficultyVariant = `d${difficulty}`;
+  if (isDraw) stats.draws += 1;
+  else stats.ranks2[player.rank - 1] += 1;
+  addResult(stats, rankings, player.rank, [firstMove, diffKey], tally, isDraw);
+  for (const key of [firstMove, diffKey] as const) {
+    stats.variants[key].draws = (stats.variants[key].draws ?? 0) + (isDraw ? 1 : 0);
+  }
+  const margin = player.discCount - opponent.discCount;
+  if (margin > 0) stats.bestMargin = Math.max(stats.bestMargin ?? margin, margin);
+}
+
+function recordOldMaidMatch(world: any, snapshot: OldMaidMatchSnapshot, outcome: 'completed' | 'abandoned'): void {
+  const stats: OldMaidStats = ((world.entertainmentStats ??= {}).oldMaid ??= emptyOldMaidStats());
+  if (snapshot.tally) addTally(stats.tally, snapshot.tally);
+
+  const rankings = snapshot.rankings ?? [];
+  const player = rankings.find((entry) => entry.isHuman);
+  if (outcome === 'abandoned' || !player) {
+    stats.abandoned += 1;
+    stats.streak = 0;
+    return;
+  }
+  (snapshot.playerCount === 2 ? stats.ranks2 : stats.ranks4)[player.rank - 1] += 1;
+  addResult(stats, rankings, player.rank, [], snapshot.tally);
 }
 
 // ── Save records ─────────────────────────────────────────────────────────────
@@ -703,17 +878,37 @@ export function readSugorokuTally(value: unknown, field: string): SugorokuTally 
   };
 }
 
+export function readReversiTally(value: unknown, field: string): ReversiTally {
+  const source = readObject(value, field);
+  return {
+    ...readCounts(source, ['flips', 'bestFlip', 'corners', 'passes'], field),
+    hits: readSeats(source.hits, `${field}.hits`),
+    hitsTaken: readSeats(source.hitsTaken, `${field}.hitsTaken`),
+  };
+}
+
+export function readOldMaidTally(value: unknown, field: string): OldMaidTally {
+  const source = readObject(value, field);
+  return {
+    ...readCounts(source, ['ghostsDrawn', 'ghostsGiven', 'pairs', 'raises', 'raisesTaken'], field),
+    hits: readSeats(source.hits, `${field}.hits`),
+    hitsTaken: readSeats(source.hitsTaken, `${field}.hitsTaken`),
+  };
+}
+
 function readRecent(value: unknown, field: string): RecentMatch[] {
   if (value === undefined) return [];
   check(Array.isArray(value), field);
   return (value as unknown[]).slice(-recentMatchLimit).map((entry, index) => {
-    const { rank, players } = readCounts(readObject(entry, `${field}.${index}`), ['rank', 'players'], `${field}.${index}`);
+    const source = readObject(entry, `${field}.${index}`);
+    const { rank, players } = readCounts(source, ['rank', 'players'], `${field}.${index}`);
     check(players >= 2 && players <= 4 && rank >= 1 && rank <= players, `${field}.${index}`);
-    return { rank, players };
+    check(source.draw === undefined || source.draw === true, `${field}.${index}.draw`);
+    return { rank, players, ...(source.draw && { draw: true as const }) };
   });
 }
 
-/** The fields shared by all three games. */
+/** The fields shared by all games. */
 function readResults(source: any, variants: readonly string[], field: string) {
   return {
     ...readCounts(source, ['completed', 'abandoned', 'streak', 'bestStreak'], field),
@@ -777,6 +972,33 @@ export function readEntertainmentStats(
         short: readOptional(fastest.short, `${field}.fastestWin.short`),
         standard: readOptional(fastest.standard, `${field}.fastestWin.standard`),
       },
+    };
+  }
+
+  if (source.reversi !== undefined) {
+    const field = `${root}.reversi`;
+    const stats = readObject(source.reversi, field);
+    const variants = ['playerFirst', 'opponentFirst', 'd1', 'd2', 'd3', 'd4'] as const;
+    result.reversi = {
+      ...readResults(stats, variants, field),
+      variants: readById(stats.variants, new Set(variants), `${field}.variants`, (record, path) =>
+        readCounts(readObject(record, path), ['matches', 'firsts', 'rankTotal', 'draws'], path)),
+      ranks2: readList(stats.ranks2, 2, `${field}.ranks2`),
+      ranks4: readList(stats.ranks4, 4, `${field}.ranks4`),
+      draws: readCount(stats.draws, `${field}.draws`),
+      bestMargin: readOptional(stats.bestMargin, `${field}.bestMargin`),
+      tally: readReversiTally(stats.tally, `${field}.tally`),
+    };
+  }
+
+  if (source.oldMaid !== undefined) {
+    const field = `${root}.oldMaid`;
+    const stats = readObject(source.oldMaid, field);
+    result.oldMaid = {
+      ...readResults(stats, [], field),
+      ranks2: readList(stats.ranks2, 2, `${field}.ranks2`),
+      ranks4: readList(stats.ranks4, 4, `${field}.ranks4`),
+      tally: readOldMaidTally(stats.tally, `${field}.tally`),
     };
   }
 

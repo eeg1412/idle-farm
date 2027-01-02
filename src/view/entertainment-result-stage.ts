@@ -14,7 +14,9 @@ import {
   createPill,
   createPlayerAvatarFrame,
   createPortraitFrame,
+  createPortraitRim,
   createScrollContainer,
+  keepPunctuationOffLineStart,
   makeText,
   type ButtonTone,
   type EntertainmentExpression,
@@ -49,6 +51,8 @@ export type EntertainmentResultRankEntry = {
   expression: EntertainmentExpression;
   accentColor: number;
   avatarBorderColor: number;
+  /** Rim outside a border too dark for the row. */
+  avatarRimColor?: number;
   rankPillLabel: string;
   rankPillBg: number;
   rankPillText: number;
@@ -503,6 +507,11 @@ export function buildEntertainmentResultStage(
         playerAvatar.position.set(avatarX, avatarY);
         rowGroup.addChild(playerAvatar);
       }
+      if (entry.avatarRimColor !== undefined) {
+        const rim = createPortraitRim(avatarSize, entry.avatarRimColor);
+        rim.position.set(avatarX, avatarY);
+        rowGroup.addChild(rim);
+      }
 
       const valText = makeText(
         entry.valueText,
@@ -670,6 +679,7 @@ export function buildEntertainmentResultStage(
             wordWrapWidth: npW - (compactWide ? 22 : 28),
           })
         : null;
+      if (quoteNode) keepPunctuationOffLineStart(quoteNode.text, quoteNode.style);
       const npH = quoteNode ? Math.max(72, Math.ceil(42 + quoteNode.height + 10)) : 50;
       const npX = 12;
       const npY = stageH - npH - 12;
@@ -982,6 +992,7 @@ export function buildEntertainmentResultStage(
         align: 'center',
         anchorX: 0.5,
       });
+      keepPunctuationOffLineStart(qTxt.text, qTxt.style);
       const maxQH = Math.max(opts.subtitle ? 22 : 30, heroH - rightTop - 8);
       if (qTxt.height > maxQH) qTxt.scale.set(maxQH / qTxt.height);
       qTxt.position.set(rx + Math.round(rw * 0.5), rightTop + Math.round((maxQH - qTxt.height) * 0.5));

@@ -1,0 +1,1253 @@
+{
+  "note": "证据图仅本地保存",
+  "tag": "2026-12-29-boardgame-old-maid",
+  "command": "node scripts/render-ui.mjs scripts/ui-scenes/boardgame-old-maid.mjs --tag 2026-12-29-boardgame-old-maid --views 320x693,390x844,480x1040,667x375,844x390,1280x720 --gpu",
+  "source": {
+    "head": "ba9965330f5ee5d578a9406bc706d544434c97b3",
+    "dirty": true
+  },
+  "backend": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002488) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "deviceScaleFactor": 2,
+  "graphics": "high",
+  "limits": "本机无头 Chrome 实际运行画面。overflow 为文字越界线索，不作判定；settled 为 false 时画面仍在变化，为 null 时未等待稳定。",
+  "images": [
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/320x693-zh-CN-01-lobby.png",
+      "sha256": "9b212133e0cab6b2ca98219cfbfa2d8a12ddb8a058dc0c308c0fdbbe0497efb7",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "01-lobby",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:30:45.025Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/320x693-zh-CN-02-rules.png",
+      "sha256": "6e0c329d78c788586814c0d2403cd3a00fa691fe049272132d0cf99b8be7b2ee",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "02-rules",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:30:46.320Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/320x693-zh-CN-06-stats-oldmaid-overview.png",
+      "sha256": "d4b983b27b8bdea55bac5f576a2fb5a5a761a82f1cb48a436a27704f6aaf4d7b",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "06-stats-oldmaid-overview",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:30:48.988Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/320x693-zh-CN-06-stats-oldmaid-cards.png",
+      "sha256": "bb047596483aa91867d13a156f25c6c8ec429d01cf3beb89cb029b5a3ee9c129",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "06-stats-oldmaid-cards",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:30:50.783Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/320x693-zh-CN-06-stats-oldmaid-opponents.png",
+      "sha256": "f9faa00b9d2887dc3fac55a668b23e733001bf1061bb42a2e738c061c93c339d",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "06-stats-oldmaid-opponents",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:30:52.625Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/320x693-zh-CN-05-stats-select.png",
+      "sha256": "70f39eda31260107338603264cefcf09e8a23a978e82e3dc235d22edaa4c4ec3",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "05-stats-select",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:30:54.322Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/320x693-zh-CN-06-stats-reversi-overview.png",
+      "sha256": "7b4cdb1886fad5d8d390d24a8419a408318bd70fbe3892b5b2b9e8c0596ea9b6",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "06-stats-reversi-overview",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:30:57.236Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/320x693-zh-CN-06-stats-reversi-board.png",
+      "sha256": "4dc4d78b6c0bf92303efee4319cc1d315ed99708b5cd819feece4a6a155da7a3",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "06-stats-reversi-board",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:30:59.051Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/320x693-zh-CN-06-stats-reversi-opponents.png",
+      "sha256": "743b9d8bff08b30c1365d04c9f074ba5ad4c45bc7effaf5eb4d1b77da0231866",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "06-stats-reversi-opponents",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:31:00.853Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/320x693-zh-CN-03-deal.png",
+      "sha256": "5365b19cd93d75042e1e31735cd8767faf5a295e8004e1bd0df579b743dfb42c",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "03-deal",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:31:04.302Z",
+      "settled": null,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/320x693-zh-CN-04-dealt.png",
+      "sha256": "c0555f3c2a4909ed75278f94d2c0696a518c7fddbf5d8c537467249a7f7e8910",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "04-dealt",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:31:08.922Z",
+      "settled": null,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/320x693-zh-CN-10-draw.png",
+      "sha256": "bcd8a6437964692ddadb783e57f91f565211e9c40f101b6dfe5967033b307293",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "10-draw",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:31:13.223Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/320x693-zh-CN-11-draw-selected.png",
+      "sha256": "0eae07042b0674016aabe73e6ca9f6c88af08ccf2d1c7bbad7d6bd6d2e571bc2",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "11-draw-selected",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:31:17.188Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/320x693-zh-CN-12-rotated.png",
+      "sha256": "5eb6c533f1c638a494e2f0a8b6bfcfb644b155b143346342a394b2ceed3633fb",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 693,
+        "height": 320
+      },
+      "name": "12-rotated",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:31:19.415Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/320x693-zh-CN-13-drawing.png",
+      "sha256": "c3ec13bf45bf6d03d3c0131141789434bef22cfed47b72909d48898b3de99aaf",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "13-drawing",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:31:22.585Z",
+      "settled": null,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/320x693-zh-CN-14-after-draw.png",
+      "sha256": "575130a4588bb4ddd2a0f5ee264d4758b2a9c5710d23c2394dd8302b79fd5dad",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "14-after-draw",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:31:26.191Z",
+      "settled": null,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/320x693-zh-CN-20-offer.png",
+      "sha256": "14f2a072c6e35cb694bae755317fcf906ad6e74053d8c9773a8f597194c000b0",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "20-offer",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:31:30.408Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/320x693-zh-CN-21-offer-raised.png",
+      "sha256": "19e2bf9fa96154ddb27d8ea1963e33c5b35bbe6bae608340c33c90995faac97f",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "21-offer-raised",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:31:32.394Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/320x693-zh-CN-30-watch.png",
+      "sha256": "6f6f6f123f92bb57ec6b94e725f1f52044baa5f995159a9df975d25adafa64f0",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "30-watch",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:31:35.763Z",
+      "settled": null,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/320x693-zh-CN-40-two-player-draw.png",
+      "sha256": "c7220efb66e1322a7cc04e2ee9999205c702f0539ebef2d88a7343bda35f98a0",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "40-two-player-draw",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:31:39.864Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/320x693-zh-CN-41-duel.png",
+      "sha256": "d904257b52245b863c3b0aada9b13515877f65286494b125349328da29d1382a",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "41-duel",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:31:43.932Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/320x693-zh-CN-50-result-first.png",
+      "sha256": "2f880edff7f7846c054f36e037316cdc2eae22f0a9253c126e32cc3d0550f49a",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "50-result-first",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:31:48.158Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/320x693-zh-CN-51-result-last.png",
+      "sha256": "cfa08237fa18c8dd77844949b59e0d8258714c33b6d79940979bad88bdff0991",
+      "view": "320x693",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 320,
+        "height": 693
+      },
+      "name": "51-result-last",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:31:52.282Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/390x844-zh-CN-01-lobby.png",
+      "sha256": "774aaa9d744239c7b7bf14805fb4d303d640ed888e14b60e1291818cf5370b0d",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "01-lobby",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:32:02.138Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/390x844-zh-CN-02-rules.png",
+      "sha256": "1d45a112835d24f9a2eef49bc30d3ca635ff86a35e8848101230ff9faa6572a3",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "02-rules",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:32:03.439Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/390x844-zh-CN-06-stats-oldmaid-overview.png",
+      "sha256": "220e7b1bd04f370d5e31cc7d95d310d11db22ccd64466bab29a784c00b1e1ac3",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "06-stats-oldmaid-overview",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:32:06.139Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/390x844-zh-CN-06-stats-oldmaid-cards.png",
+      "sha256": "34b35baaf3702e4b6b3a75e158c8cc4442f6e1fe8e8d434712680cb7bc9940bb",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "06-stats-oldmaid-cards",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:32:08.422Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/390x844-zh-CN-06-stats-oldmaid-opponents.png",
+      "sha256": "9505a5e100c7a3b1de2c9feb7b13a42b80371e3589bc420db00db1c36183bc52",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "06-stats-oldmaid-opponents",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:32:10.319Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/390x844-zh-CN-05-stats-select.png",
+      "sha256": "0c79d540f16ae091fbd31cf4362486ca319e7a7c2c0888e58cd8ea2bc9a9e218",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "05-stats-select",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:32:12.054Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/390x844-zh-CN-06-stats-reversi-overview.png",
+      "sha256": "d7d3e4d9f128c49ba4ad6e50e40fd71acfcc60a90d8872447cb8c20592226c5e",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "06-stats-reversi-overview",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:32:15.009Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/390x844-zh-CN-06-stats-reversi-board.png",
+      "sha256": "720f0d2c5dce1bff0f5e6e072e958ec5bfd7a4e5f81b13ce42fb11f664f58e03",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "06-stats-reversi-board",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:32:16.840Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/390x844-zh-CN-06-stats-reversi-opponents.png",
+      "sha256": "32c274fff40f336e64f6a4cb27ef932134f9c61aacf174385631db95781e2ba1",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "06-stats-reversi-opponents",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:32:18.671Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/390x844-zh-CN-03-deal.png",
+      "sha256": "1fdece3b90e3872028af1c6e0ba6550c4216cb1f33f08ede0aec5db0219a391c",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "03-deal",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:32:22.025Z",
+      "settled": null,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/390x844-zh-CN-04-dealt.png",
+      "sha256": "97067d344d7d6c94929ec6b70cda5ebc9c92a2738ab0045e8008038b38a9b262",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "04-dealt",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:32:26.656Z",
+      "settled": null,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/390x844-zh-CN-10-draw.png",
+      "sha256": "d2eae6df5217868e8c6f4eb3e6cc5ca226a598f78a5683ccabbd2be5c565e9c5",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "10-draw",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:32:30.936Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/390x844-zh-CN-11-draw-selected.png",
+      "sha256": "8543889e8ed188f592db0857187809b2aebf734a62dee08826b8539711ec4427",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "11-draw-selected",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:32:36.382Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/390x844-zh-CN-12-rotated.png",
+      "sha256": "6fa6872a184be4d1267f0f70c2321afaf3378de6e0c832362d0abde4dd888723",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "name": "12-rotated",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:32:38.581Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/390x844-zh-CN-13-drawing.png",
+      "sha256": "9f9e0d81cea4124cad209119c076ff934a2fac2c1e70dc3f5b3756248c9afb00",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "13-drawing",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:32:41.771Z",
+      "settled": null,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/390x844-zh-CN-14-after-draw.png",
+      "sha256": "3a34c2360cea0999ae21f0e7763ed27b860a8261172a0ee8c629dca2d38daddf",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "14-after-draw",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:32:45.394Z",
+      "settled": null,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/390x844-zh-CN-20-offer.png",
+      "sha256": "b20340bcf6e2ae9058d765fb03169e292e36a3d8ecd6c048b4dec030439777cd",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "20-offer",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:32:49.670Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/390x844-zh-CN-21-offer-raised.png",
+      "sha256": "e3e0070e980b1d847697172b7c098fc8e975681a7e0e3dfc654a967e544596e6",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "21-offer-raised",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:32:52.129Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/390x844-zh-CN-30-watch.png",
+      "sha256": "2a57a37e608a3693332a7171abdb7bf397ca3f0da21279cbe100e0bf208d779d",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "30-watch",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:32:55.706Z",
+      "settled": null,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/390x844-zh-CN-40-two-player-draw.png",
+      "sha256": "d8cd0d683f0569374a9c22972e3fe264db77bd67940a5c715d87653f3e21adcd",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "40-two-player-draw",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:32:59.790Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/390x844-zh-CN-41-duel.png",
+      "sha256": "250fe2d4f03045b3a4641ed9b7a7ed2a2ebff6d688bd55d1f50f1f698c6ae99d",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "41-duel",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:33:03.947Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/390x844-zh-CN-50-result-first.png",
+      "sha256": "5288f127e2ab1673af6bf9a140106b3a5ed91e8ece7f6eced7d37927f74e417a",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "50-result-first",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:33:07.862Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/390x844-zh-CN-51-result-last.png",
+      "sha256": "4bc87134c6e1ac0589b0a9a1232cf4ec1db2b6ed67e9eabebf6878eae8183376",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "51-result-last",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:33:12.124Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/390x844-zh-CN-60-opening.png",
+      "sha256": "32e468f1469cc819ba8e27aa48032601156effcf082fa3d41ed30348b62fd113",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "60-opening",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:33:18.911Z",
+      "settled": null,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/390x844-zh-CN-61-auto-play.png",
+      "sha256": "61e84067b5c8aeb3ef1c7c4d86abdaa682678e3d31b468d08b7ab0a077d4e9ae",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "61-auto-play",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:33:26.570Z",
+      "settled": null,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/390x844-zh-CN-62-victory.png",
+      "sha256": "4088f02a4b3f1d6230513b77f324153b91dd057506bc8e3bb18e6be22e847e83",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "62-victory",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:33:45.925Z",
+      "settled": null,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/390x844-zh-CN-63-final.png",
+      "sha256": "42af5c4e9c90379a12cbc0ed63ba917e0a2259fb3520ac97e7d726d041e7477e",
+      "view": "390x844",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "63-final",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:33:49.678Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/480x1040-zh-CN-01-lobby.png",
+      "sha256": "fec021a08ffd8183f3b0949014f2462ba574d91327424ea2a5d6a1e3f529a7e4",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "01-lobby",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:33:59.572Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/480x1040-zh-CN-02-rules.png",
+      "sha256": "870d66897911dd7d4023f35651c33c25541e2e5bd549792ce409886509709447",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "02-rules",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:34:00.923Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/480x1040-zh-CN-06-stats-oldmaid-overview.png",
+      "sha256": "5d331e4a667a306159814832200ffc1ef89437b6900e994ad41a547ade22e22a",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "06-stats-oldmaid-overview",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:34:03.634Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/480x1040-zh-CN-06-stats-oldmaid-cards.png",
+      "sha256": "5f78da13cc338782e95c9be916f4b3cfca7034926f5e216c527b665431ef12b0",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "06-stats-oldmaid-cards",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:34:05.482Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/480x1040-zh-CN-06-stats-oldmaid-opponents.png",
+      "sha256": "35d257854798d41592671c1d8c0b385294beb3388751a3cd43eb0c08b220a26f",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "06-stats-oldmaid-opponents",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:34:07.396Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/480x1040-zh-CN-05-stats-select.png",
+      "sha256": "d4dcfdee5b5ceec83c79fc6ab8103280f1b4a60e8bb811da6a0e193f54744153",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "05-stats-select",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:34:09.140Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/480x1040-zh-CN-06-stats-reversi-overview.png",
+      "sha256": "51decee914d16de4d318482ec6468daa1ff1d7c3e4f342402620c484bf5108c6",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "06-stats-reversi-overview",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:34:12.106Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/480x1040-zh-CN-06-stats-reversi-board.png",
+      "sha256": "74692dbe70af7e2e7df84f06b7797c74542bb6e3c228dff7812d25164bc747f7",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "06-stats-reversi-board",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:34:13.972Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/480x1040-zh-CN-06-stats-reversi-opponents.png",
+      "sha256": "5476b2edf0048ed60d843a0a5c2c9f30798cd61a8e5a7031eefe5b140a181d86",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "06-stats-reversi-opponents",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:34:15.815Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/480x1040-zh-CN-03-deal.png",
+      "sha256": "b8ee7251f504a265238ce59cb3653b66a7527c17013f05a9934aee0dacb3e0d5",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "03-deal",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:34:19.246Z",
+      "settled": null,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/480x1040-zh-CN-04-dealt.png",
+      "sha256": "d314a2296560dcbe3a4cd629d5016ef662d7d4e03780ed78be0770a3dc38fce3",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "04-dealt",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:34:23.942Z",
+      "settled": null,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/480x1040-zh-CN-10-draw.png",
+      "sha256": "e1e13c3ed9bc33f985c82db40a214460a069259136d23308749886b0453bd18f",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "10-draw",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:34:28.268Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/480x1040-zh-CN-11-draw-selected.png",
+      "sha256": "5082f03535b257f6edfe62e57f5ff2ab11285ef78ac2ace11c321b9eb7c53851",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "11-draw-selected",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:34:36.465Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/480x1040-zh-CN-12-rotated.png",
+      "sha256": "6db1355b8bb50ea3fc93712cca00de5aeba32f0309f911054b7284ef6b10fe2e",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 1040,
+        "height": 480
+      },
+      "name": "12-rotated",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:34:38.725Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/480x1040-zh-CN-13-drawing.png",
+      "sha256": "0925aa2a86fa9e6f781141daa8c7ba677a80bba52aa913aa31e0e1ec9509453f",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "13-drawing",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:34:41.924Z",
+      "settled": null,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/480x1040-zh-CN-14-after-draw.png",
+      "sha256": "15882ae3ef57caa872e2fdcb913deeb5563022645feafbb8cedbce0688c9bee6",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "14-after-draw",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:34:45.612Z",
+      "settled": null,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/480x1040-zh-CN-20-offer.png",
+      "sha256": "2129feac7f4329136e4fd6687f61c5a6f7642443a0b7a388c0e150da8221a5b8",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "20-offer",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:34:49.892Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/480x1040-zh-CN-21-offer-raised.png",
+      "sha256": "79e08c46193eb11d524e7428b870418ab63cda6984ec0b925b442a0e26731931",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "21-offer-raised",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:34:53.217Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/480x1040-zh-CN-30-watch.png",
+      "sha256": "4fca413009b7d4d9d4fcbcf22602299c95d1e5da7638e22baf07ad39ef2c4855",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "30-watch",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:34:56.846Z",
+      "settled": null,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/480x1040-zh-CN-40-two-player-draw.png",
+      "sha256": "4fbc7593647f2e3baaf69827c07c9763fceaa73056f0682d133f079091cdbcb8",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "40-two-player-draw",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:35:00.944Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/480x1040-zh-CN-41-duel.png",
+      "sha256": "7e889430373aa05e13b5d2e7bfa647e1f10e9e2b1b5463bf71943aff6e2a056f",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "41-duel",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:35:04.925Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/480x1040-zh-CN-50-result-first.png",
+      "sha256": "1731a1be557da8268a33d401edf860ffd619dffaca3f4286791ed89e5c768f57",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "50-result-first",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:35:08.978Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/480x1040-zh-CN-51-result-last.png",
+      "sha256": "373d59ad3e4ea430e51cd24aed5a0c4929f303ea0ba605655fca6ffc536e469f",
+      "view": "480x1040",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 480,
+        "height": 1040
+      },
+      "name": "51-result-last",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:35:13.250Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/667x375-zh-CN-01-lobby.png",
+      "sha256": "253ec112afcfff355e23569e0d02460c069d84847cd93da48ec8c58bd6e90417",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "01-lobby",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:35:23.115Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/667x375-zh-CN-02-rules.png",
+      "sha256": "2995c048d959492ab2b1cfb6bb04699ac01dd630155d717ef901fd1faa7ff5a8",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "02-rules",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:35:24.414Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/667x375-zh-CN-06-stats-oldmaid-overview.png",
+      "sha256": "db473e91e6d96cbc2b9c21e30cb82e993fd3d6851077750be4a59c33c56f3987",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "06-stats-oldmaid-overview",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:35:27.088Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/667x375-zh-CN-06-stats-oldmaid-cards.png",
+      "sha256": "9c92402094e650fe5a64f22e51a99ece251cc2383590e310a11420787367aebd",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "06-stats-oldmaid-cards",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:35:28.892Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/667x375-zh-CN-06-stats-oldmaid-opponents.png",
+      "sha256": "c6af5e0d6ce37a2784afe4d53559c06d48c3a4bc6fc58320a612719d1b5f0241",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "06-stats-oldmaid-opponents",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:35:30.745Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/667x375-zh-CN-06-stats-reversi-overview.png",
+      "sha256": "12befa22df81e5c41ed7a938e7ae36e702bb7ac8ac0e229ce4616f1160075a77",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "06-stats-reversi-overview",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:35:33.685Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/667x375-zh-CN-06-stats-reversi-board.png",
+      "sha256": "4921a8aa94a6e6653cbec0524bbd88ead7865fc905c3902892ff5e70ab6f1bfe",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "06-stats-reversi-board",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:35:35.489Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/667x375-zh-CN-06-stats-reversi-opponents.png",
+      "sha256": "d8f0983dd8a25b84626781f9a50a8db0175fae6510ebf89a912043e43f90c6cd",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "06-stats-reversi-opponents",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:35:37.302Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid/667x375-zh-CN-failure.png",
+      "sha256": "dcd88c7786160cf00735d002555130b832b2953aca0528245e8b783d0b0aba0a",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "failure",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:35:38.894Z",
+      "settled": null,
+      "overflow": []
+    }
+  ],
+  "errors": [
+    {
+      "view": "667x375",
+      "locale": "zh-CN",
+      "type": "scene",
+      "message": "Error: Text not found: 开始对局 (nth 0). Visible text: \"返回庄园\" \"桌游社\" \"奥林\" \"更换\" \"诺铎\" \"更换\"\n    at Object.tapText (file:///D:/myProject/idle-farm/tianjian-workshop/scripts/render-ui.mjs:266:15)\n    at async default (file:///D:/myProject/idle-farm/tianjian-workshop/scripts/ui-scenes/boardgame-old-maid.mjs:154:3)\n    at async review (file:///D:/myProject/idle-farm/tianjian-workshop/scripts/render-ui.mjs:349:7)\n    at async file:///D:/myProject/idle-farm/tianjian-workshop/scripts/render-ui.mjs:400:10"
+    }
+  ]
+}

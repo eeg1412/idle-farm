@@ -22,6 +22,14 @@ export default {
     sugoroku: 'Sugoroku',
     // 用途：桌游书架双六卡片副标题（宽 200px，12px 字）｜上限：全角 16／半角 30
     sugorokuDesc: 'Đua trang trại đầy bất ngờ',
+    // 用途：桌游书架黑白棋卡片、选择框与切换标签标题（宽 160px，16px 字）｜上限：全角 10／半角 18
+    reversi: 'Cờ Lật',
+    // 用途：桌游书架黑白棋卡片副标题（宽 200px，12px 字）｜上限：全角 16／半角 30
+    reversiDesc: 'Kẹp quân, lật thành màu mình',
+    // 用途：桌游书架抽鬼牌卡片、选择框与切换标签标题（宽 160px，16px 字）｜上限：全角 10／半角 18
+    oldMaid: 'Rút Bài Ma',
+    // 用途：桌游书架抽鬼牌卡片副标题（宽 200px，12px 字）｜上限：全角 16／半角 30
+    oldMaidDesc: 'Ghép đôi bỏ bài, tránh bài Ma',
   },
   lobby: {
     // 用途：飞行棋开局配置对局人数分区标题（宽 120px，14px 字）｜上限：全角 8／半角 15
@@ -1657,6 +1665,1518 @@ export default {
           rest: 'Đã tới ô nghỉ trà. Máy thực thi chế độ chờ trong một lượt.',
           // 用途：衡尺双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
           matchWin: 'Hoàn tất toàn chặng, Cân Thước hạng nhất. Chẩn đoán... vui.',
+        },
+      },
+    },
+  },
+  reversi: {
+    lobby: {
+      // 用途：黑白棋开局配置先手分区标题（宽 120px，14px 字）｜上限：全角 8／半角 15
+      firstMoveLabel: 'Đi trước',
+      // 用途：黑白棋开局配置玩家先手按钮，兼用于统计窗口分类战绩名称（宽 132px，15px 字）｜上限：全角 8／半角 16
+      playerFirst: 'Tôi đi trước',
+      // 用途：黑白棋开局配置对手先手按钮，兼用于统计窗口分类战绩名称（宽 132px，15px 字）｜上限：全角 8／半角 16
+      opponentFirst: 'Đối thủ đi trước',
+    },
+    styles: {
+      // 用途：黑白棋同桌伙伴棋风标签：偏重多翻子（宽 56px，12px 字）｜上限：全角 4／半角 8
+      aggressive: 'Tấn công',
+      // 用途：黑白棋同桌伙伴棋风标签：偏重占角与稳定子（宽 56px，12px 字）｜上限：全角 4／半角 8
+      cautious: 'Thủ chắc',
+      // 用途：黑白棋同桌伙伴棋风标签：兼顾行动力与局势（宽 56px，12px 字）｜上限：全角 4／半角 8
+      balanced: 'Cân bằng',
+    },
+    difficulty: {
+      // 用途：黑白棋同桌伙伴棋力档位 1 徽章，兼用于统计窗口分类战绩名称（宽 48px，12px 字）｜上限：全角 4／半角 7
+      d1: 'Sơ cấp',
+      // 用途：黑白棋同桌伙伴棋力档位 2 徽章，兼用于统计窗口分类战绩名称（宽 48px，12px 字）｜上限：全角 4／半角 7
+      d2: 'Khá',
+      // 用途：黑白棋同桌伙伴棋力档位 3 徽章，兼用于统计窗口分类战绩名称（宽 48px，12px 字）｜上限：全角 4／半角 7
+      d3: 'Cao thủ',
+      // 用途：黑白棋同桌伙伴棋力档位 4 徽章，兼用于统计窗口分类战绩名称（宽 48px，12px 字）｜上限：全角 4／半角 7
+      d4: 'Kỳ thánh',
+    },
+    table: {
+      // 用途：黑白棋牌桌上玩家头像的对话气泡：轮到玩家落子｜上限：全角 16／半角 30
+      yourTurn: 'Đến lượt bạn đặt quân',
+      // 用途：黑白棋牌桌上玩家头像的对话气泡：触屏第一次点格子显示预览后，提示再点同一格落子｜上限：全角 16／半角 30
+      tapAgainHint: 'Chạm lại ô này để đặt quân',
+      // 用途：黑白棋棋盘席位标签：执黑一方，兼作先手标注的 {color}（宽 56px，12px 字）｜上限：全角 4／半角 8
+      blackSide: 'Đen',
+      // 用途：黑白棋棋盘席位标签：执白一方（宽 56px，12px 字）｜上限：全角 4／半角 8
+      whiteSide: 'Trắng',
+      // 用途：黑白棋棋盘席位角落的棋子数徽标，{n} 为 0–64（宽 56px，11px 字）｜上限：全角 5／半角 9
+      discCount: '{n} quân',
+      // 用途：黑白棋棋盘玩家角色气泡第一人称台词：无处可下跳过回合（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      passSelf: 'Mình hết chỗ đặt quân, đành bỏ lượt này.',
+      // 用途：放弃黑白棋对局二次确认弹窗正文（宽 256px，15px 字）｜上限：每行全角 17／半角 31，最多 3 行
+      quitConfirmBody: 'Bạn chắc chắn muốn bỏ ván Cờ Lật này và về Quán Cờ Bàn không?',
+      // 用途：黑白棋开局仪式横幅主标题（宽 280px，30px 字）｜上限：全角 9／半角 16
+      matchStartBanner: 'Bắt đầu ván',
+      // 用途：黑白棋开局仪式横幅副标题先手标注，{color} 为执黑一方标签（宽 280px，13px 字）｜上限：全角 21／半角 39
+      firstTurnTag: '{color} đi trước',
+      // 用途：黑白棋平局时棋盘上方的终局横幅标题（宽 280px，24px 字）｜上限：全角 11／半角 21
+      drawBanner: 'Hai bên hòa nhau',
+    },
+    rulesModal: {
+      // 用途：黑白棋规则说明弹窗标题（宽 240px，18px 字）｜上限：全角 13／半角 24
+      title: 'Luật Cờ Lật',
+      // 用途：黑白棋规则弹窗段落小标题：落子与翻面（宽 260px，15px 字）｜上限：全角 17／半角 31
+      placeTitle: 'Đặt quân & Lật mặt',
+      // 用途：黑白棋规则弹窗正文：落子与翻面说明（宽 260px，13px 字）｜上限：每行全角 20／半角 36，最多 4 行
+      placeBody: 'Quân Đen đi trước. Nước đi phải kẹp quân đối thủ theo hàng ngang, dọc hoặc chéo để lật toàn bộ sang màu mình.',
+      // 用途：黑白棋规则弹窗段落小标题：无处可下（宽 260px，15px 字）｜上限：全角 17／半角 31
+      passTitle: 'Không có nước đi',
+      // 用途：黑白棋规则弹窗正文：无处可下说明（宽 260px，13px 字）｜上限：每行全角 20／半角 36，最多 4 行
+      passBody: 'Nếu không còn ô hợp lệ sẽ tự động bỏ lượt để đối thủ đi tiếp; hai bên cùng hết nước thì kết thúc.',
+      // 用途：黑白棋规则弹窗段落小标题：抢占四角（宽 260px，15px 字）｜上限：全角 17／半角 31
+      cornerTitle: 'Chiếm bốn góc',
+      // 用途：黑白棋规则弹窗正文：抢占四角说明（宽 260px，13px 字）｜上限：每行全角 20／半角 36，最多 4 行
+      cornerBody: 'Quân ở bốn góc không thể bị lật lại và còn bảo vệ quân kế bên, có cơ hội hãy chiếm trước.',
+      // 用途：黑白棋规则弹窗段落小标题：分出胜负（宽 260px，15px 字）｜上限：全角 17／半角 31
+      finishTitle: 'Phân định thắng thua',
+      // 用途：黑白棋规则弹窗正文：分出胜负说明（宽 260px，13px 字）｜上限：每行全角 20／半角 36，最多 4 行
+      finishBody: 'Khi kết thúc, bên có nhiều quân trên bàn hơn sẽ thắng; nếu bằng nhau thì hòa.',
+    },
+    result: {
+      // 用途：黑白棋终局排行各席位的棋子数，{n} 为 0–64（宽 96px，13px 字）｜上限：全角 7／半角 13
+      discCount: '{n} quân',
+      // 用途：黑白棋平局时终局结算弹窗标题（宽 240px，20px 字）｜上限：全角 12／半角 21
+      drawTitle: 'Hòa nhau',
+      // 用途：黑白棋平局时双方的名次徽章，代替冠军徽章（宽 88px，12px 字）｜上限：全角 7／半角 13
+      drawTag: 'Đồng hạng 1',
+    },
+    lines: {
+      tasks: {
+        female: {
+          // 用途：露斐黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Bàn cờ mình lau rồi, ván này cứ thong thả nhé.',
+          // 用途：露斐黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Góc này mình để ý mãi, cuối cùng cũng xếp ổn.',
+          // 用途：露斐黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Cả hàng này mình gom gọn luôn, ngay ngắn ghê.',
+          // 用途：露斐黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Ái chà, mảng mình vừa xếp lại bị bạn lật mất!',
+          // 用途：露斐黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Lượt này mình hết chỗ đặt, bạn đi trước đi.',
+          // 用途：露斐黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Hiện quân mình nhiều hơn chút, bạn đừng vội nha.',
+          // 用途：露斐黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Mình đang thua quân, phải sắp lại thứ tự thôi.',
+          // 用途：露斐黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Ván này mình thắng! Mấy nước giữa bạn đi hay lắm.',
+        },
+        male: {
+          // 用途：维诺黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Sáu mươi tư ô tôi đã kiểm đủ. Ta bắt đầu thôi.',
+          // 用途：维诺黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Quân ở góc không bị lật, tôi ưu tiên giữ ô này.',
+          // 用途：维诺黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Nước này lật nhiều hơn dự kiến, để tôi đếm lại.',
+          // 用途：维诺黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Bạn đi chuẩn quá, thế trận của tôi phải xếp lại.',
+          // 用途：维诺黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Tôi kiểm hai lượt rồi, quả thật hết ô đi được.',
+          // 用途：维诺黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Hiện tôi hơn quân, nhưng chưa thể kết luận sớm.',
+          // 用途：维诺黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Tôi đang kém quân. Lỗi ở mấy nước đầu, tôi nhận.',
+          // 用途：维诺黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Tôi đếm kỹ rồi, tôi thắng. Cảm ơn ván cờ hay.',
+        },
+      },
+      estate: {
+        female: {
+          // 用途：瑟菈黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Bạn ngồi êm không? Nệm mềm rồi, mình chơi nhé.',
+          // 用途：瑟菈黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Góc này yên tĩnh, mình xin ngồi nghỉ chân trước.',
+          // 用途：瑟菈黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Thất lễ nhé, mảng quân này mình đón về hết rồi.',
+          // 用途：瑟菈黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Ôi, bạn đón đi nhiều quân quá, nhớ chăm kỹ nhé.',
+          // 用途：瑟菈黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Lượt này mình không đặt được, mời bạn đi tiếp.',
+          // 用途：瑟菈黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Mình tạm nhỉnh hơn chút, bạn uống trà nghĩ tiếp.',
+          // 用途：瑟菈黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Bạn đánh khéo thật, mình phải tập trung tiếp đãi.',
+          // 用途：瑟菈黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Cảm ơn đã nhường, mình thắng rồi. Ăn bánh nhé?',
+        },
+        male: {
+          // 用途：斐洛黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Này, chơi Cờ Lật tìm mình là chuẩn, mình rành lắm!',
+          // 用途：斐洛黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Nhìn góc này xem, mắt mình chọn chỗ chuẩn chứ?',
+          // 用途：斐洛黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Nào, lật hết sang bên mình! Khí thế quá đi chứ!',
+          // 用途：斐洛黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Ồ, bạn ra tay gắt thế? Được, mình nhớ mặt bạn rồi!',
+          // 用途：斐洛黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Thật luôn, bàn to thế mà chẳng có chỗ cho mình?',
+          // 用途：斐洛黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Mình đang dẫn trước! Cần mình mách vài chiêu không?',
+          // 用途：斐洛黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Đừng vội đắc ý, bài tủ của mình còn ở phía sau!',
+          // 用途：斐洛黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Tất nhiên mình thắng! Để mình giảng nước hay vừa rồi!',
+        },
+      },
+      livestock: {
+        female: {
+          // 用途：米绒黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Đen như cừu đen, trắng như cừu trắng, chơi thôi!',
+          // 用途：米绒黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Hihi, mình lùa cừu vào góc rồi, đố ai dắt được!',
+          // 用途：米绒黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Oa, bao nhiêu quân chạy sang mình, như đàn cừu!',
+          // 用途：米绒黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Hu, sao quân mình chạy theo bạn hết rồi, trả lại!',
+          // 用途：米绒黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Ủa, hết chỗ đặt rồi à? Mình ôm cừu chờ bạn đi.',
+          // 用途：米绒黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Nhìn kìa, quân mình nhiều hơn bạn quá trời luôn!',
+          // 用途：米绒黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Quân mình ít dần rồi... cừu con giúp mình nghĩ đi!',
+          // 用途：米绒黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Mình thắng rồi! Cừu con ơi, ra đồng chạy mừng đi!',
+        },
+        male: {
+          // 用途：塔珀黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Ngồi đi, chơi bao lâu cũng được, bò cừu no cả rồi.',
+          // 用途：塔珀黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Góc này dựa tường êm lắm, quân mình nghỉ ở đây.',
+          // 用途：塔珀黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Ồ, kéo một loạt về chuồng luôn, lùa đợt này êm.',
+          // 用途：塔珀黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Chà, cả đàn bị bạn lùa mất. Không vội, lát gọi về.',
+          // 用途：塔珀黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Hết chỗ đi cũng hay, mình nghỉ chút, bạn cứ đi.',
+          // 用途：塔珀黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Đếm tới đếm lui, bên mình có vẻ nhỉnh hơn, ổn đấy.',
+          // 用途：塔珀黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Mình kém chút rồi. Chẳng sao, có con đi chậm mà.',
+          // 用途：塔珀黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Ủa, mình thắng à? Đi, mình mời bát sữa dê nóng.',
+        },
+      },
+      field: {
+        female: {
+          // 用途：莉芙黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Bàn cờ xanh mướt như ruộng mới lên mầm, chơi nhé.',
+          // 用途：莉芙黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Ô góc vững lắm, quân mình bám rễ ở đây được rồi.',
+          // 用途：莉芙黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Thích quá, mình đi một nước mà cả luống đổi màu.',
+          // 用途：莉芙黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Khoảnh mình vừa gieo, bạn lật một cái mất tiêu...',
+          // 用途：莉芙黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Giờ chưa có chỗ cho mình đặt, mình đợi một chút.',
+          // 用途：莉芙黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Quân mình mọc dần lên, đã nhiều hơn bạn chút rồi.',
+          // 用途：莉芙黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Bên mình thưa quá, phải tỉ mỉ dặm thêm mầm thôi.',
+          // 用途：莉芙黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Mình thắng rồi. Chậm rãi từng ô, quả có thu hoạch.',
+        },
+        male: {
+          // 用途：芮可黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Chơi cờ chẳng tốn lúa tốn dầu, quá tiết kiệm, nào.',
+          // 用途：芮可黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Góc này là đất tốt, mình chiếm rồi chẳng nhường.',
+          // 用途：芮可黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Một quân đổi từng này, kèo này mình quá lời luôn.',
+          // 用途：芮可黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Sao hụt liền bao nhiêu quân! Mình xót đứt ruột.',
+          // 用途：芮可黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Không đặt được, phí mất một lượt của mình, tiếc ghê.',
+          // 用途：芮可黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Quân mình nhiều hơn, phải giữ kỹ, không được chủ quan.',
+          // 用途：芮可黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Mình lỗ nặng rồi, phải gỡ lại từng quân một thôi.',
+          // 用途：芮可黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Mình thắng, chẳng phí quân nào. Bạn đi cũng khá.',
+        },
+      },
+      mine: {
+        female: {
+          // 用途：诺珥黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: '...Bàn cờ yên tĩnh quá. Mình thích, bắt đầu đi.',
+          // 用途：诺珥黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: '...Góc là chỗ vững nhất. Mình giữ trước rồi.',
+          // 用途：诺珥黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: '...Lật nhiều thật. Mình đếm lại hai lần rồi.',
+          // 用途：诺珥黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: '...Sập cả mảng lớn rồi. Bạn đánh giỏi lắm.',
+          // 用途：诺珥黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: '...Trước mặt mình hết lối rồi. Bạn đi trước đi.',
+          // 用途：诺珥黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: '...Quân mình nhiều hơn chút. Chưa thể lơ là.',
+          // 用途：诺珥黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: '...Mình thua rồi. Không sao, mình tìm lối ra khác.',
+          // 用途：诺珥黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: '...Mình thắng rồi. Lần sau vẫn muốn chơi cùng bạn.',
+        },
+        male: {
+          // 用途：赛穆黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Đặt quân phải nhìn bốn phía, quy tắc này luôn đúng.',
+          // 用途：赛穆黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Tôi dựng trụ ở góc trước, phía sau sẽ vững ngay.',
+          // 用途：赛穆黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Tuyến này tôi thông rồi, cả hàng về phía tôi.',
+          // 用途：赛穆黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Đoạn này tôi gia cố kém, để bạn lấy gọn một lượt.',
+          // 用途：赛穆黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Phía trước không có điểm đặt, tôi đứng chờ tại chỗ.',
+          // 用途：赛穆黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Tôi tạm dẫn trước. Lúc này càng không thể chủ quan.',
+          // 用途：赛穆黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Thế trận bất lợi, tôi giữ chắc tuyến biên trước đã.',
+          // 用途：赛穆黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Ván này tôi thắng. Bạn khá gan, lần sau nhớ canh góc.',
+        },
+      },
+      fish: {
+        female: {
+          // 用途：缇澜黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Cờ Lật hả? Tới luôn! Hôm nay mình lật tung bàn cậu!',
+          // 用途：缇澜黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Giật được rồi! Góc này mình canh mãi, đừng hòng lấy!',
+          // 用途：缇澜黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Haha, một lưới mình vớt bao nhiêu quân! Cậu còn mấy?',
+          // 用途：缇澜黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Ghê nha, nước này có lực đấy! Mình đánh thật luôn!',
+          // 用途：缇澜黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Gì cơ? Mình hết chỗ đi? Đang hừng hực khí thế mà!',
+          // 用途：缇澜黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Mình dẫn trước rồi! Cậu không ráng là mình cập bờ!',
+          // 用途：缇澜黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Thua chút nhằm nhò gì, sở trường mình là lội ngược!',
+          // 用途：缇澜黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Mình thắng, sảng khoái! Cậu đánh khá, dám tái đấu?',
+        },
+        male: {
+          // 用途：泊恩黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Này, quân mình hay say sóng, cậu lật nhẹ tay thôi.',
+          // 用途：泊恩黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Thả neo! Quân mình đậu góc này, sóng gió chịu thua.',
+          // 用途：泊恩黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Chà, một con sóng đánh qua, cả hàng lên tàu mình.',
+          // 用途：泊恩黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Ối giời, cả thuyền mình bị cậu lôi kéo hết rồi!',
+          // 用途：泊恩黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Không có bến cập, mình đành trôi thêm vòng ngoài khơi.',
+          // 用途：泊恩黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Tàu mình đang đông khách, bên cậu hơi vắng vẻ nhỉ?',
+          // 用途：泊恩黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Không sao, câu cá mình còn đợi cả ngày, sợ gì thua.',
+          // 用途：泊恩黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Hì, mình thắng. Đùa chứ nãy tay mình toát mồ hôi.',
+        },
+      },
+      processing: {
+        female: {
+          // 用途：芮塔黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Ô cờ vuông vắn chuẩn kích thước, vào ván ngay thôi!',
+          // 用途：芮塔黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Miếng góc này mình cắt trước, chậm tay là mất đấy!',
+          // 用途：芮塔黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Chuẩn! Một nhát ăn cả hàng, mình thích kiểu gọn này!',
+          // 用途：芮塔黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Chậc, phôi mình vừa xếp xong bị bạn lật sạch mặt!',
+          // 用途：芮塔黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Mình hết chỗ đặt à? Đi nhanh đi, mình đang chờ đấy.',
+          // 用途：芮塔黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Quân mình nhiều hơn, tiến độ bỏ xa bạn cả khúc rồi.',
+          // 用途：芮塔黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Mình kém à? Để xem... rồi, lỗi ở mép biên, vá ngay.',
+          // 用途：芮塔黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Xong, mình thắng! Bạn gan đấy, mỗi tội thiếu bước đo.',
+        },
+        male: {
+          // 用途：柯斐黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Ta cứ đi từng bước, ô nào chưa rõ cứ nhìn kỹ đã.',
+          // 用途：柯斐黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Tôi dựng nền ở góc trước, sau này thế cờ sẽ chắc.',
+          // 用途：柯斐黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Bạn xem này, nối hai đầu là cả khúc giữa sang ngay.',
+          // 用途：柯斐黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Mảng này tháo gọn quá, tôi phải ghép lại từ đầu.',
+          // 用途：柯斐黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Tôi chưa có chỗ đặt tay, xem bạn đi thế nào trước.',
+          // 用途：柯斐黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Tôi hơn vài quân, nhờ mấy bước trước kê nền vững.',
+          // 用途：柯斐黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Đừng vội, tôi tự nhủ thế. Tôi vẫn bù lại từ từ được.',
+          // 用途：柯斐黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Ván này xong xuôi, tôi thắng. Bạn đi nhiều nước khéo.',
+        },
+      },
+      refining: {
+        female: {
+          // 用途：塞菈黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Bạn rửa tay chưa? Rồi thì ngồi xuống, ta bắt đầu.',
+          // 用途：塞菈黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Góc này tôi dọn trước rồi, ô này thuộc về tôi.',
+          // 用途：塞菈黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Hàng này cuối cùng cũng đồng màu, nhìn dễ chịu hẳn.',
+          // 用途：塞菈黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Mảng tôi vừa xếp gọn... bạn cũng nỡ ra tay thật.',
+          // 用途：塞菈黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Không có vị trí phù hợp, lượt này tôi chưa đi.',
+          // 用途：塞菈黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Quân tôi nhiều hơn, bàn cờ trông cũng thuận mắt hơn.',
+          // 用途：塞菈黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Cục diện hơi rối, tôi phải lau dọn dần từ mép biên.',
+          // 用途：塞菈黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Tôi thắng. Bạn đánh khá, đặt quân cũng rất ngay ngắn.',
+        },
+        male: {
+          // 用途：诺铎黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Cờ Lật nhìn đơn giản, bản lĩnh nằm ở tàn cuộc đấy.',
+          // 用途：诺铎黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Hừ, người trong nghề đều biết góc tôi lấy đáng giá.',
+          // 用途：诺铎黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Tôi nện một búa là cả mảng đổi màu, quá chất!',
+          // 用途：诺铎黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Hừ, nước này của cậu có độ lửa đấy. Tôi không nhường!',
+          // 用途：诺铎黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Hết chỗ đi? Thép tốt cũng phải chờ lò, tôi đợi lượt.',
+          // 用途：诺铎黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Quân tôi đang hơn, nhưng tốt xấu xem lúc ra lò.',
+          // 用途：诺铎黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Thua vài quân sợ gì, trăm búa mới thấy bản lĩnh.',
+          // 用途：诺铎黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Haha, tôi thắng! Cậu muốn học chiêu này, tôi chỉ cho.',
+        },
+      },
+      warehouse: {
+        female: {
+          // 用途：薇珀黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Cạch—sáu mươi tư ô, xem bạn chiếm được mấy ô nào?',
+          // 用途：薇珀黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Ô góc mình nhập kho dán niêm phong, đố ai dời được!',
+          // 用途：薇珀黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Cạch cạch—ồ, máy đếm sắp không theo kịp mình rồi.',
+          // 用途：薇珀黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Ghê nha, bạn dọn sạch nửa dãy kệ của mình luôn!',
+          // 用途：薇珀黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Hết chỗ trống? Giữ kho lâu thế, lần đầu kẹt hàng.',
+          // 用途：薇珀黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Trên sổ mình đang dẫn, muốn nghe chênh mấy quân không?',
+          // 用途：薇珀黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Bên mình hụt hàng rồi. Đừng vội, mình có cách bù sổ.',
+          // 用途：薇珀黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Kiểm kê xong, mình thắng! Hóa đơn này ghi tên bạn.',
+        },
+        male: {
+          // 用途：米昂黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'À... mình đi hơi chậm, mong bạn đừng sốt ruột nhé.',
+          // 用途：米昂黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Ừm, góc là chỗ mình quen nhất, đặt quân không đổ.',
+          // 用途：米昂黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Á, lật một lúc nhiều quá, mình đếm không kịp mất.',
+          // 用途：米昂黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Hàng mình vừa xếp thẳng... khô, không sao đâu.',
+          // 用途：米昂黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Xin lỗi nhé, hình như mình không còn chỗ để đặt.',
+          // 用途：米昂黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'À, mình hình như hơn vài quân... có đếm nhầm không?',
+          // 用途：米昂黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Mình hụt nhiều quá... ừm, mình tìm lại từng quân.',
+          // 用途：米昂黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Ừm, mình đếm ba lần rồi, đúng là mình thắng thật.',
+        },
+      },
+      research: {
+        female: {
+          // 用途：芙缇黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Đặt một quân lật cả chuỗi, kỳ diệu quá! Thử ngay đi!',
+          // 用途：芙缇黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Chiếm góc rồi! Sao góc không lật được nhỉ? Ghi sổ!',
+          // 用途：芙缇黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Oa, phản ứng dây chuyền! Nhìn kìa, đổi màu hết rồi!',
+          // 用途：芙缇黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Ái chà, sao cậu nghĩ ra ô đó thế? Chỉ mình với!',
+          // 用途：芙缇黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Ủa, mình không còn ô nào đi được? Trường hợp hiếm ghê!',
+          // 用途：芙缇黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Quân mình tăng rồi! Hướng suy luận này có vẻ đúng!',
+          // 用途：芙缇黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Mình tụt lại rồi... giả thuyết bước nào bị sai nhỉ?',
+          // 用途：芙缇黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Mình thắng! Khoan, để mình chép lại kỳ phổ ván này!',
+        },
+        male: {
+          // 用途：伊珞黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Ừm, biến hóa cờ này tôi chưa thông hết, xin chỉ giáo.',
+          // 用途：伊珞黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Góc tôi giữ sẽ bất biến, hiếm có định luận chắc vậy.',
+          // 用途：伊珞黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Hừm, kẹp hai đầu, kết luận ở giữa tự khắc lật ngược.',
+          // 用途：伊珞黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Khoan đã, nước này tôi tính sót. Căn cứ bạn là gì?',
+          // 用途：伊珞黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Lạ thật, tôi rà hết bàn mà không có ô nào đặt được.',
+          // 用途：伊珞黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Tôi tạm chiếm đa số, nhưng mẫu chưa đủ kết luận.',
+          // 用途：伊珞黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Quân tôi ít hơn. Nhưng trung cuộc chưa nói lên gì.',
+          // 用途：伊珞黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Hừm, kết quả ủng hộ tôi. Bạn muốn kiểm chứng lại?',
+        },
+      },
+      merchant: {
+        female: {
+          // 用途：赛琳黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Bàn bày sẵn, giá niêm yết rõ, đọ sức giành địa bàn!',
+          // 用途：赛琳黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Góc này là sạp vàng, mình chốt đơn ôm trước luôn!',
+          // 用途：赛琳黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Haha, một hơi mình nhập cả lô hàng lớn, đã quá!',
+          // 用途：赛琳黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Ồ, cú ép giá này của bạn chém sát xương mình luôn!',
+          // 用途：赛琳黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Không còn sạp bày hàng? Thôi, mình đứng bên thở chút.',
+          // 用途：赛琳黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Nói thật nhé, giờ mình đang lời đấy, bạn cố lên đi.',
+          // 用途：赛琳黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Lỗ chút vốn chẳng sao, đi buôn dọc ngang lạ gì nữa.',
+          // 用途：赛琳黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Haha, ván này mình thắng thoáng! Lần sau tới bạn gỡ!',
+        },
+        male: {
+          // 用途：洛缇黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Cờ trắng đen phân minh, thật thà hơn khối thương vụ.',
+          // 用途：洛缇黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Không vội, chỗ đẹp tôi ngồi trước, thong thả ngắm.',
+          // 用途：洛缇黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Chà, lời ít bán nhiều, trên bàn cờ cũng đúng ghê.',
+          // 用途：洛缇黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Nước này của bạn gắt đấy, quả cân tôi cũng rung nhẹ.',
+          // 用途：洛缇黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Lượt này tôi không có kèo nào bàn được, mời bạn trước.',
+          // 用途：洛缇黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Nói thật lòng, hiện tôi lời chút đỉnh, một chút thôi.',
+          // 用途：洛缇黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Tôi hụt mấy quân, chẳng sao, buôn bán tính cuối năm.',
+          // 用途：洛缇黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Đa tạ, ván này tôi lời nhẹ. Tiền trà để tôi trả nhé.',
+        },
+      },
+      orders: {
+        female: {
+          // 用途：茜梨黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Hứ, cuối cùng cũng tới! Mình đâu bày sẵn bàn đợi cậu!',
+          // 用途：茜梨黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Góc này mình lấy trước rồi, cậu lườm cũng vô ích!',
+          // 用途：茜梨黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Đâu phải mình giỏi, tại cậu chừa hở to quá đấy chứ!',
+          // 用途：茜梨黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Này! Cậu lật nhiều thế làm gì, chừa cho mình chút đi!',
+          // 用途：茜梨黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Mình chỉ hết chỗ đi thôi! Đi mau lên, bớt lải nhải!',
+          // 用途：茜梨黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Mình dẫn trước rồi. Bó tay cậu thật, cần mình đợi?',
+          // 用途：茜梨黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Hứ, mình chỉ nhường cho cậu vui một lát thôi đấy!',
+          // 用途：茜梨黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Mình thắng rồi! Cậu... cậu đánh cũng chẳng tệ lắm.',
+        },
+        male: {
+          // 用途：奥林黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Bạn ngồi ghế này cho êm. Nghĩ kỹ rồi đặt cũng được.',
+          // 用途：奥林黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Góc này tôi sẽ giữ kỹ, tới cuối cũng không đổi màu.',
+          // 用途：奥林黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Cả hàng sang đây rồi, tôi sẽ trông chừng chúng thật kỹ.',
+          // 用途：奥林黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Nước này bạn tính chu đáo quá, quả thật rất đẹp.',
+          // 用途：奥林黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Lượt này tôi hết chỗ đặt, bạn đừng vội, cứ đi chậm.',
+          // 用途：奥林黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Tôi tạm hơn vài quân. Ván còn dài, bạn đừng nản nhé.',
+          // 用途：奥林黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Tôi đang kém. Đã hứa chơi hết cùng bạn, tôi không bỏ.',
+          // 用途：奥林黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Ván này tôi thắng. Cảm ơn bạn chơi đến ô cuối cùng.',
+        },
+      },
+      construction: {
+        female: {
+          // 用途：妮娅黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Trận cờ Quang Ám đã mở! Phàm nhân, tiếp chiêu ta đi!',
+          // 用途：妮娅黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Một góc kết giới tứ phương đã khắc ấn Tinh Văn ta!',
+          // 用途：妮娅黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Đảo ngược đi, Đại Ma Pháp Âm Dương! ...Oa, nhiều quá!',
+          // 用途：妮娅黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Ư! Ngươi dám phá pháp trận của ta, sai luật ma pháp!',
+          // 用途：妮娅黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Ma lực ta tạm ngắt... đâu, đâu phải hết chỗ đặt!',
+          // 用途：妮娅黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Thấy chưa? Cả bàn cờ đang đáp lại lời triệu hồi ta!',
+          // 用途：妮娅黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Ma đạo sĩ thực thụ đều thức tỉnh trong tuyệt cảnh!',
+          // 用途：妮娅黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Kỳ trận của ta đại thành! Bạn... khen ta thêm câu đi.',
+        },
+        male: {
+          // 用途：赫曼黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Quân cờ tròn xinh quá, tôi đặt thật nhẹ kẻo đau.',
+          // 用途：赫曼黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Góc nhỏ này êm quá, như tổ tôi làm cho chú thỏ vậy.',
+          // 用途：赫曼黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Oa, cả hàng lật hết rồi, cứ như từng bông hoa nở ấy.',
+          // 用途：赫曼黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Ôi, viền hoa tôi vừa xếp bị bạn gỡ mất rồi...',
+          // 用途：赫曼黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Quân tôi chẳng đặt vào đâu được, mời bạn đi trước.',
+          // 用途：赫曼黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Hình như tôi đang hơn... chú thỏ ơi, đừng nói ai nhé.',
+          // 用途：赫曼黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Ừm, bên tôi hụt rồi, để tôi tỉ mỉ khâu vá lại.',
+          // 用途：赫曼黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Tôi thắng sao? Chú thỏ ơi, thắt nơ mới ăn mừng nhé.',
+        },
+      },
+      commerce: {
+        female: {
+          // 用途：蜜可黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Keng keng, mở phiên! Giám đốc nhỏ nhưng giỏi lắm đấy!',
+          // 用途：蜜可黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Mặt bằng vàng chốt đơn! Giám đốc ký lấy góc này rồi!',
+          // 用途：蜜可黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Thâu tóm toàn bộ! Cả hàng này giờ là của Giám đốc!',
+          // 用途：蜜可黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Á á, cổ phiếu Giám đốc rớt giá thảm! Bắt đền bạn!',
+          // 用途：蜜可黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Hết chỗ đi? Vậy Giám đốc... Giám đốc đi họp chút!',
+          // 用途：蜜可黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Giám đốc dẫn bỏ xa! Bạn có muốn gia nhập mình không?',
+          // 用途：蜜可黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Mới, mới rớt chút xíu thôi! Giám đốc kéo lên ngay!',
+          // 用途：蜜可黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Giám đốc thắng! Cấm xoa đầu, phải gọi Giám đốc đại nhân!',
+        },
+        male: {
+          // 用途：克洛黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Sáu mươi tư ô, tài nguyên hữu hạn. Để tôi thẩm định bạn.',
+          // 用途：克洛黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Ô góc, tài sản phi rủi ro. Tôi xin thu nạp trước.',
+          // 用途：克洛黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Một quân bẩy cả hàng, tỷ suất sinh lời rất đáng hài lòng.',
+          // 用途：克洛黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Tổn thất vượt ngân sách... bạn ra giá dứt khoát thật.',
+          // 用途：克洛黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Lượt này không có hạng mục khả thi, tôi đành quan sát.',
+          // 用途：克洛黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Sổ sách tôi tạm lời. Nhưng chưa chốt sổ chỉ là lãi ảo.',
+          // 用途：克洛黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Tôi tạm lỗ, vẫn trong ngưỡng cắt lỗ, sẽ cơ cấu lại.',
+          // 用途：克洛黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Quyết toán xong, tôi thắng. Đồng hồ báo thời gian chuẩn.',
+        },
+      },
+      entertainment: {
+        female: {
+          // 用途：罗莎黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Ván này chỉ có hai ta, thích quá. Bạn cứ đi chậm thôi.',
+          // 用途：罗莎黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Góc này mình giữ rồi, bạn ngồi sát cạnh mình nhé?',
+          // 用途：罗莎黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Nhìn kìa, chúng đều muốn sang bên mình. Còn bạn?',
+          // 用途：罗莎黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Bạn mang chúng đi rồi... Không sao, bạn còn ở đây.',
+          // 用途：罗莎黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Mình hết chỗ đi rồi, vậy mình cứ ngắm bạn mãi nhé.',
+          // 用途：罗莎黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Mình hơn bạn rồi. Đừng đi nhé, mình đợi bạn đuổi kịp.',
+          // 用途：罗莎黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Bạn bỏ xa mình vậy, muốn mình nhớ mãi không quên à?',
+          // 用途：罗莎黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Mình thắng! Bạn ngồi thêm chút với mình làm quà nha.',
+        },
+        male: {
+          // 用途：卢西黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Mời ngồi. Cờ Lật không dựa vận may, hợp ý tôi lắm.',
+          // 用途：卢西黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Thất lễ rồi, góc này tôi đã để ý từ rất lâu.',
+          // 用途：卢西黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Trùng hợp ghê, nước vừa rồi bạn bắc cầu giúp tôi.',
+          // 用途：卢西黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Đẹp lắm. Tôi xin nhận, nước này tôi nhìn không ra.',
+          // 用途：卢西黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Tôi hết nước đi. Yên tâm, tôi đủ kiên nhẫn chờ.',
+          // 用途：卢西黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Tôi hơn vài quân. Đừng vội, kịch hay thường ở cuối.',
+          // 用途：卢西黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Bạn dẫn trước rồi. Cứ tận hưởng đi, hiếm dịp lắm đấy.',
+          // 用途：卢西黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Đa tạ. Mỗi lần ngập ngừng bạn hay chạm tai, nhớ nhé.',
+        },
+      },
+      house: {
+        female: {
+          // 用途：琪珂黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Hì hì, quân cờ biết trở mặt, mình cũng thế! Coi chừng!',
+          // 用途：琪珂黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Góc tường thuộc mình! Chỗ này chắc lắm, mình gõ thử rồi.',
+          // 用途：琪珂黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Rào—làm phản hết rồi! Quân bạn đều thích mình mà!',
+          // 用途：琪珂黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Á, bạn đánh úp mình! Đáng ra phải là bài của mình chứ?',
+          // 用途：琪珂黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Mình chẳng vào đâu được! Mang cả chùm chìa khóa cơ mà!',
+          // 用途：琪珂黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Mình hơn bạn rồi! Cần mình nhường không? Lừa đấy!',
+          // 用途：琪珂黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Hì hì, tưởng mình thua chắc à? Mình còn giấu chiêu!',
+          // 用途：琪珂黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Mình thắng! Vẻ mặt bạn lúc nãy mình cười cả ngày được!',
+        },
+        male: {
+          // 用途：诺恩黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Đen trắng hai màu, phối rất gọn. Hiếm thứ thuận mắt.',
+          // 用途：诺恩黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Tôi lấy góc. Bốn phía chỉ cần giữ hai, đỡ nhọc.',
+          // 用途：诺恩黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Tôi lật một hàng. Tay hơi mỏi, nhưng đáng công.',
+          // 用途：诺恩黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Chớp mắt, quân tôi đổi họ sạch cả. Thôi được.',
+          // 用途：诺恩黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Tôi hết chỗ đặt. Đầy bàn toàn ô mà chẳng ô nào nhận.',
+          // 用途：诺恩黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Tôi dẫn trước. Nói trước, không hứa giữ được đâu.',
+          // 用途：诺恩黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Tôi đang kém. Ít ra quân cờ xếp cũng ngay ngắn.',
+          // 用途：诺恩黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Tôi thắng. Hiếm khi hôm nay có việc đúng kế hoạch.',
+        },
+      },
+      robot: {
+        female: {
+          // 用途：穗序黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Robot Tuệ Tự vào vị trí. Đã nạp giao thức Cờ Lật.',
+          // 用途：穗序黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Chiếm góc hoàn tất. Trạng thái quân cờ đã khóa cố định.',
+          // 用途：穗序黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Lệnh lật hàng loạt xong. Số quân phe ta tăng mạnh.',
+          // 用途：穗序黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Cảnh báo: mất nhiều quân. Đang tính lại mô hình đánh giá.',
+          // 用途：穗序黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Số ô hợp lệ bằng không. Lượt này tự động bỏ qua.',
+          // 用途：穗序黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Hiện đang dẫn số quân. Ước lượng tỷ lệ thắng tăng.',
+          // 用途：穗序黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Hiện đang kém số quân. Đã chuyển sang chế độ rượt đuổi.',
+          // 用途：穗序黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Kết thúc ván, Tuệ Tự thắng. Mô-đun cảm xúc ghi: hài lòng.',
+        },
+        male: {
+          // 用途：衡尺黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Robot Cân Thước trực tuyến. Đã hiệu chuẩn 64 ô, sẵn sàng.',
+          // 用途：衡尺黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Ô góc mục tiêu đã cố định. Độ ổn định đạt mức tối đa.',
+          // 用途：衡尺黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Hoàn tất lật cả hàng. Sản lượng vượt mức định trước.',
+          // 用途：衡尺黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Phát hiện lật quy mô lớn. Cần hiệu chỉnh tham số phòng thủ.',
+          // 用途：衡尺黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Quét xong, không có điểm đặt. Cân Thước chờ một lượt.',
+          // 用途：衡尺黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Đối chiếu số quân: Cân Thước ưu thế. Giữ chiến lược này.',
+          // 用途：衡尺黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Đối chiếu số quân: Cân Thước kém. Đang tìm lối lật kèo.',
+          // 用途：衡尺黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Kiểm đếm xong, Cân Thước thắng. Chẩn đoán... đắc ý.',
+        },
+      },
+    },
+  },
+  oldMaid: {
+    lobby: {
+      // 用途：抽鬼牌开局配置神色线索分区标题（宽 120px，14px 字）｜上限：全角 8／半角 15
+      tellsLabel: 'Gợi ý sắc mặt',
+      // 用途：抽鬼牌开局配置神色线索开启按钮（宽 132px，15px 字）｜上限：全角 8／半角 16
+      tellsOn: 'Bật',
+      // 用途：抽鬼牌开局配置神色线索关闭按钮（宽 132px，15px 字）｜上限：全角 8／半角 16
+      tellsOff: 'Tắt',
+    },
+    table: {
+      // 用途：抽鬼牌牌桌按钮：打乱自己的手牌（宽 96px，15px 字）｜上限：全角 6／半角 11
+      shuffle: 'Xáo bài',
+      // 用途：抽鬼牌牌桌按钮：手牌整理好，请对方来抽（宽 96px，15px 字）｜上限：全角 6／半角 11
+      offer: 'Mời rút',
+      // 用途：抽鬼牌牌桌按钮：确认抽走选中的牌（宽 96px，15px 字）｜上限：全角 6／半角 11
+      draw: 'Rút lá này',
+      // 用途：抽鬼牌牌桌按钮：玩家脱手后跳过剩余过程（宽 132px，15px 字）｜上限：全角 8／半角 16
+      skipToResult: 'Xem ngay kết quả',
+      // 用途：抽鬼牌牌桌席位角落的剩余张数徽标，{n} 为张数（宽 56px，11px 字）｜上限：全角 5／半角 9
+      cardsLeft: '{n} lá',
+      // 用途：抽鬼牌牌桌席位的脱手名次标签，{n} 为 1–3（宽 80px，11px 字）｜上限：全角 7／半角 13
+      outTag: 'Hết bài #{n}',
+      // 用途：抽鬼牌牌桌玩家角色气泡第一人称台词：请对方来抽牌（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      offerSelf: 'Mình sẵn sàng rồi, bạn rút một lá đi.',
+      // 用途：抽鬼牌牌桌玩家角色气泡第一人称台词：配成一对打出（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      pairSelf: 'Mình ghép được một đôi, đánh ra luôn!',
+      // 用途：抽鬼牌牌桌玩家角色气泡第一人称台词：抽到鬼牌（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      drawGhostSelf: 'Thôi xong, mình rút trúng bài Ma rồi...',
+      // 用途：抽鬼牌牌桌玩家角色气泡第一人称台词：鬼牌被对方抽走（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      ghostTakenSelf: 'May quá, đẩy được lá bài Ma đi rồi!',
+      // 用途：抽鬼牌牌桌玩家角色气泡第一人称台词：手牌打完脱手（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      outSelf: 'Mình hết sạch bài rồi, về trước nhé!',
+      // 用途：抽鬼牌牌桌玩家角色气泡第一人称台词：只剩最后两人对决（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      finalDuelSelf: 'Chỉ còn hai ta thôi, mình phải bình tĩnh.',
+      // 用途：抽鬼牌牌桌玩家角色气泡第一人称台词：终局留下鬼牌（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      lastSelf: 'Chà, lá bài Ma lại ở lại tay mình rồi.',
+      // 用途：放弃抽鬼牌对局二次确认弹窗正文（宽 256px，15px 字）｜上限：每行全角 17／半角 31，最多 3 行
+      quitConfirmBody: 'Bạn chắc chắn muốn bỏ ván Rút Bài Ma này và về Quán Cờ Bàn không?',
+      // 用途：抽鬼牌开局仪式横幅主标题（宽 280px，30px 字）｜上限：全角 9／半角 16
+      matchStartBanner: 'Bắt đầu ván',
+      // 用途：抽鬼牌开局仪式横幅副标题先手标注，{name} 为第一个抽牌的角色名或玩家称呼（宽 280px，13px 字）｜上限：全角 21／半角 39
+      firstTurnTag: '{name} rút trước',
+    },
+    rulesModal: {
+      // 用途：抽鬼牌规则说明弹窗标题（宽 240px，18px 字）｜上限：全角 13／半角 24
+      title: 'Luật Rút Bài Ma',
+      // 用途：抽鬼牌规则弹窗段落小标题：凑对出牌（宽 260px，15px 字）｜上限：全角 17／半角 31
+      pairTitle: 'Ghép đôi bỏ bài',
+      // 用途：抽鬼牌规则弹窗正文：凑对出牌说明（宽 260px，13px 字）｜上限：每行全角 20／半角 36，最多 4 行
+      pairBody: 'Hai lá giống hình tạo thành một đôi, chia xong tự động bỏ xuống; bài Ma chỉ có một lá, không ghép được.',
+      // 用途：抽鬼牌规则弹窗段落小标题：轮流抽牌（宽 260px，15px 字）｜上限：全角 17／半角 31
+      drawTitle: 'Lần lượt rút bài',
+      // 用途：抽鬼牌规则弹窗正文：轮流抽牌说明（宽 260px，13px 字）｜上限：每行全角 20／半角 36，最多 4 行
+      drawBody: 'Đến lượt mình, rút một lá từ người tiếp theo còn bài; ghép được đôi với bài trên tay thì bỏ ngay.',
+      // 用途：抽鬼牌规则弹窗段落小标题：抬牌与神色（宽 260px，15px 字）｜上限：全角 17／半角 31
+      bluffTitle: 'Nhấc bài & Sắc mặt',
+      // 用途：抽鬼牌规则弹窗正文：抬牌与神色说明（宽 260px，13px 字）｜上限：每行全角 20／半角 36，最多 4 行
+      bluffBody: 'Trước khi bị rút có thể nhấc 1 lá để dụ đối thủ; khi rút chạm chọn 1 lá, sắc mặt đối thủ có thể thật hoặc giả.',
+      // 用途：抽鬼牌规则弹窗段落小标题：脱手与末位（宽 260px，15px 字）｜上限：全角 17／半角 31
+      finishTitle: 'Hết bài & Hạng chót',
+      // 用途：抽鬼牌规则弹窗正文：脱手与末位说明（宽 260px，13px 字）｜上限：每行全角 20／半角 36，最多 4 行
+      finishBody: 'Đánh hết bài là thoát ván, thoát càng sớm hạng càng cao; người cuối cùng giữ bài Ma xếp hạng chót.',
+    },
+    result: {
+      // 用途：抽鬼牌终局排行各席位的脱手顺序，{n} 为 1–3（宽 96px，13px 字）｜上限：全角 7／半角 13
+      outOrder: 'Hết bài #{n}',
+      // 用途：抽鬼牌终局排行末位的补充信息（宽 96px，13px 字）｜上限：全角 7／半角 13
+      ghostLeft: 'Giữ bài Ma',
+    },
+    lines: {
+      tasks: {
+        female: {
+          // 用途：露斐抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Chia đủ bài rồi, xếp các đôi ra rồi bắt đầu nhé.',
+          // 用途：露斐抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Vừa khớp một đôi, tay mình lại gọn thêm chút.',
+          // 用途：露斐抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Ái chà... không sao đâu, để mình xếp lại chút.',
+          // 用途：露斐抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Phù, nỗi lo trong lòng mình cuối cùng cũng nhẹ.',
+          // 用途：露斐抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Bài mình xếp đều rồi, bạn cứ từ từ chọn một lá.',
+          // 用途：露斐抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Lượt mình rút rồi, bạn xếp xong đưa ra nhé.',
+          // 用途：露斐抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Bài trên tay mình hết sạch rồi, bàn gọn hẳn luôn!',
+          // 用途：露斐抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Chỉ còn hai ta thôi, đừng vội rút đấy nha.',
+          // 用途：露斐抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Bài Ma rơi vào tay mình rồi, xem ra mình xếp chưa kỹ.',
+        },
+        male: {
+          // 用途：维诺抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Số lá bài tôi đã đếm đủ. Ta rút theo lượt nhé.',
+          // 用途：维诺抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Hai lá giống hình nhau, tôi đánh ra đúng luật.',
+          // 用途：维诺抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Ừm... việc này hơi lệch khỏi dự tính của tôi.',
+          // 用途：维诺抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Rất tốt, bài trên tay tôi đã gọn gàng trở lại.',
+          // 用途：维诺抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Tôi căn đều khoảng cách rồi, mời bạn chọn một lá.',
+          // 用途：维诺抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Tiếp theo tôi rút bài bạn, hãy xếp gọn nhé.',
+          // 用途：维诺抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Bài tôi đánh hết không sót lá nào, rất trọn vẹn.',
+          // 用途：维诺抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Chỉ còn hai người chúng ta, mỗi bước cần thận trọng.',
+          // 用途：维诺抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Bài Ma ở chỗ tôi. Để tôi xem lại sai ở bước nào.',
+        },
+      },
+      estate: {
+        female: {
+          // 用途：瑟菈抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Trà nóng đặt cạnh tay bạn rồi. Mình bắt đầu rút nhé.',
+          // 用途：瑟菈抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Hai lá có đôi có cặp, mình mừng thay cho chúng đấy.',
+          // 用途：瑟菈抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Ôi... mình thất lễ rồi, mọi người cứ tiếp tục.',
+          // 用途：瑟菈抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Phù, tách trà này giờ mình mới uống yên tâm được.',
+          // 用途：瑟菈抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Mời bạn rút, mình không giục đâu, cứ thong thả chọn.',
+          // 用途：瑟菈抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Lượt mình rút rồi, bạn cứ thong thả xếp đi.',
+          // 用途：瑟菈抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Bài mình đánh xong hết rồi, vừa hay đi châm ấm trà.',
+          // 用途：瑟菈抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Chỉ còn hai ta, lịch sự thì có, nhưng mình không nhường.',
+          // 用途：瑟菈抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Vị khách bài Ma này, xem ra tối nay mình tiếp đãi rồi.',
+        },
+        male: {
+          // 用途：斐洛抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Đủ người thì rút thôi! Cấm ai nhìn lén bài mình đấy!',
+          // 用途：斐洛抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Khớp đôi rồi! Xem kìa, mình với lá này quá có duyên.',
+          // 用途：斐洛抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Chậc... chẳng có gì, cổ họng mình hơi ngứa thôi.',
+          // 用途：斐洛抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Haha, tự nhiên thấy không khí phòng hôm nay thoáng hẳn!',
+          // 用途：斐洛抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Cứ chọn thoải mái! Tin mình đi, ưng lá nào rút lá đó!',
+          // 用途：斐洛抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Ồ, lượt mình rút rồi! Bày trận xong chưa?',
+          // 用途：斐洛抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Mình hết bài rồi! Ván này đánh đẹp mắt chứ, nói thật đi!',
+          // 用途：斐洛抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Còn hai ta thôi, mình đây xưa nay chưa từng run tay.',
+          // 用途：斐洛抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Bài Ma về mình à? ...Được, trò vui hôm nay mình chịu!',
+        },
+      },
+      livestock: {
+        female: {
+          // 用途：米绒抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Trên bài có cả bò sữa với heo con! Mình ghép đôi hết!',
+          // 用途：米绒抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Thành đôi rồi! Cuối cùng chúng được về chuồng cùng nhau.',
+          // 用途：米绒抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Hu... cừu con ơi, đừng nhìn bài của mình nha!',
+          // 用途：米绒抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'May quá! Nãy mình hồi hộp ôm chặt cừu con luôn!',
+          // 用途：米绒抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Bạn rút đi! Không được nhìn mặt mình hay cừu con đâu!',
+          // 用途：米绒抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Lượt mình! Giấu kỹ đi, cừu con đang nhìn!',
+          // 用途：米绒抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Bài mình về nhà hết rồi! Cừu con ơi, tụi mình giỏi chưa?',
+          // 用途：米绒抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Chỉ còn hai tụi mình, tim mình đập thình thịch luôn!',
+          // 用途：米绒抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Hu oa, bài Ma cứ bám mình! Tối nay cừu con ngủ cùng nhé!',
+        },
+        male: {
+          // 用途：塔珀抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Rút Bài Ma chủ yếu cho vui, vừa tán gẫu vừa rút nhé.',
+          // 用途：塔珀抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Được đấy, thêm một đôi, như hai con bò cùng về chuồng.',
+          // 用途：塔珀抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Chà... chẳng sao, mình đổi tư thế ngồi chút thôi.',
+          // 用途：塔珀抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Phù, giờ mình mới yên tâm tựa lưng vào ghế được.',
+          // 用途：塔珀抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Bạn cứ rút, đừng vội, tay mình giơ vậy chẳng mỏi đâu.',
+          // 用途：塔珀抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Lượt mình rút rồi, cứ xếp từ từ, mình đợi.',
+          // 用途：塔珀抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Bài mình tản hết rồi, hai tay nhẹ tênh thật thoải mái.',
+          // 用途：塔珀抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Còn hai ta thôi, cứ thong thả đấu, mình kiên nhẫn lắm.',
+          // 用途：塔珀抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Bài Ma cuối cùng theo về nhà mình à? Thôi, mình nuôi nó.',
+        },
+      },
+      field: {
+        female: {
+          // 用途：莉芙抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Bông lúa với cà chua vẽ trên bài đẹp quá, bắt đầu nhé.',
+          // 用途：莉芙抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Nhìn kìa, hai lá giống nhau ở cạnh nhau, dễ thương quá.',
+          // 用途：莉芙抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Á... để mình xếp lại bài chút, đừng chờ mình.',
+          // 用途：莉芙抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Thích quá, lòng mình nhẹ như vừa đón cơn mưa rào.',
+          // 用途：莉芙抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Bạn chọn từ từ, rút nhẹ tay ra là được.',
+          // 用途：莉芙抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Lượt mình rút rồi, bạn xếp xong báo mình.',
+          // 用途：莉芙抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Bài trên tay mình thu hoạch hết, đồng ruộng sạch trơn.',
+          // 用途：莉芙抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Chỉ còn hai ta, ngược lại mình lại thấy bình tĩnh hẳn.',
+          // 用途：莉芙抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Bài Ma ở lại tay mình rồi. Nhìn kỹ cũng đáng yêu đấy.',
+        },
+        male: {
+          // 用途：芮可抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Rút bài nhẹ tay thôi, gãy góc bài thì phí lắm đấy.',
+          // 用途：芮可抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Mình ghép được đôi. Có đôi có cặp mới khỏi cầm uổng.',
+          // 用途：芮可抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Chậc, vận tay mình đợt này thật là phí công quá.',
+          // 用途：芮可抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Ổn! Tay mình cuối cùng khỏi giữ đồ vô dụng rồi.',
+          // 用途：芮可抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Bạn rút đi, ngắm kỹ hẵng kéo, rút rồi không đổi đâu.',
+          // 用途：芮可抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Lượt mình rút, cầm bài chắc kẻo cong góc.',
+          // 用途：芮可抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Bài mình dùng hết, không phí lá nào, thật sảng khoái.',
+          // 用途：芮可抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Còn hai ta thôi, rút nhầm một lá là lỗ nặng đấy.',
+          // 用途：芮可抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Bài kia có đôi hết, mỗi bài Ma không ai lấy, mình giữ.',
+        },
+      },
+      mine: {
+        female: {
+          // 用途：诺珥抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: '...Bài mình cầm chắc rồi. Bắt đầu rút đi.',
+          // 用途：诺珥抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: '...Hai lá này giống nhau. Mình bỏ xuống rồi.',
+          // 用途：诺珥抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: '...Ừm. Mình không sao.',
+          // 用途：诺珥抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: '...Phù. Cảm giác như gió cửa hầm vừa thổi vào.',
+          // 用途：诺珥抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: '...Mời rút đi. Mình sẽ im lặng.',
+          // 用途：诺珥抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: '...Lượt mình rút rồi. Xếp xong gọi mình.',
+          // 用途：诺珥抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: '...Bài mình hết rồi. Hai tay nhẹ tênh.',
+          // 用途：诺珥抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: '...Chỉ còn hai ta thôi. Yên tĩnh quá.',
+          // 用途：诺珥抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: '...Bài Ma ở chỗ mình. Chắc nó chỉ sợ bóng tối thôi.',
+        },
+        male: {
+          // 用途：赛穆抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Cầm chắc bài, đừng để bên cạnh thấy, ta bắt đầu thôi.',
+          // 用途：赛穆抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Hai lá trùng khớp, xác nhận chuẩn, tôi bỏ xuống.',
+          // 用途：赛穆抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Ừm... tôi cần kiểm tra lại bài trên tay một lượt.',
+          // 用途：赛穆抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Ổn rồi, mối nguy bên tôi đã được loại bỏ.',
+          // 用途：赛穆抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Bạn rút đi. Trên mặt tôi chẳng lộ gì đâu, khỏi soi.',
+          // 用途：赛穆抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Tiếp theo tôi rút bài. Xếp xong cứ ra hiệu.',
+          // 用途：赛穆抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Bài tôi xong sạch, không còn vướng víu, nghỉ được rồi.',
+          // 用途：赛穆抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Còn hai ta. Giữ bình tĩnh, ai hoảng người đó thua.',
+          // 用途：赛穆抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Bài Ma ở lại tay tôi là tôi phán đoán sai, tôi nhận.',
+        },
+      },
+      fish: {
+        female: {
+          // 用途：缇澜抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Thi xem ai hết bài trước! Ai thua ra bến khuân thùng!',
+          // 用途：缇澜抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Ghép đôi, bay màu! Bài trên tay mình ít dần rồi!',
+          // 用途：缇澜抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Á—tức ghê! Nhìn gì mà nhìn, tới lượt người sau rồi!',
+          // 用途：缇澜抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Haha, cả người nhẹ hẳn ra! Mình lại lao lên được rồi!',
+          // 用途：缇澜抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Đừng lề mề, mạnh dạn rút một lá đi! Mình chẳng sợ cậu!',
+          // 用途：缇澜抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Lượt mình rút bài cậu! Giơ ra mình chọn!',
+          // 用途：缇澜抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Mình hết sạch bài rồi! Cập bến nhanh thế, ai đuổi kịp!',
+          // 用途：缇澜抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Còn hai ta hả? Đúng ý, mình mê nhất đấu tay đôi!',
+          // 用途：缇澜抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Tức ghê, bài Ma lại ở tay mình! Không phục, chơi lại!',
+        },
+        male: {
+          // 用途：泊恩抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Rút Bài Ma à, mặt mình chẳng giấu được gì, cậu lời đấy.',
+          // 用途：泊恩抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Ồ, mình lại câu được một đôi! Hôm nay cá cắn câu tốt.',
+          // 用途：泊恩抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Ối giời... không sao, mình vừa hơi trẹo lưng chút.',
+          // 用途：泊恩抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Hì, sương tan rồi, mình lại thấy rõ đường bờ biển.',
+          // 用途：泊恩抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Nào, rút đại một lá đi, bảo đảm lá nào cũng tươi rói.',
+          // 用途：泊恩抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Ồ, lượt mình câu bài cậu rồi, đừng giấu kỹ!',
+          // 用途：泊恩抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Lưới mình trống rồi, cá bán sạch, mình đi phơi nắng đây.',
+          // 用途：泊恩抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Trên thuyền chỉ còn hai ta, ai chao đảo trước rơi nước.',
+          // 用途：泊恩抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Thôi, bài Ma lì ở trên thuyền, mình xếp cho nó một khoang.',
+        },
+      },
+      processing: {
+        female: {
+          // 用途：芮塔抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Chia đủ rồi! Đôi nào có thì bỏ ra ngay, đừng lề mề.',
+          // 用途：芮塔抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Hai lá khớp khít từng ly, mình đánh ra luôn đây!',
+          // 用途：芮塔抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Chậc! ...Nhìn mình làm gì, chơi tiếp đi chứ.',
+          // 用途：芮塔抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Xong, phế liệu dọn sạch, tay mình gọn hẳn lên rồi.',
+          // 用途：芮塔抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Bạn rút mau đi, ngắm tới ngắm lui cũng toàn mặt lưng!',
+          // 用途：芮塔抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Lượt mình rút! Nhanh tay xếp gọn đưa ra!',
+          // 用途：芮塔抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Xong rồi, bài mình hết sạch, sảng khoái hơn chạy đơn!',
+          // 用途：芮塔抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Còn hai ta thôi, mình không vòng vo, bạn đừng câu giờ.',
+          // 用途：芮塔抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Bài Ma dính tay mình à? Thôi chịu, ván sau làm lại!',
+        },
+        male: {
+          // 用途：柯斐抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Cứ xếp bài trên tay cho gọn gàng rồi ta bắt đầu nhé.',
+          // 用途：柯斐抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Hai lá ghép vừa khít, giống như một khớp mộng gỗ vậy.',
+          // 用途：柯斐抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Chà... không sao đâu, tôi nghĩ cách thu xếp sau.',
+          // 用途：柯斐抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Tốt rồi, mảnh cộm tay cuối cùng cũng được bào phẳng.',
+          // 用途：柯斐抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Bạn cứ chọn, đừng vội, thấy chắc tay rồi hẵng rút.',
+          // 用途：柯斐抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Lượt tôi rút rồi, bạn xếp đều tay rồi đưa.',
+          // 用途：柯斐抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Việc trên tay tôi bàn giao xong hết, lòng thấy nhẹ nhõm.',
+          // 用途：柯斐抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Còn hai ta thôi, càng tới khâu cuối càng phải tỉ mỉ.',
+          // 用途：柯斐抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Bài Ma ở lại tay tôi. Không sao, gỗ thừa tôi cũng giữ.',
+        },
+      },
+      refining: {
+        female: {
+          // 用途：塞菈抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Bài tôi đã lau sạch từng lá, đừng làm bẩn nhé.',
+          // 用途：塞菈抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Hai lá giống nhau đặt cạnh nhau, gọn gàng, tôi thích.',
+          // 用途：塞菈抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: '...Chướng mắt thật. Tôi nói hạt bụi trên bàn đấy.',
+          // 用途：塞菈抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Phù, tay tôi cuối cùng cũng sạch sẽ rồi.',
+          // 用途：塞菈抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Mời rút một lá, đầu ngón tay đừng quệt sang lá bên.',
+          // 用途：塞菈抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Tới lượt tôi rút. Xếp bài thật gọn rồi đưa.',
+          // 用途：塞菈抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Tay tôi không còn lá nào, thật sạch sẽ tinh tươm.',
+          // 用途：塞菈抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Chỉ còn hai người chúng ta, mặt bàn thoáng hẳn ra.',
+          // 用途：塞菈抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Bài Ma ở lại chỗ tôi... để tôi đi rửa tay trước đã.',
+        },
+        male: {
+          // 用途：诺铎抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Rút bài cần nhãn lực, đôi mắt canh lửa của tôi tinh lắm.',
+          // 用途：诺铎抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Cùng chất liệu, vừa khít một đôi, tôi đánh ra luôn!',
+          // 用途：诺铎抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Hừ... chuyện nhỏ thế này tôi vẫn trụ được.',
+          // 用途：诺铎抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Haha, xỉ lò dọn sạch, giờ tôi thao tác mượt ngay.',
+          // 用途：诺铎抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Cậu cứ rút, nhìn ra được gì từ mặt tôi mới tài.',
+          // 用途：诺铎抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Lượt tôi rút! Cậu có chiêu gì cứ tung ra!',
+          // 用途：诺铎抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Bài tôi xong hết rồi, không dư một mẩu phế liệu.',
+          // 用途：诺铎抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Chỉ còn hai ta, mang hết bản lĩnh ra đây đi.',
+          // 用途：诺铎抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Bài Ma ở tay tôi. Hừ, tôi kém hơn, về luyện thêm.',
+        },
+      },
+      warehouse: {
+        female: {
+          // 用途：薇珀抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Số bài mình kiểm rồi, bài Ma chỉ một lá, xem ai xui!',
+          // 用途：薇珀抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Cạch—xuất kho thành đôi, tồn kho mình lại giảm rồi.',
+          // 用途：薇珀抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Chậc, khoản này... không sao, mình tự ghi sổ.',
+          // 用途：薇珀抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Ha, thanh lý xong hàng tồn, kho mình thoáng hẳn!',
+          // 用途：薇珀抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Rút đi, khỏi vòng vo, để xem bạn nhắm lá nào.',
+          // 用途：薇珀抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Lượt mình rút rồi, bạn định nhử lá nào đây?',
+          // 用途：薇珀抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Cạch—tồn kho về không, hôm nay tan làm đúng giờ!',
+          // 用途：薇珀抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Còn hai ta, bài Ma ở đâu hai ta đều rõ trong lòng.',
+          // 用途：薇珀抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Bài Ma đọng trong kho mình rồi... nợ xấu này mình chịu.',
+        },
+        male: {
+          // 用途：米昂抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'À... mình không giỏi giấu mặt, đừng nhìn mình chằm chằm.',
+          // 用途：米昂抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Ừm, hai lá này cùng cặp, mình xếp sang bên này nhé.',
+          // 用途：米昂抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Á... à, mình, mình không có chuyện gì đâu.',
+          // 用途：米昂抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Phù... vừa nãy mình còn chẳng dám thở mạnh.',
+          // 用途：米昂抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'À, bạn chọn xong cứ rút đi, mình sẽ cầm thật chắc.',
+          // 用途：米昂抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'À... lượt mình rút, bạn xếp xong báo mình.',
+          // 用途：米昂抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Bài mình về đúng chỗ hết rồi, không sót lá nào.',
+          // 用途：米昂抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Chỉ còn hai ta... tay mình hơi run mất rồi.',
+          // 用途：米昂抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Xin lỗi nhé, bài Ma ở chỗ mình... mình sẽ cất kỹ nó.',
+        },
+      },
+      research: {
+        female: {
+          // 用途：芙缇抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Bài Ma sẽ truyền tới tay ai nhỉ? Mình tò mò quá đi!',
+          // 用途：芙缇抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Ghép đôi thành công! Giống hệt nhau luôn, nhìn kìa!',
+          // 用途：芙缇抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Ái chà! ...À không, mình đang nghĩ chuyện khác thôi!',
+          // 用途：芙缇抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Oa, nhịp tim của mình tự dưng chậm lại hẳn luôn!',
+          // 用途：芙缇抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Rút mau đi! Mình muốn xem cậu sẽ chọn lá nào đấy!',
+          // 用途：芙缇抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Oa, lượt mình rút! Cậu có nhấc bài không?',
+          // 用途：芙缇抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Bài mình hết rồi! Mình phải chép từng bước vào sổ tay!',
+          // 用途：芙缇抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Chỉ còn hai tụi mình! Tiếp theo sẽ biến hóa sao nhỉ?',
+          // 用途：芙缇抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Bài Ma ở chỗ mình! Sao thế nhỉ, mình đã rất cẩn thận!',
+        },
+        male: {
+          // 用途：伊珞抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Một bài Ma, còn lại thành đôi. Điều kiện rõ, bắt đầu.',
+          // 用途：伊珞抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Hoa văn khớp nhau, đôi này tôi có thể lưu hồ sơ.',
+          // 用途：伊珞抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: '...Lạ thật. À không sao, tôi hơi phân tâm thôi.',
+          // 用途：伊珞抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Ừm, vấn đề khiến tôi bận tâm tạm thời đã giải xong.',
+          // 用途：伊珞抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Mời rút. Tôi cũng tò mò bạn dựa vào đâu chọn lá đó.',
+          // 用途：伊珞抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Giờ tôi rút bài. Bạn xếp đi, tôi quan sát.',
+          // 用途：伊珞抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Bài trên tay tôi đã sạch, bài toán này coi như xong.',
+          // 用途：伊珞抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Còn hai ta, ai giữ bài Ma giờ khỏi cần đoán nữa.',
+          // 用途：伊珞抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Bài Ma ở tay tôi. Kể cũng đúng, nãy tôi mải suy tính.',
+        },
+      },
+      merchant: {
+        female: {
+          // 用途：赛琳抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Hàng giả mình liếc là ra, nay xem ai giấu được bài Ma!',
+          // 用途：赛琳抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Đôi lứa xứng đôi, điềm lành! Hai lá này mình xuất trước!',
+          // 用途：赛琳抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Ồ... thôi được, đi buôn cũng đâu phải lúc nào cũng lời.',
+          // 用途：赛琳抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Sướng quá! Của ế xui xẻo cuối cùng cũng đẩy đi được!',
+          // 用途：赛琳抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Này, hàng ngon cả đấy, bạn ưng lá nào cứ rút đi.',
+          // 用途：赛琳抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Này, lượt mình chọn! Bày hàng ra mình xem!',
+          // 用途：赛琳抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Bán sạch, dọn sạp! Thương vụ hôm nay quá trôi chảy!',
+          // 用途：赛琳抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Chỉ còn hai ta, tung hết tuyệt chiêu ra đi nào!',
+          // 用途：赛琳抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Bài Ma ế tay mình à? Thôi, lần này mình nhìn nhầm, chịu!',
+        },
+        male: {
+          // 用途：洛缇抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Ai giữ bài Ma, cây cân của tôi e là cân không ra đâu.',
+          // 用途：洛缇抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Hai lá cân xứng vừa vặn, tôi xin giao hàng ngay.',
+          // 用途：洛缇抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Chà... cước phí chuyến này xem ra hơi đắt chút rồi.',
+          // 用途：洛缇抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Nói thật lòng, hơi vừa rồi tôi nín hơi lâu đấy.',
+          // 用途：洛缇抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Cứ xem kỹ, hàng bày cả đây, tôi không mặc cả đâu nhé.',
+          // 用途：洛缇抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Lượt tôi sang chọn hàng rồi, cứ bày từ từ.',
+          // 用途：洛缇抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Hàng tôi bán sạch không sót lá nào, ngồi uống trà thôi.',
+          // 用途：洛缇抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Chỉ còn hai ta, hay ta mở bài nói thật... thôi bỏ đi.',
+          // 用途：洛缇抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Lá bài Ma không ai lấy, đành theo tôi đi buôn tiếp vậy.',
+        },
+      },
+      orders: {
+        female: {
+          // 用途：茜梨抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Mình chỉ ngồi cho đủ bàn, đâu có muốn chơi cùng cậu!',
+          // 用途：茜梨抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Hứ, mình ghép một đôi thôi mà, có gì đáng nhìn đâu.',
+          // 用途：茜梨抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Đâu, đâu có sao đâu! Lo nhìn bài của cậu đi!',
+          // 用途：茜梨抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Hứ, nãy mình chẳng hồi hộp chút nào, thật đấy!',
+          // 用途：茜梨抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Này, rút thì rút nhanh lên, tay đừng có run đấy!',
+          // 用途：茜梨抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Này, lượt mình rút! Cậu xếp nhanh lên đi!',
+          // 用途：茜梨抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Bài mình hết sạch rồi! Sao nào, chuyện nhỏ với mình!',
+          // 用途：茜梨抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Còn mình với cậu à? Mình không nương tay đâu nhé!',
+          // 用途：茜梨抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Sao bài Ma lại ở chỗ mình! Cấm cười, nghe rõ chưa!',
+        },
+        male: {
+          // 用途：奥林抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Bài đã chia vào tay đủ rồi nhỉ? Vậy ta bắt đầu thôi.',
+          // 用途：奥林抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Hai lá đã gặp được nhau, thế là tốt rồi.',
+          // 用途：奥林抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Ừm... không sao, cứ tiếp tục đi, đừng chờ tôi.',
+          // 用途：奥林抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Tốt rồi... cuối cùng tôi cũng thả lỏng tay được.',
+          // 用途：奥林抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Bạn cứ chọn chậm rãi, tay tôi sẽ giữ yên ở đây.',
+          // 用途：奥林抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Lượt tôi rút bài. Bạn cứ xếp chậm, tôi đợi.',
+          // 用途：奥林抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Bài tôi gửi đi hết rồi, không để lỡ lá nào cả.',
+          // 用途：奥林抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Chỉ còn hai ta thôi, đừng căng thẳng, cứ từ từ.',
+          // 用途：奥林抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Bài Ma ở lại chỗ tôi cũng hay, đỡ làm người khác ngại.',
+        },
+      },
+      construction: {
+        female: {
+          // 用途：妮娅抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Lá bài Ma bị nguyền đang ở giữa ta... Bói toán bắt đầu!',
+          // 用途：妮娅抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Khế ước Song Tử thành lập! Hãy trở về chồng bài đi!',
+          // 用途：妮娅抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Ư... bàn tay phong ấn hơi nhói chút, ta không sao!',
+          // 用途：妮娅抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Lời nguyền đã giải! À, ý ta là... hôm nay trời đẹp.',
+          // 用途：妮娅抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Nào, hãy rút một trang từ sách ma đạo của ta đi!',
+          // 用途：妮娅抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Lượt ta bói một lá rồi, hãy bày trận ra đi!',
+          // 用途：妮娅抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Chú văn của ta đã niệm xong! Hai tay được tự do rồi!',
+          // 用途：妮娅抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Định mệnh chỉ chừa hai ta, nghi thức cuối bắt đầu!',
+          // 用途：妮娅抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Bài Ma chọn ta làm chủ nhân... ta, ta đâu có muốn khóc!',
+        },
+        male: {
+          // 用途：赫曼抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Lá bài nằm trong tay tôi bé xíu, phải giữ kẻo nhàu.',
+          // 用途：赫曼抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Một đôi! Tôi thấy nên thắt ruy băng cùng kiểu cho chúng.',
+          // 用途：赫曼抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Ừm... chú thỏ ơi, mình không sợ, không sợ đâu.',
+          // 用途：赫曼抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Phù, giật mình suýt nữa tôi giật bung cả chiếc nơ.',
+          // 用途：赫曼抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Mời bạn rút, tay tôi vững lắm, bài không rơi đâu.',
+          // 用途：赫曼抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Lượt tôi rút rồi, tôi lấy nhẹ thôi, cứ xếp.',
+          // 用途：赫曼抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Bài tôi đều có chốn về rồi, mừng cho chúng quá.',
+          // 用途：赫曼抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Chỉ còn hai ta, chú thỏ cũng chẳng dám nhìn nữa.',
+          // 用途：赫曼抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Bài Ma không ai lấy, tội quá... vậy về nhà cùng tôi nhé.',
+        },
+      },
+      commerce: {
+        female: {
+          // 用途：蜜可抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Giám đốc tuyên bố, giải Rút Bài Ma chính thức bắt đầu!',
+          // 用途：蜜可抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Chốt đơn một đôi! Doanh số Giám đốc lại tăng vọt rồi!',
+          // 用途：蜜可抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Hu... Giám đốc đâu có khóc, tại chuông bay vào mắt!',
+          // 用途：蜜可抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Keng keng! Tự nhiên tâm trạng Giám đốc vui quá trời!',
+          // 用途：蜜可抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Rút đi rút đi, Giám đốc chẳng lén mách bạn đâu nhé!',
+          // 用途：蜜可抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Lượt Giám đốc rút bài! Bày hàng xịn ra đi!',
+          // 用途：蜜可抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Bán cháy hàng! Giám đốc tan làm sớm đi ăn kẹo đây!',
+          // 用途：蜜可抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Chỉ còn hai nhà, đơn này Giám đốc nhất định chốt hạ!',
+          // 用途：蜜可抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Sao bài Ma là của mình! Cái này... không tính doanh số!',
+        },
+        male: {
+          // 用途：克洛抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Khoản nợ xấu duy nhất là bài Ma, tôi không định giữ nó.',
+          // 用途：克洛抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Đối chiếu khớp, đôi này tôi lập tức tất toán.',
+          // 用途：克洛抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Tôi lau kính chút... không ảnh hưởng kỳ vọng chung.',
+          // 用途：克洛抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Đã tách xong tài sản xấu, kim đồng hồ chạy êm hẳn.',
+          // 用途：克洛抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Mời chọn. Nhưng tôi nhắc trước, nét mặt tôi vô ích.',
+          // 用途：克洛抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Giờ tôi rút bài bạn. Xếp xong hãy mời rút.',
+          // 用途：克洛抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Bài trên tay tôi thanh lý xong, xin phép rời bàn sớm.',
+          // 用途：克洛抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Còn hai bên, thông tin đã rõ. Tới lúc ngửa bài rồi.',
+          // 用途：克洛抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Bài Ma đọng trên sổ tôi... khoản lỗ này tôi ghi nhận.',
+        },
+      },
+      entertainment: {
+        female: {
+          // 用途：罗莎抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Ngồi gần thêm chút đi, mình muốn nhìn rõ nét mặt bạn.',
+          // 用途：罗莎抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Có đôi có cặp thật thích, mình cũng muốn cùng bạn vậy.',
+          // 用途：罗莎抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Ư... bạn đừng nhìn mình, giờ trông mình xấu lắm.',
+          // 用途：罗莎抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Hú vía thật, suýt nữa mình không cười nổi luôn.',
+          // 用途：罗莎抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Bạn rút đi. Rút lá nào, mình cũng sẽ nhớ kỹ đấy nha.',
+          // 用途：罗莎抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Lượt mình rút. Cứ từ từ xếp, mình nhìn bạn.',
+          // 用途：罗莎抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Bài mình hết rồi, thời gian còn lại để ngắm bạn nhé.',
+          // 用途：罗莎抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Chỉ còn hai ta thôi. Ván này kết chậm chút được không?',
+          // 用途：罗莎抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Bài Ma chịu ở lại với mình, bạn cũng ở lại chứ, nhỉ?',
+        },
+        male: {
+          // 用途：卢西抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Rút Bài Ma à. Nét mặt trên bàn này tôi phải thưởng kỹ.',
+          // 用途：卢西抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Trùng hợp thật, tôi vừa hay đang thiếu đúng lá này.',
+          // 用途：卢西抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Chà. ...Thất lễ, vừa nãy tôi có nhíu mày không?',
+          // 用途：卢西抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Tốt quá, tối nay tôi ngủ ngon giấc được rồi.',
+          // 用途：卢西抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Mời. Tôi cười thế này, biết đâu là điềm tốt hoặc không.',
+          // 用途：卢西抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Thất lễ, lượt tôi rút rồi. Hãy giấu kỹ nhé.',
+          // 用途：卢西抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Bài tôi hết rồi. Chỉ là may mắn thôi, đừng nghĩ nhiều.',
+          // 用途：卢西抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Chỉ còn hai ta. Mời, tôi bắt đầu đếm bạn chớp mắt rồi.',
+          // 用途：卢西抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Bài Ma ở chỗ tôi. Xem ra hôm nay có người diễn giỏi hơn.',
+        },
+      },
+      house: {
+        female: {
+          // 用途：琪珂抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Giấu đồ là nghề của mình! Đoán xem bài Ma ở chỗ ai?',
+          // 用途：琪珂抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Nè, ghép xong đôi! Như dép trái tìm thấy dép phải vậy!',
+          // 用途：琪珂抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Á! ...Lừa đấy, đoán xem mình có đang giả vờ không?',
+          // 用途：琪珂抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Hì hì, tự dưng mình thấy vui hẳn, đoán xem vì sao?',
+          // 用途：琪珂抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Rút đi rút đi! Có một lá biết cắn, mình không nói đâu!',
+          // 用途：琪珂抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Hì hì, lượt mình rút! Đừng hòng lừa mình!',
+          // 用途：琪珂抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Mình chuồn đây! Hết sạch bài, muốn bắt mình trễ rồi!',
+          // 用途：琪珂抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Còn mình với bạn, giờ ai hù ai còn chưa chắc đâu nhé!',
+          // 用途：琪珂抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Bài Ma ở chỗ mình à? Chắc nó bắt chước mình trốn kỹ quá!',
+        },
+        male: {
+          // 用途：诺恩抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Rút Bài Ma. Nói trước, mặt tôi bình thường vốn thế này.',
+          // 用途：诺恩抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Tôi ghép một đôi. Cuối cùng cũng có hai thứ hợp nhau.',
+          // 用途：诺恩抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: '...Thôi được. Tôi biết ngay hôm nay sẽ chẳng êm.',
+          // 用途：诺恩抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Tôi bỗng thấy ánh sáng căn phòng này cũng ổn đấy.',
+          // 用途：诺恩抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Bạn rút đi. Đừng soi cà vạt tôi, nó chẳng biết gì đâu.',
+          // 用途：诺恩抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Lượt tôi rút. Muốn xáo thì xáo nhanh lên.',
+          // 用途：诺恩抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Bài tôi hết rồi. Tôi sang bên ngồi, đừng gọi tôi nhé.',
+          // 用途：诺恩抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Còn hai ta. Không khí giống hệt đi nghiệm thu nửa đêm.',
+          // 用途：诺恩抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Bài Ma ở tay tôi. Được, tiền thuê phòng tính từ hôm nay.',
+        },
+      },
+      robot: {
+        female: {
+          // 用途：穗序抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Robot Tuệ Tự vào vị trí. Quy trình Rút Bài Ma đã bật.',
+          // 用途：穗序抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Khớp hoa văn thành công. Hai lá đã loại khỏi hàng đợi.',
+          // 用途：穗序抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Cảnh báo: phát hiện nhiễu lạ. Vui lòng bỏ qua thông báo.',
+          // 用途：穗序抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Nhiệt độ lõi trở lại bình thường. Tải vận hành đã giảm.',
+          // 用途：穗序抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Bài trên tay đã xòe sẵn. Vui lòng rút một lá bất kỳ.',
+          // 用途：穗序抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Tuệ Tự sắp rút. Xếp xong vui lòng xác nhận.',
+          // 用途：穗序抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Số bài về không. Trạng thái nhiệm vụ Tuệ Tự: hoàn tất.',
+          // 用途：穗序抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Số vị trí còn lại là hai. Đã nạp chương trình đối đầu.',
+          // 用途：穗序抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Bài Ma lưu lại trên máy. Mô-đun cảm xúc ghi... tiếc nuối.',
+        },
+        male: {
+          // 用途：衡尺抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Robot Cân Thước trực tuyến. Đã phân loại bài, chờ rút.',
+          // 用途：衡尺抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Hai lá bài cùng quy cách. Thực hiện ghép đôi đánh ra.',
+          // 用途：衡尺抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Cánh tay dừng 0,3 giây. Lý do: không công bố.',
+          // 用途：衡尺抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Tải bất thường đã giải trừ. Các khớp vận hành trơn tru.',
+          // 用途：衡尺抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Đã nới lực kẹp. Cho phép rút một lá bài trên tay.',
+          // 用途：衡尺抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Vào lượt rút của máy. Vui lòng xếp và báo.',
+          // 用途：衡尺抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Xuất kho toàn bộ bài hoàn tất. Cân Thước dừng máy chờ.',
+          // 用途：衡尺抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Số đối thủ giảm còn một. Tập trung phân bổ tài nguyên.',
+          // 用途：衡尺抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Phán định hạng chót: Cân Thước. Bài Ma đã ghi vào tài sản.',
         },
       },
     },

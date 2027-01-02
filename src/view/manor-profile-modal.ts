@@ -2737,9 +2737,9 @@ export function createManorProfileModal({
           markDirty();
         }
       } else {
-        // Two-finger pinch zoom + midpoint pan
-        const entries = Array.from(stage2DPointers.entries());
-        const other = entries.find(([id]) => id !== event.pointerId)?.[1];
+        // Two-finger pinch zoom + midpoint pan (always track the first two active fingers)
+        const [first, second] = stage2DPointers.values();
+        const other = prev === first ? second : prev === second ? first : undefined;
         if (other) {
           const prevMidX = (prev.x + other.x) * 0.5;
           const prevMidY = (prev.y + other.y) * 0.5;
@@ -2801,7 +2801,7 @@ export function createManorProfileModal({
     }
   });
 
-  function endActivePointer(event: FederatedPointerEvent) {
+  function endActivePointer(event: { pointerId: number }, cancelled = false) {
     if (rotating3D && event.pointerId === rotating3D.pointerId) {
       rotating3D = null;
     }
@@ -2809,7 +2809,7 @@ export function createManorProfileModal({
       const pos = stage2DPointers.get(event.pointerId)!;
       stage2DPointers.delete(event.pointerId);
       if (stage2DPointerDownPos && stage2DPointerDownPos.pointerId === event.pointerId) {
-        const wasTap = !stage2DPointerDownPos.moved && stage2DPointers.size === 0;
+        const wasTap = !cancelled && !stage2DPointerDownPos.moved && stage2DPointers.size === 0;
         stage2DPointerDownPos = null;
         if (wasTap) {
           const now = performance.now();
@@ -2857,9 +2857,30 @@ export function createManorProfileModal({
     }
   }
 
-  layer.on('pointerup', endActivePointer);
-  layer.on('pointerupoutside', endActivePointer);
-  layer.on('pointercancel', endActivePointer);
+  function clearAllPointers() {
+    if (!rotating3D && !stage2DPointers.size && !gridDrag && !tabDrag && !stripDrag) return;
+    rotating3D = null;
+    stage2DPointers.clear();
+    stage2DPointerDownPos = null;
+    gridDrag = null;
+    gridBlockTap = false;
+    tabDrag = null;
+    tabBlockTap = false;
+    stripDrag = null;
+    stripBlockTap = false;
+    if (pendingDetailRedraw && active && !disposed && mode === 'detail') {
+      pendingDetailRedraw = false;
+      draw();
+    }
+  }
+
+  layer.on('pointerup', (e) => endActivePointer(e, false));
+  layer.on('pointerupoutside', (e) => endActivePointer(e, true));
+  layer.on('pointercancel', (e) => endActivePointer(e, true));
+  const onWindowPointerEnd = (e: PointerEvent) => endActivePointer(e, true);
+  window.addEventListener('pointercancel', onWindowPointerEnd);
+  window.addEventListener('pointerup', onWindowPointerEnd);
+  window.addEventListener('blur', clearAllPointers);
 
   layer.on('wheel', (event: any) => {
     if (!active || disposed || !canInteract() || !layout || !cardContainer) return;
@@ -3047,6 +3068,9 @@ export function createManorProfileModal({
     dispose() {
       if (disposed) return;
       disposed = true;
+      window.removeEventListener('pointercancel', onWindowPointerEnd);
+      window.removeEventListener('pointerup', onWindowPointerEnd);
+      window.removeEventListener('blur', clearAllPointers);
       active = false;
       firstTime = false;
       mode = 'detail';

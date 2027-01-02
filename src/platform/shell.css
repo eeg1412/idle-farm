@@ -8,6 +8,7 @@ html, body {
   height: 100%;
   overflow: hidden;
   overscroll-behavior: none;
+  touch-action: none;
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
@@ -102,6 +103,7 @@ body.canvas-revealing > canvas {
   cursor: pointer;
 }
 input, textarea {
+  touch-action: manipulation;
   -webkit-user-select: text;
   user-select: text;
 }

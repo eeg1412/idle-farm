@@ -1,5 +1,6 @@
 import {
   CanvasSource,
+  CanvasTextMetrics,
   Container,
   Graphics,
   Rectangle,
@@ -174,6 +175,17 @@ export function makeText(
     node.anchor.set(opts.anchorX ?? 0, opts.anchorY ?? 0);
   }
   return node;
+}
+
+const LINE_START_FORBIDDEN = /^[，。、！？；：…—）」』》”’,.!?;:)\]।]/;
+
+/** Narrows the wrap until no line after the first starts with closing punctuation, which takes the character before it along. */
+export function keepPunctuationOffLineStart(text: string, style: TextStyle): void {
+  for (let tries = 0; tries < 3; tries++) {
+    const { lines } = CanvasTextMetrics.measureText(text, style);
+    if (!lines.slice(1).some((line) => LINE_START_FORBIDDEN.test(line))) return;
+    style.wordWrapWidth -= style.fontSize;
+  }
 }
 
 export type ButtonTone = 'plain' | 'green' | 'gold' | 'danger' | 'crimson' | 'wood';
@@ -761,6 +773,16 @@ export function createHalfBodyPortrait(opts: {
   }
 
   return root;
+}
+
+/** A thin rim just outside a rounded portrait frame of `size`, at the same position as the frame. */
+export function createPortraitRim(size: number, color: number): Graphics {
+  const rim = new Graphics();
+  rim
+    .roundRect(-0.75, -0.75, size + 1.5, size + 1.5, Math.round(size * 0.22) + 0.75)
+    .stroke({ color, width: 1.5, alpha: 0.95 });
+  rim.eventMode = 'none';
+  return rim;
 }
 
 export type PlayerAvatarFrameOptions = {
@@ -1748,6 +1770,291 @@ export function createTextureButton(opts: TextureButtonOptions): Container {
   return btnRoot;
 }
 
+// ── Drop-down select box ─────────────────────────────────────────────────────
+
+const SELECT_ROW_MIN_H = 44;
+const SELECT_LIST_PAD = 6;
+const SELECT_ROW_GAP = 4;
+const SELECT_LIST_GAP = 6;
+const SELECT_LIST_MARGIN = 6;
+const SELECT_IVORY = 0xf7ebd6;
+
+export type SelectBoxOption = {
+  label: string;
+  icon?: Texture;
+  active: boolean;
+  /** Not called for the active option, whose tap only closes the list. */
+  onSelect: () => void;
+};
+
+export type SelectBoxHandle = {
+  /** The closed box; the caller positions it. */
+  readonly root: Container;
+  isOpen(): boolean;
+  /** Reopens the list after a rebuild; call it once `root` is in its final place. */
+  open(): void;
+  close(): void;
+  update(now: number): boolean;
+  /** Call before the nodes of the page are cleared. */
+  dispose(): void;
+};
+
+/** A button showing the active option; a tap lists all of them above everything in `listLayer`. */
+export function createSelectBox(opts: {
+  width: number;
+  height: number;
+  textures: ButtonTexTriplet;
+  options: readonly SelectBoxOption[];
+  iconSize: number;
+  fontSize: number;
+  rowHeight?: number;
+  /** How far taps count beyond the box on every side. */
+  hitPad?: number;
+  /** Covers the viewport from its origin and clips nothing. */
+  listLayer: Container;
+  viewport: EntertainmentViewport;
+  /** The player opened or closed the list; `open` and `close` do not report. */
+  onOpenChange?: (open: boolean) => void;
+  markDirty: () => void;
+}): SelectBoxHandle {
+  const { width, height, options, iconSize } = opts;
+  const padX = 12;
+  const iconGap = 8;
+  const markW = 16;
+
+  // Icon slots stay reserved while icons load, so labels do not move when they arrive.
+  const addIconAndLabel = (
+    parent: Container,
+    option: SelectBoxOption,
+    rowW: number,
+    rowH: number,
+    color: number,
+  ): void => {
+    if (option.icon && !option.icon.destroyed) {
+      const icon = new Sprite({ texture: option.icon, roundPixels: true });
+      icon.width = iconSize;
+      icon.height = iconSize;
+      icon.position.set(padX, Math.round((rowH - iconSize) * 0.5));
+      icon.eventMode = 'none';
+      parent.addChild(icon);
+    }
+    const labelX = padX + iconSize + iconGap;
+    const label = makeText(option.label, opts.fontSize, color, { bold: true });
+    const maxLabelW = Math.max(24, rowW - labelX - iconGap - markW - padX);
+    if (label.width > maxLabelW) label.scale.set(maxLabelW / label.width);
+    label.position.set(labelX, Math.round((rowH - label.height) * 0.5));
+    parent.addChild(label);
+  };
+
+  const root = createTextureButton({
+    width,
+    height,
+    textures: opts.textures,
+    textColor: SELECT_IVORY,
+    onTap: () => {
+      showList();
+      opts.onOpenChange?.(true);
+    },
+    markDirty: opts.markDirty,
+  });
+  const hitPad = opts.hitPad ?? 0;
+  root.hitArea = new Rectangle(-hitPad, -hitPad, width + hitPad * 2, height + hitPad * 2);
+
+  const face = new Container();
+  face.eventMode = 'none';
+  root.addChild(face);
+  const current = options.find((option) => option.active);
+  if (current) addIconAndLabel(face, current, width, height - 2, SELECT_IVORY);
+  const chevron = new Graphics();
+  chevron.position.set(width - padX - markW * 0.5, height * 0.5 - 1);
+  face.addChild(chevron);
+  const drawChevron = (opened: boolean): void => {
+    const tip = opened ? -3 : 3;
+    chevron
+      .clear()
+      .moveTo(-6, -tip)
+      .lineTo(0, tip)
+      .lineTo(6, -tip)
+      .stroke({ color: ENTERTAINMENT_PALETTE.goldBright, width: 2.4, cap: 'round', join: 'round' });
+  };
+  drawChevron(false);
+
+  const pressFace = (y: number) => () => {
+    if (!face.destroyed) face.y = y;
+  };
+  root.on('pointerdown', pressFace(1.4));
+  for (const event of ['pointerup', 'pointerupoutside', 'pointerout'] as const) root.on(event, pressFace(0));
+
+  const listTextures: Texture[] = [];
+  let list: { holder: Container; scroll: ScrollContainerHandle } | null = null;
+
+  function hideList(): void {
+    if (!list) return;
+    const { holder, scroll } = list;
+    list = null;
+    scroll.dispose();
+    if (!holder.destroyed) {
+      holder.parent?.removeChild(holder);
+      holder.destroy({ children: true });
+    }
+    clearDynamicTextures(listTextures);
+    if (!chevron.destroyed) drawChevron(false);
+    opts.markDirty();
+  }
+
+  function dismissList(): void {
+    if (!list) return;
+    hideList();
+    opts.onOpenChange?.(false);
+  }
+
+  function showList(): void {
+    if (list || root.destroyed) return;
+    const { width: W, height: H, inset } = opts.viewport;
+    const left = inset.left + SELECT_LIST_MARGIN;
+    const right = W - inset.right - SELECT_LIST_MARGIN;
+    const top = inset.top + SELECT_LIST_MARGIN;
+    const bottom = H - inset.bottom - SELECT_LIST_MARGIN;
+    const box = opts.listLayer.toLocal({ x: 0, y: 0 }, root);
+    const boxBottom = box.y + height;
+
+    const rowH = Math.max(SELECT_ROW_MIN_H, opts.rowHeight ?? 0);
+    const rowsH = options.length * (rowH + SELECT_ROW_GAP) - SELECT_ROW_GAP;
+    const fullH = rowsH + SELECT_LIST_PAD * 2;
+    const below = bottom - boxBottom - SELECT_LIST_GAP;
+    const above = box.y - SELECT_LIST_GAP - top;
+    const opensDown = below >= fullH || below >= above;
+    const room = opensDown ? below : above;
+    let listH = Math.min(fullH, Math.floor(room));
+    let listY = opensDown ? boxBottom + SELECT_LIST_GAP : box.y - SELECT_LIST_GAP - listH;
+    if (room < Math.min(fullH, rowH + SELECT_LIST_PAD * 2)) {
+      // No side holds even one row, so the list may cover the box.
+      listH = Math.min(fullH, bottom - top);
+      listY = Math.max(top, Math.min(bottom - listH, listY));
+    }
+    const listW = Math.min(width, right - left);
+    const listX = Math.max(left, Math.min(right - listW, box.x));
+
+    const holder = new Container();
+    // Taps and gestures outside the list close it and reach nothing below.
+    const catcher = new Container();
+    catcher.eventMode = 'static';
+    catcher.hitArea = new Rectangle(0, 0, W, H);
+    let press: { pointerId: number; x: number; y: number } | null = null;
+    catcher.on('pointerdown', (ev: FederatedPointerEvent) => {
+      press = { pointerId: ev.pointerId, x: ev.global.x, y: ev.global.y };
+    });
+    catcher.on('globalpointermove', (ev: FederatedPointerEvent) => {
+      if (!press || ev.pointerId !== press.pointerId) return;
+      if (Math.hypot(ev.global.x - press.x, ev.global.y - press.y) > 7) dismissList();
+    });
+    const endPress = () => {
+      press = null;
+    };
+    for (const event of ['pointerup', 'pointerupoutside', 'pointercancel'] as const) catcher.on(event, endPress);
+    catcher.on('wheel', (ev: FederatedWheelEvent) => {
+      ev.stopPropagation();
+      dismissList();
+    });
+    catcher.on('pointertap', (ev: FederatedPointerEvent) => {
+      ev.stopPropagation();
+      dismissList();
+    });
+    holder.addChild(catcher);
+
+    const panelNode = new Container();
+    panelNode.position.set(listX, listY);
+    panelNode.eventMode = 'static';
+    panelNode.hitArea = new Rectangle(0, 0, listW, listH);
+    const stop = (ev: FederatedPointerEvent) => ev.stopPropagation();
+    panelNode.on('pointertap', stop);
+    panelNode.on('wheel', stop);
+    holder.addChild(panelNode);
+
+    const panel = makePanelTex(listTextures, listW, listH, { radius: 12, pad: 12 });
+    const panelSpr = new Sprite({ texture: panel.tex, roundPixels: true });
+    panelSpr.position.set(-panel.pad, -panel.pad);
+    panelSpr.eventMode = 'none';
+    panelNode.addChild(panelSpr);
+
+    const viewW = listW - SELECT_LIST_PAD * 2;
+    const viewH = listH - SELECT_LIST_PAD * 2;
+    const activeIdx = options.findIndex((option) => option.active);
+    const scroll = createScrollContainer({
+      width: viewW,
+      height: viewH,
+      initialScroll: activeIdx * (rowH + SELECT_ROW_GAP) + rowH - viewH,
+      markDirty: opts.markDirty,
+    });
+    scroll.root.position.set(SELECT_LIST_PAD, SELECT_LIST_PAD);
+    panelNode.addChild(scroll.root);
+
+    // The scrollbar needs its own strip beside the rows.
+    const rowW = rowsH > viewH ? viewW - 10 : viewW;
+    options.forEach((option, idx) => {
+      const row = new Container();
+      row.position.set(0, idx * (rowH + SELECT_ROW_GAP));
+      row.eventMode = 'static';
+      row.cursor = 'pointer';
+      row.hitArea = new Rectangle(0, 0, rowW, rowH);
+
+      const bg = new Graphics();
+      bg.eventMode = 'none';
+      const drawBg = (hovered: boolean): void => {
+        const fill = option.active ? (hovered ? 0x4b3824 : 0x3f2e1d) : hovered ? 0x3f3024 : 0x30241b;
+        const border = option.active ? ENTERTAINMENT_PALETTE.gold : hovered ? 0xb59159 : 0x6b5133;
+        bg.clear()
+          .roundRect(1, 1, rowW - 2, rowH - 2, 9)
+          .fill({ color: fill, alpha: 0.96 })
+          .stroke({ color: border, width: option.active ? 1.8 : 1.1 });
+      };
+      drawBg(false);
+      row.addChild(bg);
+      addIconAndLabel(row, option, rowW, rowH, option.active ? ENTERTAINMENT_PALETTE.goldBright : SELECT_IVORY);
+      if (option.active) {
+        const check = new Graphics();
+        check.eventMode = 'none';
+        check.position.set(rowW - padX - markW * 0.5, rowH * 0.5);
+        check
+          .moveTo(-6.5, 0.5)
+          .lineTo(-2, 5)
+          .lineTo(6.5, -5)
+          .stroke({ color: ENTERTAINMENT_PALETTE.goldBright, width: 2.8, cap: 'round', join: 'round' });
+        row.addChild(check);
+      }
+
+      const hover = (hovered: boolean) => () => {
+        if (bg.destroyed) return;
+        drawBg(hovered);
+        opts.markDirty();
+      };
+      row.on('pointerover', hover(true));
+      row.on('pointerout', hover(false));
+      row.on('pointertap', (ev: FederatedPointerEvent) => {
+        ev.stopPropagation();
+        dismissList();
+        if (!option.active) option.onSelect();
+      });
+      scroll.content.addChild(row);
+    });
+    scroll.setContentHeight(rowsH);
+
+    list = { holder, scroll };
+    opts.listLayer.addChild(holder);
+    drawChevron(true);
+    opts.markDirty();
+  }
+
+  return {
+    root,
+    isOpen: () => list !== null,
+    open: showList,
+    close: hideList,
+    update: (now) => (list ? list.scroll.update(now) : false),
+    dispose: hideList,
+  };
+}
+
 // ── Modal frame & confirm dialog ─────────────────────────────────────────────
 
 const MODAL_HEADER_H = 46;
@@ -1946,6 +2253,7 @@ export function buildEntertainmentConfirm(
     anchorX: 0.5,
     anchorY: 0.5,
   });
+  keepPunctuationOffLineStart(msg.text, msg.style);
   const neededH = MODAL_BODY_TOP + Math.ceil(msg.height) + btnMargin + btnH + MODAL_BODY_BOTTOM;
 
   const frame = createEntertainmentModal(parent, {

@@ -1,12 +1,20 @@
 import { Container, Graphics, Sprite, type Text, type Texture } from '../gl-ui/index.ts';
-import type { LudoTakeoffRule, SugorokuCourseLength, SugorokuFinishRule } from '../game/boardgame/types.ts';
+import type {
+  LudoTakeoffRule,
+  ReversiDifficultyVariant,
+  ReversiFirstMove,
+  SugorokuCourseLength,
+  SugorokuFinishRule,
+} from '../game/boardgame/types.ts';
 import type {
   BoardGameStats,
   LudoStats,
   LudoTally,
   MahjongStats,
+  OldMaidStats,
   OpponentRecords,
   RecentMatch,
+  ReversiStats,
   SugorokuStats,
   SugorokuTally,
   VariantRecords,
@@ -22,11 +30,13 @@ import {
   createPill,
   createPortraitFrame,
   createScrollContainer,
+  createSelectBox,
   createTextureButton,
   makeButtonTriplet,
   makeText,
   type EntertainmentViewport,
   type ScrollContainerHandle,
+  type SelectBoxHandle,
 } from './entertainment-ui.ts';
 import { compact } from './numbers.ts';
 
@@ -40,7 +50,14 @@ const TAB_INK_ACTIVE = 0x1e1308;
 const TAB_INK_IDLE = 0xf7ebd6;
 const TOP_YAKU = 5;
 
-export type EntertainmentStatsPage = 'overview' | 'hands' | 'yaku' | 'board' | 'items' | 'opponents';
+export type EntertainmentStatsPage =
+  | 'overview'
+  | 'hands'
+  | 'yaku'
+  | 'board'
+  | 'items'
+  | 'cards'
+  | 'opponents';
 
 /** `muted` dims what never happened. */
 type LabelledValue = { label: string; value: string; color?: number; muted?: boolean };
@@ -53,7 +70,7 @@ type StatsSection =
   | { kind: 'bars'; title?: string; rows: BarRow[] }
   | { kind: 'hand'; title: string; points: string; badge: string; yaku: string[] }
   | { kind: 'entries'; title?: string; rows: LabelledValue[] }
-  | { kind: 'recent'; title: string; ranks: number[] }
+  | { kind: 'recent'; title: string; matches: readonly RecentMatch[] }
   | { kind: 'variants'; title: string; rows: { label: string; cells: LabelledValue[] }[] }
   /** `columns` names the amounts; a single column needs no name. */
   | { kind: 'items'; title: string; columns?: string[]; rows: ItemRow[] }
@@ -137,7 +154,7 @@ function recentSection(recent: readonly RecentMatch[]): StatsSection[] {
     ? [{
         kind: 'recent',
         title: t('entertainment.stats.recentTitle'),
-        ranks: recent.map((match) => match.rank),
+        matches: recent,
       }]
     : [];
 }
@@ -388,8 +405,8 @@ export function mahjongStatsView(
 }
 
 function boardOverview(
-  stats: BoardGameStats<LudoTally | SugorokuTally>,
-  fastestRows: LabelledValue[],
+  stats: BoardGameStats<unknown, any>,
+  extraRows: LabelledValue[],
   variants: StatsSection[],
 ): StatsPageView {
   const rankKey = 'boardgame.result.rankLabel';
@@ -412,7 +429,7 @@ function boardOverview(
           entry('lastRate', percent((ranks4[3] ?? 0) + (ranks2[1] ?? 0), finished)),
           entry('streak', count(stats.streak)),
           entry('abandoned', count(stats.abandoned)),
-          ...fastestRows,
+          ...extraRows,
         ],
       },
       ...rankSection(t('entertainment.stats.rankTitle4p'), rankKey, ranks4),
@@ -572,6 +589,121 @@ export function sugorokuStatsView(stats: SugorokuStats): EntertainmentStatsView 
         ],
       },
       opponentPage(stats.opponents, 'entertainment.stats.sugoroku.opponentHits'),
+    ],
+  };
+}
+
+const REVERSI_VARIANTS: readonly (readonly [ReversiFirstMove | ReversiDifficultyVariant, string])[] = [
+  ['playerFirst', 'boardgame.reversi.lobby.playerFirst'],
+  ['opponentFirst', 'boardgame.reversi.lobby.opponentFirst'],
+  ['d1', 'boardgame.reversi.difficulty.d1'],
+  ['d2', 'boardgame.reversi.difficulty.d2'],
+  ['d3', 'boardgame.reversi.difficulty.d3'],
+  ['d4', 'boardgame.reversi.difficulty.d4'],
+];
+
+function reversiVariantSection(variants: ReversiStats['variants']): StatsSection[] {
+  const rows: { label: string; cells: LabelledValue[] }[] = [];
+  for (const [key, labelKey] of REVERSI_VARIANTS) {
+    const record = variants[key];
+    if (!record || record.matches === 0) continue;
+    rows.push({
+      label: t(labelKey),
+      cells: [
+        entry('matches', count(record.matches)),
+        entry('reversi.winRate', percent(record.firsts, record.matches)),
+        entry('reversi.draws', count(record.draws)),
+      ],
+    });
+  }
+  return rows.length > 0
+    ? [{ kind: 'variants', title: t('entertainment.stats.variantsTitle'), rows }]
+    : [];
+}
+
+export function reversiStatsView(stats: ReversiStats): EntertainmentStatsView {
+  const { tally, draws } = stats;
+  const [wins = 0, losses = 0] = stats.ranks2;
+  const finished = wins + losses + draws;
+  const results = [['wins', wins], ['losses', losses], ['draws', draws]] as const;
+  return {
+    empty: stats.completed === 0 && stats.abandoned === 0,
+    pages: [
+      {
+        key: 'overview',
+        headline: [
+          entry('matches', count(stats.completed)),
+          entry('reversi.winRate', percent(wins, finished)),
+          entry('bestStreak', count(stats.bestStreak)),
+          entry('reversi.bestMargin', best(stats.bestMargin)),
+        ],
+        sections: [
+          ...(finished > 0
+            ? [{
+                kind: 'bars' as const,
+                title: t('entertainment.stats.reversi.resultTitle'),
+                rows: results.map(([key, amount]) => ({
+                  label: t(`entertainment.stats.reversi.${key}`),
+                  fraction: amount / finished,
+                  text: count(amount),
+                  share: percent(amount, finished),
+                })),
+              }]
+            : []),
+          {
+            kind: 'entries',
+            rows: [
+              entry('streak', count(stats.streak)),
+              entry('abandoned', count(stats.abandoned)),
+            ],
+          },
+          ...recentSection(stats.recent),
+          ...reversiVariantSection(stats.variants),
+        ],
+      },
+      {
+        key: 'board',
+        sections: [{
+          kind: 'entries',
+          title: t('entertainment.stats.board.detailTitle'),
+          rows: [
+            entry('reversi.mostFlips', count(tally.bestFlip)),
+            entry('reversi.flips', count(tally.flips)),
+            entry('reversi.corners', count(tally.corners)),
+            entry('reversi.passes', count(tally.passes)),
+          ],
+        }],
+      },
+      opponentPage(stats.opponents, 'entertainment.stats.reversi.opponentHits'),
+    ],
+  };
+}
+
+export function oldMaidStatsView(stats: OldMaidStats): EntertainmentStatsView {
+  const { tally } = stats;
+  return {
+    empty: stats.completed === 0 && stats.abandoned === 0,
+    pages: [
+      boardOverview(
+        stats,
+        [entry('oldMaid.lasts', count((stats.ranks2[1] ?? 0) + (stats.ranks4[3] ?? 0)))],
+        [],
+      ),
+      {
+        key: 'cards',
+        sections: [{
+          kind: 'entries',
+          title: t('entertainment.stats.oldMaid.detailTitle'),
+          rows: [
+            entry('oldMaid.ghostDraws', count(tally.ghostsDrawn)),
+            entry('oldMaid.ghostGiven', count(tally.ghostsGiven)),
+            entry('oldMaid.pairs', count(tally.pairs)),
+            entry('oldMaid.raises', count(tally.raises)),
+            entry('oldMaid.raisedTaken', count(tally.raisesTaken)),
+          ],
+        }],
+      },
+      opponentPage(stats.opponents, 'entertainment.stats.oldMaid.opponentHits'),
     ],
   };
 }
@@ -924,17 +1056,29 @@ function drawOpponentRows(
 
 // One gold, dimmer for each lower rank; the digit stays readable on every step.
 const RANK_CHIP_FILLS = [0xe8b84f, 0x8f6a30, 0x634a2a, 0x3f2f20];
+const DRAW_CHIP_FILL = 0x4f6478;
 
-/** Oldest first, in lines from the left. */
-function drawRecentRanks(root: Container, ranks: readonly number[], y: number, innerW: number): number {
+/** Oldest first, in lines from the left. A draw shows an equals sign on a color of its own. */
+function drawRecentRanks(
+  root: Container,
+  matches: readonly RecentMatch[],
+  y: number,
+  innerW: number,
+): number {
   const size = 24;
   const gap = 5;
   const perLine = Math.max(1, Math.floor((innerW + gap) / (size + gap)));
   const chips = new Graphics();
   root.addChild(chips);
-  ranks.forEach((rank, idx) => {
+  matches.forEach(({ rank, draw }, idx) => {
     const x = PANEL_PAD_X + (idx % perLine) * (size + gap);
     const chipY = y + 2 + Math.floor(idx / perLine) * (size + gap);
+    if (draw) {
+      chips.roundRect(x, chipY, size, size, 6).fill({ color: DRAW_CHIP_FILL });
+      chips.rect(x + 7, chipY + 8, 10, 2.5).fill({ color: ENTERTAINMENT_PALETTE.ivory });
+      chips.rect(x + 7, chipY + 13.5, 10, 2.5).fill({ color: ENTERTAINMENT_PALETTE.ivory });
+      return;
+    }
     chips.roundRect(x, chipY, size, size, 6)
       .fill({ color: RANK_CHIP_FILLS[Math.min(rank, RANK_CHIP_FILLS.length) - 1] });
     const digit = makeText(String(rank), 13, rank === 1 ? 0x1e1308 : ENTERTAINMENT_PALETTE.ivory, { bold: true });
@@ -944,7 +1088,7 @@ function drawRecentRanks(root: Container, ranks: readonly number[], y: number, i
     );
     root.addChild(digit);
   });
-  return y + 2 + Math.ceil(ranks.length / perLine) * (size + gap);
+  return y + 2 + Math.ceil(matches.length / perLine) * (size + gap);
 }
 
 /** The option name with equally wide cells below it, each a figure above its label. */
@@ -1026,7 +1170,7 @@ function buildSection(section: StatsSection, w: number, ctx: DrawContext): { nod
       bottom = drawItemRows(node, section, top, innerW, ctx);
       break;
     case 'recent':
-      bottom = drawRecentRanks(node, section.ranks, top, innerW);
+      bottom = drawRecentRanks(node, section.matches, top, innerW);
       break;
     case 'variants':
       bottom = drawVariantRows(node, section.rows, top, innerW);
@@ -1096,31 +1240,35 @@ function buildEmptyHint(content: Container, width: number, height: number, icon:
   content.addChild(text);
 }
 
-type StatsTab = { label: string; active: boolean; onTap: () => void };
+type StatsTab = { label: string; icon?: Texture; active: boolean; onTap: () => void };
+
+type TrayFrame = { x: number; y: number; width: number; height: number };
+
+const TRAY_PAD = 4;
+
+function drawTray(parent: Container, frame: TrayFrame): void {
+  const tray = new Graphics();
+  tray.roundRect(frame.x, frame.y, frame.width, frame.height, 10)
+    .fill({ color: 0x1a130e })
+    .stroke({ color: 0x6e5432, width: 1 });
+  tray.eventMode = 'none';
+  parent.addChild(tray);
+}
 
 /** A recessed tray of mutually exclusive buttons, styled as the lobby's option rows. */
 function buildTabTray(
   parent: Container,
-  opts: {
-    x: number;
-    y: number;
-    width: number;
-    height: number;
+  opts: TrayFrame & {
     fontSize: number;
     tabs: readonly StatsTab[];
     textures: Texture[];
     markDirty: () => void;
   },
 ): void {
-  const trayPad = 4;
+  const trayPad = TRAY_PAD;
   const tabGap = 4;
   const { tabs } = opts;
-  const tray = new Graphics();
-  tray.roundRect(opts.x, opts.y, opts.width, opts.height, 10)
-    .fill({ color: 0x1a130e })
-    .stroke({ color: 0x6e5432, width: 1 });
-  tray.eventMode = 'none';
-  parent.addChild(tray);
+  drawTray(parent, opts);
 
   const tabH = opts.height - trayPad * 2;
   const tabW = Math.floor((opts.width - trayPad * 2 - tabGap * (tabs.length - 1)) / tabs.length);
@@ -1145,7 +1293,15 @@ function buildTabTray(
   });
 }
 
-/** Opens the dialog in `parent`; the returned scroll area is what the page updates and disposes. */
+export type EntertainmentStatsHandle = ScrollContainerHandle & {
+  /** Present when the modes are a drop-down; disposed and updated with the scroll area. */
+  modeSelect?: SelectBoxHandle;
+};
+
+/**
+ * Opens the dialog in `parent`, which covers the viewport from its origin; the returned scroll area is
+ * what the page updates and disposes.
+ */
 export function buildEntertainmentStatsModal(
   parent: Container,
   opts: DrawContext & {
@@ -1153,16 +1309,23 @@ export function buildEntertainmentStatsModal(
     /** Dialog textures; the page releases them once the overlay is cleared. */
     textures: Texture[];
     /** The modes or games; `onSelect` gets the page to keep. */
-    tabs: readonly { label: string; active: boolean; onSelect: (page: EntertainmentStatsPage) => void }[];
+    tabs: readonly {
+      label: string;
+      /** Shown when the modes are a drop-down. */
+      icon?: Texture;
+      active: boolean;
+      onSelect: (page: EntertainmentStatsPage) => void;
+    }[];
     view: EntertainmentStatsView;
     page: EntertainmentStatsPage;
     onPage: (page: EntertainmentStatsPage) => void;
     initialScroll?: number;
     onScrollChange?: (y: number) => void;
+    onModeListOpenChange?: (open: boolean) => void;
     onClose: () => void;
     markDirty: () => void;
   },
-): ScrollContainerHandle {
+): EntertainmentStatsHandle {
   const { width: W, height: H } = opts.viewport;
   const isLandscape = W >= 640 && W > H;
   const statsIcon = opts.uiIcon('statistics');
@@ -1182,6 +1345,7 @@ export function buildEntertainmentStatsModal(
   const page = pages.find((item) => item.key === opts.page) ?? pages[0];
   const modeTabs: StatsTab[] = opts.tabs.map((tab) => ({
     label: tab.label,
+    icon: tab.icon,
     active: tab.active,
     onTap: () => tab.onSelect(empty ? opts.page : page.key),
   }));
@@ -1198,8 +1362,35 @@ export function buildEntertainmentStatsModal(
   const { bodyX, bodyY, bodyW } = frame;
   const tray = { textures: opts.textures, markDirty: opts.markDirty };
   let navH = trayH;
+  let modeSelect: SelectBoxHandle | undefined;
   if (empty || bodyW < 560) {
-    buildTabTray(frame.card, { ...tray, x: bodyX, y: bodyY, width: bodyW, height: trayH, fontSize: 14.5, tabs: modeTabs });
+    if (modeTabs.length > 2 && bodyW < 560) {
+      drawTray(frame.card, { x: bodyX, y: bodyY, width: bodyW, height: trayH });
+      const boxW = bodyW - TRAY_PAD * 2;
+      const boxH = trayH - TRAY_PAD * 2;
+      modeSelect = createSelectBox({
+        width: boxW,
+        height: boxH,
+        textures: makeButtonTriplet(opts.textures, 'walnut', boxW, boxH, 8),
+        options: modeTabs.map((tab) => ({
+          label: tab.label,
+          icon: tab.icon,
+          active: tab.active,
+          onSelect: tab.onTap,
+        })),
+        iconSize: 24,
+        fontSize: 14.5,
+        hitPad: TRAY_PAD + 1,
+        listLayer: parent,
+        viewport: opts.viewport,
+        onOpenChange: opts.onModeListOpenChange,
+        markDirty: opts.markDirty,
+      });
+      modeSelect.root.position.set(bodyX + TRAY_PAD, bodyY + TRAY_PAD);
+      frame.card.addChild(modeSelect.root);
+    } else {
+      buildTabTray(frame.card, { ...tray, x: bodyX, y: bodyY, width: bodyW, height: trayH, fontSize: 14.5, tabs: modeTabs });
+    }
     if (!empty) {
       buildTabTray(frame.card, {
         ...tray, x: bodyX, y: bodyY + trayH + 6, width: bodyW, height: pageTrayH, fontSize: 13, tabs: pageTabs,
@@ -1241,5 +1432,18 @@ export function buildEntertainmentStatsModal(
   } else {
     scroll.setContentHeight(buildPageContent(scroll.content, page, frame.bodyW, opts));
   }
-  return scroll;
+  if (!modeSelect) return scroll;
+  const select = modeSelect;
+  return {
+    ...scroll,
+    modeSelect: select,
+    update: (now) => {
+      const listDirty = select.update(now);
+      return scroll.update(now) || listDirty;
+    },
+    dispose: () => {
+      select.dispose();
+      scroll.dispose();
+    },
+  };
 }

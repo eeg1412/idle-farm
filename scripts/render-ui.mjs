@@ -366,7 +366,7 @@ async function review(browser, origin, view, locale) {
 const source = { head: git('rev-parse', 'HEAD'), dirty: git('status', '--porcelain') !== '' }
 const port = await freePort()
 const server = await createServer({
-  root: project, configFile: false, logLevel: 'warn', define: { __DEV_TEST_MODE__: 'true' },
+  root: project, configFile: false, logLevel: 'warn', define: { __DEV_TEST_MODE__: 'true', __CLOUD_SAVE__: 'false' },
   // Keep clear of the dependency cache of a running `npm run dev`.
   cacheDir: join(tmpdir(), 'idle-farm-render-ui'),
   server: { host: '127.0.0.1', port, strictPort: true, watch: null, hmr: false },

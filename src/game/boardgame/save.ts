@@ -25,6 +25,10 @@ import {
   SUGOROKU_MAX_HAND,
   sugorokuGoalIndex,
 } from './sugoroku-board.ts';
+import { OldMaidMatch } from './old-maid-engine.ts';
+import { validateOldMaidSnapshot } from './old-maid-save.ts';
+import { ReversiMatch } from './reversi-engine.ts';
+import { validateReversiSnapshot } from './reversi-save.ts';
 import { SugorokuMatch } from './sugoroku-engine.ts';
 import type {
   BoardGameId,
@@ -46,6 +50,10 @@ import type {
   LudoSpeechEvent,
   LudoStyle,
   LudoTakeoffRule,
+  OldMaidMatchConfig,
+  OldMaidMatchSnapshot,
+  ReversiMatchConfig,
+  ReversiMatchSnapshot,
   SugorokuCourseLength,
   SugorokuEvent,
   SugorokuEventKind,
@@ -64,7 +72,9 @@ import type {
 
 export type BoardGameActiveMatchRecord =
   | { gameId: 'ludo'; snapshot: LudoMatchSnapshot }
-  | { gameId: 'sugoroku'; snapshot: SugorokuMatchSnapshot };
+  | { gameId: 'sugoroku'; snapshot: SugorokuMatchSnapshot }
+  | { gameId: 'reversi'; snapshot: ReversiMatchSnapshot }
+  | { gameId: 'oldMaid'; snapshot: OldMaidMatchSnapshot };
 
 export type BoardGameWorldState = {
   activeMatch?: BoardGameActiveMatchRecord;
@@ -178,28 +188,36 @@ const VALID_SUGOROKU_SHIELD_BLOCKED: ReadonlySet<string> = new Set([
   'event',
 ]);
 
-function assertValid(condition: unknown, field: string): asserts condition {
+// `reversi-save.ts` and `old-maid-save.ts` import the exported helpers below. The cycle is safe because
+// neither side calls the other while loading.
+
+export function assertValid(condition: unknown, field: string): asserts condition {
   if (!condition) throw new Error(`Invalid boardgame snapshot field: ${field}`);
 }
 
-function asObject(value: unknown, field: string): Record<string, any> {
+export function asObject(value: unknown, field: string): Record<string, any> {
   assertValid(value !== null && typeof value === 'object' && !Array.isArray(value), field);
   return value as Record<string, any>;
 }
 
-function asSafeInt(value: unknown, field: string, min?: number, max?: number): number {
+export function asSafeInt(value: unknown, field: string, min?: number, max?: number): number {
   assertValid(typeof value === 'number' && Number.isSafeInteger(value), field);
   if (min !== undefined) assertValid((value as number) >= min, field);
   if (max !== undefined) assertValid((value as number) <= max, field);
   return value as number;
 }
 
-function asBoolean(value: unknown, field: string): boolean {
+export function asBoolean(value: unknown, field: string): boolean {
   assertValid(typeof value === 'boolean', field);
   return value as boolean;
 }
 
-function asLudoProfile(value: unknown, field: string): LudoCharacterProfile {
+export function asExpression(value: unknown, field: string): LudoExpression {
+  assertValid(typeof value === 'string' && VALID_EXPRESSIONS.has(value), field);
+  return value as LudoExpression;
+}
+
+export function asLudoProfile(value: unknown, field: string): LudoCharacterProfile {
   const obj = asObject(value, field);
   assertValid(
     typeof obj.role === 'string' && Object.hasOwn(LUDO_CHARACTER_PROFILES, obj.role),
@@ -980,6 +998,12 @@ export function validateBoardGameSnapshot(raw: unknown): BoardGameMatchSnapshot 
   if (obj.gameId === 'sugoroku') {
     return validateSugorokuSnapshot(obj);
   }
+  if (obj.gameId === 'reversi') {
+    return validateReversiSnapshot(obj);
+  }
+  if (obj.gameId === 'oldMaid') {
+    return validateOldMaidSnapshot(obj);
+  }
   throw new Error('Invalid boardgame snapshot field: snapshot.gameId');
 }
 
@@ -1009,7 +1033,8 @@ export function startBoardGameMatch(world: any, config: BoardGameMatchConfig): b
   if (config.playerCount !== 2 && config.playerCount !== 4) return false;
 
   const gameId = config.gameId ?? 'ludo';
-  if (gameId !== 'ludo' && gameId !== 'sugoroku') return false;
+  if (gameId !== 'ludo' && gameId !== 'sugoroku' && gameId !== 'reversi' && gameId !== 'oldMaid') return false;
+  if (gameId === 'reversi' && config.playerCount !== 2) return false;
 
   const expectedOpponents = config.playerCount - 1;
   if (!Array.isArray(config.opponents) || config.opponents.length !== expectedOpponents) {
@@ -1061,6 +1086,34 @@ export function startBoardGameMatch(world: any, config: BoardGameMatchConfig): b
     return true;
   }
 
+  if (gameId === 'reversi') {
+    const { firstMove } = config as ReversiMatchConfig;
+    if (firstMove !== 'playerFirst' && firstMove !== 'opponentFirst') return false;
+
+    const match = new ReversiMatch({ gameId: 'reversi', playerCount: 2, firstMove, opponents, seed });
+    world.boardGame = {
+      activeMatch: {
+        gameId: 'reversi',
+        snapshot: match.getSnapshot(),
+      },
+    };
+    return true;
+  }
+
+  if (gameId === 'oldMaid') {
+    const { playerCount, tells } = config as OldMaidMatchConfig;
+    if (typeof tells !== 'boolean') return false;
+
+    const match = new OldMaidMatch({ gameId: 'oldMaid', playerCount, tells, opponents, seed });
+    world.boardGame = {
+      activeMatch: {
+        gameId: 'oldMaid',
+        snapshot: match.getSnapshot(),
+      },
+    };
+    return true;
+  }
+
   const ludoConfig = config as LudoMatchConfig;
   if (ludoConfig.takeoffRule !== 'fiveOrSix' && ludoConfig.takeoffRule !== 'sixOnly') {
     return false;
@@ -1095,40 +1148,12 @@ export function saveBoardGameMatch(world: any, snapshot: BoardGameMatchSnapshot)
     return false;
   }
 
-  if (checked.gameId !== active.gameId || checked.phase === 'match_end') {
-    return false;
-  }
-
-  if (active.gameId === 'ludo') {
-    const ludoChecked = checked as LudoMatchSnapshot;
-    if (
-      ludoChecked.playerCount !== active.snapshot.playerCount ||
-      ludoChecked.takeoffRule !== active.snapshot.takeoffRule
-    ) {
-      return false;
-    }
-    world.boardGame = {
-      activeMatch: {
-        gameId: 'ludo',
-        snapshot: ludoChecked,
-      },
-    };
-    return true;
-  }
-
-  const sugoChecked = checked as SugorokuMatchSnapshot;
-  if (
-    sugoChecked.playerCount !== active.snapshot.playerCount ||
-    sugoChecked.courseLength !== active.snapshot.courseLength ||
-    sugoChecked.finishRule !== active.snapshot.finishRule
-  ) {
-    return false;
-  }
+  if (checked.phase === 'match_end' || !sameBoardGameRules(active, checked)) return false;
 
   world.boardGame = {
     activeMatch: {
-      gameId: 'sugoroku',
-      snapshot: sugoChecked,
+      gameId: checked.gameId,
+      snapshot: checked,
     },
   };
   return true;
@@ -1137,14 +1162,24 @@ export function saveBoardGameMatch(world: any, snapshot: BoardGameMatchSnapshot)
 /** Whether a snapshot belongs to the same game and rules as the saved match. */
 function sameBoardGameRules(active: BoardGameActiveMatchRecord, checked: BoardGameMatchSnapshot): boolean {
   if (checked.playerCount !== active.snapshot.playerCount) return false;
-  if (active.gameId === 'ludo') {
-    return checked.gameId === 'ludo' && checked.takeoffRule === active.snapshot.takeoffRule;
+  switch (active.gameId) {
+    case 'ludo':
+      return checked.gameId === 'ludo' && checked.takeoffRule === active.snapshot.takeoffRule;
+    case 'sugoroku':
+      return (
+        checked.gameId === 'sugoroku' &&
+        checked.courseLength === active.snapshot.courseLength &&
+        checked.finishRule === active.snapshot.finishRule
+      );
+    case 'reversi':
+      return (
+        checked.gameId === 'reversi' &&
+        checked.firstMove === active.snapshot.firstMove &&
+        checked.difficulty === active.snapshot.difficulty
+      );
+    case 'oldMaid':
+      return checked.gameId === 'oldMaid' && checked.tells === active.snapshot.tells;
   }
-  return (
-    checked.gameId === 'sugoroku' &&
-    checked.courseLength === active.snapshot.courseLength &&
-    checked.finishRule === active.snapshot.finishRule
-  );
 }
 
 export function completeBoardGameMatch(world: any, snapshot: BoardGameMatchSnapshot): boolean {
@@ -1159,13 +1194,9 @@ export function completeBoardGameMatch(world: any, snapshot: BoardGameMatchSnaps
     return false;
   }
 
-  if (
-    checked.phase !== 'match_end' ||
-    checked.winnerSeat === null ||
-    checked.rankings === null
-  ) {
-    return false;
-  }
+  if (checked.phase !== 'match_end' || checked.rankings === null) return false;
+  const drawn = checked.gameId === 'reversi' && checked.isDraw;
+  if (checked.winnerSeat === null && !drawn) return false;
 
   if (!sameBoardGameRules(active, checked)) return false;
 

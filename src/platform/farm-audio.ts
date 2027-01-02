@@ -71,7 +71,18 @@ export type BoardGameSfxKind =
   | 'sugorokuShield'
   | 'sugorokuCalloutGood'
   | 'sugorokuCalloutBad'
-  | 'sugorokuCalloutNeutral';
+  | 'sugorokuCalloutNeutral'
+  | 'reversiPlace'
+  | 'reversiFlip'
+  | 'reversiPass'
+  | 'reversiCorner'
+  | 'oldMaidDeal'
+  | 'oldMaidDraw'
+  | 'oldMaidPair'
+  | 'oldMaidGhost'
+  | 'oldMaidShuffle'
+  | 'oldMaidRaise'
+  | 'oldMaidOut';
 
 export function createFarmAudio() {
   let audio;
@@ -1155,6 +1166,142 @@ export function createFarmAudio() {
       mahjongPluck(81, now + 0.068, 0.117, 0.16, { lowpass: 4800 });
       boardGameTone('sine', hz(81), hz(81), now + 0.068, 0.117, 0.16, 0.002);
       mahjongBellOvertones(81, now + 0.068, 0.117, 0.038);
+      return;
+    }
+
+    if (kind === 'reversiPlace') {
+      // Thick disc set down on felt over wood: a dry clack with a padded low body (~90ms).
+      modalHit(now, [
+        { freq: 420, q: 5, gain: 0.22, decay: 0.030 },
+        { freq: 1180, q: 12, gain: 0.26, decay: 0.024 },
+        { freq: 2480, q: 13, gain: 0.14, decay: 0.016 },
+      ], 0.06, { jitter: 0.03, impulseDur: 0.0026, noiseFreq: 1900, noiseQ: 1.6 });
+      mahjongNoiseBurst(now, 0.02, 0.15, 360 * mahjongJitter(0.03), 2.0, 'bandpass', 0.0014);
+      return;
+    }
+
+    if (kind === 'reversiFlip') {
+      // Light disc clack (~40ms). Up to 25 per second play in one turn, so it stays short and quiet.
+      modalHit(now, [
+        { freq: 760, q: 8, gain: 0.10, decay: 0.017 },
+        { freq: 1760, q: 13, gain: 0.15, decay: 0.015 },
+      ], 0.026, { jitter: 0.07, impulseDur: 0.002, noiseFreq: 2400, noiseQ: 1.7 });
+      return;
+    }
+
+    if (kind === 'reversiPass') {
+      // Two muted wooden taps stepping down, without a "mistake" color (~230ms).
+      const taps = [
+        { midi: 69, delay: 0.000, level: 0.16 },
+        { midi: 64, delay: 0.105, level: 0.14 },
+      ];
+      for (const tap of taps) {
+        const t = now + tap.delay;
+        const pitch = hz(tap.midi);
+        modalHit(t, [
+          { freq: pitch * 1.5, q: 7, gain: 0.11, decay: 0.022 },
+          { freq: pitch * 2.9, q: 8, gain: 0.06, decay: 0.015 },
+        ], 0.018, { jitter: 0.02, impulseDur: 0.0024, noiseFreq: 1500, noiseQ: 1.5 });
+        boardGameTone('sine', pitch, pitch * 0.99, t, 0.12, tap.level, 0.004);
+      }
+      return;
+    }
+
+    if (kind === 'reversiCorner') {
+      // Golden chime C6 -> G6 above the placement clack that plays at the same moment (~420ms).
+      const chimes = [
+        { midi: 84, delay: 0.020, duration: 0.30, level: 0.15 },
+        { midi: 91, delay: 0.090, duration: 0.33, level: 0.17 },
+      ];
+      for (const chime of chimes) {
+        const t = now + chime.delay;
+        const pitch = hz(chime.midi);
+        boardGameTone('sine', pitch, pitch, t, chime.duration, chime.level, 0.002);
+        mahjongBellOvertones(chime.midi, t, chime.duration, 0.045);
+      }
+      mahjongPluck(79, now + 0.020, 0.26, 0.12, { lowpass: 4200 });
+      return;
+    }
+
+    if (kind === 'oldMaidDeal') {
+      // One card sliding off the deck and tapping the cloth (~75ms). Repeats quickly while dealing.
+      boardGameSweep(now, 0.055, 2300 * mahjongJitter(0.08), 3600, 0.075, 1.1, 0.008);
+      mahjongNoiseBurst(now + 0.045, 0.022, 0.10, 1250 * mahjongJitter(0.08), 1.4, 'bandpass', 0.001);
+      return;
+    }
+
+    if (kind === 'oldMaidDraw') {
+      // Longer slide of a card leaving a hand, with a small flick at the end (~190ms).
+      boardGameSweep(now, 0.145, 1500, 4100, 0.10, 1.2, 0.022);
+      mahjongNoiseBurst(now + 0.130, 0.020, 0.15, 2900 * mahjongJitter(0.05), 1.5, 'bandpass', 0.001);
+      boardGameTone('triangle', 520, 700, now + 0.128, 0.05, 0.055, 0.003);
+      return;
+    }
+
+    if (kind === 'oldMaidPair') {
+      // Two cards slapped down together, then a happy E5 + G5 -> C6 (~300ms).
+      for (const delay of [0, 0.032]) {
+        mahjongNoiseBurst(now + delay, 0.026, 0.17, 1150 * mahjongJitter(0.05), 1.3, 'bandpass', 0.001);
+      }
+      boardGameTone('sine', 240, 165, now, 0.055, 0.14, 0.002);
+      mahjongPluck(76, now + 0.040, 0.16, 0.15, { lowpass: 4200 });
+      mahjongPluck(79, now + 0.046, 0.17, 0.15, { lowpass: 4400 });
+      boardGameTone('sine', hz(84), hz(84), now + 0.110, 0.19, 0.17, 0.002);
+      mahjongBellOvertones(84, now + 0.110, 0.18, 0.040);
+      return;
+    }
+
+    if (kind === 'oldMaidGhost') {
+      // Cartoon ghost: a hollow "woo" that rises, wobbles and sinks (~560ms).
+      const glides = [
+        { from: 330, to: 520, delay: 0.000, duration: 0.20, level: 0.17, attack: 0.045 },
+        { from: 500, to: 440, delay: 0.140, duration: 0.17, level: 0.15, attack: 0.040 },
+        { from: 470, to: 235, delay: 0.260, duration: 0.30, level: 0.17, attack: 0.040 },
+      ];
+      for (const glide of glides) {
+        const t = now + glide.delay;
+        boardGameTone('sine', glide.from, glide.to, t, glide.duration, glide.level, glide.attack);
+        // Slightly detuned twin: the beating gives the voice its shiver
+        boardGameTone('sine', glide.from * 1.018, glide.to * 1.024, t, glide.duration, glide.level * 0.6, glide.attack);
+      }
+      boardGameSweep(now, 0.46, 520, 980, 0.040, 1.8, 0.09);
+      return;
+    }
+
+    if (kind === 'oldMaidShuffle') {
+      // Riffle of ten card edges speeding up, closed by a squaring tap (~380ms).
+      let delay = 0;
+      for (let i = 0; i < 10; i += 1) {
+        const level = 0.075 + i * 0.006;
+        mahjongNoiseBurst(now + delay, 0.016, level, (1700 + i * 130) * mahjongJitter(0.06), 1.5, 'bandpass', 0.001);
+        delay += 0.040 - i * 0.0018;
+      }
+      mahjongNoiseBurst(now + delay + 0.030, 0.028, 0.16, 900 * mahjongJitter(0.04), 1.4, 'bandpass', 0.0012);
+      boardGameTone('sine', 260, 180, now + delay + 0.030, 0.045, 0.10, 0.002);
+      return;
+    }
+
+    if (kind === 'oldMaidRaise') {
+      // Sly little lift: a card brush under two quick rising notes (~160ms).
+      boardGameSweep(now, 0.085, 1800, 3400, 0.060, 1.3, 0.012);
+      boardGameTone('triangle', hz(74), hz(76), now + 0.010, 0.075, 0.11, 0.004);
+      boardGameTone('triangle', hz(79), hz(81), now + 0.070, 0.090, 0.12, 0.004);
+      return;
+    }
+
+    if (kind === 'oldMaidOut') {
+      // Hand cleared: relieved upward run G5 -> C6 -> E6 -> G6 with a bell tail (~520ms).
+      const notes = [
+        { midi: 79, delay: 0.000, duration: 0.24, level: 0.18 },
+        { midi: 84, delay: 0.062, duration: 0.26, level: 0.20 },
+        { midi: 88, delay: 0.124, duration: 0.28, level: 0.21 },
+        { midi: 91, delay: 0.190, duration: 0.33, level: 0.22 },
+      ];
+      for (const item of notes) {
+        mahjongPluck(item.midi, now + item.delay, item.duration, item.level, { lowpass: 5000 });
+      }
+      boardGameTone('sine', hz(84), hz(84), now + 0.190, 0.30, 0.10, 0.006);
+      mahjongBellOvertones(91, now + 0.190, 0.33, 0.055);
       return;
     }
 

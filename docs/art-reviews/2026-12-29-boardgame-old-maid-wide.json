@@ -1,0 +1,233 @@
+{
+  "note": "证据图仅本地保存",
+  "tag": "2026-12-29-boardgame-old-maid-wide",
+  "command": "node scripts/render-ui.mjs scripts/ui-scenes/boardgame-old-maid.mjs --tag 2026-12-29-boardgame-old-maid-wide --views 667x375,844x390,1280x720 --gpu",
+  "source": {
+    "head": "ba9965330f5ee5d578a9406bc706d544434c97b3",
+    "dirty": true
+  },
+  "backend": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002488) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "deviceScaleFactor": 2,
+  "graphics": "high",
+  "limits": "本机无头 Chrome 实际运行画面。overflow 为文字越界线索，不作判定；settled 为 false 时画面仍在变化，为 null 时未等待稳定。",
+  "images": [
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid-wide/667x375-zh-CN-01-lobby.png",
+      "sha256": "253ec112afcfff355e23569e0d02460c069d84847cd93da48ec8c58bd6e90417",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "01-lobby",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:40:03.199Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid-wide/667x375-zh-CN-02-rules.png",
+      "sha256": "2995c048d959492ab2b1cfb6bb04699ac01dd630155d717ef901fd1faa7ff5a8",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "02-rules",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:40:04.542Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid-wide/667x375-zh-CN-06-stats-oldmaid-overview.png",
+      "sha256": "db473e91e6d96cbc2b9c21e30cb82e993fd3d6851077750be4a59c33c56f3987",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "06-stats-oldmaid-overview",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:40:07.203Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid-wide/667x375-zh-CN-06-stats-oldmaid-cards.png",
+      "sha256": "e49659035ea21a697e87dc9fc33e975649d20f8403adbb6089fecd50cf319318",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "06-stats-oldmaid-cards",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:40:09.008Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid-wide/667x375-zh-CN-06-stats-oldmaid-opponents.png",
+      "sha256": "f952b779a8bed367951c31c32233477530c55abb2ab0e4b745403435ca5282ee",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "06-stats-oldmaid-opponents",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:40:10.871Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid-wide/667x375-zh-CN-06-stats-reversi-overview.png",
+      "sha256": "12befa22df81e5c41ed7a938e7ae36e702bb7ac8ac0e229ce4616f1160075a77",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "06-stats-reversi-overview",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:40:13.844Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid-wide/667x375-zh-CN-06-stats-reversi-board.png",
+      "sha256": "45160a3d3056ddc6bc9d17bea1e4109e44b9aaa8462fc3406edd02c522c9e867",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "06-stats-reversi-board",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:40:15.645Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid-wide/667x375-zh-CN-06-stats-reversi-opponents.png",
+      "sha256": "d8f0983dd8a25b84626781f9a50a8db0175fae6510ebf89a912043e43f90c6cd",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "06-stats-reversi-opponents",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:40:17.483Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid-wide/667x375-zh-CN-03-deal.png",
+      "sha256": "313194ecd4e123823e35fe9cee93406af6d2ca48865a00a00fb21a418f562621",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "03-deal",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:40:21.634Z",
+      "settled": null,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid-wide/667x375-zh-CN-04-dealt.png",
+      "sha256": "585117704e27cbae3a1fd00fd17a030857d9c75e4ca943e5a8076546275e5ddd",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "04-dealt",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:40:26.262Z",
+      "settled": null,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid-wide/667x375-zh-CN-10-draw.png",
+      "sha256": "011e35286219b678e57551ae229103179cd2430a154e899c79c72997e3ded82c",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "10-draw",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:40:30.494Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid-wide/667x375-zh-CN-11-draw-selected.png",
+      "sha256": "6063f6ff3a1a5da9a5ffe83b55f6ef311603f021a59c66775fe9f83d3e0e9c7b",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "11-draw-selected",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:40:32.134Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid-wide/667x375-zh-CN-12-rotated.png",
+      "sha256": "f2a3072c1a5c571b99880fff9d48de387533452c493fcb460f862b626c0fe1d6",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 375,
+        "height": 667
+      },
+      "name": "12-rotated",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:40:34.381Z",
+      "settled": true,
+      "overflow": []
+    },
+    {
+      "path": "assets/source/ui-reviews/2026-12-29-boardgame-old-maid-wide/667x375-zh-CN-failure.png",
+      "sha256": "bd1363e4939be4c1fd8d422b2fa26e450093143f45d890720f21b5226c64a454",
+      "view": "667x375",
+      "locale": "zh-CN",
+      "screen": {
+        "width": 667,
+        "height": 375
+      },
+      "name": "failure",
+      "hash": "#/boardgame",
+      "capturedAt": "2026-12-29T14:40:36.654Z",
+      "settled": null,
+      "overflow": []
+    }
+  ],
+  "errors": [
+    {
+      "view": "667x375",
+      "locale": "zh-CN",
+      "type": "scene",
+      "message": "Error: Text not found: 抽这张 (nth 0). Visible text: \"瑞洛(你)\" \"6 张\" \"米绒\" \"7 张\" \"茜梨\" \"5 张\" \"赫曼\" \"5 张\" \"轮到你抽米绒的牌\" \"先点一张牌，确认前可以改选\" \"1×\" \"托管\" \"规则\" \"放弃\" \"返回庄园\"\n    at Object.tapText (file:///D:/myProject/idle-farm/tianjian-workshop/scripts/render-ui.mjs:266:15)\n    at async default (file:///D:/myProject/idle-farm/tianjian-workshop/scripts/ui-scenes/boardgame-old-maid.mjs:176:5)\n    at async review (file:///D:/myProject/idle-farm/tianjian-workshop/scripts/render-ui.mjs:349:7)\n    at async file:///D:/myProject/idle-farm/tianjian-workshop/scripts/render-ui.mjs:400:10"
+    }
+  ]
+}

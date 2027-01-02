@@ -21,6 +21,32 @@ export type {
   LudoSpeechEvent,
   LudoStyle,
   LudoTakeoffRule,
+  OldMaidCard,
+  OldMaidCardKind,
+  OldMaidEvent,
+  OldMaidEventKind,
+  OldMaidMatchConfig,
+  OldMaidMatchSnapshot,
+  OldMaidPhase,
+  OldMaidRankingEntry,
+  OldMaidReaction,
+  OldMaidSeatState,
+  OldMaidSpeechEvent,
+  ReversiCell,
+  ReversiCharacterProfile,
+  ReversiDifficulty,
+  ReversiDifficultyVariant,
+  ReversiDisc,
+  ReversiEvent,
+  ReversiEventKind,
+  ReversiFirstMove,
+  ReversiMatchConfig,
+  ReversiMatchSnapshot,
+  ReversiMove,
+  ReversiPhase,
+  ReversiRankingEntry,
+  ReversiSeatState,
+  ReversiSpeechEvent,
   SugorokuCourseLength,
   SugorokuEvent,
   SugorokuEventKind,
@@ -86,8 +112,11 @@ export {
 
 export {
   LUDO_CHARACTER_PROFILES,
+  REVERSI_CHARACTER_DIFFICULTIES,
   getActiveLudoCharacters,
   getLudoProfile,
+  getReversiDifficulty,
+  getReversiProfile,
 } from './characters.ts';
 
 export { pickAiMove } from './ludo-ai.ts';
@@ -120,6 +149,38 @@ export {
   createSugorokuMatch,
   isSugorokuItemUsable,
 } from './sugoroku-engine.ts';
+
+export {
+  REVERSI_AUTOPLAY_DIFFICULTY,
+  REVERSI_DIFFICULTY_SPECS,
+  createReversiSearch,
+} from './reversi-ai.ts';
+export type { ReversiSearch } from './reversi-ai.ts';
+
+export {
+  REVERSI_BIG_FLIP,
+  REVERSI_CELLS,
+  REVERSI_CORNERS,
+  REVERSI_LEAD_MARGIN,
+  REVERSI_LEAD_MIN_DISCS,
+  REVERSI_SIZE,
+  ReversiMatch,
+  computeReversiLegalMoves,
+  computeReversiRankings,
+  createReversiBoard,
+  createReversiMatch,
+  reversiFlips,
+} from './reversi-engine.ts';
+
+export { pickOldMaidDraw } from './old-maid-ai.ts';
+
+export {
+  OLD_MAID_PAIR_KINDS,
+  OldMaidMatch,
+  computeOldMaidRankings,
+  createOldMaidDeck,
+  createOldMaidMatch,
+} from './old-maid-engine.ts';
 
 export {
   abandonBoardGameMatch,

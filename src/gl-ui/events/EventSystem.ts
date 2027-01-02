@@ -33,12 +33,13 @@ const TOUCH_TO_POINTER: Record<string, string> = {
   touchcancel: 'pointercancel',
 }
 
-/** pixi.js EventSystemFeatures. */
+/** pixi.js EventSystemFeatures (plus opt-in `cancel` for native pointercancel/touchcancel). */
 export interface EventSystemFeatures {
   move: boolean
   globalMove: boolean
   click: boolean
   wheel: boolean
+  cancel?: boolean
 }
 
 /** pixi.js EventSystemOptions (the Application/renderer init options read by EventSystem.init). */
@@ -87,6 +88,7 @@ export class EventSystem {
   declare cursorStyles: Record<string, CursorStyle>
   declare readonly features: EventSystemFeatures
   declare _eventsAdded: boolean
+  declare _cancelEventsAdded: boolean
   declare _rootPointerEvent: FederatedPointerEvent
   declare _rootWheelEvent: FederatedWheelEvent
   declare _rootContextMenuEvent: FederatedPointerEvent
@@ -103,6 +105,7 @@ export class EventSystem {
     EventsTicker.init(this)
     this.autoPreventDefault = true
     this._eventsAdded = false
+    this._cancelEventsAdded = false
     this._rootPointerEvent = new FederatedPointerEvent(null)
     this._rootWheelEvent = new FederatedWheelEvent(null)
     this._rootContextMenuEvent = new FederatedPointerEvent(null)
@@ -116,12 +119,16 @@ export class EventSystem {
           this.rootBoundary.enableGlobalMoveEvents = value
         }
         target[key] = value
+        if (key === 'cancel' && this._eventsAdded) {
+          this._syncCancelEvents()
+        }
         return true
       },
     })
     this._onPointerDown = this._onPointerDown.bind(this)
     this._onPointerMove = this._onPointerMove.bind(this)
     this._onPointerUp = this._onPointerUp.bind(this)
+    this._onPointerCancel = this._onPointerCancel.bind(this)
     this._onPointerOverOut = this._onPointerOverOut.bind(this)
     this._onContextMenu = this._onContextMenu.bind(this)
     this.onWheel = this.onWheel.bind(this)
@@ -130,11 +137,11 @@ export class EventSystem {
   /** pixi.js runner `init`: call once the renderer's canvas and resolution exist. */
   init(options: EventSystemOptions = {}) {
     const { canvas, resolution } = this.renderer
+    Object.assign(this.features, options.eventFeatures ?? {})
+    this.rootBoundary.enableGlobalMoveEvents = this.features.globalMove
     this.setTargetElement(canvas)
     this.resolution = resolution
     eventDefaults.eventMode = options.eventMode ?? 'passive'
-    Object.assign(this.features, options.eventFeatures ?? {})
-    this.rootBoundary.enableGlobalMoveEvents = this.features.globalMove
   }
 
   /** pixi.js runner `resolutionChange`. */
@@ -234,6 +241,17 @@ export class EventSystem {
     this.setCursor(this.rootBoundary.cursor)
   }
 
+  _onPointerCancel(nativeEvent: PointerEvent | TouchEvent) {
+    if (!this.features.cancel) return
+    this.rootBoundary.rootTarget = this.renderer.lastObjectRendered
+    const normalizedEvents = this._normalizeToPointerData(nativeEvent)
+    for (let i = 0, j = normalizedEvents.length; i < j; i++) {
+      const event = this._bootstrapEvent(this._rootPointerEvent, normalizedEvents[i])
+      this.rootBoundary.mapEvent(event)
+    }
+    this.setCursor(this.rootBoundary.cursor)
+  }
+
   _onPointerOverOut(nativeEvent: MouseEvent | PointerEvent | TouchEvent) {
     if (!this.features.click) return
     this.rootBoundary.rootTarget = this.renderer.lastObjectRendered
@@ -310,13 +328,47 @@ export class EventSystem {
       capture: true,
     })
     this.domElement.addEventListener('contextmenu', this._onContextMenu, true)
+    this._syncCancelEvents()
     this._eventsAdded = true
+  }
+
+  _syncCancelEvents() {
+    if (this.features.cancel) {
+      this._addCancelEvents()
+    } else {
+      this._removeCancelEvents()
+    }
+  }
+
+  _addCancelEvents() {
+    if (this._cancelEventsAdded || !this.domElement) {
+      return
+    }
+    if (this.supportsPointerEvents) {
+      globalThis.addEventListener('pointercancel', this._onPointerCancel, true)
+    } else if (this.supportsTouchEvents) {
+      this.domElement.addEventListener('touchcancel', this._onPointerCancel, true)
+    }
+    this._cancelEventsAdded = true
+  }
+
+  _removeCancelEvents() {
+    if (!this._cancelEventsAdded || !this.domElement) {
+      return
+    }
+    if (this.supportsPointerEvents) {
+      globalThis.removeEventListener('pointercancel', this._onPointerCancel, true)
+    } else if (this.supportsTouchEvents) {
+      this.domElement.removeEventListener('touchcancel', this._onPointerCancel, true)
+    }
+    this._cancelEventsAdded = false
   }
 
   _removeEvents() {
     if (!this._eventsAdded || !this.domElement) {
       return
     }
+    this._removeCancelEvents()
     EventsTicker.removeTickerListener()
     const style = this.domElement.style as any
     if (style) {

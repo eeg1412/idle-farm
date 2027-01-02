@@ -10,7 +10,8 @@ import { countDecorations, decorationAtLimit, decorationQuote } from '../game/de
 import { defaultHouseRoofColor, houseLayouts, isHouseKind, resolveHouseRoofColor, type HouseKind, type HouseRoofColorId } from '../game/house-catalog.ts';
 import { isEntertainmentKind, type EntertainmentKind } from '../game/entertainment-catalog.ts';
 import { mahjongActiveMatch } from '../game/mahjong/index.ts';
-import { boardGameActiveMatch } from '../game/boardgame/index.ts';
+import { OLD_MAID_PAIR_KINDS } from '../game/boardgame/old-maid-engine.ts';
+import { boardGameActiveMatch } from '../game/boardgame/save.ts';
 import { isShopKind, shopDefinitions, shopKinds } from '../game/shop-catalog.ts';
 import { getHouseInterior, HOUSE_NAME_MAX_WEIGHT, houseNameWeight, normalizeHouseName, truncateByWeight, type HouseQualification } from '../game/house-interior.ts';
 import {
@@ -163,6 +164,8 @@ const uiIconKeys = new Set([...Object.keys(drawnIcons), ...techIconPaths.keys(),
   'boardgame-event-catchup-dash', 'boardgame-event-lucky-double', 'boardgame-event-leader-slip',
   'boardgame-event-rainbow-bridge', 'boardgame-event-gacha-party',
   'boardgame-abandon', 'boardgame-trophy', 'boardgame-coming-soon',
+  'boardgame-reversi', 'boardgame-reversi-pass', 'boardgame-old-maid', 'boardgame-old-maid-shuffle',
+  'boardgame-old-maid-offer', 'boardgame-old-maid-draw', 'boardgame-old-maid-skip',
   'owner-edit', 'owner-random', 'owner-none', 'owner-estate', 'owner-person', 'hud-medallion', 'hud-plaque', 'hud-flourish',
   ...Object.values(menuIcons), ...shopKinds.map((kind) => shopDefinitions[kind].icon), ...objectiveIconKeys,
   ...Object.values(houseKindIcons), 'menu-language', 'menu-save', 'task-surprise',
@@ -280,6 +283,11 @@ export function runtimeAssetPaths() {
   add('art/boardgame/table-wood.webp');
   add('art/boardgame/dice-pad.webp');
   add('art/boardgame/settlement-board.webp');
+  for (const name of ['table', 'board-felt', 'emblem-moon', 'emblem-sun', 'settlement']) {
+    add(`art/boardgame/reversi/${name}.webp`);
+  }
+  for (const name of ['table', 'card-back', 'settlement']) add(`art/boardgame/old-maid/${name}.webp`);
+  for (const kind of [...OLD_MAID_PAIR_KINDS, 'ghost']) add(`art/boardgame/old-maid/card-${kind}.webp`);
   for (const role of managerIds) {
     for (const gender of managerGenders) add(mahjongFullPortraitPath(role, gender));
   }

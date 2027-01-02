@@ -47,6 +47,17 @@ python3 scripts/export-item-icons.py --check
 
 双六 8 种惊喜事件图标 `public/ui-icons/boardgame-event-<名称>.webp` 为 128×128 透明 WebP，与 6 张道具图标 `boardgame-item-*` 同尺寸，用于战绩窗口的双六「道具」页。原图为 `assets/source/ui-icons/raw/boardgame-event-<名称>.png`，每张单独绘制，导出命令为 `node scripts/export-boardgame-art.mjs events`。见[规格与提示词](tasks/2026-12-28-sugoroku-event-icons.md)与[审图记录](art-reviews/2026-12-28-sugoroku-event-icons.md)。
 
+黑白棋与抽鬼牌的 29 张图均单独绘制，导出命令为 `node scripts/export-boardgame-art.mjs reversi-old-maid`，缺少的原图列出并跳过。规格与提示词见[绘制清单](tasks/2026-12-29-reversi-old-maid-art.md)。
+
+| 用途 | 发布图 | 尺寸 |
+| --- | --- | --- |
+| 大厅与按钮图标 7 张 | `public/ui-icons/boardgame-{reversi,reversi-pass,old-maid,old-maid-shuffle,old-maid-offer,old-maid-draw,old-maid-skip}.webp` | 96×96 透明 |
+| 抽鬼牌牌面 14 张 | `public/art/boardgame/old-maid/card-<图案>.webp` | 256×256 透明 |
+| 抽鬼牌牌背 | `public/art/boardgame/old-maid/card-back.webp` | 320×480 |
+| 黑白棋棋子徽记 2 张 | `public/art/boardgame/reversi/emblem-{moon,sun}.webp` | 256×256 透明 |
+| 黑白棋棋盘绒面 | `public/art/boardgame/reversi/board-felt.webp` | 1024×1024 |
+| 两款的桌面与结算底图 | `public/art/boardgame/{reversi,old-maid}/{table,settlement}.webp` | 1440×810 |
+
 大地图选中产线虚影后，底栏删除按钮使用 `public/ui-icons/harbor-delete.webp`，与取消按钮同组加载。图标为 96×96 透明红色像素垃圾桶，桶盖带提手，桶身有三道竖槽。取自透明 2×2 原图 `assets/source/ui-icons/raw/harbor-delete.png` 的左上格，提示词见 `assets/source/ui-icons/harbor-delete-prompt.txt`。单独导出用 `node scripts/export-harbor-icons.mjs delete`，随操作图标整组导出用 `node scripts/export-harbor-icons.mjs actions`。见[原图、发布图与底栏尺寸对照](art-reviews/2026-12-17-harbor-delete.md)。
 
 城镇牌匾和菜单共用 `public/ui-icons/menu-<建筑ID>.webp`。料坊、工房和订单中心分别来自 `assets/source/ui-icons/raw/harbor-production-orders.png` 的左上、右上和左下格。单独导出这三张用 `node scripts/export-harbor-icons.mjs production-orders`。参数 `town` 导出整组城镇图标。房屋管理栋牌匾图标 `menu-house.webp` 由 1024×1024 透明原画 [menu-house.png](../assets/source/ui-icons/raw/menu-house.png) 整张缩放导出，单独导出用 `node scripts/export-harbor-icons.mjs menu-house`，见[提示词](../assets/source/ui-icons/menu-house-prompt.txt)。娱乐业管理栋牌匾使用 `entertainment-hub.webp`。替换城镇贴图时，按 Alpha ≥ 92 的首末行同步更新 `src/harbor/plaques.ts` 的可见范围。见[原画与发布图](art-reviews/2026-12-16-production-orders.md)。

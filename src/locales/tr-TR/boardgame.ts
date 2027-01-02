@@ -22,6 +22,14 @@ export default {
     sugoroku: 'Sugoroku',
     // 用途：桌游书架双六卡片副标题（宽 200px，12px 字）｜上限：全角 16／半角 30
     sugorokuDesc: 'Bol sürprizli çiftlik macerası',
+    // 用途：桌游书架黑白棋卡片、选择框与切换标签标题（宽 160px，16px 字）｜上限：全角 10／半角 18
+    reversi: 'Reversi',
+    // 用途：桌游书架黑白棋卡片副标题（宽 200px，12px 字）｜上限：全角 16／半角 30
+    reversiDesc: 'Sıkıştırıp taşları çevir',
+    // 用途：桌游书架抽鬼牌卡片、选择框与切换标签标题（宽 160px，16px 字）｜上限：全角 10／半角 18
+    oldMaid: 'Joker Kaçtı',
+    // 用途：桌游书架抽鬼牌卡片副标题（宽 200px，12px 字）｜上限：全角 16／半角 30
+    oldMaidDesc: 'Eşleştirip at, Joker kalmasın',
   },
   lobby: {
     // 用途：飞行棋开局配置对局人数分区标题（宽 120px，14px 字）｜上限：全角 8／半角 15
@@ -1657,6 +1665,1518 @@ export default {
           rest: 'Mola karesine ulaşıldı. Tek turluk bekleme programı etkin.',
           // 用途：衡尺双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
           matchWin: 'Parkur tamamlandı, Ölçer 1. sırada. Tanı sonucu: mutlu.',
+        },
+      },
+    },
+  },
+  reversi: {
+    lobby: {
+      // 用途：黑白棋开局配置先手分区标题（宽 120px，14px 字）｜上限：全角 8／半角 15
+      firstMoveLabel: 'İlk Hamle',
+      // 用途：黑白棋开局配置玩家先手按钮，兼用于统计窗口分类战绩名称（宽 132px，15px 字）｜上限：全角 8／半角 16
+      playerFirst: 'Ben Başlarım',
+      // 用途：黑白棋开局配置对手先手按钮，兼用于统计窗口分类战绩名称（宽 132px，15px 字）｜上限：全角 8／半角 16
+      opponentFirst: 'Rakip Başlar',
+    },
+    styles: {
+      // 用途：黑白棋同桌伙伴棋风标签：偏重多翻子（宽 56px，12px 字）｜上限：全角 4／半角 8
+      aggressive: 'Hücum',
+      // 用途：黑白棋同桌伙伴棋风标签：偏重占角与稳定子（宽 56px，12px 字）｜上限：全角 4／半角 8
+      cautious: 'Temkinli',
+      // 用途：黑白棋同桌伙伴棋风标签：兼顾行动力与局势（宽 56px，12px 字）｜上限：全角 4／半角 8
+      balanced: 'Dengeli',
+    },
+    difficulty: {
+      // 用途：黑白棋同桌伙伴棋力档位 1 徽章，兼用于统计窗口分类战绩名称（宽 48px，12px 字）｜上限：全角 4／半角 7
+      d1: 'Acemi',
+      // 用途：黑白棋同桌伙伴棋力档位 2 徽章，兼用于统计窗口分类战绩名称（宽 48px，12px 字）｜上限：全角 4／半角 7
+      d2: 'Orta',
+      // 用途：黑白棋同桌伙伴棋力档位 3 徽章，兼用于统计窗口分类战绩名称（宽 48px，12px 字）｜上限：全角 4／半角 7
+      d3: 'Uzman',
+      // 用途：黑白棋同桌伙伴棋力档位 4 徽章，兼用于统计窗口分类战绩名称（宽 48px，12px 字）｜上限：全角 4／半角 7
+      d4: 'Usta',
+    },
+    table: {
+      // 用途：黑白棋牌桌上玩家头像的对话气泡：轮到玩家落子｜上限：全角 16／半角 30
+      yourTurn: 'Hamle sırası sende',
+      // 用途：黑白棋牌桌上玩家头像的对话气泡：触屏第一次点格子显示预览后，提示再点同一格落子｜上限：全角 16／半角 30
+      tapAgainHint: 'Koymak için tekrar dokun',
+      // 用途：黑白棋棋盘席位标签：执黑一方，兼作先手标注的 {color}（宽 56px，12px 字）｜上限：全角 4／半角 8
+      blackSide: 'Siyah',
+      // 用途：黑白棋棋盘席位标签：执白一方（宽 56px，12px 字）｜上限：全角 4／半角 8
+      whiteSide: 'Beyaz',
+      // 用途：黑白棋棋盘席位角落的棋子数徽标，{n} 为 0–64（宽 56px，11px 字）｜上限：全角 5／半角 9
+      discCount: '{n} taş',
+      // 用途：黑白棋棋盘玩家角色气泡第一人称台词：无处可下跳过回合（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      passSelf: 'Oynayacak yerim yok, bu tur pas geçiyorum.',
+      // 用途：放弃黑白棋对局二次确认弹窗正文（宽 256px，15px 字）｜上限：每行全角 17／半角 31，最多 3 行
+      quitConfirmBody: 'Mevcut Reversi oyunundan çıkıp Oyun Kulübü’ne dönülsün mü?',
+      // 用途：黑白棋开局仪式横幅主标题（宽 280px，30px 字）｜上限：全角 9／半角 16
+      matchStartBanner: 'Oyun Başlıyor',
+      // 用途：黑白棋开局仪式横幅副标题先手标注，{color} 为执黑一方标签（宽 280px，13px 字）｜上限：全角 21／半角 39
+      firstTurnTag: '{color} başlar',
+      // 用途：黑白棋平局时棋盘上方的终局横幅标题（宽 280px，24px 字）｜上限：全角 11／半角 21
+      drawBanner: 'Oyun Berabere',
+    },
+    rulesModal: {
+      // 用途：黑白棋规则说明弹窗标题（宽 240px，18px 字）｜上限：全角 13／半角 24
+      title: 'Reversi Kuralları',
+      // 用途：黑白棋规则弹窗段落小标题：落子与翻面（宽 260px，15px 字）｜上限：全角 17／半角 31
+      placeTitle: 'Taş Koyma ve Çevirme',
+      // 用途：黑白棋规则弹窗正文：落子与翻面说明（宽 260px，13px 字）｜上限：每行全角 20／半角 36，最多 4 行
+      placeBody: 'Siyah başlar. Yatay, dikey veya çapraz sıkıştırılan tüm rakip taşlar kendi rengine döner.',
+      // 用途：黑白棋规则弹窗段落小标题：无处可下（宽 260px，15px 字）｜上限：全角 17／半角 31
+      passTitle: 'Hamle Yoksa',
+      // 用途：黑白棋规则弹窗正文：无处可下说明（宽 260px，13px 字）｜上限：每行全角 20／半角 36，最多 4 行
+      passBody: 'Geçerli kare yoksa tur otomatik pas geçilir. İki taraf da oynayamazsa oyun biter.',
+      // 用途：黑白棋规则弹窗段落小标题：抢占四角（宽 260px，15px 字）｜上限：全角 17／半角 31
+      cornerTitle: 'Köşeleri Kap',
+      // 用途：黑白棋规则弹窗正文：抢占四角说明（宽 260px，13px 字）｜上限：每行全角 20／半角 36，最多 4 行
+      cornerBody: 'Köşedeki taşlar asla çevrilmez ve komşu taşları korur. Fırsat bulunca önce köşeyi kap.',
+      // 用途：黑白棋规则弹窗段落小标题：分出胜负（宽 260px，15px 字）｜上限：全角 17／半角 31
+      finishTitle: 'Kazananı Belirleme',
+      // 用途：黑白棋规则弹窗正文：分出胜负说明（宽 260px，13px 字）｜上限：每行全角 20／半角 36，最多 4 行
+      finishBody: 'Oyun sonunda tahtada daha çok taşı olan kazanır; taş sayıları eşitse berabere biter.',
+    },
+    result: {
+      // 用途：黑白棋终局排行各席位的棋子数，{n} 为 0–64（宽 96px，13px 字）｜上限：全角 7／半角 13
+      discCount: '{n} taş',
+      // 用途：黑白棋平局时终局结算弹窗标题（宽 240px，20px 字）｜上限：全角 12／半角 21
+      drawTitle: 'Berabere',
+      // 用途：黑白棋平局时双方的名次徽章，代替冠军徽章（宽 88px，12px 字）｜上限：全角 7／半角 13
+      drawTag: 'Eşitlik',
+    },
+    lines: {
+      tasks: {
+        female: {
+          // 用途：露斐黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Tahtayı sildim, acelemiz yok, sakince oynayalım.',
+          // 用途：露斐黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Bak, bu köşeyi epeydir bekliyordum, sonunda aldım.',
+          // 用途：露斐黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Bu sırayı tek hamlede topladım, tertemiz oldu.',
+          // 用途：露斐黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Eyvah, yeni düzenlediğim sırayı dağıttın!',
+          // 用途：露斐黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Oynayacak yerim kalmadı, sıra yine sende.',
+          // 用途：露斐黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Şimdilik taşlarım önde, sakın acele etme.',
+          // 用途：露斐黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Geride kaldım, sırayı baştan planlamalıyım.',
+          // 用途：露斐黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Bu eli ben kazandım! Orta oyundaki hamlelerin çok iyiydi.',
+        },
+        male: {
+          // 用途：维诺黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Altmış dört kareyi kontrol ettim, sorun yok. Başlayalım.',
+          // 用途：维诺黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Köşe taşı çevrilmez, önce bu kareyi güvenceye alayım.',
+          // 用途：维诺黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Beklediğimden çok taş döndü, sayıyı bir doğrulayayım.',
+          // 用途：维诺黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'İsabetli bir hamleydi, düzenimi yeniden kurmalıyım.',
+          // 用途：维诺黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'İki kez kontrol ettim, oynayabileceğim kare yok.',
+          // 用途：维诺黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Sayıca öndeyim ama sonuca varmak için henüz erken.',
+          // 用途：维诺黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Geride kaldım. Önceki hamlelerimde hata vardı, kabul.',
+          // 用途：维诺黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Sayımı tamamladım, kazanan benim. Keyifli bir oyundu.',
+        },
+      },
+      estate: {
+        female: {
+          // 用途：瑟菈黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Rahat mısınız? Minder yumuşaksa oyuna başlayalım.',
+          // 用途：瑟菈黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Bu köşe pek sakin, önce buraya yerleşeyim.',
+          // 用途：瑟菈黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Kusura bakmayın, bu taşları kendi tarafıma aldım.',
+          // 用途：瑟菈黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Aman, bir çırpıda ne çok taşımı aldınız, iyi bakın.',
+          // 用途：瑟菈黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Bu tur koyacak yerim yok, lütfen siz buyurun.',
+          // 用途：瑟菈黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Biraz öndeyim, çayınızı yudumlayıp rahatça düşünün.',
+          // 用途：瑟菈黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Çok güzel oynuyorsunuz, daha dikkatli olmalıyım.',
+          // 用途：瑟菈黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Nezaketinizle ben kazandım. Acıktınız mı, ikram getireyim.',
+        },
+        male: {
+          // 用途：斐洛黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Hey, Reversi için doğru adrestesin, bu işin ustasıyım!',
+          // 用途：斐洛黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Şu köşeye bak, sence de harika bir hamle değil mi?',
+          // 用途：斐洛黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Gelin bakalım, hepsi benim tarafa! Şu manzaraya bak!',
+          // 用途：斐洛黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Vay, elin ne ağırmış! Seni hafife almamalıymışım!',
+          // 用途：斐洛黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Cidden koca tahtada bana tek kare bile kalmadı mı?',
+          // 用途：斐洛黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Şu an öndeyim! İstersen sana birkaç tüyo vereyim!',
+          // 用途：斐洛黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Erken sevinme, asıl planımı daha yeni açacağım!',
+          // 用途：斐洛黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Haha, kazanan benim! Gel, şu usta hamlemi anlatayım!',
+        },
+      },
+      livestock: {
+        female: {
+          // 用途：米绒黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Siyah kuzu, beyaz kuzu gibi taşlar! Hadi oynayalım!',
+          // 用途：米绒黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Hihi, kuzucuğu köşeye aldım, kimse çeviremez artık!',
+          // 用途：米绒黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Vay, bir sürü taş bana koştu, tam bir kuzu sürüsü!',
+          // 用途：米绒黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Aa, taşlarım hep seninle gitti, geri ver onları!',
+          // 用途：米绒黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Hı, koyacak yer yok mu? Kuzucukla seni bekleyeyim.',
+          // 用途：米绒黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Bak bak, benim taşlarım seninkilerden çok daha fazla!',
+          // 用途：米绒黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Taşlarım azalıyor... Kuzucuk, bana bir fikir ver!',
+          // 用途：米绒黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Yaşasın, kazandım! Kuzucuk, çimenlerde koşup kutlayalım!',
+        },
+        male: {
+          // 用途：塔珀黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Gel otur, hayvanları yemledim, dilediğimizce oynarız.',
+          // 用途：塔珀黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Bu köşe sağlam, duvara yaslanıp rahatça dursun.',
+          // 用途：塔珀黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Oho, sürü gibi hep birden benim ağıla döndüler.',
+          // 用途：塔珀黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Vay, koca sürüyü dağıttın. Acele yok, geri toplarım.',
+          // 用途：塔珀黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Yer yoksa ne güzel, biraz soluklanayım. Sen oyna.',
+          // 用途：塔珀黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Saydım da benim taraf biraz daha kalabalık gibi, iyi.',
+          // 用途：塔珀黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Biraz gerideyim. Olsun, yavaş yürüyen de varır.',
+          // 用途：塔珀黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Haha, ben mi kazandım? Gel, sıcak süt ikram edeyim.',
+        },
+      },
+      field: {
+        female: {
+          // 用途：莉芙黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Tahta yemyeşil, yeni yeşeren tarla gibi. Başlayalım.',
+          // 用途：莉芙黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Köşe pek sağlam, taşım burada kök salabilir.',
+          // 用途：莉芙黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Ne güzel, tek hamlemle bütün bir sıra renk değiştirdi.',
+          // 用途：莉芙黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Yeni ektiğim o bölüm bir anda gidiverdi...',
+          // 用途：莉芙黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Şu an koyacak yerim yok, sakince bekleyeyim.',
+          // 用途：莉芙黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Taşlarım yavaş yavaş çoğaldı, biraz öne geçmişim.',
+          // 用途：莉芙黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Benim taraf seyrelmiş, özenle yeniden ekmeliyim.',
+          // 用途：莉芙黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Kazanmışım! Kare kare özenle oynayınca hasat geliyor.',
+        },
+        male: {
+          // 用途：芮可黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Ne yem harcar ne yağ, hesaplı oyun. Hadi bakalım.',
+          // 用途：芮可黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Bu köşe bereketli yer, kaptım mı bir daha bırakmam.',
+          // 用途：芮可黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Tek taşla bu kadar kazanç, bayağı kârlı çıktı!',
+          // 用途：芮可黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Tüh, bir anda ne çok gitti! İçim cız etti.',
+          // 用途：芮可黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Koyacak yer yok, bu tur boşa gitti, yazık oldu.',
+          // 用途：芮可黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Öndeyim ama idareli oynamalı, gevşemeye gelmez.',
+          // 用途：芮可黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Epey zarar ettim, taş taş geri kazanmam gerek.',
+          // 用途：芮可黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Kazandım, tek taş bile ziyan olmadı. Sen de iyiydin.',
+        },
+      },
+      mine: {
+        female: {
+          // 用途：诺珥黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: '...Tahta çok sakin. Sevdim, başlayalım.',
+          // 用途：诺珥黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: '...Köşe en sağlam yer. Önce ben aldım.',
+          // 用途：诺珥黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: '...Çok taş döndü. İki kez saydım.',
+          // 用途：诺珥黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: '...Koca bir kısım çöktü. Çok iyi oynadın.',
+          // 用途：诺珥黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: '...Önümde yol kalmadı. Sen devam et.',
+          // 用途：诺珥黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: '...Taşlarım biraz fazla. Hâlâ dikkat etmeliyim.',
+          // 用途：诺珥黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: '...Gerideyim. Sorun değil, başka yol bulurum.',
+          // 用途：诺珥黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: '...Kazandım. Bir daha yine oynamak isterim.',
+        },
+        male: {
+          // 用途：赛穆黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Hamle öncesi etrafı iyi süz. Bu kural tahtada da geçerli.',
+          // 用途：赛穆黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Köşedeki dayanağı kurdum, artık hat daha sağlam.',
+          // 用途：赛穆黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Bu hattı açtım, bütün sıra bana geçti.',
+          // 用途：赛穆黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Bu kısmı iyi tahkim edemedim, tek hamlede aldın.',
+          // 用途：赛穆黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'İleride geçerli yer yok, olduğum yerde beklerim.',
+          // 用途：赛穆黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Şimdilik öndeyim. Asıl şimdi gevşememek gerek.',
+          // 用途：赛穆黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Durum aleyhime, önce kenar hattını sağlama alayım.',
+          // 用途：赛穆黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Bu eli ben aldım. Cesur oynadın, bir dahakine köşeye bak.',
+        },
+      },
+      fish: {
+        female: {
+          // 用途：缇澜黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Reversi ha? Başlayalım! Bugün seni altüst edeceğim!',
+          // 用途：缇澜黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Kaptım! Bu köşeyi gözüme kestirmiştim, artık benim!',
+          // 用途：缇澜黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Haha, tek ağda hepsini çektim! Kaç taşın kaldı?',
+          // 用途：缇澜黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Vay be, ne sert hamleydi! Artık ciddileşiyorum!',
+          // 用途：缇澜黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Ne, oynayacak yerim yok mu? Daha hızımı almıştım!',
+          // 用途：缇澜黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Öndeyim! Biraz gayret etmezsen limana ilk ben varırım!',
+          // 用途：缇澜黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Geri düşmek ne ki, sonradan kopup gelmek benim işim!',
+          // 用途：缇澜黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Kazandım, ne keyif! İyi direndin, rövanşa var mısın?',
+        },
+        male: {
+          // 用途：泊恩黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Hey, taşlarımı deniz tutar, yavaş çevirirsen sevinirim.',
+          // 用途：泊恩黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Demir attım! Köşedeki taşımı dalga bile oynatamaz.',
+          // 用途：泊恩黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Vay be, bu dalgayla bütün sıra benim tekneye bindi.',
+          // 用途：泊恩黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Hay aksi, koca mürettebatı kendi tarafına çektin!',
+          // 用途：泊恩黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Yanaşacak iskele yok, açıkta bir tur daha süzüleyim.',
+          // 用途：泊恩黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Benim tekne epey doldu, senin taraf biraz tenhalaştı mı?',
+          // 用途：泊恩黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Dert etme, balık için gün boyu bekleyen adamım ben.',
+          // 用途：泊恩黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Hey, kazandım! Şaka bir yana, avuçlarım epey terledi.',
+        },
+      },
+      processing: {
+        female: {
+          // 用途：芮塔黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Kareler tam ölçüde, pürüz yok, hadi hemen başlayalım!',
+          // 用途：芮塔黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Köşe parçasını ilk ben kestim, elini çabuk tutan kapar!',
+          // 用途：芮塔黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Tamamdır, tek kesikte bütün sıra! İşte hız budur!',
+          // 用途：芮塔黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Tüh, yeni dizdiğim parçaları tamamen ters çevirdin!',
+          // 用途：芮塔黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Oynayacak yerim yok mu? Peki, çabuk oyna, bekliyorum.',
+          // 用途：芮塔黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Taşım daha çok, işim senden bayağı ileride!',
+          // 用途：芮塔黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Geri mi düştüm? Hah, sorun kenarda, hemen onarıyorum.',
+          // 用途：芮塔黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Tamamdır, kazandım! Cesursun ama bir ölçüyü eksik aldın.',
+        },
+        male: {
+          // 用途：柯斐黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Adım adım gidelim, emin olamadığın kareye sakince bak.',
+          // 用途：柯斐黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Köşeye sağlam bir temel attım, yapı kolay dağılmaz.',
+          // 用途：柯斐黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Bak, iki ucu birleştirince ortası kendiliğinden oturdu.',
+          // 用途：柯斐黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Ne temiz söktün orayı, baştan yeniden birleştirmeliyim.',
+          // 用途：柯斐黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Elimin değeceği yer yok, önce senin hamleni göreyim.',
+          // 用途：柯斐黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Birkaç taş öndeyim, önceki adımları sağlam attım.',
+          // 用途：柯斐黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Acele etme, bunu kendime diyorum. Yavaşça toparlarım.',
+          // 用途：柯斐黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Bu işi bitirdik, kazanan benim. Birkaç hamlen ustacaydı.',
+        },
+      },
+      refining: {
+        female: {
+          // 用途：塞菈黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Ellerini yıkadın değil mi? Öyleyse buyur, başlayalım.',
+          // 用途：塞菈黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Köşeyi önce ben temizledim, bu kare bana ait.',
+          // 用途：塞菈黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Bu sıra sonunda tek renk oldu, bakması çok ferah.',
+          // 用途：塞菈黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Yeni düzenlediğim kısmı... gerçekten bozmaya kıydın.',
+          // 用途：塞菈黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Bana uygun bir kare kalmamış, şimdilik bekleyeyim.',
+          // 用途：塞菈黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Taşlarım daha fazla, tahta da gözüme hoş göründü.',
+          // 用途：塞菈黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Ortalık biraz karıştı, kenardan başlayıp toparlayayım.',
+          // 用途：塞菈黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Kazandım. Fena değildin, taşları da düzgün koydun.',
+        },
+        male: {
+          // 用途：诺铎黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Basit görünür ama asıl ustalık son hamlededir, iyi bak.',
+          // 用途：诺铎黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Hıh, işten anlayan bu köşenin kıymetini hemen bilir.',
+          // 用途：诺铎黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Tek çekiçte bütün sıra renk değiştirdi, işte böyle!',
+          // 用途：诺铎黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Hıh, kıvamlı bir hamle yaptın. Artık acımam.',
+          // 用途：诺铎黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Yer yok mu? İyi demir de tav bekler, bir tur beklerim.',
+          // 用途：诺铎黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Öndeyim ama işin kalitesi ocaktan çıkınca belli olur.',
+          // 用途：诺铎黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Birkaç taş geri düşmek ne ki, asıl maharet sonda çıkar.',
+          // 用途：诺铎黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Haha, kazanan benim! Bu tekniği öğrenmek istersen öğretirim.',
+        },
+      },
+      warehouse: {
+        female: {
+          // 用途：薇珀黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Tık— altmış dört kare. Bakalım kaçını kapabileceksin?',
+          // 用途：薇珀黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Köşeyi depoya aldım, mührü bastım, kimse taşıyamaz!',
+          // 用途：薇珀黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Tık-tık— vay, sayacım bile hızıma zor yetişiyor!',
+          // 用途：薇珀黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Helal olsun, tek hamlede yarım rafı boşalttın!',
+          // 用途：薇珀黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Boş yer yok mu? Depoda ilk kez mal koyacak yer bulamadım.',
+          // 用途：薇珀黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Hesapta ben öndeyim, farkı söylememi ister misin?',
+          // 用途：薇珀黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Bende açık çıktı. Merak etme, hesabı kapatmasını bilirim.',
+          // 用途：薇珀黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Sayım bitti, kazandım! Bu faturayı adına yazdım.',
+        },
+        male: {
+          // 用途：米昂黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Şey... biraz yavaş oynarım, acele etmezsen sevinirim.',
+          // 用途：米昂黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Köşe yerleri iyi bilirim, taş burada hiç devrilmez.',
+          // 用途：米昂黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Aa, bir anda ne çok döndü, saymaya yetişemedim.',
+          // 用途：米昂黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'O sırayı yeni dizmiştim... yok, sorun değil.',
+          // 用途：米昂黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Kusura bakma, oynayabileceğim bir yer kalmamış gibi.',
+          // 用途：米昂黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Şey, birkaç taş öndeyim sanki... yanlış mı saydım?',
+          // 用途：米昂黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Epey azaldım... olsun, tek tek geri toplayayım.',
+          // 用途：米昂黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Üç kez saydım, gerçekten de ben kazanmışım.',
+        },
+      },
+      research: {
+        female: {
+          // 用途：芙缇黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Tek taşla koca sıra dönüyor, ne harika! Hemen deneyelim!',
+          // 用途：芙缇黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Köşeyi kaptım! Köşeler niye dönmüyor ki? Not almalıyım!',
+          // 用途：芙缇黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Vay, zincirleme tepki! Bak bak, hepsi renk değiştirdi!',
+          // 用途：芙缇黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Aa, oraya koymak nereden aklına geldi? Bana da öğret!',
+          // 用途：芙缇黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Ha, tek geçerli karem yok mu? Ne nadir bir durum!',
+          // 用途：芙缇黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Taşlarım arttı! Demek bu hipotez doğru yolda!',
+          // 用途：芙缇黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Geri düştüm... Acaba hangi varsayımda hata yaptım?',
+          // 用途：芙缇黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Kazandım! Dur, önce bu hamleleri deftere geçireyim!',
+        },
+        male: {
+          // 用途：伊珞黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Hmm, bu oyunun dallanmasını çözemedim. Senden öğreneyim.',
+          // 用途：伊珞黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Aldığım köşe bir daha değişmez; ender kesin sonuçlardan.',
+          // 用途：伊珞黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Heh, iki ucu sıkıştırdım, ortadaki sonuç kendiliğinden döndü.',
+          // 用途：伊珞黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Dur, bu hamleyi atlamışım. Dayanağın neydi?',
+          // 用途：伊珞黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Tuhaf, bütün tahtayı taradım, tek uygun kare yok.',
+          // 用途：伊珞黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Çoğunluk bende ama örneklem henüz kesin hükme yetmez.',
+          // 用途：伊珞黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Taşım az. Yine de orta oyundaki sayı pek şey kanıtlamaz.',
+          // 用途：伊珞黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Heh, sonuç tezimi doğruladı. Bir el daha sınayalım mı?',
+        },
+      },
+      merchant: {
+        female: {
+          // 用途：赛琳黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Tahta ortada, şartlar net; bilek hakkıyla yer kapalım!',
+          // 用途：赛琳黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Bu köşe işlek dükkân, ilk ben kiraladım gitti!',
+          // 用途：赛琳黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Haha, tek seferde ne mal topladım, helal bana!',
+          // 用途：赛琳黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Vay, öyle bir pazarlık yaptın ki kemiğime işledi!',
+          // 用途：赛琳黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Tezgâh açacak yer yok mu? Kenarda bir soluklanayım.',
+          // 用途：赛琳黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Açık konuşayım, şu an kârdayım; biraz hızlanmalısın.',
+          // 用途：赛琳黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Azıcık zarar ne ki, gezmediğim pazar mı kaldı!',
+          // 用途：赛琳黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Haha, tertemiz kazandım! Bir dahakine sıra sende!',
+        },
+        male: {
+          // 用途：洛缇黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Siyahla beyaz net; gördüğüm çoğu ticaretten daha dürüst.',
+          // 用途：洛缇黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Acelem yok, iyi yere oturup manzarayı seyredeyim.',
+          // 用途：洛缇黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Heh, sürümden kazanmak şu tahtada bile işliyor.',
+          // 用途：洛缇黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Sert hamleydi, terazimin kefesi bile sarsıldı.',
+          // 用途：洛缇黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Bu tur pazarlık edecek yer yok, sen önden buyur.',
+          // 用途：洛缇黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Doğrusu biraz kârdayım, ama gerçekten azıcık.',
+          // 用途：洛缇黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Birkaç taş kayıp dert değil; hesap yıl sonunda görülür.',
+          // 用途：洛缇黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Sağ olasın, ufak bir kazanç oldu. Çaylar benden.',
+        },
+      },
+      orders: {
+        female: {
+          // 用途：茜梨黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Hıh, sonunda geldin! Tahtayı senin için hazırlamadım ha!',
+          // 用途：茜梨黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Bu köşeyi ben kaptım, ters ters baksan da vermem!',
+          // 用途：茜梨黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Benim marifetim değil, sen fazla açık bıraktın!',
+          // 用途：茜梨黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Hey! O kadarını niye çevirdin, birazını bana bırak!',
+          // 用途：茜梨黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Sadece yer kalmadı işte! Çabuk oyna, laf etme!',
+          // 用途：茜梨黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Öndeyim. İstersen seni bekleyeyim, ne dersin?',
+          // 用途：茜梨黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Hıh, şimdilik biraz sevinmene izin veriyorum!',
+          // 用途：茜梨黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Kazandım! Şey... sen de o kadar fena değildin.',
+        },
+        male: {
+          // 用途：奥林黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Bu sandalye daha rahat, buraya otur. Düşünüp öyle oyna.',
+          // 用途：奥林黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Bu köşeyi iyi koruyacağım, sonuna kadar değişmesin.',
+          // 用途：奥林黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Bütün sıra bana geçti, hepsine iyi bakacağım.',
+          // 用途：奥林黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'İnce düşünmüşsün, gerçekten çok güzel bir hamle.',
+          // 用途：奥林黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Bu tur koyacak yerim yok, acele etmeden oyna.',
+          // 用途：奥林黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Birkaç taş öndeyim. Oyun uzun, moralini bozma.',
+          // 用途：奥林黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Gerideyim. Sonuna dek oynayacağıma söz verdim, bırakmam.',
+          // 用途：奥林黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Bu eli ben aldım. Son kareye kadar eşlik ettiğin için sağ ol.',
+        },
+      },
+      construction: {
+        female: {
+          // 用途：妮娅黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Işıkla karanlığın alanı açıldı! Meydan okumamı kabul et!',
+          // 用途：妮娅黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Dört köşe mührünün birine yıldız damgamı bastım!',
+          // 用途：妮娅黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Ters yüz ol, büyük büyü! ...Vay, gerçekten çok döndü!',
+          // 用途：妮娅黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Ih! Büyü çemberimi nasıl bozdun, bu kurallara aykırı!',
+          // 用途：妮娅黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Manam anlık kesildi... yer bulamadığımdan değil ha!',
+          // 用途：妮娅黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Gördün mü? Koca tahta çağrıma karşılık veriyor!',
+          // 用途：妮娅黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Gerçek büyücüler asıl köşeye sıkışınca uyanır!',
+          // 用途：妮娅黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Yıldız çemberim tamamlandı! ...Beni bir kez daha öv!',
+        },
+        male: {
+          // 用途：赫曼黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Taşlar yuvarlak ve pek tatlı, incitmeden usulca koyayım.',
+          // 用途：赫曼黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Bu köşe pek sıcak, tavşancığa yaptığım yuva gibi.',
+          // 用途：赫曼黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Vay, bütün sıra çiçek gibi tek tek açılıverdi!',
+          // 用途：赫曼黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Ah, özenle dizdiğim kenar süsünü bozmuşsun...',
+          // 用途：赫曼黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Taşım hiçbir yere sığmıyor, önce sen oyna lütfen.',
+          // 用途：赫曼黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Öne geçmiş gibiyim... Tavşancık, kimseye söyleme.',
+          // 用途：赫曼黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Hmm, benim taraf azalmış, özenle yamayıp toparlayayım.',
+          // 用途：赫曼黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Ben mi kazandım? Tavşancık, yeni bir kurdele bağlayalım.',
+        },
+      },
+      commerce: {
+        female: {
+          // 用途：蜜可黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Çın-çın, seans açıldı! Boyuma bakma, müdür çok iyidir!',
+          // 用途：蜜可黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Altın köşe kapıldı! Müdür bu yere imzayı attı!',
+          // 用途：蜜可黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Tamamını devraldım! Bu sıra artık müdürün!',
+          // 用途：蜜可黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Aaa, müdürün hisseleri çakıldı! Zararımı öde!',
+          // 用途：蜜可黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Yer yok mu? Öyleyse müdür... müdür toplantı yapıyor!',
+          // 用途：蜜可黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Müdür açık ara önde! Ekibime katılmak ister misin?',
+          // 用途：蜜可黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Sadece azıcık düştü! Müdür hemen toparlayacak!',
+          // 用途：蜜可黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Müdür kazandı! Başımı okşama, bana Sayın Müdür de!',
+        },
+        male: {
+          // 用途：克洛黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Altmış dört kare, kısıtlı kaynak. Önce seni tartayım.',
+          // 用途：克洛黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Köşe, sıfır riskli varlık. Hemen portföye ekledim.',
+          // 用途：克洛黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Tek taşla bütün sırayı çevirdim; getiri tatmin edici.',
+          // 用途：克洛黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Tek hamlede bütçe aşıldı... çok kararlı teklif verdin.',
+          // 用途：克洛黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Bu tur yatırım yapılacak alan yok, beklemede kalırım.',
+          // 用途：克洛黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Kâğıt üstünde öndeyim; kapanış öncesi kesin kâr sayılmaz.',
+          // 用途：克洛黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Şimdilik eksideyim ama sınır içi; pozisyonu güncellerim.',
+          // 用途：克洛黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Hesap kapandı, kazandım. Cep saatime göre süre de ideal.',
+        },
+      },
+      entertainment: {
+        female: {
+          // 用途：罗莎黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Bu oyunda sadece sen ve ben varız. Acele etme.',
+          // 用途：罗莎黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Köşeyi kaptım, yanıma biraz daha yaklaşır mısın?',
+          // 用途：罗莎黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Bak, hepsi benim yanıma gelmek istedi. Ya sen?',
+          // 用途：罗莎黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Onları benden aldın… Olsun, sen yanımda kal yeter.',
+          // 用途：罗莎黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Koyacak yerim yok, öyleyse seni izleyeyim.',
+          // 用途：罗莎黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Senden öne geçtim. Sakın gitme, yetişmeni beklerim.',
+          // 用途：罗莎黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Bu kadar öne geçmen, seni hep hatırlayayım diye mi?',
+          // 用途：罗莎黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Kazandım! Ödülüm olarak biraz daha yanımda otur.',
+        },
+        male: {
+          // 用途：卢西黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Buyur. Reversi şans işi değil, tam bana göre.',
+          // 用途：卢西黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Kusura bakma, bu köşeye epeydir göz koymuştum.',
+          // 用途：卢西黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Tesadüfe bak, az önceki hamlen bana köprü oldu.',
+          // 用途：卢西黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Güzel hamle. Bunu görmediğimi itiraf edeyim.',
+          // 用途：卢西黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Hamlem yok. Merak etme, beklemeyi iyi bilirim.',
+          // 用途：卢西黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Birkaç taş öndeyim. Acele etme, asıl oyun sonra başlar.',
+          // 用途：卢西黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Öne geçtin. Tadını çıkar, bu anlar sık gelmez.',
+          // 用途：卢西黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Sağ olasın. Tereddüt edince kulağına dokunuyorsun, dikkat et.',
+        },
+      },
+      house: {
+        female: {
+          // 用途：琪珂黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Hihi, taşlar renk değiştirir, ben de! Dikkatli ol!',
+          // 用途：琪珂黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Köşe benim! Sağlam mı diye vurup kontrol ettim!',
+          // 用途：琪珂黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Hop— hepsi taraf değiştirdi! Taşların beni sevdi!',
+          // 用途：琪珂黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Aa, pusu kurdun! O numara benim işimdi!',
+          // 用途：琪珂黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Hiçbir yere giremiyorum! Oysa koca anahtarlık getirdim!',
+          // 用途：琪珂黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Senden çoğum! İstersen avans vereyim... şaka yaptım!',
+          // 用途：琪珂黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Hihi, kaybettim mi sandın? Gizli kozum duruyor!',
+          // 用途：琪珂黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Kazandım! Az önceki şaşkın yüzüne bütün gün gülerim!',
+        },
+        male: {
+          // 用途：诺恩黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Siyah ve beyaz, sade renkler. Nihayet göz yormayan bir şey.',
+          // 用途：诺恩黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Köşeyi aldım. İki yönü kollamak yeter, zahmetsiz.',
+          // 用途：诺恩黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Bütün sırayı çevirdim. Elim yoruldu ama değdi.',
+          // 用途：诺恩黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Göz açıp kapayana kadar taşlarım el değiştirdi. Peki.',
+          // 用途：诺恩黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Oynayacak yerim yok. Koca tahtada tek boş kapı bile yok.',
+          // 用途：诺恩黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Öndeyim. Baştan diyeyim, böyle süreceğine kefil olmam.',
+          // 用途：诺恩黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Gerideyim. En azından taşlar düzgün duruyor.',
+          // 用途：诺恩黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Kazandım. Bugün nadir de olsa bir iş plana uydu.',
+        },
+      },
+      robot: {
+        female: {
+          // 用途：穗序黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Birim Ekin yerini aldı. Reversi protokolü yüklendi.',
+          // 用途：穗序黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Köşe ele geçirildi. Taş durumu kalıcı kilitlendi.',
+          // 用途：穗序黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Toplu çevirme tamamlandı. Birim taş sayısı hızla arttı.',
+          // 用途：穗序黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Uyarı: Yoğun taş kaybı. Değerlendirme modeli yenileniyor.',
+          // 用途：穗序黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Geçerli kare sayısı sıfır. Tur otomatik pas geçildi.',
+          // 用途：穗序黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Taş sayısı önde. Kazanma olasılığı yükseliyor.',
+          // 用途：穗序黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Taş sayısı geride. Takip moduna geçildi.',
+          // 用途：穗序黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Oyun bitti, Ekin kazandı. Duygu modülü: memnun.',
+        },
+        male: {
+          // 用途：衡尺黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Birim Ölçer çevrimiçi. 64 kare kalibre edildi, hazır.',
+          // 用途：衡尺黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Hedef köşe sabitlendi. Yapısal kararlılık en üstte.',
+          // 用途：衡尺黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Sıra çevirme işlemi bitti. Verim hedefin üzerinde.',
+          // 用途：衡尺黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Büyük çaplı çevirme algılandı. Savunma güncelleniyor.',
+          // 用途：衡尺黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Tarama bitti, uygun hamle yok. Ölçer bir tur beklemede.',
+          // 用途：衡尺黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Sayı kıyaslaması: Ölçer önde. Mevcut strateji sürüyor.',
+          // 用途：衡尺黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Sayı kıyaslaması: Ölçer geride. Dönüş rotası aranıyor.',
+          // 用途：衡尺黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Final sayımı bitti, Ölçer kazandı. Tanı sonucu: gururlu.',
+        },
+      },
+    },
+  },
+  oldMaid: {
+    lobby: {
+      // 用途：抽鬼牌开局配置神色线索分区标题（宽 120px，14px 字）｜上限：全角 8／半角 15
+      tellsLabel: 'Mimik İpucu',
+      // 用途：抽鬼牌开局配置神色线索开启按钮（宽 132px，15px 字）｜上限：全角 8／半角 16
+      tellsOn: 'Açık',
+      // 用途：抽鬼牌开局配置神色线索关闭按钮（宽 132px，15px 字）｜上限：全角 8／半角 16
+      tellsOff: 'Kapalı',
+    },
+    table: {
+      // 用途：抽鬼牌牌桌按钮：打乱自己的手牌（宽 96px，15px 字）｜上限：全角 6／半角 11
+      shuffle: 'Karıştır',
+      // 用途：抽鬼牌牌桌按钮：手牌整理好，请对方来抽（宽 96px，15px 字）｜上限：全角 6／半角 11
+      offer: 'Kart Sun',
+      // 用途：抽鬼牌牌桌按钮：确认抽走选中的牌（宽 96px，15px 字）｜上限：全角 6／半角 11
+      draw: 'Bunu Çek',
+      // 用途：抽鬼牌牌桌按钮：玩家脱手后跳过剩余过程（宽 132px，15px 字）｜上限：全角 8／半角 16
+      skipToResult: 'Sonuca Geç',
+      // 用途：抽鬼牌牌桌席位角落的剩余张数徽标，{n} 为张数（宽 56px，11px 字）｜上限：全角 5／半角 9
+      cardsLeft: '{n} kart',
+      // 用途：抽鬼牌牌桌席位的脱手名次标签，{n} 为 1–3（宽 80px，11px 字）｜上限：全角 7／半角 13
+      outTag: '{n}. Biten',
+      // 用途：抽鬼牌牌桌玩家角色气泡第一人称台词：请对方来抽牌（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      offerSelf: 'Hazırım, elimden bir kart çekebilirsin.',
+      // 用途：抽鬼牌牌桌玩家角色气泡第一人称台词：配成一对打出（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      pairSelf: 'Bir çift buldum, hemen atıyorum!',
+      // 用途：抽鬼牌牌桌玩家角色气泡第一人称台词：抽到鬼牌（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      drawGhostSelf: 'Eyvah, Joker bana geldi...',
+      // 用途：抽鬼牌牌桌玩家角色气泡第一人称台词：鬼牌被对方抽走（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      ghostTakenSelf: 'Oh be, Joker elimden gitti!',
+      // 用途：抽鬼牌牌桌玩家角色气泡第一人称台词：手牌打完脱手（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      outSelf: 'Kartlarım bitti, önden çıkıyorum!',
+      // 用途：抽鬼牌牌桌玩家角色气泡第一人称台词：只剩最后两人对决（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      finalDuelSelf: 'Sadece ikimiz kaldık, sakin olmalıyım.',
+      // 用途：抽鬼牌牌桌玩家角色气泡第一人称台词：终局留下鬼牌（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      lastSelf: 'Ah, Joker sonunda elimde kaldı.',
+      // 用途：放弃抽鬼牌对局二次确认弹窗正文（宽 256px，15px 字）｜上限：每行全角 17／半角 31，最多 3 行
+      quitConfirmBody: 'Mevcut Joker Kaçtı oyunundan çıkıp Oyun Kulübü’ne dönülsün mü?',
+      // 用途：抽鬼牌开局仪式横幅主标题（宽 280px，30px 字）｜上限：全角 9／半角 16
+      matchStartBanner: 'Oyun Başlıyor',
+      // 用途：抽鬼牌开局仪式横幅副标题先手标注，{name} 为第一个抽牌的角色名或玩家称呼（宽 280px，13px 字）｜上限：全角 21／半角 39
+      firstTurnTag: 'İlk çeken: {name}',
+    },
+    rulesModal: {
+      // 用途：抽鬼牌规则说明弹窗标题（宽 240px，18px 字）｜上限：全角 13／半角 24
+      title: 'Joker Kaçtı Kuralları',
+      // 用途：抽鬼牌规则弹窗段落小标题：凑对出牌（宽 260px，15px 字）｜上限：全角 17／半角 31
+      pairTitle: 'Çiftleri Atma',
+      // 用途：抽鬼牌规则弹窗正文：凑对出牌说明（宽 260px，13px 字）｜上限：每行全角 20／半角 36，最多 4 行
+      pairBody: 'Aynı desenli iki kart çift olur ve dağıtım sonrası otomatik atılır. Joker tektir, eşleşmez.',
+      // 用途：抽鬼牌规则弹窗段落小标题：轮流抽牌（宽 260px，15px 字）｜上限：全角 17／半角 31
+      drawTitle: 'Sırayla Kart Çekme',
+      // 用途：抽鬼牌规则弹窗正文：轮流抽牌说明（宽 260px，13px 字）｜上限：每行全角 20／半角 36，最多 4 行
+      drawBody: 'Sıran gelince kartı kalan sonraki oyuncudan bir kart çekersin; elindekiyle eşleşirse atılır.',
+      // 用途：抽鬼牌规则弹窗段落小标题：抬牌与神色（宽 260px，15px 字）｜上限：全角 17／半角 31
+      bluffTitle: 'Kart Kaldırma ve Mimik',
+      // 用途：抽鬼牌规则弹窗正文：抬牌与神色说明（宽 260px，13px 字）｜上限：每行全角 20／半角 36，最多 4 行
+      bluffBody: 'Çekilmeden önce bir kartı kaldırıp yem atabilirsin. Kart seçerken rakibin mimiği ipucu da olabilir, blöf de.',
+      // 用途：抽鬼牌规则弹窗段落小标题：脱手与末位（宽 260px，15px 字）｜上限：全角 17／半角 31
+      finishTitle: 'Bitiş ve Sonunculuk',
+      // 用途：抽鬼牌规则弹窗正文：脱手与末位说明（宽 260px，13px 字）｜上限：每行全角 20／半角 36，最多 4 行
+      finishBody: 'Elindeki kartları bitiren çıkar, erken çıkan üstte yer alır. Sonunda Joker kalan sonuncu olur.',
+    },
+    result: {
+      // 用途：抽鬼牌终局排行各席位的脱手顺序，{n} 为 1–3（宽 96px，13px 字）｜上限：全角 7／半角 13
+      outOrder: '{n}. Biten',
+      // 用途：抽鬼牌终局排行末位的补充信息（宽 96px，13px 字）｜上限：全角 7／半角 13
+      ghostLeft: 'Joker Kaldı',
+    },
+    lines: {
+      tasks: {
+        female: {
+          // 用途：露斐抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Kartlar dağıtıldı, önce çiftleri ayırıp başlayalım.',
+          // 用途：露斐抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Tam çift oldu, elim biraz daha ferahladı.',
+          // 用途：露斐抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Eyvah... yok bir şey, kartları yeniden dizeyim.',
+          // 用途：露斐抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Oh, içimdeki yük sonunda kalktı.',
+          // 用途：露斐抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Kartlarımı düzgünce dizdim, acele etmeden birini seç.',
+          // 用途：露斐抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Bu kez ben çekiyorum, dizince aç bakalım.',
+          // 用途：露斐抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Elimdeki tüm kartlar bitti, ortalık hemen derlendi.',
+          // 用途：露斐抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Sadece ikimiz kaldık, sakın aceleyle çekme.',
+          // 用途：露斐抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Joker bana kaldı, demek planı iyi yapamamışım.',
+        },
+        male: {
+          // 用途：维诺抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Kart sayısını kontrol ettim, tam. Sırayla çekelim.',
+          // 用途：维诺抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Bu iki desen eşleşti, kural gereği atıyorum.',
+          // 用途：维诺抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Hmm... bu durum planımdan biraz saptı.',
+          // 用途：维诺抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Güzel, elim sonunda yeniden düzene girdi.',
+          // 用途：维诺抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Kart aralıklarını eşitledim, dilediğini seçebilirsin.',
+          // 用途：维诺抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Şimdi sıra bende; kartlarını düzenle lütfen.',
+          // 用途：维诺抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Tüm kartlarımı bitirdim, tek kart bile kalmadı.',
+          // 用途：维诺抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Sadece ikimiz kaldık, her adımda dikkatli olmalıyız.',
+          // 用途：维诺抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Joker bende kaldı. Hangi adımda yanıldığımı inceleyeyim.',
+        },
+      },
+      estate: {
+        female: {
+          // 用途：瑟菈抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Sıcak çayınızı yanınıza koydum. Buyurun, başlayalım.',
+          // 用途：瑟菈抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Bu ikisi ne güzel eşleşti, onlar adına sevindim.',
+          // 用途：瑟菈抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Aman... kusuruma bakmayın, lütfen devam edin.',
+          // 用途：瑟菈抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Oh, çayımı artık gönül rahatlığıyla yudumlayabilirim.',
+          // 用途：瑟菈抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Buyurun çekin, hiç acele etmenize gerek yok.',
+          // 用途：瑟菈抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Şimdi ben çekeceğim; acele etmeden uzatın.',
+          // 用途：瑟菈抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Elimdeki kartlar bitti, ben de taze çay demleyeyim.',
+          // 用途：瑟菈抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Sadece ikimiz kaldık; nezaket ayrı, kolay pes etmem.',
+          // 用途：瑟菈抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Anlaşılan Joker misafirimizi bu akşam ben ağırlayacağım.',
+        },
+        male: {
+          // 用途：斐洛抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Herkes tamamsa başlayalım! Kartlarıma göz atmak yok!',
+          // 用途：斐洛抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Eşleşti! Bak, bu kartla aramda gerçekten şans bağı var.',
+          // 用途：斐洛抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Tüh... yok bir şey, boğazım gıcıklandı sadece.',
+          // 用途：斐洛抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Haha, odanın havası bir anda ne kadar ferahladı!',
+          // 用途：斐洛抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'İstediğini çek! Güven bana, hangisine gözün düşerse o!',
+          // 用途：斐洛抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Hey, sıra bende! Planını yaptın mı bakalım?',
+          // 用途：斐洛抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Kartlarım bitti! Doğru söyle, harika oynamadım mı?',
+          // 用途：斐洛抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Sadece ikimiz kaldık, ben bu işlerde hiç çekinmem.',
+          // 用途：斐洛抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Joker bende mi kaldı? Peki, bugünün şakası benden!',
+        },
+      },
+      livestock: {
+        female: {
+          // 用途：米绒抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Kartlarda inek ve domuzcuk var! Hepsini eşleştireceğim!',
+          // 用途：米绒抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Çift oldular! Sonunda birlikte ağıla dönebilirler.',
+          // 用途：米绒抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Aa... kuzucuk, sakın kartlarıma bakma!',
+          // 用途：米绒抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Harika! Az önce heyecandan kuzucuğa sımsıkı sarıldım!',
+          // 用途：米绒抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Hadi çek! Ne yüzüme bak ne de kuzucuğa!',
+          // 用途：米绒抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Sıra bende! İyi sakla, kuzucuk bakıyor!',
+          // 用途：米绒抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Tüm kartları evine yolladım! Kuzucuk, ne iyiyiz ama!',
+          // 用途：米绒抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Sadece ikimiz kaldık, kalbim küt küt atıyor!',
+          // 用途：米绒抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Aa, Joker yakamı bırakmadı! Bu gece kuzucuk yanımda uyusun!',
+        },
+        male: {
+          // 用途：塔珀抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Eğlencesine oynuyoruz, sohbet ede ede kart çekelim.',
+          // 用途：塔珀抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Güzel, bir çift daha; iki inek yan yana ağıla girmiş gibi.',
+          // 用途：塔珀抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Eh... bir şey yok, şöyle biraz rahat oturayım.',
+          // 用途：塔珀抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Oh, şimdi arkama rahatça yaslanabilirim.',
+          // 用途：塔珀抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Çek bakalım, acele yok, elim tutmaktan yorulmaz.',
+          // 用途：塔珀抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Çekme sırası bende; ağırdan al, acele yok.',
+          // 用途：塔珀抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Kartlarım bitti, ellerim bomboş kaldı, ne ferah.',
+          // 用途：塔珀抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Sadece ikimiz kaldık, ağırdan gidelim, sabrım boldur.',
+          // 用途：塔珀抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Joker sonunda bana mı alıştı? Peki, ona ben bakarım.',
+        },
+      },
+      field: {
+        female: {
+          // 用途：莉芙抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Kartlardaki başak ve domatesler pek hoş, başlayalım.',
+          // 用途：莉芙抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Bak, aynı iki kart yan yana geldi, ne güzel.',
+          // 用途：莉芙抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Ah... önce kartlarımı bir toparlayayım, beni bekleme.',
+          // 用途：莉芙抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Ne güzel, içime bahar yağmuru yağmış gibi ferahladım.',
+          // 用途：莉芙抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Yavaşça seçip usulca çekebilirsin.',
+          // 用途：莉芙抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Sıra bende, yavaşça diz, hazır olunca söyle.',
+          // 用途：莉芙抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Elimdekilerin hepsini topladım, tarla tertemiz oldu.',
+          // 用途：莉芙抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Sadece ikimiz kaldık, nedense içim daha da sakinleşti.',
+          // 用途：莉芙抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Joker bana kalmış. Aslında çizimi de epey sevimli.',
+        },
+        male: {
+          // 用途：芮可抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Kartları nazik çek, köşeleri kıvrılırsa yazık olur.',
+          // 用途：芮可抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Bir çift çıktı. İkişer olunca boşa çekmemiş sayılırım.',
+          // 用途：芮可抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Tüh, bu şansla elimi boşuna yordum.',
+          // 用途：芮可抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Harika! Sonunda elimde gereksiz yük kalmadı.',
+          // 用途：芮可抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'İyi bakıp öyle çek, çektiğini geri vermek yok.',
+          // 用途：芮可抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Ben çekeceğim; sıkı tut, kenarı görünmesin.',
+          // 用途：芮可抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Tüm kartlar işe yaradı, tek biri ziyan olmadı, oh.',
+          // 用途：芮可抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Sadece ikimiz kaldık, yanlış çekersek çok zarar ederiz.',
+          // 用途：芮可抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Diğerleri çift oldu, bu Joker ortada kaldı; ben alayım.',
+        },
+      },
+      mine: {
+        female: {
+          // 用途：诺珥抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: '...Kartlarımı sıkı tuttum. Hadi çekmeye başlayalım.',
+          // 用途：诺珥抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: '...Bu ikisi aynı. Masaya bırakıyorum.',
+          // 用途：诺珥抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: '...Hı. İyiyim, bir şeyim yok.',
+          // 用途：诺珥抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: '...Oh. Tünel ağzından esinti geldi sanki.',
+          // 用途：诺珥抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: '...Buyur çek. Sesimi çıkarmam.',
+          // 用途：诺珥抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: '...Sıra bende. Hazır olunca söyle.',
+          // 用途：诺珥抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: '...Kartım kalmadı. Elim ne kadar hafifledi.',
+          // 用途：诺珥抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: '...Sadece ikimiz kaldık. Çok sessiz.',
+          // 用途：诺珥抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: '...Joker bende kaldı. Belki de karanlıktan korkuyordur.',
+        },
+        male: {
+          // 用途：赛穆抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Kartları sağlam tut, yanındakine gösterme. Başlayalım.',
+          // 用途：赛穆抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'İki kart eşleşti, doğrulandı; masaya bırakıyorum.',
+          // 用途：赛穆抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Hmm... elimdeki kartları yeniden kontrol etmeliyim.',
+          // 用途：赛穆抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Güzel, benim taraftaki risk ortadan kalktı.',
+          // 用途：赛穆抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Çek bakalım. Yüzümden ipucu okuyamazsın, boşuna uğraşma.',
+          // 用途：赛穆抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Sıra bende. Kartlarını topla, işaret ver.',
+          // 用途：赛穆抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Kartlarımı eksiksiz bitirdim, paydos edebilirim.',
+          // 用途：赛穆抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'İkimiz kaldık. Sakin kal, panikleyen kaybeder.',
+          // 用途：赛穆抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Joker elimde kaldı. Yanlış karar verdim, sorumlusu benim.',
+        },
+      },
+      fish: {
+        female: {
+          // 用途：缇澜抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Bakalım kartını ilk kim bitirecek! Kaybeden kasa taşır!',
+          // 用途：缇澜抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Bir çift daha, gitti! Elimdeki kartlar hızla azalıyor!',
+          // 用途：缇澜抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Kahretsin! Ne bakıyorsun, sıra sonrakinde!',
+          // 用途：缇澜抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Haha, kuş gibi hafifledim! Şimdi yine fırlıyorum!',
+          // 用途：缇澜抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Oyalanma, mertçe birini çek! Senden korkmuyorum!',
+          // 用途：缇澜抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Hey, sıra bende! Aç kartları da seçeyim!',
+          // 用途：缇澜抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Hepsi bitti! Bu hızla limana vardım, kim yetişir bana!',
+          // 用途：缇澜抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Sadece ikimiz mi? Harika, bire bir kapışmaya bayılırım!',
+          // 用途：缇澜抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Olamaz, Joker bende mi kaldı! İtiraz ediyorum, rövanş!',
+        },
+        male: {
+          // 用途：泊恩抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Yüzüm hiç sır saklamaz, bu oyunda bayağı şanslısın ha.',
+          // 用途：泊恩抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Oho, bir çift daha yakaladım! Bugün avım bereketli.',
+          // 用途：泊恩抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Hay aksi... bir şey yok, belim tutuldu sadece.',
+          // 用途：泊恩抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Hey, sis dağıldı, kıyı yine görünmeye başladı.',
+          // 用途：泊恩抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Hadi, istediğin birini çek; hepsi taze garanti!',
+          // 用途：泊恩抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Oho, sıra bende; kartları çok gizleme ha!',
+          // 用途：泊恩抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Ağım boşaldı, hepsi satıldı, ben güneşlenmeye kaçarım.',
+          // 用途：泊恩抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Teknede ikimiz kaldık, ilk sallanan suya düşer ha.',
+          // 用途：泊恩抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Eh, Joker tekneme yerleşti, ona bir kamara açayım bari.',
+        },
+      },
+      processing: {
+        female: {
+          // 用途：芮塔抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Kartlar tamam! Önce çiftleri atın, oyalanmak yok.',
+          // 用途：芮塔抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'İkisi birebir uydu, hemen atıyorum!',
+          // 用途：芮塔抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Tüh! ...Bana ne bakıyorsun, devam et devam.',
+          // 用途：芮塔抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Tamamdır, fazlalık gitti, elim iyice rahatladı.',
+          // 用途：芮塔抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Çabuk birini çek, arkadan hepsi aynı görünüyor zaten!',
+          // 用途：芮塔抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Sıra bende! Çabuk diz de önüme çıkar!',
+          // 用途：芮塔抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Tamamdır, kartlarım bitti, iş yetiştirmekten bile keyifli!',
+          // 用途：芮塔抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Sadece ikimiz kaldık, lafı dolandırma, seri oyna.',
+          // 用途：芮塔抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Joker elimde mi patladı? Peki, kabul; sıradaki ele geçelim!',
+        },
+        male: {
+          // 用途：柯斐抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Önce eldeki kartları düzeltelim, sonra sakince başlarız.',
+          // 用途：柯斐抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Bu ikisi tam oturdu, özenli bir zıvana gibi.',
+          // 用途：柯斐抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Eh... sorun değil, nasıl toparlayacağımı düşünürüm.',
+          // 用途：柯斐抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Güzel, elimdeki pürüz sonunda düzeliverdi.',
+          // 用途：柯斐抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'İstediğini seç, acele etme, emin olunca çek.',
+          // 用途：柯斐抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Bu el ben çekiyorum; özenle diz, acele etme.',
+          // 用途：柯斐抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Elimdeki işlerin hepsi teslim oldu, içim pek rahat.',
+          // 用途：柯斐抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Sadece ikimiz kaldık, son rötuşta dikkat şart.',
+          // 用途：柯斐抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Joker bana kalmış. Sorun değil, artan parçayı da saklarım.',
+        },
+      },
+      refining: {
+        female: {
+          // 用途：塞菈抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Kartları tek tek sildim, sakın kirletmeyin.',
+          // 用途：塞菈抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Aynı iki kart yan yana, tertemiz; bayıldım.',
+          // 用途：塞菈抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: '...Gözüme battı. Masadaki şu tozdan bahsediyorum.',
+          // 用途：塞菈抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Oh, elim sonunda tertemiz kaldı.',
+          // 用途：塞菈抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Buyur birini çek, parmağın yan kartlara değmesin.',
+          // 用途：塞菈抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Ben çekiyorum. Kartları hizalayıp öyle uzat.',
+          // 用途：塞菈抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Elimde tek kart kalmadı, tertemiz ve ferah.',
+          // 用途：塞菈抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Sadece ikimiz kaldık, masa epey derlenip toplandı.',
+          // 用途：塞菈抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Joker bana kaldı... Ben önce gidip ellerimi yıkayayım.',
+        },
+        male: {
+          // 用途：诺铎抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Kart çekmek göz işidir; ocağı süzen gözüm kolay yanılmaz.',
+          // 用途：诺铎抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Ayarları aynı, tam bir çift; attım gitti!',
+          // 用途：诺铎抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Hıh... bu kadarcık aksilik beni sarsmaz.',
+          // 用途：诺铎抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Haha, cüruf temizlendi, artık işim yolunda.',
+          // 用途：诺铎抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'İstediğini çek; yüzümden bir şey çözersen helal olsun.',
+          // 用途：诺铎抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Sıra bende! Ne numaran varsa yap, hazırım.',
+          // 用途：诺铎抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Kartlarım bitti, tek bir ıskarta bile kalmadı.',
+          // 用途：诺铎抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Sadece ikimiz kaldık, gerçek marifetini göster.',
+          // 用途：诺铎抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Joker bende kaldı. Hıh, eksiğim varmış, gidip çalışayım.',
+        },
+      },
+      warehouse: {
+        female: {
+          // 用途：薇珀抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Kartları saydım, tek bir Joker var; bakalım kime kalacak!',
+          // 用途：薇珀抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Tık— çift çıkış yapıldı, stok yine azaldı.',
+          // 用途：薇珀抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Tüh, bu kayıt... sorun değil, aklımda tutarım.',
+          // 用途：薇珀抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Hah, elde kalan mal eridi, depom genişledi!',
+          // 用途：薇珀抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Lafı uzatma da çek, hangisini seçeceğini göreyim.',
+          // 用途：薇珀抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Sıra bende; önce hangisini öne çıkaracaksın?',
+          // 用途：薇珀抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Tık— stok sıfırlandı, bugün tam vaktinde paydos!',
+          // 用途：薇珀抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Sadece ikimiz kaldık; Joker kimde, ikimiz de biliyoruz.',
+          // 用途：薇珀抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Joker depoda mı kaldı... Peki, bu zararı kayda geçtim.',
+        },
+        male: {
+          // 用途：米昂抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Şey... ifademi pek saklayamam, sürekli bana bakma lütfen.',
+          // 用途：米昂抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Bu ikisi eşmiş, şuraya kenara bırakayım.',
+          // 用途：米昂抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Aa... şey, önemli bir şey değil.',
+          // 用途：米昂抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Oh... az önce nefes almaya bile çekiniyordum.',
+          // 用途：米昂抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Şey, seçtiysen çekebilirsin, kartları sıkı tutarım.',
+          // 用途：米昂抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Şey... sıra bende, hazır olunca haber ver.',
+          // 用途：米昂抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Tüm kartlarım yerine yerleşti, hiçbiri eksik kalmadı.',
+          // 用途：米昂抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Sadece ikimiz kaldık... ellerim biraz titriyor.',
+          // 用途：米昂抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Kusura bakma, Joker bende kaldı... ona iyi bakarım.',
+        },
+      },
+      research: {
+        female: {
+          // 用途：芙缇抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Joker acaba kime geçecek? Sonucu çok merak ediyorum!',
+          // 用途：芙缇抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Eşleşme tamam! İkisi tıpatıp aynı, bak bak!',
+          // 用途：芙缇抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Eyvah! ...Yok yok, başka bir şey düşünüyordum!',
+          // 用途：芙缇抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Vay, kalp atışım bir anda normale döndü!',
+          // 用途：芙缇抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Hadi çek! Hangisini seçeceğini çok merak ediyorum!',
+          // 用途：芙缇抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Vay, sıra bende! Birini öne çıkaracak mısın?',
+          // 用途：芙缇抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Kartlarım bitti! Her adımı tek tek defterime yazacağım!',
+          // 用途：芙缇抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Sadece ikimiz kaldık! Bakalım şimdi ne olacak?',
+          // 用途：芙缇抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Joker bende! Ama nasıl olur, o kadar dikkat etmiştim!',
+        },
+        male: {
+          // 用途：伊珞抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Tek Joker, geri kalanı çift. Şartlar net, başlayalım.',
+          // 用途：伊珞抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Desenler örtüştü, bu çifti arşive kaldırabilirim.',
+          // 用途：伊珞抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: '...Tuhaf. Ah, bir şey yok, dalmışım.',
+          // 用途：伊珞抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Hmm, beni düşündüren o sorun şimdilik çözüldü.',
+          // 用途：伊珞抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Buyur çek. O kartı neye dayanarak seçtiğini merak ettim.',
+          // 用途：伊珞抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Sıra bende. Kartları diz, biraz inceleyeyim.',
+          // 用途：伊珞抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Elim boşaldı, bu problem de çözülmüş sayılır.',
+          // 用途：伊珞抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'İkimiz kaldık, Joker’in kimde olduğunu tahmin gerekmez.',
+          // 用途：伊珞抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Joker bende kaldı. Doğru ya, hesaba fazla daldım.',
+        },
+      },
+      merchant: {
+        female: {
+          // 用途：赛琳抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Sahte malı gözünden tanırım, bakalım Joker’i kim saklar!',
+          // 用途：赛琳抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Çift geldi, iyi alamet! Bu ikisini hemen elden çıkardım.',
+          // 用途：赛琳抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Vay... neyse, ticarette her seferinde kâr edilmez.',
+          // 用途：赛琳抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Oh be! Elde kalan uğursuzluk sonunda gitti!',
+          // 用途：赛琳抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Hey, iyi mallar burada; gözün hangisini tutarsa onu al.',
+          // 用途：赛琳抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Hey, sıra bende! Çıkar malları da göreyim!',
+          // 用途：赛琳抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Hepsini sattım, tezgâh kapanır! Bugün işler tıkırında!',
+          // 用途：赛琳抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Sadece ikimiz kaldık, bütün kozlarını çıkar bakalım!',
+          // 用途：赛琳抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Joker elimde mi kaldı? Peki, gözüm yanıldı, kabul!',
+        },
+        male: {
+          // 用途：洛缇抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Joker kimde, benim terazi bunu ölçemez doğrusu.',
+          // 用途：洛缇抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'İkisinin tartısı tam tuttu, hemen teslim edeyim.',
+          // 用途：洛缇抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Heh... bu seferki nakliye biraz pahalıya patladı.',
+          // 用途：洛缇抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Doğrusu, az önce nefesimi epeyce tutmuşum.',
+          // 用途：洛缇抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Rahatça bak, hepsi ortada; ama pazarlık yok ha.',
+          // 用途：洛缇抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Sıra bende; tezgâhı rahatça diz, acele yok.',
+          // 用途：洛缇抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Mallarım tükendi, tek kart kalmadı; çay vakti geldi.',
+          // 用途：洛缇抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'İkimiz kaldık, kartları açık konuşalım... şaka yaptım.',
+          // 用途：洛缇抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Bu Joker’i kimse istemedi, kervanıma katılacak demek.',
+        },
+      },
+      orders: {
+        female: {
+          // 用途：茜梨抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Sadece sayı tamamlamaya geldim, seninle oynamak için değil!',
+          // 用途：茜梨抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Hıh, bir çift buldum diye ne var bunda, bakıp durma.',
+          // 用途：茜梨抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Hiç de bir şey olmadı! Sen kendi kartlarına bak!',
+          // 用途：茜梨抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Hıh, az önce hiç gerilmedim, gerçekten gerilmedim!',
+          // 用途：茜梨抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Hey, çekeceksen çabuk çek, elini titretme!',
+          // 用途：茜梨抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Hey, sıra bende; çabuk diz de uzat şunu!',
+          // 用途：茜梨抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Kartlarım bitti! Gördün mü, benim için çocuk oyuncağı!',
+          // 用途：茜梨抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Sadece ikimiz mi kaldık? Hiç acımayacağım!',
+          // 用途：茜梨抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Joker neden bende kaldı?! Gülmek yasak, duydun mu!',
+        },
+        male: {
+          // 用途：奥林抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Herkes kartlarını aldı mı? Öyleyse başlayalım.',
+          // 用途：奥林抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Bu iki kart birbirini bekliyormuş, ne güzel.',
+          // 用途：奥林抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Hmm... önemli değil, lütfen devam edin, beni beklemeyin.',
+          // 用途：奥林抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'İyi oldu... sonunda elimi gevşetebilirim.',
+          // 用途：奥林抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Rahatça seç, elimi burada sabit tutarım.',
+          // 用途：奥林抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Bu kez ben çekiyorum. Rahatça diz, beklerim.',
+          // 用途：奥林抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Tüm kartlarımı dağıttım, tek biri bile gecikmedi.',
+          // 用途：奥林抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Sadece ikimiz kaldık, gerilme, sakince oynayalım.',
+          // 用途：奥林抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Joker bende kalsın daha iyi, kimse zor durumda kalmasın.',
+        },
+      },
+      construction: {
+        female: {
+          // 用途：妮娅抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Lanetli Joker aramızda saklanıyor... Kehanet başlasın!',
+          // 用途：妮娅抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'İkiz mühür tamam! Gidin, deste diyarına dönün!',
+          // 用途：妮娅抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Ih... mühürlü elim biraz sızladı ama iyiyim!',
+          // 用途：妮娅抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Lanet bozuldu! Yani demek istedim ki... hava pek güzel.',
+          // 用途：妮娅抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Hadi, büyü kitabımdan bir sayfa çek bakalım!',
+          // 用途：妮娅抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Şimdi kehanet sıram! Kartlarını aç bakalım!',
+          // 用途：妮娅抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Tüm büyülerimi okudum! Ellerim sonunda özgür kaldı!',
+          // 用途：妮娅抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Kader sadece ikimizi bıraktı, son ayin başlıyor!',
+          // 用途：妮娅抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Joker beni efendisi seçti... Ağlamıyorum, hiç ağlamam!',
+        },
+        male: {
+          // 用途：赫曼抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Kartlar elimde pek ufak kalıyor, buruşturmamaya çalışayım.',
+          // 用途：赫曼抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Çift oldu! İkisine aynı kurdeleden bağlamalı sanki.',
+          // 用途：赫曼抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Hmm... tavşancık, korkma, bir şey yok.',
+          // 用途：赫曼抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Oh, az kalsın heyecandan fiyongumu çözüyordum.',
+          // 用途：赫曼抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Buyur çek, elim sabittir, kartlar düşmez.',
+          // 用途：赫曼抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Sıra bende; nazikçe alırım, sen rahatça diz.',
+          // 用途：赫曼抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Bütün kartlarım eşini buldu, çok sevindim.',
+          // 用途：赫曼抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Sadece ikimiz kaldık, tavşancık bakmaya cesaret edemiyor.',
+          // 用途：赫曼抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Joker’i kimse istemedi, yazık... Gel, benimle eve dön.',
+        },
+      },
+      commerce: {
+        female: {
+          // 用途：蜜可抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Müdür ilan ediyor: Joker Kaçtı turnuvası başladı!',
+          // 用途：蜜可抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Bir çift satıldı! Müdürün performansı yine fırladı!',
+          // 用途：蜜可抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Aa... müdür ağlamıyor, gözüme çıngırak tozu kaçtı!',
+          // 用途：蜜可抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Çın-çın! Müdürün keyfi bir anda yerine geldi!',
+          // 用途：蜜可抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Çek bakalım, müdür sana gizlice ipucu vermez ha!',
+          // 用途：蜜可抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Sıra müdürde! Haydi, iyi malları öne çıkar!',
+          // 用途：蜜可抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Hepsi tükendi! Müdür erken çıkıp şeker yemeye gidiyor!',
+          // 用途：蜜可抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Sadece iki taraf kaldı, müdür bu işi kapatacak!',
+          // 用途：蜜可抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Joker niye bende kaldı?! Bu... bu performansa yazılmaz!',
+        },
+        male: {
+          // 用途：克洛抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Tek batık borç o Joker; elimde tutmaya niyetim yok.',
+          // 用途：克洛抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Eşleşme tamamlandı, bu çifti hemen hesaptan düştüm.',
+          // 用途：克洛抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Gözlüğümü bir sileyim... genel beklentiyi etkilemez.',
+          // 用途：克洛抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Sorunlu varlık ayrıldı, cep saatim bile rahat işliyor.',
+          // 用途：克洛抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Seçebilirsin. Ama uyarayım, yüz ifademden veri çıkmaz.',
+          // 用途：克洛抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Çekim sırası bende; kartları düzenleyip sun.',
+          // 用途：克洛抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Tüm kartlarım tasfiye edildi, erken çıkış yapıyorum.',
+          // 用途：克洛抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'İki taraf kaldı, bilgi artık şeffaf. Kartları açalım.',
+          // 用途：克洛抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Joker hesabımda kaldı... bu zararı olduğu gibi kaydederim.',
+        },
+      },
+      entertainment: {
+        female: {
+          // 用途：罗莎抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Biraz daha yakına otur, yüzünü net görmek istiyorum.',
+          // 用途：罗莎抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Çift olmaları ne güzel, ben de seninle böyle olmak isterim.',
+          // 用途：罗莎抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Mm… bana bakma, şu an pek hoş görünmüyorum.',
+          // 用途：罗莎抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Çok ucuz atlattım, neredeyse gülümseyemeyecektim.',
+          // 用途：罗莎抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Çek bakalım. Hangisini çektiğini hiç unutmayacağım.',
+          // 用途：罗莎抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Sıra bende. Yavaşça diz, hep seni izliyorum.',
+          // 用途：罗莎抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Kartlarım bitti, kalan vakitte sadece seni izleyeceğim.',
+          // 用途：罗莎抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Sadece ikimiz kaldık. Bu el biraz yavaş bitsin, olur mu?',
+          // 用途：罗莎抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Joker yanımda kaldı; sen de yanımda kalırsın, değil mi?',
+        },
+        male: {
+          // 用途：卢西抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Joker Kaçtı ha. Masadaki mimikleri keyifle izleyeceğim.',
+          // 用途：卢西抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Tesadüfe bak, tam da bunu arıyordum.',
+          // 用途：卢西抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Aman. …Kusura bakma, az önce kaşımı mı çattım?',
+          // 用途：卢西抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Ne güzel, bu gece rahat bir uyku çekebilirim.',
+          // 用途：卢西抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Buyur. Gülümsemem iyi haber de olabilir, olmayabilir de.',
+          // 用途：卢西抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Müsaadenle, sıra bende. İyi sakla bakalım.',
+          // 用途：卢西抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Kartlarım bitti. Sadece şanstı, fazla mana arama lütfen.',
+          // 用途：卢西抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'İkimiz kaldık. Buyur, göz kırpmalarını saymaya başladım.',
+          // 用途：卢西抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Joker bende kaldı. Bugün benden iyi oynayan biri varmış.',
+        },
+      },
+      house: {
+        female: {
+          // 用途：琪珂抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Bir şey saklamakta ustayım! Bil bakalım Joker kimde?',
+          // 用途：琪珂抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'İşte bir çift! Sol terlik sağ terliği bulmuş gibi!',
+          // 用途：琪珂抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Ay! ...Şaka yaptım, sence rol mü yapıyorum?',
+          // 用途：琪珂抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Hihi, keyfim birden yerine geldi; bil bakalım neden?',
+          // 用途：琪珂抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Çek hadi! Biri ısırıyor ama hangisi söylemem!',
+          // 用途：琪珂抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Hihi, sıra bende! Beni kandırmaya kalkma!',
+          // 用途：琪珂抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Ben kaçtım! Kartım kalmadı, yakalamakta geç kaldın!',
+          // 用途：琪珂抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Sadece ikimiz kaldık, kim kimi korkutacak bakalım!',
+          // 用途：琪珂抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Joker bende mi? Kesin beni taklit edip saklanmıştır!',
+        },
+        male: {
+          // 用途：诺恩抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Joker Kaçtı. Baştan diyeyim, yüzüm hep böyledir.',
+          // 用途：诺恩抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Bir çift çıktı. Nihayet birbirine uyan iki şey.',
+          // 用途：诺恩抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: '…Peki. Bugün işlerin kolay gitmeyeceğini biliyordum.',
+          // 用途：诺恩抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Bu odanın ışığı fena değilmiş diye düşündüm birden.',
+          // 用途：诺恩抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Çek bakalım. Kravatımı inceleme, o hiçbir şey bilmez.',
+          // 用途：诺恩抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Sıra bende. Karıştıracaksan çabuk ol.',
+          // 用途：诺恩抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Kartlarım bitti. Kenarda oturacağım, beni çağırma.',
+          // 用途：诺恩抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'İkimiz kaldık. Ortam gece yarısı ev teslimi gibi.',
+          // 用途：诺恩抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Joker elimde kaldı. Peki, kirası bugünden başlar.',
+        },
+      },
+      robot: {
+        female: {
+          // 用途：穗序抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Birim Ekin yerini aldı. Joker Kaçtı süreci başlatıldı.',
+          // 用途：穗序抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Desen eşleşmesi başarılı. İki kart sıradan çıkarıldı.',
+          // 用途：穗序抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Uyarı: Bilinmeyen parazit algılandı. Lütfen yok sayın.',
+          // 用途：穗序抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Çekirdek ısısı normale döndü. İşlem yükü azaldı.',
+          // 用途：穗序抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Kartlar açıldı. Lütfen herhangi bir kartı çekin.',
+          // 用途：穗序抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Çekim sırası birimde. Hazırlayıp onaylayın.',
+          // 用途：穗序抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Kart sayısı sıfırlandı. Ekin görev durumu: tamamlandı.',
+          // 用途：穗序抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Kalan oyuncu sayısı iki. Final protokolü yüklendi.',
+          // 用途：穗序抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Joker birimde kaldı. Duygu modülü kaydı: üzgün.',
+        },
+        male: {
+          // 用途：衡尺抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Birim Ölçer çevrimiçi. Kartlar ayrıldı, çekim bekleniyor.',
+          // 用途：衡尺抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'İki kartın standardı eşleşti. Çift olarak çıkarıldı.',
+          // 用途：衡尺抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Kolda 0,3 saniye duraklama. Neden: gizli tutuldu.',
+          // 用途：衡尺抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Anormal yük kaldırıldı. Eklem hareketleri akıcı.',
+          // 用途：衡尺抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Tutuş gevşetildi. Bir kart çekilmesine izin verildi.',
+          // 用途：衡尺抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Birim çekim turunda. Dizip işaret verin.',
+          // 用途：衡尺抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Kart çıkışı tamamen bitti. Ölçer bekleme modunda.',
+          // 用途：衡尺抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Rakip sayısı bire indi. Hesap gücü odaklandı.',
+          // 用途：衡尺抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Sonunculuk: Ölçer. Joker birim varlığına kaydedildi.',
         },
       },
     },

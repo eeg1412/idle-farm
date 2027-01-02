@@ -168,6 +168,32 @@ async function seedFinishedLudo() {
   db.close();
 }
 
+async function seedSugoroku(ended) {
+  const [save, bg] = await Promise.all([
+    import('/src/platform/world-save.ts'),
+    import('/src/game/boardgame/index.ts'),
+  ]);
+  const db = await save.openWorldSave({ development: true });
+  const world = await save.readWorldSave(db);
+  const opponents = [['livestock', 'female'], ['orders', 'female'], ['construction', 'male']]
+    .map(([role, gender]) => bg.getLudoProfile(role, gender));
+  const match = bg.createSugorokuMatch({
+    gameId: 'sugoroku', playerCount: 4, courseLength: 'short', finishRule: 'exact', opponents, seed: 20261229,
+  });
+  for (let step = 0; step < 900; step++) {
+    const snap = match.getSnapshot();
+    if (snap.phase === 'match_end') break;
+    if (!ended && step >= 14 && snap.turnSeat === 0) break;
+    const action = match.chooseAiAction();
+    if (action.kind === 'use_item') match.useItem(action.itemIndex, action);
+    else if (action.kind === 'skip_turn') match.resolveSkipTurn();
+    else match.rollDice();
+  }
+  world.boardGame = { activeMatch: { gameId: 'sugoroku', snapshot: match.getSnapshot() } };
+  await save.writeWorldSave(db, world);
+  db.close();
+}
+
 async function seedBothActiveGames() {
   const [save, mahjong] = await Promise.all([
     import('/src/platform/world-save.ts'),
@@ -212,13 +238,18 @@ export default async function (ui) {
   await ui.shot('01-lobby');
 
   // Open Rules modal from lobby
-  await ui.tapText(await ui.t('boardgame.rules'), { exact: true });
+  const rulesLabel = await ui.t('boardgame.rules');
+  if ((await ui.texts()).some((item) => item.text === rulesLabel)) await ui.tapText(rulesLabel, { exact: true });
+  else await ui.tap(ui.view.width - 36, 27); // Icon only on narrow screens
   await ui.wait(300);
   await ui.shot('02-rules-modal');
   await page.keyboard.press('Escape');
   await ui.wait(300);
 
   // Open Opponent Picker modal from lobby
+  await page.mouse.move(ui.view.width / 2, ui.view.height * 0.7); // Below the fold on low screens
+  await page.mouse.wheel(0, 900);
+  await ui.wait(500);
   const changeLabel = await ui.t('boardgame.lobby.changeOpponent');
   await ui.tapText(changeLabel, { exact: true, nth: 0 });
   await ui.wait(300);
@@ -262,6 +293,16 @@ export default async function (ui) {
   await waitReady(page);
   await ui.wait(900);
   await ui.shot('07-final-result');
+
+  // Sugoroku table and result
+  for (const ended of [false, true]) {
+    await page.goto(origin + '/__ui-blank');
+    await page.evaluate(seedSugoroku, ended);
+    await page.goto(origin + '/#/boardgame');
+    await waitReady(page);
+    await ui.wait(1500);
+    await ui.shot(ended ? '11-sugoroku-result' : '10-sugoroku-table', { still: ended });
+  }
 
   // 4. Estate Map combined Active Matches button & picker modal (Mahjong + Board Game)
   await page.goto(origin + '/__ui-blank');

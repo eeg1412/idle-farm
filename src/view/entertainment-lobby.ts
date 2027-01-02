@@ -50,6 +50,7 @@ export function computeEntertainmentLobbyLayout(viewport: EntertainmentViewport)
     H,
     inset,
     usableW,
+    isLandscape,
     lsc,
     lfs,
     headerH,

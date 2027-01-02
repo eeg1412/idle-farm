@@ -10,9 +10,15 @@
 
 ## 状态
 
-- 式样：待用户确认。
-- 图像：待绘制。
-- 代码：未开始。
+- 式样：用户已于 2026-12-29 确认。
+- 图像：29 张全部通过审图并导出。
+- 代码：T1–T9 已写完，两款游戏可从大厅开局到结算；黑白棋已改为全部 34 名角色各自配备 4 档棋力与 3 种棋风；全部 12 种语言的 `boardgame.ts` 与 `entertainment.ts` 已补齐。
+- 渲染审查（2026-12-29 暂停）：
+  - 黑白棋的 320×693、390×844 与抽鬼牌的 320×693、390×844、480×1040（统计页除外）已看图，合格。飞行棋与双六六视口回归已看图，只有 320 宽的放弃确认正文行首「？」不合格，已修改，未重拍。
+  - 最终代码未审查：两款游戏的 667×375、844×390、1280×720，黑白棋的 480×1040，抽鬼牌 480×1040 的统计页；抽鬼牌横幅出现时清除气泡（`startVictory`，`ENDING_HOLD_MS` 改为 1800）。
+  - `scripts/ui-scenes/boardgame-old-maid.mjs` 在 667×375 点选对方的牌后未出现「抽这张」，原因待确认（脚本 `findCard` 落点下移 20 像素后出现），先查明再拍。标签不能重复使用。
+- 剩余顺序：补拍上述画面 → 写 `docs/art-reviews/` 报告 → T8 → 更新反馈清单。
+- 用户于 2026-12-29 指示进入无人值守，由项目经理渲染审查并修改问题。编译、测试与电脑对战模拟未获指示，数值为初始值。
 
 ## 共同规则
 
@@ -35,9 +41,8 @@
 | 选项 | 内容 |
 | --- | --- |
 | 先手 | 我先手（执黑）／对手先手（对手执黑） |
-| 棋力 | 轻松／认真 |
 
-人数固定为二人，大厅不显示人数选项，对手位为 1 个。
+人数固定为二人，大厅不显示人数选项，对手位为 1 个。对手棋力由所选同桌伙伴决定，大厅伙伴卡与「选择同桌伙伴」弹窗显示该角色的黑白棋棋风（强攻／稳守／均衡）与 4 档棋力（入门／进阶／高手／棋圣）。
 
 ### 操作
 
@@ -47,8 +52,13 @@
 
 ### 电脑对手
 
-- 轻松：只看当前一步，35% 的回合选择次优的一手。
-- 认真：向后推算 4 步，剩余 10 格以内推算到终局。
+- 34 名角色按性格分 4 档棋力（`REVERSI_CHARACTER_DIFFICULTIES`）：
+  - `1` 入门：向后看 1 步，45% 选次优（可选 ≥3 格时其中 20% 选第三优），不残局算杀。
+  - `2` 进阶：向后推算 2 步，18% 选次优，不残局算杀。
+  - `3` 高手：向后推算 3 步，剩余 6 格以内推算到终局。
+  - `4` 棋圣：向后推算 4 步，剩余 10 格以内推算到终局。
+- 玩家开启托管时独立采用固定 3 档均衡棋力。
+- 大量翻子指一手翻 7 枚以上；领先与落后指盘面满 24 枚后相差 12 枚以上。
 - 倾向改变取舍：`aggressive` 偏重多翻子，`cautious` 偏重占角与稳定的棋子，`balanced` 兼顾可落子数量。
 - 推算按固定搜索量分帧执行，不按时间截断，同一局面得到同一结果。
 
@@ -68,13 +78,14 @@
 
 - **抬牌**：被抽之前，持牌人可以把一张牌抬高，引诱对方抽或让对方起疑。每次被抽最多抬 1 张。
 - **神色**：玩家选中对手的一张牌时，对手的表情会变化。性格外露的角色容易说漏，沉稳的角色会装作无事，也会故意误导。同一回合对同一张牌的反应固定，反复点选不会改变。
+- **鬼牌易手的反应**：任何人之间传递鬼牌时，抽到的一方会懊恼，送出的一方会松一口气，表情与台词同时出现，电脑之间传递时也一样。玩家可以据此推测鬼牌在谁手里。角色有时会忍住不露声色，也会在抽到普通牌时假装抽到鬼牌。
 
 ### 开局选项
 
 | 选项 | 内容 |
 | --- | --- |
 | 人数 | 四人局／二人局 |
-| 神色线索 | 开／关。关闭时对手始终面不改色 |
+| 神色线索 | 开／关。关闭时，选牌时的神色变化与电脑之间传递鬼牌的反应均不出现 |
 
 ### 操作
 
@@ -89,6 +100,9 @@
 - 对玩家抬起的牌，抽取权重为 `aggressive` 3、`balanced` 1、`cautious` 1/3，其余牌均为 1。
 - 持有鬼牌时抬起鬼牌的概率为 `aggressive` 70%、`balanced` 40%、`cautious` 20%。
 - 选中鬼牌时露出真实反应的概率为 `aggressive` 70%、`balanced` 50%、`cautious` 25%。
+- 电脑之间传递鬼牌时，抽到与送出的双方各自按上述概率决定是否露出反应。鬼牌在玩家与电脑之间传递时，电脑必定有反应。
+- 抽到普通牌时假装抽到鬼牌的概率为 `aggressive` 10%、`balanced` 10%、`cautious` 15%。
+- 电脑对手的抽牌决定不参考其他电脑的反应。
 
 以上数值为初始值，由电脑对战模拟确定最终值。
 
@@ -103,7 +117,7 @@
 
 | 游戏 | 总览 | 过程数据 | 对手往来 |
 | --- | --- | --- | --- |
-| 黑白棋 | 胜、负、平局，先手与后手、轻松与认真的分类战绩，连胜，最大净胜子数 | 单手最多翻子、累计翻子、占角数、跳过次数 | 我翻对方的棋子数、对方翻我的棋子数 |
+| 黑白棋 | 胜、负、平局，先手与后手、四档棋力（入门／进阶／高手／棋圣）的分类战绩，连胜，最大净胜子数 | 单手最多翻子、累计翻子、占角数、跳过次数 | 我翻对方的棋子数、对方翻我的棋子数 |
 | 抽鬼牌 | 四人局与二人局名次，连胜，末位次数 | 抽到鬼牌、送出鬼牌、配对数、抬牌次数与被抽中次数 | 鬼牌被我送给对方、被对方送给我的次数 |
 
 平局计入完成对局，不计胜负，连胜数保持不变。
@@ -115,9 +129,9 @@
 | 游戏 | 情境 |
 | --- | --- |
 | 黑白棋 | 开局、占角、大量翻子、被大量翻子、无处可下、领先、落后、获胜 |
-| 抽鬼牌 | 开局、配对、从玩家手中抽到鬼牌、鬼牌被玩家抽走、请人抽牌、脱手、最后两人对决、末位 |
+| 抽鬼牌 | 开局、配对、抽到鬼牌（假装时共用）、鬼牌被抽走、请人抽牌、脱手、最后两人对决、末位 |
 
-电脑之间传递鬼牌时不说台词，也不改变表情，否则会向玩家泄露鬼牌位置。
+「抽到鬼牌」与「鬼牌被抽走」的台词用于所有座位之间的传递，不点名对方是玩家。
 
 ## 用户未提、为使目标成立而补齐的环节
 
@@ -132,7 +146,82 @@
 ## 存档
 
 - `world.boardGame.activeMatch.gameId` 新增 `reversi` 与 `oldMaid`，战绩新增两项可选记录。旧存档不需要转换。
-- 上一版不能读取新对局。发布时 `saveBuild` 比已发布版本大 1。工作区已因其他未提交改动从 2 改为 3，同一次发布时不重复增加。
+- 上一版不能读取新对局。`ba996533`（`saveBuild` 为 3）已推送到远端，按已发布处理，`saveBuild` 由 3 改为 4。
+
+## 冻结接口
+
+类型定义在 `src/game/boardgame/types.ts`。玩家固定为 0 号座位。`seq`、`rngState`、`eventSeq`、`tally`、`lastEvent`、`rankings` 的含义与双六相同。
+
+```ts
+type BoardGameId = 'ludo' | 'sugoroku' | 'reversi' | 'oldMaid';
+
+// 黑白棋
+type ReversiFirstMove = 'playerFirst' | 'opponentFirst';
+type ReversiDifficulty = 1 | 2 | 3 | 4;
+type ReversiCell = 0 | 1 | 2;            // 空、黑、白
+type ReversiSpeechEvent = 'greet' | 'corner' | 'bigFlip' | 'flipped' | 'pass' | 'leading' | 'behind' | 'matchWin';
+type ReversiMatchConfig = { gameId: 'reversi'; playerCount: 2; firstMove; opponents: LudoCharacterProfile[]; seed?: number };
+type ReversiSeatState = { seat; disc: 1 | 2; isHuman; profile?; discCount: number };
+type ReversiEvent = { seq; kind: 'match_start' | 'place' | 'pass' | 'match_end'; seat; cell?: number;
+  flipped?: number[];                    // 按距落子格由近到远排列，供依次翻面
+  speechSeat?; speechEvent?: ReversiSpeechEvent; expression?: LudoExpression };
+type ReversiMatchSnapshot = { gameId: 'reversi'; playerCount: 2; firstMove; difficulty: ReversiDifficulty; phase: 'awaiting_move' | 'match_end';
+  turnSeat; turnNumber; board: ReversiCell[]; /* 64 格，行优先 */ seats; legalMoves: { cell: number; flipped: number[] }[];
+  lastEvent; winnerSeat: number | null; /* 平局为 null */ isDraw: boolean; rankings; rngState; eventSeq; tally? };
+// ReversiMatch：getSnapshot()、fromSnapshot()、place(cell)、pass()
+// createReversiSearch(snapshot).step(nodeBudget): number | null   // 未算完返回 null，结果与每次预算无关
+
+// 抽鬼牌
+type OldMaidCardKind = 'wheat' | 'tomato' | 'carrot' | 'grape' | 'sunflower' | 'watermelon' | 'cow' | 'hen' | 'pig'
+  | 'fish' | 'honey' | 'windmill' | 'tractor' | 'ghost';   // 与图像文件名 card-<kind> 一致
+type OldMaidCard = { id: number; kind: OldMaidCardKind };
+type OldMaidSpeechEvent = 'greet' | 'pair' | 'drawGhost' | 'ghostTaken' | 'offer' | 'out' | 'finalDuel' | 'last';
+type OldMaidMatchConfig = { gameId: 'oldMaid'; playerCount: 2 | 4; tells: boolean; opponents: LudoCharacterProfile[]; seed?: number };
+type OldMaidSeatState = { seat; color; colorIndex; isHuman; profile?; hand: OldMaidCard[]; raisedCardId: number | null;
+  pairs: number; finishRank: number | null };
+type OldMaidReaction = { seat: number; expression: LudoExpression; speechEvent?: OldMaidSpeechEvent };
+type OldMaidEvent = { seq; kind: 'match_start' | 'offer' | 'draw' | 'match_end'; seat; /* 抽牌方；offer 为持牌方 */
+  targetSeat?; card?: OldMaidCard; fromIndex?: number; pairedWith?: OldMaidCard; finishedSeats?: number[];
+  initialPairs?: OldMaidCard[][][];      // match_start：各座位开局打出的对子
+  reactions: OldMaidReaction[] };
+type OldMaidMatchSnapshot = { gameId: 'oldMaid'; playerCount; tells; phase: 'awaiting_offer' | 'awaiting_draw' | 'match_end';
+  turnSeat; targetSeat; turnNumber; seats; discarded: OldMaidCard[]; lastEvent; winnerSeat; rankings; rngState; eventSeq; tally? };
+// OldMaidMatch：getSnapshot()、fromSnapshot()、shuffleHand()、raise(cardId | null)、confirmOffer()、draw(cardId)、
+//   tellFor(cardId): LudoExpression   // 只读，同一回合同一张牌结果固定，不推进随机状态
+// pickOldMaidDraw(snapshot): number   // 只读取公开信息与自己的手牌
+```
+
+- 被抽方为玩家时进入 `awaiting_offer`，`confirmOffer()` 后进入 `awaiting_draw`；被抽方为电脑时直接进入 `awaiting_draw`。
+- 界面只能在 0 号座位参与该次抽牌时显示 `card` 的图案。
+- 黑白棋 `phase` 为 `awaiting_move` 且 `legalMoves` 为空时，由界面调用 `pass()`。`match_end` 事件就是最后一手，`seat` 为落子方，胜负以 `winnerSeat` 与 `isDraw` 为准。
+- 抽鬼牌的 `shuffleHand()` 与 `raise()` 不产生事件，只使 `eventSeq` 加 1。电脑抬起的牌与「请人抽牌」的台词在上一个事件产生时确定。`match_end` 事件带有与 `draw` 相同的字段，`finishedSeats` 不含末位。`reactions` 只含电脑座位，每个座位至多一条，按重要程度取舍。
+- 发牌后仍有手牌的座位少于 2 个时重新发牌，避免对局在第一回合前结束。
+- 冻结后增补的字段：`ReversiSeatState.saidLeading`、`saidBehind`（领先与落后的台词每局各说一次）；`OldMaidEvent.wasRaised`（被抽中的是抬起的牌）；近期战绩的 `draw`（平局）。
+- 规则与存档模块不得引用电脑对手模块，避免启动代码变大。
+
+三维场景的公共生命周期与 `SugorokuBoard3DScene` 相同：`constructor(host, uiCanvas)`、`setVisible`、`resize(LudoBoard3DViewport)`、`startOpeningAnimation(speed)`、`stopOpeningAnimation`、`isOpeningAnimating`、`startVictoryCelebration(winnerSeat, colorIndex, speed)`、`stopVictoryCelebration`、`isAnimating`、`getSeatAnchors(): LudoBoard3DAnchors`、`update(now, paused): boolean`、`render`、`releaseBackgroundResources`、`dispose`。坐标均为画布的 CSS 像素。
+
+```ts
+// src/harbor/reversi-board-3d.ts
+class ReversiBoard3DScene {
+  setState(snapshot: ReversiMatchSnapshot | null, canPlay: boolean): void;   // canPlay 时显示可落子提示点
+  setPreview(cell: number | null): void;             // 预览落子与会翻面的棋子
+  pickCell(x, y): number | null;                     // 棋盘上任一格，不判断是否合法
+  playMove(before: ReversiMatchSnapshot, event: ReversiEvent, speed: 1 | 2, onSfx): void;
+}
+// src/harbor/old-maid-table-3d.ts
+class OldMaidTable3DScene {
+  setState(snapshot: OldMaidMatchSnapshot | null, mode: 'idle' | 'offer' | 'draw'): void; // offer：玩家整理手牌；draw：玩家抽牌
+  setSelectedCard(cardId: number | null): void;      // 玩家抽牌前选中的牌
+  pickCard(x, y): number | null;                     // offer 时为玩家手牌，draw 时为被抽方手牌
+  getSelectedCardAnchor(): { x; y } | null;          // 供「抽这张」按钮定位
+  playDeal(start: OldMaidMatchSnapshot, event: OldMaidEvent, speed, onSfx): void;  // 发牌并打出开局对子
+  playDraw(before: OldMaidMatchSnapshot, after: OldMaidMatchSnapshot, event: OldMaidEvent, speed, onSfx): void;
+  playShuffle(after: OldMaidMatchSnapshot, speed, onSfx): void;
+}
+```
+
+音效名：`reversiPlace`、`reversiFlip`、`reversiPass`、`reversiCorner`、`oldMaidDeal`、`oldMaidDraw`、`oldMaidPair`、`oldMaidGhost`、`oldMaidShuffle`、`oldMaidRaise`、`oldMaidOut`，在 `src/platform/farm-audio.ts` 由程序合成。
 
 ## 任务拆分
 
@@ -149,4 +238,4 @@
 | T9 | 图像导出、登记与审图 | 图像 |
 | T10 | 正式式样、开发规范、性能规约、角色检查项与素材说明同步 | 全部 |
 
-编译、测试与画面渲染未获授权，执行前由用户提出。
+编译与测试未获授权，执行前由用户提出。

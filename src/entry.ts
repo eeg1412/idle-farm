@@ -30,6 +30,17 @@ if (typeof __DEV_TEST_MODE__ !== 'undefined' && __DEV_TEST_MODE__) {
 
 startCanvasCover(() => (hasText('boot.loading.retry') ? t('boot.loading.retry') : undefined));
 
+// Block iOS Safari's proprietary native pinch-zoom gestures so two-finger gestures stay in the game canvas.
+const preventSafariGesture = (event: Event) => {
+  const target = event.target;
+  const el = target instanceof Element ? target : target instanceof Node ? target.parentElement : null;
+  if (el?.closest('dialog')) return;
+  event.preventDefault();
+};
+for (const type of ['gesturestart', 'gesturechange', 'gestureend']) {
+  document.addEventListener(type, preventSafariGesture, { passive: false });
+}
+
 // The language pack must be ready before any screen, including the opening overlay, is created.
 await initI18n();
 setCoverLogo(openingLogoPathFor());

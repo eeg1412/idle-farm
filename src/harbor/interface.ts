@@ -669,20 +669,24 @@ export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProg
    if(!a||gate())return
    const now=coords(e),before=a.at
    if(!skip&&Math.hypot(now.x-a.start.x,now.y-a.start.y)>6){skip=true;stopTimer();syncCursor()}
-   if(pointers.size===2){
-    const b=[...pointers.values()].find(v=>v!==a).at
-    scene.magnify(Math.hypot(now.x-b.x,now.y-b.y)/Math.max(2,Math.hypot(before.x-b.x,before.y-b.y)),(b.x+now.x)/2,(b.y+now.y)/2)
+   if(pointers.size>1){
+    const [first,second]=pointers.values()
+    const other=a===first?second:a===second?first:undefined
+    if(other){
+     const b=other.at
+     scene.magnify(Math.max(2,Math.hypot(now.x-b.x,now.y-b.y))/Math.max(2,Math.hypot(before.x-b.x,before.y-b.y)),(b.x+now.x)/2,(b.y+now.y)/2)
+    }
    }else if(skip)scene.pan(now.x-before.x,now.y-before.y)
    a.at=now
   })
   const stop=(e,cancelled=false)=>{
-   stopTimer()
-   if(cancelled)hoverPoint=null
    const pointer=pointers.get(e.pointerId)
    if(!pointer)return
+   stopTimer()
+   if(cancelled)hoverPoint=null
    pointers.delete(e.pointerId)
    if(cancelled){
-    if(!pointers.size)surface.cursor='grab'
+    if(!pointers.size)syncCursor()
     return
    }
    const isMouse=e.pointerType==='mouse'
@@ -694,6 +698,17 @@ export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProg
    }
   }
   surface.on('pointerup',e=>stop(e));surface.on('pointerupoutside',e=>stop(e,true));surface.on('pointercancel',e=>stop(e,true))
+  const onWindowPointerEnd=(e:PointerEvent)=>stop(e,true)
+  const onWindowBlur=()=>{
+   stopTimer()
+   if(!pointers.size)return
+   pointers.clear()
+   hoverPoint=null
+   syncCursor()
+  }
+  window.addEventListener('pointercancel',onWindowPointerEnd)
+  window.addEventListener('pointerup',onWindowPointerEnd)
+  window.addEventListener('blur',onWindowBlur)
   surface.on('wheel',e=>{
    if(gate())return
    const v=coords(e)
@@ -725,7 +740,13 @@ export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProg
    hoverPoint=null;surface.cursor='grab'
    active=false;if(!inInterior)host.hideCanvas();pause();cards.clear();if(edit){edit=null;scene.place(null)}
   }
-  parent.on('destroyed',()=>{suspend();window.removeEventListener('keydown',keyboard,true)})
+  parent.on('destroyed',()=>{
+   suspend()
+   window.removeEventListener('keydown',keyboard,true)
+   window.removeEventListener('pointercancel',onWindowPointerEnd)
+   window.removeEventListener('pointerup',onWindowPointerEnd)
+   window.removeEventListener('blur',onWindowBlur)
+  })
   let projection=-1,signalLayout=-1,lastEdit
   function position(){
    for(const pin of pins)pin.position()

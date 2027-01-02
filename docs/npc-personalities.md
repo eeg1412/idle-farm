@@ -178,18 +178,18 @@
 - **6 种牌风（`MahjongStyleId`）**：`riichiAttack`、`openSpeed`、`ironDefense`、`bigHand`、`balanced`、`scientific`。
 - **4 档难度（`MahjongDifficulty`）**：`1`、`2`、`3`、`4`。
 
-桌游社飞行棋角色配置不设 AI 难度档位、界面不显示难度信息，后台按角色性格分配 3 种隐性选子倾向：`aggressive`、`cautious`、`balanced`。
+桌游社的飞行棋、双六与抽鬼牌不设角色难度档位、界面不显示角色难度，后台按角色性格分配 3 种隐性倾向：`aggressive`、`cautious`、`balanced`。黑白棋沿用这 3 种棋风，同时参照麻将馆为全部 34 名角色各自设定 4 档棋力（`ReversiDifficulty`：`1` 入门／`2` 进阶／`3` 高手／`4` 棋圣），并在黑白棋大厅伙伴卡与「选择同桌伙伴」弹窗中展示棋风与棋力徽章；玩家开启托管时独立采用固定 3 档均衡棋力。
 
-当前全部 17 个岗位 × 2 种性别（共 34 名角色，含商业管理 `commerce` 蜜可／克洛、娱乐业管理 `entertainment` 罗莎／卢西、房屋管理 `house` 琪珂／诺恩与机器人 `robot` 穗序／衡尺）的麻将馆牌风与难度已穷举登记于 `src/game/mahjong/characters.ts` 的 `MAHJONG_CHARACTER_PROFILES`，飞行棋隐性选子倾向已穷举登记于 `src/game/boardgame/characters.ts` 的 `LUDO_CHARACTER_PROFILES`。
+当前全部 17 个岗位 × 2 种性别（共 34 名角色，含商业管理 `commerce` 蜜可／克洛、娱乐业管理 `entertainment` 罗莎／卢西、房屋管理 `house` 琪珂／诺恩与机器人 `robot` 穗序／衡尺）的麻将馆牌风与难度已穷举登记于 `src/game/mahjong/characters.ts` 的 `MAHJONG_CHARACTER_PROFILES`，桌游棋风倾向已穷举登记于 `src/game/boardgame/characters.ts` 的 `LUDO_CHARACTER_PROFILES`，黑白棋 4 档棋力已穷举登记于同一文件的 `REVERSI_CHARACTER_DIFFICULTIES`。
 
 娱乐业与房屋管理四人的登记值：
 
-| 人物 | 牌风 | 难度 | 飞行棋倾向 |
-| --- | --- | ---: | --- |
-| 罗莎·女 | `riichiAttack` | 3 | `aggressive` |
-| 卢西·男 | `scientific` | 4 | `cautious` |
-| 琪珂·女 | `openSpeed` | 3 | `aggressive` |
-| 诺恩·男 | `balanced` | 3 | `balanced` |
+| 人物 | 牌风 | 麻将难度 | 桌游棋风 | 黑白棋棋力 |
+| --- | --- | ---: | --- | ---: |
+| 罗莎·女 | `riichiAttack` | 3 | `aggressive` | 3 |
+| 卢西·男 | `scientific` | 4 | `cautious` | 4 |
+| 琪珂·女 | `openSpeed` | 3 | `aggressive` | 3 |
+| 诺恩·男 | `balanced` | 3 | `balanced` | 3 |
 
 ### 新增角色岗位必检项
 
@@ -197,5 +197,5 @@
 
 1. 在 `src/game/mahjong/characters.ts` 的 `MAHJONG_CHARACTER_PROFILES` 中同时登记该岗位的 `female` 与 `male` 两项 `MahjongCharacterProfile`（类型按 `ManagerRoleId` 强校验）。
 2. 在全部 12 语种的 `src/locales/<code>/mahjong.ts` 中补齐 `lines.<role>.{female,male}.{greet,riichi,call,calledChi,calledPon,calledKan,reactAnkan,reactKita,reactRiichi,win,dealIn,matchWin}`。人类角色台词遵守 [farm-character-dialogue](../.agents/skills/farm-character-dialogue/SKILL.md)，机器人角色保持机械口吻。
-3. 在 `src/game/boardgame/characters.ts` 的 `LUDO_CHARACTER_PROFILES` 中同时登记该岗位的 `female` 与 `male` 两项飞行棋隐性选子倾向配置（`aggressive`／`cautious`／`balanced`）。
-4. 在全部 12 语种的 `src/locales/<code>/boardgame.ts` 中补齐该岗位 `female` 与 `male` 两套形象的 8 类飞行棋情境台词（`greet`、`rollSix`、`takeoff`、`shortcut`、`bumpAttack`、`bumped`、`arrive`、`matchWin`）。人类角色台词遵守 [farm-character-dialogue](../.agents/skills/farm-character-dialogue/SKILL.md)，机器人角色保持机械口吻。
+3. 在 `src/game/boardgame/characters.ts` 的 `LUDO_CHARACTER_PROFILES` 中同时登记该岗位的 `female` 与 `male` 两项桌游倾向配置（`aggressive`／`cautious`／`balanced`），并在同一文件的 `REVERSI_CHARACTER_DIFFICULTIES` 中登记两项黑白棋棋力（`1`–`4`）。
+4. 在全部 12 语种的 `src/locales/<code>/boardgame.ts` 中补齐该岗位 `female` 与 `male` 两套形象的 8 类飞行棋情境台词（`greet`、`rollSix`、`takeoff`、`shortcut`、`bumpAttack`、`bumped`、`arrive`、`matchWin`）、8 类双六情境台词（`sugoroku.lines`）、8 类黑白棋情境台词（`reversi.lines`）与 8 类抽鬼牌情境台词（`oldMaid.lines`），键名见[新增角色娱乐建筑登记](development.md)。人类角色台词遵守 [farm-character-dialogue](../.agents/skills/farm-character-dialogue/SKILL.md)，机器人角色保持机械口吻。

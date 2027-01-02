@@ -73,6 +73,7 @@ const uiResolution = (width, height) => Math.min(uiDensity, Math.sqrt(uiPixelBud
 await app.init({
   canvas, preference: 'webgl', background: 0x000000, backgroundAlpha: 0, antialias: true,
   autoDensity: true,
+  eventFeatures: { cancel: true },
   resolution: uiResolution(document.documentElement.clientWidth, window.visualViewport?.height ?? window.innerHeight),
 });
 // Low tier and power saving cap both canvases: the map renders from this ticker too. 0 = unlimited.

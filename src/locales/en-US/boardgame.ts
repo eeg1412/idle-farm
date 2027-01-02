@@ -22,6 +22,14 @@ export default {
     sugoroku: 'Sugoroku',
     // 用途：桌游书架双六卡片副标题（宽 200px，12px 字）｜上限：全角 16／半角 30
     sugorokuDesc: 'Wild, cheerful manor race',
+    // 用途：桌游书架黑白棋卡片、选择框与切换标签标题（宽 160px，16px 字）｜上限：全角 10／半角 18
+    reversi: 'Reversi',
+    // 用途：桌游书架黑白棋卡片副标题（宽 200px，12px 字）｜上限：全角 16／半角 30
+    reversiDesc: 'Trap and flip rival discs',
+    // 用途：桌游书架抽鬼牌卡片、选择框与切换标签标题（宽 160px，16px 字）｜上限：全角 10／半角 18
+    oldMaid: 'Old Maid',
+    // 用途：桌游书架抽鬼牌卡片副标题（宽 200px，12px 字）｜上限：全角 16／半角 30
+    oldMaidDesc: 'Match pairs, avoid the Ghost',
   },
   lobby: {
     // 用途：飞行棋开局配置对局人数分区标题（宽 120px，14px 字）｜上限：全角 8／半角 15
@@ -1657,6 +1665,1518 @@ export default {
           rest: 'Tea tile reached. Entering one-turn standby.',
           // 用途：衡尺双六率先冲线夺冠气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
           matchWin: 'Course done; Gauge first. Status... glad.',
+        },
+      },
+    },
+  },
+  reversi: {
+    lobby: {
+      // 用途：黑白棋开局配置先手分区标题（宽 120px，14px 字）｜上限：全角 8／半角 15
+      firstMoveLabel: 'First Move',
+      // 用途：黑白棋开局配置玩家先手按钮，兼用于统计窗口分类战绩名称（宽 132px，15px 字）｜上限：全角 8／半角 16
+      playerFirst: 'You First',
+      // 用途：黑白棋开局配置对手先手按钮，兼用于统计窗口分类战绩名称（宽 132px，15px 字）｜上限：全角 8／半角 16
+      opponentFirst: 'Opponent First',
+    },
+    styles: {
+      // 用途：黑白棋同桌伙伴棋风标签：偏重多翻子（宽 56px，12px 字）｜上限：全角 4／半角 8
+      aggressive: 'Offense',
+      // 用途：黑白棋同桌伙伴棋风标签：偏重占角与稳定子（宽 56px，12px 字）｜上限：全角 4／半角 8
+      cautious: 'Defense',
+      // 用途：黑白棋同桌伙伴棋风标签：兼顾行动力与局势（宽 56px，12px 字）｜上限：全角 4／半角 8
+      balanced: 'Balanced',
+    },
+    difficulty: {
+      // 用途：黑白棋同桌伙伴棋力档位 1 徽章，兼用于统计窗口分类战绩名称（宽 48px，12px 字）｜上限：全角 4／半角 7
+      d1: 'Novice',
+      // 用途：黑白棋同桌伙伴棋力档位 2 徽章，兼用于统计窗口分类战绩名称（宽 48px，12px 字）｜上限：全角 4／半角 7
+      d2: 'Adept',
+      // 用途：黑白棋同桌伙伴棋力档位 3 徽章，兼用于统计窗口分类战绩名称（宽 48px，12px 字）｜上限：全角 4／半角 7
+      d3: 'Expert',
+      // 用途：黑白棋同桌伙伴棋力档位 4 徽章，兼用于统计窗口分类战绩名称（宽 48px，12px 字）｜上限：全角 4／半角 7
+      d4: 'Master',
+    },
+    table: {
+      // 用途：黑白棋牌桌上玩家头像的对话气泡：轮到玩家落子｜上限：全角 16／半角 30
+      yourTurn: 'Your turn to place',
+      // 用途：黑白棋牌桌上玩家头像的对话气泡：触屏第一次点格子显示预览后，提示再点同一格落子｜上限：全角 16／半角 30
+      tapAgainHint: 'Tap the same tile to place',
+      // 用途：黑白棋棋盘席位标签：执黑一方，兼作先手标注的 {color}（宽 56px，12px 字）｜上限：全角 4／半角 8
+      blackSide: 'Black',
+      // 用途：黑白棋棋盘席位标签：执白一方（宽 56px，12px 字）｜上限：全角 4／半角 8
+      whiteSide: 'White',
+      // 用途：黑白棋棋盘席位角落的棋子数徽标，{n} 为 0–64（宽 56px，11px 字）｜上限：全角 5／半角 9
+      discCount: '{n} discs',
+      // 用途：黑白棋棋盘玩家角色气泡第一人称台词：无处可下跳过回合（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      passSelf: 'No legal moves for me—I’ll have to pass.',
+      // 用途：放弃黑白棋对局二次确认弹窗正文（宽 256px，15px 字）｜上限：每行全角 17／半角 31，最多 3 行
+      quitConfirmBody: 'Forfeit this Reversi match and return to the club?',
+      // 用途：黑白棋开局仪式横幅主标题（宽 280px，30px 字）｜上限：全角 9／半角 16
+      matchStartBanner: 'Match Start',
+      // 用途：黑白棋开局仪式横幅副标题先手标注，{color} 为执黑一方标签（宽 280px，13px 字）｜上限：全角 21／半角 39
+      firstTurnTag: '{color} moves first',
+      // 用途：黑白棋平局时棋盘上方的终局横幅标题（宽 280px，24px 字）｜上限：全角 11／半角 21
+      drawBanner: 'It’s a Draw',
+    },
+    rulesModal: {
+      // 用途：黑白棋规则说明弹窗标题（宽 240px，18px 字）｜上限：全角 13／半角 24
+      title: 'Reversi Rules',
+      // 用途：黑白棋规则弹窗段落小标题：落子与翻面（宽 260px，15px 字）｜上限：全角 17／半角 31
+      placeTitle: 'Placing & Flipping',
+      // 用途：黑白棋规则弹窗正文：落子与翻面说明（宽 260px，13px 字）｜上限：每行全角 20／半角 36，最多 4 行
+      placeBody: 'Black goes first. Place a disc to flank rival discs in any row, column, or diagonal and flip them to your color.',
+      // 用途：黑白棋规则弹窗段落小标题：无处可下（宽 260px，15px 字）｜上限：全角 17／半角 31
+      passTitle: 'No Legal Moves',
+      // 用途：黑白棋规则弹窗正文：无处可下说明（宽 260px，13px 字）｜上限：每行全角 20／半角 36，最多 4 行
+      passBody: 'If you have no valid move, your turn passes automatically. The match ends when neither side can move.',
+      // 用途：黑白棋规则弹窗段落小标题：抢占四角（宽 260px，15px 字）｜上限：全角 17／半角 31
+      cornerTitle: 'Claiming Corners',
+      // 用途：黑白棋规则弹窗正文：抢占四角说明（宽 260px，13px 字）｜上限：每行全角 20／半角 36，最多 4 行
+      cornerBody: 'Corner discs can never be flipped and anchor nearby discs—grab them whenever you get the chance.',
+      // 用途：黑白棋规则弹窗段落小标题：分出胜负（宽 260px，15px 字）｜上限：全角 17／半角 31
+      finishTitle: 'Winning the Match',
+      // 用途：黑白棋规则弹窗正文：分出胜负说明（宽 260px，13px 字）｜上限：每行全角 20／半角 36，最多 4 行
+      finishBody: 'When the match ends, whoever has more discs on the board wins. Equal counts end in a draw.',
+    },
+    result: {
+      // 用途：黑白棋终局排行各席位的棋子数，{n} 为 0–64（宽 96px，13px 字）｜上限：全角 7／半角 13
+      discCount: '{n} discs',
+      // 用途：黑白棋平局时终局结算弹窗标题（宽 240px，20px 字）｜上限：全角 12／半角 21
+      drawTitle: 'Draw',
+      // 用途：黑白棋平局时双方的名次徽章，代替冠军徽章（宽 88px，12px 字）｜上限：全角 7／半角 13
+      drawTag: 'Tied 1st',
+    },
+    lines: {
+      tasks: {
+        female: {
+          // 用途：露斐黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Board’s wiped clean—let’s take our time.',
+          // 用途：露斐黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Aha, I’ve been eyeing this corner all game!',
+          // 用途：露斐黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Swept the whole row—nice and tidy!',
+          // 用途：露斐黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Hey, I just tidied that—you messed it up!',
+          // 用途：露斐黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'No spot for me right now—go right ahead.',
+          // 用途：露斐黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'I’m a bit ahead—don’t rush, take your time.',
+          // 用途：露斐黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'I’m behind! Time to rethink my order.',
+          // 用途：露斐黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'I won! Those mid-game moves were great.',
+        },
+        male: {
+          // 用途：维诺黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'All 64 tiles checked. Ready to begin.',
+          // 用途：维诺黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Corners can’t flip, so I’ll secure this one.',
+          // 用途：维诺黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'More flips than expected—let me recount.',
+          // 用途：维诺黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Sharp move. I’ll have to redo my layout.',
+          // 用途：维诺黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'I checked twice—no legal tile available.',
+          // 用途：维诺黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'I lead in discs, though it’s early to call.',
+          // 用途：维诺黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'I fell behind. My earlier turns slipped.',
+          // 用途：维诺黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Tally confirmed—I win. Thanks for playing.',
+        },
+      },
+      estate: {
+        female: {
+          // 用途：瑟菈黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Comfy seat? Cushion’s soft—shall we begin?',
+          // 用途：瑟菈黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Such a quiet corner—I’ll rest right here.',
+          // 用途：瑟菈黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Pardon me—welcoming this whole row home.',
+          // 用途：瑟菈黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Oh my, you took so many—do treat them well.',
+          // 用途：瑟菈黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Nowhere for me to place—after you, please.',
+          // 用途：瑟菈黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'I’m slightly ahead—sip some tea and think.',
+          // 用途：瑟菈黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Well played! I’ll have to focus properly.',
+          // 用途：瑟菈黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Thank you kindly—I won. Ready for snacks?',
+        },
+        male: {
+          // 用途：斐洛黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Reversi? You picked the right guy—I’m good!',
+          // 用途：斐洛黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Look at this corner—got a sharp eye, huh?',
+          // 用途：斐洛黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Come on over! Look how grand that flip is!',
+          // 用途：斐洛黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Whoa, brutal move! Alright, I see your game!',
+          // 用途：斐洛黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Wait—whole board, and not one spot for me?',
+          // 用途：斐洛黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'I’m in the lead! Want a couple of pointers?',
+          // 用途：斐洛黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Don’t cheer yet—I’ve got tricks saved up!',
+          // 用途：斐洛黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Victory’s mine! Let me show you that move!',
+        },
+      },
+      livestock: {
+        female: {
+          // 用途：米绒黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Like black and white sheep—let’s play!',
+          // 用途：米绒黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Hehe, cornered my lamb—nobody can take it!',
+          // 用途：米绒黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Whoa, a whole flock hopped to my side!',
+          // 用途：米绒黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Waaah, my discs ran off with you! Give ’em!',
+          // 用途：米绒黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Huh, no spot? I’ll hug my lamb and wait!',
+          // 用途：米绒黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Look, look! I’ve got way more discs now!',
+          // 用途：米绒黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'My discs are shrinking... Lamb, help me!',
+          // 用途：米绒黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'I won! Come on, lamb, let’s go celebrate!',
+        },
+        male: {
+          // 用途：塔珀黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Sit right down—herd’s fed, we’ve got time.',
+          // 用途：塔珀黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Cozy corner by the wall—my disc’ll rest.',
+          // 用途：塔珀黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Heh, the whole bunch trotted into my pen.',
+          // 用途：塔珀黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'You chased my herd off! No rush, I’ll rally.',
+          // 用途：塔珀黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'No spot? Fine by me, I’ll catch a breather.',
+          // 用途：塔珀黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Counting ’em up—looks like I’m ahead now.',
+          // 用途：塔珀黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Bit behind. Eh, some cattle walk slow too.',
+          // 用途：塔珀黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Heh, I won? Warm goat milk’s on me, then.',
+        },
+      },
+      field: {
+        female: {
+          // 用途：莉芙黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'The board’s green like fresh fields. Ready?',
+          // 用途：莉芙黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'This corner’s steady—my disc can take root.',
+          // 用途：莉芙黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Lovely—one move turned the whole furrow.',
+          // 用途：莉芙黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'My fresh little patch, flipped right away...',
+          // 用途：莉芙黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'No place for me right now—I’ll wait a bit.',
+          // 用途：莉芙黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'My discs are growing nicely—slightly ahead.',
+          // 用途：莉芙黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Looking sparse here... I’ll tend it gently.',
+          // 用途：莉芙黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'I won. Tile by tile, patience pays off.',
+        },
+        male: {
+          // 用途：芮可黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'No grain or oil spent—honest fun. Let’s go.',
+          // 用途：芮可黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Prime corner plot—I’m not budging an inch.',
+          // 用途：芮可黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'One disc for all those? What a bargain!',
+          // 用途：芮可黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Whoa, lost so many at once! That stung!',
+          // 用途：芮可黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Nowhere to go—wasted turn. What a shame.',
+          // 用途：芮可黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'I’m ahead, so I won’t waste a single move.',
+          // 用途：芮可黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Down a few discs—I’ll earn ’em back steady.',
+          // 用途：芮可黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Won without wasting a disc! Nice play, too.',
+        },
+      },
+      mine: {
+        female: {
+          // 用途：诺珥黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: '...So quiet here. I like it. Let’s play.',
+          // 用途：诺珥黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: '...Corners hold firm. I’ll take this one.',
+          // 用途：诺珥黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: '...So many flipped. I counted twice.',
+          // 用途：诺珥黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: '...A whole cave-in. You’re really good.',
+          // 用途：诺珥黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: '...No path ahead for me. You go first.',
+          // 用途：诺珥黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: '...I have a few more. Still can’t relax.',
+          // 用途：诺珥黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: '...I’m behind. It’s fine, I’ll find a way.',
+          // 用途：诺珥黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: '...I won. Let’s play again sometime.',
+        },
+        male: {
+          // 用途：赛穆黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Check all sides first—works on boards too.',
+          // 用途：赛穆黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Corner brace set. The rest stays solid.',
+          // 用途：赛穆黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Broke through the line—whole row is mine.',
+          // 用途：赛穆黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Didn’t shore that stretch up. Nice catch.',
+          // 用途：赛穆黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'No valid spot ahead. Holding position.',
+          // 用途：赛穆黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Ahead for now. Best time to stay sharp.',
+          // 用途：赛穆黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Tough spot. I’ll secure the edges first.',
+          // 用途：赛穆黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'I win. Bold moves—watch corners next time.',
+        },
+      },
+      fish: {
+        female: {
+          // 用途：缇澜黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Reversi, huh? Let’s go—I’ll flip you silly!',
+          // 用途：缇澜黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Got it! Eyed that corner forever—hands off!',
+          // 用途：缇澜黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Haha, huge haul in one net! How many left?',
+          // 用途：缇澜黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Whoa, tough move! Now I’m getting serious!',
+          // 用途：缇澜黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Wait, no moves?! I’m still fired up here!',
+          // 用途：缇澜黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'I’m ahead! Hurry or I’ll dock before you!',
+          // 用途：缇澜黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Down? Late comebacks are my specialty!',
+          // 用途：缇澜黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'I win—what a rush! Dare to play a rematch?',
+        },
+        male: {
+          // 用途：泊恩黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Hey, my discs get seasick—flip ’em gently!',
+          // 用途：泊恩黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Anchor down! No storm’s budging this corner.',
+          // 用途：泊恩黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'What a wave—the whole row hopped aboard!',
+          // 用途：泊恩黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Whoa, you mutinied my whole crew at once!',
+          // 用途：泊恩黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'No dock open—guess I’ll drift one more lap.',
+          // 用途：泊恩黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Packed boat here—looking lonely over there?',
+          // 用途：泊恩黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'I wait all day fishing—trailing’s no sweat.',
+          // 用途：泊恩黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Heh, I won. Truth be told, my palms are wet.',
+        },
+      },
+      processing: {
+        female: {
+          // 用途：芮塔黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Nice crisp grid—specs check out. Let’s go!',
+          // 用途：芮塔黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Claiming this corner cut—snooze, you lose!',
+          // 用途：芮塔黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Boom, clean cut down the row! Love it!',
+          // 用途：芮塔黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Tch, you flipped my whole neat batch!',
+          // 用途：芮塔黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Nowhere to go? Hurry up then, I’m waiting.',
+          // 用途：芮塔黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'More discs on my side—way ahead of pace!',
+          // 用途：芮塔黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Trailing? Lemme see... edges need fixing!',
+          // 用途：芮塔黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Done—I win! Bold play, just missed one cut.',
+        },
+        male: {
+          // 用途：柯斐黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Step by step—take your time on each move.',
+          // 用途：柯斐黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Setting a corner base so the rest holds.',
+          // 用途：柯斐黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Pin both ends—the middle joins right in.',
+          // 用途：柯斐黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Cleanly pulled apart... I’ll rebuild it.',
+          // 用途：柯斐黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'No spot to work with—I’ll watch your move.',
+          // 用途：柯斐黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Up a few discs from solid groundwork.',
+          // 用途：柯斐黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Stay calm—telling myself too. I’ll patch it.',
+          // 用途：柯斐黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Finished strong—I win. You had great moves.',
+        },
+      },
+      refining: {
+        female: {
+          // 用途：塞菈黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Hands washed? Good—have a seat, let’s play.',
+          // 用途：塞菈黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'I’ll tidy up this corner—this tile is mine.',
+          // 用途：塞菈黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'One uniform color at last—much nicer.',
+          // 用途：塞菈黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'I just neatened that patch... how ruthless.',
+          // 用途：塞菈黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Nowhere suitable to place. I’ll hold still.',
+          // 用途：塞菈黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'More of my discs—the board looks tidy now.',
+          // 用途：塞菈黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Bit messy... I’ll polish back from the edge.',
+          // 用途：塞菈黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'I won. Well played—your discs were neat.',
+        },
+        male: {
+          // 用途：诺铎黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Looks simple, eh? Real craft’s in the end.',
+          // 用途：诺铎黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Hmph, anyone skilled knows a corner’s worth.',
+          // 用途：诺铎黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'One hammer blow turns the whole strip! Nice!',
+          // 用途：诺铎黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Hmph, sharp heat! No more holding back!',
+          // 用途：诺铎黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'No move? Fine iron waits for heat—I’ll wait.',
+          // 用途：诺铎黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Ahead now, though the final temper decides.',
+          // 用途：诺铎黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Down a few? True steel shines under fire!',
+          // 用途：诺铎黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Haha, I win! Want lessons? I can teach you.',
+        },
+      },
+      warehouse: {
+        female: {
+          // 用途：薇珀黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Click—64 slots! How many can you claim?',
+          // 用途：薇珀黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Corner logged and sealed—nobody’s moving it!',
+          // 用途：薇珀黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Click-click—my counter can barely keep up!',
+          // 用途：薇珀黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Whoa, you cleared half my shelf in one go!',
+          // 用途：薇珀黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'No room? First time I’m out of shelf space!',
+          // 用途：薇珀黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Ahead on the books—wanna hear the margin?',
+          // 用途：薇珀黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'In the red! Don’t worry, I’ll balance it.',
+          // 用途：薇珀黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Audit done—I win! Putting this on your tab.',
+        },
+        male: {
+          // 用途：米昂黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Um... I play slowly, hope you don’t mind.',
+          // 用途：米昂黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Corners feel safe—discs won’t tip over here.',
+          // 用途：米昂黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Oh, so many flipped—I can’t count fast!',
+          // 用途：米昂黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'I just lined those up... um, it’s fine.',
+          // 用途：米昂黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Sorry, I don’t seem to have any move left.',
+          // 用途：米昂黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Um, I’m a few ahead... did I miscount?',
+          // 用途：米昂黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'I lost so many... I’ll win ’em back slowly.',
+          // 用途：米昂黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'I counted three times—I really did win.',
+        },
+      },
+      research: {
+        female: {
+          // 用途：芙缇黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'One disc flips a whole row?! Let’s try it!',
+          // 用途：芙缇黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Got a corner! Why won’t it flip? Writing it!',
+          // 用途：芙缇黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Whoa, chain reaction! Look at ’em all flip!',
+          // 用途：芙缇黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Ooh, how’d you spot that move?! Teach me!',
+          // 用途：芙缇黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Huh, zero legal spots? That’s super rare!',
+          // 用途：芙缇黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'My discs are growing! My theory’s working!',
+          // 用途：芙缇黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'I’m behind... which hypothesis went wrong?',
+          // 用途：芙缇黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'I won! Hold on—let me copy this board down!',
+        },
+        male: {
+          // 用途：伊珞黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Hmm, tricky game—let’s test a few ideas.',
+          // 用途：伊珞黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'A permanent corner—one rare certainty.',
+          // 用途：伊珞黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Heh, bracket both ends and the proof flips.',
+          // 用途：伊珞黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Hold on, I missed that. What’s your logic?',
+          // 用途：伊珞黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Odd—checked every tile, not one valid move.',
+          // 用途：伊珞黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Ahead for now, though the sample’s small.',
+          // 用途：伊珞黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Fewer discs—midgame counts rarely decide.',
+          // 用途：伊珞黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Heh, data backs me up. Care to re-verify?',
+        },
+      },
+      merchant: {
+        female: {
+          // 用途：赛琳黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Fair and square—let’s stake our turf!',
+          // 用途：赛琳黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Prime corner storefront—I’m signing first!',
+          // 用途：赛琳黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Haha, stocked up huge in one go! Love it!',
+          // 用途：赛琳黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Whoa, you haggled me down to the bone!',
+          // 用途：赛琳黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'No open stall? Fine, I’ll catch a breather.',
+          // 用途：赛琳黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Straight up, I’m profiting—pick it up!',
+          // 用途：赛琳黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Small dip’s nothing—I’ve seen wilder trades.',
+          // 用途：赛琳黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Haha, clean win! Your turn to win next time!',
+        },
+        male: {
+          // 用途：洛缇黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Black and white—more honest than most deals.',
+          // 用途：洛缇黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'No rush—I’ll take this prime seat and watch.',
+          // 用途：洛缇黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Heh, bulk volume works on a board too.',
+          // 用途：洛缇黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Sharp move—nearly tipped my brass scales.',
+          // 用途：洛缇黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'No deal on the table this turn—after you.',
+          // 用途：洛缇黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Honestly, I’m up a tiny bit—just a smidge.',
+          // 用途：洛缇黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Down a few? Business is tallied at year-end.',
+          // 用途：洛缇黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Much obliged—small profit. Tea’s on me.',
+        },
+      },
+      orders: {
+        female: {
+          // 用途：茜梨黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Hmph, you’re here! I didn’t wait for you!',
+          // 用途：茜梨黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'This corner’s mine—glaring won’t help you!',
+          // 用途：茜梨黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Not my fault you left such a huge opening!',
+          // 用途：茜梨黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Hey! Why flip so many?! Leave me a few!',
+          // 用途：茜梨黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'I just have no spots! Hurry up already!',
+          // 用途：茜梨黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'I’m ahead! Honestly, should I wait for you?',
+          // 用途：茜梨黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Hmph, I’m just letting you celebrate early!',
+          // 用途：茜梨黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'I won! Well... you weren’t THAT bad, okay?',
+        },
+        male: {
+          // 用途：奥林黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Take this chair—it’s comfy. No rush at all.',
+          // 用途：奥林黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'I’ll guard this corner steady till the end.',
+          // 用途：奥林黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'This whole row’s mine—I’ll look after them.',
+          // 用途：奥林黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Thoughtful move—truly a lovely play.',
+          // 用途：奥林黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'No moves for me—take your time on yours.',
+          // 用途：奥林黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Ahead by a few. Long game yet, don’t fret.',
+          // 用途：奥林黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Behind, yes—but I promised a full match.',
+          // 用途：奥林黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'I won. Thanks for playing to the last tile.',
+        },
+      },
+      construction: {
+        female: {
+          // 用途：妮娅黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Grid of light and dark! Mortal, face me!',
+          // 用途：妮娅黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'One corner sealed with my star crest!',
+          // 用途：妮娅黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Grand reversal spell! ...Whoa, so many!',
+          // 用途：妮娅黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Gah! Breaking my ward defies magic law!',
+          // 用途：妮娅黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Mana paused... N-not out of moves, okay?!',
+          // 用途：妮娅黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'See?! The whole board answers my call!',
+          // 用途：妮娅黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'True archmages awaken in dire straits!',
+          // 用途：妮娅黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'My seal’s complete! C-compliment me again!',
+        },
+        male: {
+          // 用途：赫曼黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Cute round discs—I’ll set them down gently.',
+          // 用途：赫曼黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Cozy little corner, like my bunny’s nest.',
+          // 用途：赫曼黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Ooh, they flipped open like blooming petals!',
+          // 用途：赫曼黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Aww, you undid the neat lace I arranged...',
+          // 用途：赫曼黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'My discs won’t fit anywhere—go right ahead.',
+          // 用途：赫曼黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'I’m ahead... shh, bunny, don’t tell yet.',
+          // 用途：赫曼黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Down a few—I’ll stitch my side back neat.',
+          // 用途：赫曼黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'I won? Bunny, let’s tie a new bow tonight!',
+        },
+      },
+      commerce: {
+        female: {
+          // 用途：蜜可黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Jingle! Market’s open—Director’s on board!',
+          // 用途：蜜可黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Prime corner acquired! Director signs off!',
+          // 用途：蜜可黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Full buyout! This whole row is mine now!',
+          // 用途：蜜可黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Waaah, my discs tanked! Pay me back!',
+          // 用途：蜜可黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'No moves? The Director’s calling a recess!',
+          // 用途：蜜可黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Director’s way ahead! Care to join my team?',
+          // 用途：蜜可黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'J-just a tiny dip! I’ll rebound right now!',
+          // 用途：蜜可黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Director wins! No headpats—call me Boss!',
+        },
+        male: {
+          // 用途：克洛黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Sixty-four finite tiles. Let’s evaluate.',
+          // 用途：克洛黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'A corner—zero-risk asset. Acquiring now.',
+          // 用途：克洛黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'One disc leveraged a whole row. Solid ROI.',
+          // 用途：克洛黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Over-budget loss... bold bid from you.',
+          // 用途：克洛黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'No viable plays this turn. Holding cash.',
+          // 用途：克洛黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Ahead on paper—still unrealized gains.',
+          // 用途：克洛黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Minor drawdown. Rebalancing my position.',
+          // 用途：克洛黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Settled—I win. Watch says right on time.',
+        },
+      },
+      entertainment: {
+        female: {
+          // 用途：罗莎黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Just you and me—take your time, no rush.',
+          // 用途：罗莎黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Corner’s mine—want to sit right beside me?',
+          // 用途：罗莎黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'See, they all came to me. What about you?',
+          // 用途：罗莎黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'You took them... fine, as long as you stay.',
+          // 用途：罗莎黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'No moves for me, so I’ll just watch you.',
+          // 用途：罗莎黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'I’m ahead. Don’t go—I’ll wait for you.',
+          // 用途：罗莎黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Leading me this far—want me to remember?',
+          // 用途：罗莎黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'I win. Stay a little longer as my prize?',
+        },
+        male: {
+          // 用途：卢西黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Sit, please. Zero luck here—just my style.',
+          // 用途：卢西黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Pardon me—I’ve been eyeing this corner.',
+          // 用途：卢西黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'How lucky—your last move built my bridge.',
+          // 用途：卢西黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Splendid. I admit I didn’t see that one.',
+          // 用途：卢西黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Nowhere to move. Don’t worry, I can wait.',
+          // 用途：卢西黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Up a few. Relax—the real show comes late.',
+          // 用途：卢西黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'You lead. Enjoy it—these moments are rare.',
+          // 用途：卢西黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Well played. Watch that ear-touch next time.',
+        },
+      },
+      house: {
+        female: {
+          // 用途：琪珂黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Hehe, discs flip fast—so do I! Watch out!',
+          // 用途：琪珂黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Corner’s mine! Knocked on it—nice and solid!',
+          // 用途：琪珂黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Whoosh—all defected! Your discs adore me!',
+          // 用途：琪珂黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Hey, sneak attack?! That’s MY signature!',
+          // 用途：琪珂黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Locked out?! And I brought all my keys!',
+          // 用途：琪珂黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'I’m ahead! Want a freebie? Just kidding!',
+          // 用途：琪珂黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Heh, think I’m beat? I hid an ace move!',
+          // 用途：琪珂黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'I won! Your face just now—gold all day!',
+        },
+        male: {
+          // 用途：诺恩黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Black and white. Clean palette—refreshing.',
+          // 用途：诺恩黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Corner claimed. Two sides to guard—tidy.',
+          // 用途：诺恩黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Flipped a whole row. Sore wrist, worth it.',
+          // 用途：诺恩黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'One blink and my discs changed sides. Fine.',
+          // 用途：诺恩黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'No move. Full board, not one room for me.',
+          // 用途：诺恩黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'I’m ahead. No promise I’ll keep it, though.',
+          // 用途：诺恩黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Behind. At least the discs look straight.',
+          // 用途：诺恩黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'I won. Rare for a day to go as planned.',
+        },
+      },
+      robot: {
+        female: {
+          // 用途：穗序黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Unit Kernel seated. Reversi protocol loaded.',
+          // 用途：穗序黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Corner secured. Disc state now locked.',
+          // 用途：穗序黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Batch flip complete. Unit disc count surged.',
+          // 用途：穗序黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Alert: major disc loss. Recalculating model.',
+          // 用途：穗序黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Legal moves: zero. Auto-passing this turn.',
+          // 用途：穗序黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Disc lead detected. Win probability rising.',
+          // 用途：穗序黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Disc deficit logged. Switching to recovery.',
+          // 用途：穗序黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Match ended. Kernel wins. Emotion: pleased.',
+        },
+        male: {
+          // 用途：衡尺黑白棋开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Unit Gauge online. 64-grid ready for play.',
+          // 用途：衡尺黑白棋占下角位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          corner: 'Target corner fixed. Stability at maximum.',
+          // 用途：衡尺黑白棋一手大量翻子气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          bigFlip: 'Full-line flip done. Yield exceeds target.',
+          // 用途：衡尺黑白棋己方棋子被大量翻面气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          flipped: 'Major flip detected. Adjusting defense data.',
+          // 用途：衡尺黑白棋无处可下跳过回合气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pass: 'Scan complete: zero moves. Gauge on standby.',
+          // 用途：衡尺黑白棋子数领先气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          leading: 'Count check: Gauge ahead. Holding strategy.',
+          // 用途：衡尺黑白棋子数落后气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          behind: 'Count check: Gauge behind. Seeking rally.',
+          // 用途：衡尺黑白棋终局获胜气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          matchWin: 'Tally complete: Gauge wins. Status... smug.',
+        },
+      },
+    },
+  },
+  oldMaid: {
+    lobby: {
+      // 用途：抽鬼牌开局配置神色线索分区标题（宽 120px，14px 字）｜上限：全角 8／半角 15
+      tellsLabel: 'Face Tells',
+      // 用途：抽鬼牌开局配置神色线索开启按钮（宽 132px，15px 字）｜上限：全角 8／半角 16
+      tellsOn: 'On',
+      // 用途：抽鬼牌开局配置神色线索关闭按钮（宽 132px，15px 字）｜上限：全角 8／半角 16
+      tellsOff: 'Off',
+    },
+    table: {
+      // 用途：抽鬼牌牌桌按钮：打乱自己的手牌（宽 96px，15px 字）｜上限：全角 6／半角 11
+      shuffle: 'Shuffle',
+      // 用途：抽鬼牌牌桌按钮：手牌整理好，请对方来抽（宽 96px，15px 字）｜上限：全角 6／半角 11
+      offer: 'Offer Hand',
+      // 用途：抽鬼牌牌桌按钮：确认抽走选中的牌（宽 96px，15px 字）｜上限：全角 6／半角 11
+      draw: 'Draw Card',
+      // 用途：抽鬼牌牌桌按钮：玩家脱手后跳过剩余过程（宽 132px，15px 字）｜上限：全角 8／半角 16
+      skipToResult: 'Skip to Results',
+      // 用途：抽鬼牌牌桌席位角落的剩余张数徽标，{n} 为张数（宽 56px，11px 字）｜上限：全角 5／半角 9
+      cardsLeft: '{n} cards',
+      // 用途：抽鬼牌牌桌席位的脱手名次标签，{n} 为 1–3（宽 80px，11px 字）｜上限：全角 7／半角 13
+      outTag: 'Out #{n}',
+      // 用途：抽鬼牌牌桌玩家角色气泡第一人称台词：请对方来抽牌（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      offerSelf: 'I’m all set—go ahead and draw one.',
+      // 用途：抽鬼牌牌桌玩家角色气泡第一人称台词：配成一对打出（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      pairSelf: 'Got a pair! Playing it right now!',
+      // 用途：抽鬼牌牌桌玩家角色气泡第一人称台词：抽到鬼牌（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      drawGhostSelf: 'Uh-oh, I drew the Ghost...',
+      // 用途：抽鬼牌牌桌玩家角色气泡第一人称台词：鬼牌被对方抽走（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      ghostTakenSelf: 'Yes! My Ghost is finally gone!',
+      // 用途：抽鬼牌牌桌玩家角色气泡第一人称台词：手牌打完脱手（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      outSelf: 'My hand’s empty—I’m heading out!',
+      // 用途：抽鬼牌牌桌玩家角色气泡第一人称台词：只剩最后两人对决（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      finalDuelSelf: 'Just the two of us left—stay cool.',
+      // 用途：抽鬼牌牌桌玩家角色气泡第一人称台词：终局留下鬼牌（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+      lastSelf: 'Sigh... I got stuck with the Ghost.',
+      // 用途：放弃抽鬼牌对局二次确认弹窗正文（宽 256px，15px 字）｜上限：每行全角 17／半角 31，最多 3 行
+      quitConfirmBody: 'Forfeit this Old Maid match and return to the club?',
+      // 用途：抽鬼牌开局仪式横幅主标题（宽 280px，30px 字）｜上限：全角 9／半角 16
+      matchStartBanner: 'Match Start',
+      // 用途：抽鬼牌开局仪式横幅副标题先手标注，{name} 为第一个抽牌的角色名或玩家称呼（宽 280px，13px 字）｜上限：全角 21／半角 39
+      firstTurnTag: '{name} draws first',
+    },
+    rulesModal: {
+      // 用途：抽鬼牌规则说明弹窗标题（宽 240px，18px 字）｜上限：全角 13／半角 24
+      title: 'Old Maid Rules',
+      // 用途：抽鬼牌规则弹窗段落小标题：凑对出牌（宽 260px，15px 字）｜上限：全角 17／半角 31
+      pairTitle: 'Matching Pairs',
+      // 用途：抽鬼牌规则弹窗正文：凑对出牌说明（宽 260px，13px 字）｜上限：每行全角 20／半角 36，最多 4 行
+      pairBody: 'Two matching cards form a pair and discard right after the deal. The lone Ghost card has no match.',
+      // 用途：抽鬼牌规则弹窗段落小标题：轮流抽牌（宽 260px，15px 字）｜上限：全角 17／半角 31
+      drawTitle: 'Taking Turns Drawing',
+      // 用途：抽鬼牌规则弹窗正文：轮流抽牌说明（宽 260px，13px 字）｜上限：每行全角 20／半角 36，最多 4 行
+      drawBody: 'On your turn, draw one card from the next player with cards left. Any new pair discards automatically.',
+      // 用途：抽鬼牌规则弹窗段落小标题：抬牌与神色（宽 260px，15px 字）｜上限：全角 17／半角 31
+      bluffTitle: 'Raising & Face Tells',
+      // 用途：抽鬼牌规则弹窗正文：抬牌与神色说明（宽 260px，13px 字）｜上限：每行全角 20／半角 36，最多 4 行
+      bluffBody: 'Raise a card before being drawn to bait rivals. Tap a card to read their face—it may be a real tell or a bluff.',
+      // 用途：抽鬼牌规则弹窗段落小标题：脱手与末位（宽 260px，15px 字）｜上限：全角 17／半角 31
+      finishTitle: 'Going Out & Last Place',
+      // 用途：抽鬼牌规则弹窗正文：脱手与末位说明（宽 260px，13px 字）｜上限：每行全角 20／半角 36，最多 4 行
+      finishBody: 'Empty your hand to go out—earlier ranks higher. Whoever ends up holding the Ghost finishes last.',
+    },
+    result: {
+      // 用途：抽鬼牌终局排行各席位的脱手顺序，{n} 为 1–3（宽 96px，13px 字）｜上限：全角 7／半角 13
+      outOrder: 'Out #{n}',
+      // 用途：抽鬼牌终局排行末位的补充信息（宽 96px，13px 字）｜上限：全角 7／半角 13
+      ghostLeft: 'Kept Ghost',
+    },
+    lines: {
+      tasks: {
+        female: {
+          // 用途：露斐抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'All dealt! Pull your pairs out, let’s start.',
+          // 用途：露斐抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Nice pair! My hand feels lighter already.',
+          // 用途：露斐抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Oops... I’m fine, just sorting my hand!',
+          // 用途：露斐抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Phew, that’s a load off my mind at last.',
+          // 用途：露斐抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Cards all lined up—pick one, no rush.',
+          // 用途：露斐抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'My turn to draw—ready whenever you are!',
+          // 用途：露斐抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Hand’s all cleared—table looks neat now!',
+          // 用途：露斐抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Just the two of us left—don’t rush it!',
+          // 用途：露斐抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Stuck with the Ghost—guess I planned poorly.',
+        },
+        male: {
+          // 用途：维诺抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Card count verified. Let’s draw in order.',
+          // 用途：维诺抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Matching pair—discarding by the rules.',
+          // 用途：维诺抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Hmm... that wasn’t quite in my plan.',
+          // 用途：维诺抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Good. My hand is finally back in order.',
+          // 用途：维诺抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Spaced evenly—please draw any card.',
+          // 用途：维诺抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'My turn to draw. Please arrange your hand.',
+          // 用途：维诺抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Every card played, none left. Most orderly.',
+          // 用途：维诺抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Just two of us left. Every move counts now.',
+          // 用途：维诺抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'The Ghost is mine. I’ll review my error.',
+        },
+      },
+      estate: {
+        female: {
+          // 用途：瑟菈抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Warm tea’s right by you. Shall we draw?',
+          // 用途：瑟菈抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'A lovely matching pair—how sweet for them.',
+          // 用途：瑟菈抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Oh my... pardon me, please go right ahead.',
+          // 用途：瑟菈抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Phew, now I can enjoy my tea in peace.',
+          // 用途：瑟菈抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Go ahead—no rush, take your time choosing.',
+          // 用途：瑟菈抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'My turn to draw—no rush, offer when ready.',
+          // 用途：瑟菈抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'My hand’s empty—time to brew a fresh pot.',
+          // 用途：瑟菈抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Just us two—polite as I am, I won’t yield.',
+          // 用途：瑟菈抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Looks like our Ghost guest stays with me.',
+        },
+        male: {
+          // 用途：斐洛抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Everyone’s here—no peeking at my hand!',
+          // 用途：斐洛抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Matched! Told you this card and I click!',
+          // 用途：斐洛抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Tch... nothing, just a tickle in my throat.',
+          // 用途：斐洛抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Haha, the air in here just got way fresher!',
+          // 用途：斐洛抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Pick any one! Trust your gut—go for it!',
+          // 用途：斐洛抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Hey, my turn to draw! Got your lineup set?',
+          // 用途：斐洛抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'All out! Slick hand, huh? Be honest!',
+          // 用途：斐洛抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Just you and me—I never get stage fright.',
+          // 用途：斐洛抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Ghost’s mine? Fine, tonight’s joke is on me!',
+        },
+      },
+      livestock: {
+        female: {
+          // 用途：米绒抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Cows and pigs on the cards! Pair ’em all up!',
+          // 用途：米绒抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'A pair! They get to go back to the pen!',
+          // 用途：米绒抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Ooh... Lamb, don’t look at my cards yet!',
+          // 用途：米绒抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Yay! I was hugging my lamb so tight!',
+          // 用途：米绒抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Draw one! No peeking at my face or my lamb!',
+          // 用途：米绒抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'My turn! Hide ’em well—my lamb’s watching!',
+          // 用途：米绒抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'All my cards went home! Nice job, lamb!',
+          // 用途：米绒抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Just us two left—my heart’s pounding fast!',
+          // 用途：米绒抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Waaah, the Ghost won’t leave! Help me, lamb!',
+        },
+        male: {
+          // 用途：塔珀抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Old Maid’s all for fun—let’s chat and draw.',
+          // 用途：塔珀抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Another pair, trotting home like twin cows.',
+          // 用途：塔珀抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Welp... nothing much, just shifting my seat.',
+          // 用途：塔珀抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Phew, now I can lean back and relax easy.',
+          // 用途：塔珀抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Go on, pick slow—my arm ain’t getting tired.',
+          // 用途：塔珀抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'My turn to draw—take it slow, no hurry.',
+          // 用途：塔珀抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Hand’s empty—free and easy as a sunny day.',
+          // 用途：塔珀抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Just us two. Take it slow—I’ve got patience.',
+          // 用途：塔珀抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Ghost chose my ranch? Fine, I’ll take it in.',
+        },
+      },
+      field: {
+        female: {
+          // 用途：莉芙抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Such lovely wheat and tomato art. Let’s go.',
+          // 用途：莉芙抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Look, two matching cards found each other.',
+          // 用途：莉芙抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Oh... let me tidy my cards, go right ahead.',
+          // 用途：莉芙抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'What a relief—feels like a gentle rain.',
+          // 用途：莉芙抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Take your time and draw gently, please.',
+          // 用途：莉芙抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'My turn to draw—sort gently, let me know.',
+          // 用途：莉芙抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'All harvested—my hand’s neat and clear.',
+          // 用途：莉芙抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Just us two left... I feel oddly calm now.',
+          // 用途：莉芙抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'The Ghost stayed with me. It’s kinda cute.',
+        },
+        male: {
+          // 用途：芮可抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Go easy on the cards—don’t bend the corners.',
+          // 用途：芮可抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Got a pair! Pairs never go to waste.',
+          // 用途：芮可抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Sigh... talk about rotten luck right there.',
+          // 用途：芮可抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Nice! Finally cleared the dead weight out!',
+          // 用途：芮可抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Pick smart—no returns once you draw it.',
+          // 用途：芮可抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'My turn—hold ’em steady, mind the corners.',
+          // 用途：芮可抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Every card used, zero waste. Feels great.',
+          // 用途：芮可抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Just us two—one bad draw’ll cost a ton.',
+          // 用途：芮可抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Nobody wanted the Ghost, so I’ll keep it.',
+        },
+      },
+      mine: {
+        female: {
+          // 用途：诺珥抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: '...Cards held steady. Let’s start drawing.',
+          // 用途：诺珥抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: '...These two match. Setting them down.',
+          // 用途：诺珥抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: '...Hm. I’m okay.',
+          // 用途：诺珥抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: '...Phew. Fresh tunnel breeze feels nice.',
+          // 用途：诺珥抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: '...Go ahead and draw. I won’t say a word.',
+          // 用途：诺珥抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: '...My turn to draw. Tell me when ready.',
+          // 用途：诺珥抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: '...No cards left. My hands feel so light.',
+          // 用途：诺珥抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: '...Just the two of us. So quiet.',
+          // 用途：诺珥抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: '...Ghost’s with me. Maybe it fears the dark.',
+        },
+        male: {
+          // 用途：赛穆抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Keep your cards tight—no peeks. Let’s go.',
+          // 用途：赛穆抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Verified match. Discarding this pair.',
+          // 用途：赛穆抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Hmm... I need to recheck my hand.',
+          // 用途：赛穆抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Good. That hazard’s off my end now.',
+          // 用途：赛穆抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Draw away. You won’t read my face.',
+          // 用途：赛穆抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'My turn to draw. Signal when you’re set.',
+          // 用途：赛穆抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Hand cleared, no loose ends. Clocking out.',
+          // 用途：赛穆抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Just us two. Stay steady—don’t blink.',
+          // 用途：赛穆抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Kept the Ghost. My misread—I’ll own it.',
+        },
+      },
+      fish: {
+        female: {
+          // 用途：缇澜抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Race to go out! Loser hauls dock crates!',
+          // 用途：缇澜抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Pair down! My hand’s shrinking fast!',
+          // 用途：缇澜抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Gah—darn it! Quit staring, next turn!',
+          // 用途：缇澜抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Haha, light as a feather! Full steam ahead!',
+          // 用途：缇澜抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Don’t stall—just draw one! I’m not scared!',
+          // 用途：缇澜抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Hey, my turn to draw! Fan ’em out for me!',
+          // 用途：缇澜抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'All out! First to port—who can beat me?!',
+          // 用途：缇澜抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Just us two? Sweet—I love a one-on-one!',
+          // 用途：缇澜抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'No way I kept the Ghost! Rematch right now!',
+        },
+        male: {
+          // 用途：泊恩抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Fair warning, my face gives everything away.',
+          // 用途：泊恩抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Heh, hooked another pair! Good bite today.',
+          // 用途：泊恩抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Whoa there... fine, just tweaked my back.',
+          // 用途：泊恩抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Heh, fog lifted—I can see the shore again.',
+          // 用途：泊恩抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Go on, pick any one—every card’s fresh!',
+          // 用途：泊恩抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Heh, my turn to fish one—don’t hide ’em!',
+          // 用途：泊恩抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Net’s empty, catch sold—I’m off to sunbathe.',
+          // 用途：泊恩抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Just us two aboard—don’t wobble now!',
+          // 用途：泊恩抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Ghost boarded my boat? Guess it gets a bunk.',
+        },
+      },
+      processing: {
+        female: {
+          // 用途：芮塔抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Cards dealt! Drop your pairs, chop-chop!',
+          // 用途：芮塔抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Flush fit—tossing this pair right out!',
+          // 用途：芮塔抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Tch! ...Quit looking at me, keep moving!',
+          // 用途：芮塔抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Scrap’s cleared—my hand runs way smoother!',
+          // 用途：芮塔抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Hurry and pick—all the backs look identical!',
+          // 用途：芮塔抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'My turn! Chop-chop—sort ’em and show me!',
+          // 用途：芮塔抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'All done! Faster than a rush job!',
+          // 用途：芮塔抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Just us two—no detours, no stalling!',
+          // 用途：芮塔抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Stuck with the Ghost? Fair play—next round!',
+        },
+        male: {
+          // 用途：柯斐抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Sort your cards neatly first, then we begin.',
+          // 用途：柯斐抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Snug pair—fits like a clean mortise joint.',
+          // 用途：柯斐抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Oof... no worries, I’ll sort this out.',
+          // 用途：柯斐抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Nice, that rough snag’s finally smoothed out.',
+          // 用途：柯斐抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Take your pick—feel it out, no hurry.',
+          // 用途：柯斐抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'My turn—sort them neatly first, I’ll wait.',
+          // 用途：柯斐抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Finished my hand—feels great to wrap up.',
+          // 用途：柯斐抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Just us two now—the finish takes extra care.',
+          // 用途：柯斐抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Left with the Ghost. I never toss offcuts.',
+        },
+      },
+      refining: {
+        female: {
+          // 用途：塞菈抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'I wiped every card clean. Keep them neat.',
+          // 用途：塞菈抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Two matching cards—tidy. I approve.',
+          // 用途：塞菈抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: '...Such an eyesore. That speck on the table.',
+          // 用途：塞菈抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Phew. My hand is spotless at last.',
+          // 用途：塞菈抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Draw one, please—mind the edges nearby.',
+          // 用途：塞菈抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'My turn to draw. Align them neatly first.',
+          // 用途：塞菈抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Not a single card left. Crisp and clean.',
+          // 用途：塞菈抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Just us two—the table’s much tidier now.',
+          // 用途：塞菈抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'The Ghost stayed with me... off to wash up.',
+        },
+        male: {
+          // 用途：诺铎抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Card play takes sharp eyes—mine read fires!',
+          // 用途：诺铎抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Same grade, solid pair—tossing ’em out!',
+          // 用途：诺铎抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Hmph... minor snag. I can handle it.',
+          // 用途：诺铎抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Haha, slag’s gone—smooth forging ahead!',
+          // 用途：诺铎抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Draw away—good luck reading my face.',
+          // 用途：诺铎抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'My turn to draw! Try any bluff—I’m ready!',
+          // 用途：诺铎抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Hand cleared, not a scrap of waste left.',
+          // 用途：诺铎抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Just us two left. Show me real skill!',
+          // 用途：诺铎抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Ghost’s on me. Outmatched—I’ll train harder.',
+        },
+      },
+      warehouse: {
+        female: {
+          // 用途：薇珀抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Deck tallied—one Ghost. Who’s unlucky today?',
+          // 用途：薇珀抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Click—pair shipped out, stock’s dropping!',
+          // 用途：薇珀抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Tch, this entry... never mind, logged it.',
+          // 用途：薇珀抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Ha, dead stock cleared—room to breathe!',
+          // 用途：薇珀抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Draw already—let’s see which one you pick.',
+          // 用途：薇珀抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'My turn to draw—which one’s the bait today?',
+          // 用途：薇珀抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Click—zero stock! Clocking out on time!',
+          // 用途：薇珀抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Just us two—we both know where it’s hiding.',
+          // 用途：薇珀抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Ghost in stock... fine, that loss is mine.',
+        },
+        male: {
+          // 用途：米昂抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Um... I’m bad at poker faces, don’t stare.',
+          // 用途：米昂抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'These two go together—setting them aside.',
+          // 用途：米昂抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Oh... um, nothing’s wrong, really.',
+          // 用途：米昂抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Phew... I barely breathed just now.',
+          // 用途：米昂抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Um, pick whenever—I’ll hold them steady.',
+          // 用途：米昂抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Um... my turn to draw. Say when you’re set.',
+          // 用途：米昂抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'All my cards put away—not one left over.',
+          // 用途：米昂抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Just us two left... my hands are shaking.',
+          // 用途：米昂抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Sorry, I’ve got the Ghost... I’ll keep it.',
+        },
+      },
+      research: {
+        female: {
+          // 用途：芙缇抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Who’ll end up with the Ghost? Can’t wait!',
+          // 用途：芙缇抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Match! Look, look—identical down to the ink!',
+          // 用途：芙缇抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Eek! ...Oh, nothing, just thinking!',
+          // 用途：芙缇抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Whoa, my heart rate just dropped right down!',
+          // 用途：芙缇抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Draw, draw! I wanna see which you pick!',
+          // 用途：芙缇抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Ooh, my turn! Gonna raise one up as bait?',
+          // 用途：芙缇抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Cards gone! Jotting every turn in my notes!',
+          // 用途：芙缇抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Just us two! Wonder how this plays out!',
+          // 用途：芙缇抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'I got the Ghost?! How—I was so careful!',
+        },
+        male: {
+          // 用途：伊珞抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'One Ghost, rest paired. Clear rules—begin.',
+          // 用途：伊珞抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Exact match. Filing this pair away.',
+          // 用途：伊珞抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: '...Odd. Oh, nothing—I drifted off.',
+          // 用途：伊珞抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Hmm, my little dilemma just resolved itself.',
+          // 用途：伊珞抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Go ahead. Curious what guides your pick.',
+          // 用途：伊珞抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'My turn to draw. Arrange them—I’ll observe.',
+          // 用途：伊珞抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Hand’s cleared—problem neatly solved.',
+          // 用途：伊珞抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Just us two—no guessing left on the Ghost.',
+          // 用途：伊珞抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'The Ghost’s mine. Got too lost in theory.',
+        },
+      },
+      merchant: {
+        female: {
+          // 用途：赛琳抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'I spot fakes fast—try hiding that Ghost!',
+          // 用途：赛琳抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Matched pair—good omen! Moving these out!',
+          // 用途：赛琳抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Whoa... well, can’t win every trade!',
+          // 用途：赛琳抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Sweet! Unloaded my worst luck right there!',
+          // 用途：赛琳抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Fine goods right here—grab whichever shines!',
+          // 用途：赛琳抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Hey, my turn to browse! Show me your wares!',
+          // 用途：赛琳抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Sold out, closing stall! Smooth deal today!',
+          // 用途：赛琳抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Just us two—bring out your best tricks!',
+          // 用途：赛琳抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Stuck with the Ghost? Bad eye—I’ll own it!',
+        },
+        male: {
+          // 用途：洛缇抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Even my scales can’t weigh who holds it.',
+          // 用途：洛缇抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Balanced pair—delivering these right now.',
+          // 用途：洛缇抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Heh... looks like shipping costs went up.',
+          // 用途：洛缇抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Honestly, I held that breath a long while.',
+          // 用途：洛缇抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Take a good look—firm prices, no haggling.',
+          // 用途：洛缇抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'My turn to browse your stock—set up slowly.',
+          // 用途：洛缇抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Stock cleared, none left—time for hot tea.',
+          // 用途：洛缇抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Just us two—cards on the table? Nah, pass.',
+          // 用途：洛缇抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Nobody bought the Ghost—travels with me.',
+        },
+      },
+      orders: {
+        female: {
+          // 用途：茜梨抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Just filling a seat—not ’cause I wanted to!',
+          // 用途：茜梨抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Hmph, just a pair—nothing to stare at!',
+          // 用途：茜梨抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'N-nothing happened! Watch your own cards!',
+          // 用途：茜梨抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Hmph, I wasn’t nervous at all, okay?!',
+          // 用途：茜梨抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Hey, hurry and draw—quit shaking!',
+          // 用途：茜梨抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Hey, my turn! Sort ’em quick and show me!',
+          // 用途：茜梨抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'All out! Easy—barely broke a sweat!',
+          // 用途：茜梨抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Just us two? I won’t go easy on you!',
+          // 用途：茜梨抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Why’s the Ghost here?! Don’t you laugh!',
+        },
+        male: {
+          // 用途：奥林抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Everyone got their cards? Let’s begin.',
+          // 用途：奥林抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'These two found each other—good to see.',
+          // 用途：奥林抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Hmm... I’m fine, go on—don’t wait on me.',
+          // 用途：奥林抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Good... I can finally relax my grip.',
+          // 用途：奥林抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Take your time—I’ll hold steady for you.',
+          // 用途：奥林抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'My turn to draw. Take your time—I’ll wait.',
+          // 用途：奥林抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'All my cards delivered right on time.',
+          // 用途：奥林抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Just us two left—stay calm, take it easy.',
+          // 用途：奥林抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Fine by me—saves everyone else the trouble.',
+        },
+      },
+      construction: {
+        female: {
+          // 用途：妮娅抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'The cursed Ghost hides here... Divination!',
+          // 用途：妮娅抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Twin pact sealed! Return to the discard!',
+          // 用途：妮娅抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Gah... my sealed hand aches, I’m fine!',
+          // 用途：妮娅抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Curse lifted! Er, I mean... nice weather!',
+          // 用途：妮娅抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Come, draw a page from my grimoire!',
+          // 用途：妮娅抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'I shall divine a card—unfold your array!',
+          // 用途：妮娅抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'All spells chanted! My hands are free!',
+          // 用途：妮娅抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Fate leaves us two—final ritual, begin!',
+          // 用途：妮娅抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'The Ghost chose me... I-I’m not crying!',
+        },
+        male: {
+          // 用途：赫曼抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Cards look tiny in my hands—I’ll be gentle.',
+          // 用途：赫曼抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'A pair! They deserve matching ribbons.',
+          // 用途：赫曼抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Ooh... it’s okay, bunny, nothing to fear.',
+          // 用途：赫曼抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Phew, nearly tugged my bow loose just now.',
+          // 用途：赫曼抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Go ahead—my hands are steady, none’ll drop.',
+          // 用途：赫曼抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'My turn—sort first, I’ll draw real gently.',
+          // 用途：赫曼抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Every card found a home—makes me so happy.',
+          // 用途：赫曼抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Just us two—even my bunny’s hiding its eyes.',
+          // 用途：赫曼抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Poor unwanted Ghost... come home with me.',
+        },
+      },
+      commerce: {
+        female: {
+          // 用途：蜜可抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'The Director declares Old Maid now open!',
+          // 用途：蜜可抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Pair closed! Director’s numbers are soaring!',
+          // 用途：蜜可抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Sniff... not crying—my bell got in my eye!',
+          // 用途：蜜可抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Jingle! Suddenly the Director feels awesome!',
+          // 用途：蜜可抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Draw away—Director won’t drop a single hint!',
+          // 用途：蜜可抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Director’s turn to draw! Present your best!',
+          // 用途：蜜可抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Sold out! Clocking out for candy now!',
+          // 用途：蜜可抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Two firms left—Director’s closing this deal!',
+          // 用途：蜜可抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'How’s the Ghost mine?! That’s off the books!',
+        },
+        male: {
+          // 用途：克洛抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'The Ghost is sole bad debt—I won’t hold it.',
+          // 用途：克洛抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Match verified—writing this pair off now.',
+          // 用途：克洛抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Polishing my glasses... outlook unchanged.',
+          // 用途：克洛抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Bad asset divested—my watch runs smoother.',
+          // 用途：克洛抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Choose. Fair warning, my face reveals zero.',
+          // 用途：克洛抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'My turn to draw. Organize and present them.',
+          // 用途：克洛抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Hand fully liquidated. Exiting early.',
+          // 用途：克洛抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Two left—full transparency. Showdown time.',
+          // 用途：克洛抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Ghost on my ledger... logging the loss.',
+        },
+      },
+      entertainment: {
+        female: {
+          // 用途：罗莎抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Sit closer—I want a good look at your face.',
+          // 用途：罗莎抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'A sweet pair... I want us like that too.',
+          // 用途：罗莎抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Mmm... don’t look, I don’t look pretty now.',
+          // 用途：罗莎抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Close call—I nearly couldn’t keep smiling.',
+          // 用途：罗莎抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Draw one. I’ll remember whichever you take.',
+          // 用途：罗莎抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'My turn. Take your time—I’m watching you.',
+          // 用途：罗莎抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'All out—now I can spend all my time on you.',
+          // 用途：罗莎抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Just us two. Let’s stretch this out, okay?',
+          // 用途：罗莎抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'The Ghost stayed—you’ll stay with me too?',
+        },
+        male: {
+          // 用途：卢西抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Old Maid. I do enjoy reading table faces.',
+          // 用途：卢西抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'How convenient—just the card I needed.',
+          // 用途：卢西抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Oh dear... pardon me, did I just frown?',
+          // 用途：卢西抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Lovely—I’ll sleep soundly tonight after all.',
+          // 用途：卢西抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Please. My smile might be good news—or not.',
+          // 用途：卢西抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Pardon me—my turn. Do hide it well first.',
+          // 用途：卢西抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'All out. Pure luck—do pay it no mind.',
+          // 用途：卢西抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Just us two. Go on—I’m counting your blinks.',
+          // 用途：卢西抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'The Ghost is mine. Someone out-acted me.',
+        },
+      },
+      house: {
+        female: {
+          // 用途：琪珂抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Hiding stuff’s my jam! Guess who has it!',
+          // 用途：琪珂抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Got a pair—like left slipper finding right!',
+          // 用途：琪珂抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Eek! ...Kidding! Think I faked it or not?',
+          // 用途：琪珂抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Hehe, suddenly super cheerful—guess why!',
+          // 用途：琪珂抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Draw, draw! One bites—won’t say which!',
+          // 用途：琪珂抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Hehe, my turn! Bet you can’t fool me!',
+          // 用途：琪珂抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'I’m out! Too slow to catch me now, hehe!',
+          // 用途：琪珂抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Just us two—let’s see who scares who!',
+          // 用途：琪珂抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Ghost’s here? Learned hide-and-seek from me!',
+        },
+        male: {
+          // 用途：诺恩抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Old Maid. My face always looks like this.',
+          // 用途：诺恩抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'A pair. Nice when two things actually match.',
+          // 用途：诺恩抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: '...Figures. Knew today wouldn’t go smooth.',
+          // 用途：诺恩抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Funny, the lighting in here just improved.',
+          // 用途：诺恩抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Draw. Quit staring at my tie—it knows zip.',
+          // 用途：诺恩抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'My turn. Shuffle if you want—I’ll watch.',
+          // 用途：诺恩抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'All out. Sitting over here—don’t call me.',
+          // 用途：诺恩抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Just us two. Feels like a night inspection.',
+          // 用途：诺恩抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Got the Ghost. Fine—its rent starts today.',
+        },
+      },
+      robot: {
+        female: {
+          // 用途：穗序抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Unit Kernel seated. Old Maid routine active.',
+          // 用途：穗序抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Pattern match confirmed. Two cards removed.',
+          // 用途：穗序抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Alert: unknown interference. Disregard note.',
+          // 用途：穗序抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Core temperature normal. Load decreased.',
+          // 用途：穗序抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Hand displayed. Please draw any one card.',
+          // 用途：穗序抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Unit draw turn. Confirm when hand is ready.',
+          // 用途：穗序抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'Hand count: zero. Kernel task: complete.',
+          // 用途：穗序抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Two seats remain. Final duel protocol set.',
+          // 用途：穗序抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Ghost retained by unit. Emotion... regret.',
+        },
+        male: {
+          // 用途：衡尺抽鬼牌开局问候气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          greet: 'Unit Gauge online. Hand sorted; ready.',
+          // 用途：衡尺抽鬼牌配成一对打出气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          pair: 'Two cards match spec. Discarding pair.',
+          // 用途：衡尺抽鬼牌抽到鬼牌时懊恼气泡，假装抽到时共用，不得说明抽到了什么或来自谁（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          drawGhost: 'Arm paused 0.3 seconds. Reason: classified.',
+          // 用途：衡尺抽鬼牌鬼牌被抽走后松一口气的气泡，不得点名是谁抽走的（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          ghostTaken: 'Abnormal load cleared. Joint motion optimal.',
+          // 用途：衡尺抽鬼牌请人来抽自己的牌气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          offer: 'Grip relaxed. Authorized to draw one card.',
+          // 用途：衡尺抽鬼牌轮到自己抽玩家手牌时的示意气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          askDraw: 'Draw phase active. Sort hand and signal.',
+          // 用途：衡尺抽鬼牌手牌打完脱手气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          out: 'All cards cleared. Gauge entering standby.',
+          // 用途：衡尺抽鬼牌只剩最后两人对决气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          finalDuel: 'Rivals remaining: one. Focusing all compute.',
+          // 用途：衡尺抽鬼牌终局留下鬼牌成为末位气泡（手机端角色气泡，13px 字）｜上限：全角 24／半角 44
+          last: 'Last place: Gauge. Ghost logged as asset.',
         },
       },
     },

@@ -3203,11 +3203,12 @@ export function mountHouseInterior(
       gestureMoved = true;
     }
 
-    if (pointers.size === 2) {
-      const other = [...pointers.values()].find((p) => p !== activePtr);
+    if (pointers.size > 1) {
+      const [first, second] = pointers.values();
+      const other = activePtr === first ? second : activePtr === second ? first : undefined;
       if (other) {
         const beforeDist = Math.max(2, Math.hypot(activePtr.lastX - other.lastX, activePtr.lastY - other.lastY));
-        const nowDist = Math.hypot(pos.x - other.lastX, pos.y - other.lastY);
+        const nowDist = Math.max(2, Math.hypot(pos.x - other.lastX, pos.y - other.lastY));
         scene.magnify(nowDist / beforeDist, (pos.x + other.lastX) / 2, (pos.y + other.lastY) / 2);
         forceSceneFrame = true;
         opts.markDirty();
@@ -3238,6 +3239,15 @@ export function mountHouseInterior(
   surface.on('pointerup', (e: any) => endSurfacePointer(e, false));
   surface.on('pointerupoutside', (e: any) => endSurfacePointer(e, true));
   surface.on('pointercancel', (e: any) => endSurfacePointer(e, true));
+  const onWindowPointerEnd = (e: PointerEvent) => endSurfacePointer(e, true);
+  const onWindowBlur = () => {
+    if (!pointers.size) return;
+    pointers.clear();
+    surface.cursor = 'grab';
+  };
+  window.addEventListener('pointercancel', onWindowPointerEnd);
+  window.addEventListener('pointerup', onWindowPointerEnd);
+  window.addEventListener('blur', onWindowBlur);
 
   surface.on('wheel', (e: any) => {
     if (disposed || !isInteractive()) return;
@@ -3666,6 +3676,9 @@ export function mountHouseInterior(
     lastHoverRoomId = null;
     lastHoverDoorKey = null;
     window.removeEventListener('keydown', onKeyDown, true);
+    window.removeEventListener('pointercancel', onWindowPointerEnd);
+    window.removeEventListener('pointerup', onWindowPointerEnd);
+    window.removeEventListener('blur', onWindowBlur);
     stopLocaleWatch();
     pointers.clear();
     try {

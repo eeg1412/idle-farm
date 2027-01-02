@@ -1,6 +1,11 @@
 import { managerDefaultGenders, managerIds } from '../manager-roster.ts';
 import type { ManagerGender, ManagerRoleId } from '../manager-roster.ts';
-import type { LudoCharacterProfile, LudoStyle } from './types.ts';
+import type {
+  LudoCharacterProfile,
+  LudoStyle,
+  ReversiCharacterProfile,
+  ReversiDifficulty,
+} from './types.ts';
 
 function profile(
   role: ManagerRoleId,
@@ -92,6 +97,50 @@ export function getLudoProfile(
   gender: ManagerGender,
 ): LudoCharacterProfile {
   return LUDO_CHARACTER_PROFILES[role][gender];
+}
+
+/**
+ * Exhaustive Reversi skill tiers (1–4) for all 17 manager roles x 2 genders (34 characters).
+ * Paired with `LUDO_CHARACTER_PROFILES` playstyles (`aggressive` / `cautious` / `balanced`).
+ */
+export const REVERSI_CHARACTER_DIFFICULTIES: Readonly<
+  Record<ManagerRoleId, Readonly<Record<ManagerGender, ReversiDifficulty>>>
+> = Object.freeze({
+  tasks: Object.freeze({ female: 3, male: 4 }),
+  estate: Object.freeze({ female: 3, male: 2 }),
+  livestock: Object.freeze({ female: 1, male: 1 }),
+  field: Object.freeze({ female: 2, male: 2 }),
+  mine: Object.freeze({ female: 4, male: 3 }),
+  fish: Object.freeze({ female: 3, male: 1 }),
+  processing: Object.freeze({ female: 3, male: 2 }),
+  refining: Object.freeze({ female: 3, male: 3 }),
+  warehouse: Object.freeze({ female: 4, male: 2 }),
+  research: Object.freeze({ female: 2, male: 4 }),
+  merchant: Object.freeze({ female: 3, male: 4 }),
+  orders: Object.freeze({ female: 2, male: 2 }),
+  construction: Object.freeze({ female: 2, male: 1 }),
+  commerce: Object.freeze({ female: 1, male: 4 }),
+  entertainment: Object.freeze({ female: 3, male: 4 }),
+  house: Object.freeze({ female: 3, male: 3 }),
+  robot: Object.freeze({ female: 3, male: 4 }),
+});
+
+export function getReversiDifficulty(
+  role: ManagerRoleId,
+  gender: ManagerGender,
+): ReversiDifficulty {
+  return REVERSI_CHARACTER_DIFFICULTIES[role][gender];
+}
+
+export function getReversiProfile(
+  role: ManagerRoleId,
+  gender: ManagerGender,
+): ReversiCharacterProfile {
+  const base = LUDO_CHARACTER_PROFILES[role][gender];
+  return Object.freeze({
+    ...base,
+    difficulty: REVERSI_CHARACTER_DIFFICULTIES[role][gender],
+  });
 }
 
 export function getActiveLudoCharacters(

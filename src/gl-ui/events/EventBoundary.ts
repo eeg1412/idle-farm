@@ -74,6 +74,7 @@ export class EventBoundary {
     this.mapPointerOver = this.mapPointerOver.bind(this)
     this.mapPointerUp = this.mapPointerUp.bind(this)
     this.mapPointerUpOutside = this.mapPointerUpOutside.bind(this)
+    this.mapPointerCancel = this.mapPointerCancel.bind(this)
     this.mapWheel = this.mapWheel.bind(this)
     this.mapContextMenu = this.mapContextMenu.bind(this)
     this.mappingTable = {}
@@ -84,6 +85,7 @@ export class EventBoundary {
     this.addEventMapping('pointerover', this.mapPointerOver)
     this.addEventMapping('pointerup', this.mapPointerUp)
     this.addEventMapping('pointerupoutside', this.mapPointerUpOutside)
+    this.addEventMapping('pointercancel', this.mapPointerCancel)
     this.addEventMapping('wheel', this.mapWheel)
     this.addEventMapping('contextmenu', this.mapContextMenu)
   }
@@ -574,6 +576,40 @@ export class EventBoundary {
       delete trackingData.pressTargetsByButton[from.button]
     }
     this.freeEvent(e)
+  }
+
+  mapPointerCancel(from: FederatedEvent) {
+    if (!(from instanceof FederatedPointerEvent)) {
+      warn('EventBoundary cannot map a non-pointer event as a pointer event')
+      return
+    }
+    const trackingData = this.trackingData(from.pointerId)
+    const pressTargets = new Set<Container>()
+    for (const button of Object.keys(trackingData.pressTargetsByButton)) {
+      const pressTarget = this.findMountedTarget(trackingData.pressTargetsByButton[Number(button)])
+      if (pressTarget) pressTargets.add(pressTarget)
+      delete trackingData.pressTargetsByButton[Number(button)]
+    }
+    if (pressTargets.size > 0) {
+      for (const pressTarget of pressTargets) {
+        const e = this.createPointerEvent(from, 'pointercancel', pressTarget)
+        this.dispatchEvent(e, 'pointercancel')
+        if (e.pointerType === 'touch') {
+          this.dispatchEvent(e, 'touchcancel')
+        }
+        this.freeEvent(e)
+      }
+    } else {
+      const e = this.createPointerEvent(from, 'pointercancel')
+      this.dispatchEvent(e, 'pointercancel')
+      if (e.pointerType === 'touch') {
+        this.dispatchEvent(e, 'touchcancel')
+      }
+      this.freeEvent(e)
+    }
+    if (trackingData.overTargets) {
+      this.mapPointerOut(from)
+    }
   }
 
   mapWheel(from: FederatedEvent) {

@@ -6,8 +6,8 @@
 
 ## 状态
 
-- 图像：待绘制。
-- 接入：未开始。
+- 图像：29 张全部通过审图并导出发布图。
+- 接入：已接入界面，渲染审查状态见[式样](2026-12-29-reversi-old-maid.md#状态)。
 
 ## 绘制要求
 
@@ -397,14 +397,14 @@ Output: 1024 x 1024 (square) fully opaque PNG, artwork filling the whole canvas 
 
 - 原图：`assets/source/art/boardgame/reversi/emblem-moon.png`
 - 发布图：`public/art/boardgame/reversi/emblem-moon.webp`
-- 验收重点：银灰单色，放在黑色棋子上清楚但不抢眼。
+- 验收重点：银灰单色，放在黑色棋子上清楚但不抢眼。弯月旁不得有星星，避免与宗教和国旗的星月标志混淆。
 
 ```text
-Subject: a simple engraved emblem of a crescent moon embracing one small five-pointed star, drawn in a single pale silver-gray tone with slightly darker silver engraving lines.
+Subject: a simple engraved emblem of one plump crescent moon tilted slightly to the left, with a small ear of wheat resting along its inner curve, drawn in a single pale silver-gray tone with slightly darker silver engraving lines.
 
 Style: clean hand-engraved medallion ornament, thick simple shapes, no outline in any other color. Not photorealistic, not a 3D render.
 
-Composition: centered, balanced inside an invisible circle, filling about 80% of the canvas. Do not draw the circle, a coin, a disc or a ring. No face on the moon.
+Composition: centered, balanced inside an invisible circle, filling about 80% of the canvas. Do not draw the circle, a coin, a disc or a ring. No face on the moon. Do not draw any star.
 
 Output: 1024 x 1024 PNG with a native transparent alpha channel, fully transparent background and corners. No background color, no checkerboard, no scenery, no ground shadow, no frame, no badge, no text, no letters, no numbers, no watermark.
 ```

@@ -116,6 +116,54 @@ if (process.argv[2] === 'events') {
   process.exit(0);
 }
 
+// `node scripts/export-boardgame-art.mjs reversi-old-maid` exports the art of Reversi and Old Maid. Sources that are not
+// drawn yet are listed and skipped, so it can run again as they arrive.
+if (process.argv[2] === 'reversi-old-maid') {
+  const missing = [];
+  const have = (source) => existsSync(source) || (missing.push(source), false);
+  const exportCentered = async (source, output, span, size) => {
+    if (!have(source)) return;
+    const { buf, width, height, channels } = await assertNativeTransparent(source);
+    await exportIconWebp(buf, width, height, channels, { left: 0, top: 0, w: width, h: height }, output, span, size);
+    console.log(output);
+  };
+  const exportOpaque = async (source, output, width, height, quality) => {
+    if (!have(source)) return;
+    if (!(await sharp(source).stats()).isOpaque) throw new Error(`Expected an opaque picture: ${source}`);
+    await exportOpaqueScene(source, source, output, width, height, quality);
+    console.log(output);
+  };
+  const art = 'assets/source/art/boardgame';
+  const published = 'public/art/boardgame';
+  await mkdir(`${published}/reversi`, { recursive: true });
+  await mkdir(`${published}/old-maid`, { recursive: true });
+
+  for (const name of [
+    'reversi', 'old-maid', 'reversi-pass',
+    'old-maid-shuffle', 'old-maid-offer', 'old-maid-draw', 'old-maid-skip',
+  ]) {
+    await exportCentered(`assets/source/ui-icons/raw/boardgame-${name}.png`, `public/ui-icons/boardgame-${name}.webp`, 84, 96);
+  }
+  for (const kind of [
+    'wheat', 'tomato', 'carrot', 'grape', 'sunflower', 'watermelon', 'cow', 'hen', 'pig',
+    'fish', 'honey', 'windmill', 'tractor', 'ghost',
+  ]) {
+    await exportCentered(`${art}/old-maid/card-${kind}.png`, `${published}/old-maid/card-${kind}.webp`, 248, 256);
+  }
+  for (const name of ['emblem-moon', 'emblem-sun']) {
+    await exportCentered(`${art}/reversi/${name}.png`, `${published}/reversi/${name}.webp`, 248, 256);
+  }
+  await exportOpaque(`${art}/old-maid/card-back.png`, `${published}/old-maid/card-back.webp`, 320, 480, 82);
+  await exportOpaque(`${art}/reversi/board-felt.png`, `${published}/reversi/board-felt.webp`, 1024, 1024, 78);
+  for (const game of ['reversi', 'old-maid']) {
+    for (const name of ['table', 'settlement']) {
+      await exportOpaque(`${art}/${game}/${name}.png`, `${published}/${game}/${name}.webp`, 1440, 810, 78);
+    }
+  }
+  if (missing.length) console.log(`Not drawn yet:\n${missing.join('\n')}`);
+  process.exit(0);
+}
+
 const artifactDir = process.argv[2] ?? '';
 const resolveSrc = (artifactName, repoPath) =>
   artifactDir && existsSync(`${artifactDir}/${artifactName}`)

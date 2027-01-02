@@ -1,7 +1,7 @@
-import type { LudoTally, SugorokuTally } from '../entertainment-stats.ts';
+import type { LudoTally, OldMaidTally, ReversiTally, SugorokuTally } from '../entertainment-stats.ts';
 import type { ManagerGender, ManagerRoleId } from '../manager-roster.ts';
 
-export type BoardGameId = 'ludo' | 'sugoroku';
+export type BoardGameId = 'ludo' | 'sugoroku' | 'reversi' | 'oldMaid';
 
 export type LudoPlayerCount = 2 | 4;
 
@@ -297,6 +297,225 @@ export type SugorokuMatchSnapshot = {
   tally?: SugorokuTally;
 };
 
-export type BoardGameMatchConfig = (LudoMatchConfig & { gameId?: 'ludo' }) | SugorokuMatchConfig;
+export type ReversiFirstMove = 'playerFirst' | 'opponentFirst';
 
-export type BoardGameMatchSnapshot = LudoMatchSnapshot | SugorokuMatchSnapshot;
+export type ReversiDifficulty = 1 | 2 | 3 | 4;
+
+export type ReversiDifficultyVariant = 'd1' | 'd2' | 'd3' | 'd4';
+
+export type ReversiCharacterProfile = LudoCharacterProfile & {
+  readonly difficulty: ReversiDifficulty;
+};
+
+export type ReversiDisc = 1 | 2;
+
+/** 0 empty, 1 black, 2 white. */
+export type ReversiCell = 0 | ReversiDisc;
+
+export type ReversiSpeechEvent =
+  | 'greet'
+  | 'corner'
+  | 'bigFlip'
+  | 'flipped'
+  | 'pass'
+  | 'leading'
+  | 'behind'
+  | 'matchWin';
+
+export type ReversiSeatState = {
+  seat: number;
+  disc: ReversiDisc;
+  isHuman: boolean;
+  profile?: LudoCharacterProfile;
+  discCount: number;
+  /** Whether this seat has already said its one `leading` and one `behind` line of the match. */
+  saidLeading: boolean;
+  saidBehind: boolean;
+};
+
+export type ReversiMove = {
+  cell: number;
+  /** Cells turned over, nearest to `cell` first. */
+  flipped: number[];
+};
+
+export type ReversiPhase = 'awaiting_move' | 'match_end';
+
+export type ReversiEventKind = 'match_start' | 'place' | 'pass' | 'match_end';
+
+/** `match_end` is the last placement: `seat` placed the disc and may not be the winner. */
+export type ReversiEvent = {
+  seq: number;
+  kind: ReversiEventKind;
+  seat: number;
+  cell?: number;
+  flipped?: number[];
+  speechSeat?: number;
+  speechEvent?: ReversiSpeechEvent;
+  expression?: LudoExpression;
+};
+
+/** Both seats rank first in a draw. */
+export type ReversiRankingEntry = {
+  rank: number;
+  seat: number;
+  disc: ReversiDisc;
+  isHuman: boolean;
+  profile?: LudoCharacterProfile;
+  discCount: number;
+};
+
+export type ReversiMatchConfig = {
+  gameId: 'reversi';
+  playerCount: 2;
+  firstMove: ReversiFirstMove;
+  opponents: LudoCharacterProfile[];
+  seed?: number;
+};
+
+export type ReversiMatchSnapshot = {
+  gameId: 'reversi';
+  playerCount: 2;
+  firstMove: ReversiFirstMove;
+  difficulty: ReversiDifficulty;
+  phase: ReversiPhase;
+  turnSeat: number;
+  turnNumber: number;
+  /** 64 cells, row by row. */
+  board: ReversiCell[];
+  seats: ReversiSeatState[];
+  /** Empty in `awaiting_move` when the seat has to pass. */
+  legalMoves: ReversiMove[];
+  lastEvent: ReversiEvent | null;
+  /** Null until the match ends, and in a draw. */
+  winnerSeat: number | null;
+  isDraw: boolean;
+  rankings: ReversiRankingEntry[] | null;
+  rngState: number;
+  eventSeq: number;
+  tally?: ReversiTally;
+};
+
+export type OldMaidCardKind =
+  | 'wheat'
+  | 'tomato'
+  | 'carrot'
+  | 'grape'
+  | 'sunflower'
+  | 'watermelon'
+  | 'cow'
+  | 'hen'
+  | 'pig'
+  | 'fish'
+  | 'honey'
+  | 'windmill'
+  | 'tractor'
+  | 'ghost';
+
+export type OldMaidCard = {
+  readonly id: number;
+  readonly kind: OldMaidCardKind;
+};
+
+export type OldMaidSpeechEvent =
+  | 'greet'
+  | 'pair'
+  | 'drawGhost'
+  | 'ghostTaken'
+  | 'offer'
+  | 'out'
+  | 'finalDuel'
+  | 'last';
+
+export type OldMaidSeatState = {
+  seat: number;
+  color: LudoColor;
+  colorIndex: LudoColorIndex;
+  isHuman: boolean;
+  profile?: LudoCharacterProfile;
+  hand: OldMaidCard[];
+  raisedCardId: number | null;
+  /** Pairs laid down, including those from the deal. */
+  pairs: number;
+  finishRank: number | null;
+};
+
+export type OldMaidReaction = {
+  seat: number;
+  expression: LudoExpression;
+  speechEvent?: OldMaidSpeechEvent;
+};
+
+export type OldMaidPhase = 'awaiting_offer' | 'awaiting_draw' | 'match_end';
+
+export type OldMaidEventKind = 'match_start' | 'offer' | 'draw' | 'match_end';
+
+/** `match_end` is the last draw and carries the same fields as `draw`. */
+export type OldMaidEvent = {
+  seq: number;
+  kind: OldMaidEventKind;
+  /** The seat that draws; in `offer` the seat that holds the cards out, in `match_start` the first to draw. */
+  seat: number;
+  targetSeat?: number;
+  /** The card drawn; in `offer` the raised card. */
+  card?: OldMaidCard;
+  fromIndex?: number;
+  /** Whether the drawn card was the raised one. */
+  wasRaised?: boolean;
+  pairedWith?: OldMaidCard;
+  /** Seats that played their last card, in the order they ranked. */
+  finishedSeats?: number[];
+  /** By seat: the pairs laid down from the deal. */
+  initialPairs?: OldMaidCard[][][];
+  /** Computer seats only, at most one entry each. */
+  reactions: OldMaidReaction[];
+};
+
+export type OldMaidRankingEntry = {
+  rank: number;
+  seat: number;
+  color: LudoColor;
+  isHuman: boolean;
+  profile?: LudoCharacterProfile;
+  pairs: number;
+};
+
+export type OldMaidMatchConfig = {
+  gameId: 'oldMaid';
+  playerCount: LudoPlayerCount;
+  tells: boolean;
+  opponents: LudoCharacterProfile[];
+  seed?: number;
+};
+
+export type OldMaidMatchSnapshot = {
+  gameId: 'oldMaid';
+  playerCount: LudoPlayerCount;
+  tells: boolean;
+  phase: OldMaidPhase;
+  turnSeat: number;
+  targetSeat: number;
+  turnNumber: number;
+  seats: OldMaidSeatState[];
+  /** Cards laid down, each pair next to each other. */
+  discarded: OldMaidCard[];
+  lastEvent: OldMaidEvent | null;
+  /** The first seat out; null until the match ends. */
+  winnerSeat: number | null;
+  rankings: OldMaidRankingEntry[] | null;
+  rngState: number;
+  eventSeq: number;
+  tally?: OldMaidTally;
+};
+
+export type BoardGameMatchConfig =
+  | (LudoMatchConfig & { gameId?: 'ludo' })
+  | SugorokuMatchConfig
+  | ReversiMatchConfig
+  | OldMaidMatchConfig;
+
+export type BoardGameMatchSnapshot =
+  | LudoMatchSnapshot
+  | SugorokuMatchSnapshot
+  | ReversiMatchSnapshot
+  | OldMaidMatchSnapshot;
